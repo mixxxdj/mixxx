@@ -135,6 +135,9 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
 
     static constexpr bool kApplyPlayedTrackColorDefault = true;
     static void setApplyPlayedTrackColor(bool apply);
+    static QColor playedTrackColor() {
+        return s_trackPlayedColor;
+    }
 
     enum class DateFormat {
         Native = 0,        // System Default
@@ -149,6 +152,10 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
     static void setDateFormat(const QString& format);
     static QString dateFormat() {
         return s_dateFormat;
+    }
+    static void setDimColumns(const QList<ColumnCache::Column>& columns);
+    static QList<ColumnCache::Column> dimColumns() {
+        return s_dimColumns;
     }
 
   protected:
@@ -310,7 +317,6 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
     const QString m_previewDeckGroup;
 
     double m_backgroundColorOpacity;
-    QColor m_trackPlayedColor;
     QColor m_trackMissingColor;
 
     ColumnCache m_columnCache;
@@ -333,5 +339,7 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
 
     static bool s_bApplyTrackColor;
     static bool s_bApplyPlayedTrackColor;
+    static QColor s_trackPlayedColor;
     static QString s_dateFormat;
+    static QList<ColumnCache::Column> s_dimColumns;
 };
