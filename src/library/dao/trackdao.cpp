@@ -412,8 +412,8 @@ void TrackDAO::addTracksPrepare() {
     if (m_pQueryLibraryInsert || m_pQueryTrackLocationInsert ||
             m_pQueryLibrarySelect || m_pQueryTrackLocationSelect ||
             m_pTransaction) {
-        kLogger.debug() << "addTracksPrepare: PROGRAMMING ERROR"
-                        << "old queries have been left open, rolling back.";
+        kLogger.warning() << "addTracksPrepare: PROGRAMMING ERROR"
+                          << "old queries have been left open, rolling back.";
         // true == do a db rollback
         addTracksFinish(true);
     }
