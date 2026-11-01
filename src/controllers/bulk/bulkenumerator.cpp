@@ -114,8 +114,7 @@ QList<Controller*> BulkEnumerator::queryDevices() {
                 continue;
             }
 
-            BulkController* pCurrentDevice =
-                    new BulkController(m_pContext, pHandle, &desc);
+            auto* pCurrentDevice = new BulkController(m_pContext, pHandle, &desc);
             m_devices.push_back(pCurrentDevice);
         }
     }

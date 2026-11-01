@@ -356,16 +356,14 @@ int BulkController::open(const QString& resourcePath) {
     if (m_pMapping) {
         for (const auto& product : m_pMapping->productMatch()) {
             bool ok = false;
-            const std::uint16_t vendorId =
-                    static_cast<std::uint16_t>(product.vendor_id.toUInt(&ok, 16));
+            const auto vendorId = static_cast<std::uint16_t>(product.vendor_id.toUInt(&ok, 16));
 
             if (!ok || vendorId != m_vendorId) {
                 continue;
             }
 
             ok = false;
-            const std::uint16_t productId =
-                    static_cast<std::uint16_t>(product.product_id.toUInt(&ok, 16));
+            const auto productId = static_cast<std::uint16_t>(product.product_id.toUInt(&ok, 16));
 
             if (!ok || productId != m_productId) {
                 continue;
