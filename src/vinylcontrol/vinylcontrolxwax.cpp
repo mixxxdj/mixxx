@@ -645,7 +645,7 @@ void VinylControlXwax::disableRecordEndMode() {
 }
 
 void VinylControlXwax::togglePlayButton(bool on) {
-    if (m_bIsEnabled && (playButton->get() > 0) != on) {
+    if (m_bIsEnabled && (playButton->toBool()) != on) {
         playButton->set((float)on); //and we all float on all right
     }
 }
@@ -661,9 +661,9 @@ double VinylControlXwax::checkSteadyPitch(double pitch, double time) {
         return 0;
     }
     if (m_pSteadyGross->check(pitch, time) < 0.5) {
-        scratching->set(1.0);
+        scratching->set(true);
     } else {
-        scratching->set(0.0);
+        scratching->set(false);
     }
     return m_pSteadySubtle->check(pitch, time);
 }
@@ -678,7 +678,7 @@ void VinylControlXwax::syncPosition() {
 bool VinylControlXwax::checkEnabled(bool was, bool is) {
     // if we're not enabled, but the last object was, try turning ourselves on
     // XXX: is this just a race that's working right now?
-    if (!is && wantenabled->get() > 0) {
+    if (!is && wantenabled->toBool()) {
         enabled->set(true);
         wantenabled->set(false); //don't try to do this over and over
         return true; //optimism!
