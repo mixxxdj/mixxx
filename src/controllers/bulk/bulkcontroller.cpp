@@ -4,7 +4,6 @@
 
 #include <memory>
 
-#include "controllers/bulk/bulksupported.h"
 #include "controllers/defs_controllers.h"
 #include "moc_bulkcontroller.cpp"
 #include "util/cmdlineargs.h"
@@ -13,6 +12,54 @@
 #if defined(Q_OS_ANDROID)
 #include "controllers/android.h"
 #endif
+
+/// Parse a USB endpoint address attribute (e.g. "0x82"). Returns 0 on failure.
+std::uint8_t BulkController::parseEndpointAddress(const QString& value) const {
+    bool ok = false;
+    const uint v = value.toUInt(&ok, 16);
+
+    if (!ok) {
+        qCWarning(m_logBase) << "Invalid bulk endpoint address: " << value;
+        return 0;
+    }
+
+    return static_cast<std::uint8_t>(v);
+}
+
+/// Parse a bulk input endpoint length attribute (e.g. "255"). Defaults to 255
+/// when the attribute is missing or invalid.
+int BulkController::parseEndpointLength(const QString& value) const {
+    if (value.isEmpty()) {
+        return 255;
+    }
+
+    bool ok = false;
+    const int v = value.toInt(&ok, 10);
+
+    if (!ok) {
+        qCWarning(m_logBase) << "Invalid bulk endpoint length: " << value;
+        return 255;
+    }
+
+    return v;
+}
+
+/// Parse an optional USB interface number attribute (e.g. "0x04").
+std::optional<std::uint8_t> BulkController::parseInterfaceNumber(const QString& value) const {
+    if (value.isEmpty()) {
+        return std::nullopt;
+    }
+
+    bool ok = false;
+    const uint v = value.toUInt(&ok, 16);
+
+    if (!ok) {
+        qCWarning(m_logBase) << "Invalid bulk interface number: " << value;
+        return std::nullopt;
+    }
+
+    return std::make_optional(static_cast<std::uint8_t>(v));
+}
 
 BulkReader::BulkReader(libusb_device_handle* handle,
         libusb_context* context,
@@ -295,20 +342,45 @@ int BulkController::open(const QString& resourcePath) {
         return -1;
     }
 
-    /* Look up endpoint addresses in supported database */
+    /* Look up endpoint addresses in the controller mapping */
 
-    const bulk_support_lookup* pDevice = std::find_if(
-            std::cbegin(bulk_supported), std::cend(bulk_supported), [this](const auto& dev) {
-                return dev.key.vendor_id == m_vendorId && dev.key.product_id == m_productId;
-            });
-    if (pDevice == std::cend(bulk_supported)) {
-        qCWarning(m_logBase) << "USB Bulk device" << getName() << "unsupported";
+    const ProductInfo* pMatchedProduct = nullptr;
+
+    if (m_pMapping) {
+        for (const auto& product : m_pMapping->productMatch()) {
+            bool ok = false;
+            const std::uint16_t vendorId =
+                    static_cast<std::uint16_t>(product.vendor_id.toUInt(&ok, 16));
+
+            if (!ok || vendorId != m_vendorId) {
+                continue;
+            }
+
+            ok = false;
+            const std::uint16_t productId =
+                    static_cast<std::uint16_t>(product.product_id.toUInt(&ok, 16));
+
+            if (!ok || productId != m_productId) {
+                continue;
+            }
+
+            pMatchedProduct = &product;
+
+            break;
+        }
+    }
+
+    if (!pMatchedProduct) {
+        qCWarning(m_logBase) << "USB Bulk device" << getName()
+                             << "has no matching product info in mapping";
+
         return -1;
     }
-    m_inEndpointAddr = pDevice->endpoints.in_epaddr;
-    m_inLength = static_cast<int>(pDevice->endpoints.in_length);
-    m_outEndpointAddr = pDevice->endpoints.out_epaddr;
-    m_interfaceNumber = pDevice->endpoints.interface_number;
+
+    m_inEndpointAddr = parseEndpointAddress(pMatchedProduct->in_epaddr);
+    m_inLength = parseEndpointLength(pMatchedProduct->in_length);
+    m_outEndpointAddr = parseEndpointAddress(pMatchedProduct->out_epaddr);
+    m_interfaceNumber = parseInterfaceNumber(pMatchedProduct->interface_number);
 
 #ifdef __ANDROID__
     QJniObject context = QNativeInterface::QAndroidApplication::context();

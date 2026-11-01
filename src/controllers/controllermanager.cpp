@@ -71,6 +71,38 @@ QFileInfo findMappingFile(const QString& pathOrFilename, const QStringList& path
 // kept for backwards compatibility.
 const QString kSettingsGroup = QLatin1String("[ControllerPreset]");
 
+#ifdef __BULK__
+/// Build the set of supported bulk devices from the <product protocol="bulk">
+/// elements declared in the bulk controller mapping files.
+QSet<BulkDeviceId> supportedBulkDevices(const QStringList& mappingPaths) {
+    MappingInfoEnumerator mappingEnumerator(mappingPaths);
+    const QList<MappingInfo> mappings =
+            mappingEnumerator.getMappingsByExtension(BULK_MAPPING_EXTENSION);
+
+    QSet<BulkDeviceId> supportedDevices;
+    for (const MappingInfo& mapping : mappings) {
+        for (const ProductInfo& product : mapping.getProducts()) {
+            if (product.protocol != QStringLiteral("bulk")) {
+                continue;
+            }
+
+            bool okVendor = false;
+            bool okProduct = false;
+            const auto vendorId = static_cast<std::uint16_t>(
+                    product.vendor_id.toUInt(&okVendor, 16));
+            const auto productId = static_cast<std::uint16_t>(
+                    product.product_id.toUInt(&okProduct, 16));
+
+            if (okVendor && okProduct) {
+                supportedDevices.insert({vendorId, productId});
+            }
+        }
+    }
+
+    return supportedDevices;
+}
+#endif
+
 } // anonymous namespace
 
 QString firstAvailableFilename(QSet<QString>& filenames,
@@ -177,7 +209,9 @@ void ControllerManager::slotInitialize() {
         m_enumerators.push_back(std::make_unique<Hss1394Enumerator>());
 #endif
 #ifdef __BULK__
-        m_enumerators.push_back(std::make_unique<BulkEnumerator>());
+        m_enumerators.push_back(
+                std::make_unique<BulkEnumerator>(
+                        supportedBulkDevices(getMappingPaths(m_pConfig))));
 #endif
 #ifdef __HID__
         m_enumerators.push_back(std::make_unique<HidEnumerator>());

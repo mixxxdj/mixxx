@@ -140,6 +140,11 @@ class BulkController : public Controller {
 
     libusb_context* m_pContext;
     libusb_device_handle* m_pHandle;
+
+    std::optional<std::uint8_t> parseInterfaceNumber(const QString& value) const;
+    std::uint8_t parseEndpointAddress(const QString& value) const;
+    int parseEndpointLength(const QString& value) const;
+
 #ifdef Q_OS_ANDROID
     QJniObject m_androidUsbDevice;
     QJniObject m_androidConnection;

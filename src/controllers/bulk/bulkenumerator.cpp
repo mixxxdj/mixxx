@@ -14,13 +14,13 @@
 #endif
 
 #include "controllers/bulk/bulkcontroller.h"
-#include "controllers/bulk/bulksupported.h"
 #include "moc_bulkenumerator.cpp"
 #include "util/assert.h"
 
 #ifndef __ANDROID__
-BulkEnumerator::BulkEnumerator()
+BulkEnumerator::BulkEnumerator(QSet<BulkDeviceId> supportedDevices)
         : ControllerEnumerator(),
+          m_supportedDevices(std::move(supportedDevices)),
           m_pContext(nullptr) {
     int r;
     r = libusb_init(&m_pContext);
@@ -30,7 +30,10 @@ BulkEnumerator::BulkEnumerator()
     }
 }
 #else
-BulkEnumerator::BulkEnumerator() = default;
+BulkEnumerator::BulkEnumerator(QSet<BulkDeviceId> supportedDevices)
+        : ControllerEnumerator(),
+          m_supportedDevices(std::move(supportedDevices)) {
+}
 #endif
 
 BulkEnumerator::~BulkEnumerator() {
@@ -45,12 +48,8 @@ BulkEnumerator::~BulkEnumerator() {
 #endif
 }
 
-static bool is_interesting(const uint16_t idVendor, const uint16_t idProduct) {
-    return std::any_of(std::cbegin(bulk_supported),
-            std::cend(bulk_supported),
-            [&](const auto& dev) {
-                return dev.key.vendor_id == idVendor && dev.key.product_id == idProduct;
-            });
+bool BulkEnumerator::is_interesting(std::uint16_t idVendor, std::uint16_t idProduct) {
+    return m_supportedDevices.contains({idVendor, idProduct});
 }
 
 QList<Controller*> BulkEnumerator::queryDevices() {
