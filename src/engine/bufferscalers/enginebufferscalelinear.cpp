@@ -173,21 +173,7 @@ double EngineBufferScaleLinear::doDirectionChange(double rateNew) {
         SampleUtil::clear(m_floorSampleOld.data(), chCount);
     }
 
-    // if the buffer has extra frames, do a read so RAMAN ends up back where
-    // it should be.
-    // The frame at ceil(m_dCurrentFrame) is the last one that has been used
-    // for the interpolation, so it does not count as extra. Only the frames
-    // behind it have been read ahead without being played.
-    const auto iCurFrame = static_cast<SINT>(ceil(m_dCurrentFrame));
-    const SINT extraFrames = getOutputSignal().samples2frames(m_bufferIntSize) - iCurFrame - 1;
-
-    if (extraFrames > 0) {
-        SINT next_samples_read = m_pReadAheadManager->getNextSamples(rateNew,
-                m_bufferInt,
-                getOutputSignal().frames2samples(extraFrames),
-                getOutputSignal().getChannelCount());
-        framesRead += static_cast<double>(getOutputSignal().samples2frames(next_samples_read));
-    }
+    framesRead += doRereadUnplayedFrames(rateNew);
 
     // force a buffer read, because the internal buffer holds samples that have
     // been read in the old direction. They cannot be reused for the new one.
@@ -198,6 +184,31 @@ double EngineBufferScaleLinear::doDirectionChange(double rateNew) {
     m_dNextFrame = 1.0 - (m_dNextFrame - floor(m_dNextFrame));
 
     return framesRead;
+}
+
+// Called at a direction change, before the internal buffer is discarded.
+// Reads the frames that were read ahead but not played again in the new
+// direction, so RAMAN ends up back at the playback position. Returns how many
+// frames to report as consumed, so the play position derived from the RAMAN
+// read log stays on the audio instead of lagging behind with every reversal.
+double EngineBufferScaleLinear::doRereadUnplayedFrames(double rate) {
+    // Frames between the playback position and the end of the internal buffer
+    const double unplayedFrames = math_max(
+            static_cast<double>(getOutputSignal().samples2frames(m_bufferIntSize)) -
+                    m_dNextFrame,
+            0.0);
+
+    const auto extraFrames = static_cast<SINT>(std::floor(unplayedFrames));
+    if (extraFrames > 0) {
+        m_pReadAheadManager->getNextSamples(rate,
+                m_bufferInt,
+                getOutputSignal().frames2samples(extraFrames),
+                getOutputSignal().getChannelCount());
+    }
+
+    // Counted twice: once for reading them ahead, and once for playback
+    // continuing the same distance back in the new direction
+    return 2 * unplayedFrames;
 }
 
 SINT EngineBufferScaleLinear::doCopy(CSAMPLE* buf, SINT bufSize) {

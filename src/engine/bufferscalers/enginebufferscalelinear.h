@@ -30,6 +30,7 @@ class EngineBufferScaleLinear : public EngineBufferScale  {
     double doScale(CSAMPLE* buf, SINT buf_size);
     SINT doCopy(CSAMPLE* buf, SINT buf_size);
     double doDirectionChange(double rateNew);
+    double doRereadUnplayedFrames(double rate);
     void doRefillBuffer(double rate,
             SINT* pUnscaledFramesNeeded,
             double* pStartFrame,
