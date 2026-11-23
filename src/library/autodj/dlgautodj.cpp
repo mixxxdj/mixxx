@@ -149,7 +149,14 @@ DlgAutoDJ::DlgAutoDJ(WLibrary* parent,
             "\n"
             "Skip Silence Start Full Volume:\n"
             "The same as Skip Silence, but starting transitions with a centered\n"
-            "crossfader, so that the intro starts at full volume.\n");
+            "crossfader, so that the intro starts at full volume.\n"
+            "\n"
+            "Full Track + Silence Gap:\n"
+            "Play from the intro start marker to the outro end marker, then wait\n"
+            "the selected number of seconds of true silence, and start the next\n"
+            "track exactly at its marked start point (intro start cue, first sound\n"
+            "or 0:00). The silence does not depend on the file's lead-in.\n"
+            "'Fade now' keeps the fade-out and the following silence gap.\n");
 
     pushButtonFadeNow->setToolTip(fadeBtnTooltip);
     pushButtonSkipNext->setToolTip(skipBtnTooltip);
@@ -184,6 +191,8 @@ DlgAutoDJ::DlgAutoDJ(WLibrary* parent,
             static_cast<int>(AutoDJProcessor::TransitionMode::FixedSkipSilence));
     fadeModeCombobox->addItem(tr("Skip Silence Start Full Volume"),
             static_cast<int>(AutoDJProcessor::TransitionMode::FixedStartCenterSkipSilence));
+    fadeModeCombobox->addItem(tr("Full Track + Silence Gap"),
+            static_cast<int>(AutoDJProcessor::TransitionMode::FixedSilenceGap));
     fadeModeCombobox->setCurrentIndex(
             fadeModeCombobox->findData(static_cast<int>(m_pAutoDJProcessor->getTransitionMode())));
     connect(fadeModeCombobox,

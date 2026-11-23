@@ -154,6 +154,7 @@ AutoDJProcessor::AutoDJProcessor(
           m_eState(ADJ_DISABLED),
           m_transitionProgress(0.0),
           m_transitionTime(kTransitionPreferenceDefault),
+          m_transitionHoldDeck(nullptr),
           m_pPlayerManager(pPlayerManager),
           m_coCrossfader(QStringLiteral("[Master]"), QStringLiteral("crossfader")),
           m_coCrossfaderReverse(QStringLiteral("[Mixer Profile]"), QStringLiteral("xFaderReverse")),
@@ -180,6 +181,10 @@ AutoDJProcessor::AutoDJProcessor(
     m_enabledAutoDJ.setButtonMode(mixxx::control::ButtonMode::Toggle);
     m_enabledAutoDJ.connectValueChangeRequest(this,
             &AutoDJProcessor::controlEnableChangeRequest);
+
+    // Single-shot timer for the real-silence gap of the FixedSilenceGap mode.
+    m_transitionHoldTimer.setSingleShot(true);
+    connect(&m_transitionHoldTimer, &QTimer::timeout, this, &AutoDJProcessor::slotHoldElapsed);
 
     connect(pPlayerManager,
             &PlayerManagerInterface::numberOfDecksChanged,
@@ -619,6 +624,7 @@ AutoDJProcessor::AutoDJError AutoDJProcessor::toggleAutoDJ(bool enable) {
     } else { // Disable Auto DJ
         m_enabledAutoDJ.setAndConfirm(0.0);
         qDebug() << "Auto DJ disabled";
+        cancelTransitionHold();
         m_eState = ADJ_DISABLED;
         disconnect(&m_coCrossfader,
                 &ControlProxy::valueChanged,
@@ -801,6 +807,16 @@ void AutoDJProcessor::playerPositionChanged(DeckAttributes* pAttributes,
     // Normally the the fading fromDeck stops after the transition is over and
     // we need to replace it with a new track from the queue.
     if (m_eState == ADJ_LEFT_FADING || m_eState == ADJ_RIGHT_FADING) {
+        if (m_transitionHoldDeck) {
+            if (m_transitionHoldDeck->isPlaying()) {
+                // The user started the held deck manually. The gap is over.
+                cancelTransitionHold();
+            } else {
+                // The from deck is already stopped while the fixed silence gap
+                // is still pending. Do not complete the transition yet.
+                return;
+            }
+        }
         // Once P1 or P2 has stopped switch out of fading mode to idle.
         // If the user stops the toDeck during a fade, let the fade continue
         // and do not load the next track.
@@ -902,7 +918,8 @@ void AutoDJProcessor::playerPositionChanged(DeckAttributes* pAttributes,
                     setCrossfader(thisDeck->isLeft() ? 1.0 : -1.0);
                 }
 
-                if (!otherDeckPlaying) {
+                if (m_transitionMode != TransitionMode::FixedSilenceGap &&
+                        !otherDeckPlaying) {
                     otherDeck->play();
                 }
 
@@ -938,6 +955,13 @@ void AutoDJProcessor::playerPositionChanged(DeckAttributes* pAttributes,
             // We don't handle mode switches here since that's handled by
             // the next playerPositionChanged call otherDeck (see the
             // P1/P2FADING case above).
+            if (m_transitionMode == TransitionMode::FixedSilenceGap &&
+                    !m_transitionHoldDeck && !otherDeck->isPlaying()) {
+                // The crossfader has reached the target, so the fade is
+                // complete. Start the real-silence gap now instead of
+                // predicting its end when the transition begins.
+                startTransitionHold(otherDeck);
+            }
             thisDeck->stop();
             m_transitionProgress = 1.0;
             // Note: If the user has stopped the toDeck during the transition.
@@ -1590,6 +1614,30 @@ void AutoDJProcessor::calculateTransition(DeckAttributes* pFromDeck,
                 getLastSoundSecond(pFromDeck),
                 toDeckStartSecond);
     } break;
+    case TransitionMode::FixedSilenceGap: {
+        // Cut at the outro end (or the end of the track when no outro is
+        // marked), insert |transition time| of real silence and start the
+        // next track from its marked start point (intro start cue, first
+        // sound or 0:00). Never crossfades; the gap duration is the absolute
+        // transition time (sign-independent). The silence is created in
+        // playerPositionChanged (startTransitionHold) and is independent of
+        // the audio file's lead-in content.
+        double startPoint;
+        pToDeck->fadeBeginPos = toDeckEndPosition;
+        if (seekToStartPoint || toDeckPositionSeconds >= pToDeck->fadeBeginPos) {
+            // toDeckPosition >= pToDeck->fadeBeginPos happens when the
+            // user has seeked or played the to track behind fadeBeginPos of
+            // the fade after the next.
+            // In this case we recue the track just before the transition.
+            startPoint = getIntroStartSecond(pToDeck);
+        } else {
+            startPoint = toDeckPositionSeconds;
+        }
+        const double fromDeckCutSecond = getOutroEndSecond(pFromDeck);
+        pFromDeck->fadeBeginPos = fromDeckCutSecond;
+        pFromDeck->fadeEndPos = fromDeckCutSecond;
+        pToDeck->startPos = startPoint;
+    } break;
     case TransitionMode::FixedFullTrack:
     default: {
         double startPoint;
@@ -1676,6 +1724,32 @@ void AutoDJProcessor::useFixedFadeTime(
     }
 }
 
+void AutoDJProcessor::startTransitionHold(DeckAttributes* pToDeck) {
+    m_transitionHoldDeck = pToDeck;
+    // The fade has already completed. Wait for the real-silence gap of
+    // |transition time| seconds. QTimer::start restarts the timer.
+    const double holdMs = fabs(m_transitionTime) * 1000.0;
+    m_transitionHoldTimer.start(holdMs < 1.0 ? 1 : static_cast<int>(holdMs));
+}
+
+void AutoDJProcessor::cancelTransitionHold() {
+    m_transitionHoldTimer.stop();
+    m_transitionHoldDeck = nullptr;
+}
+
+void AutoDJProcessor::slotHoldElapsed() {
+    DeckAttributes* pDeck = m_transitionHoldDeck;
+    m_transitionHoldDeck = nullptr;
+    if (m_eState != ADJ_LEFT_FADING && m_eState != ADJ_RIGHT_FADING) {
+        // The transition was aborted (AutoDJ disabled or the user took over).
+        return;
+    }
+    if (!pDeck || pDeck->isPlaying()) {
+        return;
+    }
+    pDeck->play();
+}
+
 void AutoDJProcessor::playerTrackLoaded(DeckAttributes* pDeck, TrackPointer pTrack) {
     if (kLogger.debugEnabled()) {
         kLogger.debug() << "playerTrackLoaded" << pDeck->group
@@ -1722,12 +1796,12 @@ void AutoDJProcessor::playerTrackLoaded(DeckAttributes* pDeck, TrackPointer pTra
             playerPositionChanged(fromDeck, 1.0);
         }
     } else if (m_eState == ADJ_LEFT_FADING) {
-        if (pDeck == getRightDeck()) {
+        if (pDeck == getRightDeck() && pDeck != m_transitionHoldDeck) {
             // restore the play state lost during loading
             pDeck->play();
         }
     } else if (m_eState == ADJ_RIGHT_FADING) {
-        if (pDeck == getLeftDeck()) {
+        if (pDeck == getLeftDeck() && pDeck != m_transitionHoldDeck) {
             // restore the play state lost during loading
             pDeck->play();
         }
@@ -1743,6 +1817,12 @@ void AutoDJProcessor::playerLoadingTrack(DeckAttributes* pDeck,
     }
 
     pDeck->loading = true;
+
+    if (pDeck == m_transitionHoldDeck && !pNewTrack) {
+        // The held deck was ejected, so the pending gap no longer has a
+        // target.
+        cancelTransitionHold();
+    }
 
     // The Deck is loading an new track
 
