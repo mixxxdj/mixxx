@@ -45,7 +45,6 @@ class BpmControl : public EngineControl {
             mixxx::audio::FramePos thisPosition,
             bool respectLoops,
             bool playing);
-    double getPhaseOffset(mixxx::audio::FramePos thisPosition);
     /// getBeatDistance is adjusted to include the user offset so it's
     /// transparent to other decks.
     double getBeatDistance(mixxx::audio::FramePos thisPosition) const;
@@ -118,6 +117,14 @@ class BpmControl : public EngineControl {
     void slotBeatsUndoAdjustment(double value);
 
   private:
+    // A beatgrid that beats_translate_match_alignment is setting, together
+    // with the user offset that goes with it.
+    struct PendingMatchAlignment {
+        // Null while no alignment is in progress.
+        const mixxx::Beats* pBeats = nullptr;
+        double userOffset = 0.0;
+    };
+
     SyncMode getSyncMode() const {
         return syncModeFromDouble(m_pSyncMode.get());
     }
@@ -194,6 +201,14 @@ class BpmControl : public EngineControl {
     // to bring it in sync with the other decks. This value is added to the reported beat
     // distance to get the virtual beat distance used for sync.
     ControlValueAtomic<double> m_dUserOffset;
+    // Handoff from slotBeatsTranslateMatchAlignment() to trackBeatsUpdated(),
+    // which Track::trySetBeats() calls on the same thread. It bypasses the
+    // generic reaction to a beatgrid change, which resets the user offset;
+    // applying the beatgrid and the user offset together on the engine thread
+    // would make it unnecessary. The engine thread does not read it. It is
+    // atomic because trackBeatsUpdated() also runs on other threads, e.g. on
+    // track load.
+    ControlValueAtomic<PendingMatchAlignment> m_pendingMatchAlignment;
     QAtomicInt m_resetSyncAdjustment;
     PollingControlProxy m_pSyncMode;
 

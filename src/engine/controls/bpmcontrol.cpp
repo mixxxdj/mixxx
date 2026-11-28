@@ -1,5 +1,7 @@
 #include "engine/controls/bpmcontrol.h"
 
+#include <cmath>
+
 #include "control/controlencoder.h"
 #include "control/controllinpotmeter.h"
 #include "control/controlproxy.h"
@@ -1126,12 +1128,6 @@ mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
     return newPlayPosition;
 }
 
-mixxx::audio::FrameDiff_t BpmControl::getPhaseOffset(mixxx::audio::FramePos thisPosition) {
-    // This does not respect looping
-    const mixxx::audio::FramePos position = getNearestPositionInPhase(thisPosition, false, false);
-    return position - thisPosition;
-}
-
 void BpmControl::slotUpdateEngineBpm(double rateRatio) {
     // Adjust playback bpm in response to a rate_ratio update
     if (kLogger.traceEnabled()) {
@@ -1182,6 +1178,23 @@ void BpmControl::trackBeatsUpdated(mixxx::BeatsPointer pBeats) {
     m_pBeats = pBeats;
     updateLocalBpm();
     resetSyncAdjustment();
+    const PendingMatchAlignment pendingMatchAlignment = m_pendingMatchAlignment.getValue();
+    if (pBeats && pBeats.get() == pendingMatchAlignment.pBeats) {
+        // beats_translate_match_alignment is setting this beatgrid. Apply its
+        // user offset and refresh the beat distance here, before SyncControl
+        // is notified (EngineBuffer notifies the controls in the order of
+        // addControl()):
+        // - For a follower, SyncControl queues a sync mode request, and the
+        //   subsequent phase seek uses the user offset.
+        // - The sync adjustment in the next engine callback needs the beat
+        //   distance for the new beatgrid. The phase seek, if there is one,
+        //   does not guarantee a refresh.
+        // getBeatDistance() uses beat_prev and beat_next, which
+        // QuantizeControl, notified before BpmControl, has already looked up
+        // for the new beatgrid.
+        m_dUserOffset.setValue(pendingMatchAlignment.userOffset);
+        updateBeatDistance();
+    }
     TrackPointer pTrack = getEngineBuffer()->getLoadedTrack();
     m_pBeatsUndoPossible->forceSet(pTrack ? pTrack->canUndoBeatsChange() : 0);
 }
@@ -1224,22 +1237,60 @@ void BpmControl::slotBeatsTranslateMatchAlignment(double v) {
     if (v <= 0) {
         return;
     }
+
     TrackPointer pTrack = getEngineBuffer()->getLoadedTrack();
     if (!pTrack) {
         return;
     }
-    const mixxx::BeatsPointer pBeats = pTrack->getBeats();
-    if (pBeats) {
-        // Must reset the user offset *before* calling getPhaseOffset(),
-        // otherwise it will always return 0 if sync lock is active.
-        m_dUserOffset.setValue(0.0);
 
-        const mixxx::audio::FrameDiff_t frameOffset = -getPhaseOffset(frameInfo().currentPosition);
-        const auto translatedBeats = pBeats->tryTranslate(frameOffset);
-        if (translatedBeats) {
-            pTrack->trySetBeats(*translatedBeats);
-        }
+    const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+    if (!pBeats) {
+        return;
     }
+
+    const EngineBuffer* pOtherEngineBuffer = pickSyncTarget();
+    if (!pOtherEngineBuffer) {
+        return;
+    }
+
+    // Align only with a deck that plays together with this one, or that is
+    // stopped together with it.
+    const bool thisPlaying = getEngineBuffer()->getSpeed() != 0.0;
+    const bool otherPlaying = pOtherEngineBuffer->getSpeed() != 0.0;
+    if (thisPlaying != otherPlaying) {
+        return;
+    }
+
+    // The beat markers are at whole frames, and Beats::tryTranslate() rounds
+    // them down. Rounding the offset to the nearest frame makes a repeated
+    // alignment of already aligned beatgrids a no-op instead of shifting them
+    // by a frame.
+    const mixxx::audio::FramePos position = frameInfo().currentPosition;
+    const mixxx::audio::FrameDiff_t frameOffset = std::round(
+            position - calcBeatMatchPosition(pOtherEngineBuffer, position, thisPlaying, false));
+    if (frameOffset == 0) {
+        return;
+    }
+
+    const auto translatedBeats = pBeats->tryTranslate(frameOffset);
+    if (!translatedBeats) {
+        return;
+    }
+
+    // Apply the user offset of the other deck to a synced deck, converted to
+    // its beat length, so that neither the phase seek nor the sync adjustment
+    // moves it afterwards.
+    const mixxx::Bpm thisBpm = getBpm();
+    const mixxx::Bpm otherBpm = pOtherEngineBuffer->getBpm();
+    const bool inheritUserOffset = isSynchronized() && thisBpm.isValid() && otherBpm.isValid();
+    const double userOffset = inheritUserOffset
+            ? pOtherEngineBuffer->getUserOffset() * thisBpm.value() / otherBpm.value()
+            : 0.0;
+    // trySetBeats() calls trackBeatsUpdated() synchronously, which applies the
+    // user offset and refreshes the beat distance for this beats object only.
+    m_pendingMatchAlignment.setValue({translatedBeats->get(), userOffset});
+    pTrack->trySetBeats(*translatedBeats);
+    m_pendingMatchAlignment.setValue({});
 }
 
 void BpmControl::slotToggleBpmLock(double v) {
