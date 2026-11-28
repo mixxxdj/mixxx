@@ -125,6 +125,17 @@ class BpmControl : public EngineControl {
         return toSynchronized(getSyncMode());
     }
     double calcSyncAdjustment(bool userTweakingSync);
+    /// Returns the position this deck has to be at to be in phase with
+    /// `pOtherEngineBuffer` (the sync target, may be null), or `thisPosition`
+    /// if that cannot be determined. If `playing` is set and the sync target
+    /// is stopped or missing, this deck keeps its own phase instead. With
+    /// `applyUserOffsets == false`, the phase is that of the raw beatgrids,
+    /// ignoring the user offsets of both decks.
+    mixxx::audio::FramePos calcBeatMatchPosition(
+            const EngineBuffer* pOtherEngineBuffer,
+            mixxx::audio::FramePos thisPosition,
+            bool playing,
+            bool applyUserOffsets);
     void adjustBeatsBpm(double deltaBpm);
     void slotScaleBpm(mixxx::Beats::BpmScale bpmScale);
 
