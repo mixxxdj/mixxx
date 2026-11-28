@@ -42,6 +42,80 @@ Any text (PR description, commit message body, code comments, documentation) tha
 autonomously by an AI Agent **must** be framed with an disclaimer that the text is autonomously generated
 by the AI Agent, at both the start and the end of that text block.
 
+## C++ Code Style
+
+Short form of the [Coding Guidelines](https://github.com/mixxxdj/mixxx/wiki/Coding-Guidelines);
+otherwise follow the [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines).
+Match surrounding code. No cosmetic-only changes.
+
+### Formatting
+
+- `.clang-format` via pre-commit: 4 spaces, 8 for continuation lines, ~80 columns.
+- Blank lines:
+  - Around `if` and `for`, unless the variable declared directly before is the loop iterator
+    or checked in the `if`.
+  - Before `return`, unless the function has fewer than three lines.
+  - Between logical groups of statements.
+- Always brace `if`, `else`, `for`, `while`, `switch` bodies.
+- No assignment or `++` in conditions. No `goto`.
+
+### Naming
+
+- `CamelCase`: classes, enums, enumerators. `camelBack`: functions.
+- Prefixes: `m_` members, `s_` static members, `p` pointers (`m_pConfig`), `k` `constexpr`
+  constants (`kCamelCase`).
+- `snake_case`: new CO and config keys.
+- Descriptive names, not `i`, `index`, `foo`.
+
+### Functions
+
+Based on the [Linux kernel coding style](https://www.kernel.org/doc/html/latest/process/coding-style.html#functions):
+
+- Short, one task, at most two screenfuls.
+- The more complex or indented, the shorter. Only simple ones (e.g. one long `switch`) may be
+  longer.
+- Split complex functions into descriptively named helpers.
+- At most 5-10 local variables, else split.
+- No fitting imperative name (e.g. `findSharpestPeriod`)? Split.
+
+### Comments
+
+- `//` only; complete present-tense sentences that add to the code.
+- `///` for classes and public methods in headers.
+- `// TODO(name) ...` or `// TODO(XXX) ...`.
+- No unexplained commented-out code. No copyright or license headers.
+
+### Files and Classes
+
+- Namespace `mixxx`, not nested; file-local helpers in an anonymous namespace.
+- `#pragma once`. Prefer forward declarations; `QT_FORWARD_DECLARE_CLASS` for Qt types.
+- Includes: own header, system, Qt, libraries, Mixxx (from `src/`, never relative);
+  alphabetical, blank line between groups.
+- Class order: public, signals, protected, private; each: types and constants, methods and
+  slots, variables. Access specifiers indented 2 spaces.
+
+### Ownership and Parameters
+
+- No naked `new`/`delete`: `std::make_unique`, `std::make_shared`, or `make_parented` for
+  parented QObjects (never `unique_ptr` for those).
+- Without ownership transfer pass `const T&` or `T*` and don't store them; otherwise pass
+  smart pointers by value.
+- Out-parameters: pointers, not non-const references; `gsl::not_null<T*>` if null is invalid,
+  null-checked before construction. Don't modify through a local `T&` alias.
+- No `const` on by-value parameters in declarations.
+- Unused parameters: unnamed in the definition or `[[maybe_unused]]`, not `Q_UNUSED`.
+
+### Language Features
+
+- `util/assert.h`: `DEBUG_ASSERT` for invariants; `VERIFY_OR_DEBUG_ASSERT(cond) { recover }`
+  if release builds must handle the failure.
+- `QStringLiteral`; non-ASCII as `\uXXXX`; concatenate with `+`.
+- Use `nullptr`, `override` (no `virtual`, also on destructors), `enum class`, `constexpr`
+  over `#define`, `static_assert`, range-based `for` (`const auto&` or `auto&&`) over `foreach`.
+- `auto` only in function bodies to avoid repetition, never in signatures.
+- Sparingly: lambdas, default member initializers, move constructors, rvalue references,
+  `noexcept` (special members only), `[[nodiscard]]` (only if ignoring the result is a bug).
+
 ## Key Architecture
 
 - **ControlObject/ControlProxy**: `[Group], key_name` inter-component communication.
