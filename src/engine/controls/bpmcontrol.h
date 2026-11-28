@@ -36,14 +36,11 @@ class BpmControl : public EngineControl {
     // further adjusted if bpmcontrol discovers that the tracks have fallen
     // out of sync.
     double calcSyncedRate(double userTweak);
-    // Get the phase offset from the specified position.
-    mixxx::audio::FramePos getNearestPositionInPhase(
-            mixxx::audio::FramePos thisPosition,
-            bool respectLoops,
-            bool playing);
+    /// Returns the position this deck has to be at to be in phase with its
+    /// sync target, including the user offsets. Does not take loops into
+    /// account.
     mixxx::audio::FramePos getBeatMatchPosition(
             mixxx::audio::FramePos thisPosition,
-            bool respectLoops,
             bool playing);
     /// getBeatDistance is adjusted to include the user offset so it's
     /// transparent to other decks.
