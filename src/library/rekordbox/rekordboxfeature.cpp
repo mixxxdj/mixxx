@@ -1004,14 +1004,13 @@ void readAnalyze(TrackPointer track,
                     }
                 } break;
                 case rekordbox_anlz_t::CUE_LIST_TYPE_HOT_CUES: {
-                    const bool isLoop =
-                            cueEntry->type() == rekordbox_anlz_t::CUE_ENTRY_TYPE_LOOP;
-                    const auto endPosition = isLoop
-                            ? anlzLoopEndFrame(
-                                      cueEntry->loop_time(), timingOffset, sampleRateKhz)
-                            : mixxx::audio::kInvalidFramePos;
-                    if (isLoop && endPosition <= position) {
-                        break;
+                    auto endPosition = mixxx::audio::kInvalidFramePos;
+                    if (cueEntry->type() == rekordbox_anlz_t::CUE_ENTRY_TYPE_LOOP) {
+                        endPosition = anlzLoopEndFrame(
+                                cueEntry->loop_time(), timingOffset, sampleRateKhz);
+                        if (endPosition <= position) {
+                            break;
+                        }
                     }
                     int hotCueIndex = static_cast<int>(cueEntry->hot_cue() - 1);
                     if (hotCueIndex > lastHotCueIndex) {
@@ -1079,14 +1078,14 @@ void readAnalyze(TrackPointer track,
                     }
                 } break;
                 case rekordbox_anlz_t::CUE_LIST_TYPE_HOT_CUES: {
-                    const bool isLoop =
-                            cueExtendedEntry->type() == rekordbox_anlz_t::CUE_ENTRY_TYPE_LOOP;
-                    const auto endPosition = isLoop
-                            ? anlzLoopEndFrame(
-                                      cueExtendedEntry->loop_time(), timingOffset, sampleRateKhz)
-                            : mixxx::audio::kInvalidFramePos;
-                    if (isLoop && endPosition <= position) {
-                        break;
+                    auto endPosition = mixxx::audio::kInvalidFramePos;
+                    if (cueExtendedEntry->type() ==
+                            rekordbox_anlz_t::CUE_ENTRY_TYPE_LOOP) {
+                        endPosition = anlzLoopEndFrame(
+                                cueExtendedEntry->loop_time(), timingOffset, sampleRateKhz);
+                        if (endPosition <= position) {
+                            break;
+                        }
                     }
                     int hotCueIndex = static_cast<int>(cueExtendedEntry->hot_cue() - 1);
                     if (hotCueIndex > lastHotCueIndex) {
