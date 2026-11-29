@@ -17,6 +17,16 @@ using RubberBand::RubberBandStretcher;
 #define RUBBERBANDV3 (RUBBERBAND_API_MAJOR_VERSION >= 3 || \
         (RUBBERBAND_API_MAJOR_VERSION == 2 && RUBBERBAND_API_MINOR_VERSION >= 7))
 
+namespace {
+
+// The slowest tempo ratio that is passed on to the RubberBand R2 engine.
+// Below 1/256, RubberBand's input increment becomes 0, which it divides by
+// (SIGFPE), see https://github.com/mixxxdj/mixxx/issues/7238
+// 1/128 is the next power of two above this crashing value.
+constexpr double kLowerRateLimit = 1.0 / 128.0;
+
+} // namespace
+
 EngineBufferScaleRubberBand::EngineBufferScaleRubberBand(
         ReadAheadManager* pReadAheadManager)
         : m_pReadAheadManager(pReadAheadManager),
@@ -48,7 +58,6 @@ void EngineBufferScaleRubberBand::setScaleParameters(double baseRate,
 
     double tempoRatioAbs = fabs(*pTempoRatio);
     if (runningEngineVersion() == 2) {
-        constexpr double kLowerRateLimit = 1.0 / 128.0;
         if (tempoRatioAbs < kLowerRateLimit) {
             // Let the caller know we ignored their speed.
             tempoRatioAbs = *pTempoRatio = 0;
