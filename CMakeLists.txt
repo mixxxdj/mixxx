@@ -3084,7 +3084,6 @@ if(BUILD_TESTING)
     src/test/trackreftest.cpp
     src/test/trackupdate_test.cpp
     src/test/uuid_test.cpp
-    src/test/vinylcontrolxwaxsavitzkygolaytest.cpp
     src/test/wbatterytest.cpp
     src/test/wpushbutton_test.cpp
     src/test/wwidgetstack_test.cpp
@@ -5583,7 +5582,9 @@ if(VINYLCONTROL)
   if(BUILD_TESTING)
     target_sources(
       mixxx-test
-      PRIVATE src/test/matrixapitest.cpp src/test/savitzkygolaytest.cpp
+      PRIVATE
+        src/test/matrixapitest.cpp
+        src/test/vinylcontrolxwaxsavitzkygolaytest.cpp
     )
     target_link_libraries(mixxx-test PRIVATE mixxx-xwax)
   endif()
