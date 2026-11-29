@@ -8,6 +8,60 @@
 #include "util/math.h"
 #include "util/sample.h"
 
+namespace {
+
+struct RateRamp {
+    double rateDelta;
+    double rateAdd;
+    double rateDeltaAbs;
+};
+
+bool directionChanged(const double rate1, const double rate2) {
+    return (rate1 * rate2 < 0);
+}
+
+void interpolateFrame(CSAMPLE* pOutput,
+        const CSAMPLE* pFloorSample,
+        const CSAMPLE* pCeilSample,
+        const CSAMPLE_GAIN frac,
+        const int chCount) {
+    for (int chIdx = 0; chIdx < chCount; chIdx++) {
+        pOutput[chIdx] = pFloorSample[chIdx] +
+                frac * (pCeilSample[chIdx] - pFloorSample[chIdx]);
+    }
+}
+
+// Returns the number of track frames that are consumed to fill a buffer of
+// bufferSizeFrames while the rate ramps linearly, starting at rateOld and
+// changing by rateDelta per output frame.
+// Output frame i advances the track position by (rateOld + i * rateDelta), so
+// the sum over all N = bufferSizeFrames output frames is the arithmetic series
+//   N * rateOld + rateDelta * (N - 1) * N / 2
+double estimateFramesNeeded(const SINT bufferSizeFrames,
+        const double rateOld,
+        const double rateDelta) {
+    double frames = static_cast<double>(bufferSizeFrames - 1) *
+            static_cast<double>(bufferSizeFrames) / 2.0;
+    frames *= rateDelta;
+    frames += rateOld * static_cast<double>(bufferSizeFrames);
+
+    return fabs(frames);
+}
+
+RateRamp setupRateRamp(const double rateOld,
+        const double rateNew,
+        const double rateDiff,
+        const SINT bufferSizeFrames) {
+    const double rateDelta = rateDiff / static_cast<double>(bufferSizeFrames);
+    const double rateAdd = fabs(rateOld);
+    const double rateDeltaAbs =
+            rateOld < 0 || rateNew < 0 ? -rateDelta : rateDelta;
+
+    return {rateDelta, rateAdd, rateDeltaAbs};
+}
+
+} // namespace
+
 EngineBufferScaleLinear::EngineBufferScaleLinear(ReadAheadManager *pReadAheadManager)
     : m_pReadAheadManager(pReadAheadManager),
       m_bufferInt(SampleUtil::alloc(kiLinearScaleReadAheadLength)),
@@ -60,10 +114,6 @@ void EngineBufferScaleLinear::clear() {
     m_bufferIntSize = 0;
     m_dNextFrame = 0;
     onSignalChanged();
-}
-
-static inline bool directionChanged(const double rate1, const double rate2) {
-    return (rate1 * rate2 < 0);
 }
 
 // Determine if we're changing directions (scratching) and then perform
@@ -219,52 +269,6 @@ SINT EngineBufferScaleLinear::do_copy(CSAMPLE* buf, SINT bufSize) {
     }
 
     return readSamples;
-}
-
-static inline void interpolateFrame(CSAMPLE* pOutput,
-        const CSAMPLE* pFloorSample,
-        const CSAMPLE* pCeilSample,
-        const CSAMPLE_GAIN frac,
-        const int chCount) {
-    for (int chIdx = 0; chIdx < chCount; chIdx++) {
-        pOutput[chIdx] = pFloorSample[chIdx] +
-                frac * (pCeilSample[chIdx] - pFloorSample[chIdx]);
-    }
-}
-
-// Returns the number of track frames that are consumed to fill a buffer of
-// bufferSizeFrames while the rate ramps linearly, starting at rateOld and
-// changing by rateDelta per output frame.
-// Output frame i advances the track position by (rateOld + i * rateDelta), so
-// the sum over all N = bufferSizeFrames output frames is the arithmetic series
-//   N * rateOld + rateDelta * (N - 1) * N / 2
-static inline double estimateFramesNeeded(const SINT bufferSizeFrames,
-        const double rateOld,
-        const double rateDelta) {
-    double frames = static_cast<double>(bufferSizeFrames - 1) *
-            static_cast<double>(bufferSizeFrames) / 2.0;
-    frames *= rateDelta;
-    frames += rateOld * static_cast<double>(bufferSizeFrames);
-
-    return fabs(frames);
-}
-
-struct RateRamp {
-    double rateDelta;
-    double rateAdd;
-    double rateDeltaAbs;
-};
-
-static inline RateRamp setupRateRamp(const double rateOld,
-        const double rateNew,
-        const double rateDiff,
-        const SINT bufferSizeFrames) {
-    const double rateDelta = rateDiff / static_cast<double>(bufferSizeFrames);
-    const double rateAdd = fabs(rateOld);
-    const double rateDeltaAbs =
-            rateOld < 0 || rateNew < 0 ? -rateDelta : rateDelta;
-
-    return {rateDelta, rateAdd, rateDeltaAbs};
 }
 
 void EngineBufferScaleLinear::do_refill_buffer(double rate,
