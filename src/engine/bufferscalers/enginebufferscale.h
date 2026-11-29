@@ -4,13 +4,17 @@
 
 #include "audio/signalinfo.h"
 
-constexpr double kMaxTempoRatio = 100.0;
-constexpr double kMinTempoRatio = 0.010;
+// Limits for the absolute tempo ratio, the ratio of track seconds to real
+// seconds, see EngineBufferScale::setScaleParameters().
 
-// I'll hurt you if you change kMinTempoRatio. SoundTouch freaks out and
-// just gives us stuttering if you set the speed to be lower than this.
-// This took me ages to figure out.
-// -- Albert July 17, 2010.
+// The upper limit is far above any regular playback tempo, to leave room for
+// the very high instantaneous velocities of advanced scratching and spin-backs.
+constexpr double kMaxTempoRatio = 100.0;
+
+// The lower limit is the slowest tempo SoundTouch can handle. Below it,
+// SoundTouch only produces stuttering, so slower tempo ratios are treated as
+// a stopped deck. The value has been determined empirically (Albert, 2010).
+constexpr double kMinTempoRatio = 0.010;
 
 class EngineBufferScale : public QObject {
     Q_OBJECT
