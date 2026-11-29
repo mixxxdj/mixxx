@@ -224,7 +224,7 @@ SINT EngineBufferScaleLinear::do_copy(CSAMPLE* buf, SINT bufSize) {
 static inline void interpolateFrame(CSAMPLE* pOutput,
         const CSAMPLE* pFloorSample,
         const CSAMPLE* pCeilSample,
-        const CSAMPLE frac,
+        const CSAMPLE_GAIN frac,
         const int chCount) {
     for (int chIdx = 0; chIdx < chCount; chIdx++) {
         pOutput[chIdx] = pFloorSample[chIdx] +
@@ -411,8 +411,8 @@ double EngineBufferScaleLinear::do_scale(CSAMPLE* buf, SINT bufSize) {
 
         // For the current index, what percentage is it
         // between the previous and the next?
-        CSAMPLE frac = static_cast<CSAMPLE>(m_dCurrentFrame) -
-                static_cast<CSAMPLE>(currentFrameFloor);
+        CSAMPLE_GAIN frac = static_cast<CSAMPLE_GAIN>(m_dCurrentFrame) -
+                static_cast<CSAMPLE_GAIN>(currentFrameFloor);
 
         // Perform linear interpolation
         interpolateFrame(&buf[i], m_floorSample.data(), m_ceilSample.data(), frac, chCount);
