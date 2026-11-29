@@ -232,6 +232,12 @@ static inline void interpolateFrame(CSAMPLE* pOutput,
     }
 }
 
+// Returns the number of track frames that are consumed to fill a buffer of
+// bufferSizeFrames while the rate ramps linearly, starting at rateOld and
+// changing by rateDelta per output frame.
+// Output frame i advances the track position by (rateOld + i * rateDelta), so
+// the sum over all N = bufferSizeFrames output frames is the arithmetic series
+//   N * rateOld + rateDelta * (N - 1) * N / 2
 static inline double estimateFramesNeeded(const SINT bufferSizeFrames,
         const double rateOld,
         const double rateDelta) {
