@@ -127,7 +127,7 @@ QModelIndex SidebarModel::index(int row, int column,
             // We have selected an item within the childmodel
             // This item has always an internal pointer of (sub)type TreeItem
             TreeItem* pTreeItem = static_cast<TreeItem*>(parent.internalPointer());
-            if (row < pTreeItem->childRows()) {
+            if (row >= 0 && row < pTreeItem->childRows()) {
                 return createIndex(row, column, pTreeItem->child(row));
             } else {
                 // Otherwise this row might have been removed just now
