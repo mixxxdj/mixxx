@@ -126,9 +126,6 @@ EncoderFdkAac::EncoderFdkAac(EncoderCallback* pCallback)
             !aacEncEncode ||
             !aacEncInfo ||
             !aacEncoder_SetParam) {
-        m_pLibrary->unload();
-        m_pLibrary = nullptr;
-
         kLogger.warning() << "Failed to load AAC encoder library: Interface of"
                           << m_pLibrary->fileName() << "is not as expected";
 
@@ -138,6 +135,9 @@ EncoderFdkAac::EncoderFdkAac(EncoderCallback* pCallback)
         kLogger.debug() << "aacEncEncode:" << reinterpret_cast<void*>(aacEncEncode);
         kLogger.debug() << "aacEncInfo:" << reinterpret_cast<void*>(aacEncInfo);
         kLogger.debug() << "aacEncoder_SetParam:" << reinterpret_cast<void*>(aacEncoder_SetParam);
+
+        m_pLibrary->unload();
+        m_pLibrary = nullptr;
         return;
     }
 
