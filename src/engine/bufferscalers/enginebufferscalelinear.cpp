@@ -121,29 +121,31 @@ double EngineBufferScaleLinear::do_direction_change(
     if (iNextSample >= 0 && iNextSample + chCount <= m_bufferIntSize) {
         SampleUtil::copy(m_floorSampleOld.data(), &m_bufferInt[iNextSample], chCount);
     } else {
+        // The next frame is not in the internal buffer. This happens when the
+        // buffer has been consumed up to its last frame, or when it is empty
+        // because the RAMAN had nothing to deliver. There is no sample to
+        // continue from, so fall back to silence.
         SampleUtil::clear(m_floorSampleOld.data(), chCount);
     }
 
-    // if the buffer has extra samples, do a read so RAMAN ends up back where
-    // it should be
-    SINT iCurSample = getOutputSignal().frames2samples(static_cast<SINT>(ceil(m_dCurrentFrame)));
-    SINT extraSamples = m_bufferIntSize - iCurSample - getOutputSignal().getChannelCount();
+    // if the buffer has extra frames, do a read so RAMAN ends up back where
+    // it should be.
+    // The frame at ceil(m_dCurrentFrame) is the last one that has been used
+    // for the interpolation, so it does not count as extra. Only the frames
+    // behind it have been read ahead without being played.
+    const auto iCurFrame = static_cast<SINT>(ceil(m_dCurrentFrame));
+    const SINT extraFrames = getOutputSignal().samples2frames(m_bufferIntSize) - iCurFrame - 1;
 
-    if (extraSamples > 0) {
-        if (extraSamples % getOutputSignal().getChannelCount() != 0) {
-            // extra samples should include the whole frame
-            extraSamples -= extraSamples % getOutputSignal().getChannelCount();
-            extraSamples += getOutputSignal().getChannelCount();
-        }
-
-        // qDebug() << "extra samples" << extra_samples;
-
-        SINT next_samples_read = m_pReadAheadManager->getNextSamples(
-                rateNew, m_bufferInt, extraSamples, getOutputSignal().getChannelCount());
+    if (extraFrames > 0) {
+        SINT next_samples_read = m_pReadAheadManager->getNextSamples(rateNew,
+                m_bufferInt,
+                getOutputSignal().frames2samples(extraFrames),
+                getOutputSignal().getChannelCount());
         framesRead += static_cast<double>(getOutputSignal().samples2frames(next_samples_read));
     }
 
-    // force a buffer read:
+    // force a buffer read, because the internal buffer holds samples that have
+    // been read in the old direction. They cannot be reused for the new one.
     m_bufferIntSize = 0;
 
     // make sure the indexes stay correct for interpolation
