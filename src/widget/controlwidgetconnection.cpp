@@ -37,7 +37,11 @@ ControlWidgetConnection::ControlWidgetConnection(
         : m_pWidget(pBaseWidget),
           m_pValueTransformer(pTransformer) {
     m_pControl = new ControlProxy(key, this, ControlFlag::NoAssertIfMissing);
-    m_pControl->connectValueChanged(this, &ControlWidgetConnection::slotControlValueChanged);
+    // A change from another thread is delivered queued and may arrive after the
+    // control has been set again on this thread, so always pass the current value.
+    m_pControl->connectValueChanged(this, [this] {
+        slotControlValueChanged(m_pControl->get());
+    });
 }
 
 void ControlWidgetConnection::setControlParameter(double parameter) {

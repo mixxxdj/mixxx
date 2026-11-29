@@ -2153,6 +2153,7 @@ if(BUILD_TESTING)
     src/test/controlobjectaliastest.cpp
     src/test/controlobjectscripttest.cpp
     src/test/controlpotmetertest.cpp
+    src/test/controlwidgetconnection_test.cpp
     src/test/coreservicestest.cpp
     src/test/coverartcache_test.cpp
     src/test/coverartutils_test.cpp
