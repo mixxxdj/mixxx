@@ -191,6 +191,7 @@ DlgAbout::DlgAbout()
             << "v1vendi"
             << "Wouter Doeland"
             << "muskan-creates352"
+            << "0cwa"
             << "Nicolas Predella"
             << "JCCoynel"
             << "Konstantin Smirnov"

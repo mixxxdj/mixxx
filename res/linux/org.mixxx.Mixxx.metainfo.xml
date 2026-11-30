@@ -96,8 +96,8 @@
   Do not edit it manually.
   -->
   <releases>
-    <release version="2.7.0" type="development" date="2026-11-20" timestamp="1795210395"/>
-    <release version="2.6.0" type="development" date="2026-11-20" timestamp="1795210395">
+    <release version="2.7.0" type="development" date="2026-11-29" timestamp="1795950901"/>
+    <release version="2.6.0" type="development" date="2026-11-29" timestamp="1795950901">
       <description>
  <p>
   STEM File Support
@@ -1076,7 +1076,7 @@
  </ul>
 </description>
     </release>
-    <release version="2.5.7" type="development" date="2026-11-20" timestamp="1795210395">
+    <release version="2.5.7" type="development" date="2026-11-29" timestamp="1795950901">
       <description>
  <p>
   Controller Mappings
@@ -1182,8 +1182,18 @@
    #13624
   </li>
   <li>
-   Recordbox: fix empty library when sorting for key
+   Rekordbox: fix shade of red track color
+   #17576
+  </li>
+  <li>
+   Rekordbox: fix importing loop cues
+   #17578
+   #16986
+  </li>
+  <li>
+   Recordbox and Serato: fix empty library when sorting for key
    #17484
+   #17535
   </li>
   <li>
    Track table header: throw warning when storing the state fails
@@ -1222,6 +1232,11 @@
    Fix hiding tracks when removing a music directory
    #17457
    #14790
+  </li>
+  <li>
+   Don't lose the library directory when relinking it into itself
+   #17561
+   #17560
   </li>
  </ul>
  <p>
@@ -1654,7 +1669,7 @@
  </ul>
 </description>
     </release>
-    <release version="2.5.5" type="development" date="2026-11-20" timestamp="1795210395">
+    <release version="2.5.5" type="development" date="2026-11-29" timestamp="1795950901">
       <description>
  <p>
   Note: Version 2.5.5 has been skipped following an issue in the release workflow.
