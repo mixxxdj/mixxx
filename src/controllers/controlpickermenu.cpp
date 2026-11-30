@@ -497,26 +497,20 @@ ControlPickerMenu::ControlPickerMenu(QWidget* pParent)
     pPitchMenu->addSeparator();
     addDeckAndSamplerControl("sync_key",
             tr("Sync Key"),
-            tr("The first deck to sync lights the crown and keeps its "
-               "key. Turning sync off removes the crown. Another synced "
-               "deck matches the leader and follows later pitch changes. "
-               "Hold to keep matching."),
+            tr("Mark a song's key as the key leader so other "
+               "key-synced decks follow pitch changes."),
             pPitchMenu);
     addDeckAndSamplerControl("match_key",
             tr("Match Key Once"),
-            tr("Matches musical key once and does not latch."),
+            tr("Manually match musical key once."),
             pPitchMenu);
     addDeckAndSamplerControl("sync_key_leader",
             tr("Key Leader"),
-            tr("Key crown, the same light the beat leader uses. Turning "
-               "it on enables key sync and does not change this deck's "
-               "key. Only one deck wears it."),
+            tr("Use this song's key for any other key-synced tracks."),
             pPitchMenu);
     addDeckAndSamplerControl("reset_key",
             tr("Reset Key"),
-            tr("Resets the key to the original. The leader keeps sync "
-               "and other synced decks follow. Any other deck turns "
-               "sync off."),
+            tr("Reset the song's key to the original."),
             pPitchMenu);
     addDeckAndSamplerControl("keylock", tr("Keylock"), tr("Toggle keylock mode"), pPitchMenu);
 

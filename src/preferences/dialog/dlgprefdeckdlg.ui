@@ -638,7 +638,7 @@ You can always drag-and-drop tracks on screen to clone a deck.</string>
         <item row="8" column="1" colspan="2">
          <widget class="QCheckBox" name="checkBoxAutoHarmonizeOnLoad">
           <property name="toolTip">
-           <string>When AutoDJ or you load a track onto a main deck, pitch that deck to a compatible key of the crowned leader, or of the other main deck if no leader is set. The stored file key is not changed. Click Match Key once to match now. Hold it to keep matching each new track, and use the crown to choose the leader. Turning Exact key on uses the same key instead.</string>
+           <string>When AutoDJ loads a track or a track is manually loaded onto the main deck, auto-harmonize the song to the key leader, or the other main deck if no key leader is set.</string>
           </property>
           <property name="text">
            <string>Auto-harmonize key to previous song when a track is loaded</string>
@@ -658,10 +658,10 @@ You can always drag-and-drop tracks on screen to clone a deck.</string>
         <item row="9" column="1" colspan="2">
          <widget class="QCheckBox" name="checkBoxExactKeyMatch">
           <property name="toolTip">
-           <string>Key Sync, Match Key, and auto-harmonize pitch to the same key instead of a Circle-of-Fifths compatible key. The loaded track stays major or minor. Off keeps the harmonic match. The stored file key is not changed.</string>
+           <string>Match the other deck's exact key with Key Sync or Match Key instead of a compatible key.</string>
           </property>
           <property name="text">
-           <string>Match the other deck's key exactly</string>
+           <string>Match the other deck's exact key with Key Sync or Match Key</string>
           </property>
          </widget>
         </item>

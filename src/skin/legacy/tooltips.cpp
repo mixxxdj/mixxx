@@ -670,48 +670,43 @@ void Tooltips::addStandardTooltips() {
 
     add("sync_key")
             << tr("Sync Key")
-            << QString("%1: %2").arg(leftClick, tr("The first deck lights the crown and "
-                                                   "keeps its key. If another deck already "
-                                                   "has the crown, this deck matches that leader. "
-                                                   "Turning sync off removes the crown."))
-            << tr("Hold to keep matching the leader, including when its pitch changes.")
+            << QString("%1: %2").arg(leftClick, tr("The first deck sets itself as the key leader. "
+                                                   "If another deck is already set, this deck "
+                                                   "matches that leader."))
+            << tr("Hold to keep matching the key leader, including when its pitch changes.")
             << QString("%1: %2").arg(rightClick, tr("While sync is off, hold to activate it "
-                                                   "the same way as a left-click. "
-                                                   "While sync is on, this does nothing."));
+                                                   "the same way as a left-click."));
 
     // TODO(owen): find a better phrase for "the other deck"
     add("match_reset_key")
             << tr("Match and Reset Key")
-            << QString("%1: %2").arg(leftClick, tr("Sets the pitch to a key that allows "
+            << QString("%1: %2").arg(leftClick, tr("Set the pitch to a key that allows "
                                                    "a harmonic transition from the other track. "
                                                    "Requires a detected key on both "
                                                    "involved decks."))
-            << QString("%1: %2").arg(rightClick, tr("Resets the key to the original track key. "
+            << QString("%1: %2").arg(rightClick, tr("Reset the key to the original track key. "
                                                    "The leader keeps key sync, and other "
-                                                   "synced decks follow. Any other deck "
-                                                   "turns key sync off."));
+                                                   "synced decks follow. Otherwise, it turns "
+                                                   "key sync off."));
 
     add("sync_reset_key")
             << tr("Sync and Reset Key")
-            << QString("%1: %2").arg(leftClick, tr("The first deck lights the crown and "
-                                                   "keeps its key. If another deck already "
-                                                   "has the crown, this deck matches that leader. "
-                                                   "Turning sync off removes the crown."))
-            << tr("Hold to keep matching the leader, including when its pitch changes.")
+            << QString("%1: %2").arg(leftClick, tr("The first deck sets itself as the key leader. "
+                                                   "If another deck is already set, this deck "
+                                                   "matches that leader."))
+            << tr("Hold to keep matching the key leader, including when its pitch changes.")
             << QString("%1: %2").arg(rightClick, tr("Resets the key to the original track key. "
                                                    "The leader keeps key sync, and other "
-                                                   "synced decks follow. Any other deck "
-                                                   "turns key sync off."));
+                                                   "synced decks follow. Otherwise, it turns "
+                                                   "key sync off."));
 
     add("sync_key_leader") << tr("Key Leader")
-                           << tr("Turns on the key crown and key sync. "
-                                 "Clicking the lit crown leaves it on, "
-                                 "the same as the beat leader.")
-                           << tr("Only one deck wears the crown. Other decks "
-                                 "with key sync on match this key.")
+                           << tr("Turns on key sync")
+                           << tr("Only one deck can be marked as a key leader. "
+                                 "Other decks with key sync on match this key.")
                            << tr("Changing this deck's key updates those decks.")
                            << tr("Turn key sync off to remove the crown. "
-                                 "Taking the crown does not change this key.");
+                                 "Turning off key sync does not change this key.");
 
     add("sync_leader")
             << tr("Enable Sync Leader")

@@ -763,7 +763,8 @@ TEST_F(MixxxTest, HarmonizePreferenceIsOnDecksPage) {
     ASSERT_NE(pExact, nullptr);
     ASSERT_NE(pLabel, nullptr);
     EXPECT_EQ(QStringLiteral("Exact key"), pLabel->text());
-    EXPECT_EQ(QStringLiteral("Match the other deck's key exactly"), pExact->text());
+    EXPECT_EQ(QStringLiteral("Match the other deck's exact key with Key Sync or Match Key"),
+            pExact->text());
     EXPECT_FALSE(pExact->isChecked());
     EXPECT_FALSE(config()->getValue<bool>(kExactKeyMatchConfigKey, false));
     EXPECT_FALSE(KeyControl::exactKeyMatchEnabled(config()));
