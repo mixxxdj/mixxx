@@ -39,6 +39,7 @@ class VinylControlXwax : public VinylControl {
 
   private:
     void syncPosition();
+    void switchToAbsoluteMode();
     void togglePlayButton(bool on);
     bool checkEnabled(bool was, bool is);
     void doTrackSelection(bool valid_pos, double pitch, double position);
@@ -83,10 +84,15 @@ class VinylControlXwax : public VinylControl {
     // Whether to force a resync on the next analysis loop.
     bool m_bForceResync;
 
-    // Optional automatic REL -> CONST -> ABS needle-drop fallback.
+    // Whether automatic needle-drop switching is enabled in preferences.
     bool m_bAutoRelToAbsEnabled;
-    bool m_bAutoRelToAbsPending;
+    // Completed track-load requests are consumed once per vinyl processor.
+    PollingControlProxy m_autoRelToAbsLoad;
+    double m_lastAutoRelToAbsLoad;
+    // Whether the detector has acquired a valid physical timecode position.
     bool m_bHavePreviousVinylPosition;
+    // Expected physical vinyl position in seconds, independent of track seeks.
+    double m_expectedVinylPosition;
 
     // The Vinyl Control mode and the previous mode.
     int m_iVCMode;

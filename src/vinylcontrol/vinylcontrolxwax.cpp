@@ -24,6 +24,7 @@
 
 namespace {
 constexpr int kChannels = 2;
+constexpr double kNeedleDropThresholdSeconds = 1.0;
 } // namespace
 
 // Sample threshold below which we consider there to be no signal.
@@ -46,8 +47,10 @@ VinylControlXwax::VinylControlXwax(UserSettingsPointer pConfig, const QString& g
           m_bForceResync(false),
           m_bAutoRelToAbsEnabled(m_pConfig->getValue<bool>(
                   ConfigKey(VINYL_PREF_KEY, "auto_rel_to_abs_needle_drop"), false)),
-          m_bAutoRelToAbsPending(false),
+          m_autoRelToAbsLoad(group, QStringLiteral("vinylcontrol_auto_rel_to_abs_load")),
+          m_lastAutoRelToAbsLoad(m_autoRelToAbsLoad.get()),
           m_bHavePreviousVinylPosition(false),
+          m_expectedVinylPosition(0.0),
           m_iVCMode(static_cast<int>(mode->get())),
           m_iOldVCMode(MIXXX_VCMODE_ABSOLUTE),
           m_dOldFilePos(0.0),
@@ -295,8 +298,14 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
         establishQuality(dVinylPitch);
     }
 
+    // Consume each completed load once, even when vinyl control is disabled.
+    const double loadRequest = m_autoRelToAbsLoad.get();
+    const bool trackLoadRequested = loadRequest != m_lastAutoRelToAbsLoad;
+    m_lastAutoRelToAbsLoad = loadRequest;
+
     //are we even playing and enabled at all?
     if (!m_bIsEnabled) {
+        m_bHavePreviousVinylPosition = false;
         return;
     }
 
@@ -308,7 +317,7 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
     // TODO(rryan): Should we calculate the true duration to check if it
     // changed?  It's just an extra division by trackSampleRate.
     double duration_inaccurate = duration->get();
-    if (duration_inaccurate != m_dOldDurationInaccurate) {
+    if (trackLoadRequested || duration_inaccurate != m_dOldDurationInaccurate) {
         m_bForceResync = true;
         m_dOldDurationInaccurate = duration_inaccurate;
         m_dOldDuration = trackSamples->get() / 2 / trackSampleRate->get();
@@ -357,44 +366,35 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
         }
     }
 
-    // Complete the second phase of the automatic REL -> CONST -> ABS
-    // transition on the next analysis cycle. Playback is not toggled.
-    if (m_bAutoRelToAbsPending) {
-        m_bAutoRelToAbsPending = false;
-        m_iVCMode = MIXXX_VCMODE_ABSOLUTE;
-        mode->set(static_cast<double>(m_iVCMode));
-        m_bForceResync = true;
+    if (m_bAutoRelToAbsEnabled && trackLoadRequested &&
+            m_iVCMode == MIXXX_VCMODE_RELATIVE) {
+        switchToAbsoluteMode();
     }
 
-    // The one-second threshold is based on consecutive timecode positions,
-    // never on Mixxx's looped track-playback position. Loop repetition and
-    // loop length therefore do not accumulate toward the threshold.
-    const double vinylDisplacement =
-            std::fabs(m_dVinylPosition - m_dVinylPositionOld);
-    const bool needleDropDetected = vinylDisplacement >= 1.0;
-    const bool loopActive = loopEnabled->toBool();
-    // A running loop alone suppresses fallback; a detected needle drop is
-    // still eligible during the loop and will disable it when triggered.
-    const bool fallbackTriggered = needleDropDetected;
-
-    if (m_bAutoRelToAbsEnabled &&
-            m_bHavePreviousVinylPosition &&
-            bHaveSignal &&
-            m_iPosition != -1 &&
-            m_fTimecodeQuality >= 0.5f &&
-            m_iVCMode == MIXXX_VCMODE_RELATIVE &&
-            fallbackTriggered &&
-            !scratching->toBool() &&
-            !reverseButton->toBool() &&
-            cueing->toBool() == MIXXX_RELATIVE_CUE_OFF) {
-        // Disable Beatloop only when the qualifying needle drop triggers.
-        if (loopActive) {
-            loopEnabled->set(0.0);
+    if (m_bAutoRelToAbsEnabled && m_iVCMode == MIXXX_VCMODE_RELATIVE) {
+        // Predict physical vinyl movement during timecode dropouts without
+        // using the track position, which can jump when a loop wraps.
+        if (m_bHavePreviousVinylPosition && bHaveSignal) {
+            m_expectedVinylPosition += dVinylPitch * nFrames * timecoder.dt;
         }
-        m_iOldVCMode = m_iVCMode;
-        m_iVCMode = MIXXX_VCMODE_CONSTANT;
-        mode->set(static_cast<double>(m_iVCMode));
-        m_bAutoRelToAbsPending = true;
+        if (bHaveSignal && m_iPosition != -1) {
+            const bool needleDropDetected = m_bHavePreviousVinylPosition &&
+                    std::fabs(m_dVinylPosition - m_expectedVinylPosition) >=
+                            kNeedleDropThresholdSeconds;
+            m_expectedVinylPosition = m_dVinylPosition;
+            m_bHavePreviousVinylPosition = true;
+
+            if (needleDropDetected && m_fTimecodeQuality >= 0.5f &&
+                    !m_bAtRecordEnd &&
+                    m_iPosition <= static_cast<int>(m_uiSafeZone) &&
+                    !scratching->toBool() && !reverseButton->toBool() &&
+                    cueing->get() == MIXXX_RELATIVE_CUE_OFF) {
+                switchToAbsoluteMode();
+            }
+        }
+    } else {
+        // Arm the detector with a fresh position when entering relative mode.
+        m_bHavePreviousVinylPosition = false;
     }
 
     //if looping has been enabled, don't allow absolute mode
@@ -537,7 +537,6 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
             }
 
             m_dVinylPositionOld = m_dVinylPosition;
-            m_bHavePreviousVinylPosition = true;
         } else {
             //POSITION: NO  PITCH: YES
             //if we don't have valid position, we're not playing so reset time to current
@@ -713,7 +712,19 @@ double VinylControlXwax::checkSteadyPitch(double pitch, double time) {
     return m_pSteadySubtle->check(pitch, time);
 }
 
-//Synchronize Mixxx's position to the position of the timecoded vinyl.
+void VinylControlXwax::switchToAbsoluteMode() {
+    if (loopEnabled->toBool()) {
+        loopEnabled->set(0.0);
+    }
+    // Automatic transitions explicitly request a seek to the physical vinyl
+    // position, unlike a manual mode change during playback.
+    m_iVCMode = MIXXX_VCMODE_ABSOLUTE;
+    mode->set(static_cast<double>(m_iVCMode));
+    m_bForceResync = true;
+    m_bHavePreviousVinylPosition = false;
+}
+
+// Synchronize Mixxx's position to the position of the timecoded vinyl.
 void VinylControlXwax::syncPosition() {
     //qDebug() << "sync position" << m_dVinylPosition / m_dOldDuration;
     // VinylPos in seconds / total length of song.
