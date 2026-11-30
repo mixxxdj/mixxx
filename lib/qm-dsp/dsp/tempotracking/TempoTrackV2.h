@@ -80,7 +80,7 @@ private:
     // Autocorrelation of the detection function frames with FFTW.
     class Autocorrelation;
     void get_rcf(const d_vec_t &dfframe, const d_vec_t &wv, d_vec_t &rcf,
-                 Autocorrelation &autocorrelation);
+                 Autocorrelation *autocorrelation);
     void viterbi_decode(const d_mat_t &rcfmat, const d_vec_t &wv, i_vec_t &bp);
     int get_max_ind(const d_vec_t &df);
     void normalise_vec(d_vec_t &df);

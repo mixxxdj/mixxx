@@ -32,19 +32,24 @@ using std::vector;
 
 namespace {
 
-// The largest product a[k] * b[k] for 0 <= k < n, with k the first index where
-// it occurs. As in a search for a larger value starting from 0, it is 0 with
-// k = -1 if no product is positive.
-double max_product(const double *a, const double *b, int n, int &k)
+// The largest product a[k] * b[k] for 0 <= k < n, with *index = k the first
+// index where it occurs. As in a search for a larger value starting from 0, it
+// is 0 with *index = -1 if no product is positive.
+double max_product(const double *a, const double *b, int n, int *index)
 {
     double maxval = 0.;
     for (int i = 0; i < n; i++) {
         maxval = std::max(maxval, a[i] * b[i]);
     }
-    k = -1;
-    for (int i = 0; maxval > 0. && i < n; i++) {
+
+    *index = -1;
+    if (maxval <= 0.) {
+        return maxval;
+    }
+
+    for (int i = 0; i < n; i++) {
         if (a[i] * b[i] == maxval) {
-            k = i;
+            *index = i;
             break;
         }
     }
@@ -83,23 +88,27 @@ public:
     Autocorrelation(const Autocorrelation&) = delete;
     Autocorrelation& operator=(const Autocorrelation&) = delete;
 
-    void compute(const vector<double> &frame, vector<double> &acf) {
+    void compute(const vector<double> &frame, vector<double> *acf) {
         for (int n = 0; n < m_length; n++) {
-            m_buffer[n] = float(frame[n]);
+            m_buffer[n] = static_cast<float>(frame[n]);
         }
+
         std::fill(m_buffer + m_length, m_buffer + m_fftSize, 0.f);
         fftwf_execute(m_forward);
+
         for (int i = 0; i <= m_fftSize / 2; i++) {
             const float re = m_spectrum[i][0];
             const float im = m_spectrum[i][1];
             m_spectrum[i][0] = re * re + im * im;
             m_spectrum[i][1] = 0.f;
         }
+
         // The unnormalised inverse transform scales by m_fftSize.
         fftwf_execute(m_backward);
+
         const double scale = 1. / m_fftSize;
         for (int lag = 0; lag < m_length; lag++) {
-            acf[lag] = m_buffer[lag] * scale / (m_length - lag);
+            (*acf)[lag] = m_buffer[lag] * scale / (m_length - lag);
         }
     }
 
@@ -258,7 +267,7 @@ TempoTrackV2::calculateBeatPeriod(const vector<double> &df,
 
         // Apply the resonator comb filter (RCF) bank to the window
         // The result is a vector of filter responses for different periods.
-        get_rcf(dfframe, wv, rcf, autocorrelation);
+        get_rcf(dfframe, wv, rcf, &autocorrelation);
 
         // Append the result to rcfmat as a new column 
         rcfmat.push_back(d_vec_t());
@@ -274,7 +283,7 @@ TempoTrackV2::calculateBeatPeriod(const vector<double> &df,
 
 void
 TempoTrackV2::get_rcf(const d_vec_t &dfframe_in, const d_vec_t &wv, d_vec_t &rcf,
-                      Autocorrelation &autocorrelation)
+                      Autocorrelation *autocorrelation)
 {
     // calculate autocorrelation function
     // then rcf
@@ -291,7 +300,7 @@ TempoTrackV2::get_rcf(const d_vec_t &dfframe_in, const d_vec_t &wv, d_vec_t &rcf
     
     d_vec_t acf(dfframe_len);
 
-    autocorrelation.compute(dfframe, acf);
+    autocorrelation->compute(dfframe, &acf);
 
     // now apply comb filtering
     int numelem = 4;
@@ -371,7 +380,7 @@ TempoTrackV2::viterbi_decode(const d_mat_t &rcfmat, const d_vec_t &wv, i_vec_t &
         for (std::size_t j = qmin; j < qmax; j++) {
             int k;
             const double maxval = max_product(&delta[t-1][qmin], &tmat[j][qmin],
-                                              int(qmax - qmin), k);
+                                              int(qmax - qmin), &k);
             delta[t][j] = maxval * rcfmat[t][j];
             psi[t][j] = k < 0 ? 0 : int(qmin) + k;
         }
@@ -497,13 +506,14 @@ TempoTrackV2::calculateBeats(const vector<double> &df,
         // to check for resonance using the txwt pattern.
         double vv = 0; // the maximum value, high if there is likely beat
         int xx = 0; // index of the maximum
+
         // txwt[j] weights cumscore[past + j]; only indices from 0 on count.
         const int past = i + prange_min;
         const int jstart = std::max(0, -past);
         if (jstart < txwt_len) {
             int k;
             vv = max_product(&txwt[jstart], &cumscore[past + jstart],
-                             txwt_len - jstart, k);
+                             txwt_len - jstart, &k);
             if (k >= 0) {
                 xx = past + jstart + k;
             }

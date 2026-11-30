@@ -43,6 +43,7 @@ class ComplexSpectralDifference {
     std::unique_ptr<std::complex<float>, FftwDeleter> m_pSpectrum;
     std::unique_ptr<fftwf_plan_s, FftwDeleter> m_pPlan;
     std::vector<float> m_window;
+
     /// Per bin: the magnitude of the previous spectrum, and the unit phasors
     /// of the previous spectrum and the one before.
     std::vector<double> m_previousMagnitude;
