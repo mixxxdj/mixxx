@@ -711,6 +711,11 @@ void BaseTrackPlayerImpl::slotTrackLoaded(TrackPointer pNewTrack,
         // Update the BPM and duration values that are stored in ControlObjects
         m_pDuration->set(m_pLoadedTrack->getDuration());
         m_pFileBPM->set(m_pLoadedTrack->getBpm());
+        // The crowned deck's new file key would retune every synced deck.
+        // AutoDJ should leave the song that is already playing as the leader.
+        if (isPendingAutoDjAutoload() && m_pChannel->isPrimaryDeck()) {
+            KeyControl::yieldKeyCrownForAutoDjLoad(getGroup());
+        }
         m_pKey->set(m_pLoadedTrack->getKey());
         slotSetTrackColor(m_pLoadedTrack->getColor());
 

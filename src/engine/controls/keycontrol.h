@@ -64,6 +64,11 @@ class KeyControl : public EngineControl {
     /// This deck is the key reference, so loading a track must not retune it.
     static bool isKeyMatchReference(const QString& deckGroup);
 
+    /// AutoDJ is loading this deck. If it still wears the crown, publishing
+    /// the new file key would retune the other synced deck. Hand that deck
+    /// the crown first. It keeps its own key.
+    static void yieldKeyCrownForAutoDjLoad(const QString& deckGroup);
+
     /// Global preference or a latched sync_key, and this deck is not the
     /// key reference.
     static bool shouldHarmonizeOnLoad(

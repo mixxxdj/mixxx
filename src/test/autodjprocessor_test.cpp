@@ -2453,3 +2453,68 @@ TEST_F(AutoDjManualAfterDisableTest, CompletionAfterDisableThenManualLoad) {
     EXPECT_EQ(storedBefore, m_pTrack2->getKey());
     EXPECT_EQ(m_pTrack2, m_pMixerDeck2->getLoadedTrack());
 }
+
+TEST_F(AutoDjManualAfterDisableTest, LoadOnKeyLeaderHandsCrownToOtherDeck) {
+    // Key sync is already on. The deck receiving the AutoDJ track is the
+    // leader. The other deck must keep its key and take the crown.
+    config()->setValue(kAutoHarmonizeOnLoadConfigKey, false);
+
+    ControlObject::set(ConfigKey(m_sGroup1, "file_key"),
+            KeyUtils::keyToNumericValue(mixxx::track::io::key::C_MAJOR));
+    ControlObject::set(ConfigKey(m_sGroup1, "pitch"), 0.3);
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+
+    ControlObject::set(ConfigKey(m_sGroup1, "play"), 1.0);
+    TrackPointer pQueued = m_pCollection->getOrAddTrack(
+            TrackRef::fromFilePath(getTestDir().filePath(kTrackLocationTest)));
+    ASSERT_TRUE(pQueued);
+    const TrackId queuedId = pQueued->getId();
+    ASSERT_TRUE(queuedId.isValid());
+    m_pProcessor->getTableModel()->appendTrack(queuedId);
+
+    EXPECT_CALL(*m_pProcessor, emitLoadTrackToPlayer(_, QString("[Channel2]"), false));
+    EXPECT_CALL(*m_pProcessor, emitAutoDJStateChanged(AutoDJProcessor::ADJ_IDLE));
+    EXPECT_EQ(AutoDJProcessor::ADJ_OK, m_pProcessor->toggleAutoDJ(true));
+    EXPECT_TRUE(m_pMixerDeck2->isPendingAutoDjAutoload());
+
+    EXPECT_CALL(*m_pProcessor, emitAutoDJStateChanged(AutoDJProcessor::ADJ_DISABLED));
+    EXPECT_EQ(AutoDJProcessor::ADJ_OK, m_pProcessor->toggleAutoDJ(false));
+    EXPECT_TRUE(m_pMixerDeck2->isPendingAutoDjAutoload());
+
+    // Deck 2 is the leader when the next track arrives. Deck 1 is synced.
+    ControlObject::set(ConfigKey(m_sGroup2, "file_key"),
+            KeyUtils::keyToNumericValue(mixxx::track::io::key::A_MINOR));
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_key_leader"), 1.0);
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+
+    const double playingPitch = ControlObject::get(ConfigKey(m_sGroup1, "pitch"));
+    const double playingKey = ControlObject::get(ConfigKey(m_sGroup1, "key"));
+    const auto playingChromatic = KeyUtils::keyFromNumericValue(playingKey);
+    const double playingDistance = ControlObject::get(
+            ConfigKey(m_sGroup1, "visual_key_distance"));
+    ASSERT_NE(mixxx::track::io::key::INVALID, playingChromatic);
+
+    m_pTrack2->setKey(mixxx::track::io::key::F_SHARP_MAJOR, mixxx::track::io::key::USER);
+    const double expected = static_cast<double>(
+                                    KeyUtils::shortestStepsToCompatibleKey(
+                                            mixxx::track::io::key::F_SHARP_MAJOR,
+                                            playingChromatic)) +
+            playingDistance;
+    ASSERT_NE(playingPitch, expected);
+
+    m_pMixerDeck2->slotTrackLoaded(m_pTrack2, TrackPointer());
+
+    EXPECT_DOUBLE_EQ(playingPitch, ControlObject::get(ConfigKey(m_sGroup1, "pitch")));
+    EXPECT_DOUBLE_EQ(playingKey, ControlObject::get(ConfigKey(m_sGroup1, "key")));
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key")));
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key")));
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
+    const double storedPitch = KeyUtils::powerOf2ToSemitoneChange(
+            KeyUtils::semitoneChangeToPowerOf2(expected));
+    EXPECT_DOUBLE_EQ(storedPitch, ControlObject::get(ConfigKey(m_sGroup2, "pitch")));
+    EXPECT_EQ(mixxx::track::io::key::F_SHARP_MAJOR, m_pTrack2->getKey());
+}

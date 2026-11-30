@@ -788,6 +788,17 @@ QString KeyControl::keyLeaderGroup(const QString& excludeGroup) {
     return bestGroup;
 }
 
+void KeyControl::yieldKeyCrownForAutoDjLoad(const QString& deckGroup) {
+    if (!isKeyMatchReference(deckGroup)) {
+        return;
+    }
+    // Static set re-enters slotSyncKeyLeader. Value 0 promotes another
+    // synced deck and does not change that deck's key. This deck is no
+    // longer the reference, so the new file key leaves the other deck put.
+    ControlObject::set(
+            ConfigKey(deckGroup, QStringLiteral("sync_key_leader")), 0.0);
+}
+
 bool KeyControl::isKeyMatchReference(const QString& deckGroup) {
     const double mine = ControlObject::get(
             ConfigKey(deckGroup, QStringLiteral("sync_key_leader")));
