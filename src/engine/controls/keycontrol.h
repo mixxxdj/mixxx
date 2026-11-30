@@ -74,9 +74,15 @@ class KeyControl : public EngineControl {
     static bool shouldHarmonizeOnLoad(
             const QString& deckGroup, const UserSettingsPointer& pConfig);
 
+    /// Main-mix audibility changed. The single audible playing key-synced
+    /// deck takes the crown and keeps its key. Always queued off the caller.
+    void queueAudibleKeyLeader();
+
   signals:
     // Posted off the engine thread when this crowned deck's key changes.
     void leaderKeyFollowRequested();
+    // Posted when main-mix audibility changes so the crown can follow it.
+    void audibleKeyLeaderRequested();
 
   private slots:
     void slotSetEngineKey(double);
@@ -91,6 +97,7 @@ class KeyControl : public EngineControl {
     void slotSyncKeyLeader(double);
     void slotResetKey(double);
     void slotLeaderKeyFollow();
+    void slotAudibleKeyLeader();
 
   private:
     void setEngineKey(double key, double key_distance);
@@ -106,6 +113,9 @@ class KeyControl : public EngineControl {
     // Store crown 0, then promote another synced deck when nobody else
     // is crowned.
     void dropKeyCrown();
+    // Reads the audibility flags the beat leader already stored.
+    void adoptKeyLeaderFromAudibility();
+    QString audibleKeyLeaderGroup();
 
     // ControlObjects that come from EngineBuffer
     parented_ptr<ControlProxy> m_pRateRatio;

@@ -123,6 +123,8 @@ class EngineBuffer : public EngineObject {
     }
     bool getScratching() const;
     bool isReverse() const;
+    // Main-mix audibility from the last engine callback. Safe off that thread.
+    bool isMainAudible() const;
     /// Returns current bpm value (not thread-safe)
     mixxx::Bpm getBpm() const;
     /// Returns the BPM of the loaded track around the current position (not thread-safe)

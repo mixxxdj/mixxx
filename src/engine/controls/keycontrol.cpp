@@ -13,6 +13,7 @@
 #include "engine/channels/enginechannel.h"
 #include "engine/defs_keylock.h"
 #include "engine/enginebuffer.h"
+#include "engine/enginemixer.h"
 #include "mixer/playermanager.h"
 #include "moc_keycontrol.cpp"
 #include "track/keyutils.h"
@@ -116,6 +117,11 @@ KeyControl::KeyControl(const QString& group,
             &KeyControl::leaderKeyFollowRequested,
             this,
             &KeyControl::slotLeaderKeyFollow,
+            Qt::QueuedConnection);
+    connect(this,
+            &KeyControl::audibleKeyLeaderRequested,
+            this,
+            &KeyControl::slotAudibleKeyLeader,
             Qt::QueuedConnection);
 
     connect(m_pFileKey.get(),
@@ -797,6 +803,86 @@ void KeyControl::yieldKeyCrownForAutoDjLoad(const QString& deckGroup) {
     // longer the reference, so the new file key leaves the other deck put.
     ControlObject::set(
             ConfigKey(deckGroup, QStringLiteral("sync_key_leader")), 0.0);
+}
+
+void KeyControl::queueAudibleKeyLeader() {
+    // Queued even on this thread. The mixer updates every deck's audibility
+    // before the slot runs, and the match must not run on the engine thread.
+    emit audibleKeyLeaderRequested();
+}
+
+void KeyControl::slotAudibleKeyLeader() {
+    adoptKeyLeaderFromAudibility();
+}
+
+void KeyControl::adoptKeyLeaderFromAudibility() {
+    const QString next = audibleKeyLeaderGroup();
+    if (next.isEmpty() || isKeyMatchReference(next)) {
+        return;
+    }
+    // Re-enters slotSyncKeyLeader. The new leader keeps its key.
+    ControlObject::set(ConfigKey(next, QStringLiteral("sync_key_leader")), 1.0);
+}
+
+QString KeyControl::audibleKeyLeaderGroup() {
+    EngineMixer* pMixer = getEngineMixer();
+    if (!pMixer) {
+        return {};
+    }
+    const int numDecks = static_cast<int>(ControlObject::get(
+            ConfigKey(QStringLiteral("[App]"), QStringLiteral("num_decks"))));
+    QString firstAudiblePlaying;
+    int audiblePlayingCount = 0;
+    QString firstPlaying;
+    bool currentLeaderAudiblePlaying = false;
+    for (int i = 0; i < numDecks; ++i) {
+        const QString group = PlayerManager::groupForDeck(i);
+        if (ControlObject::get(ConfigKey(group, QStringLiteral("sync_key"))) <= 0.0) {
+            continue;
+        }
+        const bool playing =
+                ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0.0;
+        EngineChannel* pChannel = pMixer->getChannel(group);
+        EngineBuffer* pBuffer = pChannel ? pChannel->getEngineBuffer() : nullptr;
+        // isMainAudible is the flag updateAudible stored. Do not read the
+        // gain cache here: that write happens on the engine thread.
+        const bool audible = pBuffer && pBuffer->isMainAudible();
+        if (ControlObject::get(
+                    ConfigKey(group, QStringLiteral("sync_key_leader"))) >= 1.0 &&
+                playing && audible) {
+            currentLeaderAudiblePlaying = true;
+        }
+        if (!playing) {
+            continue;
+        }
+        if (firstPlaying.isEmpty()) {
+            firstPlaying = group;
+        }
+        if (!audible) {
+            continue;
+        }
+        if (audiblePlayingCount == 0) {
+            firstAudiblePlaying = group;
+        }
+        ++audiblePlayingCount;
+    }
+    // One audible playing deck wins, same as the soft beat leader.
+    if (audiblePlayingCount == 1) {
+        return firstAudiblePlaying;
+    }
+    // Several are in the mix. Keep the leader while it is still one of them.
+    if (audiblePlayingCount > 1) {
+        if (currentLeaderAudiblePlaying) {
+            return {};
+        }
+        return firstAudiblePlaying;
+    }
+    // None are on the main mix. Pick the first playing synced deck, as the
+    // soft beat leader does.
+    if (!firstPlaying.isEmpty()) {
+        return firstPlaying;
+    }
+    return {};
 }
 
 bool KeyControl::isKeyMatchReference(const QString& deckGroup) {

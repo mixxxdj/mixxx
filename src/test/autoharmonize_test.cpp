@@ -4,6 +4,7 @@
 #include <QLabel>
 
 #include "control/controlobject.h"
+#include "engine/channels/enginechannel.h"
 #include "engine/controls/keycontrol.h"
 #include "mixer/basetrackplayer.h"
 #include "preferences/dialog/dlgprefdeck.h"
@@ -108,6 +109,15 @@ class AutoHarmonizeManualLoadTest : public MockedEngineBackendTest {
         EXPECT_EQ(m_pTrack1, m_pMixerDeck1->getLoadedTrack());
         result.pitch = ControlObject::get(pitchKey);
         return result;
+    }
+
+    // Main gain is written at the end of a buffer. The next buffer notices
+    // it, and the crown slot is queued until the event loop runs.
+    void settleMainGain() {
+        ProcessBuffer();
+        ProcessBuffer();
+        application()->processEvents();
+        application()->processEvents();
     }
 };
 
@@ -711,6 +721,133 @@ TEST_F(AutoHarmonizeManualLoadTest, PreviewLoadIsNotHarmonized) {
     EXPECT_DOUBLE_EQ(pitchBefore, ControlObject::get(previewPitch));
     EXPECT_EQ(kLoadedKey, pPreview->getKey());
     EXPECT_EQ(pPreview, m_pPreview1->getLoadedTrack());
+}
+
+TEST_F(AutoHarmonizeManualLoadTest, VolumeFaderMovesKeyLeader) {
+    setOption(false);
+    publishOtherDeckKey(m_sGroup1, 0.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+
+    ControlObject::set(ConfigKey(m_sGroup2, "file_key"),
+            KeyUtils::keyToNumericValue(kLoadedKey));
+    ControlObject::set(ConfigKey(m_sGroup2, "pitch"), 4.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
+    const double leaderPitch = ControlObject::get(ConfigKey(m_sGroup1, "pitch"));
+    const double followerPitch = ControlObject::get(ConfigKey(m_sGroup2, "pitch"));
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
+
+    ControlObject::set(ConfigKey(m_sGroup1, "play"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "play"), 1.0);
+    settleMainGain();
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+    EXPECT_DOUBLE_EQ(leaderPitch, ControlObject::get(ConfigKey(m_sGroup1, "pitch")));
+    EXPECT_DOUBLE_EQ(followerPitch, ControlObject::get(ConfigKey(m_sGroup2, "pitch")));
+
+    ControlObject::set(ConfigKey(m_sGroup1, "volume"), 0.0);
+    settleMainGain();
+
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key")));
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key")));
+    // The deck that just became audible keeps the pitch it already had.
+    EXPECT_DOUBLE_EQ(followerPitch, ControlObject::get(ConfigKey(m_sGroup2, "pitch")));
+    const auto newLeaderKey = KeyUtils::keyFromNumericValue(
+            ControlObject::get(ConfigKey(m_sGroup2, "key")));
+    const double newLeaderDistance =
+            ControlObject::get(ConfigKey(m_sGroup2, "visual_key_distance"));
+    ASSERT_NE(mixxx::track::io::key::INVALID, newLeaderKey);
+    const double expected = compatibleOffset(kOtherKey, newLeaderKey, newLeaderDistance);
+    EXPECT_DOUBLE_EQ(storedMatchKeyPitch(expected),
+            ControlObject::get(ConfigKey(m_sGroup1, "pitch")));
+
+    const double beforeNudge = ControlObject::get(ConfigKey(m_sGroup1, "pitch"));
+    ControlObject::set(ConfigKey(m_sGroup2, "pitch"), -1.0);
+    const auto nudgedKey = KeyUtils::keyFromNumericValue(
+            ControlObject::get(ConfigKey(m_sGroup2, "key")));
+    const double nudgedDistance =
+            ControlObject::get(ConfigKey(m_sGroup2, "visual_key_distance"));
+    const double nudged = compatibleOffset(kOtherKey, nudgedKey, nudgedDistance);
+    ASSERT_NE(beforeNudge, storedMatchKeyPitch(nudged));
+    EXPECT_DOUBLE_EQ(storedMatchKeyPitch(nudged),
+            ControlObject::get(ConfigKey(m_sGroup1, "pitch")));
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
+}
+
+TEST_F(AutoHarmonizeManualLoadTest, CrossfaderMovesKeyLeaderWhenOneDeckIsAudible) {
+    setOption(false);
+    // This fixture puts every deck in the center, which ignores the crossfader.
+    ControlObject::set(ConfigKey(m_sGroup1, "orientation"),
+            static_cast<double>(EngineChannel::LEFT));
+    ControlObject::set(ConfigKey(m_sGroup2, "orientation"),
+            static_cast<double>(EngineChannel::RIGHT));
+    const ConfigKey xFaderMode(QStringLiteral("[Mixer Profile]"),
+            QStringLiteral("xFaderMode"));
+    const ConfigKey xFaderCurve(QStringLiteral("[Mixer Profile]"),
+            QStringLiteral("xFaderCurve"));
+    ControlObject::set(xFaderMode, 0.0);
+    ControlObject::set(xFaderCurve, 1.0);
+
+    publishOtherDeckKey(m_sGroup1, 0.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "file_key"),
+            KeyUtils::keyToNumericValue(kLoadedKey));
+    ControlObject::set(ConfigKey(m_sGroup2, "pitch"), 4.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
+    const double leaderPitch = ControlObject::get(ConfigKey(m_sGroup1, "pitch"));
+    const double followerPitch = ControlObject::get(ConfigKey(m_sGroup2, "pitch"));
+
+    ControlObject::set(ConfigKey(m_sGroup1, "play"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "play"), 1.0);
+    settleMainGain();
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+    EXPECT_DOUBLE_EQ(leaderPitch, ControlObject::get(ConfigKey(m_sGroup1, "pitch")));
+
+    // Both decks are still on the main mix, so the crown stays put.
+    ControlObject::set(ConfigKey(m_sMainGroup, "crossfader"), 0.5);
+    settleMainGain();
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
+    EXPECT_DOUBLE_EQ(leaderPitch, ControlObject::get(ConfigKey(m_sGroup1, "pitch")));
+    EXPECT_DOUBLE_EQ(followerPitch, ControlObject::get(ConfigKey(m_sGroup2, "pitch")));
+
+    ControlObject::set(ConfigKey(m_sMainGroup, "crossfader"), 1.0);
+    settleMainGain();
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key")));
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key")));
+    EXPECT_DOUBLE_EQ(followerPitch, ControlObject::get(ConfigKey(m_sGroup2, "pitch")));
+    const auto newLeaderKey = KeyUtils::keyFromNumericValue(
+            ControlObject::get(ConfigKey(m_sGroup2, "key")));
+    const double newLeaderDistance =
+            ControlObject::get(ConfigKey(m_sGroup2, "visual_key_distance"));
+    const double expected = compatibleOffset(kOtherKey, newLeaderKey, newLeaderDistance);
+    EXPECT_DOUBLE_EQ(storedMatchKeyPitch(expected),
+            ControlObject::get(ConfigKey(m_sGroup1, "pitch")));
+}
+
+TEST_F(AutoHarmonizeManualLoadTest, FaderDoesNotCrownUnsyncedDeck) {
+    setOption(false);
+    publishOtherDeckKey(m_sGroup1, 0.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "pitch"), 4.0);
+    const double leaderPitch = ControlObject::get(ConfigKey(m_sGroup1, "pitch"));
+    const double otherPitch = ControlObject::get(ConfigKey(m_sGroup2, "pitch"));
+
+    ControlObject::set(ConfigKey(m_sGroup1, "play"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "play"), 1.0);
+    settleMainGain();
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+
+    ControlObject::set(ConfigKey(m_sGroup1, "volume"), 0.0);
+    settleMainGain();
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key")));
+    EXPECT_DOUBLE_EQ(leaderPitch, ControlObject::get(ConfigKey(m_sGroup1, "pitch")));
+    EXPECT_DOUBLE_EQ(otherPitch, ControlObject::get(ConfigKey(m_sGroup2, "pitch")));
 }
 
 TEST_F(MixxxTest, HarmonizePreferenceIsOnDecksPage) {

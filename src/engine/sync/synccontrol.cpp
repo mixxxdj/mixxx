@@ -553,7 +553,7 @@ void SyncControl::setLocalBpm(mixxx::Bpm localBpm) {
     }
 }
 
-void SyncControl::updateAudible() {
+bool SyncControl::updateAudible() {
     int channelIndex = m_pChannel->getChannelIndex();
     if (channelIndex >= 0) {
         CSAMPLE_GAIN gain = getEngineMixer()->getMainGain(channelIndex);
@@ -561,8 +561,10 @@ void SyncControl::updateAudible() {
         if (static_cast<bool>(m_audible) != newAudible) {
             m_audible = newAudible;
             m_pEngineSync->notifyPlayingAudible(this, m_pPlayButton->toBool() && m_audible);
+            return true;
         }
     }
+    return false;
 }
 
 void SyncControl::slotRateChanged() {
