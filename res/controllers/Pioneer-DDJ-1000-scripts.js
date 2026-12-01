@@ -133,6 +133,9 @@ PioneerDDJ1000.unitNote = {
     loadAnimation: 0x00, // plays the jog ring's track load animation
     loopRunning: 0x04, // LOOP IN / OUT send LOOP 1/2X / 2X while it is on
     slipOn: 0x24,
+    // 0x7F after the jog-display unlock takes the jog screens off the Pioneer
+    // logo into the deck view (rekordbox sends it at start-up).
+    deckView: 0x40,
 };
 
 PioneerDDJ1000.beatFxNote = {
@@ -772,30 +775,6 @@ PioneerDDJ1000.jogStop = function() {
     PioneerDDJ1000.jog.unlocked = false;
 };
 
-// Replay rekordbox's captured post-handshake init burst (Pioneer-DDJ-1000-
-// initburst.js): short MIDI (LED/pad + display-mode) and a few SysEx, in order.
-// This is what moves the jog from the idle logo into the performance-mode deck
-// view. Sent once on unlock.
-PioneerDDJ1000.jogReplayInitBurst = function() {
-    if (typeof PioneerDDJ1000InitBurst === "undefined") {
-        return;
-    }
-    PioneerDDJ1000InitBurst.forEach((hex) => {
-        const bytes = [];
-        for (let i = 0; i + 1 < hex.length; i += 2) {
-            bytes.push(parseInt(hex.substr(i, 2), 16));
-        }
-        if (bytes.length === 0) {
-            return;
-        }
-        if (bytes[0] === 0xF0) {
-            midi.sendSysexMsg(bytes, bytes.length);
-        } else if (bytes.length >= 3) {
-            midi.sendShortMsg(bytes[0], bytes[1], bytes[2]);
-        }
-    });
-};
-
 // Called by Mixxx for every incoming MIDI message, SysEx included. We only act
 // on the unit's cert replies (0x11 ready, 0x13 challenge reply, 0x15 accept);
 // everything else is left to the normal <control> mappings.
@@ -839,11 +818,9 @@ PioneerDDJ1000.incomingData = function(data) {
             PioneerDDJ1000.jog.unlocked = true;
             PioneerDDJ1000.jogSetState("unlocked");
             engine.log("DDJ-1000 jog: performance mode unlocked (0x15 accept)");
-            // Move the jog into the performance-mode deck view (else it shows a
-            // loading spinner) by replaying rekordbox's full post-handshake init
-            // burst.
-            PioneerDDJ1000.jogReplayInitBurst();
-            // The burst sets the FX screen to its captured LOW CUT ECHO, 1, 120.00.
+            // Take the jog screens off the logo into the deck view.
+            midi.sendShortMsg(PioneerDDJ1000.midiStatus.unit, PioneerDDJ1000.unitNote.deckView, 0x7F);
+            // Send the FX screen (name, beat, BPM) again in performance mode.
             PioneerDDJ1000.beatFx.screen = {name: null, beat: null, bpm: null};
             PioneerDDJ1000.beatFx.screenQueue = [];
         }
