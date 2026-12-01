@@ -22,6 +22,7 @@
 #include "util/math.h"
 #include "util/painterscope.h"
 #include "util/timer.h"
+#include "vinylcontrol/vinylcontrolmanager.h"
 #include "waveform/renderers/waveformoverviewrenderer.h"
 #include "waveform/waveform.h"
 #include "waveform/waveformwidgetfactory.h"
@@ -591,6 +592,15 @@ void WOverview::mouseMoveEvent(QMouseEvent* e) {
 }
 
 void WOverview::mouseReleaseEvent(QMouseEvent* e) {
+    if (e->button() == Qt::LeftButton &&
+            VinylControlManager::shouldSuppressOverviewSeek(m_pConfig, m_group)) {
+        m_bLeftClickDragging = false;
+        m_bTimeRulerActive = false;
+        m_iPickupPos = m_iPlayPos;
+        unsetCursor();
+        update();
+        return;
+    }
     mouseMoveEvent(e);
     if (m_bPassthroughEnabled) {
         m_bLeftClickDragging = false;
@@ -631,6 +641,15 @@ void WOverview::mousePressEvent(QMouseEvent* e) {
     if (m_bPassthroughEnabled) {
         m_bLeftClickDragging = false;
         unsetCursor();
+        return;
+    }
+    if (e->button() == Qt::LeftButton &&
+            VinylControlManager::shouldSuppressOverviewSeek(m_pConfig, m_group)) {
+        m_bLeftClickDragging = false;
+        m_bTimeRulerActive = false;
+        m_iPickupPos = m_iPlayPos;
+        unsetCursor();
+        update();
         return;
     }
     double trackSamples = getTrackSamples();

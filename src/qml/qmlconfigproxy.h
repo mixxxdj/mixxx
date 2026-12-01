@@ -351,6 +351,7 @@ class QmlConfigProxy : public QmlConfigProxyBase {
     Q_INVOKABLE QVariantList colorPalette(const QString& paletteName) const;
 
     Q_INVOKABLE QStringList paletteNames() const;
+    Q_INVOKABLE bool shouldSuppressOverviewSeek(const QString& group) const;
   signals:
     void hotcueColorPaletteChanged();
     void trackColorPaletteChanged();

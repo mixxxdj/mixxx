@@ -5,6 +5,7 @@
 #include "audio/types.h"
 #include "control/controlobject.h"
 #include "control/controlproxy.h"
+#include "control/pollingcontrolproxy.h"
 #include "mixer/playermanager.h"
 #include "moc_vinylcontrolmanager.cpp"
 #include "soundio/soundmanager.h"
@@ -115,6 +116,22 @@ void VinylControlManager::slotVinylControlEnabledChanged(int deck) {
 
     ControlProxy* pEnabled = m_pVcEnabled.at(deck);
     emit vinylControlDeckEnabled(deck, pEnabled->toBool());
+}
+
+bool VinylControlManager::shouldSuppressOverviewSeek(
+        const UserSettingsPointer& pConfig, const QString& group) {
+    if (!pConfig->getValue<bool>(
+                ConfigKey(VINYL_PREF_KEY, "auto_rel_to_abs_needle_drop"), false)) {
+        return false;
+    }
+    const PollingControlProxy enabled(
+            group, QStringLiteral("vinylcontrol_enabled"), ControlFlag::NoWarnIfMissing);
+    if (!enabled.toBool()) {
+        return false;
+    }
+    const PollingControlProxy mode(
+            group, QStringLiteral("vinylcontrol_mode"), ControlFlag::NoWarnIfMissing);
+    return mode.valid() && mode.get() == MIXXX_VCMODE_ABSOLUTE;
 }
 
 void VinylControlManager::notifyTrackLoaded(int deck) {

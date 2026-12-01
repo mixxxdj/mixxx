@@ -26,6 +26,16 @@ class VinylControlManager : public QObject {
     // Some initialization must wait until the decks have been created
     void init();
 
+#ifdef __VINYLCONTROL__
+    static bool shouldSuppressOverviewSeek(
+            const UserSettingsPointer& pConfig, const QString& group);
+#else
+    static bool shouldSuppressOverviewSeek(
+            const UserSettingsPointer&, const QString&) {
+        return false;
+    }
+#endif
+
     bool vinylInputConnected(int deck);
     int vinylInputFromGroup(const QString& group);
 
