@@ -4,6 +4,7 @@
 #include <QSet>
 #include <QThread>
 
+#include "control/controlobject.h"
 #include "controllers/controller.h"
 #include "controllers/controllerlearningeventfilter.h"
 #include "controllers/controllermappinginfoenumerator.h"
@@ -110,6 +111,9 @@ ControllerManager::ControllerManager(UserSettingsPointer pConfig)
         qDebug() << "Creating user controller mappings directory:" << userMappings;
         QDir().mkpath(userMappings);
     }
+
+    m_pMasterDeck = std::make_unique<ControlObject>(
+            ConfigKey(QStringLiteral("[ControllerShared]"), QStringLiteral("master_deck")));
 
     m_pollTimer.setInterval(kPollInterval.toIntegerMillis());
     connect(&m_pollTimer, &QTimer::timeout, this, &ControllerManager::slotPollDevices);

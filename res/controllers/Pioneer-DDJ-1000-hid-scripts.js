@@ -98,6 +98,7 @@ PioneerDDJ1000HID.tick = function() {
     // too. rekordbox never sends status for an empty deck once a track is up;
     // our "no track" frames for deck 3 landed on the left jog in the middle of
     // deck 1's stream and made its platter stutter.
+    const master = PioneerDDJ1000HID.masterDeck();
     PioneerDDJ1000HID.decks.forEach((deck) => {
         const st = PioneerDDJ1000HID.state[deck];
         if (!st) {
@@ -112,7 +113,7 @@ PioneerDDJ1000HID.tick = function() {
         if (!st.loaded) {
             PioneerDDJ1000HID.sendReport(DDJ1000Jog.statusPacket({
                 deck: deck,
-                playing: false,
+                master: false,
                 trackLoaded: false,
             }));
             return;
@@ -130,7 +131,9 @@ PioneerDDJ1000HID.tick = function() {
         const loopEnd = engine.getValue(group, "loop_end_position");
         PioneerDDJ1000HID.sendReport(DDJ1000Jog.statusPacket({
             deck: deck,
-            playing: st.playing,
+            // The master deck: the other decks draw the phase meter against it.
+            master: deck === master,
+            sync: engine.getValue(group, "sync_enabled") > 0,
             // Dim the platter only while it is really at rest: a brake keeps
             // play on until the deck has stopped, and a paused deck being
             // scratched is moving.
@@ -159,6 +162,13 @@ PioneerDDJ1000HID.tick = function() {
     for (let i = 0; i < n; i++) {
         PioneerDDJ1000HID.sendReport(pending.shift());
     }
+};
+
+// The MASTER deck for the phase meter (0x21 byte 5 bit 7, one deck only). The
+// MIDI mapping picks it (SHIFT + BEAT SYNC, else automatic) and shares it in
+// [ControllerShared],master_deck (0 = none).
+PioneerDDJ1000HID.masterDeck = function() {
+    return engine.getValue("[ControllerShared]", "master_deck");
 };
 
 // SLIP turns the jog screen red. The MIDI mapping returns to the slip position

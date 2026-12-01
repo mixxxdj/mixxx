@@ -410,8 +410,8 @@ var DDJ1000Jog = (function() {
             (ms % 1000) & 0xff, ((ms % 1000) >> 8) & 0xff];
     }
 
-    // opts: { deck, playing (bool), trackLoaded (bool), durationMs, elapsedMs,
-    //         cueMs, bpm, ratePct, paused, slip }.
+    // opts: { deck, master (bool), trackLoaded (bool), durationMs, elapsedMs,
+    //         cueMs, bpm, ratePct, paused, slip, sync }.
     // Returns one 64-byte status report. Fields that are not yet decoded keep
     // the captured template value.
     //
@@ -432,8 +432,16 @@ var DDJ1000Jog = (function() {
         if (opts.trackLoaded === false) {
             r[9] = 0x10; // no track
         }
-        // byte5 bit7 = playing.
-        r[5] = (opts.playing ? 0x80 : 0x00) | (r[5] & 0x7f);
+        // byte5 bit7 = MASTER deck: rekordbox sets it on exactly one deck and
+        // hands it over when another deck takes master (it stays set on a
+        // master at rest). The unit draws the phase meter under the waveform
+        // of the other decks against the master's beat grid; with the bit on
+        // two decks it shows none.
+        r[5] = (opts.master ? 0x80 : 0x00) | (r[5] & 0x7f);
+        // byte5 bits 4-5 = SYNC: the firmware's deck view (gui_draw_deck)
+        // swaps the SYNC icon at the bottom left on any non-zero value, as it
+        // swaps the MASTER icon at the bottom right on bit 7.
+        r[5] = (opts.sync ? 0x10 : 0x00) | (r[5] & ~0x30 & 0xff);
         // byte2 bit1 = deck paused: rekordbox sends 0x1a while the deck is at
         // rest (and while it brakes to a stop), 0x18 while it plays -- incl.
         // a CUE preview from a paused deck. The unit dims the platter on it.
@@ -821,6 +829,21 @@ var DDJ1000Jog = (function() {
         return fnv1a(s);
     }
 
+    // The automatic MASTER deck (0x21 byte 5 bit 7; lit under SHIFT on BEAT
+    // SYNC), as rekordbox: the master passes to a playing deck only when it
+    // stops (wasPlaying: it played at the last check) or is unloaded, so a
+    // master picked by hand (SHIFT + BEAT SYNC) on a paused deck stays.
+    // decks: [{deck, loaded, playing}]; 0 = none (nothing loaded).
+    function pickMaster(prev, decks, wasPlaying) {
+        var loaded = decks.filter(function(d) { return d.loaded; });
+        var current = loaded.filter(function(d) { return d.deck === prev; })[0];
+        var playing = loaded.filter(function(d) { return d.playing; });
+        if (current && (current.playing || !wasPlaying || playing.length === 0)) {
+            return current.deck;
+        }
+        return playing.length ? playing[0].deck : (loaded.length ? loaded[0].deck : 0);
+    }
+
     return {
         // handshake
         K: K, fnv1a: fnv1a, kConst: kConst,
@@ -841,6 +864,7 @@ var DDJ1000Jog = (function() {
         keyCode: keyCode,
         newHotCueRgb: newHotCueRgb,
         wavePointsFromSummary: wavePointsFromSummary,
+        pickMaster: pickMaster,
     };
 })();
 
@@ -894,9 +918,21 @@ if (typeof module !== "undefined" && module.exports) {
         var cnt = bg[0][6] | (bg[0][7] << 8);
         assert(cnt === beats.length, "beatgrid count (" + cnt + " vs " + beats.length + ")");
         // Status.
-        var st = J.statusPacket({deck: 2, playing: true, trackLoaded: true, durationMs: 211201});
+        var st = J.statusPacket({deck: 2, master: true, trackLoaded: true, durationMs: 211201});
         assert(st.length === 64 && st[0] === 0x20 && st[1] === 0x21, "status header");
-        assert((st[5] & 0x80) !== 0 && st[9] === 0xb4, "status playing+loaded");
+        assert((st[5] & 0x80) !== 0 && st[9] === 0xb4, "status master+loaded");
+        assert((st[5] & 0x30) === 0, "status sync off");
+        assert((J.statusPacket({deck: 1, sync: true, trackLoaded: true})[5] & 0x30) === 0x10, "status sync on");
+        var dk = function(deck, loaded, playing) {
+            return {deck: deck, loaded: loaded, playing: playing};
+        };
+        assert(J.pickMaster(0, [dk(1, true, false), dk(2, true, true)]) === 2, "master: first playing");
+        assert(J.pickMaster(2, [dk(1, true, true), dk(2, true, true)]) === 2, "master: stays while playing");
+        assert(J.pickMaster(2, [dk(1, true, true), dk(2, true, false)], true) === 1, "master: passes when stopped");
+        assert(J.pickMaster(2, [dk(1, true, true), dk(2, true, false)], false) === 2, "master: picked paused deck stays");
+        assert(J.pickMaster(2, [dk(1, true, true), dk(2, false, false)], false) === 1, "master: passes when unloaded");
+        assert(J.pickMaster(2, [dk(1, true, false), dk(2, true, false)]) === 2, "master: stays when all stop");
+        assert(J.pickMaster(1, [dk(1, false, false), dk(2, false, false)]) === 0, "master: none loaded");
         // Byte-exact against captured rekordbox FX screen SysEx (decoded3: name
         // LOW CUT ECHO, beat 1, BPM 121.80; decoded: 127.10).
         var fn = J.buildFxName("LOW CUT ECHO");

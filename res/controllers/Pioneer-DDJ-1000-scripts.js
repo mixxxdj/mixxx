@@ -598,6 +598,8 @@ PioneerDDJ1000.init = function() {
         }
         PioneerDDJ1000.connectDeck(deck);
     });
+    // SHIFT + BEAT SYNC writes the master; show it when it changes.
+    PioneerDDJ1000.connect(PioneerDDJ1000.masterGroup, "master_deck", () => PioneerDDJ1000.updateMaster());
 
     if (PioneerDDJ1000.setting("hardwareHeadphoneMix", true)) {
         // The HEADPHONES MIX knob blends cue and main in hardware, so Mixxx
@@ -917,7 +919,11 @@ PioneerDDJ1000.connectDeck = function(deck) {
     light("play_indicator", [n.play, n.playShift]);
     light("cue_indicator", [n.cue, n.cueShift]);
     light("sync_enabled", [n.beatSync]);
-    light("sync_mode", [n.syncLeader], (value) => value === 2);
+    // The master deck's BEAT SYNC is lit under SHIFT (note 0x5C), the other
+    // decks' stay dark.
+    ["play", "track_loaded"].forEach((key) => {
+        PioneerDDJ1000.connect(group, key, () => PioneerDDJ1000.updateMaster());
+    });
     light("keylock", [n.masterTempo, n.tempoRange]);
     light("quantize", [n.quantize]);
     // SLIP stays lit while slip_enabled is briefly off for a return.
@@ -1083,7 +1089,7 @@ PioneerDDJ1000.updateDisplayInfo = function(deck) {
     const cc = PioneerDDJ1000.deckCcStatus(deck);
     const d = PioneerDDJ1000.display;
 
-    PioneerDDJ1000.send(note, d.syncMaster, engine.getValue(group, "sync_mode") === 2 ? 0x7F : 0);
+    PioneerDDJ1000.send(note, d.syncMaster, deck === PioneerDDJ1000.master ? 0x7F : 0);
     PioneerDDJ1000.send(note, d.syncOn, engine.getValue(group, "sync_enabled") ? 0x7F : 0);
 
     if (!engine.getValue(group, "track_loaded")) {
@@ -1245,15 +1251,72 @@ PioneerDDJ1000.tempoRange = function(_channel, _control, value, _status, group) 
     engine.setValue(group, "rateRange", next === undefined ? ranges[0] : next);
 };
 
+// The MASTER deck lives in [ControllerShared],master_deck (0 = none), so the
+// HID mapping can draw the phase meter against it. It is not tied to sync:
+// BEAT SYNC never moves it, only SHIFT + BEAT SYNC (by hand) or the automatic
+// rule (DDJ1000Jog.pickMaster) when the master stops or is unloaded.
+PioneerDDJ1000.masterGroup = "[ControllerShared]";
+PioneerDDJ1000.master = 0;
+PioneerDDJ1000.masterWasPlaying = false;
+
+// BEAT SYNC toggles SYNC on its own deck. Synced decks follow the master: when
+// the master has SYNC on too, it is made Mixxx's sync leader.
 PioneerDDJ1000.sync = function(_channel, _control, value, _status, group) {
-    if (value) {
-        PioneerDDJ1000.toggle(group, "sync_enabled");
+    if (!value) {
+        return;
+    }
+    PioneerDDJ1000.toggle(group, "sync_enabled");
+    PioneerDDJ1000.leadSync();
+};
+
+// SHIFT + BEAT SYNC makes the deck the master; on the master it does nothing.
+PioneerDDJ1000.syncMaster = function(_channel, _control, value, _status, group) {
+    const deck = PioneerDDJ1000.decks.find((d) => PioneerDDJ1000.group(d) === group);
+    if (!value || !deck || deck === PioneerDDJ1000.master ||
+            !engine.getValue(group, "track_loaded")) {
+        return;
+    }
+    engine.setValue(PioneerDDJ1000.masterGroup, "master_deck", deck);
+};
+
+// Make the master Mixxx's sync leader, if it has SYNC on and is not already.
+PioneerDDJ1000.leadSync = function() {
+    const master = PioneerDDJ1000.master;
+    if (!master) {
+        return;
+    }
+    const group = PioneerDDJ1000.group(master);
+    if (engine.getValue(group, "sync_enabled") && !engine.getValue(group, "sync_leader")) {
+        engine.setValue(group, "sync_leader", 1);
     }
 };
 
-PioneerDDJ1000.syncMaster = function(_channel, _control, value, _status, group) {
-    if (value) {
-        engine.setValue(group, "sync_leader", engine.getValue(group, "sync_mode") === 2 ? 0 : 1);
+// Keep the master valid (automatic rule), then show it: the master's BEAT SYNC
+// lit under SHIFT and the MASTER flag of the MIDI-mode jog display.
+PioneerDDJ1000.updateMaster = function() {
+    const previous = PioneerDDJ1000.master;
+    const stored = engine.getValue(PioneerDDJ1000.masterGroup, "master_deck");
+    const decks = PioneerDDJ1000.decks.map((deck) => {
+        const group = PioneerDDJ1000.group(deck);
+        return {deck: deck, loaded: engine.getValue(group, "track_loaded") > 0,
+            playing: engine.getValue(group, "play") > 0};
+    });
+    // A deck picked by hand counts as not playing until checked here.
+    const wasPlaying = stored === previous && PioneerDDJ1000.masterWasPlaying;
+    const master = DDJ1000Jog.pickMaster(stored, decks, wasPlaying);
+    PioneerDDJ1000.master = master;
+    PioneerDDJ1000.masterWasPlaying = decks.some((d) => d.deck === master && d.playing);
+    if (master !== stored) {
+        engine.setValue(PioneerDDJ1000.masterGroup, "master_deck", master);
+    }
+    PioneerDDJ1000.decks.forEach((deck) => {
+        PioneerDDJ1000.deckLed(deck, PioneerDDJ1000.deckNote.syncLeader, deck === master);
+        if (master !== previous) {
+            PioneerDDJ1000.updateDisplayInfo(deck);
+        }
+    });
+    if (master !== previous) {
+        PioneerDDJ1000.leadSync();
     }
 };
 
