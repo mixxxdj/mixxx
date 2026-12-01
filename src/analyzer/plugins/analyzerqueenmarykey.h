@@ -44,7 +44,8 @@ class AnalyzerQueenMaryKey : public AnalyzerKeyPlugin {
     size_t m_currentFrame;
     KeyChangeList m_resultKeys;
     mixxx::track::io::key::ChromaticKey m_prevKey;
-    std::vector<double> m_tuningFrequenciesHz;
+    double m_tuningFrequencySumHz;
+    size_t m_tuningFrequencyCount;
 };
 
 } // namespace mixxx

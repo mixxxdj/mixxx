@@ -27,7 +27,9 @@ double centsToTuningFrequencyHz(double cents) {
 
 AnalyzerQueenMaryKey::AnalyzerQueenMaryKey()
         : m_currentFrame(0),
-          m_prevKey(mixxx::track::io::key::INVALID) {
+          m_prevKey(mixxx::track::io::key::INVALID),
+          m_tuningFrequencySumHz(0.0),
+          m_tuningFrequencyCount(0) {
 }
 
 AnalyzerQueenMaryKey::~AnalyzerQueenMaryKey() {
@@ -37,6 +39,8 @@ bool AnalyzerQueenMaryKey::initialize(mixxx::audio::SampleRate sampleRate) {
     m_prevKey = mixxx::track::io::key::INVALID;
     m_resultKeys.clear();
     m_currentFrame = 0;
+    m_tuningFrequencySumHz = 0.0;
+    m_tuningFrequencyCount = 0;
 
     struct Config {
         double sampleRate;
@@ -83,15 +87,14 @@ bool AnalyzerQueenMaryKey::initialize(mixxx::audio::SampleRate sampleRate) {
                     m_resultKeys.push_back({key,
                             tuningFrequencyHz,
                             mixxx::audio::FramePos(m_currentFrame)});
-                    m_tuningFrequenciesHz.clear();
-                    m_tuningFrequenciesHz.push_back(tuningFrequencyHz);
+                    m_tuningFrequencySumHz = tuningFrequencyHz;
+                    m_tuningFrequencyCount = 1;
                     m_prevKey = key;
                 } else {
-                    m_tuningFrequenciesHz.push_back(tuningFrequencyHz);
-                    double sum = std::accumulate(m_tuningFrequenciesHz.begin(),
-                            m_tuningFrequenciesHz.end(),
-                            0.0);
-                    m_resultKeys.back().tuningFrequencyHz = sum / m_tuningFrequenciesHz.size();
+                    m_tuningFrequencySumHz += tuningFrequencyHz;
+                    ++m_tuningFrequencyCount;
+                    m_resultKeys.back().tuningFrequencyHz =
+                            m_tuningFrequencySumHz / m_tuningFrequencyCount;
                 }
                 return true;
             });
