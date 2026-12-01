@@ -46,6 +46,10 @@ PioneerDDJ1000.config = {
     // Factor 60 stops from 1x in ~0.5 s, matching rekordbox.
     pauseBrake: true,
     pauseBrakeFactor: 60,
+    // With the jog displays on, the pads and LEDs are lit after the
+    // jog-display unlock (colours sent before it do not survive: BEAT JUMP
+    // came up purple), or after this long if the unlock does not come.
+    unlockWaitMs: 5000,
     // Pitch bend: Mixxx "jog" units per full turn of the outer ring.
     bendPerRevolution: 200,
     // A released platter keeps driving the record while it turns faster than
@@ -331,6 +335,7 @@ PioneerDDJ1000.connections = [];
 // never replayed.
 PioneerDDJ1000.listeners = [];
 PioneerDDJ1000.timer = 0;
+PioneerDDJ1000.lightTimer = 0;
 PioneerDDJ1000.opened = false;
 PioneerDDJ1000.blink = false;
 PioneerDDJ1000.blinkAt = 0;
@@ -654,9 +659,10 @@ PioneerDDJ1000.armRateSoftTakeover = function() {
 
 PioneerDDJ1000.shutdown = function() {
     PioneerDDJ1000.jogStop();
-    [PioneerDDJ1000.timer, PioneerDDJ1000.syncRequestTimer, PioneerDDJ1000.rateTakeoverTimer]
-        .filter((id) => id).forEach((id) => engine.stopTimer(id));
+    [PioneerDDJ1000.timer, PioneerDDJ1000.syncRequestTimer, PioneerDDJ1000.rateTakeoverTimer,
+        PioneerDDJ1000.lightTimer].filter((id) => id).forEach((id) => engine.stopTimer(id));
     PioneerDDJ1000.timer = 0;
+    PioneerDDJ1000.lightTimer = 0;
     PioneerDDJ1000.syncRequestTimer = 0;
     PioneerDDJ1000.rateTakeoverTimer = 0;
     PioneerDDJ1000.decks.forEach((deck) => {
@@ -823,6 +829,14 @@ PioneerDDJ1000.incomingData = function(data) {
             // Send the FX screen (name, beat, BPM) again in performance mode.
             PioneerDDJ1000.beatFx.screen = {name: null, beat: null, bpm: null};
             PioneerDDJ1000.beatFx.screenQueue = [];
+            // Light the pads and LEDs now that the unit is in performance mode.
+            if (PioneerDDJ1000.lightTimer) {
+                engine.stopTimer(PioneerDDJ1000.lightTimer);
+                PioneerDDJ1000.lightTimer = 0;
+            }
+            if (PioneerDDJ1000.opened) {
+                PioneerDDJ1000.refreshAll();
+            }
         }
     }
 };
@@ -833,7 +847,16 @@ PioneerDDJ1000.open = function() {
         midi.sendShortMsg(PioneerDDJ1000.deckStatus(deck), PioneerDDJ1000.display.info, 0x00);
         midi.sendShortMsg(PioneerDDJ1000.deckStatus(deck), PioneerDDJ1000.display.ring, 0x01);
     });
-    PioneerDDJ1000.refreshAll();
+    // With the jog displays on, the lights wait for the jog-display unlock
+    // (incomingData), unless it has not come after unlockWaitMs.
+    if (PioneerDDJ1000.jog.enabled && !PioneerDDJ1000.jog.unlocked) {
+        PioneerDDJ1000.lightTimer = engine.beginTimer(PioneerDDJ1000.config.unlockWaitMs, () => {
+            PioneerDDJ1000.lightTimer = 0;
+            PioneerDDJ1000.refreshAll();
+        }, true);
+    } else {
+        PioneerDDJ1000.refreshAll();
+    }
 };
 
 // Forget what was sent and light everything again (also after a deck switch).
