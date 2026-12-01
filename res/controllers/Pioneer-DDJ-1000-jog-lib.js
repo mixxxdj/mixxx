@@ -445,8 +445,17 @@ var DDJ1000Jog = (function() {
         // byte2 bit1 = deck paused: rekordbox sends 0x1a while the deck is at
         // rest (and while it brakes to a stop), 0x18 while it plays -- incl.
         // a CUE preview from a paused deck. The unit dims the platter on it.
+        // The jog CPU (deck view, LCD_M 1c209028) also draws the playhead
+        // marker red on it, exactly as for the touch bit below.
         if (opts.paused) {
             r[2] |= 0x02;
+        }
+        // byte3 bit4 = platter touched and holding the deck: rekordbox sets it
+        // for as long as the hand holds the record. The jog CPU draws the
+        // playhead marker red while it (or the paused bit) is set, white
+        // otherwise, and shows the undimmed platter.
+        if (opts.touched) {
+            r[3] |= 0x10;
         }
         // byte2 bit0 = SLIP on: rekordbox sends 0x19 (0x1b paused) for as long
         // as SLIP is on; the unit draws the jog screen red.
@@ -963,6 +972,8 @@ if (typeof module !== "undefined" && module.exports) {
         assert(sc[61] === 0x0d, "status tail aligned");
         assert(J.statusPacket({deck: 1, paused: true})[2] === 0x1a &&
             J.statusPacket({deck: 1, paused: false})[2] === 0x18, "status paused flag");
+        assert(J.statusPacket({deck: 1, touched: true})[3] === 0x1a &&
+            J.statusPacket({deck: 1})[3] === 0x0a, "status touched flag");
         // eslint-disable-next-line no-console
         console.log("self-test OK: k=" + J.K.toString(16) +
             ", wave=" + wp.length + " pkts, beatgrid=" + bg.length +

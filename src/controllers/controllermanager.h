@@ -104,6 +104,10 @@ class ControllerManager : public QObject {
     /// device (e.g. a MIDI and a HID mapping) share the choice. Created on the
     /// main thread, not parented, so it stays there when the CM moves.
     std::unique_ptr<ControlObject> m_pMasterDeck;
+    /// [ControllerShared],jog_touch_1..4: 1 while a controller's jog wheel is
+    /// touched and holding that deck, for a second mapping of the same device
+    /// (e.g. its jog screens) to show. Same threading as m_pMasterDeck.
+    std::vector<std::unique_ptr<ControlObject>> m_jogTouch;
     /// Accessed only from the ControllerManager thread via slotPollDevices().
     bool m_skipPoll;
 };

@@ -114,6 +114,11 @@ ControllerManager::ControllerManager(UserSettingsPointer pConfig)
 
     m_pMasterDeck = std::make_unique<ControlObject>(
             ConfigKey(QStringLiteral("[ControllerShared]"), QStringLiteral("master_deck")));
+    for (int deck = 1; deck <= 4; ++deck) {
+        m_jogTouch.push_back(std::make_unique<ControlObject>(
+                ConfigKey(QStringLiteral("[ControllerShared]"),
+                        QStringLiteral("jog_touch_%1").arg(deck))));
+    }
 
     m_pollTimer.setInterval(kPollInterval.toIntegerMillis());
     connect(&m_pollTimer, &QTimer::timeout, this, &ControllerManager::slotPollDevices);

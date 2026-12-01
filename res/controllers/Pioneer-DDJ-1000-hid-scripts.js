@@ -134,10 +134,11 @@ PioneerDDJ1000HID.tick = function() {
             // The master deck: the other decks draw the phase meter against it.
             master: deck === master,
             sync: engine.getValue(group, "sync_enabled") > 0,
-            // Dim the platter only while it is really at rest: a brake keeps
-            // play on until the deck has stopped, and a paused deck being
-            // scratched is moving.
-            paused: !st.playing && !PioneerDDJ1000HID.scratching(group),
+            // The paused bit is not sent: the unit draws the playhead red on
+            // it (as on touch), and a stopped deck should keep it white. The
+            // cost is the dimmed platter at rest, which only that bit gives.
+            // Red playhead while the hand holds the record (MIDI mapping).
+            touched: engine.getValue("[ControllerShared]", `jog_touch_${deck}`) > 0,
             slip: PioneerDDJ1000HID.slipping(deck, group),
             onAir: PioneerDDJ1000HID.onAir(group),
             ringLit: PioneerDDJ1000HID.ringLit(deck, st.playing, durationMs - elapsedMs),

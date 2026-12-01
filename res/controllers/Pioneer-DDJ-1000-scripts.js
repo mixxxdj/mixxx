@@ -659,6 +659,7 @@ PioneerDDJ1000.shutdown = function() {
     PioneerDDJ1000.decks.forEach((deck) => {
         const state = PioneerDDJ1000.deck[deck];
         [state.loadTimer, state.reverseTimer, state.slipReturnTimer].filter((id) => id).forEach((id) => engine.stopTimer(id));
+        PioneerDDJ1000.setJogHeld(deck, false);
     });
     Object.keys(PioneerDDJ1000.heldUnits).forEach((unit) => PioneerDDJ1000.releaseUnit(unit));
     PioneerDDJ1000.connections.concat(PioneerDDJ1000.listeners).forEach((connection) => connection.disconnect());
@@ -1811,6 +1812,13 @@ PioneerDDJ1000.spinSpeed = function(state, now) {
     return Math.abs(total) * 10 / PioneerDDJ1000.playingTicksPerSecond(); // 1.0 = playing speed
 };
 
+// The hand on the platter holds the record (vinyl mode). Shared in
+// [ControllerShared],jog_touch_N for the HID mapping: the jog screen draws its
+// playhead red while it is set.
+PioneerDDJ1000.setJogHeld = function(deck, held) {
+    engine.setValue(PioneerDDJ1000.masterGroup, `jog_touch_${deck}`, held ? 1 : 0);
+};
+
 PioneerDDJ1000.jogTouch = function(_channel, _control, value, _status, group) {
     const deck = PioneerDDJ1000.deckFromGroup(group);
     const state = PioneerDDJ1000.deck[deck];
@@ -1823,12 +1831,16 @@ PioneerDDJ1000.jogTouch = function(_channel, _control, value, _status, group) {
         state.spinTicks = [];
         if (state.vinyl && !state.loopAdjust) {
             engine.scratchEnable(deck, cfg.jogTicksPerRevolution, cfg.vinylRpm, cfg.scratchAlpha, cfg.scratchBeta);
+            PioneerDDJ1000.setJogHeld(deck, true);
         }
-    } else if (engine.isScratching(deck)) {
-        // The platter is heavy: let go of it spinning and the record keeps
-        // following it (through the outer ring) until it slows down. The
-        // speed it had under the hand counts until the ring reports.
-        state.freeSpin = true;
+    } else {
+        PioneerDDJ1000.setJogHeld(deck, false);
+        if (engine.isScratching(deck)) {
+            // The platter is heavy: let go of it spinning and the record keeps
+            // following it (through the outer ring) until it slows down. The
+            // speed it had under the hand counts until the ring reports.
+            state.freeSpin = true;
+        }
     }
 };
 
