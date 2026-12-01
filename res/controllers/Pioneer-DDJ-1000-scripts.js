@@ -1373,6 +1373,11 @@ PioneerDDJ1000.loopIn = function(channel, control, value, status, group) {
     const state = PioneerDDJ1000.deck[deck];
     if (value && !state.loopAdjust && !engine.getValue(group, "loop_enabled")) {
         state.loopInPending = true;
+        // IN/CUE: with no loop running it is also a real-time cue, as on a
+        // CDJ: the CUE point moves to the playhead (quantized like the loop).
+        engine.setValue(group, "cue_set", 1);
+        state.cuePinned = false;
+        state.cueJogAt = 0;
     }
     PioneerDDJ1000.loopInButton(channel, control, value, status, group);
     PioneerDDJ1000.updateLoopLeds(deck);
