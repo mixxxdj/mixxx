@@ -27,8 +27,6 @@ class VinylControlControl : public EngineControl {
     void slotControlVinylSeek(double fractionalPos);
 
   private:
-    // Sequence number of completed track loads requesting absolute mode.
-    std::unique_ptr<ControlObject> m_pAutoRelToAbsLoad;
     std::unique_ptr<ControlObject> m_pControlVinylRate;
     std::unique_ptr<ControlObject> m_pControlVinylSeek;
     std::unique_ptr<ControlObject> m_pControlVinylSpeedType;

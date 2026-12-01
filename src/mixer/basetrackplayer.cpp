@@ -18,7 +18,6 @@
 #include "moc_basetrackplayer.cpp"
 #include "track/track.h"
 #include "util/sandbox.h"
-#include "vinylcontrol/defs_vinylcontrol.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 
 namespace {
@@ -741,20 +740,6 @@ void BaseTrackPlayerImpl::slotTrackLoaded(TrackPointer pNewTrack,
                         stemInfo.at(stemIdx).getColor()));
             }
             m_pStemColors[stemIdx]->forceSet(color);
-        }
-#endif
-
-#ifdef __VINYLCONTROL__
-        // Request absolute mode only after a successful load, including any
-        // loop state copied from the source deck during cloning.
-        const ConfigKey autoRelToAbsLoadKey(
-                getGroup(), QStringLiteral("vinylcontrol_auto_rel_to_abs_load"));
-        if (ControlObject::exists(autoRelToAbsLoadKey) &&
-                m_pConfig->getValue<bool>(
-                        ConfigKey(VINYL_PREF_KEY, "auto_rel_to_abs_needle_drop"), false) &&
-                ControlObject::toBool(ConfigKey(getGroup(), "vinylcontrol_enabled"))) {
-            ControlObject::set(autoRelToAbsLoadKey,
-                    ControlObject::get(autoRelToAbsLoadKey) + 1.0);
         }
 #endif
 

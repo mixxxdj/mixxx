@@ -36,6 +36,7 @@ class VinylControlManager : public QObject {
     void updateSignalQualityListeners();
     void requestReloadConfig();
     void toggleVinylControl(int deck);
+    void notifyTrackLoaded(int deck);
 
   signals:
     void vinylControlDeckEnabled(int deck, bool enabled);

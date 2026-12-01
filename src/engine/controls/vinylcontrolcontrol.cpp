@@ -10,8 +10,6 @@ VinylControlControl::VinylControlControl(const QString& group, UserSettingsPoint
           m_playEnabled(ConfigKey(group, QStringLiteral("play"))),
           m_inputConfigured(ConfigKey(group, QStringLiteral("input_configured"))),
           m_bSeekRequested(false) {
-    m_pAutoRelToAbsLoad = std::make_unique<ControlObject>(
-            ConfigKey(group, QStringLiteral("vinylcontrol_auto_rel_to_abs_load")));
     m_pControlVinylStatus = std::make_unique<ControlObject>(
             ConfigKey(group, QStringLiteral("vinylcontrol_status")), this);
     m_pControlVinylSpeedType = std::make_unique<ControlObject>(

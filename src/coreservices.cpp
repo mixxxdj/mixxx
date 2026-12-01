@@ -594,6 +594,10 @@ void CoreServices::initialize(QApplication* pApp) {
 
 #ifdef __VINYLCONTROL__
     m_pVCManager->init();
+    connect(m_pPlayerManager.get(),
+            &PlayerManager::deckTrackLoaded,
+            m_pVCManager.get(),
+            &VinylControlManager::notifyTrackLoaded);
 #endif
 
 #ifdef __MODPLUG__

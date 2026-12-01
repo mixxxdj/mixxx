@@ -47,11 +47,9 @@ VinylControlXwax::VinylControlXwax(UserSettingsPointer pConfig, const QString& g
           m_bForceResync(false),
           m_bAutoRelToAbsEnabled(m_pConfig->getValue<bool>(
                   ConfigKey(VINYL_PREF_KEY, "auto_rel_to_abs_needle_drop"), false)),
-          m_autoRelToAbsLoad(group, QStringLiteral("vinylcontrol_auto_rel_to_abs_load")),
-          m_lastAutoRelToAbsLoad(m_autoRelToAbsLoad.get()),
           m_bHavePreviousVinylPosition(false),
           m_expectedVinylPosition(0.0),
-          m_iVCMode(static_cast<int>(mode->get())),
+          m_iVCMode(static_cast<int>(m_pMode->get())),
           m_iOldVCMode(MIXXX_VCMODE_ABSOLUTE),
           m_dOldFilePos(0.0),
           m_deltaFilePos(0.0),
@@ -245,8 +243,8 @@ bool VinylControlXwax::writeQualityReport(VinylSignalQualityReport* pReport) {
     return false;
 }
 
-
-void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
+void VinylControlXwax::analyzeSamples(
+        CSAMPLE* pSamples, size_t nFrames, bool trackLoadRequested) {
     ScopedTimer t(QStringLiteral("VinylControlXwax::analyzeSamples"));
     auto gain = static_cast<CSAMPLE_GAIN>(m_pVinylControlInputGain->get());
 
@@ -298,11 +296,6 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
         establishQuality(dVinylPitch);
     }
 
-    // Consume each completed load once, even when vinyl control is disabled.
-    const double loadRequest = m_autoRelToAbsLoad.get();
-    const bool trackLoadRequested = loadRequest != m_lastAutoRelToAbsLoad;
-    m_lastAutoRelToAbsLoad = loadRequest;
-
     //are we even playing and enabled at all?
     if (!m_bIsEnabled) {
         m_bHavePreviousVinylPosition = false;
@@ -342,7 +335,7 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
     const double fractionalPos = m_visualPlayPos->getEnginePlayPos();
     const double filePosition = fractionalPos * m_dOldDuration;
 
-    int reportedMode = static_cast<int>(mode->get());
+    int reportedMode = static_cast<int>(m_pMode->get());
     bool reportedPlayButton = playButton->toBool();
 
     if (m_iVCMode != reportedMode) {
@@ -350,7 +343,7 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
         //to absolute mode (would cause sudden track skip)
         if (reportedPlayButton && reportedMode == MIXXX_VCMODE_ABSOLUTE) {
             m_iVCMode = MIXXX_VCMODE_RELATIVE;
-            mode->set((double)m_iVCMode);
+            m_pMode->set((double)m_iVCMode);
         } else {
             // go ahead and switch
             m_iVCMode = reportedMode;
@@ -398,9 +391,9 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
     }
 
     //if looping has been enabled, don't allow absolute mode
-    if (loopEnabled->toBool() && m_iVCMode == MIXXX_VCMODE_ABSOLUTE) {
+    if (m_pLoopEnabled->toBool() && m_iVCMode == MIXXX_VCMODE_ABSOLUTE) {
         m_iVCMode = MIXXX_VCMODE_RELATIVE;
-        mode->set((double)m_iVCMode);
+        m_pMode->set((double)m_iVCMode);
     }
 
     // Don't allow cueing mode to be enabled in absolute mode.
@@ -665,7 +658,7 @@ void VinylControlXwax::enableRecordEndMode() {
 void VinylControlXwax::enableConstantMode() {
     m_iOldVCMode = m_iVCMode;
     m_iVCMode = MIXXX_VCMODE_CONSTANT;
-    mode->set((double)m_iVCMode);
+    m_pMode->set((double)m_iVCMode);
     togglePlayButton(true);
     double rate = m_pVCRate->get();
     m_pRateRatio->set(fabs(rate));
@@ -675,7 +668,7 @@ void VinylControlXwax::enableConstantMode() {
 void VinylControlXwax::enableConstantMode(double rate) {
     m_iOldVCMode = m_iVCMode;
     m_iVCMode = MIXXX_VCMODE_CONSTANT;
-    mode->set((double)m_iVCMode);
+    m_pMode->set((double)m_iVCMode);
     togglePlayButton(true);
     m_pRateRatio->set(fabs(rate));
     m_pVCRate->set(rate);
@@ -685,7 +678,7 @@ void VinylControlXwax::disableRecordEndMode() {
     vinylStatus->set(VINYL_STATUS_OK);
     m_bAtRecordEnd = false;
     m_iVCMode = MIXXX_VCMODE_RELATIVE;
-    mode->set((double)m_iVCMode);
+    m_pMode->set((double)m_iVCMode);
 }
 
 void VinylControlXwax::togglePlayButton(bool on) {
@@ -713,13 +706,13 @@ double VinylControlXwax::checkSteadyPitch(double pitch, double time) {
 }
 
 void VinylControlXwax::switchToAbsoluteMode() {
-    if (loopEnabled->toBool()) {
-        loopEnabled->set(0.0);
+    if (m_pLoopEnabled->toBool()) {
+        m_pLoopEnabled->set(0.0);
     }
     // Automatic transitions explicitly request a seek to the physical vinyl
     // position, unlike a manual mode change during playback.
     m_iVCMode = MIXXX_VCMODE_ABSOLUTE;
-    mode->set(static_cast<double>(m_iVCMode));
+    m_pMode->set(static_cast<double>(m_iVCMode));
     m_bForceResync = true;
     m_bHavePreviousVinylPosition = false;
 }
@@ -753,7 +746,7 @@ bool VinylControlXwax::checkEnabled(bool was, bool is) {
         if (!was) {
             m_dOldFilePos = 0.0;
         }
-        m_iVCMode = static_cast<int>(mode->get());
+        m_iVCMode = static_cast<int>(m_pMode->get());
         m_bAtRecordEnd = false;
     }
 

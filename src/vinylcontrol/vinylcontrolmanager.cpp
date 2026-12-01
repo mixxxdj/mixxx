@@ -117,6 +117,16 @@ void VinylControlManager::slotVinylControlEnabledChanged(int deck) {
     emit vinylControlDeckEnabled(deck, pEnabled->toBool());
 }
 
+void VinylControlManager::notifyTrackLoaded(int deck) {
+    if (deck < 0 || deck >= m_pVcEnabled.size() ||
+            !m_pVcEnabled.at(deck)->toBool() ||
+            !m_pConfig->getValue<bool>(
+                    ConfigKey(VINYL_PREF_KEY, "auto_rel_to_abs_needle_drop"), false)) {
+        return;
+    }
+    m_pProcessor->notifyTrackLoaded(deck);
+}
+
 void VinylControlManager::requestReloadConfig() {
     m_pProcessor->requestReloadConfig();
 }

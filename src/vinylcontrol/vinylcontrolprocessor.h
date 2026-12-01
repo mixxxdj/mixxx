@@ -33,6 +33,9 @@ class VinylControlProcessor : public QThread, public AudioDestination {
     // Called from the main thread. Must only touch m_bReload;
     void requestReloadConfig();
 
+    // Called from the main thread after a successful deck load.
+    void notifyTrackLoaded(int index);
+
     bool deckConfigured(int index) const;
 
     FIFO<VinylSignalQualityReport>* getSignalQualityFifo() {
@@ -77,6 +80,8 @@ class VinylControlProcessor : public QThread, public AudioDestination {
     QMutex m_waitForSampleMutex;
     QT_RECURSIVE_MUTEX m_processorsLock;
     QVector<VinylControl*> m_processors;
+    // Protected by m_processorsLock, like the processor instances.
+    bool m_trackLoadPending[kMaximumVinylControlInputs]{};
     FIFO<VinylSignalQualityReport> m_signalQualityFifo;
     volatile bool m_bReportSignalQuality;
     volatile bool m_bQuit;

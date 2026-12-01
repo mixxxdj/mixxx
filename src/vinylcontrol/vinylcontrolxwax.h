@@ -30,7 +30,7 @@ class VinylControlXwax : public VinylControl {
 
     static void freeLUTs();
     QString getLutDir();
-    void analyzeSamples(CSAMPLE* pSamples, size_t nFrames);
+    void analyzeSamples(CSAMPLE* pSamples, size_t nFrames, bool trackLoadRequested) override;
 
     virtual bool writeQualityReport(VinylSignalQualityReport* qualityReportFifo);
 
@@ -86,9 +86,6 @@ class VinylControlXwax : public VinylControl {
 
     // Whether automatic needle-drop switching is enabled in preferences.
     bool m_bAutoRelToAbsEnabled;
-    // Completed track-load requests are consumed once per vinyl processor.
-    PollingControlProxy m_autoRelToAbsLoad;
-    double m_lastAutoRelToAbsLoad;
     // Whether the detector has acquired a valid physical timecode position.
     bool m_bHavePreviousVinylPosition;
     // Expected physical vinyl position in seconds, independent of track seeks.
