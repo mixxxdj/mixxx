@@ -560,12 +560,27 @@ var DDJ1000Jog = (function() {
         if (typeof opts.keyShift === "number") {
             r[61] = 13 + clamp(Math.round(opts.keyShift), -12, 12);
         }
-        // Byte 4 bits 4-6 stay at the template's 0x1_. The firmware notes
-        // guessed they hold the TEMPO RANGE, but rekordbox only sends 0x21
-        // for the first few frames after start-up (every capture), then 0x11;
-        // sending 0x21 all the time made the jog screen's platter spin
-        // nonstop. Where the tempo range goes is not known yet.
+        // Byte 4 bits 4-6 = TEMPO RANGE index + 1, read by the jog CPU's '!'
+        // parser (LCD_M 1c20e604) only while byte 9 bit 4 (tempo valid) is
+        // set; gui_draw_deck (1c200e20) draws one of four labels next to the
+        // tempo for index 0-3: +-6, +-10, +-16, WIDE. opts.tempoRange is the
+        // Mixxx rateRange (0.06, 0.10, 0.16, 1.00).
+        if (typeof opts.tempoRange === "number") {
+            r[4] = (r[4] & 0x8f) | ((tempoRangeIndex(opts.tempoRange) + 1) << 4);
+        }
         return r;
+    }
+
+    // Mixxx rateRange to the jog screen's tempo-range index (0 +-6 %,
+    // 1 +-10 %, 2 +-16 %, 3 WIDE): the nearest range at or above it.
+    function tempoRangeIndex(range) {
+        var limits = [0.06, 0.10, 0.16];
+        for (var i = 0; i < limits.length; i++) {
+            if (range <= limits[i] + 1e-6) {
+                return i;
+            }
+        }
+        return 3;
     }
 
     // Mixxx key number (1-12 C..B major, 13-24 Cm..Bm) to the unit's key code
@@ -893,7 +908,7 @@ var DDJ1000Jog = (function() {
         ART_MAX: ART_MAX,
         rgb565: rgb565, wavePoint: wavePoint, wavePackets: wavePackets,
         artPackets: artPackets, beatgridPackets: beatgridPackets, makeBeats: makeBeats,
-        statusPacket: statusPacket, loopSizeIndex: loopSizeIndex, retarget: retarget, patternPoints: patternPoints,
+        statusPacket: statusPacket, tempoRangeIndex: tempoRangeIndex, loopSizeIndex: loopSizeIndex, retarget: retarget, patternPoints: patternPoints,
         timeBytes: timeBytes, hotCuePackets: hotCuePackets, cueInfoPackets: cueInfoPackets,
         padColorFor: padColorFor, hotCueColor: hotCueColor, PALETTE_STEPS: PALETTE_STEPS,
         keyCode: keyCode,
@@ -1010,6 +1025,10 @@ if (typeof module !== "undefined" && module.exports) {
             J.loopSizeIndex(0.5) === 0x0a && J.loopSizeIndex(512) === 0x15 &&
             J.loopSizeIndex(2.7) === 0x01, "loop size labels");
         assert(J.statusPacket({deck: 1, loop: null})[9] === 0xb4, "status no loop");
+        assert(J.statusPacket({deck: 1, tempoRange: 0.06})[4] === 0x11 &&
+            J.statusPacket({deck: 1, tempoRange: 0.10})[4] === 0x21 &&
+            J.statusPacket({deck: 1, tempoRange: 0.16})[4] === 0x31 &&
+            J.statusPacket({deck: 1, tempoRange: 1.00, ringLit: false})[4] === 0x40, "status tempo range");
         assert(J.statusPacket({deck: 1, touched: true})[3] === 0x1a &&
             J.statusPacket({deck: 1})[3] === 0x0a, "status touched flag");
         // eslint-disable-next-line no-console
