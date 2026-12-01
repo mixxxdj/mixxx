@@ -131,7 +131,7 @@ PioneerDDJ1000HID.tick = function() {
         const loopEnd = engine.getValue(group, "loop_end_position");
         PioneerDDJ1000HID.sendReport(DDJ1000Jog.statusPacket({
             deck: deck,
-            // The master deck: the other decks draw the phase meter against it.
+            // The master deck: shows the MASTER icon.
             master: deck === master,
             sync: engine.getValue(group, "sync_enabled") > 0,
             // The playhead is white only while the deck plays: the unit draws
@@ -183,7 +183,7 @@ PioneerDDJ1000HID.loopBeats = function(group, start, end) {
     return (PioneerDDJ1000HID.samplesToMs(group, end) - PioneerDDJ1000HID.samplesToMs(group, start)) / period;
 };
 
-// The MASTER deck for the phase meter (0x21 byte 5 bit 7, one deck only). The
+// The MASTER deck for the MASTER icon (0x21 byte 5 bit 7, one deck only). The
 // MIDI mapping picks it (SHIFT + BEAT SYNC, else automatic) and shares it in
 // [ControllerShared],master_deck (0 = none).
 PioneerDDJ1000HID.masterDeck = function() {
@@ -439,21 +439,28 @@ PioneerDDJ1000HID.onLoad = function(deck, loaded) {
 };
 
 // The track's beat grid as the unit's 0x2F list. Scripts cannot read Mixxx's
-// beats, so it is rebuilt as a constant grid from the two real beats around
-// the play position (beat_prev / beat_next, -1 while there are none): their
-// distance is the beat period in track time -- file_bpm is rounded, and a
-// grid built from it drifts off the real beats -- and either one gives the
-// phase. The first listed beat counts as beat 1 of a bar. The unit draws its
-// 4-bar markers from this list.
+// beats, so it is rebuilt as a constant grid: the beat period from file_bpm
+// (the track grid's tempo), the phase from the next beat (beat_next, else
+// beat_prev). Two adjacent beats are no good for the period: grids imported
+// with whole-ms beats (rekordbox) give 599/600 ms in turn, and every such
+// "change" resent the grid, which blanks the unit's beat ruler while it
+// arrives. Without file_bpm the period falls back to beat_next - beat_prev.
+// The first listed beat counts as beat 1 of a bar. The unit draws its beat
+// ruler under the waveform from this list.
 PioneerDDJ1000HID.gridOf = function(group) {
     const prev = engine.getValue(group, "beat_prev");
     const next = engine.getValue(group, "beat_next");
-    if (!(prev >= 0) || !(next > prev)) {
+    const bpm = engine.getValue(group, "file_bpm");
+    let period = bpm > 0 ? 60000 / bpm : 0;
+    if (!(period > 0) && prev >= 0 && next > prev) {
+        period = PioneerDDJ1000HID.samplesToMs(group, next - prev);
+    }
+    const anchor = next >= 0 ? next : prev;
+    if (!(period > 0) || !(anchor >= 0)) {
         return null;
     }
-    const prevMs = PioneerDDJ1000HID.samplesToMs(group, prev);
-    const period = PioneerDDJ1000HID.samplesToMs(group, next) - prevMs;
-    const firstMs = ((prevMs % period) + period) % period;
+    const anchorMs = PioneerDDJ1000HID.samplesToMs(group, anchor);
+    const firstMs = ((anchorMs % period) + period) % period;
     return {bpm: 60000 / period, firstMs: firstMs, period: period};
 };
 
@@ -463,20 +470,25 @@ PioneerDDJ1000HID.sendGrid = function(deck) {
     if (!grid || !(st.durationMs > 0)) {
         return;
     }
-    PioneerDDJ1000HID.sendBurst(DDJ1000Jog.beatgridPackets(
-        deck, DDJ1000Jog.makeBeats(grid.bpm, st.durationMs, grid.firstMs)));
+    const beats = DDJ1000Jog.makeBeats(grid.bpm, st.durationMs, grid.firstMs);
+    PioneerDDJ1000HID.sendBurst(DDJ1000Jog.beatgridPackets(deck, beats));
     st.gridSent = true;
     st.grid = grid;
 };
 
-// Whether two grids differ: the beat period by more than 0.01 ms, or the
-// beats more than 2 ms apart.
-PioneerDDJ1000HID.gridMoved = function(a, b) {
-    if (!a || !b || Math.abs(a.period - b.period) > 0.01) {
+// Whether two grids differ enough to resend: beat periods that would drift
+// more than 5 ms apart over the track, or beats more than 5 ms apart (whole-ms
+// beat positions jitter by 1-2 ms and must not resend the grid).
+PioneerDDJ1000HID.gridMoved = function(a, b, durationMs) {
+    if (!a || !b) {
         return true;
     }
-    const d = Math.abs(a.firstMs - b.firstMs);
-    return Math.min(d, a.period - d) > 2;
+    const beats = (durationMs || 0) / a.period;
+    if (Math.abs(a.period - b.period) * Math.max(beats, 1) > 5) {
+        return true;
+    }
+    const d = Math.abs(a.firstMs - b.firstMs) % a.period;
+    return Math.min(d, a.period - d) > 5;
 };
 
 // Mixxx's grid appeared or changed (analysis finished, or the grid was moved
@@ -488,7 +500,7 @@ PioneerDDJ1000HID.gridChanged = function(deck) {
         return;
     }
     const grid = PioneerDDJ1000HID.gridOf(PioneerDDJ1000HID.group(deck));
-    if (grid && PioneerDDJ1000HID.gridMoved(grid, st.gridSent ? st.grid : null)) {
+    if (grid && PioneerDDJ1000HID.gridMoved(grid, st.gridSent ? st.grid : null, st.durationMs)) {
         PioneerDDJ1000HID.sendGrid(deck);
     }
 };

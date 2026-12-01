@@ -346,13 +346,17 @@ var DDJ1000Jog = (function() {
 
     // 0x2F beat grid: u16 LE count, then count x (beatInBar 1..4, posMs u24 LE),
     // chunked over the same header. beats = [{bar: 1..4, ms: <int>}, ...].
+    // Packet 1 = count (bytes 6-7) + the first 14 beats (bytes 8-63); packet
+    // n >= 2 = 58 bytes at beat-data offset 58n - 60 (LCD_M task_hid '/'
+    // handler; rekordbox's packets match). The body is count + beats, so all
+    // packets carry 58 bytes of it.
     function beatgridPackets(deck, beats) {
         var body = [beats.length & 0xff, (beats.length >> 8) & 0xff];
         for (var i = 0; i < beats.length; i++) {
             var ms = beats[i].ms | 0;
             body.push(beats[i].bar & 0xff, ms & 0xff, (ms >> 8) & 0xff, (ms >> 16) & 0xff);
         }
-        var first = 52, rest = 58; // payload room after the 6-byte header
+        var first = 58, rest = 58; // payload room after the 6-byte header
         var total = 1 + Math.max(0, Math.ceil((body.length - first) / rest));
         var pkts = [padTo(hdr(deck, MSG_BEATGRID, 1, total)
             .concat(body.slice(0, first)), REPORT_LEN)];
@@ -456,9 +460,9 @@ var DDJ1000Jog = (function() {
         }
         // byte5 bit7 = MASTER deck: rekordbox sets it on exactly one deck and
         // hands it over when another deck takes master (it stays set on a
-        // master at rest). The unit draws the phase meter under the waveform
-        // of the other decks against the master's beat grid; with the bit on
-        // two decks it shows none.
+        // master at rest). The unit only shows the MASTER icon on it (the jog
+        // firmware never reads another deck's data, so there is no phase
+        // meter against the master).
         r[5] = (opts.master ? 0x80 : 0x00) | (r[5] & 0x7f);
         // byte5 bits 4-5 = SYNC: the firmware's deck view (gui_draw_deck)
         // swaps the SYNC icon at the bottom left on any non-zero value, as it
@@ -966,6 +970,21 @@ if (typeof module !== "undefined" && module.exports) {
         var bg = J.beatgridPackets(1, beats);
         assert(bg[0][1] === 0x2f, "beatgrid type");
         var cnt = bg[0][6] | (bg[0][7] << 8);
+        // Byte-exact against rekordbox's 0x2F (decoded, 277.97 s, deck 1):
+        // 305 beats -> 22 packets, beats 1-14 in packet 1, beat 15 opens
+        // packet 2.
+        var rb = [[1, 0x19], [2, 0x205], [3, 0x3f1], [4, 0x5dd]];
+        var rbBeats = [];
+        for (var bi = 0; bi < 305; bi++) {
+            rbBeats.push({bar: (bi % 4) + 1, ms: bi < 4 ? rb[bi][1] : 0x19 + bi * 492});
+        }
+        var rbp = J.beatgridPackets(1, rbBeats);
+        assert(rbp.length === 22 && rbp[0][4] === 22 && rbp[0][6] === 0x31 && rbp[0][7] === 0x01,
+            "beatgrid packet count");
+        assert(hex(rbp[0].slice(8, 20)) === "011900000205020003f10300", "beatgrid packet 1 beats");
+        assert(rbp[1][6] === 3 && (rbp[1][7] | (rbp[1][8] << 8)) === 0x19 + 14 * 492 &&
+            rbp[0][60] === 2 && (rbp[0][61] | (rbp[0][62] << 8)) === 0x19 + 13 * 492,
+            "beatgrid packet 2 starts at beat 15");
         assert(cnt === beats.length, "beatgrid count (" + cnt + " vs " + beats.length + ")");
         // Status.
         var st = J.statusPacket({deck: 2, master: true, trackLoaded: true, durationMs: 211201});

@@ -1253,7 +1253,7 @@ PioneerDDJ1000.tempoRange = function(_channel, _control, value, _status, group) 
 };
 
 // The MASTER deck lives in [ControllerShared],master_deck (0 = none), so the
-// HID mapping can draw the phase meter against it. It is not tied to sync:
+// HID mapping can show the MASTER icon on it. It is not tied to sync:
 // BEAT SYNC never moves it, only SHIFT + BEAT SYNC (by hand) or the automatic
 // rule (DDJ1000Jog.pickMaster) when the master stops or is unloaded.
 PioneerDDJ1000.masterGroup = "[ControllerShared]";
