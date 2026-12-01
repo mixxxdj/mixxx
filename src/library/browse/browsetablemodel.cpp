@@ -436,8 +436,10 @@ bool BrowseTableModel::setData(
         int role) {
     Q_UNUSED(role);
 
-    QStandardItem* item = itemFromIndex(index);
-    DEBUG_ASSERT(nullptr != item);
+    auto* pItem = itemFromIndex(index);
+    VERIFY_OR_DEBUG_ASSERT(pItem) {
+        return false;
+    }
 
     TrackPointer pTrack(getTrack(index));
     if (!pTrack) {
@@ -445,8 +447,8 @@ bool BrowseTableModel::setData(
                    << "Failed to resolve track"
                    << getTrackLocation(index);
         // restore previous item content
-        item->setText(index.data().toString());
-        item->setToolTip(item->text());
+        pItem->setText(index.data().toString());
+        pItem->setToolTip(pItem->text());
         return false;
     }
 
@@ -493,13 +495,13 @@ bool BrowseTableModel::setData(
         qWarning() << "BrowseTableModel::setData():"
                    << "No tagger column";
         // restore previous item context
-        item->setText(index.data().toString());
-        item->setToolTip(item->text());
+        pItem->setText(index.data().toString());
+        pItem->setToolTip(pItem->text());
         return false;
     }
 
-    item->setText(value.toString());
-    item->setToolTip(item->text());
+    pItem->setText(value.toString());
+    pItem->setToolTip(pItem->text());
     return true;
 }
 
@@ -510,8 +512,10 @@ void BrowseTableModel::trackChanged(
         for (int row = 0; row < rowCount(); ++row) {
             QModelIndex i = index(row, COLUMN_PREVIEW);
             if (i.data().toBool()) {
-                QStandardItem* item = itemFromIndex(i);
-                item->setText("0");
+                auto* pItem = itemFromIndex(i);
+                if (pItem) {
+                    pItem->setText("0");
+                }
             }
         }
         if (pNewTrack) {
@@ -520,8 +524,10 @@ void BrowseTableModel::trackChanged(
                 QModelIndex i = index(row, COLUMN_PREVIEW);
                 QString location = getTrackLocation(i);
                 if (location == trackLocation) {
-                    QStandardItem* item = itemFromIndex(i);
-                    item->setText("1");
+                    auto* pItem = itemFromIndex(i);
+                    if (pItem) {
+                        pItem->setText("1");
+                    }
                     break;
                 }
             }
@@ -534,8 +540,10 @@ bool BrowseTableModel::isColumnSortable(int column) const {
 }
 
 QAbstractItemDelegate* BrowseTableModel::delegateForColumn(const int i, QObject* pParent) {
-    WLibraryTableView* pTableView = qobject_cast<WLibraryTableView*>(pParent);
-    DEBUG_ASSERT(pTableView);
+    auto* pTableView = qobject_cast<WLibraryTableView*>(pParent);
+    VERIFY_OR_DEBUG_ASSERT(pTableView) {
+        return nullptr;
+    }
     if (PlayerInfo::instance().numPreviewDecks() > 0 && i == COLUMN_PREVIEW) {
         return new PreviewButtonDelegate(pTableView, i);
     }
