@@ -410,6 +410,28 @@ var DDJ1000Jog = (function() {
             (ms % 1000) & 0xff, ((ms % 1000) >> 8) & 0xff];
     }
 
+    // 0x21 byte 10: the jog CPU's loop label table (LCD_M 1c21af1c), index
+    // 0-22: 1 "--", 3 "1/128" ... 8 "1/4", 9 "1/3", 10 "1/2", 11 "3/4",
+    // 12 "1", 13 "2" ... 21 "512"; 0, 2 and 22 are empty. rekordbox sent 0x0d
+    // for a 2-beat loop, 0x0a for 1/2, 0x08 for 1/4 and 0x06 for 1/16.
+    var LOOP_LABELS = [[1 / 128, 3], [1 / 64, 4], [1 / 32, 5], [1 / 16, 6],
+        [1 / 8, 7], [1 / 4, 8], [1 / 3, 9], [1 / 2, 10], [3 / 4, 11], [1, 12],
+        [2, 13], [4, 14], [8, 15], [16, 16], [32, 17], [64, 18], [128, 19],
+        [256, 20], [512, 21]];
+
+    // The label for a loop of `beats` beats: the matching size within 2 %,
+    // else "--" (a manual loop that is no beat size).
+    function loopSizeIndex(beats) {
+        if (beats > 0) {
+            for (var i = 0; i < LOOP_LABELS.length; i++) {
+                if (Math.abs(beats / LOOP_LABELS[i][0] - 1) < 0.02) {
+                    return LOOP_LABELS[i][1];
+                }
+            }
+        }
+        return 0x01;
+    }
+
     // opts: { deck, master (bool), trackLoaded (bool), durationMs, elapsedMs,
     //         cueMs, bpm, ratePct, paused, slip, sync }.
     // Returns one 64-byte status report. Fields that are not yet decoded keep
@@ -508,17 +530,21 @@ var DDJ1000Jog = (function() {
             r[23] = p & 0xff;
             r[24] = (p >> 8) & 0xff;
         }
-        // Loop, as rekordbox sends it (captures decoded3-5): bytes 25-27 =
-        // loop in, 28-30 = loop out, both u24 LE ms. While the loop runs,
-        // byte 10 = 0x0d; a stored loop that is off keeps both points with
-        // bit 23 of the loop in set and byte 10 = 0. No loop: loop in =
-        // 0x800000, loop out = 0 (the template).
-        // opts.loop = {inMs, outMs, active} or null.
+        // Loop (jog CPU '!' parser, LCD_M 1c20e604, and the rekordbox cue
+        // capture decoded4 at 121.7 s and 163-164 s): byte 9 bit 3 = the
+        // loop fields are valid (rekordbox sets it with the first loop and
+        // keeps it); bytes 25-27 = loop in, 28-30 = loop out, both u24 LE ms;
+        // bit 7 of byte 27 = loop off (a left loop keeps both points);
+        // byte 10 = loop length label, loopSizeIndex(). While the loop runs
+        // the deck view draws the label in place of the time readout and the
+        // loop over the beat grid. opts.loop = {inMs, outMs, active, beats}
+        // or null (no loop: the template's 0x800000 / 0).
         if (opts.loop && opts.loop.inMs >= 0 && opts.loop.outMs > opts.loop.inMs) {
             var lin = Math.round(opts.loop.inMs) & 0x7fffff;
+            r[9] |= 0x08;
             putU24le(r, 25, opts.loop.active ? lin : lin | 0x800000);
             putU24le(r, 28, Math.round(opts.loop.outMs) & 0x7fffff);
-            r[10] = opts.loop.active ? 0x0d : 0x00;
+            r[10] = opts.loop.active ? loopSizeIndex(opts.loop.beats) : 0x00;
         } else if (opts.loop === null) {
             putU24le(r, 25, 0x800000);
             putU24le(r, 28, 0);
@@ -867,7 +893,7 @@ var DDJ1000Jog = (function() {
         ART_MAX: ART_MAX,
         rgb565: rgb565, wavePoint: wavePoint, wavePackets: wavePackets,
         artPackets: artPackets, beatgridPackets: beatgridPackets, makeBeats: makeBeats,
-        statusPacket: statusPacket, retarget: retarget, patternPoints: patternPoints,
+        statusPacket: statusPacket, loopSizeIndex: loopSizeIndex, retarget: retarget, patternPoints: patternPoints,
         timeBytes: timeBytes, hotCuePackets: hotCuePackets, cueInfoPackets: cueInfoPackets,
         padColorFor: padColorFor, hotCueColor: hotCueColor, PALETTE_STEPS: PALETTE_STEPS,
         keyCode: keyCode,
@@ -972,6 +998,18 @@ if (typeof module !== "undefined" && module.exports) {
         assert(sc[61] === 0x0d, "status tail aligned");
         assert(J.statusPacket({deck: 1, paused: true})[2] === 0x1a &&
             J.statusPacket({deck: 1, paused: false})[2] === 0x18, "status paused flag");
+        // Loop, byte-exact against rekordbox (decoded4, deck 1, 138 BPM): a
+        // running 2-beat loop 9149-10019 ms, then a left 1/2-beat loop.
+        var lp = J.statusPacket({deck: 1, loop: {inMs: 9149, outMs: 10019, active: true, beats: 2}});
+        assert(lp[9] === 0xbc && lp[10] === 0x0d && hex(lp.slice(25, 31)) === "bd2300232700",
+            "status loop on " + hex(lp.slice(9, 31)));
+        var lo = J.statusPacket({deck: 1, loop: {inMs: 27827, outMs: 28044, active: false, beats: 0.5}});
+        assert(lo[9] === 0xbc && lo[10] === 0x00 && hex(lo.slice(25, 31)) === "b36c808c6d00",
+            "status loop off " + hex(lo.slice(9, 31)));
+        assert(J.loopSizeIndex(1 / 16) === 0x06 && J.loopSizeIndex(0.25) === 0x08 &&
+            J.loopSizeIndex(0.5) === 0x0a && J.loopSizeIndex(512) === 0x15 &&
+            J.loopSizeIndex(2.7) === 0x01, "loop size labels");
+        assert(J.statusPacket({deck: 1, loop: null})[9] === 0xb4, "status no loop");
         assert(J.statusPacket({deck: 1, touched: true})[3] === 0x1a &&
             J.statusPacket({deck: 1})[3] === 0x0a, "status touched flag");
         // eslint-disable-next-line no-console
