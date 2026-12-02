@@ -94,7 +94,11 @@ esac
 : "${BUILDENV_URL:=https://downloads.mixxx.org/dependencies/${BUILDENV_BRANCH}/Linux/${BUILDENV_NAME}.zip}"
 MIXXX_ROOT="$(mixxx_realpath "$(dirname "$THIS_SCRIPT_NAME")/..")"
 
-[ -z "$BUILDENV_BASEPATH" ] && BUILDENV_BASEPATH="${MIXXX_ROOT}/buildenv"
+# The QML import scan runs for any QML build and recurses over the source root,
+# so a Qt installation inside the checkout is picked up there. The other
+# buildenv scripts already default outside the checkout; use the cache here as
+# well. Pass BUILDENV_BASEPATH to reuse another location.
+[ -z "$BUILDENV_BASEPATH" ] && BUILDENV_BASEPATH="${XDG_CACHE_HOME:-${HOME}/.cache}/mixxx-appimage/buildenv"
 
 case "$1" in
     name)
@@ -123,9 +127,9 @@ case "$1" in
         # 4.2).  Resolve this before installing any system packages, so a
         # machine that cannot provide CMake >= 4.2 fails fast without
         # touching anything.  Priority: system CMake >= 4.2, then a snap
-        # CMake, then apt-get satisfy, then fail with an install hint.  CI
-        # provides CMake via jwlawson/actions-setup-cmake@v2.2 in build.yml,
-        # so this only matters for local builds.
+        # CMake, then apt-get satisfy, then fail with an install hint.  The
+        # AppImage build script installs CMake before it sources this script,
+        # so the fallback only applies when the script is sourced directly.
         if cmake --version 2>/dev/null | awk -F'[ .]' 'NR==1 {ok=($3>4 || ($3==4 && $4>=2)); exit !ok} END {if (NR==0) exit 1}'; then
             echo "Using system CMake (>= 4.2)"
         elif /snap/bin/cmake --version 2>/dev/null | awk -F'[ .]' 'NR==1 {ok=($3>4 || ($3==4 && $4>=2)); exit !ok} END {if (NR==0) exit 1}'; then
