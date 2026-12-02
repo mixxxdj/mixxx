@@ -5570,6 +5570,7 @@ if(VINYLCONTROL)
       PRIVATE
         src/test/timecodesynthesizer.cpp
         src/test/timecodesynthesizeramplitudemodulation.cpp
+        src/test/timecodesynthesizeroffsetmodulation.cpp
         src/test/vinylcontrolxwax_test.cpp
     )
   endif()

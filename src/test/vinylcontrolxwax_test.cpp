@@ -593,5 +593,14 @@ VINYLCONTROL_TIMECODE_TESTS(VinylControlXwaxAlgoriddimATest,
 VINYLCONTROL_TIMECODE_TESTS(VinylControlXwaxAlgoriddimBTest,
         MIXXX_VINYL_ALGORIDDIMB,
         kAlgoriddimBTimecode);
+VINYLCONTROL_TIMECODE_TESTS(VinylControlXwaxTraktorMk2ATest,
+        MIXXX_VINYL_TRAKTORSCRATCHMK2SIDEA,
+        kTraktorMk2ATimecode);
+VINYLCONTROL_TIMECODE_TESTS(VinylControlXwaxTraktorMk2BTest,
+        MIXXX_VINYL_TRAKTORSCRATCHMK2SIDEB,
+        kTraktorMk2BTimecode);
+VINYLCONTROL_TIMECODE_TESTS(VinylControlXwaxTraktorMk2CdTest,
+        MIXXX_VINYL_TRAKTORSCRATCHMK2CD,
+        kTraktorMk2CdTimecode);
 
 } // namespace

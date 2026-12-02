@@ -4,6 +4,7 @@
 #include <numbers>
 
 #include "test/timecodesynthesizeramplitudemodulation.h"
+#include "test/timecodesynthesizeroffsetmodulation.h"
 
 namespace {
 
@@ -98,6 +99,10 @@ std::vector<std::uint8_t> bitSequence(const TimecodeDefinition& definition) {
 // static
 std::unique_ptr<TimecodeSynthesizer> TimecodeSynthesizer::create(
         const TimecodeDefinition& definition, double sampleRate) {
+    if (definition.offsetModulation) {
+        return std::make_unique<TimecodeSynthesizerOffsetModulation>(definition, sampleRate);
+    }
+
     return std::make_unique<TimecodeSynthesizerAmplitudeModulation>(definition, sampleRate);
 }
 
