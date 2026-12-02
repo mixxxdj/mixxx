@@ -1215,6 +1215,16 @@ void EngineBuffer::processTrackLocked(
     hintReader(rate);
 }
 
+bool EngineBuffer::isMainAudible() const {
+    return m_pSyncControl && m_pSyncControl->isAudible();
+}
+
+void EngineBuffer::queueKeyLeaderHandoff() {
+    if (m_pKeyControl) {
+        m_pKeyControl->queueAudibleKeyLeader();
+    }
+}
+
 void EngineBuffer::process(CSAMPLE* pOutput, const std::size_t bufferSize) {
     // Bail if we receive a buffer size with incomplete sample frames. Assert in debug builds.
     VERIFY_OR_DEBUG_ASSERT((bufferSize % m_channelCount) == 0) {
@@ -1277,7 +1287,11 @@ void EngineBuffer::process(CSAMPLE* pOutput, const std::size_t bufferSize) {
     }
 #endif
 
-    m_pSyncControl->updateAudible();
+    // The key crown follows this same edge as the beat leader. Matching runs
+    // on KeyControl's thread. Play changes queue that handoff too.
+    if (m_pSyncControl->updateAudible()) {
+        queueKeyLeaderHandoff();
+    }
 
     m_lastBufferSize = bufferSize;
     m_bCrossfadeReady = false;
