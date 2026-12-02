@@ -4,6 +4,7 @@
 #include <QCheckBox>
 #include <QGroupBox>
 #include <QMessageBox>
+#include <QSignalBlocker>
 #include <QtDebug>
 #include <algorithm>
 #include <vector>
@@ -43,6 +44,18 @@ const ConfigKey kPipeWirePatchbay =
         ConfigKey(kAppGroup, QStringLiteral("pipewire_patchbay_sync"));
 const ConfigKey kForceBufferSize = ConfigKey(kAppGroup, QStringLiteral("force_buffer_size"));
 const ConfigKey kForceSamplerate = ConfigKey(kAppGroup, QStringLiteral("force_samplerate"));
+const ConfigKey kShowSubMsBuffers =
+        ConfigKey(kAppGroup, QStringLiteral("show_sub_ms_buffer_sizes"));
+
+bool usesDurationBuffers(const QString& api) {
+    return api != SoundManagerConfig::kAPIJack &&
+            api != SoundManagerConfig::kAPIPipewire;
+}
+
+bool isExtendedSampleRate(mixxx::audio::SampleRate rate) {
+    return rate.value() == 88200 || rate.value() == 176400 ||
+            rate.value() == 192000;
+}
 
 bool soundItemAlreadyExists(const AudioPath& output, const QWidget& widget) {
     for (const QObject* pObj : widget.children()) {
@@ -143,6 +156,16 @@ DlgPrefSound::DlgPrefSound(QWidget* pParent,
                     m_pLinkColor,
                     QStringLiteral("(?)"),
                     MIXXX_MANUAL_SOUND_API_URL));
+
+    m_showSubMsBuffers = make_parented<QCheckBox>(this);
+    m_showSubMsBuffers->setText(tr("Show extended sample rates and sub-1 ms buffer sizes"));
+    m_showSubMsBuffers->setChecked(
+            m_pSettings->getValue(kShowSubMsBuffers, false));
+    audioBufferHBox->addWidget(m_showSubMsBuffers.get());
+    connect(m_showSubMsBuffers,
+            &QCheckBox::toggled,
+            this,
+            &DlgPrefSound::subMsBufferSizesToggled);
 
     const auto sampleRates = m_pSoundManager->getSampleRates();
     updateSampleRates(sampleRates);
@@ -543,6 +566,10 @@ DlgPrefSound::DlgPrefSound(QWidget* pParent,
 /// Slot called when the preferences dialog is opened.
 void DlgPrefSound::slotUpdate() {
     m_bSkipConfigClear = true;
+    {
+        const QSignalBlocker blocker(m_showSubMsBuffers.get());
+        m_showSubMsBuffers->setChecked(m_pSettings->getValue(kShowSubMsBuffers, false));
+    }
     loadSettings();
     checkLatencyCompensation();
     m_bSkipConfigClear = false;
@@ -608,6 +635,7 @@ void DlgPrefSound::slotApply() {
         QString error = m_pSoundManager->getLastErrorMessage(status);
         QMessageBox::warning(nullptr, tr("Configuration error"), error);
     } else {
+        m_pSettings->setValue(kShowSubMsBuffers, m_showSubMsBuffers->isChecked());
         m_settingsModified = false;
         m_bLatencyChanged = false;
     }
@@ -761,24 +789,51 @@ void DlgPrefSound::loadSettings() {
 void DlgPrefSound::loadSettings(const SoundManagerConfig& config) {
     m_loading = true; // so settingsChanged ignores all our modifications here
     m_config = config;
+    {
+        const QSignalBlocker blocker(m_showSubMsBuffers.get());
+        const bool asio = m_config.getAPI() == SoundManagerConfig::kAPIAsio;
+        m_showSubMsBuffers->setEnabled(asio);
+        if (!asio) {
+            m_showSubMsBuffers->setChecked(false);
+        }
+    }
+    if (usesDurationBuffers(m_config.getAPI()) && !m_showSubMsBuffers->isChecked()) {
+        if (isExtendedSampleRate(m_config.getSampleRate())) {
+            m_config.setSampleRate(mixxx::audio::SampleRate(48000));
+        }
+        if (m_config.getAudioBufferSizeIndex() >
+                SoundManagerConfig::kMaxStandardAudioBufferSizeIndex) {
+            m_config.setAudioBufferSizeIndex(
+                    static_cast<unsigned int>(SoundManagerConfig::AudioBufferSizeIndex::Size5xms));
+        }
+    }
+    const auto desiredRate = m_config.getSampleRate();
+    const auto desiredBuffer = m_config.getAudioBufferSizeIndex();
     int apiIndex = apiComboBox->findData(m_config.getAPI());
     if (apiIndex != -1) {
         apiComboBox->setCurrentIndex(apiIndex);
     }
-    int sampleRateIndex = sampleRateComboBox->findData(
-            QVariant::fromValue(m_config.getSampleRate()));
+    if (usesDurationBuffers(m_config.getAPI())) {
+        updateSampleRates(m_pSoundManager->getSampleRates(m_config.getAPI()));
+    }
+    int sampleRateIndex = sampleRateComboBox->findData(QVariant::fromValue(desiredRate));
     if (sampleRateIndex != -1) {
         sampleRateComboBox->setCurrentIndex(sampleRateIndex);
-        if (audioBufferComboBox->count() <= 0) {
-            updateAudioBufferSizes(sampleRateIndex); // so the latency combo box is
-            // sure to be populated, if setCurrentIndex is called with the
-            // currentIndex, the currentIndexChanged signal won't fire and
-            // the updateLatencies slot won't run -- bkgood lp bug 689373
+        if (usesDurationBuffers(m_config.getAPI()) || audioBufferComboBox->count() <= 0) {
+            updateAudioBufferSizes(sampleRateIndex);
         }
     }
-    int sizeIndex = audioBufferComboBox->findData(m_config.getAudioBufferSizeIndex());
+    int sizeIndex = audioBufferComboBox->findData(desiredBuffer);
     if (sizeIndex != -1) {
         audioBufferComboBox->setCurrentIndex(sizeIndex);
+    }
+    if (usesDurationBuffers(m_config.getAPI())) {
+        if (sampleRateIndex != -1) {
+            m_config.setSampleRate(desiredRate);
+        }
+        if (sizeIndex != -1) {
+            m_config.setAudioBufferSizeIndex(desiredBuffer);
+        }
     }
 
     // Setting the index of audioBufferComboBox here sets m_bLatencyChanged to true,
@@ -874,7 +929,28 @@ void DlgPrefSound::loadSettings(const SoundManagerConfig& config) {
 /// loads a value from SoundManager). Refreshes the device lists
 /// for the new API and pushes those to the path items.
 void DlgPrefSound::apiChanged(int index) {
-    m_config.setAPI(apiComboBox->itemData(index).toString());
+    const auto previousAPI = m_config.getAPI();
+    const auto api = apiComboBox->itemData(index).toString();
+    m_config.setAPI(api);
+    const bool asio = api == SoundManagerConfig::kAPIAsio;
+    {
+        const QSignalBlocker blocker(m_showSubMsBuffers.get());
+        m_showSubMsBuffers->setEnabled(asio);
+        if (!asio) {
+            m_showSubMsBuffers->setChecked(false);
+        }
+    }
+    const auto desiredRate = m_config.getSampleRate();
+    const auto desiredBuffer = m_config.getAudioBufferSizeIndex();
+    if (!m_loading && previousAPI != api && usesDurationBuffers(api)) {
+        updateSampleRates(m_pSoundManager->getSampleRates(api));
+        const int rateIndex = sampleRateComboBox->findData(QVariant::fromValue(desiredRate));
+        if (rateIndex >= 0) {
+            const QSignalBlocker blocker(sampleRateComboBox);
+            sampleRateComboBox->setCurrentIndex(rateIndex);
+        }
+        m_config.setSampleRate(sampleRateComboBox->currentData().value<mixxx::audio::SampleRate>());
+    }
     refreshDevices();
     // JACK sets its own buffer size and sample rate that Mixxx cannot change.
     // PortAudio is able to chop/combine the buffer but that will mess up the
@@ -893,6 +969,13 @@ void DlgPrefSound::apiChanged(int index) {
     deviceSyncComboBox->setEnabled(enable);
     engineClockComboBox->setEnabled(enable);
     updateAudioBufferSizes(sampleRateComboBox->currentIndex());
+    if (!m_loading && previousAPI != api && usesDurationBuffers(api)) {
+        const int bufferIndex = audioBufferComboBox->findData(desiredBuffer);
+        if (bufferIndex >= 0) {
+            audioBufferComboBox->setCurrentIndex(bufferIndex);
+            audioBufferChanged(bufferIndex);
+        }
+    }
 }
 
 /// Updates the list of APIs, trying to keep the API and device selections
@@ -911,6 +994,38 @@ void DlgPrefSound::updateAPIs() {
         apiComboBox->setCurrentIndex(newIndex);
     }
     emit updatedAPI();
+}
+
+/// Update the available rates and buffer sizes without saving unapplied preferences.
+void DlgPrefSound::subMsBufferSizesToggled(bool checked) {
+    if (m_config.getAPI() != SoundManagerConfig::kAPIAsio) {
+        settingChanged();
+        return;
+    }
+    const bool useFallback = !checked;
+    if (sampleRateComboBox->isEnabled()) {
+        updateSampleRates(m_pSoundManager->getSampleRates(m_config.getAPI()));
+        if (useFallback) {
+            const int index = sampleRateComboBox->findData(
+                    QVariant::fromValue(mixxx::audio::SampleRate(48000)));
+            if (index >= 0) {
+                const QSignalBlocker blocker(sampleRateComboBox);
+                sampleRateComboBox->setCurrentIndex(index);
+            }
+        }
+        sampleRateChanged(sampleRateComboBox->currentIndex());
+    }
+    updateAudioBufferSizes(sampleRateComboBox->currentIndex());
+    if (useFallback && audioBufferComboBox->isEnabled()) {
+        const int index = audioBufferComboBox->findData(
+                static_cast<unsigned int>(SoundManagerConfig::AudioBufferSizeIndex::Size5xms));
+        if (index >= 0) {
+            audioBufferComboBox->setCurrentIndex(index);
+            audioBufferChanged(index);
+        }
+    }
+    checkLatencyCompensation();
+    settingChanged();
 }
 
 /// Slot called when the sample rate combo box changes to update the
@@ -963,10 +1078,7 @@ void DlgPrefSound::engineClockChanged(int index) {
 }
 
 // Slot called whenever the selected sample rate is changed. Populates the
-// audio buffer input box with SMConfig::kMaxLatency values, starting at 1ms,
-// representing a number of frames per buffer, which will always be a power
-// of 2 (so the values displayed in ms won't be constant between sample rates,
-// but they'll be close).
+// audio buffer input box with the supported buffer sizes.
 void DlgPrefSound::updateAudioBufferSizes(int sampleRateIndex) {
     QVariant oldSizeIndex = audioBufferComboBox->currentData();
     if (m_config.getAPI() == SoundManagerConfig::kAPIPipewire) {
@@ -998,22 +1110,27 @@ void DlgPrefSound::updateAudioBufferSizes(int sampleRateIndex) {
     } else {
         DEBUG_ASSERT(sampleRateComboBox->itemData(sampleRateIndex)
                         .canConvert<mixxx::audio::SampleRate>());
-        double sampleRate = sampleRateComboBox->itemData(sampleRateIndex)
-                                    .value<mixxx::audio::SampleRate>()
-                                    .toDouble();
-        unsigned int framesPerBuffer = 1; // start this at 0 and inf loop happens
-        // we don't want to display any sub-1ms buffer sizes (well maybe we do but I
-        // don't right now!), so we iterate over all the buffer sizes until we
-        // find the first that gives us a buffer size >= 1 ms -- bkgood
-        // no div-by-0 in the next line because we don't allow srates of 0 in our
-        // srate list when we construct it in the ctor -- bkgood
-        for (; framesPerBuffer / sampleRate * 1000 < 1.0; framesPerBuffer *= 2) {
+        const auto sampleRate = sampleRateComboBox->itemData(sampleRateIndex)
+                                        .value<mixxx::audio::SampleRate>();
+        if (m_config.getAPI() == SoundManagerConfig::kAPIAsio &&
+                m_showSubMsBuffers->isChecked()) {
+            // Add the optional entries first, in ascending duration order.
+            for (unsigned int subIndex = SoundManagerConfig::kMaxAudioBufferSizeIndex;
+                    subIndex > SoundManagerConfig::kMaxStandardAudioBufferSizeIndex;
+                    --subIndex) {
+                const auto frames = SoundManagerConfig::calculateFramesPerBuffer(
+                        sampleRate, subIndex);
+                const double latency = frames / sampleRate.toDouble() * 1000.0;
+                audioBufferComboBox->addItem(
+                        tr("%1 ms").arg(latency, 0, 'f', 3), subIndex);
+            }
         }
-        for (unsigned int i = 0; i < SoundManagerConfig::kMaxAudioBufferSizeIndex; ++i) {
-            const auto latency = static_cast<float>(framesPerBuffer / sampleRate * 1000);
-            // i + 1 in the next line is a latency index as described in SSConfig
-            audioBufferComboBox->addItem(tr("%1 ms").arg(latency, 0, 'g', 3), i + 1);
-            framesPerBuffer <<= 1; // *= 2
+        for (unsigned int index = 1;
+                index <= SoundManagerConfig::kMaxStandardAudioBufferSizeIndex;
+                ++index) {
+            const auto frames = SoundManagerConfig::calculateFramesPerBuffer(sampleRate, index);
+            const double latency = frames / sampleRate.toDouble() * 1000.0;
+            audioBufferComboBox->addItem(tr("%1 ms").arg(latency, 0, 'g', 3), index);
         }
     }
     int selectionIndex = audioBufferComboBox->findData(oldSizeIndex);
@@ -1410,9 +1527,14 @@ void DlgPrefSound::updateSampleRates(const QList<mixxx::audio::SampleRate>& samp
     mixxx::audio::SampleRate selectedRate =
             sampleRateComboBox->itemData(currentIndex)
                     .value<mixxx::audio::SampleRate>();
+    const QSignalBlocker blocker(sampleRateComboBox);
     sampleRateComboBox->clear();
     for (const auto& sampleRate : sampleRates) {
-        if (sampleRate.isValid()) {
+        if (sampleRate.isValid() &&
+                (!usesDurationBuffers(m_config.getAPI()) ||
+                        (m_config.getAPI() == SoundManagerConfig::kAPIAsio &&
+                                m_showSubMsBuffers->isChecked()) ||
+                        !isExtendedSampleRate(sampleRate))) {
             // no ridiculous sample rate values. prohibiting zero means
             // avoiding a potential div-by-0 error in ::updateLatencies
             sampleRateComboBox->addItem(tr("%1 Hz").arg(sampleRate.value()),
@@ -1422,6 +1544,12 @@ void DlgPrefSound::updateSampleRates(const QList<mixxx::audio::SampleRate>& samp
     auto newIndex = sampleRateComboBox->findData(QVariant::fromValue(selectedRate));
     if (newIndex >= 0) {
         sampleRateComboBox->setCurrentIndex(newIndex);
+    } else {
+        const int fallback = sampleRateComboBox->findData(
+                QVariant::fromValue(mixxx::audio::SampleRate(48000)));
+        if (fallback >= 0) {
+            sampleRateComboBox->setCurrentIndex(fallback);
+        }
     }
 }
 
