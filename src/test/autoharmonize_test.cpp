@@ -162,7 +162,8 @@ TEST_F(AutoHarmonizeManualLoadTest, SyncKeyFirstPressBecomesLeader) {
     EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
     EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
 
-    // A short tap leaves sync, which clears the crown. The key stays.
+    // A short tap clears the crown and leaves sync off. No other deck is
+    // loaded, so there is no sync target and the key stays.
     ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 0.0);
     EXPECT_DOUBLE_EQ(pitch, ControlObject::get(pitchKey));
     EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key")));
@@ -171,6 +172,38 @@ TEST_F(AutoHarmonizeManualLoadTest, SyncKeyFirstPressBecomesLeader) {
     const LoadResult loaded = loadDeck1(kLoadedKey, 4.0);
     EXPECT_DOUBLE_EQ(loaded.pitchBefore, loaded.pitch);
     EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+}
+
+TEST_F(AutoHarmonizeManualLoadTest, ShortTapMatchesOnceAndLeavesSyncOff) {
+    TrackPointer pOther = m_pMixerDeck2->loadFakeTrack(false, 120.0);
+    pOther->setKey(kOtherKey, mixxx::track::io::key::USER);
+    const OtherDeckKey other = publishOtherDeckKey(m_sGroup2, 0.0);
+    ASSERT_NE(mixxx::track::io::key::INVALID, other.key);
+    // pickSyncTarget only sees a deck after the mixer has marked it active.
+    settleMainGain();
+    ASSERT_GT(ControlObject::get(ConfigKey(m_sGroup2, "bpm")), 0.0);
+
+    ControlObject::set(ConfigKey(m_sGroup1, "file_key"),
+            KeyUtils::keyToNumericValue(kLoadedKey));
+    const double expected = compatibleOffset(kLoadedKey, other.key, other.distance);
+    ASSERT_NE(0.0, expected);
+    const ConfigKey pitchKey(m_sGroup1, "pitch");
+    ControlObject::set(pitchKey, 4.0);
+    const double pitchBefore = ControlObject::get(pitchKey);
+    ASSERT_NE(pitchBefore, storedMatchKeyPitch(expected));
+
+    // The press becomes the leader and keeps this key.
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
+    EXPECT_DOUBLE_EQ(pitchBefore, ControlObject::get(pitchKey));
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+
+    // Releasing before the hold time matches once and leaves sync off.
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 0.0);
+    EXPECT_DOUBLE_EQ(storedMatchKeyPitch(expected), ControlObject::get(pitchKey));
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key")));
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key")));
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, FollowerSyncMatchesLeader) {

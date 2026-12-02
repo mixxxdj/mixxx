@@ -1,5 +1,7 @@
 #pragma once
 
+#include <QElapsedTimer>
+
 #include "engine/controls/enginecontrol.h"
 #include "preferences/usersettings.h"
 #include "util/parented_ptr.h"
@@ -141,6 +143,10 @@ class KeyControl : public EngineControl {
     // True while a crown click is latching sync_key, so that write does not
     // retune this deck or rewrite the crown.
     bool m_applyingCrownSync = false;
+    // This press took the crown. A release before the beat-sync hold time
+    // is a tap when no other deck is key-synced.
+    bool m_crownAdoptedOnLatch = false;
+    QElapsedTimer m_latchTimer;
     // Coalesce engine-thread key changes into one GUI follow.
     QAtomicInt m_leaderFollowQueued;
     QAtomicInt m_leaderFollowValid;

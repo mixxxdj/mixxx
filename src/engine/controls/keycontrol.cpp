@@ -6,6 +6,7 @@
 #include <QThread>
 #include <QtDebug>
 
+#include "control/controlbehavior.h"
 #include "control/controlobject.h"
 #include "control/controlpotmeter.h"
 #include "control/controlproxy.h"
@@ -556,6 +557,21 @@ void promoteOtherSyncedKeyLeader(const QString& group) {
     }
 }
 
+bool otherDeckHasKeySync(const QString& group) {
+    const int numDecks = static_cast<int>(ControlObject::get(
+            ConfigKey(QStringLiteral("[App]"), QStringLiteral("num_decks"))));
+    for (int i = 0; i < numDecks; ++i) {
+        const QString other = PlayerManager::groupForDeck(i);
+        if (other == group) {
+            continue;
+        }
+        if (ControlObject::get(ConfigKey(other, QStringLiteral("sync_key"))) > 0.0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 } // namespace
 
 void KeyControl::slotSyncKeyButton(double v) {
@@ -564,17 +580,31 @@ void KeyControl::slotSyncKeyButton(double v) {
         return;
     }
     if (v <= 0.0) {
+        // A short press takes the crown and then releases it. Match once
+        // and leave sync off, the same way a beat-sync tap matches tempo.
+        // Another synced deck means this is a real sync-off, so that deck
+        // keeps the crown.
+        const bool tap = m_crownAdoptedOnLatch && m_latchTimer.isValid() &&
+                m_latchTimer.elapsed() <
+                        ControlPushButtonBehavior::kLongPressLatchingTimeMillis &&
+                !otherDeckHasKeySync(getGroup());
+        m_crownAdoptedOnLatch = false;
         // Leaving sync clears the crown, the same as beat sync mode None.
         // The crown write does not re-enter slotSyncKeyLeader.
         dropKeyCrown();
+        if (tap) {
+            slotSyncKey(1.0);
+        }
         return;
     }
     // This deck is already the reference. A click must not retune it.
     if (isKeyMatchReference(getGroup())) {
+        m_crownAdoptedOnLatch = false;
         return;
     }
     const QString leader = keyLeaderGroup(getGroup());
     if (!leader.isEmpty()) {
+        m_crownAdoptedOnLatch = false;
         if (applyMatchKeyPitch(getGroup(), leader, getConfig())) {
             slotPitchChanged(m_pPitch->get());
         }
@@ -582,9 +612,12 @@ void KeyControl::slotSyncKeyButton(double v) {
     }
     // Nobody else is crowned. Light the crown and keep this key.
     // The crown write does not re-enter slotSyncKeyLeader, so follow here.
+    // A release before the beat-sync hold time undoes this and matches once.
     if (m_pButtonSyncKeyLeader->get() < 1.0) {
         m_pButtonSyncKeyLeader->set(1.0);
         queueOrApplyLeaderKeyToFollowers();
+        m_crownAdoptedOnLatch = true;
+        m_latchTimer.start();
     }
 }
 
