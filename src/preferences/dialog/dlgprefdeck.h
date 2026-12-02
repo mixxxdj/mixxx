@@ -63,7 +63,6 @@ class DlgPrefDeck : public DlgPreferencePage, public Ui::DlgPrefDeckDlg {
 
     void slotUpdateSpeedAutoReset(bool);
     void slotUpdatePitchAutoReset(bool);
-    void slotAutoHarmonizeOnLoad(bool);
     void slotExactKeyMatch(bool);
 
   private:
@@ -106,7 +105,6 @@ class DlgPrefDeck : public DlgPreferencePage, public Ui::DlgPrefDeckDlg {
 
     bool m_speedAutoReset;
     bool m_pitchAutoReset;
-    bool m_bAutoHarmonizeOnLoad;
     bool m_bExactKeyMatch;
     KeylockMode m_keylockMode;
     KeyunlockMode m_keyunlockMode;

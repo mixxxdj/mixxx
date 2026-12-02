@@ -662,7 +662,7 @@ void BaseTrackPlayerImpl::maybeHarmonizeManualLoad() {
     if (isPendingAutoDjAutoload() || m_pChannelToCloneFrom != nullptr) {
         return;
     }
-    if (!KeyControl::shouldHarmonizeOnLoad(getGroup(), m_pConfig)) {
+    if (!KeyControl::shouldHarmonizeOnLoad(getGroup())) {
         return;
     }
     QString target = KeyControl::keyLeaderGroup(getGroup());

@@ -334,13 +334,6 @@ DlgPrefDeck::DlgPrefDeck(QWidget* parent, UserSettingsPointer pConfig)
     connect(checkBoxResetSpeed, &QCheckBox::toggled, this, &DlgPrefDeck::slotUpdateSpeedAutoReset);
     connect(checkBoxResetPitch, &QCheckBox::toggled, this, &DlgPrefDeck::slotUpdatePitchAutoReset);
 
-    m_bAutoHarmonizeOnLoad = KeyControl::autoHarmonizeOnLoadEnabled(m_pConfig);
-    checkBoxAutoHarmonizeOnLoad->setChecked(m_bAutoHarmonizeOnLoad);
-    connect(checkBoxAutoHarmonizeOnLoad,
-            &QCheckBox::toggled,
-            this,
-            &DlgPrefDeck::slotAutoHarmonizeOnLoad);
-
     m_bExactKeyMatch = KeyControl::exactKeyMatchEnabled(m_pConfig);
     checkBoxExactKeyMatch->setChecked(m_bExactKeyMatch);
     connect(checkBoxExactKeyMatch,
@@ -532,9 +525,6 @@ void DlgPrefDeck::slotUpdate() {
     spinBoxPermanentRateCoarse->setValue(RateControl::getPermanentRateChangeCoarseAmount());
     spinBoxPermanentRateFine->setValue(RateControl::getPermanentRateChangeFineAmount());
 
-    m_bAutoHarmonizeOnLoad = KeyControl::autoHarmonizeOnLoadEnabled(m_pConfig);
-    checkBoxAutoHarmonizeOnLoad->setChecked(m_bAutoHarmonizeOnLoad);
-
     m_bExactKeyMatch = KeyControl::exactKeyMatchEnabled(m_pConfig);
     checkBoxExactKeyMatch->setChecked(m_bExactKeyMatch);
 }
@@ -575,9 +565,6 @@ void DlgPrefDeck::slotResetToDefaults() {
 
     checkBoxResetSpeed->setChecked(false);
     checkBoxResetPitch->setChecked(true);
-
-    checkBoxAutoHarmonizeOnLoad->setChecked(false);
-    m_bAutoHarmonizeOnLoad = false;
 
     checkBoxExactKeyMatch->setChecked(false);
     m_bExactKeyMatch = false;
@@ -767,7 +754,6 @@ void DlgPrefDeck::slotApply() {
     m_pConfig->setValue(ConfigKey(kControlsGroup, QStringLiteral("SpeedAutoReset")),
             configSPAutoReset);
 
-    m_pConfig->setValue(kAutoHarmonizeOnLoadConfigKey, m_bAutoHarmonizeOnLoad);
     m_pConfig->setValue(kExactKeyMatchConfigKey, m_bExactKeyMatch);
 
     if (radioButtonSoftLeader->isChecked()) {
@@ -892,10 +878,6 @@ void DlgPrefDeck::slotUpdateSpeedAutoReset(bool b) {
 
 void DlgPrefDeck::slotUpdatePitchAutoReset(bool b) {
     m_pitchAutoReset = b;
-}
-
-void DlgPrefDeck::slotAutoHarmonizeOnLoad(bool checked) {
-    m_bAutoHarmonizeOnLoad = checked;
 }
 
 void DlgPrefDeck::slotExactKeyMatch(bool checked) {

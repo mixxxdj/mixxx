@@ -626,26 +626,6 @@ You can always drag-and-drop tracks on screen to clone a deck.</string>
          </widget>
         </item>
         <item row="8" column="0">
-         <widget class="QLabel" name="labelAutoHarmonizeOnLoad">
-          <property name="text">
-           <string>Auto-harmonize</string>
-          </property>
-          <property name="buddy">
-           <cstring>checkBoxAutoHarmonizeOnLoad</cstring>
-          </property>
-         </widget>
-        </item>
-        <item row="8" column="1" colspan="2">
-         <widget class="QCheckBox" name="checkBoxAutoHarmonizeOnLoad">
-          <property name="toolTip">
-           <string>When AutoDJ loads a track or a track is manually loaded onto the main deck, auto-harmonize the song to the key leader, or the other main deck if no key leader is set.</string>
-          </property>
-          <property name="text">
-           <string>Auto-harmonize key to previous song when a track is loaded</string>
-          </property>
-         </widget>
-        </item>
-        <item row="9" column="0">
          <widget class="QLabel" name="labelExactKeyMatch">
           <property name="text">
            <string>Exact key</string>
@@ -655,7 +635,7 @@ You can always drag-and-drop tracks on screen to clone a deck.</string>
           </property>
          </widget>
         </item>
-        <item row="9" column="1" colspan="2">
+        <item row="8" column="1" colspan="2">
          <widget class="QCheckBox" name="checkBoxExactKeyMatch">
           <property name="toolTip">
            <string>Match the other deck's exact key with Key Sync or Match Key instead of a compatible key.</string>
@@ -711,7 +691,6 @@ You can always drag-and-drop tracks on screen to clone a deck.</string>
   <tabstop>checkBoxCloneDeckOnLoadDoubleTap</tabstop>
   <tabstop>ComboBoxRateRange</tabstop>
   <tabstop>checkBoxInvertSpeedSlider</tabstop>
-  <tabstop>checkBoxAutoHarmonizeOnLoad</tabstop>
   <tabstop>checkBoxExactKeyMatch</tabstop>
   <tabstop>checkBoxResetPitch</tabstop>
   <tabstop>checkBoxResetSpeed</tabstop>

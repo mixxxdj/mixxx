@@ -18,11 +18,6 @@
 
 namespace {
 
-const ConfigKey kRetiredAutoDjKey(QStringLiteral("[Auto DJ]"),
-        QStringLiteral("AutoHarmonizeToPrevious"));
-const ConfigKey kRetiredManualKey(QStringLiteral("[Key]"),
-        QStringLiteral("AutoHarmonizeOnManualLoad"));
-
 const mixxx::track::io::key::ChromaticKey kLoadedKey =
         mixxx::track::io::key::F_SHARP_MAJOR;
 const mixxx::track::io::key::ChromaticKey kOtherKey =
@@ -77,10 +72,6 @@ class AutoHarmonizeManualLoadTest : public MockedEngineBackendTest {
                 BaseTrackPlayer::TrackLoadReset::RESET_NONE);
     }
 
-    void setOption(bool enabled) {
-        config()->setValue(kAutoHarmonizeOnLoadConfigKey, enabled);
-    }
-
     void setExact(bool enabled) {
         config()->setValue(kExactKeyMatchConfigKey, enabled);
     }
@@ -121,33 +112,15 @@ class AutoHarmonizeManualLoadTest : public MockedEngineBackendTest {
     }
 };
 
-TEST_F(AutoHarmonizeManualLoadTest, ManualLoadHarmonizesWhenOptionOn) {
-    setOption(true);
-    const OtherDeckKey other = publishOtherDeckKey(m_sGroup2, 0.3);
-    ASSERT_NE(mixxx::track::io::key::INVALID, other.key);
-    const double expected = compatibleOffset(kLoadedKey, other.key, other.distance);
-    const auto helper = KeyUtils::matchKeyPitchSemitones(kLoadedKey, other.key, other.distance);
-    ASSERT_TRUE(helper.has_value());
-    EXPECT_DOUBLE_EQ(expected, *helper);
-    ASSERT_NE(expected * 2.0, expected);
-
-    const LoadResult loaded = loadDeck1(kLoadedKey, 4.0);
-    ASSERT_NE(loaded.pitchBefore, expected);
-    EXPECT_DOUBLE_EQ(storedMatchKeyPitch(expected), loaded.pitch);
-    EXPECT_NE(expected * 2.0, loaded.pitch);
-    EXPECT_EQ(kLoadedKey, m_pTrack1->getKey());
-}
-
-TEST_F(AutoHarmonizeManualLoadTest, ManualLoadLeavesPitchWhenOptionOff) {
-    setOption(false);
+TEST_F(AutoHarmonizeManualLoadTest, ManualLoadLeavesPitchWhenSyncOff) {
     publishOtherDeckKey(m_sGroup2, 0.3);
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key")));
     const LoadResult loaded = loadDeck1(kLoadedKey, 4.0);
     EXPECT_DOUBLE_EQ(loaded.pitchBefore, loaded.pitch);
     EXPECT_EQ(kLoadedKey, m_pTrack1->getKey());
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, MatchKeyClickLeavesSyncOff) {
-    setOption(false);
     const OtherDeckKey other = publishOtherDeckKey(m_sGroup2, 0.0);
     ASSERT_NE(mixxx::track::io::key::INVALID, other.key);
     // No leader makes slotSyncKey call pickSyncTarget, which needs a playing
@@ -177,7 +150,6 @@ TEST_F(AutoHarmonizeManualLoadTest, MatchKeyClickLeavesSyncOff) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, SyncKeyFirstPressBecomesLeader) {
-    setOption(false);
     publishOtherDeckKey(m_sGroup2, 0.3);
     ControlObject::set(ConfigKey(m_sGroup1, "file_key"),
             KeyUtils::keyToNumericValue(kLoadedKey));
@@ -202,7 +174,6 @@ TEST_F(AutoHarmonizeManualLoadTest, SyncKeyFirstPressBecomesLeader) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, FollowerSyncMatchesLeader) {
-    setOption(false);
     const OtherDeckKey other = publishOtherDeckKey(m_sGroup2, 0.0);
     ASSERT_NE(mixxx::track::io::key::INVALID, other.key);
     const double leaderPitch = ControlObject::get(ConfigKey(m_sGroup2, "pitch"));
@@ -234,8 +205,7 @@ TEST_F(AutoHarmonizeManualLoadTest, FollowerSyncMatchesLeader) {
     EXPECT_DOUBLE_EQ(storedMatchKeyPitch(expected), ControlObject::get(pitchKey));
 }
 
-TEST_F(AutoHarmonizeManualLoadTest, LatchedFollowerHarmonizesWhenOptionOff) {
-    setOption(false);
+TEST_F(AutoHarmonizeManualLoadTest, LatchedFollowerHarmonizesOnLoad) {
     const OtherDeckKey other = publishOtherDeckKey(m_sGroup2, 0.3);
     const double expected = compatibleOffset(kLoadedKey, other.key, other.distance);
     ASSERT_NE(0.0, expected);
@@ -253,7 +223,6 @@ TEST_F(AutoHarmonizeManualLoadTest, LatchedFollowerHarmonizesWhenOptionOff) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, LeaderPitchChangeRetunesSyncedDeck) {
-    setOption(false);
     publishOtherDeckKey(m_sGroup2, 0.0);
     ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
     EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
@@ -290,7 +259,6 @@ TEST_F(AutoHarmonizeManualLoadTest, LeaderPitchChangeRetunesSyncedDeck) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, FollowerSyncExactKeyMatchesTonic) {
-    setOption(false);
     setExact(true);
     const OtherDeckKey other = publishOtherDeckKey(m_sGroup2, 0.0);
     ASSERT_NE(mixxx::track::io::key::INVALID, other.key);
@@ -313,14 +281,18 @@ TEST_F(AutoHarmonizeManualLoadTest, FollowerSyncExactKeyMatchesTonic) {
     EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
 }
 
-TEST_F(AutoHarmonizeManualLoadTest, ManualLoadExactKeyWhenBothOptionsOn) {
-    setOption(true);
+TEST_F(AutoHarmonizeManualLoadTest, ManualLoadExactKeyWhenSyncLatched) {
     setExact(true);
     const OtherDeckKey other = publishOtherDeckKey(m_sGroup2, 0.0);
     const double exact = exactOffset(kLoadedKey, other.key, other.distance);
     const double compatible = compatibleOffset(kLoadedKey, other.key, other.distance);
     ASSERT_NE(exact, compatible);
     ASSERT_NE(0.0, exact);
+
+    // Deck 2 wears the crown. Deck 1 stays a follower, so the load matches.
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
 
     const LoadResult loaded = loadDeck1(kLoadedKey, 4.0);
     EXPECT_DOUBLE_EQ(storedMatchKeyPitch(exact), loaded.pitch);
@@ -329,7 +301,6 @@ TEST_F(AutoHarmonizeManualLoadTest, ManualLoadExactKeyWhenBothOptionsOn) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, LeaderPitchChangeExactKeyRetunesSyncedDeck) {
-    setOption(false);
     setExact(true);
     publishOtherDeckKey(m_sGroup2, 0.0);
     ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
@@ -357,7 +328,6 @@ TEST_F(AutoHarmonizeManualLoadTest, LeaderPitchChangeExactKeyRetunesSyncedDeck) 
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, ResetKeyReleasesSyncLatch) {
-    setOption(false);
     publishOtherDeckKey(m_sGroup2, 0.0);
     ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
     EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
@@ -398,7 +368,6 @@ TEST_F(AutoHarmonizeManualLoadTest, ResetKeyReleasesSyncLatch) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, KeyLeaderAboveSoftStaysOn) {
-    setOption(false);
     publishOtherDeckKey(m_sGroup2, 0.0);
     ControlObject::set(ConfigKey(m_sGroup1, "file_key"),
             KeyUtils::keyToNumericValue(kLoadedKey));
@@ -422,7 +391,6 @@ TEST_F(AutoHarmonizeManualLoadTest, KeyLeaderAboveSoftStaysOn) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, CrownClickTurnsSyncOn) {
-    setOption(false);
     publishOtherDeckKey(m_sGroup2, 0.0);
     ControlObject::set(ConfigKey(m_sGroup1, "file_key"),
             KeyUtils::keyToNumericValue(kLoadedKey));
@@ -445,7 +413,6 @@ TEST_F(AutoHarmonizeManualLoadTest, CrownClickTurnsSyncOn) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, SyncOffClearsCrownAndPromotesFollower) {
-    setOption(false);
     publishOtherDeckKey(m_sGroup2, 0.0);
     const double leaderPitch = ControlObject::get(ConfigKey(m_sGroup2, "pitch"));
     ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
@@ -472,7 +439,6 @@ TEST_F(AutoHarmonizeManualLoadTest, SyncOffClearsCrownAndPromotesFollower) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, ResetLeaderKeepsSyncAndRetunesFollower) {
-    setOption(false);
     publishOtherDeckKey(m_sGroup2, 0.0);
     ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
     EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
@@ -520,7 +486,6 @@ TEST_F(AutoHarmonizeManualLoadTest, ResetLeaderKeepsSyncAndRetunesFollower) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, CrownTakeoverKeepsOwnKey) {
-    setOption(false);
     publishOtherDeckKey(m_sGroup2, 0.0);
     ControlObject::set(ConfigKey(m_sGroup2, "sync_key_leader"), 2.0);
     EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
@@ -553,7 +518,6 @@ TEST_F(AutoHarmonizeManualLoadTest, CrownTakeoverKeepsOwnKey) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, ExplicitCrownClickTurnsSyncOn) {
-    setOption(false);
     publishOtherDeckKey(m_sGroup2, 0.0);
     ControlObject::set(ConfigKey(m_sGroup2, "sync_key_leader"), 1.0);
     EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key")));
@@ -574,7 +538,6 @@ TEST_F(AutoHarmonizeManualLoadTest, ExplicitCrownClickTurnsSyncOn) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, MatchKeyDoesNotAdoptLeader) {
-    setOption(false);
     publishOtherDeckKey(m_sGroup2, 0.0);
     ControlObject::set(ConfigKey(m_sGroup1, "file_key"),
             KeyUtils::keyToNumericValue(kLoadedKey));
@@ -587,7 +550,6 @@ TEST_F(AutoHarmonizeManualLoadTest, MatchKeyDoesNotAdoptLeader) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, ExplicitLeaderIsMatchTarget) {
-    setOption(true);
     const OtherDeckKey other = publishOtherDeckKey(m_sGroup2, 0.0);
     ControlObject::set(ConfigKey(m_sGroup3, "file_key"),
             KeyUtils::keyToNumericValue(mixxx::track::io::key::A_MINOR));
@@ -604,6 +566,8 @@ TEST_F(AutoHarmonizeManualLoadTest, ExplicitLeaderIsMatchTarget) {
     ControlObject::set(ConfigKey(m_sGroup3, "sync_key_leader"), 2.0);
     EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
     EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
 
     const LoadResult loaded = loadDeck1(kLoadedKey, 4.0);
     EXPECT_DOUBLE_EQ(storedMatchKeyPitch(expected), loaded.pitch);
@@ -611,7 +575,6 @@ TEST_F(AutoHarmonizeManualLoadTest, ExplicitLeaderIsMatchTarget) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, SoftLeaderIsMatchTarget) {
-    setOption(true);
     const OtherDeckKey other = publishOtherDeckKey(m_sGroup2, 0.0);
     ControlObject::set(ConfigKey(m_sGroup3, "file_key"),
             KeyUtils::keyToNumericValue(mixxx::track::io::key::A_MINOR));
@@ -625,15 +588,18 @@ TEST_F(AutoHarmonizeManualLoadTest, SoftLeaderIsMatchTarget) {
     ASSERT_NE(expected, otherOffset);
 
     ControlObject::set(ConfigKey(m_sGroup3, "sync_key_leader"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
 
     const LoadResult loaded = loadDeck1(kLoadedKey, 4.0);
     EXPECT_DOUBLE_EQ(storedMatchKeyPitch(expected), loaded.pitch);
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, LeaderDeckLoadKeepsPitch) {
-    setOption(true);
     publishOtherDeckKey(m_sGroup2, 0.3);
     ControlObject::set(ConfigKey(m_sGroup1, "sync_key_leader"), 2.0);
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key")));
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
 
     const LoadResult loaded = loadDeck1(kLoadedKey, 4.0);
     EXPECT_DOUBLE_EQ(loaded.pitchBefore, loaded.pitch);
@@ -641,8 +607,10 @@ TEST_F(AutoHarmonizeManualLoadTest, LeaderDeckLoadKeepsPitch) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, NextLoadFollowsChangedLeaderKey) {
-    setOption(true);
     publishOtherDeckKey(m_sGroup2, 0.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
     const LoadResult first = loadDeck1(kLoadedKey, 4.0);
 
     const OtherDeckKey shifted = publishOtherDeckKey(m_sGroup2, 0.3);
@@ -655,29 +623,10 @@ TEST_F(AutoHarmonizeManualLoadTest, NextLoadFollowsChangedLeaderKey) {
     EXPECT_EQ(kLoadedKey, m_pTrack1->getKey());
 }
 
-TEST_F(AutoHarmonizeManualLoadTest, RetiredAutoDjKeyHarmonizesUntilDecksKeyExists) {
-    config()->setValue(kRetiredAutoDjKey, true);
-    const OtherDeckKey other = publishOtherDeckKey(m_sGroup2, 0.0);
-    const double expected = compatibleOffset(kLoadedKey, other.key, other.distance);
-    ASSERT_NE(0.0, expected);
-
-    const LoadResult loaded = loadDeck1(kLoadedKey, 4.0);
-    EXPECT_DOUBLE_EQ(storedMatchKeyPitch(expected), loaded.pitch);
-}
-
-TEST_F(AutoHarmonizeManualLoadTest, DecksKeyOffIgnoresRetiredKeys) {
-    setOption(false);
-    config()->setValue(kRetiredAutoDjKey, true);
-    config()->setValue(kRetiredManualKey, true);
-    publishOtherDeckKey(m_sGroup2, 0.3);
-
-    const LoadResult loaded = loadDeck1(kLoadedKey, 4.0);
-    EXPECT_DOUBLE_EQ(loaded.pitchBefore, loaded.pitch);
-}
-
 TEST_F(AutoHarmonizeManualLoadTest, AutoDjMarkBlocksManualHarmonize) {
-    setOption(true);
     publishOtherDeckKey(m_sGroup2, 0.3);
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
     m_pMixerDeck1->setPendingAutoDjAutoload(true);
 
     const LoadResult loaded = loadDeck1(kLoadedKey, 4.0);
@@ -688,8 +637,9 @@ TEST_F(AutoHarmonizeManualLoadTest, AutoDjMarkBlocksManualHarmonize) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, InvalidKeyLeavesPitchAndStoredKey) {
-    setOption(true);
     publishOtherDeckKey(m_sGroup2, 0.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
     const LoadResult loaded = loadDeck1(mixxx::track::io::key::INVALID, 4.0);
     EXPECT_DOUBLE_EQ(loaded.pitchBefore, loaded.pitch);
     EXPECT_EQ(mixxx::track::io::key::INVALID, m_pTrack1->getKey());
@@ -697,18 +647,18 @@ TEST_F(AutoHarmonizeManualLoadTest, InvalidKeyLeavesPitchAndStoredKey) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, CompatiblePairWritesZeroOffset) {
-    setOption(true);
     const OtherDeckKey other = publishOtherDeckKey(m_sGroup2, 0.0);
     const double expected = compatibleOffset(kOtherKey, other.key, other.distance);
     EXPECT_DOUBLE_EQ(0.0, expected);
 
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
     const LoadResult loaded = loadDeck1(kOtherKey, 4.0);
     EXPECT_DOUBLE_EQ(expected, loaded.pitch);
     EXPECT_EQ(kOtherKey, m_pTrack1->getKey());
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, PreviewLoadIsNotHarmonized) {
-    setOption(true);
     publishOtherDeckKey(m_sGroup2, 0.3);
     TrackPointer pPreview = m_pPreview1->loadFakeTrack(false, 120.0);
     pPreview->setKey(kLoadedKey, mixxx::track::io::key::USER);
@@ -724,7 +674,6 @@ TEST_F(AutoHarmonizeManualLoadTest, PreviewLoadIsNotHarmonized) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, VolumeFaderMovesKeyLeader) {
-    setOption(false);
     publishOtherDeckKey(m_sGroup1, 0.0);
     ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
     EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
@@ -776,7 +725,6 @@ TEST_F(AutoHarmonizeManualLoadTest, VolumeFaderMovesKeyLeader) {
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, CrossfaderMovesKeyLeaderWhenOneDeckIsAudible) {
-    setOption(false);
     // This fixture puts every deck in the center, which ignores the crossfader.
     ControlObject::set(ConfigKey(m_sGroup1, "orientation"),
             static_cast<double>(EngineChannel::LEFT));
@@ -829,7 +777,6 @@ TEST_F(AutoHarmonizeManualLoadTest, CrossfaderMovesKeyLeaderWhenOneDeckIsAudible
 }
 
 TEST_F(AutoHarmonizeManualLoadTest, FaderDoesNotCrownUnsyncedDeck) {
-    setOption(false);
     publishOtherDeckKey(m_sGroup1, 0.0);
     ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
     ControlObject::set(ConfigKey(m_sGroup2, "pitch"), 4.0);
@@ -850,7 +797,7 @@ TEST_F(AutoHarmonizeManualLoadTest, FaderDoesNotCrownUnsyncedDeck) {
     EXPECT_DOUBLE_EQ(otherPitch, ControlObject::get(ConfigKey(m_sGroup2, "pitch")));
 }
 
-TEST_F(MixxxTest, HarmonizePreferenceIsOnDecksPage) {
+TEST_F(MixxxTest, ExactKeyPreferenceIsOnDecksPage) {
     ControlObject numDecks(ConfigKey(QStringLiteral("[App]"), QStringLiteral("num_decks")));
     ControlObject numSamplers(ConfigKey(QStringLiteral("[App]"), QStringLiteral("num_samplers")));
     numDecks.set(1.0);
@@ -865,33 +812,10 @@ TEST_F(MixxxTest, HarmonizePreferenceIsOnDecksPage) {
             ConfigKey(QStringLiteral("[Channel1]"), QStringLiteral("keyunlockMode")));
 
     DlgPrefDeck deckPage(nullptr, config());
-    QCheckBox* pBox = deckPage.findChild<QCheckBox*>(
-            QStringLiteral("checkBoxAutoHarmonizeOnLoad"));
-    ASSERT_NE(pBox, nullptr);
-    EXPECT_FALSE(pBox->isChecked());
-    // Unset key uses the false default. A true default here would hide that.
-    EXPECT_FALSE(config()->getValue<bool>(kAutoHarmonizeOnLoadConfigKey, false));
-    EXPECT_FALSE(config()->exists(kRetiredAutoDjKey));
-    EXPECT_FALSE(config()->exists(kRetiredManualKey));
-
-    pBox->setChecked(true);
-    deckPage.slotApply();
-    EXPECT_TRUE(config()->getValue<bool>(kAutoHarmonizeOnLoadConfigKey, false));
-    EXPECT_FALSE(config()->exists(kRetiredAutoDjKey));
-    EXPECT_FALSE(config()->exists(kRetiredManualKey));
-
-    deckPage.slotResetToDefaults();
-    EXPECT_FALSE(pBox->isChecked());
-    // Reset changes the widget only until Apply.
-    EXPECT_TRUE(config()->getValue<bool>(kAutoHarmonizeOnLoadConfigKey, false));
-    deckPage.slotApply();
-    // Stored false must win over a true fallback, so this is not "unset".
-    EXPECT_FALSE(config()->getValue<bool>(kAutoHarmonizeOnLoadConfigKey, true));
-
-    pBox->setChecked(true);
-    deckPage.slotUpdate();
-    EXPECT_FALSE(pBox->isChecked());
-    EXPECT_FALSE(config()->getValue<bool>(kAutoHarmonizeOnLoadConfigKey, true));
+    EXPECT_EQ(deckPage.findChild<QCheckBox*>(QStringLiteral("checkBoxAutoHarmonizeOnLoad")),
+            nullptr);
+    EXPECT_EQ(deckPage.findChild<QLabel*>(QStringLiteral("labelAutoHarmonizeOnLoad")),
+            nullptr);
 
     QCheckBox* pExact = deckPage.findChild<QCheckBox*>(
             QStringLiteral("checkBoxExactKeyMatch"));
@@ -911,9 +835,6 @@ TEST_F(MixxxTest, HarmonizePreferenceIsOnDecksPage) {
     deckPage.slotApply();
     EXPECT_TRUE(config()->getValue<bool>(kExactKeyMatchConfigKey, false));
     EXPECT_TRUE(KeyControl::exactKeyMatchEnabled(config()));
-    // Exact key does not turn auto-harmonize on.
-    EXPECT_FALSE(pBox->isChecked());
-    EXPECT_FALSE(config()->getValue<bool>(kAutoHarmonizeOnLoadConfigKey, true));
 
     deckPage.slotResetToDefaults();
     EXPECT_FALSE(pExact->isChecked());

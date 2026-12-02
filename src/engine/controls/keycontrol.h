@@ -4,11 +4,6 @@
 #include "preferences/usersettings.h"
 #include "util/parented_ptr.h"
 
-// Decks preference. Default off. Item name matches the other [Controls] keys.
-inline const ConfigKey kAutoHarmonizeOnLoadConfigKey(
-        QStringLiteral("[Controls]"),
-        QStringLiteral("AutoHarmonizeOnLoad"));
-
 // Decks preference. Default off, so match stays Circle-of-Fifths compatible.
 inline const ConfigKey kExactKeyMatchConfigKey(
         QStringLiteral("[Controls]"),
@@ -50,10 +45,6 @@ class KeyControl : public EngineControl {
             const QString& otherDeckGroup,
             const UserSettingsPointer& pConfig);
 
-    /// True when the Decks checkbox is on. If that key has never been
-    /// written, either retired checkbox still counts.
-    static bool autoHarmonizeOnLoadEnabled(const UserSettingsPointer& pConfig);
-
     /// True when the Decks Exact key checkbox is on. Unset stays off.
     static bool exactKeyMatchEnabled(const UserSettingsPointer& pConfig);
 
@@ -69,10 +60,9 @@ class KeyControl : public EngineControl {
     /// the crown first. It keeps its own key.
     static void yieldKeyCrownForAutoDjLoad(const QString& deckGroup);
 
-    /// Global preference or a latched sync_key, and this deck is not the
-    /// key reference.
-    static bool shouldHarmonizeOnLoad(
-            const QString& deckGroup, const UserSettingsPointer& pConfig);
+    /// True when sync_key is latched and this deck is not the key reference.
+    /// A load matches only while Key Sync stays on.
+    static bool shouldHarmonizeOnLoad(const QString& deckGroup);
 
     /// Main-mix audibility changed. The single audible playing key-synced
     /// deck takes the crown and keeps its key. Always queued off the caller.

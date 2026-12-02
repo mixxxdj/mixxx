@@ -1710,7 +1710,7 @@ void AutoDJProcessor::maybeHarmonizeAutoDjLoad(DeckAttributes* pDeck) {
     // is not treated as this autoload.
     pDeck->player()->setPendingAutoDjAutoload(false);
 
-    if (!KeyControl::shouldHarmonizeOnLoad(pDeck->group, m_pConfig)) {
+    if (!KeyControl::shouldHarmonizeOnLoad(pDeck->group)) {
         return;
     }
     QString target = KeyControl::keyLeaderGroup(pDeck->group);

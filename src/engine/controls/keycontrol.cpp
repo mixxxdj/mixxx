@@ -730,26 +730,6 @@ bool KeyControl::applyMatchKeyPitch(const QString& deckGroup,
     return true;
 }
 
-bool KeyControl::autoHarmonizeOnLoadEnabled(const UserSettingsPointer& pConfig) {
-    if (!pConfig) {
-        return false;
-    }
-    if (pConfig->exists(kAutoHarmonizeOnLoadConfigKey)) {
-        return pConfig->getValue<bool>(kAutoHarmonizeOnLoadConfigKey, false);
-    }
-    // Draft builds stored two checkboxes. Either one still opts in until
-    // the Decks page writes the single key.
-    const bool retiredAutoDj = pConfig->getValue<bool>(
-            ConfigKey(QStringLiteral("[Auto DJ]"),
-                    QStringLiteral("AutoHarmonizeToPrevious")),
-            false);
-    const bool retiredManual = pConfig->getValue<bool>(
-            ConfigKey(QStringLiteral("[Key]"),
-                    QStringLiteral("AutoHarmonizeOnManualLoad")),
-            false);
-    return retiredAutoDj || retiredManual;
-}
-
 bool KeyControl::exactKeyMatchEnabled(const UserSettingsPointer& pConfig) {
     if (!pConfig) {
         return false;
@@ -900,14 +880,11 @@ bool KeyControl::isKeyMatchReference(const QString& deckGroup) {
     return keyLeaderGroup(deckGroup).isEmpty();
 }
 
-bool KeyControl::shouldHarmonizeOnLoad(
-        const QString& deckGroup, const UserSettingsPointer& pConfig) {
+bool KeyControl::shouldHarmonizeOnLoad(const QString& deckGroup) {
     if (deckGroup.isEmpty() || isKeyMatchReference(deckGroup)) {
         return false;
     }
-    const bool latched =
-            ControlObject::get(ConfigKey(deckGroup, QStringLiteral("sync_key"))) > 0.0;
-    return latched || autoHarmonizeOnLoadEnabled(pConfig);
+    return ControlObject::get(ConfigKey(deckGroup, QStringLiteral("sync_key"))) > 0.0;
 }
 
 bool KeyControl::syncKey(EngineBuffer* pOtherEngineBuffer) {

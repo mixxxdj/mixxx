@@ -12,7 +12,6 @@
 #include "control/controlpushbutton.h"
 #include "database/mixxxdb.h"
 #include "engine/channels/enginechannel.h"
-#include "engine/controls/keycontrol.h"
 #include "engine/engine.h"
 #include "library/coverartcache.h"
 #include "library/dao/playlistdao.h"
@@ -268,17 +267,21 @@ class AutoDJProcessorTest : public LibraryTest {
     // -> playerTrackLoaded -> maybeHarmonizeAutoDjLoad. File key is published
     // on the deck control first, which is what slotTrackLoaded does before
     // newTrackLoaded on a real player. FakeDeck does not run that player.
+    // syncLatched owns deck 2's sync_key for this call. FakeDeck has no
+    // KeyControl, so the value does not adopt a crown.
     struct AutoloadResult {
         double pitch;
         mixxx::track::io::key::ChromaticKey storedKey;
+        double syncKey;
     };
 
-    AutoloadResult autoloadDeck2(bool harmonize,
+    AutoloadResult autoloadDeck2(bool syncLatched,
             mixxx::track::io::key::ChromaticKey loadedFileKey,
             double otherDistance,
             double initialPitch,
             bool disableBeforeLoaded = false) {
-        config()->setValue(kAutoHarmonizeOnLoadConfigKey, harmonize);
+        ControlObject deck2Sync(ConfigKey(deck2.getGroup(), QStringLiteral("sync_key")));
+        deck2Sync.set(syncLatched ? 1.0 : 0.0);
 
         ControlObject otherKey(ConfigKey(deck1.getGroup(), "key"));
         ControlObject otherDistanceCO(ConfigKey(deck1.getGroup(), "visual_key_distance"));
@@ -334,6 +337,7 @@ class AutoDJProcessorTest : public LibraryTest {
         AutoloadResult result;
         result.pitch = loadedPitch.get();
         result.storedKey = pTrack->getKey();
+        result.syncKey = deck2Sync.get();
         EXPECT_EQ(storedBefore, result.storedKey);
         EXPECT_FALSE(deck2.isPendingAutoDjAutoload());
         return result;
@@ -2150,7 +2154,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_ZeroTransition_DelayedPlaypositionAfterS
     EXPECT_DOUBLE_EQ(1.0, deck2.play.get());
 }
 
-TEST_F(AutoDJProcessorTest, AutoloadHarmonizesWhenAutoDjOptionOn) {
+TEST_F(AutoDJProcessorTest, AutoloadHarmonizesWhenSyncLatched) {
     const auto loaded = mixxx::track::io::key::F_SHARP_MAJOR;
     const auto other = mixxx::track::io::key::C_MAJOR;
     const double distance = 0.25;
@@ -2165,33 +2169,17 @@ TEST_F(AutoDJProcessorTest, AutoloadHarmonizesWhenAutoDjOptionOn) {
 
     const auto result = autoloadDeck2(true, loaded, distance, 3.5);
     EXPECT_DOUBLE_EQ(expected, result.pitch);
+    EXPECT_NE(expected * 2.0, result.pitch);
     EXPECT_EQ(loaded, result.storedKey);
+    EXPECT_DOUBLE_EQ(1.0, result.syncKey);
 }
 
-TEST_F(AutoDJProcessorTest, AutoloadLeavesPitchWhenOptionOff) {
+TEST_F(AutoDJProcessorTest, AutoloadLeavesPitchWhenSyncOff) {
     const auto result = autoloadDeck2(
             false, mixxx::track::io::key::F_SHARP_MAJOR, 0.25, 3.5);
     EXPECT_DOUBLE_EQ(3.5, result.pitch);
     EXPECT_EQ(mixxx::track::io::key::F_SHARP_MAJOR, result.storedKey);
-}
-
-TEST_F(AutoDJProcessorTest, AutoloadHarmonizesWhenMatchKeyLatched) {
-    const auto loaded = mixxx::track::io::key::F_SHARP_MAJOR;
-    const auto other = mixxx::track::io::key::C_MAJOR;
-    const double distance = 0.25;
-    const double expected = static_cast<double>(
-                                    KeyUtils::shortestStepsToCompatibleKey(loaded, other)) +
-            distance;
-    ASSERT_NE(3.5, expected);
-
-    // The Decks checkbox is off. A latched Match Key button still harmonizes.
-    ControlObject latched(ConfigKey(QStringLiteral("[Channel2]"), QStringLiteral("sync_key")));
-    latched.set(1.0);
-    const auto result = autoloadDeck2(false, loaded, distance, 3.5);
-    EXPECT_DOUBLE_EQ(expected, result.pitch);
-    EXPECT_NE(expected * 2.0, result.pitch);
-    EXPECT_EQ(loaded, result.storedKey);
-    EXPECT_DOUBLE_EQ(1.0, latched.get());
+    EXPECT_DOUBLE_EQ(0.0, result.syncKey);
 }
 
 TEST_F(AutoDJProcessorTest, AutoloadMatchesExplicitKeyLeader) {
@@ -2242,7 +2230,7 @@ TEST_F(AutoDJProcessorTest, AutoloadInvalidKeyLeavesPitchAndStoredKey) {
 
 TEST_F(AutoDJProcessorTest, AutoloadCompletionAfterDisableHarmonizesOnce) {
     // Arms loadTrackFromAutoDj, disables AutoDJ, then fakeTrackLoadedEvent
-    // delivers the completion. The Decks option applies once. FakeDeck is
+    // delivers the completion. Latched Key Sync applies once. FakeDeck is
     // not BaseTrackPlayerImpl, so the later manual load is covered by
     // AutoDjManualAfterDisableTest, which delivers that same completion
     // through BaseTrackPlayerImpl::slotTrackLoaded.
@@ -2375,11 +2363,15 @@ class AutoDjManualAfterDisableTest : public MockedEngineBackendTest {
 };
 
 TEST_F(AutoDjManualAfterDisableTest, CompletionAfterDisableThenManualLoad) {
-    config()->setValue(kAutoHarmonizeOnLoadConfigKey, true);
-
     ControlObject::set(ConfigKey(m_sGroup1, "file_key"),
             KeyUtils::keyToNumericValue(mixxx::track::io::key::C_MAJOR));
     ControlObject::set(ConfigKey(m_sGroup1, "pitch"), 0.3);
+    // Deck 1 keeps the crown. Deck 2 stays a follower so the load can match.
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key")));
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
     const auto otherKey = KeyUtils::keyFromNumericValue(
             ControlObject::get(ConfigKey(m_sGroup1, "key")));
     const double otherDistance = ControlObject::get(
@@ -2425,7 +2417,7 @@ TEST_F(AutoDjManualAfterDisableTest, CompletionAfterDisableThenManualLoad) {
             KeyUtils::semitoneChangeToPowerOf2(expected));
 
     // Shipped load path. The pending flag skips the manual harmonize; the
-    // processor one-shot applies the Decks option once.
+    // processor one-shot matches because Key Sync is latched.
     m_pMixerDeck2->slotTrackLoaded(m_pTrack2, TrackPointer());
     EXPECT_DOUBLE_EQ(storedPitch, ControlObject::get(pitchKey));
     EXPECT_NE(expected * 2.0, ControlObject::get(pitchKey));
@@ -2433,7 +2425,7 @@ TEST_F(AutoDjManualAfterDisableTest, CompletionAfterDisableThenManualLoad) {
     EXPECT_EQ(storedBefore, m_pTrack2->getKey());
     EXPECT_EQ(m_pTrack2, m_pMixerDeck2->getLoadedTrack());
 
-    // Later manual load. The same option is still on, so pitch changes once.
+    // Later manual load. Key Sync is still on, so pitch changes once.
     ControlObject::set(pitchKey, 4.0);
     const double pitchBeforeManualOn = ControlObject::get(pitchKey);
     ASSERT_NE(pitchBeforeManualOn, expected);
@@ -2443,8 +2435,9 @@ TEST_F(AutoDjManualAfterDisableTest, CompletionAfterDisableThenManualLoad) {
     EXPECT_FALSE(m_pMixerDeck2->isPendingAutoDjAutoload());
     EXPECT_EQ(storedBefore, m_pTrack2->getKey());
 
-    // Option off does not change pitch, and the Auto DJ one-shot is gone.
-    config()->setValue(kAutoHarmonizeOnLoadConfigKey, false);
+    // Key Sync off does not change pitch, and the Auto DJ one-shot is gone.
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 0.0);
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key")));
     ControlObject::set(pitchKey, 4.0);
     const double pitchBeforeManualOff = ControlObject::get(pitchKey);
     m_pMixerDeck2->slotTrackLoaded(m_pTrack2, TrackPointer());
@@ -2457,8 +2450,6 @@ TEST_F(AutoDjManualAfterDisableTest, CompletionAfterDisableThenManualLoad) {
 TEST_F(AutoDjManualAfterDisableTest, LoadOnKeyLeaderHandsCrownToOtherDeck) {
     // Key sync is already on. The deck receiving the AutoDJ track is the
     // leader. The other deck must keep its key and take the crown.
-    config()->setValue(kAutoHarmonizeOnLoadConfigKey, false);
-
     ControlObject::set(ConfigKey(m_sGroup1, "file_key"),
             KeyUtils::keyToNumericValue(mixxx::track::io::key::C_MAJOR));
     ControlObject::set(ConfigKey(m_sGroup1, "pitch"), 0.3);
