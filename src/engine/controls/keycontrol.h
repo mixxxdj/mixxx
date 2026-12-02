@@ -64,14 +64,15 @@ class KeyControl : public EngineControl {
     /// A load matches only while Key Sync stays on.
     static bool shouldHarmonizeOnLoad(const QString& deckGroup);
 
-    /// Main-mix audibility changed. The single audible playing key-synced
-    /// deck takes the crown and keeps its key. Always queued off the caller.
+    /// Play or main-mix audibility changed. Re-pick the key crown the way
+    /// the soft beat leader does, among key-synced primary decks. The deck
+    /// that receives it keeps its key. Always queued off the caller.
     void queueAudibleKeyLeader();
 
   signals:
     // Posted off the engine thread when this crowned deck's key changes.
     void leaderKeyFollowRequested();
-    // Posted when main-mix audibility changes so the crown can follow it.
+    // Posted when play or main-mix audibility changes so the crown can follow.
     void audibleKeyLeaderRequested();
 
   private slots:
@@ -103,7 +104,8 @@ class KeyControl : public EngineControl {
     // Store crown 0, then promote another synced deck when nobody else
     // is crowned.
     void dropKeyCrown();
-    // Reads the audibility flags the beat leader already stored.
+    // Soft beat order among key-synced primary decks. Stopped decks are
+    // eligible only when none of those decks are playing.
     void adoptKeyLeaderFromAudibility();
     QString audibleKeyLeaderGroup();
 

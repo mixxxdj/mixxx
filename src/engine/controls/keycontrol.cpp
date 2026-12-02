@@ -786,8 +786,8 @@ void KeyControl::yieldKeyCrownForAutoDjLoad(const QString& deckGroup) {
 }
 
 void KeyControl::queueAudibleKeyLeader() {
-    // Queued even on this thread. The mixer updates every deck's audibility
-    // before the slot runs, and the match must not run on the engine thread.
+    // Queued even on this thread. Play can change off the engine thread and
+    // silence is noticed on it. The match must not run on the engine thread.
     emit audibleKeyLeaderRequested();
 }
 
@@ -814,6 +814,7 @@ QString KeyControl::audibleKeyLeaderGroup() {
     QString firstAudiblePlaying;
     int audiblePlayingCount = 0;
     QString firstPlaying;
+    QString firstStopped;
     bool currentLeaderAudiblePlaying = false;
     for (int i = 0; i < numDecks; ++i) {
         const QString group = PlayerManager::groupForDeck(i);
@@ -833,6 +834,10 @@ QString KeyControl::audibleKeyLeaderGroup() {
             currentLeaderAudiblePlaying = true;
         }
         if (!playing) {
+            // Lowest index. Used only when no key-synced deck is playing.
+            if (firstStopped.isEmpty()) {
+                firstStopped = group;
+            }
             continue;
         }
         if (firstPlaying.isEmpty()) {
@@ -862,7 +867,9 @@ QString KeyControl::audibleKeyLeaderGroup() {
     if (!firstPlaying.isEmpty()) {
         return firstPlaying;
     }
-    return {};
+    // None are playing. The lowest-index stopped key-synced deck, as the
+    // soft beat leader's stopped fallback.
+    return firstStopped;
 }
 
 bool KeyControl::isKeyMatchReference(const QString& deckGroup) {
