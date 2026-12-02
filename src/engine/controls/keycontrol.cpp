@@ -232,7 +232,12 @@ void KeyControl::updateRate() {
     double speedSliderPitchRatio =
             m_pitchRateInfo.pitchRatio / m_pitchRateInfo.pitchTweakRatio;
 
-    if (m_pKeylock->toBool()) {
+    // A latched follower keeps the leader's key. Its rate slider and
+    // keylock button do not move that key. The leader still uses keylock,
+    // and followers match when the leader's key changes.
+    const bool latchedKeyFollower = m_pButtonSyncKey->get() > 0.0 &&
+            m_pButtonSyncKeyLeader->get() < 1.0;
+    if (!latchedKeyFollower && m_pKeylock->toBool()) {
         if (!m_pitchRateInfo.keylock) { // Enabling keylock
             if (m_keylockMode->get() ==
                     static_cast<double>(KeylockMode::LockCurrentKey)) {
@@ -266,7 +271,7 @@ void KeyControl::updateRate() {
                 qDebug() << "   |";
             }
         }
-    } else {                           // !m_pKeylock
+    } else if (!latchedKeyFollower) {
         if (m_pitchRateInfo.keylock) { // Disabling Keylock
             if (m_keyunlockMode->get() == static_cast<double>(KeyunlockMode::KeepLockedKey)) {
                 // adopt speedSliderPitchRatio change as pitchTweakRatio
