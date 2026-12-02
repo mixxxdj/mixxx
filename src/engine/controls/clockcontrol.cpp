@@ -22,9 +22,9 @@ ClockControl::ClockControl(const QString& group, UserSettingsPointer pConfig)
           m_pLoopStartPosition(std::make_unique<ControlProxy>(group, "loop_start_position", this)),
           m_pLoopEndPosition(std::make_unique<ControlProxy>(group, "loop_end_position", this)),
           m_lastPlayDirectionWasForwards(true),
-          m_lastEvaluatedPosition(mixxx::audio::kStartFramePos),
-          m_prevBeatPosition(mixxx::audio::kStartFramePos),
-          m_nextBeatPosition(mixxx::audio::kStartFramePos),
+          m_lastEvaluatedPosition(muxxx::audio::kStartFramePos),
+          m_prevBeatPosition(muxxx::audio::kStartFramePos),
+          m_nextBeatPosition(muxxx::audio::kStartFramePos),
           m_blinkIntervalFrames(0.0),
           m_internalState(StateMachine::outsideIndicationArea) {
     m_pCOBeatActive->setReadOnly();
@@ -35,22 +35,22 @@ ClockControl::~ClockControl() = default;
 
 // called from an engine worker thread
 void ClockControl::trackLoaded(TrackPointer pNewTrack) {
-    mixxx::BeatsPointer pBeats;
+    muxxx::BeatsPointer pBeats;
     if (pNewTrack) {
         pBeats = pNewTrack->getBeats();
     }
     trackBeatsUpdated(pBeats);
 }
 
-void ClockControl::trackBeatsUpdated(mixxx::BeatsPointer pBeats) {
+void ClockControl::trackBeatsUpdated(muxxx::BeatsPointer pBeats) {
     // Clear on-beat control
     m_pCOBeatActive->forceSet(0.0);
     m_pBeats = pBeats;
 }
 
 void ClockControl::updateIndicators(const double dRate,
-        mixxx::audio::FramePos currentPosition,
-        mixxx::audio::SampleRate sampleRate) {
+        muxxx::audio::FramePos currentPosition,
+        muxxx::audio::SampleRate sampleRate) {
     /* This method sets the control beat_active is set to the following values:
     *  0.0 --> No beat indication (outside 20% area or play direction changed while indication was on)
     *  1.0 --> Forward playing, set at the beat and set back to 0.0 at 20% of beat distance
@@ -72,10 +72,10 @@ void ClockControl::updateIndicators(const double dRate,
         m_pCOBeatActive->forceSet(0.0);
     }
 
-    mixxx::audio::FramePos prevIndicatorPosition;
-    mixxx::audio::FramePos nextIndicatorPosition;
+    muxxx::audio::FramePos prevIndicatorPosition;
+    muxxx::audio::FramePos nextIndicatorPosition;
 
-    const mixxx::BeatsPointer pBeats = m_pBeats;
+    const muxxx::BeatsPointer pBeats = m_pBeats;
     if (pBeats) {
         if (!m_prevBeatPosition.isValid() || !m_nextBeatPosition.isValid() ||
                 currentPosition >= m_nextBeatPosition ||
@@ -86,17 +86,17 @@ void ClockControl::updateIndicators(const double dRate,
                     false); // Precise compare without tolerance needed
         }
     } else {
-        m_prevBeatPosition = mixxx::audio::kInvalidFramePos;
-        m_nextBeatPosition = mixxx::audio::kInvalidFramePos;
+        m_prevBeatPosition = muxxx::audio::kInvalidFramePos;
+        m_nextBeatPosition = muxxx::audio::kInvalidFramePos;
     }
 
     // Loops need special handling
     if (m_pLoopEnabled->toBool()) {
         const auto loopStartPosition =
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         m_pLoopStartPosition->get());
         const auto loopEndPosition =
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         m_pLoopEndPosition->get());
 
         if (m_prevBeatPosition.isValid() && m_nextBeatPosition.isValid() &&

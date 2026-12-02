@@ -2,194 +2,194 @@
 
 namespace {
 
-// Default Mixxx Hotcue Color Palette
-constexpr mixxx::RgbColor kColorMixxxRed(0xC50A08);
-constexpr mixxx::RgbColor kColorMixxxGreen(0x32BE44);
-constexpr mixxx::RgbColor kColorMixxxCeleste(0x42D4F4);
-constexpr mixxx::RgbColor kColorMixxxYellow(0xF8D200);
-constexpr mixxx::RgbColor kColorMixxxBlue(0x0044FF);
-constexpr mixxx::RgbColor kColorMixxxPurple(0xAF00CC);
-constexpr mixxx::RgbColor kColorMixxxPink(0xFCA6D7);
-constexpr mixxx::RgbColor kColorMixxxWhite(0xF2F2FF);
+// Default Muxxx Hotcue Color Palette
+constexpr muxxx::RgbColor kColorMuxxxRed(0xC50A08);
+constexpr muxxx::RgbColor kColorMuxxxGreen(0x32BE44);
+constexpr muxxx::RgbColor kColorMuxxxCeleste(0x42D4F4);
+constexpr muxxx::RgbColor kColorMuxxxYellow(0xF8D200);
+constexpr muxxx::RgbColor kColorMuxxxBlue(0x0044FF);
+constexpr muxxx::RgbColor kColorMuxxxPurple(0xAF00CC);
+constexpr muxxx::RgbColor kColorMuxxxPink(0xFCA6D7);
+constexpr muxxx::RgbColor kColorMuxxxWhite(0xF2F2FF);
 
-// Default Mixxx Track Color Palette
-constexpr mixxx::RgbColor kMixxxTrackColorDarkRed(0x880000);
-constexpr mixxx::RgbColor kMixxxTrackColorRed(0xFF0000);
-constexpr mixxx::RgbColor kMixxxTrackColorDarkOrange(0xFF8800);
-constexpr mixxx::RgbColor kMixxxTrackColorLemonGlacier(0xFFFF00);
-constexpr mixxx::RgbColor kMixxxTrackColorChartreuse(0x88FF00);
-constexpr mixxx::RgbColor kMixxxTrackColorElectricGreen(0x00FF00);
-constexpr mixxx::RgbColor kMixxxTrackColorIndiaGreen(0x008800);
-constexpr mixxx::RgbColor kMixxxTrackColorDarkCyan(0x008888);
-constexpr mixxx::RgbColor kMixxxTrackColorDodgerBlue(0x0088FF);
-constexpr mixxx::RgbColor kMixxxTrackColorBlue(0x0000FF);
-constexpr mixxx::RgbColor kMixxxTrackColorNavyBlue(0x000088);
-constexpr mixxx::RgbColor kMixxxTrackColorMardiGras(0x8800088);
-constexpr mixxx::RgbColor kMixxxTrackColorVividViolet(0xAA00FF);
-constexpr mixxx::RgbColor kMixxxTrackColorFuchsia(0xFF00FF);
-constexpr mixxx::RgbColor kMixxxTrackColorViolet(0xFF88FF);
-constexpr mixxx::RgbColor kMixxxTrackColorWhite(0xFFFFFF);
-constexpr mixxx::RgbColor kMixxxTrackColorAqua(0x00FFFF);
-constexpr mixxx::RgbColor kMixxxTrackColorSpringGreen(0x00FF88);
-constexpr mixxx::RgbColor kMixxxTrackColorBattleshipGrey(0x888888);
+// Default Muxxx Track Color Palette
+constexpr muxxx::RgbColor kMuxxxTrackColorDarkRed(0x880000);
+constexpr muxxx::RgbColor kMuxxxTrackColorRed(0xFF0000);
+constexpr muxxx::RgbColor kMuxxxTrackColorDarkOrange(0xFF8800);
+constexpr muxxx::RgbColor kMuxxxTrackColorLemonGlacier(0xFFFF00);
+constexpr muxxx::RgbColor kMuxxxTrackColorChartreuse(0x88FF00);
+constexpr muxxx::RgbColor kMuxxxTrackColorElectricGreen(0x00FF00);
+constexpr muxxx::RgbColor kMuxxxTrackColorIndiaGreen(0x008800);
+constexpr muxxx::RgbColor kMuxxxTrackColorDarkCyan(0x008888);
+constexpr muxxx::RgbColor kMuxxxTrackColorDodgerBlue(0x0088FF);
+constexpr muxxx::RgbColor kMuxxxTrackColorBlue(0x0000FF);
+constexpr muxxx::RgbColor kMuxxxTrackColorNavyBlue(0x000088);
+constexpr muxxx::RgbColor kMuxxxTrackColorMardiGras(0x8800088);
+constexpr muxxx::RgbColor kMuxxxTrackColorVividViolet(0xAA00FF);
+constexpr muxxx::RgbColor kMuxxxTrackColorFuchsia(0xFF00FF);
+constexpr muxxx::RgbColor kMuxxxTrackColorViolet(0xFF88FF);
+constexpr muxxx::RgbColor kMuxxxTrackColorWhite(0xFFFFFF);
+constexpr muxxx::RgbColor kMuxxxTrackColorAqua(0x00FFFF);
+constexpr muxxx::RgbColor kMuxxxTrackColorSpringGreen(0x00FF88);
+constexpr muxxx::RgbColor kMuxxxTrackColorBattleshipGrey(0x888888);
 
 // Rekordbox Track Color Palette
-constexpr mixxx::RgbColor kRekordboxTrackColorPink(0xF870F8);
-constexpr mixxx::RgbColor kRekordboxTrackColorRed(0xF80000);
-constexpr mixxx::RgbColor kRekordboxTrackColorOrange(0xF8A030);
-constexpr mixxx::RgbColor kRekordboxTrackColorYellow(0xF8E331);
-constexpr mixxx::RgbColor kRekordboxTrackColorGreen(0x1EE000);
-constexpr mixxx::RgbColor kRekordboxTrackColorAqua(0x16C0F8);
-constexpr mixxx::RgbColor kRekordboxTrackColorBlue(0x0150F8);
-constexpr mixxx::RgbColor kRekordboxTrackColorPurple(0x9808F8);
+constexpr muxxx::RgbColor kRekordboxTrackColorPink(0xF870F8);
+constexpr muxxx::RgbColor kRekordboxTrackColorRed(0xF80000);
+constexpr muxxx::RgbColor kRekordboxTrackColorOrange(0xF8A030);
+constexpr muxxx::RgbColor kRekordboxTrackColorYellow(0xF8E331);
+constexpr muxxx::RgbColor kRekordboxTrackColorGreen(0x1EE000);
+constexpr muxxx::RgbColor kRekordboxTrackColorAqua(0x16C0F8);
+constexpr muxxx::RgbColor kRekordboxTrackColorBlue(0x0150F8);
+constexpr muxxx::RgbColor kRekordboxTrackColorPurple(0x9808F8);
 
 // Rekordbox Hotcue Color Palette
-constexpr mixxx::RgbColor kRekordboxHotcueColor1(0xDE44CF);
-constexpr mixxx::RgbColor kRekordboxHotcueColor2(0xB432FF);
-constexpr mixxx::RgbColor kRekordboxHotcueColor3(0xAA42FF);
-constexpr mixxx::RgbColor kRekordboxHotcueColor4(0x6473FF);
-constexpr mixxx::RgbColor kRekordboxHotcueColor5(0x305AFF);
-constexpr mixxx::RgbColor kRekordboxHotcueColor6(0x50B4FF);
-constexpr mixxx::RgbColor kRekordboxHotcueColor7(0x00E0FF);
-constexpr mixxx::RgbColor kRekordboxHotcueColor8(0x1FA382);
-constexpr mixxx::RgbColor kRekordboxHotcueColor9(0x10B176);
-constexpr mixxx::RgbColor kRekordboxHotcueColor10(0x28E214);
-constexpr mixxx::RgbColor kRekordboxHotcueColor11(0xA5E116);
-constexpr mixxx::RgbColor kRekordboxHotcueColor12(0xB4BE04);
-constexpr mixxx::RgbColor kRekordboxHotcueColor13(0xC3AF04);
-constexpr mixxx::RgbColor kRekordboxHotcueColor14(0xE0641B);
-constexpr mixxx::RgbColor kRekordboxHotcueColor15(0xE62828);
-constexpr mixxx::RgbColor kRekordboxHotcueColor16(0xFF127B);
+constexpr muxxx::RgbColor kRekordboxHotcueColor1(0xDE44CF);
+constexpr muxxx::RgbColor kRekordboxHotcueColor2(0xB432FF);
+constexpr muxxx::RgbColor kRekordboxHotcueColor3(0xAA42FF);
+constexpr muxxx::RgbColor kRekordboxHotcueColor4(0x6473FF);
+constexpr muxxx::RgbColor kRekordboxHotcueColor5(0x305AFF);
+constexpr muxxx::RgbColor kRekordboxHotcueColor6(0x50B4FF);
+constexpr muxxx::RgbColor kRekordboxHotcueColor7(0x00E0FF);
+constexpr muxxx::RgbColor kRekordboxHotcueColor8(0x1FA382);
+constexpr muxxx::RgbColor kRekordboxHotcueColor9(0x10B176);
+constexpr muxxx::RgbColor kRekordboxHotcueColor10(0x28E214);
+constexpr muxxx::RgbColor kRekordboxHotcueColor11(0xA5E116);
+constexpr muxxx::RgbColor kRekordboxHotcueColor12(0xB4BE04);
+constexpr muxxx::RgbColor kRekordboxHotcueColor13(0xC3AF04);
+constexpr muxxx::RgbColor kRekordboxHotcueColor14(0xE0641B);
+constexpr muxxx::RgbColor kRekordboxHotcueColor15(0xE62828);
+constexpr muxxx::RgbColor kRekordboxHotcueColor16(0xFF127B);
 
 // Traktor Track Color Palette
-constexpr mixxx::RgbColor kTraktorProTrackColorRed(0xFA4B35);
-constexpr mixxx::RgbColor kTraktorProTrackColorOrange(0xFF8402);
-constexpr mixxx::RgbColor kTraktorProTrackColorYellow(0xFFF700);
-constexpr mixxx::RgbColor kTraktorProTrackColorGreen(0x00F329);
-constexpr mixxx::RgbColor kTraktorProTrackColorBlue(0x0187FF);
-constexpr mixxx::RgbColor kTraktorProTrackColorViolet(0xA669FF);
-constexpr mixxx::RgbColor kTraktorProTrackColorMagenta(0xFE55EA);
+constexpr muxxx::RgbColor kTraktorProTrackColorRed(0xFA4B35);
+constexpr muxxx::RgbColor kTraktorProTrackColorOrange(0xFF8402);
+constexpr muxxx::RgbColor kTraktorProTrackColorYellow(0xFFF700);
+constexpr muxxx::RgbColor kTraktorProTrackColorGreen(0x00F329);
+constexpr muxxx::RgbColor kTraktorProTrackColorBlue(0x0187FF);
+constexpr muxxx::RgbColor kTraktorProTrackColorViolet(0xA669FF);
+constexpr muxxx::RgbColor kTraktorProTrackColorMagenta(0xFE55EA);
 
 // Serato Track Metadata Hotcue Color Palette
 // The Serato DJ Pro hotcue colors, shown in the GUI, are stored as these
 // colors into the Serato's file metadata.
 // Original these colors where shown in the obsolete Serato DJ Intro.
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorRed(0xCC0000);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorOrange(0xCC4400);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorBrown(0xCC8800);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorYellow(0xCCCC00);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorEmerald(0x88CC00);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorKelly(0x44CC00);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorGreen(0x00CC00);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorSea(0x00CC44);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorJade(0x00CC88);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorTurquoise(0x00CCCC);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorTeal(0x0088CC);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorBlue(0x0044CC);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorDarkBlue(0x0000CC);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorViolet(0x4400CC);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorPurple(0x8800CC);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorFuchsia(0xCC00CC);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorMagenta(0xCC0088);
-constexpr mixxx::RgbColor kSeratoTrackMetadataHotcueColorCarmine(0xCC0044);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorRed(0xCC0000);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorOrange(0xCC4400);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorBrown(0xCC8800);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorYellow(0xCCCC00);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorEmerald(0x88CC00);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorKelly(0x44CC00);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorGreen(0x00CC00);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorSea(0x00CC44);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorJade(0x00CC88);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorTurquoise(0x00CCCC);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorTeal(0x0088CC);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorBlue(0x0044CC);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorDarkBlue(0x0000CC);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorViolet(0x4400CC);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorPurple(0x8800CC);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorFuchsia(0xCC00CC);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorMagenta(0xCC0088);
+constexpr muxxx::RgbColor kSeratoTrackMetadataHotcueColorCarmine(0xCC0044);
 
 // Serato DJ Pro Hotcue Color Palette
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorRed1(0xC02626);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorOrange1(0xDB4E27);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorOrange2(0xF8821A);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorYellow(0xFAC313);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorGreen1(0x4EB648);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorGreen2(0x006838);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorGreen3(0x1FAD26);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorGreen4(0x8DC63F);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorBlue1(0x2B3673);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorCyan(0x1DBEBD);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorBlue2(0x0F88CA);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorDarkBlue1(0x16308B);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorDarkBlue2(0x173BA2);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorViolet1(0x5C3F97);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorViolet2(0x6823B6);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorMagenta(0xCE359E);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorPurple(0xDC1D49);
-constexpr mixxx::RgbColor kSeratoDJProHotcueColorRed2(0xC71136);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorRed1(0xC02626);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorOrange1(0xDB4E27);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorOrange2(0xF8821A);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorYellow(0xFAC313);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorGreen1(0x4EB648);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorGreen2(0x006838);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorGreen3(0x1FAD26);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorGreen4(0x8DC63F);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorBlue1(0x2B3673);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorCyan(0x1DBEBD);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorBlue2(0x0F88CA);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorDarkBlue1(0x16308B);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorDarkBlue2(0x173BA2);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorViolet1(0x5C3F97);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorViolet2(0x6823B6);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorMagenta(0xCE359E);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorPurple(0xDC1D49);
+constexpr muxxx::RgbColor kSeratoDJProHotcueColorRed2(0xC71136);
 
 // Serato DJ Pro Track Color Palette (as shown in library column)
-constexpr mixxx::RgbColor kSeratoDJProTrackColorGrey1(0x333333);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorGrey2(0x555555);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorPink1(0x993399);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorPink2(0x993377);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorRed1(0x993355);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorRed2(0x993333);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorOrange(0x995533);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorBrown1(0x997733);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorBrown2(0x999933);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorBrown3(0x779933);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorGreen1(0x559933);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorGreen2(0x339933);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorGreen3(0x339955);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorTurquoise1(0x339977);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorTurquoise2(0x339999);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorTurquoise3(0x337799);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorBlue(0x335599);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorPurple1(0x333399);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorPurple2(0x553399);
-constexpr mixxx::RgbColor kSeratoDJProTrackColorPurple3(0x773399);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorGrey1(0x333333);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorGrey2(0x555555);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorPink1(0x993399);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorPink2(0x993377);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorRed1(0x993355);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorRed2(0x993333);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorOrange(0x995533);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorBrown1(0x997733);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorBrown2(0x999933);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorBrown3(0x779933);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorGreen1(0x559933);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorGreen2(0x339933);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorGreen3(0x339955);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorTurquoise1(0x339977);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorTurquoise2(0x339999);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorTurquoise3(0x337799);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorBlue(0x335599);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorPurple1(0x333399);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorPurple2(0x553399);
+constexpr muxxx::RgbColor kSeratoDJProTrackColorPurple3(0x773399);
 
 // VirtualDJ Track Color Palette
-constexpr mixxx::RgbColor kVirtualDJTrackColorRed(0xFF0000);
-constexpr mixxx::RgbColor kVirtualDJTrackColorYellow(0xFFFF00);
-constexpr mixxx::RgbColor kVirtualDJTrackColorGreen(0x00FF00);
-constexpr mixxx::RgbColor kVirtualDJTrackColorCyan(0x00FFFF);
-constexpr mixxx::RgbColor kVirtualDJTrackColorBlue(0x0000FF);
-constexpr mixxx::RgbColor kVirtualDJTrackColorFuchsia(0xFF00FF);
-constexpr mixxx::RgbColor kVirtualDJTrackColorWhite(0xFFFFFF);
+constexpr muxxx::RgbColor kVirtualDJTrackColorRed(0xFF0000);
+constexpr muxxx::RgbColor kVirtualDJTrackColorYellow(0xFFFF00);
+constexpr muxxx::RgbColor kVirtualDJTrackColorGreen(0x00FF00);
+constexpr muxxx::RgbColor kVirtualDJTrackColorCyan(0x00FFFF);
+constexpr muxxx::RgbColor kVirtualDJTrackColorBlue(0x0000FF);
+constexpr muxxx::RgbColor kVirtualDJTrackColorFuchsia(0xFF00FF);
+constexpr muxxx::RgbColor kVirtualDJTrackColorWhite(0xFFFFFF);
 
-// Default Mixxx Key Color Palette (obtained from Mixxx Keywheel)
+// Default Muxxx Key Color Palette (obtained from Muxxx Keywheel)
 
-constexpr mixxx::RgbColor kMixxxKeyColor1(0xFC4949);
-constexpr mixxx::RgbColor kMixxxKeyColor2(0xFE642D);
-constexpr mixxx::RgbColor kMixxxKeyColor3(0xF98C27);
-constexpr mixxx::RgbColor kMixxxKeyColor4(0xFED600);
-constexpr mixxx::RgbColor kMixxxKeyColor5(0x99FE00);
-constexpr mixxx::RgbColor kMixxxKeyColor6(0x42FE3E);
-constexpr mixxx::RgbColor kMixxxKeyColor7(0x0AD58F);
-constexpr mixxx::RgbColor kMixxxKeyColor8(0x0AE7E7);
-constexpr mixxx::RgbColor kMixxxKeyColor9(0x04C9FE);
-constexpr mixxx::RgbColor kMixxxKeyColor10(0x3D8AFD);
-constexpr mixxx::RgbColor kMixxxKeyColor11(0xAC64FE);
-constexpr mixxx::RgbColor kMixxxKeyColor12(0xFD3FEA);
+constexpr muxxx::RgbColor kMuxxxKeyColor1(0xFC4949);
+constexpr muxxx::RgbColor kMuxxxKeyColor2(0xFE642D);
+constexpr muxxx::RgbColor kMuxxxKeyColor3(0xF98C27);
+constexpr muxxx::RgbColor kMuxxxKeyColor4(0xFED600);
+constexpr muxxx::RgbColor kMuxxxKeyColor5(0x99FE00);
+constexpr muxxx::RgbColor kMuxxxKeyColor6(0x42FE3E);
+constexpr muxxx::RgbColor kMuxxxKeyColor7(0x0AD58F);
+constexpr muxxx::RgbColor kMuxxxKeyColor8(0x0AE7E7);
+constexpr muxxx::RgbColor kMuxxxKeyColor9(0x04C9FE);
+constexpr muxxx::RgbColor kMuxxxKeyColor10(0x3D8AFD);
+constexpr muxxx::RgbColor kMuxxxKeyColor11(0xAC64FE);
+constexpr muxxx::RgbColor kMuxxxKeyColor12(0xFD3FEA);
 
 // Traktor Key Color Palette
 // NOTE: C Major is 1d in Open Key Notation
 
-constexpr mixxx::RgbColor kTraktorKeyColor1(0xB960A2);
-constexpr mixxx::RgbColor kTraktorKeyColor2(0x8269AB);
-constexpr mixxx::RgbColor kTraktorKeyColor3(0x527FC0);
-constexpr mixxx::RgbColor kTraktorKeyColor4(0x3CC0EF);
-constexpr mixxx::RgbColor kTraktorKeyColor5(0x5BC1CE);
-constexpr mixxx::RgbColor kTraktorKeyColor6(0x4CB686);
-constexpr mixxx::RgbColor kTraktorKeyColor7(0x73B629);
-constexpr mixxx::RgbColor kTraktorKeyColor8(0x9FC516);
-constexpr mixxx::RgbColor kTraktorKeyColor9(0xFDD615);
-constexpr mixxx::RgbColor kTraktorKeyColor10(0xF28B2E);
-constexpr mixxx::RgbColor kTraktorKeyColor11(0xEC6637);
-constexpr mixxx::RgbColor kTraktorKeyColor12(0xE84C4D);
+constexpr muxxx::RgbColor kTraktorKeyColor1(0xB960A2);
+constexpr muxxx::RgbColor kTraktorKeyColor2(0x8269AB);
+constexpr muxxx::RgbColor kTraktorKeyColor3(0x527FC0);
+constexpr muxxx::RgbColor kTraktorKeyColor4(0x3CC0EF);
+constexpr muxxx::RgbColor kTraktorKeyColor5(0x5BC1CE);
+constexpr muxxx::RgbColor kTraktorKeyColor6(0x4CB686);
+constexpr muxxx::RgbColor kTraktorKeyColor7(0x73B629);
+constexpr muxxx::RgbColor kTraktorKeyColor8(0x9FC516);
+constexpr muxxx::RgbColor kTraktorKeyColor9(0xFDD615);
+constexpr muxxx::RgbColor kTraktorKeyColor10(0xF28B2E);
+constexpr muxxx::RgbColor kTraktorKeyColor11(0xEC6637);
+constexpr muxxx::RgbColor kTraktorKeyColor12(0xE84C4D);
 
 // Mixed In Key Key Color Palette
 // NOTE: C Major is 8B in Camelot Notation
 
-constexpr mixxx::RgbColor kMIKKeyColor1(0xF17EDB);
-constexpr mixxx::RgbColor kMIKKeyColor2(0xD18BFD);
-constexpr mixxx::RgbColor kMIKKeyColor3(0x9EB4FD);
-constexpr mixxx::RgbColor kMIKKeyColor4(0x4DD3F8);
-constexpr mixxx::RgbColor kMIKKeyColor5(0x01EAEC);
-constexpr mixxx::RgbColor kMIKKeyColor6(0x00EECB);
-constexpr mixxx::RgbColor kMIKKeyColor7(0x20EF7F);
-constexpr mixxx::RgbColor kMIKKeyColor8(0x7FF448);
-constexpr mixxx::RgbColor kMIKKeyColor9(0xE0CA6D);
-constexpr mixxx::RgbColor kMIKKeyColor10(0xFDA078);
-constexpr mixxx::RgbColor kMIKKeyColor11(0xFF8693);
-constexpr mixxx::RgbColor kMIKKeyColor12(0xFD7EB3);
+constexpr muxxx::RgbColor kMIKKeyColor1(0xF17EDB);
+constexpr muxxx::RgbColor kMIKKeyColor2(0xD18BFD);
+constexpr muxxx::RgbColor kMIKKeyColor3(0x9EB4FD);
+constexpr muxxx::RgbColor kMIKKeyColor4(0x4DD3F8);
+constexpr muxxx::RgbColor kMIKKeyColor5(0x01EAEC);
+constexpr muxxx::RgbColor kMIKKeyColor6(0x00EECB);
+constexpr muxxx::RgbColor kMIKKeyColor7(0x20EF7F);
+constexpr muxxx::RgbColor kMIKKeyColor8(0x7FF448);
+constexpr muxxx::RgbColor kMIKKeyColor9(0xE0CA6D);
+constexpr muxxx::RgbColor kMIKKeyColor10(0xFDA078);
+constexpr muxxx::RgbColor kMIKKeyColor11(0xFF8693);
+constexpr muxxx::RgbColor kMIKKeyColor12(0xFD7EB3);
 
 // Accessible Color Palettes
 // When arranged in a circle, the hue varies vertically and lightness/saturation
@@ -198,69 +198,69 @@ constexpr mixxx::RgbColor kMIKKeyColor12(0xFD7EB3);
 
 // Protanopia / Protanomaly
 
-constexpr mixxx::RgbColor kProtKeyColor1(0x2626D9);
-constexpr mixxx::RgbColor kProtKeyColor2(0x7582D7);
-constexpr mixxx::RgbColor kProtKeyColor3(0xA7C2DD);
-constexpr mixxx::RgbColor kProtKeyColor4(0xB8E0E0);
-constexpr mixxx::RgbColor kProtKeyColor5(0xA7DDC2);
-constexpr mixxx::RgbColor kProtKeyColor6(0x75D782);
-constexpr mixxx::RgbColor kProtKeyColor7(0x26D926);
-constexpr mixxx::RgbColor kProtKeyColor8(0x0DA522);
-constexpr mixxx::RgbColor kProtKeyColor9(0x02783D);
-constexpr mixxx::RgbColor kProtKeyColor10(0x006666);
-constexpr mixxx::RgbColor kProtKeyColor11(0x023D78);
-constexpr mixxx::RgbColor kProtKeyColor12(0x0D22A5);
+constexpr muxxx::RgbColor kProtKeyColor1(0x2626D9);
+constexpr muxxx::RgbColor kProtKeyColor2(0x7582D7);
+constexpr muxxx::RgbColor kProtKeyColor3(0xA7C2DD);
+constexpr muxxx::RgbColor kProtKeyColor4(0xB8E0E0);
+constexpr muxxx::RgbColor kProtKeyColor5(0xA7DDC2);
+constexpr muxxx::RgbColor kProtKeyColor6(0x75D782);
+constexpr muxxx::RgbColor kProtKeyColor7(0x26D926);
+constexpr muxxx::RgbColor kProtKeyColor8(0x0DA522);
+constexpr muxxx::RgbColor kProtKeyColor9(0x02783D);
+constexpr muxxx::RgbColor kProtKeyColor10(0x006666);
+constexpr muxxx::RgbColor kProtKeyColor11(0x023D78);
+constexpr muxxx::RgbColor kProtKeyColor12(0x0D22A5);
 
 // Deuteranopia / Deuteranomaly
 
-constexpr mixxx::RgbColor kDeutKeyColor1(0xD92626);
-constexpr mixxx::RgbColor kDeutKeyColor2(0xD77582);
-constexpr mixxx::RgbColor kDeutKeyColor3(0xDDA7C2);
-constexpr mixxx::RgbColor kDeutKeyColor4(0xE0B8E0);
-constexpr mixxx::RgbColor kDeutKeyColor5(0xC2A7DD);
-constexpr mixxx::RgbColor kDeutKeyColor6(0x8275D7);
-constexpr mixxx::RgbColor kDeutKeyColor7(0x2626D9);
-constexpr mixxx::RgbColor kDeutKeyColor8(0x220DA5);
-constexpr mixxx::RgbColor kDeutKeyColor9(0x3D0278);
-constexpr mixxx::RgbColor kDeutKeyColor10(0x660066);
-constexpr mixxx::RgbColor kDeutKeyColor11(0x78023D);
-constexpr mixxx::RgbColor kDeutKeyColor12(0xA50D22);
+constexpr muxxx::RgbColor kDeutKeyColor1(0xD92626);
+constexpr muxxx::RgbColor kDeutKeyColor2(0xD77582);
+constexpr muxxx::RgbColor kDeutKeyColor3(0xDDA7C2);
+constexpr muxxx::RgbColor kDeutKeyColor4(0xE0B8E0);
+constexpr muxxx::RgbColor kDeutKeyColor5(0xC2A7DD);
+constexpr muxxx::RgbColor kDeutKeyColor6(0x8275D7);
+constexpr muxxx::RgbColor kDeutKeyColor7(0x2626D9);
+constexpr muxxx::RgbColor kDeutKeyColor8(0x220DA5);
+constexpr muxxx::RgbColor kDeutKeyColor9(0x3D0278);
+constexpr muxxx::RgbColor kDeutKeyColor10(0x660066);
+constexpr muxxx::RgbColor kDeutKeyColor11(0x78023D);
+constexpr muxxx::RgbColor kDeutKeyColor12(0xA50D22);
 
 // Deuteranopia / Deuteranomaly
 
-constexpr mixxx::RgbColor kTritKeyColor1(0x26D926);
-constexpr mixxx::RgbColor kTritKeyColor2(0x82D775);
-constexpr mixxx::RgbColor kTritKeyColor3(0xC2DDA7);
-constexpr mixxx::RgbColor kTritKeyColor4(0xE0E0B8);
-constexpr mixxx::RgbColor kTritKeyColor5(0xDDC2A7);
-constexpr mixxx::RgbColor kTritKeyColor6(0xD78275);
-constexpr mixxx::RgbColor kTritKeyColor7(0xD92626);
-constexpr mixxx::RgbColor kTritKeyColor8(0xA5220D);
-constexpr mixxx::RgbColor kTritKeyColor9(0x783D02);
-constexpr mixxx::RgbColor kTritKeyColor10(0x666600);
-constexpr mixxx::RgbColor kTritKeyColor11(0x3D7802);
-constexpr mixxx::RgbColor kTritKeyColor12(0x22A50D);
+constexpr muxxx::RgbColor kTritKeyColor1(0x26D926);
+constexpr muxxx::RgbColor kTritKeyColor2(0x82D775);
+constexpr muxxx::RgbColor kTritKeyColor3(0xC2DDA7);
+constexpr muxxx::RgbColor kTritKeyColor4(0xE0E0B8);
+constexpr muxxx::RgbColor kTritKeyColor5(0xDDC2A7);
+constexpr muxxx::RgbColor kTritKeyColor6(0xD78275);
+constexpr muxxx::RgbColor kTritKeyColor7(0xD92626);
+constexpr muxxx::RgbColor kTritKeyColor8(0xA5220D);
+constexpr muxxx::RgbColor kTritKeyColor9(0x783D02);
+constexpr muxxx::RgbColor kTritKeyColor10(0x666600);
+constexpr muxxx::RgbColor kTritKeyColor11(0x3D7802);
+constexpr muxxx::RgbColor kTritKeyColor12(0x22A50D);
 
 // Replaces "no color" values and is used for new cues if auto_hotcue_colors is
 // disabled
-constexpr mixxx::RgbColor kSchemaMigrationReplacementColor(0xFF8000);
+constexpr muxxx::RgbColor kSchemaMigrationReplacementColor(0xFF8000);
 
 } // anonymous namespace
 
-namespace mixxx {
+namespace muxxx {
 
-const ColorPalette PredefinedColorPalettes::kMixxxHotcueColorPalette =
+const ColorPalette PredefinedColorPalettes::kMuxxxHotcueColorPalette =
         ColorPalette(
-                QStringLiteral(QT_TRANSLATE_NOOP("PredefinedColorPaletes", "Mixxx Hotcue Colors")),
+                QStringLiteral(QT_TRANSLATE_NOOP("PredefinedColorPaletes", "Muxxx Hotcue Colors")),
                 {
-                        kColorMixxxRed,
-                        kColorMixxxGreen,
-                        kColorMixxxCeleste,
-                        kColorMixxxYellow,
-                        kColorMixxxBlue,
-                        kColorMixxxPurple,
-                        kColorMixxxPink,
-                        kColorMixxxWhite,
+                        kColorMuxxxRed,
+                        kColorMuxxxGreen,
+                        kColorMuxxxCeleste,
+                        kColorMuxxxYellow,
+                        kColorMuxxxBlue,
+                        kColorMuxxxPurple,
+                        kColorMuxxxPink,
+                        kColorMuxxxWhite,
                         kSchemaMigrationReplacementColor,
                 },
                 // Exclude kSchemaMigrationReplacementColor from the colors assigned to hotcues.
@@ -322,10 +322,10 @@ const ColorPalette PredefinedColorPalettes::kSeratoDJProHotcueColorPalette =
 
 // All Rekordbox Palette types, share the same color, but their default colors
 // are not in the selection offered to the user. This usecase is not supported
-// by mixxx's ColorPalette. The compromise is slightly altering the default
+// by muxxx's ColorPalette. The compromise is slightly altering the default
 // colors used so they're part of the selection. The difference between these
 // colors should be imperceptible for the unknowing user.
-const QList<mixxx::RgbColor> kRekordboxColorsSelection = {
+const QList<muxxx::RgbColor> kRekordboxColorsSelection = {
         kRekordboxHotcueColor1,
         kRekordboxHotcueColor2,
         kRekordboxHotcueColor3,
@@ -367,29 +367,29 @@ const ColorPalette
                         kRekordboxColorsSelection,
                         {15, 5, 10, 2, 8, 13, 4, 12});
 
-const ColorPalette PredefinedColorPalettes::kMixxxTrackColorPalette =
+const ColorPalette PredefinedColorPalettes::kMuxxxTrackColorPalette =
         ColorPalette(
-                QStringLiteral(QT_TRANSLATE_NOOP("PredefinedColorPalettes", "Mixxx Track Colors")),
+                QStringLiteral(QT_TRANSLATE_NOOP("PredefinedColorPalettes", "Muxxx Track Colors")),
                 {
-                        kMixxxTrackColorDarkRed,
-                        kMixxxTrackColorRed,
-                        kMixxxTrackColorDarkOrange,
-                        kMixxxTrackColorLemonGlacier,
-                        kMixxxTrackColorChartreuse,
-                        kMixxxTrackColorElectricGreen,
-                        kMixxxTrackColorIndiaGreen,
-                        kMixxxTrackColorDarkCyan,
-                        kMixxxTrackColorDodgerBlue,
-                        kMixxxTrackColorBlue,
-                        kMixxxTrackColorNavyBlue,
-                        kMixxxTrackColorMardiGras,
-                        kMixxxTrackColorVividViolet,
-                        kMixxxTrackColorFuchsia,
-                        kMixxxTrackColorViolet,
-                        kMixxxTrackColorWhite,
-                        kMixxxTrackColorAqua,
-                        kMixxxTrackColorSpringGreen,
-                        kMixxxTrackColorBattleshipGrey,
+                        kMuxxxTrackColorDarkRed,
+                        kMuxxxTrackColorRed,
+                        kMuxxxTrackColorDarkOrange,
+                        kMuxxxTrackColorLemonGlacier,
+                        kMuxxxTrackColorChartreuse,
+                        kMuxxxTrackColorElectricGreen,
+                        kMuxxxTrackColorIndiaGreen,
+                        kMuxxxTrackColorDarkCyan,
+                        kMuxxxTrackColorDodgerBlue,
+                        kMuxxxTrackColorBlue,
+                        kMuxxxTrackColorNavyBlue,
+                        kMuxxxTrackColorMardiGras,
+                        kMuxxxTrackColorVividViolet,
+                        kMuxxxTrackColorFuchsia,
+                        kMuxxxTrackColorViolet,
+                        kMuxxxTrackColorWhite,
+                        kMuxxxTrackColorAqua,
+                        kMuxxxTrackColorSpringGreen,
+                        kMuxxxTrackColorBattleshipGrey,
                 });
 
 const ColorPalette PredefinedColorPalettes::kRekordboxTrackColorPalette =
@@ -458,22 +458,22 @@ const ColorPalette PredefinedColorPalettes::kVirtualDJTrackColorPalette =
                         kVirtualDJTrackColorWhite,
                 });
 
-const ColorPalette PredefinedColorPalettes::kMixxxKeyColorPalette =
+const ColorPalette PredefinedColorPalettes::kMuxxxKeyColorPalette =
         ColorPalette(
-                QStringLiteral(QT_TRANSLATE_NOOP("PredefinedColorPalettes", "Mixxx Key Colors")),
+                QStringLiteral(QT_TRANSLATE_NOOP("PredefinedColorPalettes", "Muxxx Key Colors")),
                 {
-                        kMixxxKeyColor1,
-                        kMixxxKeyColor2,
-                        kMixxxKeyColor3,
-                        kMixxxKeyColor4,
-                        kMixxxKeyColor5,
-                        kMixxxKeyColor6,
-                        kMixxxKeyColor7,
-                        kMixxxKeyColor8,
-                        kMixxxKeyColor9,
-                        kMixxxKeyColor10,
-                        kMixxxKeyColor11,
-                        kMixxxKeyColor12,
+                        kMuxxxKeyColor1,
+                        kMuxxxKeyColor2,
+                        kMuxxxKeyColor3,
+                        kMuxxxKeyColor4,
+                        kMuxxxKeyColor5,
+                        kMuxxxKeyColor6,
+                        kMuxxxKeyColor7,
+                        kMuxxxKeyColor8,
+                        kMuxxxKeyColor9,
+                        kMuxxxKeyColor10,
+                        kMuxxxKeyColor11,
+                        kMuxxxKeyColor12,
                 });
 
 const ColorPalette PredefinedColorPalettes::kTraktorKeyColorPalette =
@@ -568,40 +568,40 @@ const ColorPalette PredefinedColorPalettes::kTritKeyColorPalette =
                 });
 
 const ColorPalette PredefinedColorPalettes::kDefaultHotcueColorPalette =
-        mixxx::PredefinedColorPalettes::kMixxxHotcueColorPalette;
+        muxxx::PredefinedColorPalettes::kMuxxxHotcueColorPalette;
 
 const ColorPalette PredefinedColorPalettes::kDefaultTrackColorPalette =
-        mixxx::PredefinedColorPalettes::kMixxxTrackColorPalette;
+        muxxx::PredefinedColorPalettes::kMuxxxTrackColorPalette;
 
 const ColorPalette PredefinedColorPalettes::kDefaultKeyColorPalette =
-        mixxx::PredefinedColorPalettes::kMixxxKeyColorPalette;
+        muxxx::PredefinedColorPalettes::kMuxxxKeyColorPalette;
 
 const QList<ColorPalette> PredefinedColorPalettes::kPalettes{
         // Hotcue Color Palettes
-        mixxx::PredefinedColorPalettes::kMixxxHotcueColorPalette,
-        mixxx::PredefinedColorPalettes::kSeratoDJProHotcueColorPalette,
-        mixxx::PredefinedColorPalettes::kRekordboxCOLD1HotcueColorPalette,
-        mixxx::PredefinedColorPalettes::kRekordboxCOLD2HotcueColorPalette,
-        mixxx::PredefinedColorPalettes::kRekordboxCOLORFULHotcueColorPalette,
+        muxxx::PredefinedColorPalettes::kMuxxxHotcueColorPalette,
+        muxxx::PredefinedColorPalettes::kSeratoDJProHotcueColorPalette,
+        muxxx::PredefinedColorPalettes::kRekordboxCOLD1HotcueColorPalette,
+        muxxx::PredefinedColorPalettes::kRekordboxCOLD2HotcueColorPalette,
+        muxxx::PredefinedColorPalettes::kRekordboxCOLORFULHotcueColorPalette,
         // Track Color Palettes
-        mixxx::PredefinedColorPalettes::kMixxxTrackColorPalette,
-        mixxx::PredefinedColorPalettes::kRekordboxTrackColorPalette,
-        mixxx::PredefinedColorPalettes::kSeratoDJProTrackColorPalette,
-        mixxx::PredefinedColorPalettes::kTraktorProTrackColorPalette,
-        mixxx::PredefinedColorPalettes::kVirtualDJTrackColorPalette,
+        muxxx::PredefinedColorPalettes::kMuxxxTrackColorPalette,
+        muxxx::PredefinedColorPalettes::kRekordboxTrackColorPalette,
+        muxxx::PredefinedColorPalettes::kSeratoDJProTrackColorPalette,
+        muxxx::PredefinedColorPalettes::kTraktorProTrackColorPalette,
+        muxxx::PredefinedColorPalettes::kVirtualDJTrackColorPalette,
         // Key Color Palettes
-        mixxx::PredefinedColorPalettes::kMixxxKeyColorPalette,
-        mixxx::PredefinedColorPalettes::kTraktorKeyColorPalette,
-        mixxx::PredefinedColorPalettes::kMIKKeyColorPalette,
-        mixxx::PredefinedColorPalettes::kProtKeyColorPalette,
-        mixxx::PredefinedColorPalettes::kDeutKeyColorPalette,
-        mixxx::PredefinedColorPalettes::kTritKeyColorPalette,
+        muxxx::PredefinedColorPalettes::kMuxxxKeyColorPalette,
+        muxxx::PredefinedColorPalettes::kTraktorKeyColorPalette,
+        muxxx::PredefinedColorPalettes::kMIKKeyColorPalette,
+        muxxx::PredefinedColorPalettes::kProtKeyColorPalette,
+        muxxx::PredefinedColorPalettes::kDeutKeyColorPalette,
+        muxxx::PredefinedColorPalettes::kTritKeyColorPalette,
 };
 
-const mixxx::RgbColor PredefinedColorPalettes::kDefaultCueColor =
+const muxxx::RgbColor PredefinedColorPalettes::kDefaultCueColor =
         kSchemaMigrationReplacementColor;
 
-const mixxx::RgbColor PredefinedColorPalettes::kDefaultLoopColor =
-        kColorMixxxWhite;
+const muxxx::RgbColor PredefinedColorPalettes::kDefaultLoopColor =
+        kColorMuxxxWhite;
 
-} // namespace mixxx
+} // namespace muxxx

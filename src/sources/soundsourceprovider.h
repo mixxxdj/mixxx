@@ -8,7 +8,7 @@ QT_FORWARD_DECLARE_CLASS(QUrl);
 
 #include "sources/soundsource.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // Providers for the same file extension are selected according
 // to the priority for which they have been registered. Only
@@ -61,4 +61,4 @@ class SoundSourceProvider {
 
 typedef std::shared_ptr<SoundSourceProvider> SoundSourceProviderPointer;
 
-} // namespace mixxx
+} // namespace muxxx

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset mixxxVersion="2.1" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.1" schemaVersion="1">
     <info>
         <name>Allen&amp;Heath Xone K1/K2/K3</name>
         <author>Be</author>
@@ -16,11 +16,11 @@ Channel 10 (J): four decks ordered 1 2 3 4
 Channel 9 (I): four effect units ordered 3 1 2 4
 Channel 8 (H): four effect units ordered 1 2 3 4
 
-If you are using K2s, they must have Latching Layers turned off, which is the default (the K1 does not have Latching Layers). If you are using the Xone K3, update it to firmware v1.0.4 r 93846 before using this mapping. Refer to the Mixxx manual for details.</description>
+If you are using K2s, they must have Latching Layers turned off, which is the default (the K1 does not have Latching Layers). If you are using the Xone K3, update it to firmware v1.0.4 r 93846 before using this mapping. Refer to the Muxxx manual for details.</description>
     </info>
     <controller id="XONE:K2">
         <scriptfiles>
-            <file filename="lodash.mixxx.js"/>
+            <file filename="lodash.muxxx.js"/>
             <file filename="midi-components-0.0.js"/>
             <file filename="Allen-and-Heath-Xone-K2-scripts.js" functionprefix="XoneK2"/>
         </scriptfiles>
@@ -4522,4 +4522,4 @@ If you are using K2s, they must have Latching Layers turned off, which is the de
             </control>
         </controls>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

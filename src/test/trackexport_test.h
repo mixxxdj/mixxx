@@ -9,7 +9,7 @@
 #include <future>
 
 #include "library/export/trackexportworker.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 class FakeOverwriteAnswerer : public QObject {
     Q_OBJECT
@@ -65,7 +65,7 @@ class FakeOverwriteAnswerer : public QObject {
 class TrackExporterTest : public testing::Test {
   public:
     TrackExporterTest()
-            : m_testDataDir(MixxxTest::getOrInitTestDir().filePath(
+            : m_testDataDir(MuxxxTest::getOrInitTestDir().filePath(
                       QStringLiteral("id3-test-data"))) {
     }
 

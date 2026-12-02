@@ -58,7 +58,7 @@ WSpinnyBase::WSpinnyBase(
           m_iStartMouseY(-1),
           m_iFullRotations(0),
           m_dPrevTheta(0.),
-          m_dRotationsPerSecond(MIXXX_VINYL_SPEED_33_NUM / 60),
+          m_dRotationsPerSecond(MUXXX_VINYL_SPEED_33_NUM / 60),
           m_bClampFailedWarning(false),
           m_bGhostPlayback(false),
           m_pPlayer(pPlayer),
@@ -91,7 +91,7 @@ WSpinnyBase::WSpinnyBase(
             &WSpinnyBase::slotCoverInfoSelected);
     connect(m_pCoverMenu, &WCoverArtMenu::reloadCoverArt, this, &WSpinnyBase::slotReloadCoverArt);
 
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     setTrackDropTarget(this);
 #endif
 }
@@ -185,7 +185,7 @@ void WSpinnyBase::setup(const QDomNode& node,
     if (m_pVCManager) {
         m_iVinylInput = m_pVCManager->vinylInputFromGroup(m_group);
     }
-    m_iVinylScopeSize = MIXXX_VINYL_SCOPE_SIZE;
+    m_iVinylScopeSize = MUXXX_VINYL_SCOPE_SIZE;
     setupVinylSignalQuality();
     m_bDrawVinylSignalQuality = false;
 #endif
@@ -410,7 +410,7 @@ double WSpinnyBase::calculateAngle(double playpos) {
         // like crazy.
         if (!m_bClampFailedWarning) {
             qDebug() << "Angle clamping failed!" << t << originalAngle << "->" << angle
-                     << "Please file a bug or email mixxx-devel@lists.sourceforge.net";
+                     << "Please file a bug or email muxxx-devel@lists.sourceforge.net";
             m_bClampFailedWarning = true;
         }
         return 0.0;

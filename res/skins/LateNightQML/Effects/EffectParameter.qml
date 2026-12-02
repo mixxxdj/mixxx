@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../../../qml/Effects" as SharedEffects
 import "../Controls" as LateNightControls
@@ -9,14 +9,14 @@ Item {
 
     required property bool buttonParameter
     required property string controlKey
-    required property Mixxx.EffectSlotProxy effectSlot
+    required property Muxxx.EffectSlotProxy effectSlot
     required property string group
     required property string label
     required property color linkColor
     required property real maximum
     required property real neutralPoint
     required property int parameterType
-    required property Mixxx.EffectSlotParametersModel parametersModel
+    required property Muxxx.EffectSlotParametersModel parametersModel
     required property SharedEffects.EffectParameterReorderModel reorderModel
     property bool showParameterValue: false
     property bool skipNextValueChange: true
@@ -203,7 +203,7 @@ Item {
 
         onTriggered: root.showParameterValue = false
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: parameterValue
 
         group: root.group
@@ -230,7 +230,7 @@ Item {
         required property string key
         property alias value: control.value
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: control
 
             group: proxyRoot.group

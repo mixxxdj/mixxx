@@ -15,7 +15,7 @@
 namespace {
 const QString kTempFilenameExtension = QStringLiteral(".tmp");
 const QString kCMakeCacheFile = QStringLiteral("CMakeCache.txt");
-const QLatin1String kSourceDirLine = QLatin1String("mixxx_SOURCE_DIR:STATIC=");
+const QLatin1String kSourceDirLine = QLatin1String("muxxx_SOURCE_DIR:STATIC=");
 
 QString computeResourcePathImpl() {
     // Try to read in the resource directory from the command line
@@ -28,13 +28,13 @@ QString computeResourcePathImpl() {
         // also https://emscripten.org/docs/porting/files/packaging_files.html
         qResourcePath = "/res";
 #else
-        QDir mixxxDir = QCoreApplication::applicationDirPath();
+        QDir muxxxDir = QCoreApplication::applicationDirPath();
 
-        // We used to support using the mixxx.cfg's [Config],Path setting but
-        // this causes issues if you try and use two different versions of Mixxx
+        // We used to support using the muxxx.cfg's [Config],Path setting but
+        // this causes issues if you try and use two different versions of Muxxx
         // on the same computer.
 
-        QDir potentialBuildDir = mixxxDir;
+        QDir potentialBuildDir = muxxxDir;
 #ifdef __APPLE__
         if (potentialBuildDir.absolutePath().endsWith(".app/Contents/MacOS")) {
             // We are in an app bundle (built with `-DMACOS_BUNDLE=ON`).
@@ -47,7 +47,7 @@ QString computeResourcePathImpl() {
         auto cmakecache = QFile(potentialBuildDir.filePath(kCMakeCacheFile));
         if (cmakecache.open(QFile::ReadOnly | QFile::Text)) {
             // We are running from a build dir (CMAKE_CURRENT_BINARY_DIR),
-            // Look up the source path from CMakeCache.txt (mixxx_SOURCE_DIR)
+            // Look up the source path from CMakeCache.txt (muxxx_SOURCE_DIR)
             QTextStream in(&cmakecache);
             QString line = in.readLine();
             while (!line.isNull()) {
@@ -65,9 +65,9 @@ QString computeResourcePathImpl() {
                         "'--resource-path <path>'.");
             }
         }
-#if defined(__UNIX__) && !defined(__ANDROID__)
-        else if (mixxxDir.cd(QStringLiteral("../share/mixxx"))) {
-            qResourcePath = mixxxDir.absolutePath();
+#if defined(__UNIX__)
+        else if (muxxxDir.cd(QStringLiteral("../share/muxxx"))) {
+            qResourcePath = muxxxDir.absolutePath();
         }
 #elif defined(__WINDOWS__)
         // On Windows, set the config dir relative to the application dir if all
@@ -75,20 +75,15 @@ QString computeResourcePathImpl() {
         else {
             qResourcePath = QCoreApplication::applicationDirPath();
         }
-#elif defined(__ANDROID__)
-        // On Android, use the QRC.
-        else {
-            qResourcePath = "assets:/";
-        }
 #elif defined(Q_OS_IOS)
         // On iOS the bundle contains the resources directly.
         else {
             qResourcePath = QCoreApplication::applicationDirPath();
         }
 #elif defined(Q_OS_MACOS)
-        else if (mixxxDir.cd("../Resources")) {
+        else if (muxxxDir.cd("../Resources")) {
             // Release configuration
-            qResourcePath = mixxxDir.absolutePath();
+            qResourcePath = muxxxDir.absolutePath();
         } else {
             // TODO(rryan): What should we do here?
         }
@@ -402,19 +397,19 @@ void ConfigObject<ConfigValue>::setValue(
 template<>
 template<>
 void ConfigObject<ConfigValue>::setValue(
-        const ConfigKey& key, const mixxx::RgbColor::optional_t& value) {
+        const ConfigKey& key, const muxxx::RgbColor::optional_t& value) {
     if (!value) {
         remove(key);
         return;
     }
-    set(key, ConfigValue(mixxx::RgbColor::toQString(value)));
+    set(key, ConfigValue(muxxx::RgbColor::toQString(value)));
 }
 
 template<>
 template<>
 void ConfigObject<ConfigValue>::setValue(
-        const ConfigKey& key, const mixxx::RgbColor& value) {
-    set(key, ConfigValue(mixxx::RgbColor::toQString(value)));
+        const ConfigKey& key, const muxxx::RgbColor& value) {
+    set(key, ConfigValue(muxxx::RgbColor::toQString(value)));
 }
 
 template<>
@@ -471,26 +466,26 @@ unsigned int ConfigObject<ConfigValue>::getValue(
 
 template<>
 template<>
-mixxx::RgbColor::optional_t ConfigObject<ConfigValue>::getValue(
-        const ConfigKey& key, const mixxx::RgbColor::optional_t& default_value) const {
+muxxx::RgbColor::optional_t ConfigObject<ConfigValue>::getValue(
+        const ConfigKey& key, const muxxx::RgbColor::optional_t& default_value) const {
     const ConfigValue value = get(key);
     if (value.isNull()) {
         return default_value;
     }
-    return mixxx::RgbColor::fromQString(value.value, default_value);
+    return muxxx::RgbColor::fromQString(value.value, default_value);
 }
 
 template<>
 template<>
-mixxx::RgbColor::optional_t ConfigObject<ConfigValue>::getValue(const ConfigKey& key) const {
-    return getValue(key, mixxx::RgbColor::optional_t(std::nullopt));
+muxxx::RgbColor::optional_t ConfigObject<ConfigValue>::getValue(const ConfigKey& key) const {
+    return getValue(key, muxxx::RgbColor::optional_t(std::nullopt));
 }
 
 template<>
 template<>
-mixxx::RgbColor ConfigObject<ConfigValue>::getValue(
-        const ConfigKey& key, const mixxx::RgbColor& default_value) const {
-    const mixxx::RgbColor::optional_t value = getValue(key, mixxx::RgbColor::optional_t(std::nullopt));
+muxxx::RgbColor ConfigObject<ConfigValue>::getValue(
+        const ConfigKey& key, const muxxx::RgbColor& default_value) const {
+    const muxxx::RgbColor::optional_t value = getValue(key, muxxx::RgbColor::optional_t(std::nullopt));
     if (!value) {
         return default_value;
     }
@@ -499,8 +494,8 @@ mixxx::RgbColor ConfigObject<ConfigValue>::getValue(
 
 template<>
 template<>
-mixxx::RgbColor ConfigObject<ConfigValue>::getValue(const ConfigKey& key) const {
-    return getValue(key, mixxx::RgbColor(0));
+muxxx::RgbColor ConfigObject<ConfigValue>::getValue(const ConfigKey& key) const {
+    return getValue(key, muxxx::RgbColor(0));
 }
 
 // For string literal default

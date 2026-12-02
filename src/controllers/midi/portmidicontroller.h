@@ -24,19 +24,19 @@
 //
 // For instants the SCS.1d, uses the 3 x speed
 //
-// Due to a bug Mixxx completely stops responding to the controller
+// Due to a bug Muxxx completely stops responding to the controller
 // if more than this number of messages queue up. Don't lower this (much.)
 // The SCS.1d a 3x Speed device
 // accumulated 500 messages in a single poll during stress-testing.
 // A midi message contains 1 .. 4 bytes.
 // a 1024 messages buffer will buffer ~327 ms Midi-Stream
-#define MIXXX_PORTMIDI_BUFFER_LEN 1024
+#define MUXXX_PORTMIDI_BUFFER_LEN 1024
 
 // Length of SysEx buffer in byte
-#define MIXXX_SYSEX_BUFFER_LEN 1024
+#define MUXXX_SYSEX_BUFFER_LEN 1024
 
 // String to display for no MIDI devices present
-#define MIXXX_PORTMIDI_NO_DEVICE_STRING "None"
+#define MUXXX_PORTMIDI_NO_DEVICE_STRING "None"
 
 /// PortMidi-based implementation of MidiController
 ///
@@ -116,10 +116,10 @@ class PortMidiController : public MidiController {
     QScopedPointer<PortMidiDevice> m_pInputDevice;
     QScopedPointer<PortMidiDevice> m_pOutputDevice;
 
-    PmEvent m_midiBuffer[MIXXX_PORTMIDI_BUFFER_LEN];
+    PmEvent m_midiBuffer[MUXXX_PORTMIDI_BUFFER_LEN];
 
     // Storage for SysEx messages
-    unsigned char m_cReceiveMsg[MIXXX_SYSEX_BUFFER_LEN];
+    unsigned char m_cReceiveMsg[MUXXX_SYSEX_BUFFER_LEN];
     int m_cReceiveMsg_index;
     bool m_bInSysex;
 

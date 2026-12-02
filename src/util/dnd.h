@@ -20,7 +20,7 @@ class DragAndDropHelper final {
             const QList<QUrl>& urls,
             bool acceptPlaylists);
 
-    static QList<mixxx::FileInfo> supportedTracksFromUrls(
+    static QList<muxxx::FileInfo> supportedTracksFromUrls(
             const QList<QUrl>& urls,
             bool stopOnFirstMatch,
             bool acceptPlaylists);

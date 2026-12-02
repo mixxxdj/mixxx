@@ -5,7 +5,7 @@
 #include "sources/soundsourceprovider.h"
 #include "util/optional.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class SoundSourceProviderRegistration final {
   public:
@@ -91,4 +91,4 @@ class SoundSourceProviderRegistry {
     ProviderByDisplayNameMap m_providersByDisplayName;
 };
 
-} // namespace mixxx
+} // namespace muxxx

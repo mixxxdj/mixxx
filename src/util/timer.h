@@ -25,11 +25,11 @@ class Timer {
     // Restart the timer returning the time duration since it was last
     // started/restarted. If report is true, reports the elapsed time to the
     // associated Stat key.
-    mixxx::Duration restart(bool report);
+    muxxx::Duration restart(bool report);
 
     // Returns time duration since start/restart was called. If report is true,
     // reports the elapsed time to the associated Stat key.
-    mixxx::Duration elapsed(bool report);
+    muxxx::Duration elapsed(bool report);
 
   protected:
     QString m_key;

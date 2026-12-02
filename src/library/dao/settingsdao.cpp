@@ -9,7 +9,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("SettingsDAO");
+muxxx::Logger kLogger("SettingsDAO");
 
 const QString kTable = QStringLiteral("settings");
 

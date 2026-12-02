@@ -6,14 +6,14 @@ Currently this section is dedicated to BPM and tempo fader information.
 import QtQuick 2.15
 import QtQuick.Window 2.15
 
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 
 Item {
     id: root
 
     required property string group
-    property var deckPlayer: Mixxx.PlayerManager.getPlayer(root.group)
+    property var deckPlayer: Muxxx.PlayerManager.getPlayer(root.group)
     property real scale: 0.2
 
     visible: false
@@ -22,7 +22,7 @@ Item {
 
     Connections {
         onGroupChanged: {
-            deckPlayer = Mixxx.PlayerManager.getPlayer(root.group)
+            deckPlayer = Muxxx.PlayerManager.getPlayer(root.group)
             console.log("Group changed!!")
         }
     }
@@ -42,35 +42,35 @@ Item {
         anchors.fill: parent
         clip: true
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: samplesControl
 
             group: root.group
             key: "track_samples"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: sampleRateControl
 
             group: root.group
             key: "track_samplerate"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: playPositionControl
 
             group: root.group
             key: "playposition"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: rateRatioControl
 
             group: root.group
             key: "rate_ratio"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: zoomControl
 
             group: root.group
@@ -146,14 +146,14 @@ Item {
             }
         }
 
-        MixxxControls.WaveformOverview {
+        MuxxxControls.WaveformOverview {
             id: waveformOverview
             // property real duration: samplesControl.value / sampleRateControl.onValueChanged
 
             player: root.player
             anchors.fill: parent
-            channels: Mixxx.WaveformOverview.Channels.BothChannels
-            renderer: Mixxx.WaveformOverview.Renderer.RGB
+            channels: Muxxx.WaveformOverview.Channels.BothChannels
+            renderer: Muxxx.WaveformOverview.Renderer.RGB
             colorHigh: 'white'
             colorMid: 'blue'
             colorLow: 'green'

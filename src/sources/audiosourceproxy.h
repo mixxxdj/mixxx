@@ -2,7 +2,7 @@
 
 #include "sources/audiosource.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class AudioSourceProxy : public AudioSource {
   public:
@@ -48,4 +48,4 @@ class AudioSourceProxy : public AudioSource {
     const AudioSourcePointer m_pAudioSource;
 };
 
-} // namespace mixxx
+} // namespace muxxx

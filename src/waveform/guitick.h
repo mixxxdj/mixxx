@@ -18,6 +18,6 @@ class GuiTick {
     std::unique_ptr<ControlObject> m_pCOGuiTickTime;
     std::unique_ptr<ControlObject> m_pCOGuiTick50ms;
     PerformanceTimer m_cpuTimer;
-    mixxx::Duration m_lastUpdateTime;
-    mixxx::Duration m_cpuTimeLastTick;
+    muxxx::Duration m_lastUpdateTime;
+    muxxx::Duration m_cpuTimeLastTick;
 };

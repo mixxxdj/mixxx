@@ -17,7 +17,7 @@ inline CSAMPLE tanh_approx(CSAMPLE input) {
 
 // static
 QString FlangerEffect::getId() {
-    return "org.mixxx.effects.flanger";
+    return "org.muxxx.effects.flanger";
 }
 
 // static
@@ -26,7 +26,7 @@ EffectManifestPointer FlangerEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Flanger"));
     pManifest->setShortName(QObject::tr("Flanger"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(
             QObject::tr("Mixes the input with a delayed, pitch modulated copy "
@@ -112,7 +112,7 @@ void FlangerEffect::processChannel(
         FlangerGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     double lfoPeriodParameter = m_pSpeedParameter->value();

@@ -1,5 +1,5 @@
   <!--
-  LateNight, Resizable skin for Mixxx 2.3.x
+  LateNight, Resizable skin for Muxxx 2.3.x
   www.mixxx.org
   Copyright (C) 2010-2013 jus <s.brandt@mixxx.org>, 2014 Owen Williams <owilliams@mixxx.org>,
   2019-2021 ronso0 <ronso0@mixxx.org>
@@ -142,7 +142,7 @@
           background-color: #0f0f0f;
         }
         QLabel {
-          image: url(skins:LateNight/palemoon/style/mixxx_logo.svg);
+          image: url(skins:LateNight/palemoon/style/muxxx_logo.svg);
           padding: 0;
           margin: 0px 2px 0px 2px;
           border: none;
@@ -268,7 +268,7 @@
           background-color: #1e1e1e;
         }
         QLabel {
-          image: url(skins:LateNight/classic/style/mixxx_logo.svg);
+          image: url(skins:LateNight/classic/style/muxxx_logo.svg);
           padding: 0;
           margin: 0px 2px 0px 2px;
           border: none;
@@ -341,7 +341,7 @@
     </Scheme><!-- Classic -->
   </Schemes>
 
-  <ObjectName>Mixxx</ObjectName>
+  <ObjectName>Muxxx</ObjectName>
   <Style src="skins:LateNight/style.qss"
          src-linux="skins:default-menu-styles-linux.qss"
          src-windows="skins:default-menu-styles-windows.qss"/>

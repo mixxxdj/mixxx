@@ -8,7 +8,7 @@
 #include "util/span.h"
 #include "util/types.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // A sample buffer with properly aligned memory to enable SSE optimizations.
 // After construction the content of the buffer is uninitialized. No resize
@@ -86,10 +86,10 @@ class SampleBuffer final {
     }
 
     std::span<CSAMPLE> span() noexcept {
-        return mixxx::spanutil::spanFromPtrLen(m_data, m_size);
+        return muxxx::spanutil::spanFromPtrLen(m_data, m_size);
     }
     std::span<const CSAMPLE> span() const noexcept {
-        return mixxx::spanutil::spanFromPtrLen(m_data, m_size);
+        return muxxx::spanutil::spanFromPtrLen(m_data, m_size);
     }
 
     CSAMPLE& operator[](SINT index) noexcept {
@@ -134,7 +134,7 @@ class SampleBuffer final {
     }
 
     /// Deprecated: use std::span<const CSAMPLE>, SampleBuffer::span() const and
-    /// mixxx::spanutil::spanFromPtrLen from util/span.h instead.
+    /// muxxx::spanutil::spanFromPtrLen from util/span.h instead.
     class ReadableSlice final {
       public:
         constexpr ReadableSlice()
@@ -184,7 +184,7 @@ class SampleBuffer final {
     };
 
     /// Deprecated: use std::span<CSAMPLE>, SampleBuffer::span() and
-    /// mixxx::spanutil::spanFromPtrLen from util/span.h instead.
+    /// muxxx::spanutil::spanFromPtrLen from util/span.h instead.
     class WritableSlice final {
       public:
         constexpr WritableSlice()
@@ -242,13 +242,13 @@ class SampleBuffer final {
     SINT m_size;
 };
 
-} // namespace mixxx
+} // namespace muxxx
 
 namespace std {
 
 // Template specialization of std::swap() for SampleBuffer
 template<>
-inline void swap(::mixxx::SampleBuffer& lhs, ::mixxx::SampleBuffer& rhs) noexcept {
+inline void swap(::muxxx::SampleBuffer& lhs, ::muxxx::SampleBuffer& rhs) noexcept {
     lhs.swap(rhs);
 }
 

@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick.Shapes
 import QtQuick 2.12
 import ".." as Skin
@@ -10,7 +10,7 @@ Item {
     property color buttonColor: trackLoadedControl.value > 0 ? Theme.buttonActiveColor : Theme.buttonDisableColor
     required property string group
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedControl
 
         group: root.group

@@ -1,7 +1,7 @@
 #include "track/albuminfo.h"
 
 
-namespace mixxx {
+namespace muxxx {
 
 bool operator==(const AlbumInfo& lhs, const AlbumInfo& rhs) {
     return (lhs.getArtist() == rhs.getArtist()) &&
@@ -34,4 +34,4 @@ QDebug operator<<(QDebug dbg, const AlbumInfo& arg) {
     return dbg;
 }
 
-} // namespace mixxx
+} // namespace muxxx

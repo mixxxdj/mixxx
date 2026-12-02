@@ -1,6 +1,6 @@
 #include "audio/frame.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace audio {
 
 QDebug operator<<(QDebug dbg, FramePos arg) {
@@ -15,4 +15,4 @@ QDebug operator<<(QDebug dbg, FramePos arg) {
 }
 
 } // namespace audio
-} // namespace mixxx
+} // namespace muxxx

@@ -191,7 +191,7 @@ void EncoderFfmpegCore::updateMetaData(const QString&,
 }
 
 int EncoderFfmpegCore::initEncoder(
-        mixxx::audio::SampleRate sampleRate, QString* pUserErrorMessage) {
+        muxxx::audio::SampleRate sampleRate, QString* pUserErrorMessage) {
 #ifndef avformat_alloc_output_context2
     qDebug() << "EncoderFfmpegCore::initEncoder: Old Style initialization";
     m_pEncodeFormatCtx = avformat_alloc_context();
@@ -295,7 +295,7 @@ int EncoderFfmpegCore::writeAudioFrame(AVFormatContext *formatctx,
 #endif // av_make_error_string
 
     l_SFrame->nb_samples = m_iAudioInputFrameSize;
-    // Mixxx uses float (32 bit) samples..
+    // Muxxx uses float (32 bit) samples..
     l_SFrame->format = AV_SAMPLE_FMT_FLT;
 #ifndef __FFMPEGOLDAPI__
     l_SFrame->channel_layout = l_SCodecCtx->channel_layout;
@@ -322,7 +322,7 @@ int EncoderFfmpegCore::writeAudioFrame(AVFormatContext *formatctx,
     // to something that fits..
     if (l_SCodecCtx->sample_fmt != AV_SAMPLE_FMT_FLT) {
 
-        m_pResample->reSampleMixxx(l_SFrame, &l_iOut);
+        m_pResample->reSampleMuxxx(l_SFrame, &l_iOut);
         // After we have turned our samples to destination
         // Format we must re-alloc l_SFrame.. it easier like this..
         // FFMPEG 2.2 3561060 anb beyond
@@ -511,7 +511,7 @@ AVStream *EncoderFfmpegCore::addStream(AVFormatContext *formatctx,
         l_SCodecCtx->sample_rate = 44100;
         l_SCodecCtx->channels    = 2;
 
-        m_pResample->openMixxx(AV_SAMPLE_FMT_FLT, l_SCodecCtx->sample_fmt);
+        m_pResample->openMuxxx(AV_SAMPLE_FMT_FLT, l_SCodecCtx->sample_fmt);
         break;
 
     default:

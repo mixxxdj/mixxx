@@ -60,7 +60,7 @@ class PreviewButtonDelegate : public TableItemDelegate {
 #ifdef __STEM__
     void loadTrackToPlayer(const TrackPointer& pTrack,
             const QString& group,
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
             bool);
 #else
     void loadTrackToPlayer(const TrackPointer& pTrack, const QString& group, bool);

@@ -16,7 +16,7 @@
 #include "control/controlobject.h"
 #include "control/controlpotmeter.h"
 #include "controllers/scripting/legacy/controllerscriptinterfacelegacy.h"
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include <QQuickItem>
 
 #include "controllers/controllerenginethreadcontrol.h"
@@ -26,11 +26,11 @@
 #include "helpers/log_test.h"
 #include "preferences/keydetectionsettings.h"
 #include "preferences/usersettings.h"
-#ifdef MIXXX_USE_QML
-#include "qml/qmlmixxxcontrollerscreen.h"
+#ifdef MUXXX_USE_QML
+#include "qml/qmlmuxxxcontrollerscreen.h"
 #endif
 #include "control/controlindicatortimer.h"
-#include "database/mixxxdb.h"
+#include "database/muxxxdb.h"
 #include "effects/effectsmanager.h"
 #include "engine/channelhandle.h"
 #include "engine/channels/enginedeck.h"
@@ -46,8 +46,8 @@
 #include "recording/recordingmanager.h"
 #include "soundio/soundmanager.h"
 #include "sources/soundsourceproxy.h"
-#include "test/mixxxdbtest.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxdbtest.h"
+#include "test/muxxxtest.h"
 #include "test/soundsourceproviderregistration.h"
 #include "track/keyfactory.h"
 #include "track/keyutils.h"
@@ -63,15 +63,15 @@ typedef std::unique_ptr<QTemporaryFile> ScopedTemporaryFile;
 const RuntimeLoggingCategory logger(QString("test").toLocal8Bit());
 
 class ControllerScriptEngineLegacyTest : public ControllerScriptEngineLegacy,
-                                         public MixxxDbTest,
+                                         public MuxxxDbTest,
                                          SoundSourceProviderRegistration {
   protected:
     ControllerScriptEngineLegacyTest()
             : ControllerScriptEngineLegacy(nullptr, logger) {
     }
     void SetUp() override {
-        mixxx::Time::setTestMode(true);
-        mixxx::Time::addTestTime(10ms);
+        muxxx::Time::setTestMode(true);
+        muxxx::Time::addTestTime(10ms);
         QThread::currentThread()->setObjectName("Main");
         initialize();
 
@@ -86,7 +86,7 @@ class ControllerScriptEngineLegacyTest : public ControllerScriptEngineLegacy,
                 pChannelHandleFactory,
                 true);
         m_pSoundManager = std::make_shared<SoundManager>(config(), m_pEngine.get());
-        m_pControlIndicatorTimer = std::make_shared<mixxx::ControlIndicatorTimer>(nullptr);
+        m_pControlIndicatorTimer = std::make_shared<muxxx::ControlIndicatorTimer>(nullptr);
         m_pEngine->registerNonEngineChannelSoundIO(gsl::make_not_null(m_pSoundManager.get()));
 
         CoverArtCache::createInstance();
@@ -106,8 +106,8 @@ class ControllerScriptEngineLegacyTest : public ControllerScriptEngineLegacy,
         PlayerInfo::create();
         m_pEffectsManager->setup();
 
-        const auto dbConnection = mixxx::DbConnectionPooled(dbConnectionPooler());
-        if (!MixxxDb::initDatabaseSchema(dbConnection)) {
+        const auto dbConnection = muxxx::DbConnectionPooled(dbConnectionPooler());
+        if (!MuxxxDb::initDatabaseSchema(dbConnection)) {
             exit(1);
         }
 
@@ -137,7 +137,7 @@ class ControllerScriptEngineLegacyTest : public ControllerScriptEngineLegacy,
         auto* deck = m_pPlayerManager->getDeck(0);
         deck->slotLoadTrack(pTrack1,
 #ifdef __STEM__
-                mixxx::StemChannelSelection(),
+                muxxx::StemChannelSelection(),
 #endif
                 false);
         m_pEngine->process(1024);
@@ -148,8 +148,8 @@ class ControllerScriptEngineLegacyTest : public ControllerScriptEngineLegacy,
     }
 
     void TearDown() override {
-        mixxx::Time::setTestMode(false);
-#ifdef MIXXX_USE_QML
+        muxxx::Time::setTestMode(false);
+#ifdef MUXXX_USE_QML
         m_rootItems.clear();
 #endif
         CoverArtCache::destroy();
@@ -193,13 +193,13 @@ class ControllerScriptEngineLegacyTest : public ControllerScriptEngineLegacy,
         application()->processEvents();
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     QHash<QString, std::shared_ptr<ControllerRenderingEngine>>& renderingScreens() {
         return m_renderingScreens;
     }
 
     std::unordered_map<QString,
-            std::unique_ptr<mixxx::qml::QmlMixxxControllerScreen>>&
+            std::unique_ptr<muxxx::qml::QmlMuxxxControllerScreen>>&
     rootItems() {
         return m_rootItems;
     }
@@ -215,7 +215,7 @@ class ControllerScriptEngineLegacyTest : public ControllerScriptEngineLegacy,
     std::shared_ptr<EffectsManager> m_pEffectsManager;
     std::shared_ptr<EngineMixer> m_pEngine;
     std::shared_ptr<SoundManager> m_pSoundManager;
-    std::shared_ptr<mixxx::ControlIndicatorTimer> m_pControlIndicatorTimer;
+    std::shared_ptr<muxxx::ControlIndicatorTimer> m_pControlIndicatorTimer;
     std::shared_ptr<PlayerManager> m_pPlayerManager;
     std::shared_ptr<RecordingManager> m_pRecordingManager;
     std::shared_ptr<Library> m_pLibrary;
@@ -1001,15 +1001,15 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy) {
 }
 
 TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_KeyNotation_keyChanged) {
-    ControlProxy keyNotationProxy(mixxx::library::prefs::kKeyNotationConfigKey);
+    ControlProxy keyNotationProxy(muxxx::library::prefs::kKeyNotationConfigKey);
     loadTrackSync("id3-test-data/all.mp3");
     TrackPointer pTrack = m_pPlayerManager->getDeck(0)->getLoadedTrack();
     ASSERT_NE(pTrack, nullptr);
 
     // Set a known key before connecting the signal.
     Keys keys = KeyFactory::makeBasicKeys(
-            mixxx::track::io::key::ChromaticKey::C_MAJOR,
-            mixxx::track::io::key::Source::USER);
+            muxxx::track::io::key::ChromaticKey::C_MAJOR,
+            muxxx::track::io::key::Source::USER);
     pTrack->setKeys(keys);
     processEvents();
 
@@ -1028,8 +1028,8 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_KeyNotation_keyCh
             {KeyUtils::KeyNotation::Traditional, "C"},
             {KeyUtils::KeyNotation::ID3v2, "C"},
     };
-    const QMap<mixxx::track::io::key::ChromaticKey, QString> customNotation = {
-            {mixxx::track::io::key::ChromaticKey::C_MAJOR, "C_MAJOR"},
+    const QMap<muxxx::track::io::key::ChromaticKey, QString> customNotation = {
+            {muxxx::track::io::key::ChromaticKey::C_MAJOR, "C_MAJOR"},
     };
     KeyUtils::setNotation(customNotation);
 
@@ -1068,15 +1068,15 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_KeyNotation_Custo
     // We test that calling both methods correctly updates the key in the proxy without
     // ever changing the key notation away from KeyNotation::Custom.
 
-    ControlProxy keyNotationProxy(mixxx::library::prefs::kKeyNotationConfigKey);
+    ControlProxy keyNotationProxy(muxxx::library::prefs::kKeyNotationConfigKey);
     loadTrackSync("id3-test-data/all.mp3");
     TrackPointer pTrack = m_pPlayerManager->getDeck(0)->getLoadedTrack();
     ASSERT_NE(pTrack, nullptr);
 
     // Set a known key before connecting the signal.
     Keys keys = KeyFactory::makeBasicKeys(
-            mixxx::track::io::key::ChromaticKey::C_MAJOR,
-            mixxx::track::io::key::Source::USER);
+            muxxx::track::io::key::ChromaticKey::C_MAJOR,
+            muxxx::track::io::key::Source::USER);
     pTrack->setKeys(keys);
     processEvents();
 
@@ -1089,8 +1089,8 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_KeyNotation_Custo
     ASSERT_TRUE(evaluateAndAssert(code)) << "Evaluation error in test code";
 
     // First update of Custom notation
-    const QMap<mixxx::track::io::key::ChromaticKey, QString> customNotationA = {
-            {mixxx::track::io::key::ChromaticKey::C_MAJOR, "CUSTOM_A"},
+    const QMap<muxxx::track::io::key::ChromaticKey, QString> customNotationA = {
+            {muxxx::track::io::key::ChromaticKey::C_MAJOR, "CUSTOM_A"},
     };
     KeyUtils::setNotation(customNotationA);
     keyNotationProxy.set(static_cast<double>(KeyUtils::KeyNotation::Custom));
@@ -1101,8 +1101,8 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_KeyNotation_Custo
     ASSERT_TRUE(evaluateAndAssert("key = undefined;"));
 
     // Second update of Custom notation
-    const QMap<mixxx::track::io::key::ChromaticKey, QString> customNotationB = {
-            {mixxx::track::io::key::ChromaticKey::C_MAJOR, "CUSTOM_B"},
+    const QMap<muxxx::track::io::key::ChromaticKey, QString> customNotationB = {
+            {muxxx::track::io::key::ChromaticKey::C_MAJOR, "CUSTOM_B"},
     };
     KeyUtils::setNotation(customNotationB);
     keyNotationProxy.set(static_cast<double>(KeyUtils::KeyNotation::Custom));
@@ -1114,13 +1114,13 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_KeyNotation) {
     // Test that all keys in all key notations are passed correctly
     // through the JavascriptPlayerProxy into the JavaScript context.
 
-    ControlProxy keyNotationProxy(mixxx::library::prefs::kKeyNotationConfigKey);
+    ControlProxy keyNotationProxy(muxxx::library::prefs::kKeyNotationConfigKey);
     loadTrackSync("id3-test-data/all.mp3");
 
     // Get player reference. We'll repeatedly check player.key.
     ASSERT_TRUE(evaluateAndAssert("var player = engine.getPlayer('[Channel1]');"));
 
-    using ChromaticKey = mixxx::track::io::key::ChromaticKey;
+    using ChromaticKey = muxxx::track::io::key::ChromaticKey;
     using KeyNotation = KeyUtils::KeyNotation;
 
     struct TestCase {
@@ -1298,7 +1298,7 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_KeyNotation) {
 
         // Set the tracks keys to trigger Track::keyChanged
         // which updates the JavascriptPlayerProxy.
-        Keys keys = KeyFactory::makeBasicKeys(testCase.key, mixxx::track::io::key::Source::USER);
+        Keys keys = KeyFactory::makeBasicKeys(testCase.key, muxxx::track::io::key::Source::USER);
         pTrack->setKeys(keys);
         processEvents();
 
@@ -1316,7 +1316,7 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_KeyNotation) {
     }
 }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 class MockScreenRender : public ControllerRenderingEngine {
   public:
     MockScreenRender(const LegacyControllerMapping::ScreenInfo& info)
@@ -1352,7 +1352,7 @@ TEST_F(ControllerScriptEngineLegacyTest, screenWontSentRawDataIfNotConfigured) {
 
     renderingScreens().insert(dummyScreen.identifier, pDummyRender);
     rootItems().emplace(dummyScreen.identifier,
-            std::make_unique<mixxx::qml::QmlMixxxControllerScreen>());
+            std::make_unique<muxxx::qml::QmlMuxxxControllerScreen>());
 
     testHandleScreen(
             dummyScreen,
@@ -1384,7 +1384,7 @@ TEST_F(ControllerScriptEngineLegacyTest, screenWillSentRawDataIfConfigured) {
 
     renderingScreens().insert(dummyScreen.identifier, pDummyRender);
     rootItems().emplace(dummyScreen.identifier,
-            std::make_unique<mixxx::qml::QmlMixxxControllerScreen>());
+            std::make_unique<muxxx::qml::QmlMuxxxControllerScreen>());
 
     testHandleScreen(
             dummyScreen,

@@ -9,7 +9,7 @@
 
 class PhaserGroupState final : public EffectState {
   public:
-    PhaserGroupState(const mixxx::EngineParameters& engineParameters)
+    PhaserGroupState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters) {
         clear();
     }
@@ -49,7 +49,7 @@ class PhaserEffect : public EffectProcessorImpl<PhaserGroupState> {
             PhaserGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

@@ -6,7 +6,7 @@
 #include "moc_trackprocessing.cpp"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -117,4 +117,4 @@ ModalTrackBatchOperationProcessor::doProcessNextTrack(
     return ProcessNextTrackResult::AbortProcessing;
 }
 
-} // namespace mixxx
+} // namespace muxxx

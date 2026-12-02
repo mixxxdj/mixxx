@@ -48,14 +48,14 @@ QString BeatFactory::getPreferredSubVersion(
                                   : "";
 }
 
-mixxx::BeatsPointer BeatFactory::makePreferredBeats(
-        const QVector<mixxx::audio::FramePos>& beats,
+muxxx::BeatsPointer BeatFactory::makePreferredBeats(
+        const QVector<muxxx::audio::FramePos>& beats,
         const QHash<QString, QString>& extraVersionInfo,
         bool fixedTempo,
-        mixxx::audio::SampleRate sampleRate) {
+        muxxx::audio::SampleRate sampleRate) {
     DEBUG_ASSERT(sampleRate.isValid());
 #ifdef DEBUG_PRINT_BEATS
-    for (mixxx::audio::FramePos beat : beats) {
+    for (muxxx::audio::FramePos beat : beats) {
         qDebug().noquote() << QString::number(beat.value(), 'g', 8);
     }
 #endif
@@ -76,20 +76,20 @@ mixxx::BeatsPointer BeatFactory::makePreferredBeats(
     const QString subVersion = getPreferredSubVersion(extraVersionInfo);
 
     if (version == BEAT_GRID_2_VERSION) {
-        mixxx::audio::FramePos firstBeat = mixxx::audio::kStartFramePos;
-        const mixxx::Bpm constBPM = BeatUtils::makeConstBpm(
+        muxxx::audio::FramePos firstBeat = muxxx::audio::kStartFramePos;
+        const muxxx::Bpm constBPM = BeatUtils::makeConstBpm(
                 constantRegions, sampleRate, &firstBeat);
         if (firstBeat.isValid()) {
             firstBeat = BeatUtils::adjustPhase(firstBeat, constBPM, sampleRate, beats);
-            auto pGrid = mixxx::Beats::fromConstTempo(
+            auto pGrid = muxxx::Beats::fromConstTempo(
                     sampleRate, firstBeat.toNearestFrameBoundary(), constBPM, subVersion);
             return pGrid;
         } else {
             qWarning() << "Failed to create beat grid: Invalid first beat";
         }
     } else if (version == BEAT_MAP_VERSION) {
-        QVector<mixxx::audio::FramePos> ironedBeats = BeatUtils::getBeats(constantRegions);
-        auto pBeatMap = mixxx::Beats::fromBeatPositions(sampleRate, ironedBeats, subVersion);
+        QVector<muxxx::audio::FramePos> ironedBeats = BeatUtils::getBeats(constantRegions);
+        auto pBeatMap = muxxx::Beats::fromBeatPositions(sampleRate, ironedBeats, subVersion);
         return pBeatMap;
     } else {
         qDebug() << "ERROR: Could not determine what type of beatgrid to create.";

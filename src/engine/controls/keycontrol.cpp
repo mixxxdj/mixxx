@@ -52,9 +52,9 @@ KeyControl::KeyControl(const QString& group,
     // Fine adjust with semitone / 10 = 10 ct;.
     m_pPitchAdjust->setSmallStepCount(60);
 
-    m_keylockMode->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_keylockMode->setButtonMode(muxxx::control::ButtonMode::Toggle);
 
-    m_keyunlockMode->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_keyunlockMode->setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     connect(m_pPitch.get(),
             &ControlObject::valueChanged,
@@ -308,10 +308,10 @@ void KeyControl::slotFileKeyChanged(double value) {
 }
 
 void KeyControl::updateKeyCOs(double fileKeyNumeric, double pitchOctaves) {
-    mixxx::track::io::key::ChromaticKey fileKey =
+    muxxx::track::io::key::ChromaticKey fileKey =
             KeyUtils::keyFromNumericValue(fileKeyNumeric);
 
-    QPair<mixxx::track::io::key::ChromaticKey, double> adjusted =
+    QPair<muxxx::track::io::key::ChromaticKey, double> adjusted =
             KeyUtils::scaleKeyOctaves(fileKey, pitchOctaves);
     m_pEngineKey->set(KeyUtils::keyToNumericValue(adjusted.first));
     double diff_to_nearest_full_key = adjusted.second;
@@ -338,13 +338,13 @@ void KeyControl::slotSetEngineKeyDistance(double key_distance) {
 }
 
 void KeyControl::setEngineKey(double key, double key_distance) {
-    mixxx::track::io::key::ChromaticKey thisFileKey =
+    muxxx::track::io::key::ChromaticKey thisFileKey =
             KeyUtils::keyFromNumericValue(m_pFileKey->get());
-    mixxx::track::io::key::ChromaticKey newKey =
+    muxxx::track::io::key::ChromaticKey newKey =
             KeyUtils::keyFromNumericValue(key);
 
-    if (thisFileKey == mixxx::track::io::key::INVALID ||
-        newKey == mixxx::track::io::key::INVALID) {
+    if (thisFileKey == muxxx::track::io::key::INVALID ||
+        newKey == muxxx::track::io::key::INVALID) {
         return;
     }
 
@@ -464,18 +464,18 @@ bool KeyControl::syncKey(EngineBuffer* pOtherEngineBuffer) {
         return false;
     }
 
-    mixxx::track::io::key::ChromaticKey thisFileKey =
+    muxxx::track::io::key::ChromaticKey thisFileKey =
             KeyUtils::keyFromNumericValue(m_pFileKey->get());
 
     // Get the sync target's effective key, since that is what we aim to match.
     double dKey = ControlObject::get(ConfigKey(pOtherEngineBuffer->getGroup(), "key"));
-    mixxx::track::io::key::ChromaticKey otherKey =
+    muxxx::track::io::key::ChromaticKey otherKey =
             KeyUtils::keyFromNumericValue(dKey);
     double otherDistance = ControlObject::get(
             ConfigKey(pOtherEngineBuffer->getGroup(), "visual_key_distance"));
 
-    if (thisFileKey == mixxx::track::io::key::INVALID ||
-        otherKey == mixxx::track::io::key::INVALID) {
+    if (thisFileKey == muxxx::track::io::key::INVALID ||
+        otherKey == muxxx::track::io::key::INVALID) {
         return false;
     }
 

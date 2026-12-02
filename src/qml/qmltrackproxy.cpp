@@ -26,7 +26,7 @@
         }                                           \
     }
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlTrackProxy::QmlTrackProxy(TrackPointer track, QObject* parent)
@@ -126,7 +126,7 @@ void QmlTrackProxy::slotBeatsChanged() {
 
     const TrackPointer pTrack = m_pTrack;
     if (pTrack) {
-        const auto trackEndPosition = mixxx::audio::FramePos{
+        const auto trackEndPosition = muxxx::audio::FramePos{
                 pTrack->getDuration() * pTrack->getSampleRate()};
         const auto pBeats = pTrack->getBeats();
         m_pBeatsModel->setBeats(pBeats, trackEndPosition);
@@ -217,8 +217,8 @@ int QmlTrackProxy::getStars() const {
 }
 
 void QmlTrackProxy::setStars(int value) {
-    if (m_pTrack && value <= mixxx::TrackRecord::kMaxRating &&
-            value >= mixxx::TrackRecord::kMinRating) {
+    if (m_pTrack && value <= muxxx::TrackRecord::kMaxRating &&
+            value >= muxxx::TrackRecord::kMinRating) {
         m_pTrack->setRating(value);
     }
 }
@@ -241,4 +241,4 @@ QUrl QmlTrackProxy::getTrackLocationUrl() const {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

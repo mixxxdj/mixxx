@@ -24,16 +24,16 @@ constexpr int kNetworkLatencyFrames = 8192; // 185 ms @ 44100 Hz
 // Related chunk sizes:
 // Mp3 frames = 1152 samples
 // Ogg frames = 64 to 8192 samples.
-// In Mixxx 1.11 we transmit every decoder-frames at once,
+// In Muxxx 1.11 we transmit every decoder-frames at once,
 // Which results in case of ogg in a dynamic latency from 0.14 ms to to 185 ms
 // Now we have switched to a fixed latency of 8192 frames (stereo samples) =
-// which is 185 @ 44100 ms and twice the maximum of the max mixxx audio buffer
+// which is 185 @ 44100 ms and twice the maximum of the max muxxx audio buffer
 const int kBufferFrames = kNetworkLatencyFrames * 4; // 743 ms @ 44100 Hz
 // normally * 2 is sufficient.
 // We allow to buffer two extra chunks for a CPU overload case, when
 // the broadcast thread is not scheduled in time.
 
-const mixxx::Logger kLogger("EngineNetworkStream");
+const muxxx::Logger kLogger("EngineNetworkStream");
 } // namespace
 
 EngineNetworkStream::EngineNetworkStream(int numOutputChannels,
@@ -73,7 +73,7 @@ EngineNetworkStream::~EngineNetworkStream() {
     delete m_pInputFifo;
 }
 
-void EngineNetworkStream::startStream(mixxx::audio::SampleRate sampleRate) {
+void EngineNetworkStream::startStream(muxxx::audio::SampleRate sampleRate) {
     m_sampleRate = sampleRate;
     m_inputStreamStartTimeUs = getNetworkTimeUs();
 

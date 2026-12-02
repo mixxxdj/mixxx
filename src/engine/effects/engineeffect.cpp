@@ -9,7 +9,7 @@
 namespace {
 
 // Used during initialization where the SoundSevice is not set up
-constexpr auto kInitalSampleRate = mixxx::audio::SampleRate(96000);
+constexpr auto kInitalSampleRate = muxxx::audio::SampleRate(96000);
 
 } // namespace
 
@@ -40,7 +40,7 @@ EngineEffect::EngineEffect(EffectManifestPointer pManifest,
     m_pProcessor->loadEngineEffectParameters(m_parametersById);
 
     // At this point the SoundDevice is not set up so we use the kInitalSampleRate.
-    const mixxx::EngineParameters engineParameters(
+    const muxxx::EngineParameters engineParameters(
             kInitalSampleRate,
             kMaxEngineFrames);
     m_pProcessor->initialize(activeInputChannels, registeredOutputChannels, engineParameters);
@@ -60,7 +60,7 @@ void EngineEffect::initializeInputChannel(ChannelHandle inputChannel) {
     }
 
     // At this point the SoundDevice is not set up so we use the kInitalSampleRate.
-    const mixxx::EngineParameters engineParameters(
+    const muxxx::EngineParameters engineParameters(
             kInitalSampleRate,
             kMaxEngineFrames);
     m_pProcessor->initializeInputChannel(inputChannel, engineParameters);
@@ -128,7 +128,7 @@ bool EngineEffect::process(const ChannelHandle& inputHandle,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
         const std::size_t numSamples,
-        const mixxx::audio::SampleRate sampleRate,
+        const muxxx::audio::SampleRate sampleRate,
         const EffectEnableState chainEnableState,
         const GroupFeatureState& groupFeatures) {
     // Compute the effective enable state from the combination of the effect's state
@@ -177,10 +177,10 @@ bool EngineEffect::process(const ChannelHandle& inputHandle,
     bool processingOccured = false;
 
     if (effectiveEffectEnableState != EffectEnableState::Disabled) {
-        //TODO: refactor rest of audio engine to use mixxx::AudioParameters
-        const mixxx::EngineParameters engineParameters(
+        //TODO: refactor rest of audio engine to use muxxx::AudioParameters
+        const muxxx::EngineParameters engineParameters(
                 sampleRate,
-                numSamples / mixxx::kEngineChannelOutputCount);
+                numSamples / muxxx::kEngineChannelOutputCount);
 
         m_pProcessor->process(inputHandle,
                 outputHandle,
@@ -201,7 +201,7 @@ bool EngineEffect::process(const ChannelHandle& inputHandle,
                         pOutput,
                         pInput,
                         numSamples,
-                        mixxx::kEngineChannelOutputCount);
+                        muxxx::kEngineChannelOutputCount);
             } else if (effectiveEffectEnableState == EffectEnableState::Enabling) {
                 DEBUG_ASSERT(pInput != pOutput); // Fade to dry only works if pInput is not touched by pOutput
                 // Fade in (fade to wet signal)
@@ -209,7 +209,7 @@ bool EngineEffect::process(const ChannelHandle& inputHandle,
                         pOutput,
                         pInput,
                         numSamples,
-                        mixxx::kEngineChannelOutputCount);
+                        muxxx::kEngineChannelOutputCount);
             }
         }
     }

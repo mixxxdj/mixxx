@@ -1,9 +1,9 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 
 /// Usually, this component shouldn't be an (visual) `Item` and use something
 /// like `QtObject` instead. However, for some reason using `QtObject` here
-/// makes Mixxx crash on load (using Qt 5.15.2+kde+r43-1). We can check if this
+/// makes Muxxx crash on load (using Qt 5.15.2+kde+r43-1). We can check if this
 /// is fixed upstream once we switch to Qt 6.
 Item {
     id: root
@@ -13,7 +13,7 @@ Item {
 
     signal loadTrackRequested(bool play)
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: root.group
         key: "LoadSelectedTrack"
         onValueChanged: (value) => {
@@ -24,7 +24,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: root.group
         key: "LoadSelectedTrackAndPlay"
         onValueChanged: (value) => {

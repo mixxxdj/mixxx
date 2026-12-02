@@ -4,7 +4,7 @@
 
 class QImage;
 
-namespace mixxx {
+namespace muxxx {
 
 class TrackMetadata;
 
@@ -29,4 +29,4 @@ bool exportTrackMetadataIntoTag(
 
 } // namespace taglib
 
-} // namespace mixxx
+} // namespace muxxx

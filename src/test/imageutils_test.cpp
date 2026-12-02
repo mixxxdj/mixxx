@@ -18,15 +18,15 @@ class ImageUtilsTest : public testing::Test {
 };
 
 TEST_F(ImageUtilsTest, NullImageDigest) {
-    EXPECT_EQ(mixxx::ImageDigest(), mixxx::digestImage(QImage()));
+    EXPECT_EQ(muxxx::ImageDigest(), muxxx::digestImage(QImage()));
 }
 
 TEST_F(ImageUtilsTest, OneBitImageDigest) {
-    EXPECT_FALSE(mixxx::digestImage(QImage(1, 1, QImage::Format_Mono)).isEmpty());
+    EXPECT_FALSE(muxxx::digestImage(QImage(1, 1, QImage::Format_Mono)).isEmpty());
 }
 
 TEST_F(ImageUtilsTest, NullImageBackgroundColor) {
-    EXPECT_EQ(QColor(), mixxx::extractImageBackgroundColor(QImage()));
+    EXPECT_EQ(QColor(), muxxx::extractImageBackgroundColor(QImage()));
 }
 
 TEST_F(ImageUtilsTest, SolidImageBackgroundColor) {
@@ -36,17 +36,17 @@ TEST_F(ImageUtilsTest, SolidImageBackgroundColor) {
     // Black
     color = QRgb(0x000000);
     fillImageWithColor(image, color);
-    EXPECT_EQ(QColor(color), mixxx::extractImageBackgroundColor(image));
+    EXPECT_EQ(QColor(color), muxxx::extractImageBackgroundColor(image));
 
     // White
     color = QRgb(0xFFFFFF);
     fillImageWithColor(image, color);
-    EXPECT_EQ(QColor(color), mixxx::extractImageBackgroundColor(image));
+    EXPECT_EQ(QColor(color), muxxx::extractImageBackgroundColor(image));
 
     // Custom
     color = QRgb(0x84CA2F);
     fillImageWithColor(image, color);
-    EXPECT_EQ(QColor(color), mixxx::extractImageBackgroundColor(image));
+    EXPECT_EQ(QColor(color), muxxx::extractImageBackgroundColor(image));
 }
 
 } // anonymous namespace

@@ -1,8 +1,8 @@
 /****************************************************************/
 /*      Traktor Kontrol S4 MK2 HID controller script v1.00      */
-/*      Copyright (C) 2015, the Mixxx Team                      */
+/*      Copyright (C) 2015, the Muxxx Team                      */
 /*      but feel free to tweak this to your heart's content!    */
-/*      For Mixxx version 2.1                                   */
+/*      For Muxxx version 2.1                                   */
 /****************************************************************/
 
 // TODO:
@@ -96,7 +96,7 @@ TraktorS4MK2.registerInputPackets = function() {
 
     // Values in the short message are all buttons, except the jog wheels.
     // An exclamation point indicates a specially-handled function.  Everything else is a standard
-    // Mixxx control object name.
+    // Muxxx control object name.
     // "deck1" and "deck2" refer to the left deck or right deck, and may be Channel1 or 3 depending
     // on the deck switch state.  These are keywords in the HID library.
     MessageShort.addControl("deck1", "!shift", 0x0D, "B", 0x08);
@@ -791,7 +791,7 @@ TraktorS4MK2.shutdown = function() {
     }
 };
 
-// Called by Mixxx -- mandatory function to receive anything from HID
+// Called by Muxxx -- mandatory function to receive anything from HID
 TraktorS4MK2.incomingData = function(data, length) {
     // Packets of 21 bytes are message 0x01 and can be handed off right away
     if (length === 21 || length === 79) {

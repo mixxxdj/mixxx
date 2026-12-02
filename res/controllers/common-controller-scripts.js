@@ -272,12 +272,12 @@ script.triggerControl = function(group, control, delay) {
 
 /* -------- ------------------------------------------------------
      script.absoluteLin
-   Purpose: Maps an absolute linear control value to a linear Mixxx control
+   Purpose: Maps an absolute linear control value to a linear Muxxx control
             value (like Volume: 0..1)
-   Input:   Control value (e.g. a knob,) MixxxControl values for the lowest and
+   Input:   Control value (e.g. a knob,) MuxxxControl values for the lowest and
             highest points, lowest knob value, highest knob value
             (Default knob values are standard MIDI 0..127)
-   Output:  MixxxControl value corresponding to the knob position
+   Output:  MuxxxControl value corresponding to the knob position
    -------- ------------------------------------------------------ */
 script.absoluteLin = function(value, low, high, min, max) {
     if (!min) {
@@ -298,9 +298,9 @@ script.absoluteLin = function(value, low, high, min, max) {
 
 /* -------- ------------------------------------------------------
      script.absoluteLinInverse
-   Purpose: Maps a linear Mixxx control value (like balance: -1..1) to an absolute linear value
+   Purpose: Maps a linear Muxxx control value (like balance: -1..1) to an absolute linear value
             (inverse of the above function)
-   Input:   Control value (e.g. a knob,) MixxxControl values for the lowest and
+   Input:   Control value (e.g. a knob,) MuxxxControl values for the lowest and
             highest points, lowest knob value, highest knob value
             (Default knob values are standard MIDI 0..127)
    Output:  Linear value corresponding to the knob position
@@ -325,12 +325,12 @@ script.absoluteLinInverse = function(value, low, high, min, max) {
 
 /* -------- ------------------------------------------------------
      script.absoluteNonLin
-   Purpose: Maps an absolute linear control value to a non-linear Mixxx control
+   Purpose: Maps an absolute linear control value to a non-linear Muxxx control
             value (like EQs: 0..1..4)
-   Input:   Control value (e.g. a knob,) MixxxControl values for the lowest,
+   Input:   Control value (e.g. a knob,) MuxxxControl values for the lowest,
             middle, and highest points, lowest knob value, highest knob value
             (Default knob values are standard MIDI 0..127)
-   Output:  MixxxControl value corresponding to the knob position
+   Output:  MuxxxControl value corresponding to the knob position
    -------- ------------------------------------------------------ */
 script.absoluteNonLin = function(value, low, mid, high, min, max) {
     if (!min) {
@@ -351,11 +351,11 @@ script.absoluteNonLin = function(value, low, mid, high, min, max) {
 
 /* -------- ------------------------------------------------------
      script.absoluteNonLinInverse
- Purpose: Maps a non-linear Mixxx control to an absolute linear value (inverse of the above function).
- Helpful for sending MIDI messages to controllers and comparing non-linear Mixxx controls to incoming MIDI values.
- Input:  MixxxControl value; lowest, middle, and highest MixxxControl value;
+ Purpose: Maps a non-linear Muxxx control to an absolute linear value (inverse of the above function).
+ Helpful for sending MIDI messages to controllers and comparing non-linear Muxxx controls to incoming MIDI values.
+ Input:  MuxxxControl value; lowest, middle, and highest MuxxxControl value;
  bottom of output range, top of output range. (Default output range is standard MIDI 0..127)
- Output: MixxxControl value scaled to output range
+ Output: MuxxxControl value scaled to output range
  -------- ------------------------------------------------------ */
 script.absoluteNonLinInverse = function(value, low, mid, high, min, max) {
     if (!min) {
@@ -419,7 +419,7 @@ script.posMod = function(a, m) {
             in the specified direction (positive is forwards and is the default)
             If the current loop length is shorter than the requested move distance,
             it's only moved a distance equal to its length.
-   Input:   MixxxControl group, direction to move, number of beats to move
+   Input:   MuxxxControl group, direction to move, number of beats to move
    Output:  none
    -------- ------------------------------------------------------ */
 script.loopMove = function(group, direction, numberOfBeats) {
@@ -438,7 +438,7 @@ script.loopMove = function(group, direction, numberOfBeats) {
      script.midiPitch
    Purpose: Takes the value from a little-endian 14-bit MIDI pitch
             wheel message and returns the value for a "rate" (pitch
-            slider) Mixxx control
+            slider) Muxxx control
    Input:   Least significant byte, most sig. byte, MIDI status byte
    Output:  Value for a "rate" control, or false if the input MIDI
             message was not a Pitch message (0xE#)
@@ -532,7 +532,7 @@ bpm.tap = [];   // Tap sample values
             useful for manually synchronizing a track to an external beat.
             (This only works if the track's detected BPM value is correct.)
             Call this each time the tap button is pressed.
-   Input:   Mixxx deck to adjust
+   Input:   Muxxx deck to adjust
    Output:  -
    -------- ------------------------------------------------------ */
 bpm.tapButton = function(deck) {

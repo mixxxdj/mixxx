@@ -13,7 +13,7 @@ class ControlProxy;
 class QDateTime;
 
 /// The RecordingManager is a central class and manages
-/// the recording feature of Mixxx.
+/// the recording feature of Muxxx.
 ///
 /// There is exactly one instance of this class
 ///

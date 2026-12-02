@@ -43,7 +43,7 @@ ReadAheadManager::~ReadAheadManager() {
 SINT ReadAheadManager::getNextSamples(double dRate,
         CSAMPLE* pOutput,
         SINT requested_samples,
-        mixxx::audio::ChannelCount channelCount) {
+        muxxx::audio::ChannelCount channelCount) {
     // qDebug() << "getNextSamples:" << m_currentPosition << requested_samples;
 
     int modSamples = requested_samples % channelCount;
@@ -53,12 +53,12 @@ SINT ReadAheadManager::getNextSamples(double dRate,
     }
     bool in_reverse = dRate < 0;
 
-    mixxx::audio::FramePos targetPosition;
+    muxxx::audio::FramePos targetPosition;
     // A loop (beat loop or track on repeat) will only limit the amount we
     // can read in one shot.
-    const mixxx::audio::FramePos loopTriggerPosition =
+    const muxxx::audio::FramePos loopTriggerPosition =
             m_pLoopingControl->nextTrigger(in_reverse,
-                    mixxx::audio::FramePos::fromSamplePosMaybeInvalid(
+                    muxxx::audio::FramePos::fromSamplePosMaybeInvalid(
                             m_currentPosition, channelCount),
                     &targetPosition);
     const double loop_trigger = loopTriggerPosition.toSamplePosMaybeInvalid(channelCount);
@@ -87,14 +87,14 @@ SINT ReadAheadManager::getNextSamples(double dRate,
         }
     }
 
-    mixxx::audio::FramePos jumpTargetPosition;
+    muxxx::audio::FramePos jumpTargetPosition;
     // A saved jump cue will only limit the amount we can read in one shot.
-    const mixxx::audio::FramePos jumpTriggerPosition =
+    const muxxx::audio::FramePos jumpTriggerPosition =
             m_pCueControl->nextTrigger(in_reverse,
-                    mixxx::audio::FramePos::fromSamplePosMaybeInvalid(
+                    muxxx::audio::FramePos::fromSamplePosMaybeInvalid(
                             m_currentPosition, channelCount),
                     &jumpTargetPosition,
-                    static_cast<mixxx::audio::FrameDiff_t>(requested_samples / channelCount));
+                    static_cast<muxxx::audio::FrameDiff_t>(requested_samples / channelCount));
     double jump_trigger = jumpTriggerPosition.toSamplePosMaybeInvalid(channelCount);
 
     // If there is both a loop and saved jump that are armed, and they both
@@ -283,7 +283,7 @@ void ReadAheadManager::notifySeek(double seekPosition) {
 
 void ReadAheadManager::hintReader(double dRate,
         gsl::not_null<HintVector*> pHintList,
-        mixxx::audio::ChannelCount channelCount) {
+        muxxx::audio::ChannelCount channelCount) {
     bool in_reverse = dRate < 0;
     Hint current_position;
 
@@ -360,12 +360,12 @@ double ReadAheadManager::getFilePlaypositionFromLog(
     return filePlayposition;
 }
 
-mixxx::audio::FramePos ReadAheadManager::getFilePlaypositionFromLog(
-        mixxx::audio::FramePos currentPosition,
-        mixxx::audio::FrameDiff_t numConsumedFrames,
-        mixxx::audio::ChannelCount channelCount) {
+muxxx::audio::FramePos ReadAheadManager::getFilePlaypositionFromLog(
+        muxxx::audio::FramePos currentPosition,
+        muxxx::audio::FrameDiff_t numConsumedFrames,
+        muxxx::audio::ChannelCount channelCount) {
     const double positionSamples =
             getFilePlaypositionFromLog(currentPosition.toSamplePos(channelCount),
                     numConsumedFrames * channelCount);
-    return mixxx::audio::FramePos::fromSamplePos(positionSamples, channelCount);
+    return muxxx::audio::FramePos::fromSamplePos(positionSamples, channelCount);
 }

@@ -2,11 +2,11 @@
 
 #include <QtDebug>
 
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/readaheadsamplebuffer.h"
 
 
-class ReadAheadSampleBufferTest: public MixxxTest {
+class ReadAheadSampleBufferTest: public MuxxxTest {
 public:
     ReadAheadSampleBufferTest()
         : m_writeValue(CSAMPLE_ZERO),
@@ -16,8 +16,8 @@ public:
 protected:
     static const SINT kCapacity;
 
-    SINT growAndWrite(mixxx::ReadAheadSampleBuffer* pSampleBuffer, SINT length) {
-        const mixxx::SampleBuffer::WritableSlice writableSlice(
+    SINT growAndWrite(muxxx::ReadAheadSampleBuffer* pSampleBuffer, SINT length) {
+        const muxxx::SampleBuffer::WritableSlice writableSlice(
                 pSampleBuffer->growForWriting(length));
         for (SINT i = 0; i < writableSlice.length(); ++i) {
             writableSlice[i] = m_writeValue;
@@ -26,8 +26,8 @@ protected:
         return writableSlice.length();
     }
 
-    SINT shrinkForReadingAndVerify(mixxx::ReadAheadSampleBuffer* pSampleBuffer, SINT maxReadLength) {
-        const mixxx::SampleBuffer::ReadableSlice readableSlice(
+    SINT shrinkForReadingAndVerify(muxxx::ReadAheadSampleBuffer* pSampleBuffer, SINT maxReadLength) {
+        const muxxx::SampleBuffer::ReadableSlice readableSlice(
                 pSampleBuffer->shrinkForReading(maxReadLength));
         for (SINT i = 0; i < readableSlice.length(); ++i) {
             EXPECT_EQ(readableSlice[i], m_readValue);
@@ -36,14 +36,14 @@ protected:
         return readableSlice.length();
     }
 
-    SINT shrinkAfterWritingAndVerify(mixxx::ReadAheadSampleBuffer* pSampleBuffer, SINT maxDropLength) {
+    SINT shrinkAfterWritingAndVerify(muxxx::ReadAheadSampleBuffer* pSampleBuffer, SINT maxDropLength) {
         const SINT droppedLength =
                 pSampleBuffer->shrinkAfterWriting(maxDropLength);
         m_writeValue -= droppedLength * CSAMPLE_ONE;
         return droppedLength;
     }
 
-    void clear(mixxx::ReadAheadSampleBuffer* pSampleBuffer) {
+    void clear(muxxx::ReadAheadSampleBuffer* pSampleBuffer) {
         pSampleBuffer->clear();
         m_writeValue = CSAMPLE_ZERO;
         m_readValue = CSAMPLE_ZERO;
@@ -57,13 +57,13 @@ private:
 const SINT ReadAheadSampleBufferTest::kCapacity = 100;
 
 TEST_F(ReadAheadSampleBufferTest, emptyWithoutCapacity) {
-    mixxx::ReadAheadSampleBuffer sampleBuffer;
+    muxxx::ReadAheadSampleBuffer sampleBuffer;
     EXPECT_TRUE(sampleBuffer.empty());
 
     sampleBuffer.clear();
     EXPECT_TRUE(sampleBuffer.empty());
 
-    const mixxx::SampleBuffer::WritableSlice writableSlice(
+    const muxxx::SampleBuffer::WritableSlice writableSlice(
             sampleBuffer.growForWriting(10));
     EXPECT_EQ(writableSlice.data(), static_cast<CSAMPLE*>(NULL));
     EXPECT_EQ(writableSlice.length(), 0);
@@ -76,7 +76,7 @@ TEST_F(ReadAheadSampleBufferTest, emptyWithoutCapacity) {
 }
 
 TEST_F(ReadAheadSampleBufferTest, emptyWithCapacity) {
-    mixxx::ReadAheadSampleBuffer sampleBuffer(kCapacity);
+    muxxx::ReadAheadSampleBuffer sampleBuffer(kCapacity);
     EXPECT_TRUE(sampleBuffer.empty());
 
     sampleBuffer.clear();
@@ -84,7 +84,7 @@ TEST_F(ReadAheadSampleBufferTest, emptyWithCapacity) {
 }
 
 TEST_F(ReadAheadSampleBufferTest, readWriteTrim) {
-    mixxx::ReadAheadSampleBuffer sampleBuffer(kCapacity);
+    muxxx::ReadAheadSampleBuffer sampleBuffer(kCapacity);
 
     SINT writeCount1 = growAndWrite(&sampleBuffer, kCapacity + 10);
     // Buffer is completely filled with samples
@@ -108,7 +108,7 @@ TEST_F(ReadAheadSampleBufferTest, readWriteTrim) {
     EXPECT_EQ(sampleBuffer.writableLength(), 0);
 
     // Trim buffer contents by reallocation
-    mixxx::ReadAheadSampleBuffer(sampleBuffer).swap(sampleBuffer);
+    muxxx::ReadAheadSampleBuffer(sampleBuffer).swap(sampleBuffer);
     EXPECT_FALSE(sampleBuffer.empty());
     EXPECT_EQ(sampleBuffer.readableLength(), kCapacity - readCount1);
     EXPECT_EQ(sampleBuffer.writableLength(), readCount1);
@@ -128,7 +128,7 @@ TEST_F(ReadAheadSampleBufferTest, readWriteTrim) {
     EXPECT_EQ(sampleBuffer.writableLength(), readCount1);
 
     // Trim buffer contents by reallocation has no effect
-    mixxx::ReadAheadSampleBuffer(sampleBuffer).swap(sampleBuffer);
+    muxxx::ReadAheadSampleBuffer(sampleBuffer).swap(sampleBuffer);
     EXPECT_FALSE(sampleBuffer.empty());
     EXPECT_EQ(sampleBuffer.readableLength(), kCapacity - readCount1);
     EXPECT_EQ(sampleBuffer.writableLength(), readCount1);
@@ -149,7 +149,7 @@ TEST_F(ReadAheadSampleBufferTest, readWriteTrim) {
 }
 
 TEST_F(ReadAheadSampleBufferTest, shrink) {
-    mixxx::ReadAheadSampleBuffer sampleBuffer(kCapacity);
+    muxxx::ReadAheadSampleBuffer sampleBuffer(kCapacity);
 
     SINT writeCount1 = growAndWrite(&sampleBuffer, kCapacity - 10);
     EXPECT_EQ(writeCount1, kCapacity - 10);
@@ -175,7 +175,7 @@ TEST_F(ReadAheadSampleBufferTest, shrink) {
 }
 
 TEST_F(ReadAheadSampleBufferTest, clear) {
-    mixxx::ReadAheadSampleBuffer sampleBuffer(kCapacity);
+    muxxx::ReadAheadSampleBuffer sampleBuffer(kCapacity);
 
     SINT writeCount = growAndWrite(&sampleBuffer, 10);
     EXPECT_EQ(writeCount, 10);

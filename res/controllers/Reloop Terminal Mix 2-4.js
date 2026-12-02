@@ -3,9 +3,9 @@
 *           Copyright (C) 2012-2013, Sean M. Pappalardo         *
 *                         2018, ronso0 (2.1 update)             *
 *       but feel free to tweak this to your heart's content!    *
-*       For Mixxx version 2.1.x                                 *
+*       For Muxxx version 2.1.x                                 *
 *                                                               *
-*       Documentation in the Mixxx wiki:                        *
+*       Documentation in the Muxxx wiki:                        *
 *       https://mixxx.org/wiki/doku.php/reloop_terminal_mix     *
 ****************************************************************/
 

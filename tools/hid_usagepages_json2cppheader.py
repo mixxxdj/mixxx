@@ -36,7 +36,7 @@ def hid_usagepages_json2cppheader(json_file, header_file):
 #include <QString>
 #include <QVector>
 
-namespace mixxx {
+namespace muxxx {
 
 namespace hid {
 
@@ -69,7 +69,7 @@ const QVector<UsagePage> kHidUsagePages = {
         file.write("};\n\n")
 
         file.write("} // namespace hid\n\n")
-        file.write("} // namespace mixxx\n")
+        file.write("} // namespace muxxx\n")
 
 
 if __name__ == "__main__":

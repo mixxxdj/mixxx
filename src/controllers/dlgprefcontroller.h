@@ -4,7 +4,7 @@
 
 #include <memory>
 
-#if defined(__HID__) && !defined(Q_OS_ANDROID)
+#if defined(__HID__)
 #include "controllers/controllerhidreporttabsmanager.h"
 #endif
 #include "controllers/controllermappinginfo.h"
@@ -25,7 +25,7 @@ class ControlPickerMenu;
 class DlgControllerLearning;
 class LegacyControllerMapping;
 class MappingInfoEnumerator;
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 class ControllerScriptEngineLegacy;
 #endif
 
@@ -72,7 +72,7 @@ class DlgPrefController : public DlgPreferencePage {
     void enableWizardAndIOTabs(bool enable);
     void slotRefreshMappingList();
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     // Onboard screen controller.
     void slotShowPreviewScreens(const ControllerScriptEngineLegacy* scriptEngine);
     // Wrapper used on shutdown.
@@ -156,7 +156,7 @@ class DlgPrefController : public DlgPreferencePage {
     int m_screensTabIndex;        // Index of the screens tab
     QHash<QString, bool> m_settingsCollapsedStates;
 
-#if defined(__HID__) && !defined(Q_OS_ANDROID)
+#if defined(__HID__)
     std::unique_ptr<ControllerHidReportTabsManager> m_hidReportTabsManager;
 #endif
 };

@@ -8,13 +8,13 @@
 #include "util/logger.h"
 #include "util/thread_affinity.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace network {
 
 namespace {
 
-const Logger kLogger("mixxx::network::JsonWebTask");
+const Logger kLogger("muxxx::network::JsonWebTask");
 
 std::once_flag registerMetaTypesOnceFlag;
 
@@ -93,7 +93,7 @@ QNetworkRequest newRequest(
 } // anonymous namespace
 
 /*static*/ void JsonWebResponse::registerMetaType() {
-    qRegisterMetaType<JsonWebResponse>("mixxx::network::JsonWebResponse");
+    qRegisterMetaType<JsonWebResponse>("muxxx::network::JsonWebResponse");
 }
 
 QDebug operator<<(QDebug dbg, const JsonWebResponse& arg) {
@@ -283,4 +283,4 @@ void JsonWebTask::emitFailed(
 
 } // namespace network
 
-} // namespace mixxx
+} // namespace muxxx

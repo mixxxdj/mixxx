@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.7.0-beta1+" schemaVersion="1" >
+<MuxxxMIDIPreset muxxxVersion="1.7.0-beta1+" schemaVersion="1" >
   <info>
     <name>Mixman DM2 (OS X)</name>
     <author>Joe M.</author>
@@ -436,4 +436,4 @@
 
 		</controls>
 	</controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

@@ -7,7 +7,7 @@
 #include "util/assert.h"
 #include "util/fpclassify.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -136,4 +136,4 @@ QString DurationBase::formatKiloSeconds(double dSeconds, Precision precision) {
     return durationString;
 }
 
-} // namespace mixxx
+} // namespace muxxx

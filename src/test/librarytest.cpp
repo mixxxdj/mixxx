@@ -17,9 +17,9 @@ void deleteTrack(Track* pTrack) {
 
 std::unique_ptr<TrackCollectionManager> newTrackCollectionManager(
         UserSettingsPointer userSettings,
-        mixxx::DbConnectionPoolPtr dbConnectionPool) {
-    const auto dbConnection = mixxx::DbConnectionPooled(dbConnectionPool);
-    if (!MixxxDb::initDatabaseSchema(dbConnection)) {
+        muxxx::DbConnectionPoolPtr dbConnectionPool) {
+    const auto dbConnection = muxxx::DbConnectionPooled(dbConnectionPool);
+    if (!MuxxxDb::initDatabaseSchema(dbConnection)) {
         return nullptr;
     }
     return std::make_unique<TrackCollectionManager>(
@@ -32,9 +32,9 @@ std::unique_ptr<TrackCollectionManager> newTrackCollectionManager(
 } // namespace
 
 LibraryTest::LibraryTest()
-        : MixxxDbTest(kInMemoryDbConnection),
+        : MuxxxDbTest(kInMemoryDbConnection),
           m_pTrackCollectionManager(newTrackCollectionManager(config(), dbConnectionPooler())),
-          m_keyNotationCO(mixxx::library::prefs::kKeyNotationConfigKey) {
+          m_keyNotationCO(muxxx::library::prefs::kKeyNotationConfigKey) {
     CoverArtCache::createInstance();
     DateFormatChangedBroadcaster::createInstance();
 }

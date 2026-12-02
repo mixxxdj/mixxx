@@ -21,7 +21,7 @@ The GLSL shaders are extracted programmatically with `QShader` and then used wit
 ### Qt < 6.6
 
 The GLSL shader have to extracted from the qsb shader bundles to be used by `QOpenGLShader`.
-This can be done using the script `rg_generate_shaders_gl.py` in the mixxx/tools directory:
+This can be done using the script `rg_generate_shaders_gl.py` in the muxxx/tools directory:
 
 ```console
 $ ../../../tools/rg_generate_shaders_gl.py --cmake generated_shaders_gl.cmake *.vert *.frag

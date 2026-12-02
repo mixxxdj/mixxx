@@ -7,12 +7,12 @@
 #include "sources/soundsourceproviderregistry.h"
 #include "track/track_decl.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class FileAccess;
 class FileInfo;
 
-} // namespace mixxx
+} // namespace muxxx
 
 /// Creates sound sources for tracks. Only intended to be used
 /// in a narrow scope and not shareable between multiple threads!
@@ -48,18 +48,18 @@ class SoundSourceProxy {
     static QStringList getFileSuffixesForFileType(const QString& fileType);
 
     static bool isUrlSupported(const QUrl& url);
-    static bool isFileSupported(const mixxx::FileInfo& fileInfo);
+    static bool isFileSupported(const muxxx::FileInfo& fileInfo);
     static bool isFileNameSupported(const QString& fileName);
     static bool isFileTypeSupported(const QString& fileType);
     static bool isFileSuffixSupported(const QString& fileSuffix);
 
-    static QList<mixxx::SoundSourceProviderRegistration> allProviderRegistrationsForUrl(
+    static QList<muxxx::SoundSourceProviderRegistration> allProviderRegistrationsForUrl(
             const QUrl& url);
-    static QList<mixxx::SoundSourceProviderRegistration> allProviderRegistrationsForFileType(
+    static QList<muxxx::SoundSourceProviderRegistration> allProviderRegistrationsForFileType(
             const QString& fileType) {
         return s_soundSourceProviders.getRegistrationsForFileType(fileType);
     }
-    static mixxx::SoundSourceProviderPointer getPrimaryProviderForFileType(
+    static muxxx::SoundSourceProviderPointer getPrimaryProviderForFileType(
             const QString& fileType);
 
     explicit SoundSourceProxy(TrackPointer pTrack);
@@ -67,7 +67,7 @@ class SoundSourceProxy {
     // Only needed for testing all available providers explicitly
     SoundSourceProxy(
             TrackPointer pTrack,
-            mixxx::SoundSourceProviderPointer pProvider);
+            muxxx::SoundSourceProviderPointer pProvider);
 
     /// The track object that has been passed at construction.
     ///
@@ -87,7 +87,7 @@ class SoundSourceProxy {
     ///
     /// Note: This might change later after construction when actually
     /// trying to read the audio stream with openAudioSource()!
-    const mixxx::SoundSourceProviderPointer& getProvider() const {
+    const muxxx::SoundSourceProviderPointer& getProvider() const {
         return m_pProvider;
     }
 
@@ -100,10 +100,10 @@ class SoundSourceProxy {
     /// It ensures that no other thread writes the file concurrently
     /// by keeping the corresponding file location in GlobalTrackCache
     /// while reading.
-    static std::pair<mixxx::MetadataSource::ImportResult, QDateTime>
+    static std::pair<muxxx::MetadataSource::ImportResult, QDateTime>
     importTrackMetadataAndCoverImageFromFile(
-            const mixxx::FileAccess& trackFileAccess,
-            mixxx::TrackMetadata* pTrackMetadata,
+            const muxxx::FileAccess& trackFileAccess,
+            muxxx::TrackMetadata* pTrackMetadata,
             QImage* pCoverImage,
             bool resetMissingTagMetadata);
 
@@ -117,9 +117,9 @@ class SoundSourceProxy {
     /// If the captured track pointer is managed by GlobalTrackCache
     /// reading from the file is safe, i.e. the read operation could
     /// not be interleaved with a write operation when exporting metadata.
-    std::pair<mixxx::MetadataSource::ImportResult, QDateTime>
+    std::pair<muxxx::MetadataSource::ImportResult, QDateTime>
     importTrackMetadataAndCoverImage(
-            mixxx::TrackMetadata* pTrackMetadata,
+            muxxx::TrackMetadata* pTrackMetadata,
             QImage* pCoverImage,
             bool resetMissingTagMetadata) const;
 
@@ -193,11 +193,11 @@ class SoundSourceProxy {
     /// sound sources might be resumed and continue until a
     /// usable provider that could open the stream has been
     /// found.
-    mixxx::AudioSourcePointer openAudioSource(
-            const mixxx::AudioSource::OpenParams& params = mixxx::AudioSource::OpenParams());
+    muxxx::AudioSourcePointer openAudioSource(
+            const muxxx::AudioSource::OpenParams& params = muxxx::AudioSource::OpenParams());
 
   private:
-    static mixxx::SoundSourceProviderRegistry s_soundSourceProviders;
+    static muxxx::SoundSourceProviderRegistry s_soundSourceProviders;
     static QStringList s_supportedFileNamePatterns;
     static QRegularExpression s_supportedFileNamesRegex;
     static QHash<QMimeType, QString> s_fileTypeByMimeType;
@@ -213,13 +213,13 @@ class SoundSourceProxy {
     explicit SoundSourceProxy(const QUrl& url);
 
     bool openSoundSource(
-            const mixxx::AudioSource::OpenParams& params = mixxx::AudioSource::OpenParams());
+            const muxxx::AudioSource::OpenParams& params = muxxx::AudioSource::OpenParams());
 
     const TrackPointer m_pTrack;
 
     const QUrl m_url;
 
-    const QList<mixxx::SoundSourceProviderRegistration> m_providerRegistrations;
+    const QList<muxxx::SoundSourceProviderRegistration> m_providerRegistrations;
 
     // Keeps track of the provider selection when creating the proxy
     // and while trying to open audio files. Starts at 0 for the primary
@@ -229,19 +229,19 @@ class SoundSourceProxy {
     void findProviderAndInitSoundSource();
 
     bool initSoundSourceWithProvider(
-            mixxx::SoundSourceProviderPointer&& pProvider);
+            muxxx::SoundSourceProviderPointer&& pProvider);
 
-    mixxx::SoundSourceProviderPointer primaryProvider();
-    mixxx::SoundSourceProviderPointer nextProvider();
-    std::pair<mixxx::SoundSourceProviderPointer, mixxx::SoundSource::OpenMode>
-            nextProviderWithOpenMode(mixxx::SoundSource::OpenMode);
+    muxxx::SoundSourceProviderPointer primaryProvider();
+    muxxx::SoundSourceProviderPointer nextProvider();
+    std::pair<muxxx::SoundSourceProviderPointer, muxxx::SoundSource::OpenMode>
+            nextProviderWithOpenMode(muxxx::SoundSource::OpenMode);
 
     // The provider that has actually been used to create the
     // SoundSource (see below). Always set in conjunction with
     // the SoundSource.
-    mixxx::SoundSourceProviderPointer m_pProvider;
+    muxxx::SoundSourceProviderPointer m_pProvider;
 
     // This pointer must stay in this class together with
     // the corresponding track pointer. Don't pass it around!!
-    mixxx::SoundSourcePointer m_pSoundSource;
+    muxxx::SoundSourcePointer m_pSoundSource;
 };

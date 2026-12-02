@@ -7,7 +7,7 @@
 #include "control/controlobject.h"
 #include "control/controlproxy.h"
 
-namespace mixxx {
+namespace muxxx {
 
 /// This class provides two generic indicator controls that change their value
 /// in intervals of 250 milliseconds and 500 milliseconds. These controls are
@@ -43,4 +43,4 @@ class ControlIndicatorTimer : public QObject {
     std::unique_ptr<ControlProxy> m_pCPGuiTick50ms;
 };
 
-} // namespace mixxx
+} // namespace muxxx

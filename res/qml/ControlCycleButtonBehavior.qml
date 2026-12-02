@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 
 Item {
@@ -26,7 +26,7 @@ Item {
         root.cycled(newState);
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: control
 
         group: root.group

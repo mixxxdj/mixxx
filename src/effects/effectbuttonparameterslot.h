@@ -30,7 +30,7 @@ class EffectButtonParameterSlot : public EffectParameterSlotBase {
         return QString("EffectButtonParameterSlot(%1,%2)").arg(m_group).arg(m_iParameterSlotNumber);
     }
 
-    // Control exposed to the rest of Mixxx
+    // Control exposed to the rest of Muxxx
     std::unique_ptr<ControlPushButton> m_pControlValue;
 
     DISALLOW_COPY_AND_ASSIGN(EffectButtonParameterSlot);

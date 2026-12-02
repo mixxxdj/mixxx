@@ -29,7 +29,7 @@ class SoundDevice {
     inline const QString& getHostAPI() const {
         return m_hostAPI;
     }
-    void setSampleRate(mixxx::audio::SampleRate sampleRate);
+    void setSampleRate(muxxx::audio::SampleRate sampleRate);
     void setConfigFramesPerBuffer(unsigned int framesPerBuffer);
     virtual SoundDeviceStatus open(bool isClkRefDevice, int syncBuffers) = 0;
     virtual bool isOpen() const = 0;
@@ -37,10 +37,10 @@ class SoundDevice {
     virtual void readProcess(SINT framesPerBuffer) = 0;
     virtual void writeProcess(SINT framesPerBuffer) = 0;
     virtual QString getError() const = 0;
-    virtual mixxx::audio::SampleRate getDefaultSampleRate() const = 0;
+    virtual muxxx::audio::SampleRate getDefaultSampleRate() const = 0;
     virtual QString getChannelString(ChannelGroup channelGroup, bool input) const;
-    mixxx::audio::ChannelCount getNumOutputChannels() const;
-    mixxx::audio::ChannelCount getNumInputChannels() const;
+    muxxx::audio::ChannelCount getNumOutputChannels() const;
+    muxxx::audio::ChannelCount getNumInputChannels() const;
     SoundDeviceStatus addOutput(const AudioOutputBuffer& out);
     SoundDeviceStatus addInput(const AudioInputBuffer& in);
     const QList<AudioInputBuffer>& inputs() const {
@@ -76,11 +76,11 @@ class SoundDevice {
     // The name of the soundcard, as displayed to the user
     QString m_strDisplayName;
     // The number of output channels that the soundcard has
-    mixxx::audio::ChannelCount m_numOutputChannels;
+    muxxx::audio::ChannelCount m_numOutputChannels;
     // The number of input channels that the soundcard has
-    mixxx::audio::ChannelCount m_numInputChannels;
+    muxxx::audio::ChannelCount m_numInputChannels;
     // The current samplerate for the sound device.
-    mixxx::audio::SampleRate m_sampleRate;
+    muxxx::audio::SampleRate m_sampleRate;
     // The name of the audio API used by this device.
     QString m_hostAPI;
     // The **configured** number of frames per buffer. We'll tell PortAudio we

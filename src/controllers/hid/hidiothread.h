@@ -24,7 +24,7 @@ class HidIoThread : public QThread {
     Q_OBJECT
   public:
     HidIoThread(hid_device* pDevice,
-            const mixxx::hid::DeviceInfo& deviceInfo,
+            const muxxx::hid::DeviceInfo& deviceInfo,
             std::optional<bool> deviceUsesReportIds);
     ~HidIoThread() override;
 
@@ -50,18 +50,10 @@ class HidIoThread : public QThread {
     void sendFeatureReport(quint8 reportID, const QByteArray& reportData);
     QByteArray getFeatureReport(quint8 reportID);
 
-#ifdef Q_OS_ANDROID
-    // On Android, we open a connection to the device in JNI. we must keep the
-    // object alive and referenced to prevent GC and file descriptor being
-    // closed
-    void setDeviceConnection(QJniObject&& connection) {
-        m_androidConnection = connection;
-    }
-#endif
 
   signals:
     /// Signals that a HID InputReport received by Interrupt triggered from HID device
-    void receive(const QByteArray& data, mixxx::Duration timestamp);
+    void receive(const QByteArray& data, muxxx::Duration timestamp);
     void reportReceived(quint8 reportId, const QByteArray& data);
 
   private:
@@ -70,7 +62,7 @@ class HidIoThread : public QThread {
     void pollBufferedInputReports();
     void processInputReport(int bytesRead);
 
-    const mixxx::hid::DeviceInfo m_deviceInfo;
+    const muxxx::hid::DeviceInfo m_deviceInfo;
     const RuntimeLoggingCategory m_logBase;
     const RuntimeLoggingCategory m_logInput;
     const RuntimeLoggingCategory m_logOutput;
@@ -113,7 +105,4 @@ class HidIoThread : public QThread {
 
     /// Semaphore with capacity 1, which is left acquired, as long as the run loop of the thread runs
     QSemaphore m_runLoopSemaphore;
-#ifdef Q_OS_ANDROID
-    QJniObject m_androidConnection;
-#endif
 };

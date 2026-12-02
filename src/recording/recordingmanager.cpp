@@ -25,7 +25,7 @@ bool isUsableRecordingDir(const QString& dir) {
     // Files on a RAM-backed filesystem are lost on reboot. This also
     // catches the Flatpak sandbox: a path that is not exported to the
     // app does not fail but is created in the sandbox's in-memory root
-    // and is lost when Mixxx quits.
+    // and is lost when Muxxx quits.
     const QByteArray fsType = QStorageInfo(dir).fileSystemType();
     if (fsType == "tmpfs" || fsType == "ramfs") {
         qWarning() << "Recordings folder" << dir
@@ -33,7 +33,7 @@ bool isUsableRecordingDir(const QString& dir) {
         return false;
     }
     // Test write. The probe file is removed when it goes out of scope.
-    QTemporaryFile probe(QDir(dir).filePath(QStringLiteral("mixxx-write-test-XXXXXX")));
+    QTemporaryFile probe(QDir(dir).filePath(QStringLiteral("muxxx-write-test-XXXXXX")));
     if (!probe.open()) {
         qWarning() << "Recordings folder" << dir
                    << "is not writable:" << probe.errorString();

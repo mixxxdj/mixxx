@@ -4,7 +4,7 @@
 #include <QColor>
 #include <QImage>
 
-namespace mixxx {
+namespace muxxx {
 
 typedef QByteArray ImageDigest;
 
@@ -12,4 +12,4 @@ ImageDigest digestImage(const QImage& image);
 
 QColor extractImageBackgroundColor(const QImage& image);
 
-} // namespace mixxx
+} // namespace muxxx

@@ -231,5 +231,5 @@ jobs:
         uses: ammaraskar/msvc-problem-matcher@0.3.0
 
       - name: Benchmark
-        run: cmake --build . --target mixxx-benchmark --config RelWithDebInfo
+        run: cmake --build . --target muxxx-benchmark --config RelWithDebInfo
         working-directory: build

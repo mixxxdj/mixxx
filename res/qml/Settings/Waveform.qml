@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import ".." as Skin
 import "." as Setting
 import "../Theme"
@@ -32,40 +32,40 @@ Category {
             return "Unknown";
         }
     }
-    readonly property list<int> waveformTypes: [Mixxx.WaveformDisplay.Type.Simple, Mixxx.WaveformDisplay.Type.Filtered, Mixxx.WaveformDisplay.Type.HSV, Mixxx.WaveformDisplay.Type.RGB, Mixxx.WaveformDisplay.Type.Stacked]
+    readonly property list<int> waveformTypes: [Muxxx.WaveformDisplay.Type.Simple, Muxxx.WaveformDisplay.Type.Filtered, Muxxx.WaveformDisplay.Type.HSV, Muxxx.WaveformDisplay.Type.RGB, Muxxx.WaveformDisplay.Type.Stacked]
 
     function load() {
-        overviewTypeInput.currentIndex = Math.max(0, Math.min(2, Mixxx.Config.waveformOverviewType));
-        overviewStereoInput.selected = Mixxx.Config.waveformOverviewStereo ? "on" : "off";
-        overviewMinuteMarkersInput.selected = Mixxx.Config.waveformOverviewMinuteMarkers ? "on" : "off";
-        overviewScalingInput.selected = Mixxx.Config.waveformOverviewNormalized ? "normalize" : "global gain";
-        waveformEnabledInput.selected = Mixxx.Config.waveformEnabled ? "on" : "off";
-        frameRateInput.value = Mixxx.Config.waveformFrameRate;
-        waveformTypeInput.currentIndex = root.waveformTypes.indexOf(Mixxx.Config.waveformType);
+        overviewTypeInput.currentIndex = Math.max(0, Math.min(2, Muxxx.Config.waveformOverviewType));
+        overviewStereoInput.selected = Muxxx.Config.waveformOverviewStereo ? "on" : "off";
+        overviewMinuteMarkersInput.selected = Muxxx.Config.waveformOverviewMinuteMarkers ? "on" : "off";
+        overviewScalingInput.selected = Muxxx.Config.waveformOverviewNormalized ? "normalize" : "global gain";
+        waveformEnabledInput.selected = Muxxx.Config.waveformEnabled ? "on" : "off";
+        frameRateInput.value = Muxxx.Config.waveformFrameRate;
+        waveformTypeInput.currentIndex = root.waveformTypes.indexOf(Muxxx.Config.waveformType);
         if (waveformTypeInput.currentIndex < 0)
             waveformTypeInput.currentIndex = 3;
-        zoomSynchronizationInput.selected = Mixxx.Config.waveformZoomSynchronization ? "on" : "off";
-        var options = Mixxx.Config.waveformOptions;
-        splitStereoSignalInput.selected = (options & Mixxx.WaveformDisplay.Option.SplitStereoSignal) ? "on" : "off";
-        highDetailInput.selected = (options & Mixxx.WaveformDisplay.Option.HighDetail) ? "on" : "off";
-        defaultZoomInput.value = Mixxx.Config.waveformDefaultZoom;
-        endOfTrackWarningInput.value = Mixxx.Config.waveformEndOfTrackWarningTime;
-        beatGridAlphaInput.value = Mixxx.Config.waveformBeatGridAlpha;
-        playMarkerPositionInput.value = Mixxx.Config.waveformPlayMarkerPosition * 100;
-        visualGainAllInput.value = Mixxx.Config.waveformVisualGainAll;
-        visualGainLowInput.value = Mixxx.Config.waveformVisualGainLow;
-        visualGainMidInput.value = Mixxx.Config.waveformVisualGainMedium;
-        visualGainHighInput.value = Mixxx.Config.waveformVisualGainHigh;
-        untilMarkShowBeatsInput.selected = Mixxx.Config.waveformUntilMarkShowBeats ? "on" : "off";
-        untilMarkShowTimeInput.selected = Mixxx.Config.waveformUntilMarkShowTime ? "on" : "off";
-        untilMarkAlignInput.currentIndex = Math.max(0, Math.min(2, Mixxx.Config.waveformUntilMarkAlign));
-        untilMarkTextSizeInput.value = Mixxx.Config.waveformUntilMarkTextPointSize;
-        stemOpacityInput.value = Mixxx.Config.waveformStemOpacity;
-        stemOutlineOpacityInput.value = Mixxx.Config.waveformStemOutlineOpacity;
-        stemReorderInput.selected = Mixxx.Config.waveformStemReorderOnChange ? "on" : "off";
-        stemDisplayModeInput.selected = Mixxx.Config.waveformStemSplitTracks ? "stacked" : "overlap";
-        cachingInput.selected = Mixxx.Config.waveformCachingEnabled ? "on" : "off";
-        generateWithAnalysisInput.selected = Mixxx.Config.waveformGenerationWithAnalysisEnabled ? "on" : "off";
+        zoomSynchronizationInput.selected = Muxxx.Config.waveformZoomSynchronization ? "on" : "off";
+        var options = Muxxx.Config.waveformOptions;
+        splitStereoSignalInput.selected = (options & Muxxx.WaveformDisplay.Option.SplitStereoSignal) ? "on" : "off";
+        highDetailInput.selected = (options & Muxxx.WaveformDisplay.Option.HighDetail) ? "on" : "off";
+        defaultZoomInput.value = Muxxx.Config.waveformDefaultZoom;
+        endOfTrackWarningInput.value = Muxxx.Config.waveformEndOfTrackWarningTime;
+        beatGridAlphaInput.value = Muxxx.Config.waveformBeatGridAlpha;
+        playMarkerPositionInput.value = Muxxx.Config.waveformPlayMarkerPosition * 100;
+        visualGainAllInput.value = Muxxx.Config.waveformVisualGainAll;
+        visualGainLowInput.value = Muxxx.Config.waveformVisualGainLow;
+        visualGainMidInput.value = Muxxx.Config.waveformVisualGainMedium;
+        visualGainHighInput.value = Muxxx.Config.waveformVisualGainHigh;
+        untilMarkShowBeatsInput.selected = Muxxx.Config.waveformUntilMarkShowBeats ? "on" : "off";
+        untilMarkShowTimeInput.selected = Muxxx.Config.waveformUntilMarkShowTime ? "on" : "off";
+        untilMarkAlignInput.currentIndex = Math.max(0, Math.min(2, Muxxx.Config.waveformUntilMarkAlign));
+        untilMarkTextSizeInput.value = Muxxx.Config.waveformUntilMarkTextPointSize;
+        stemOpacityInput.value = Muxxx.Config.waveformStemOpacity;
+        stemOutlineOpacityInput.value = Muxxx.Config.waveformStemOutlineOpacity;
+        stemReorderInput.selected = Muxxx.Config.waveformStemReorderOnChange ? "on" : "off";
+        stemDisplayModeInput.selected = Muxxx.Config.waveformStemSplitTracks ? "stacked" : "overlap";
+        cachingInput.selected = Muxxx.Config.waveformCachingEnabled ? "on" : "off";
+        generateWithAnalysisInput.selected = Muxxx.Config.waveformGenerationWithAnalysisEnabled ? "on" : "off";
         root.dirty = false;
     }
     function markDirty() {
@@ -104,43 +104,43 @@ Category {
         root.dirty = true;
     }
     function save() {
-        Mixxx.Config.waveformOverviewType = overviewTypeInput.currentIndex;
-        Mixxx.Config.waveformOverviewStereo = overviewStereoInput.selected === "on";
-        Mixxx.Config.waveformOverviewMinuteMarkers = overviewMinuteMarkersInput.selected === "on";
-        Mixxx.Config.waveformOverviewNormalized = overviewScalingInput.selected === "normalize";
-        Mixxx.Config.waveformType = root.waveformTypes[waveformTypeInput.currentIndex];
-        Mixxx.Config.waveformEnabled = waveformEnabledInput.selected === "on";
-        Mixxx.Config.waveformZoomSynchronization = zoomSynchronizationInput.selected === "on";
-        Mixxx.Config.waveformFrameRate = frameRateInput.value;
+        Muxxx.Config.waveformOverviewType = overviewTypeInput.currentIndex;
+        Muxxx.Config.waveformOverviewStereo = overviewStereoInput.selected === "on";
+        Muxxx.Config.waveformOverviewMinuteMarkers = overviewMinuteMarkersInput.selected === "on";
+        Muxxx.Config.waveformOverviewNormalized = overviewScalingInput.selected === "normalize";
+        Muxxx.Config.waveformType = root.waveformTypes[waveformTypeInput.currentIndex];
+        Muxxx.Config.waveformEnabled = waveformEnabledInput.selected === "on";
+        Muxxx.Config.waveformZoomSynchronization = zoomSynchronizationInput.selected === "on";
+        Muxxx.Config.waveformFrameRate = frameRateInput.value;
         var options = 0;
         if (waveformTypeInput.currentIndex === 3 && splitStereoSignalInput.selected === "on")
-            options |= Mixxx.WaveformDisplay.Option.SplitStereoSignal;
+            options |= Muxxx.WaveformDisplay.Option.SplitStereoSignal;
         if (highDetailInput.selected === "on")
-            options |= Mixxx.WaveformDisplay.Option.HighDetail;
-        Mixxx.Config.waveformOptions = options;
-        Mixxx.Config.waveformDefaultZoom = defaultZoomInput.value;
-        Mixxx.Config.waveformEndOfTrackWarningTime = endOfTrackWarningInput.value;
-        Mixxx.Config.waveformBeatGridAlpha = beatGridAlphaInput.value;
-        Mixxx.Config.waveformPlayMarkerPosition = playMarkerPositionInput.value / 100;
-        Mixxx.Config.waveformVisualGainAll = visualGainAllInput.value;
-        Mixxx.Config.waveformVisualGainLow = visualGainLowInput.value;
-        Mixxx.Config.waveformVisualGainMedium = visualGainMidInput.value;
-        Mixxx.Config.waveformVisualGainHigh = visualGainHighInput.value;
-        Mixxx.Config.waveformUntilMarkShowBeats = untilMarkShowBeatsInput.selected === "on";
-        Mixxx.Config.waveformUntilMarkShowTime = untilMarkShowTimeInput.selected === "on";
-        Mixxx.Config.waveformUntilMarkAlign = untilMarkAlignInput.currentIndex;
-        Mixxx.Config.waveformUntilMarkTextPointSize = untilMarkTextSizeInput.value;
-        Mixxx.Config.waveformStemOpacity = stemOpacityInput.value;
-        Mixxx.Config.waveformStemOutlineOpacity = stemOutlineOpacityInput.value;
-        Mixxx.Config.waveformStemReorderOnChange = stemReorderInput.selected === "on";
-        Mixxx.Config.waveformStemSplitTracks = stemDisplayModeInput.selected === "stacked";
-        Mixxx.Config.waveformCachingEnabled = cachingInput.selected === "on";
-        Mixxx.Config.waveformGenerationWithAnalysisEnabled = generateWithAnalysisInput.selected === "on";
+            options |= Muxxx.WaveformDisplay.Option.HighDetail;
+        Muxxx.Config.waveformOptions = options;
+        Muxxx.Config.waveformDefaultZoom = defaultZoomInput.value;
+        Muxxx.Config.waveformEndOfTrackWarningTime = endOfTrackWarningInput.value;
+        Muxxx.Config.waveformBeatGridAlpha = beatGridAlphaInput.value;
+        Muxxx.Config.waveformPlayMarkerPosition = playMarkerPositionInput.value / 100;
+        Muxxx.Config.waveformVisualGainAll = visualGainAllInput.value;
+        Muxxx.Config.waveformVisualGainLow = visualGainLowInput.value;
+        Muxxx.Config.waveformVisualGainMedium = visualGainMidInput.value;
+        Muxxx.Config.waveformVisualGainHigh = visualGainHighInput.value;
+        Muxxx.Config.waveformUntilMarkShowBeats = untilMarkShowBeatsInput.selected === "on";
+        Muxxx.Config.waveformUntilMarkShowTime = untilMarkShowTimeInput.selected === "on";
+        Muxxx.Config.waveformUntilMarkAlign = untilMarkAlignInput.currentIndex;
+        Muxxx.Config.waveformUntilMarkTextPointSize = untilMarkTextSizeInput.value;
+        Muxxx.Config.waveformStemOpacity = stemOpacityInput.value;
+        Muxxx.Config.waveformStemOutlineOpacity = stemOutlineOpacityInput.value;
+        Muxxx.Config.waveformStemReorderOnChange = stemReorderInput.selected === "on";
+        Muxxx.Config.waveformStemSplitTracks = stemDisplayModeInput.selected === "stacked";
+        Muxxx.Config.waveformCachingEnabled = cachingInput.selected === "on";
+        Muxxx.Config.waveformGenerationWithAnalysisEnabled = generateWithAnalysisInput.selected === "on";
         root.load();
     }
 
     Component.onCompleted: {
-        Mixxx.Library.refreshWaveformCacheDiskUsage();
+        Muxxx.Library.refreshWaveformCacheDiskUsage();
         root.load();
     }
 
@@ -576,12 +576,12 @@ Category {
                 Text {
                     Layout.fillWidth: true
                     color: Theme.white
-                    text: "Cached waveforms occupy " + (Mixxx.Library.waveformCacheDiskUsage || "unknown") + " on disk."
+                    text: "Cached waveforms occupy " + (Muxxx.Library.waveformCacheDiskUsage || "unknown") + " on disk."
                 }
                 Skin.Button {
                     text: "Clear cached waveforms"
 
-                    onPressed: Mixxx.Library.clearCachedWaveforms()
+                    onPressed: Muxxx.Library.clearCachedWaveforms()
                 }
             }
             Rectangle {
@@ -604,8 +604,8 @@ Category {
             Text {
                 Layout.fillWidth: true
                 color: Theme.white
-                text: Mixxx.Config.waveformAverageFrameRate > 0
-                        ? "Average frame rate: " + Number(Mixxx.Config.waveformAverageFrameRate).toFixed(2) + " fps"
+                text: Muxxx.Config.waveformAverageFrameRate > 0
+                        ? "Average frame rate: " + Number(Muxxx.Config.waveformAverageFrameRate).toFixed(2) + " fps"
                         : "Average frame rate: Measuring…"
             }
             Text {
@@ -672,7 +672,7 @@ Category {
         }
     }
 
-    component WaveformSettingParameter: Mixxx.SettingParameter {
+    component WaveformSettingParameter: Muxxx.SettingParameter {
         Layout.fillWidth: true
         implicitHeight: 30
 

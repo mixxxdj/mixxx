@@ -96,7 +96,7 @@ PositionScratchController::PositionScratchController(const QString& group)
           m_isScratching(false),
           m_inertiaEnabled(false),
           m_prevSamplePos(0),
-          m_seekFramePos(mixxx::audio::kInvalidFramePos),
+          m_seekFramePos(muxxx::audio::kInvalidFramePos),
           m_samplePosDeltaSum(0),
           m_scratchTargetDelta(0),
           m_scratchStartPos(0),
@@ -147,8 +147,8 @@ void PositionScratchController::process(double currentSamplePos,
         std::size_t bufferSize,
         double baseSampleRate,
         int wrappedAround,
-        mixxx::audio::FramePos trigger,
-        mixxx::audio::FramePos target) {
+        muxxx::audio::FramePos trigger,
+        muxxx::audio::FramePos target) {
     bool scratchEnable = m_pScratchEnable->toBool();
 
     if (bufferSize != m_bufferSize) {
@@ -321,12 +321,12 @@ void PositionScratchController::process(double currentSamplePos,
         // (insane scratch sounds) and the play position will be horribly off.
         // See https://github.com/mixxxdj/mixxx/pull/14357
         currentSamplePos = m_seekFramePos.toEngineSamplePos();
-        m_seekFramePos = mixxx::audio::kInvalidFramePos;
+        m_seekFramePos = muxxx::audio::kInvalidFramePos;
     }
     m_prevSamplePos = currentSamplePos;
 }
 
-void PositionScratchController::notifySeek(mixxx::audio::FramePos position) {
+void PositionScratchController::notifySeek(muxxx::audio::FramePos position) {
     // Scratching continues after seek due to calculating the relative
     // distance traveled in m_samplePosDeltaSum
     m_seekFramePos = position;

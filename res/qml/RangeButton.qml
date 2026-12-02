@@ -1,5 +1,5 @@
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "Theme"
 
 Skin.Button {
@@ -27,7 +27,7 @@ Skin.Button {
 
     onClicked: nextRange()
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: rangeControl
 
         group: root.group

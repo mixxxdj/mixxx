@@ -81,7 +81,7 @@ class EngineBuffer : public EngineObject {
     };
     Q_DECLARE_FLAGS(SeekRequests, SeekRequest);
 
-    // This enum is also used in mixxx.cfg
+    // This enum is also used in muxxx.cfg
     // Don't remove or swap values to keep backward compatibility
     enum class KeylockEngine {
         SoundTouch = 0,
@@ -107,7 +107,7 @@ class EngineBuffer : public EngineObject {
             UserSettingsPointer pConfig,
             EngineChannel* pChannel,
             EngineMixer* pMixingEngine,
-            mixxx::audio::ChannelCount maxSupportedChannel);
+            muxxx::audio::ChannelCount maxSupportedChannel);
     virtual ~EngineBuffer();
 
     void bindWorkers(EngineWorkerScheduler* pWorkerScheduler);
@@ -115,29 +115,29 @@ class EngineBuffer : public EngineObject {
     QString getGroup() const;
     // Return the current rate (not thread-safe)
     double getSpeed() const;
-    mixxx::audio::ChannelCount getChannelCount() const {
+    muxxx::audio::ChannelCount getChannelCount() const {
         return m_channelCount;
     }
-    mixxx::audio::FramePos getPlayPos() const {
+    muxxx::audio::FramePos getPlayPos() const {
         return m_playPos;
     }
     bool getScratching() const;
     bool isReverse() const;
     /// Returns current bpm value (not thread-safe)
-    mixxx::Bpm getBpm() const;
+    muxxx::Bpm getBpm() const;
     /// Returns the BPM of the loaded track around the current position (not thread-safe)
-    mixxx::Bpm getLocalBpm() const;
+    muxxx::Bpm getLocalBpm() const;
     /// Sets a beatloop for the loaded track (not thread safe)
-    void setBeatLoop(mixxx::audio::FramePos startPosition, bool enabled);
+    void setBeatLoop(muxxx::audio::FramePos startPosition, bool enabled);
     /// Sets a loop for the loaded track (not thread safe)
-    void setLoop(mixxx::audio::FramePos startPosition,
-            mixxx::audio::FramePos endPositon,
+    void setLoop(muxxx::audio::FramePos startPosition,
+            muxxx::audio::FramePos endPositon,
             bool enabled);
     // Sets pointer to other engine buffer/channel
     void setEngineMixer(EngineMixer*);
 
     // Queues a new seek position. Use SEEK_EXACT or SEEK_STANDARD as seekType
-    void queueNewPlaypos(mixxx::audio::FramePos newpos, enum SeekRequest seekType);
+    void queueNewPlaypos(muxxx::audio::FramePos newpos, enum SeekRequest seekType);
     void requestSyncPhase();
     void requestEnableSync(bool enabled);
     void requestSyncMode(SyncMode mode);
@@ -150,15 +150,15 @@ class EngineBuffer : public EngineObject {
 
     /// Returns the seek position iff a seek is currently queued but not yet
     /// processed. If no seek was queued, and invalid frame position is returned.
-    mixxx::audio::FramePos queuedSeekPosition() const;
+    muxxx::audio::FramePos queuedSeekPosition() const;
 
     bool isTrackLoaded() const;
     TrackPointer getLoadedTrack() const;
     void ejectTrack();
 
-    mixxx::audio::FramePos getExactPlayPos() const;
-    mixxx::audio::FramePos getTrackEndPosition() const;
-    void setTrackEndPosition(mixxx::audio::FramePos position);
+    muxxx::audio::FramePos getExactPlayPos() const;
+    muxxx::audio::FramePos getTrackEndPosition() const;
+    void setTrackEndPosition(muxxx::audio::FramePos position);
     double getUserOffset() const;
 
     double getRateRatio() const;
@@ -229,11 +229,11 @@ class EngineBuffer : public EngineObject {
     // has completed.
 #ifdef __STEM__
     void loadTrack(TrackPointer pTrack,
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
             bool play,
             EngineChannel* pChannelToCloneFrom);
 
-    mixxx::StemChannelSelection getStemMask() const {
+    muxxx::StemChannelSelection getStemMask() const {
         return m_stemMask;
     }
 #else
@@ -246,8 +246,8 @@ class EngineBuffer : public EngineObject {
         m_channelIndex = channelIndex;
     }
 
-    void seekAbs(mixxx::audio::FramePos);
-    void seekExact(mixxx::audio::FramePos);
+    void seekAbs(muxxx::audio::FramePos);
+    void seekExact(muxxx::audio::FramePos);
 
     void verifyPlay();
 
@@ -272,9 +272,9 @@ class EngineBuffer : public EngineObject {
     void slotTrackLoading();
     void slotTrackLoaded(
             TrackPointer pTrack,
-            mixxx::audio::SampleRate trackSampleRate,
-            mixxx::audio::ChannelCount trackChannelCount,
-            mixxx::audio::FramePos trackNumFrame);
+            muxxx::audio::SampleRate trackSampleRate,
+            muxxx::audio::ChannelCount trackChannelCount,
+            muxxx::audio::FramePos trackNumFrame);
     void slotTrackLoadFailed(TrackPointer pTrack,
             const QString& reason);
     // Fired when passthrough mode is enabled or disabled.
@@ -283,7 +283,7 @@ class EngineBuffer : public EngineObject {
 
   private:
     struct QueuedSeek {
-        mixxx::audio::FramePos position;
+        muxxx::audio::FramePos position;
         enum SeekRequest seekType;
     };
 
@@ -298,10 +298,10 @@ class EngineBuffer : public EngineObject {
 
     void hintReader(const double rate);
 
-    double fractionalPlayposFromAbsolute(mixxx::audio::FramePos position);
+    double fractionalPlayposFromAbsolute(muxxx::audio::FramePos position);
 
     void doSeekFractional(double fractionalPos, enum SeekRequest seekType);
-    void doSeekPlayPos(mixxx::audio::FramePos position, enum SeekRequest seekType);
+    void doSeekPlayPos(muxxx::audio::FramePos position, enum SeekRequest seekType);
 
     // Read one buffer from the current scaler into the crossfade buffer.  Used
     // for transitioning from one scaler to another, or reseeking a scaler
@@ -309,7 +309,7 @@ class EngineBuffer : public EngineObject {
     void readToCrossfadeBuffer(const std::size_t bufferSize);
 
     // Reset buffer playpos and set file playpos.
-    void setNewPlaypos(mixxx::audio::FramePos playpos);
+    void setNewPlaypos(muxxx::audio::FramePos playpos);
 
     void processSyncRequests();
     void processSeek(bool paused);
@@ -322,7 +322,7 @@ class EngineBuffer : public EngineObject {
     void notifyTrackLoaded(TrackPointer pNewTrack, TrackPointer pOldTrack);
     void processTrackLocked(CSAMPLE* pOutput,
             const std::size_t bufferSize,
-            mixxx::audio::SampleRate sampleRate);
+            muxxx::audio::SampleRate sampleRate);
 
     // Holds the name of the control group
     const QString m_group;
@@ -367,7 +367,7 @@ class EngineBuffer : public EngineObject {
     HintVector m_hintList;
 
     // The current frame to play in the file.
-    mixxx::audio::FramePos m_playPos;
+    muxxx::audio::FramePos m_playPos;
 
     // The previous callback's speed. Used to check if the scaler parameters
     // need updating.
@@ -399,10 +399,10 @@ class EngineBuffer : public EngineObject {
     double m_rate_old;
 
     // Copy of length of file
-    mixxx::audio::FramePos m_trackEndPositionOld;
+    muxxx::audio::FramePos m_trackEndPositionOld;
 
     // Copy of file sample rate
-    mixxx::audio::SampleRate m_trackSampleRateOld;
+    muxxx::audio::SampleRate m_trackSampleRateOld;
 
     // Mutex controlling whether the process function is in pause mode. This happens
     // during seek and loading of a new track
@@ -411,7 +411,7 @@ class EngineBuffer : public EngineObject {
     std::size_t m_samplesSinceLastIndicatorUpdate;
 
     // The location where the track would have been had slip not been engaged
-    mixxx::audio::FramePos m_slipPos;
+    muxxx::audio::FramePos m_slipPos;
     // Saved value of rate for slip mode
     double m_dSlipRate;
     // m_bSlipEnabledProcessing is only used by the engine processing thread.
@@ -486,9 +486,9 @@ class EngineBuffer : public EngineObject {
 
     QAtomicInt m_slipQuitAndAdopt;
     /// Indicates that no seek is queued
-    static constexpr QueuedSeek kNoQueuedSeek = {mixxx::audio::kInvalidFramePos, SEEK_NONE};
+    static constexpr QueuedSeek kNoQueuedSeek = {muxxx::audio::kInvalidFramePos, SEEK_NONE};
     /// indicates a clone seek on a bosition from another deck
-    static constexpr QueuedSeek kCloneSeek = {mixxx::audio::kInvalidFramePos, SEEK_CLONE};
+    static constexpr QueuedSeek kCloneSeek = {muxxx::audio::kInvalidFramePos, SEEK_CLONE};
     QAtomicPointer<EngineChannel> m_pChannelToCloneFrom;
 
     // Is true if the previous buffer was silent due to pausing
@@ -496,10 +496,10 @@ class EngineBuffer : public EngineObject {
     bool m_bPlayAfterLoading;
     // Records the sample rate so we can detect when it changes. Initialized to
     // 0 to guarantee we see a change on the first callback.
-    mixxx::audio::SampleRate m_sampleRate;
+    muxxx::audio::SampleRate m_sampleRate;
 
     // The current channel count of the loaded track
-    mixxx::audio::ChannelCount m_channelCount;
+    muxxx::audio::ChannelCount m_channelCount;
 
     TrackPointer m_pCurrentTrack;
 #ifdef __SCALER_DEBUG__
@@ -516,7 +516,7 @@ class EngineBuffer : public EngineObject {
     QSharedPointer<VisualPlayPosition> m_visualPlayPos;
 
 #ifdef __STEM__
-    mixxx::StemChannelSelection m_stemMask;
+    muxxx::StemChannelSelection m_stemMask;
 #endif
 };
 

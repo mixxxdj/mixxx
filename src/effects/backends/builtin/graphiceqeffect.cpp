@@ -11,7 +11,7 @@ constexpr double kQ = 1.2247449;
 
 // static
 QString GraphicEQEffect::getId() {
-    return "org.mixxx.effects.graphiceq";
+    return "org.muxxx.effects.graphiceq";
 }
 
 // static
@@ -20,7 +20,7 @@ EffectManifestPointer GraphicEQEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Graphic Equalizer"));
     pManifest->setShortName(QObject::tr("Graphic EQ"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr(
             "An 8-band graphic equalizer based on biquad filters"));
@@ -76,7 +76,7 @@ EffectManifestPointer GraphicEQEffect::getManifest() {
 }
 
 GraphicEQEffectGroupState::GraphicEQEffectGroupState(
-        const mixxx::EngineParameters& engineParameters)
+        const muxxx::EngineParameters& engineParameters)
         : EffectState(engineParameters) {
     m_oldLow = 0;
     for (int i = 0; i < 6; i++) {
@@ -126,7 +126,7 @@ GraphicEQEffectGroupState::~GraphicEQEffectGroupState() {
     }
 }
 
-void GraphicEQEffectGroupState::setFilters(mixxx::audio::SampleRate sampleRate) {
+void GraphicEQEffectGroupState::setFilters(muxxx::audio::SampleRate sampleRate) {
     m_low->setFrequencyCorners(sampleRate, m_centerFrequencies[0], kQ, m_oldLow);
     m_high->setFrequencyCorners(sampleRate, m_centerFrequencies[7], kQ, m_oldHigh);
     for (int i = 0; i < 6; i++) {
@@ -147,7 +147,7 @@ void GraphicEQEffect::processChannel(
         GraphicEQEffectGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

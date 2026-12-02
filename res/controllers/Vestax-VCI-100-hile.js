@@ -2,7 +2,7 @@
 // Mapping for Vestax VCI-100 controller, modified to use JS for all
 // controls.
 // Copyright (C) 2012, Ilkka Tuohela
-// For Mixxx version 1.11.x
+// For Muxxx version 1.11.x
 //
 
 function HileVci100() {};

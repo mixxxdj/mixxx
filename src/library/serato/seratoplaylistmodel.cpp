@@ -8,7 +8,7 @@ SeratoPlaylistModel::SeratoPlaylistModel(QObject* parent,
         : BaseExternalPlaylistModel(
                   parent,
                   trackCollectionManager,
-                  "mixxx.db.model.serato.playlistmodel",
+                  "muxxx.db.model.serato.playlistmodel",
                   "serato_playlists",
                   "serato_playlist_tracks",
                   trackSource) {

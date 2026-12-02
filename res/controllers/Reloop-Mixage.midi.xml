@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<MixxxControllerPreset schemaVersion="1" mixxxVersion="2.4+">
+<MuxxxControllerPreset schemaVersion="1" muxxxVersion="2.4+">
   <info>
     <name>Reloop Mixage</name>
     <author>HorstBaerbel &amp; gqzomer</author>
@@ -1271,4 +1271,4 @@
       </output>
     </outputs>
   </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

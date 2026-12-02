@@ -9,7 +9,7 @@
 
 #include "preferences/usersettings.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class Translations {
   public:
@@ -68,7 +68,7 @@ class Translations {
         // English because the interface is already in English. This fixes
         // the case where the user's install of Qt doesn't have an explicit
         // English translation file and the fact that we don't ship a
-        // mixxx_en.qm.
+        // muxxx_en.qm.
         if (locale.language() == QLocale::English &&
                 (locale.territory() == QLocale::UnitedStates ||
                         locale.territory() == QLocale::AnyCountry)
@@ -85,14 +85,14 @@ class Translations {
                 false);
 
         if (!qtFound) {
-            // Alternative, load Qt translations for this locale from the Mixxx translations
+            // Alternative, load Qt translations for this locale from the Muxxx translations
             // folder.
             installTranslations(pApp, locale, QStringLiteral("qt"), translationsPath, true);
         }
 
-        // Load Mixxx specific translations for this locale from the Mixxx
+        // Load Muxxx specific translations for this locale from the Muxxx
         // translations folder.
-        installTranslations(pApp, locale, QStringLiteral("mixxx"), translationsPath, true);
+        installTranslations(pApp, locale, QStringLiteral("muxxx"), translationsPath, true);
     }
     Translations() = delete;
 
@@ -124,4 +124,4 @@ class Translations {
     }
 };
 
-}  // namespace mixxx
+}  // namespace muxxx

@@ -32,11 +32,6 @@
 #include <sched.h>
 #endif
 
-#ifdef PA_USE_OBOE
-// for PaOboe_InitializeStreamInfo
-#include <pa_oboe.h>
-#endif
-
 namespace {
 
 // Buffer for drift correction 1 full, 1 for r/w, 1 empty
@@ -112,7 +107,7 @@ SoundDevicePortAudio::SoundDevicePortAudio(UserSettingsPointer config,
           m_bFinished(false) {
     // Setting parent class members:
     m_hostAPI = Pa_GetHostApiInfo(deviceInfo->hostApi)->name;
-    m_sampleRate = mixxx::audio::SampleRate::fromDouble(deviceInfo->defaultSampleRate);
+    m_sampleRate = muxxx::audio::SampleRate::fromDouble(deviceInfo->defaultSampleRate);
     if (m_deviceTypeId == paALSA) {
         // PortAudio gives the device name including the ALSA hw device. The
         // ALSA hw device is an only somewhat reliable identifier; it may change
@@ -133,8 +128,8 @@ SoundDevicePortAudio::SoundDevicePortAudio(UserSettingsPointer config,
     }
     m_deviceId.deviceIndex = devIndex;
     m_strDisplayName = QString::fromUtf8(deviceInfo->name);
-    m_numInputChannels = mixxx::audio::ChannelCount(m_deviceInfo->maxInputChannels);
-    m_numOutputChannels = mixxx::audio::ChannelCount(m_deviceInfo->maxOutputChannels);
+    m_numInputChannels = muxxx::audio::ChannelCount(m_deviceInfo->maxInputChannels);
+    m_numOutputChannels = muxxx::audio::ChannelCount(m_deviceInfo->maxOutputChannels);
 
     m_inputParams.device = 0;
     m_inputParams.channelCount = 0;
@@ -223,7 +218,7 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
 
     // Sample rate
     if (!m_sampleRate.isValid()) {
-        m_sampleRate = SoundManagerConfig::kMixxxDefaultSampleRate;
+        m_sampleRate = SoundManagerConfig::kMuxxxDefaultSampleRate;
     }
 
     SINT framesPerBuffer = m_configFramesPerBuffer;
@@ -236,7 +231,7 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
         framesPerBuffer = paFramesPerBufferUnspecified;
         qDebug() << "Using JACK server's frames per period";
         // in case of bigger buffers, the user need to select the same buffers
-        // size in Mixxx and Jack to avoid buffer underflow/overflow during broadcasting
+        // size in Muxxx and Jack to avoid buffer underflow/overflow during broadcasting
         // This fixes https://github.com/mixxxdj/mixxx/issues/11341
     } else {
         qDebug() << "framesPerBuffer:" << framesPerBuffer;
@@ -253,24 +248,7 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
     m_outputParams.device = m_deviceId.deviceIndex;
     m_outputParams.sampleFormat = paFloat32;
     m_outputParams.suggestedLatency = bufferMSec / 1000.0;
-#ifdef PA_USE_OBOE
-    PaOboeStreamInfo obeoStreamInfo;
-    if (m_deviceTypeId == PaHostApiTypeId::paOboe) {
-        PaOboe_InitializeStreamInfo(&obeoStreamInfo);
-        obeoStreamInfo.androidOutputUsage = PaOboe_Usage::Media,
-        obeoStreamInfo.androidInputPreset = PaOboe_InputPreset::Generic,
-        obeoStreamInfo.performanceMode = PaOboe_PerformanceMode::LowLatency,
-        obeoStreamInfo.sharingMode = PaOboe_SharingMode::Exclusive,
-        obeoStreamInfo.contentType = PaOboe_ContentType::Music,
-        obeoStreamInfo.packageName = ANDROID_PACKAGE_NAME;
-
-        m_outputParams.hostApiSpecificStreamInfo = (void*)&obeoStreamInfo;
-    } else {
-#endif
-        m_outputParams.hostApiSpecificStreamInfo = nullptr;
-#ifdef PA_USE_OBOE
-    }
-#endif
+    m_outputParams.hostApiSpecificStreamInfo = nullptr;
 
     m_inputParams.device = m_deviceId.deviceIndex;
     m_inputParams.sampleFormat  = paFloat32;
@@ -439,9 +417,9 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
         qDebug() << "PortAudio: Started stream successfully";
     }
 
-    // Get the actual details of the stream & update Mixxx's data
+    // Get the actual details of the stream & update Muxxx's data
     const PaStreamInfo* streamDetails = Pa_GetStreamInfo(pStream);
-    m_sampleRate = mixxx::audio::SampleRate::fromDouble(streamDetails->sampleRate);
+    m_sampleRate = muxxx::audio::SampleRate::fromDouble(streamDetails->sampleRate);
     double currentLatencyMSec = streamDetails->outputLatency * 1000;
     qDebug() << "   Actual sample rate: " << m_sampleRate << "Hz, latency:"
              << currentLatencyMSec << "ms";
@@ -467,7 +445,7 @@ bool SoundDevicePortAudio::isOpen() const {
 
 void paFinishedCallback(void* soundDevice) {
     // This callback is called by PortAudio when Pa_IsStreamStopped becomes true.
-    // This is triggered when Mixxx sets the return value from the process callback
+    // This is triggered when Muxxx sets the return value from the process callback
     // to paAbort to indicate the stream has to finish. The return value is set in
     // the SoundDevicePortAudio::close() method.
     return ((SoundDevicePortAudio*)soundDevice)->finishedCallback();
@@ -864,7 +842,7 @@ int SoundDevicePortAudio::callbackProcessDrift(
     // In case of delayed engine calls we do not immediately write audible
     // silence. Instead we sleep a bit, but return always before the time
     // of a whole chunk expires. It turns out that a real hw underflow has a
-    // bigger impact than silence padding in Mixxx
+    // bigger impact than silence padding in Muxxx
     // sound API has its own measure to deal with the second.
     constexpr double kMaxSleepchunks = 0.5;
     constexpr int kMaxSleepSteps = 2;
@@ -1295,7 +1273,7 @@ void SoundDevicePortAudio::updateAudioLatencyUsage(
         double secInAudioCb = m_timeInAudioCallback.toDoubleSeconds();
         m_audioLatencyUsage.set(
                 secInAudioCb / (m_framesSinceAudioLatencyUsageUpdate / m_sampleRate.toDouble()));
-        m_timeInAudioCallback = mixxx::Duration::fromSeconds(0);
+        m_timeInAudioCallback = muxxx::Duration::fromSeconds(0);
         m_framesSinceAudioLatencyUsageUpdate = 0;
         // qDebug() << m_audioLatencyUsage
         //          << m_audioLatencyUsage->get();

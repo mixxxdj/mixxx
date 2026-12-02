@@ -16,13 +16,13 @@ TEST_F(TrackDAOTest, detectMovedTracks) {
 
     QString filename = QStringLiteral("file.mp3");
 
-    mixxx::FileInfo oldFile(QDir(QDir::tempPath() + QStringLiteral("/old/dir1")), filename);
-    mixxx::FileInfo newFile(QDir(QDir::tempPath() + QStringLiteral("/new/dir1")), filename);
-    mixxx::FileInfo otherFile(QDir(QDir::tempPath() + QStringLiteral("/new")), filename);
+    muxxx::FileInfo oldFile(QDir(QDir::tempPath() + QStringLiteral("/old/dir1")), filename);
+    muxxx::FileInfo newFile(QDir(QDir::tempPath() + QStringLiteral("/new/dir1")), filename);
+    muxxx::FileInfo otherFile(QDir(QDir::tempPath() + QStringLiteral("/new")), filename);
 
-    TrackPointer pOldTrack = Track::newTemporary(mixxx::FileAccess(oldFile));
-    TrackPointer pNewTrack = Track::newTemporary(mixxx::FileAccess(newFile));
-    TrackPointer pOtherTrack = Track::newTemporary(mixxx::FileAccess(otherFile));
+    TrackPointer pOldTrack = Track::newTemporary(muxxx::FileAccess(oldFile));
+    TrackPointer pNewTrack = Track::newTemporary(muxxx::FileAccess(newFile));
+    TrackPointer pOtherTrack = Track::newTemporary(muxxx::FileAccess(otherFile));
 
     // Arbitrary duration
     pOldTrack->setDuration(135);
@@ -62,9 +62,9 @@ TEST_F(TrackDAOTest, detectMovedTracks) {
 // loses its lock when reloaded from the database.
 // https://github.com/mixxxdj/mixxx/issues/15196
 TEST_F(TrackDAOTest, bpmLockPreservedForTrackWithoutBeats) {
-    const mixxx::FileInfo fileInfo(
+    const muxxx::FileInfo fileInfo(
             QDir(QDir::tempPath()), QStringLiteral("bpmlocked-no-beats.mp3"));
-    TrackPointer pTrack = Track::newTemporary(mixxx::FileAccess(fileInfo));
+    TrackPointer pTrack = Track::newTemporary(muxxx::FileAccess(fileInfo));
     pTrack->setDuration(135);
     // Lock the BPM although the track has no beatgrid at all.
     pTrack->setBpmLocked(true);
@@ -104,11 +104,11 @@ TEST_F(TrackDAOTest, markTrackLocationsAsVerifiedRecoversPresentFilesOnly) {
     TrackDAO& trackDAO = internalCollection()->getTrackDAO();
 
     QDir dir(QDir::tempPath() + QStringLiteral("/verified_dir"));
-    mixxx::FileInfo presentFile(dir, QStringLiteral("present.mp3"));
-    mixxx::FileInfo deletedFile(dir, QStringLiteral("deleted.mp3"));
+    muxxx::FileInfo presentFile(dir, QStringLiteral("present.mp3"));
+    muxxx::FileInfo deletedFile(dir, QStringLiteral("deleted.mp3"));
 
-    TrackPointer pPresent = Track::newTemporary(mixxx::FileAccess(presentFile));
-    TrackPointer pDeleted = Track::newTemporary(mixxx::FileAccess(deletedFile));
+    TrackPointer pPresent = Track::newTemporary(muxxx::FileAccess(presentFile));
+    TrackPointer pDeleted = Track::newTemporary(muxxx::FileAccess(deletedFile));
     pPresent->setDuration(180);
     pDeleted->setDuration(180);
 

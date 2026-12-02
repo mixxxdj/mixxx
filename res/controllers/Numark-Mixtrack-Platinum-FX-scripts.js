@@ -13,14 +13,14 @@ MixtrackPlatinumFX.tapChangesTempo = true;
 
 // pitch ranges
 // add/remove/modify steps to your liking
-// default step must be set in Mixxx settings
+// default step must be set in Muxxx settings
 // setting is stored per deck in pitchRange.currentRangeIdx
 MixtrackPlatinumFX.pitchRanges = [0.08, 0.16, 0.5];
 
 MixtrackPlatinumFX.HIGH_LIGHT = 0x7F;
 MixtrackPlatinumFX.LOW_LIGHT = 0x01;
 
-// whether the corresponding Mixxx option is enabled
+// whether the corresponding Muxxx option is enabled
 // (Settings -> Preferences -> Waveforms -> Synchronize zoom level across all waveforms)
 MixtrackPlatinumFX.waveformsSynced = true;
 
@@ -59,7 +59,7 @@ MixtrackPlatinumFX.beatJumpValues = [
     "0.5_",
     "1_",
     "2_",
-    "", // "beatjump_forward"/"beatjump_backward" - jump by the value selected in Mixxx GUI (4 by default)
+    "", // "beatjump_forward"/"beatjump_backward" - jump by the value selected in Muxxx GUI (4 by default)
     "8_"
 ];
 
@@ -329,7 +329,7 @@ MixtrackPlatinumFX.FxBlink = function() {
 
 // TODO in 2.3 it is not possible to "properly" map the FX selection buttons.
 // this should be done with load_preset and QuickEffects instead (when effect
-// chain preset saving/loading is available in Mixxx)
+// chain preset saving/loading is available in Muxxx)
 MixtrackPlatinumFX.EffectUnit = function(deckNumber) {
     this.effects = [false, false, false];
     this.isSwitchHolded = false;
@@ -570,7 +570,7 @@ MixtrackPlatinumFX.Deck = function(number) {
 
             // update the spinner (range 64-115, 52 values)
             //
-            // the visual spinner in the mixxx interface takes 1.8 seconds to loop
+            // the visual spinner in the muxxx interface takes 1.8 seconds to loop
             // (60 seconds/min divided by 33 1/3 revolutions per min)
             const period = 60 / (33+1/3);
             const midiResolution = 52; // the controller expects a value range of 64-115
@@ -1537,7 +1537,7 @@ MixtrackPlatinumFX.Browse = function() {
                 direction = (value > 0x40) ? "up" : "down";
                 engine.setParameter("[Channel1]", `waveform_zoom_${  direction}`, 1);
 
-                // need to zoom both channels if waveform sync is disabled in Mixxx settings.
+                // need to zoom both channels if waveform sync is disabled in Muxxx settings.
                 // and when it's enabled then no need to zoom 2nd channel, as it will cause
                 // the zoom to jump 2 levels at once
                 if (!MixtrackPlatinumFX.waveformsSynced) {

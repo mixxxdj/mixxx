@@ -7,14 +7,14 @@
 
 #include <QTest>
 
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/samplebuffer.h"
 #include "util/span.h"
 #include "util/types.h"
 
 namespace {
 
-class RingDelayBufferTest : public MixxxTest {
+class RingDelayBufferTest : public MuxxxTest {
   protected:
     void SetUp() override {
         m_pRingDelayBuffer = std::make_unique<RingDelayBuffer>(m_ringDelayBufferSize);
@@ -45,10 +45,10 @@ TEST_F(RingDelayBufferTest, ReadWriteNoDelayTest) {
     const CSAMPLE secondExpectedResult[] = {-99.0, 99.0, -98.0, 98.0};
     const CSAMPLE thirdExpectedResult[] = {-100.0, 100.0, -99.0, 99.0};
 
-    mixxx::SampleBuffer output(numSamples);
+    muxxx::SampleBuffer output(numSamples);
 
     std::span<CSAMPLE> outputSpan = output.span();
-    auto inputBufferSpan = mixxx::spanutil::spanFromPtrLen(inputBuffer, numSamples);
+    auto inputBufferSpan = muxxx::spanutil::spanFromPtrLen(inputBuffer, numSamples);
 
     EXPECT_EQ(m_pRingDelayBuffer->write(
                       inputBufferSpan),
@@ -58,17 +58,17 @@ TEST_F(RingDelayBufferTest, ReadWriteNoDelayTest) {
             numSamples);
 
     AssertIdenticalBufferEquals(outputSpan,
-            mixxx::spanutil::spanFromPtrLen(firstExpectedResult, numSamples));
+            muxxx::spanutil::spanFromPtrLen(firstExpectedResult, numSamples));
 
     EXPECT_EQ(m_pRingDelayBuffer->write(
-                      mixxx::spanutil::spanFromPtrLen(inputBufferHalf, numSamplesHalf)),
+                      muxxx::spanutil::spanFromPtrLen(inputBufferHalf, numSamplesHalf)),
             numSamplesHalf);
     EXPECT_EQ(m_pRingDelayBuffer->read(
                       outputSpan, 0),
             numSamples);
 
     AssertIdenticalBufferEquals(outputSpan,
-            mixxx::spanutil::spanFromPtrLen(secondExpectedResult, numSamples));
+            muxxx::spanutil::spanFromPtrLen(secondExpectedResult, numSamples));
 
     // Write and read over one ring.
     EXPECT_EQ(m_pRingDelayBuffer->write(
@@ -79,7 +79,7 @@ TEST_F(RingDelayBufferTest, ReadWriteNoDelayTest) {
             numSamples);
 
     AssertIdenticalBufferEquals(outputSpan,
-            mixxx::spanutil::spanFromPtrLen(thirdExpectedResult, numSamples));
+            muxxx::spanutil::spanFromPtrLen(thirdExpectedResult, numSamples));
 }
 
 TEST_F(RingDelayBufferTest, ReadWriteDelayTest) {
@@ -91,10 +91,10 @@ TEST_F(RingDelayBufferTest, ReadWriteDelayTest) {
     const CSAMPLE secondExpectedResult[] = {0.0, 0.0, -50.0, 50.0};
     const CSAMPLE thirdExpectedResult[] = {-50.0, 50.0, -99.0, 99.0};
 
-    mixxx::SampleBuffer output(numSamples);
+    muxxx::SampleBuffer output(numSamples);
 
     std::span<CSAMPLE> outputSpan = output.span();
-    auto inputBufferSpan = mixxx::spanutil::spanFromPtrLen(inputBuffer, numSamples);
+    auto inputBufferSpan = muxxx::spanutil::spanFromPtrLen(inputBuffer, numSamples);
 
     // Read without delay.
     EXPECT_EQ(m_pRingDelayBuffer->write(
@@ -105,7 +105,7 @@ TEST_F(RingDelayBufferTest, ReadWriteDelayTest) {
             numSamples);
 
     AssertIdenticalBufferEquals(outputSpan,
-            mixxx::spanutil::spanFromPtrLen(firstExpectedResult, numSamples));
+            muxxx::spanutil::spanFromPtrLen(firstExpectedResult, numSamples));
 
     // Read with delay.
     EXPECT_EQ(m_pRingDelayBuffer->read(
@@ -113,7 +113,7 @@ TEST_F(RingDelayBufferTest, ReadWriteDelayTest) {
             numSamples);
 
     AssertIdenticalBufferEquals(outputSpan,
-            mixxx::spanutil::spanFromPtrLen(secondExpectedResult, numSamples));
+            muxxx::spanutil::spanFromPtrLen(secondExpectedResult, numSamples));
 
     // Fill the second half of the delay buffer with the first input data.
     EXPECT_EQ(m_pRingDelayBuffer->write(
@@ -126,7 +126,7 @@ TEST_F(RingDelayBufferTest, ReadWriteDelayTest) {
             numSamples);
 
     AssertIdenticalBufferEquals(outputSpan,
-            mixxx::spanutil::spanFromPtrLen(thirdExpectedResult, numSamples));
+            muxxx::spanutil::spanFromPtrLen(thirdExpectedResult, numSamples));
 }
 
 static void BM_WriteReadWholeBufferNoDelay(benchmark::State& state) {
@@ -135,8 +135,8 @@ static void BM_WriteReadWholeBufferNoDelay(benchmark::State& state) {
 
     RingDelayBuffer m_ringDelayBuffer(ringDelayBufferSize);
 
-    mixxx::SampleBuffer input(numSamples);
-    mixxx::SampleBuffer output(numSamples);
+    muxxx::SampleBuffer input(numSamples);
+    muxxx::SampleBuffer output(numSamples);
 
     std::span<CSAMPLE> inputSpan = input.span();
     std::span<CSAMPLE> outputSpan = output.span();
@@ -163,8 +163,8 @@ static void BM_WriteReadWholeBufferDelay(benchmark::State& state) {
 
     RingDelayBuffer m_ringDelayBuffer(ringDelayBufferSize);
 
-    mixxx::SampleBuffer input(numSamples);
-    mixxx::SampleBuffer output(numSamples);
+    muxxx::SampleBuffer input(numSamples);
+    muxxx::SampleBuffer output(numSamples);
 
     std::span<CSAMPLE> inputSpan = input.span();
     std::span<CSAMPLE> outputSpan = output.span();

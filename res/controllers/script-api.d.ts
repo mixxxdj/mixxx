@@ -130,9 +130,9 @@ declare namespace script {
      * @param control - MIDI control number.
      * @param value - MIDI value.
      * @param status - MIDI status byte.
-     * @param group - Mixxx group.
+     * @param group - Muxxx group.
      */
-    function debug(channel: number, control: number, value: number, status: number, group: MixxxControls.Group): void;
+    function debug(channel: number, control: number, value: number, status: number, group: MuxxxControls.Group): void;
 
     /**
      * @deprecated Use script.midiPitch() instead.
@@ -145,17 +145,17 @@ declare namespace script {
 
     /**
      * @deprecated Use engine.setValue(group, key, script.absoluteLin(...)) instead.
-     * @param group - Mixxx group.
-     * @param key - Mixxx control name.
+     * @param group - Muxxx group.
+     * @param key - Muxxx control name.
      * @param value - Input value.
      * @param low - Output value at minimum input.
      * @param high - Output value at maximum input.
      * @param min - Minimum input value.
      * @param max - Maximum input value.
      */
-    function absoluteSlider<TGroup extends MixxxControls.Group>(
+    function absoluteSlider<TGroup extends MuxxxControls.Group>(
         group: TGroup,
-        key: MixxxControls.CtrlRW<TGroup>,
+        key: MuxxxControls.CtrlRW<TGroup>,
         value: number,
         low: number,
         high: number,
@@ -170,9 +170,9 @@ declare namespace script {
      * @param control - MIDI control number.
      * @param value - MIDI value.
      * @param status - MIDI status byte.
-     * @param group - Mixxx group.
+     * @param group - Muxxx group.
      */
-    function midiDebug(channel: number, control: number, value: number, status: number, group: MixxxControls.Group): void;
+    function midiDebug(channel: number, control: number, value: number, status: number, group: MuxxxControls.Group): void;
 
     /**
      * Returns the channel group name from the stem group name.
@@ -180,62 +180,62 @@ declare namespace script {
      * @param stem - Stem group name.
      * @returns Channel group name or undefined.
      */
-    function channelFromStem(stem: string): MixxxControls.Group | undefined;
+    function channelFromStem(stem: string): MuxxxControls.Group | undefined;
 
     /**
      * Returns the deck number of a "ChannelN" or "SamplerN" group.
      *
-     * @param group - Mixxx group.
+     * @param group - Muxxx group.
      * @returns Deck number or undefined.
      */
-    function deckFromGroup(group?: MixxxControls.Group): number | undefined;
+    function deckFromGroup(group?: MuxxxControls.Group): number | undefined;
 
     /**
      * Binds multiple controls at once.
      *
-     * @param group - Mixxx group.
+     * @param group - Muxxx group.
      * @param controlsToFunctions - Map of control names to callbacks.
      * @param remove - Disconnect instead of connect.
      */
-    function bindConnections<TGroup extends MixxxControls.Group>(
+    function bindConnections<TGroup extends MuxxxControls.Group>(
         group: TGroup,
-        controlsToFunctions: Partial<Record<MixxxControls.Ctrl<TGroup>, engine.CoCallback<TGroup>>>,
+        controlsToFunctions: Partial<Record<MuxxxControls.Ctrl<TGroup>, engine.CoCallback<TGroup>>>,
         remove?: boolean,
     ): void;
 
     /**
-     * Toggles a Mixxx control value.
+     * Toggles a Muxxx control value.
      *
-     * @param group - Mixxx group.
-     * @param control - Mixxx control name.
+     * @param group - Muxxx group.
+     * @param control - Muxxx control name.
      */
-    function toggleControl<TGroup extends MixxxControls.Group>(group: TGroup, control: MixxxControls.CtrlRW<TGroup>): void;
+    function toggleControl<TGroup extends MuxxxControls.Group>(group: TGroup, control: MuxxxControls.CtrlRW<TGroup>): void;
 
     /**
      * Triggers a control value and resets it back to 0 after a delay.
      *
-     * @param group - Mixxx group.
-     * @param control - Mixxx control name.
+     * @param group - Muxxx group.
+     * @param control - Muxxx control name.
      * @param delay - Delay in milliseconds.
      */
-    function triggerControl<TGroup extends MixxxControls.Group>(group: TGroup, control: MixxxControls.CtrlRW<TGroup>, delay?: number): void;
+    function triggerControl<TGroup extends MuxxxControls.Group>(group: TGroup, control: MuxxxControls.CtrlRW<TGroup>, delay?: number): void;
 
     /**
-     * Maps an absolute linear input to a linear Mixxx control range.
+     * Maps an absolute linear input to a linear Muxxx control range.
      *
      * @param value - Input value.
      * @param low - Output value at minimum input.
      * @param high - Output value at maximum input.
      * @param min - Minimum input value.
      * @param max - Maximum input value.
-     * @returns Mixxx control value.
+     * @returns Muxxx control value.
      */
     function absoluteLin(value: number, low: number, high: number, min?: number, max?: number): number;
 
     /**
-     * Maps a linear Mixxx control value to an absolute linear input value.
+     * Maps a linear Muxxx control value to an absolute linear input value.
      *
-     * @param value - Mixxx control value.
+     * @param value - Muxxx control value.
      * @param low - Output value at minimum input.
      * @param high - Output value at maximum input.
      * @param min - Minimum input value.
@@ -245,7 +245,7 @@ declare namespace script {
     function absoluteLinInverse(value: number, low: number, high: number, min?: number, max?: number): number;
 
     /**
-     * Maps an absolute linear input to a non-linear Mixxx control range.
+     * Maps an absolute linear input to a non-linear Muxxx control range.
      *
      * @param value - Input value.
      * @param low - Output value at minimum input.
@@ -253,14 +253,14 @@ declare namespace script {
      * @param high - Output value at maximum input.
      * @param min - Minimum input value.
      * @param max - Maximum input value.
-     * @returns Mixxx control value.
+     * @returns Muxxx control value.
      */
     function absoluteNonLin(value: number, low: number, mid: number, high: number, min?: number, max?: number): number;
 
     /**
-     * Maps a non-linear Mixxx control value to an absolute linear input value.
+     * Maps a non-linear Muxxx control value to an absolute linear input value.
      *
-     * @param value - Mixxx control value.
+     * @param value - Muxxx control value.
      * @param low - Output value at minimum input.
      * @param mid - Output value at center input.
      * @param high - Output value at maximum input.
@@ -291,14 +291,14 @@ declare namespace script {
     /**
      * Moves the current loop by the specified number of beats in the given direction.
      *
-     * @param group - Mixxx group.
+     * @param group - Muxxx group.
      * @param direction - Positive for forward, negative for backward.
      * @param numberOfBeats - Beats to move (default 0.5).
      */
-    function loopMove<TGroup extends MixxxControls.Group>(group: TGroup, direction: number, numberOfBeats?: number): void;
+    function loopMove<TGroup extends MuxxxControls.Group>(group: TGroup, direction: number, numberOfBeats?: number): void;
 
     /**
-     * Converts a 14-bit MIDI pitch wheel message to a Mixxx rate value.
+     * Converts a 14-bit MIDI pitch wheel message to a Muxxx rate value.
      *
      * @param LSB - Least significant byte.
      * @param MSB - Most significant byte.
@@ -314,11 +314,11 @@ declare namespace script {
      * @param control - MIDI control number.
      * @param value - MIDI value.
      * @param status - MIDI status byte.
-     * @param group - Mixxx group.
+     * @param group - Muxxx group.
      * @param factor - Spinback factor.
      * @param rate - Start rate.
      */
-    function spinback(channel: number, control: number, value: number, status: number, group: MixxxControls.Group, factor?: number, rate?: number): void;
+    function spinback(channel: number, control: number, value: number, status: number, group: MuxxxControls.Group, factor?: number, rate?: number): void;
 
     /**
      * Wrapper around engine.brake() for direct XML mapping.
@@ -327,10 +327,10 @@ declare namespace script {
      * @param control - MIDI control number.
      * @param value - MIDI value.
      * @param status - MIDI status byte.
-     * @param group - Mixxx group.
+     * @param group - Muxxx group.
      * @param factor - Brake factor.
      */
-    function brake(channel: number, control: number, value: number, status: number, group: MixxxControls.Group, factor?: number): void;
+    function brake(channel: number, control: number, value: number, status: number, group: MuxxxControls.Group, factor?: number): void;
 
     /**
      * Wrapper around engine.softStart() for direct XML mapping.
@@ -339,10 +339,10 @@ declare namespace script {
      * @param control - MIDI control number.
      * @param value - MIDI value.
      * @param status - MIDI status byte.
-     * @param group - Mixxx group.
+     * @param group - Muxxx group.
      * @param factor - Acceleration factor.
      */
-    function softStart(channel: number, control: number, value: number, status: number, group: MixxxControls.Group, factor?: number): void;
+    function softStart(channel: number, control: number, value: number, status: number, group: MuxxxControls.Group, factor?: number): void;
 
     // ----------------- Common regular expressions --------------------------
     const samplerRegEx: RegExp;
@@ -378,7 +378,7 @@ declare const LedState: Readonly<{ off: number; on: number }>;
 /** Controller */
 
 declare class Controller {
-    group: MixxxControls.Group;
+    group: MuxxxControls.Group;
     Controls: Record<string, Control>;
     Buttons: Record<string, Button>;
 
@@ -431,21 +431,21 @@ declare class Control {
     constructor(mappedFunction: string, softMode?: boolean);
 
     /**
-     * Sets the mapped value on the Mixxx control, applying soft takeover if enabled.
+     * Sets the mapped value on the Muxxx control, applying soft takeover if enabled.
      *
-     * @param group - Mixxx group.
+     * @param group - Muxxx group.
      * @param inputValue - Raw input value.
      */
-    setValue(group: MixxxControls.Group, inputValue: number): void;
+    setValue(group: MuxxxControls.Group, inputValue: number): void;
 }
 
 declare class Deck {
     deckNumber: number;
-    group: MixxxControls.Group;
+    group: MuxxxControls.Group;
     Buttons: Record<string, Button>;
     Controls: Record<string, Control>;
 
-    constructor(deckNumber: number, group: MixxxControls.Group);
+    constructor(deckNumber: number, group: MuxxxControls.Group);
 
     /**
      * Adds a button and optionally binds a handler name on this instance.

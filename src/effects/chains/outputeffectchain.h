@@ -2,7 +2,7 @@
 
 #include "effects/effectchain.h"
 
-/// OutputEffectChain is hardwired to only one of Mixxx's outputs.
+/// OutputEffectChain is hardwired to only one of Muxxx's outputs.
 /// This is used for the main mix equalizer.
 class OutputEffectChain : public EffectChain {
     Q_OBJECT

@@ -28,7 +28,7 @@ class ControlObject;
             std::conditional_t<(sizeof(TYPE) <= 16), TYPE, const TYPE&> \
                     value);
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 // The following typedefs are used to prevent clazy warnings
@@ -41,7 +41,7 @@ class QmlConfigProxy : public QmlConfigProxyBase {
     QML_SINGLETON
 
     // Preference settings
-    Q_PROPERTY(mixxx::preferences::MultiSamplingMode multiSamplingLevel READ
+    Q_PROPERTY(muxxx::preferences::MultiSamplingMode multiSamplingLevel READ
                     multiSamplingLevel WRITE set_multiSamplingLevel NOTIFY
                             multiSamplingLevelChanged);
     Q_PROPERTY(bool useAcceleration READ useAcceleration WRITE
@@ -143,9 +143,9 @@ class QmlConfigProxy : public QmlConfigProxyBase {
                     NOTIFY waveformAverageFrameRateChanged);
 
     // Library group
-    Q_PROPERTY(mixxx::preferences::Tooltips libraryTooltips READ libraryTooltips
+    Q_PROPERTY(muxxx::preferences::Tooltips libraryTooltips READ libraryTooltips
                     WRITE set_libraryTooltips NOTIFY libraryTooltipsChanged);
-    Q_PROPERTY(mixxx::preferences::ScreenSaver libraryInhibitScreensaver READ
+    Q_PROPERTY(muxxx::preferences::ScreenSaver libraryInhibitScreensaver READ
                     libraryInhibitScreensaver WRITE
                             set_libraryInhibitScreensaver NOTIFY
                                     libraryInhibitScreensaverChanged);
@@ -358,7 +358,7 @@ class QmlConfigProxy : public QmlConfigProxyBase {
 
   public:
     // Preference settings
-    PROPERTY_DECL_ACCESSOR(mixxx::preferences::MultiSamplingMode, multiSamplingLevel);
+    PROPERTY_DECL_ACCESSOR(muxxx::preferences::MultiSamplingMode, multiSamplingLevel);
     PROPERTY_DECL_ACCESSOR(bool, useAcceleration);
 
     // Waveform settings
@@ -402,8 +402,8 @@ class QmlConfigProxy : public QmlConfigProxyBase {
     double waveformAverageFrameRate() const;
 
     // Library group
-    PROPERTY_DECL_ACCESSOR(mixxx::preferences::Tooltips, libraryTooltips);
-    PROPERTY_DECL_ACCESSOR(mixxx::preferences::ScreenSaver, libraryInhibitScreensaver);
+    PROPERTY_DECL_ACCESSOR(muxxx::preferences::Tooltips, libraryTooltips);
+    PROPERTY_DECL_ACCESSOR(muxxx::preferences::ScreenSaver, libraryInhibitScreensaver);
     PROPERTY_DECL_ACCESSOR(bool, libraryHideMenuBar);
     PROPERTY_DECL_ACCESSOR(bool, libraryEnableSearchCompletions);
     PROPERTY_DECL_ACCESSOR(bool, libraryEnableSearchHistoryShortcuts);
@@ -597,4 +597,4 @@ class QmlConfigProxy : public QmlConfigProxyBase {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

@@ -2,7 +2,7 @@
 
 #include "track/serato/tags.h"
 
-namespace mixxx {
+namespace muxxx {
 
 SeratoBeatsImporter::SeratoBeatsImporter()
         : BeatsImporter(),
@@ -76,4 +76,4 @@ BeatsPointer SeratoBeatsImporter::importBeatsAndApplyTimingOffset(
             lastMarkerBpm);
 }
 
-} // namespace mixxx
+} // namespace muxxx

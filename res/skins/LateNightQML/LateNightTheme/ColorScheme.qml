@@ -1,10 +1,10 @@
 pragma Singleton
 import QtQuick
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "ColorSchemes"
 
 QtObject {
-    readonly property string configScheme: Mixxx.Config.configScheme
+    readonly property string configScheme: Muxxx.Config.configScheme
     readonly property QtObject activeScheme: String(configScheme).toLowerCase() === "classic"
             ? classicScheme
             : paleMoonScheme

@@ -13,7 +13,7 @@
 namespace {
 const char* kProfilesSubfolder = "broadcast_profiles";
 const char* kDefaultProfile = "Connection 1"; // Must be used only when initializing profiles
-const mixxx::Logger kLogger("BroadcastSettings");
+const muxxx::Logger kLogger("BroadcastSettings");
 } // anonymous namespace
 
 BroadcastSettings::BroadcastSettings(
@@ -37,14 +37,14 @@ void BroadcastSettings::loadProfiles() {
 
     // If *.bcp.xml files exist in the profiles subfolder, those will be loaded
     // and instantiated in the class' internal profile list for other by it and
-    // Mixxx subsystems related to Live Broadcasting.
+    // Muxxx subsystems related to Live Broadcasting.
     // If that directory is empty (common reasons: it has been created by the
     // code at the beginning, or all profiles were deleted) then a default
     // profile with default values is created. That case could also mean that
-    // Mixxx has just been upgraded to a new version, so "legacy format" values
-    // has fetched from mixxx.cfg and loaded into the fresh default profile.
+    // Muxxx has just been upgraded to a new version, so "legacy format" values
+    // has fetched from muxxx.cfg and loaded into the fresh default profile.
     // It's important to take into account that the "legacy" settings are left
-    // in mixxx.cfg for retro-compatibility during alpha and beta testing.
+    // in muxxx.cfg for retro-compatibility during alpha and beta testing.
 
     if (files.size() > 0) {
         kLogger.info() << "Found" << files.size() << "profile(s)";
@@ -63,7 +63,7 @@ void BroadcastSettings::loadProfiles() {
 
         BroadcastProfilePtr defaultProfile(
                     new BroadcastProfile(kDefaultProfile));
-        // Upgrade from mixxx.cfg format to XML (if required)
+        // Upgrade from muxxx.cfg format to XML (if required)
         loadLegacySettings(defaultProfile);
 
         addProfile(defaultProfile);

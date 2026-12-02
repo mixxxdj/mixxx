@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../LateNightTheme"
 
@@ -34,7 +34,7 @@ Item {
     TapHandler {
         onTapped: root.toggle()
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: enabledControl
 
         group: root.quickEffectGroup

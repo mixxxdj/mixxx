@@ -9,42 +9,42 @@
 class BeatUtils {
   public:
     struct ConstRegion {
-        mixxx::audio::FramePos firstBeat;
-        mixxx::audio::FrameDiff_t beatLength;
+        muxxx::audio::FramePos firstBeat;
+        muxxx::audio::FrameDiff_t beatLength;
     };
 
-    static mixxx::Bpm calculateBpm(const QVector<mixxx::audio::FramePos>& beats,
-            mixxx::audio::SampleRate sampleRate);
+    static muxxx::Bpm calculateBpm(const QVector<muxxx::audio::FramePos>& beats,
+            muxxx::audio::SampleRate sampleRate);
 
     static QVector<ConstRegion> retrieveConstRegions(
-            const QVector<mixxx::audio::FramePos>& coarseBeats,
-            mixxx::audio::SampleRate sampleRate);
+            const QVector<muxxx::audio::FramePos>& coarseBeats,
+            muxxx::audio::SampleRate sampleRate);
 
-    static mixxx::Bpm calculateAverageBpm(int numberOfBeats,
-            mixxx::audio::SampleRate sampleRate,
-            mixxx::audio::FramePos lowerFrame,
-            mixxx::audio::FramePos upperFrame);
+    static muxxx::Bpm calculateAverageBpm(int numberOfBeats,
+            muxxx::audio::SampleRate sampleRate,
+            muxxx::audio::FramePos lowerFrame,
+            muxxx::audio::FramePos upperFrame);
 
-    static mixxx::Bpm makeConstBpm(
+    static muxxx::Bpm makeConstBpm(
             const QVector<ConstRegion>& constantRegions,
-            mixxx::audio::SampleRate sampleRate,
-            mixxx::audio::FramePos* pFirstBeat);
+            muxxx::audio::SampleRate sampleRate,
+            muxxx::audio::FramePos* pFirstBeat);
 
-    static mixxx::audio::FramePos adjustPhase(
-            mixxx::audio::FramePos firstBeat,
-            mixxx::Bpm bpm,
-            mixxx::audio::SampleRate sampleRate,
-            const QVector<mixxx::audio::FramePos>& beats);
+    static muxxx::audio::FramePos adjustPhase(
+            muxxx::audio::FramePos firstBeat,
+            muxxx::Bpm bpm,
+            muxxx::audio::SampleRate sampleRate,
+            const QVector<muxxx::audio::FramePos>& beats);
 
-    static QVector<mixxx::audio::FramePos> getBeats(const QVector<ConstRegion>& constantRegions);
+    static QVector<muxxx::audio::FramePos> getBeats(const QVector<ConstRegion>& constantRegions);
 
-    static std::optional<mixxx::Bpm> trySnap(mixxx::Bpm minBpm,
-            mixxx::Bpm centerBpm,
-            mixxx::Bpm maxBpm,
+    static std::optional<muxxx::Bpm> trySnap(muxxx::Bpm minBpm,
+            muxxx::Bpm centerBpm,
+            muxxx::Bpm maxBpm,
             double fraction);
 
-    static mixxx::Bpm roundBpmWithinRange(
-            mixxx::Bpm minBpm, mixxx::Bpm centerBpm, mixxx::Bpm maxBpm);
+    static muxxx::Bpm roundBpmWithinRange(
+            muxxx::Bpm minBpm, muxxx::Bpm centerBpm, muxxx::Bpm maxBpm);
 };
 
 Q_DECLARE_TYPEINFO(BeatUtils::ConstRegion, Q_PRIMITIVE_TYPE);

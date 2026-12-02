@@ -142,7 +142,7 @@ DlgPrefSound::DlgPrefSound(QWidget* pParent,
             coloredLinkString(
                     m_pLinkColor,
                     QStringLiteral("(?)"),
-                    MIXXX_MANUAL_SOUND_API_URL));
+                    MUXXX_MANUAL_SOUND_API_URL));
 
     const auto sampleRates = m_pSoundManager->getSampleRates();
     updateSampleRates(sampleRates);
@@ -241,7 +241,7 @@ DlgPrefSound::DlgPrefSound(QWidget* pParent,
                     m_settingsModified = true;
                     QMessageBox::information(this,
                             tr("Information"),
-                            tr("Mixxx must be restarted for the PipeWire "
+                            tr("Muxxx must be restarted for the PipeWire "
                                "API selection to take effect."));
                 });
 
@@ -497,8 +497,8 @@ DlgPrefSound::DlgPrefSound(QWidget* pParent,
                 tr("To enable Realtime scheduling (currently disabled), see the %1.")
                         .arg(coloredLinkString(
                                 m_pLinkColor,
-                                QStringLiteral("Mixxx Wiki"),
-                                MIXXX_WIKI_AUDIO_LATENCY_URL)));
+                                QStringLiteral("Muxxx Wiki"),
+                                MUXXX_WIKI_AUDIO_LATENCY_URL)));
     }
 #else
     // the limits warning is a Linux only thing
@@ -511,27 +511,27 @@ DlgPrefSound::DlgPrefSound(QWidget* pParent,
             coloredLinkString(
                     m_pLinkColor,
                     QStringLiteral("(?)"),
-                    MIXXX_MANUAL_MIC_MONITOR_MODES_URL));
+                    MUXXX_MANUAL_MIC_MONITOR_MODES_URL));
 
     latencyCompensationLabel->setText(latencyCompensationLabel->text() + QChar(' ') +
             coloredLinkString(
                     m_pLinkColor,
                     QStringLiteral("(?)"),
-                    MIXXX_MANUAL_MIC_LATENCY_URL));
+                    MUXXX_MANUAL_MIC_LATENCY_URL));
 
     hardwareGuide->setText(
             tr("The %1 lists sound cards and controllers you may want to "
-               "consider for using Mixxx.")
+               "consider for using Muxxx.")
                     .arg(coloredLinkString(
                             m_pLinkColor,
-                            tr("Mixxx DJ Hardware Guide"),
-                            MIXXX_WIKI_HARDWARE_COMPATIBILITY_URL)));
+                            tr("Muxxx DJ Hardware Guide"),
+                            MUXXX_WIKI_HARDWARE_COMPATIBILITY_URL)));
 
     QString deckBusHintStr = deckBusHint->text();
     deckBusHintStr += " " +
             coloredLinkString(m_pLinkColor,
-                    tr("Find details in the Mixxx user manual"),
-                    MIXXX_MANUAL_OUTPUT_AND_INPUT_DEVICES);
+                    tr("Find details in the Muxxx user manual"),
+                    MUXXX_MANUAL_OUTPUT_AND_INPUT_DEVICES);
     deckBusHint->setText(deckBusHintStr);
 
     // Append a ':' to separate latency/underflow labels from values.
@@ -586,7 +586,7 @@ void DlgPrefSound::slotApply() {
                         keylockDualthreadedCheckBox->isEnabled())) {
             QMessageBox::information(this,
                     tr("Information"),
-                    tr("Mixxx must be restarted before the multi-threaded "
+                    tr("Muxxx must be restarted before the multi-threaded "
                        "RubberBand setting change will take effect."));
         }
 #endif
@@ -622,15 +622,15 @@ void DlgPrefSound::slotApply() {
 }
 
 QUrl DlgPrefSound::helpUrl() const {
-    return QUrl(MIXXX_MANUAL_SOUND_URL);
+    return QUrl(MUXXX_MANUAL_SOUND_URL);
 }
 
-void DlgPrefSound::selectIOTab(mixxx::preferences::SoundHardwareTab tab) {
+void DlgPrefSound::selectIOTab(muxxx::preferences::SoundHardwareTab tab) {
     switch (tab) {
-    case mixxx::preferences::SoundHardwareTab::Input:
+    case muxxx::preferences::SoundHardwareTab::Input:
         ioTabs->setCurrentWidget(inputTab);
         return;
-    case mixxx::preferences::SoundHardwareTab::Output:
+    case muxxx::preferences::SoundHardwareTab::Output:
         ioTabs->setCurrentWidget(outputTab);
         return;
     }
@@ -876,9 +876,9 @@ void DlgPrefSound::loadSettings(const SoundManagerConfig& config) {
 void DlgPrefSound::apiChanged(int index) {
     m_config.setAPI(apiComboBox->itemData(index).toString());
     refreshDevices();
-    // JACK sets its own buffer size and sample rate that Mixxx cannot change.
+    // JACK sets its own buffer size and sample rate that Muxxx cannot change.
     // PortAudio is able to chop/combine the buffer but that will mess up the
-    // timing in Mixxx. When we request 0 (paFramesPerBufferUnspecified)
+    // timing in Muxxx. When we request 0 (paFramesPerBufferUnspecified)
     // https://github.com/PortAudio/portaudio/blob/v19.7.0/src/common/pa_process.c#L54
     // PortAudio passes buffers up to 1024 frames through.
     // For bigger buffers the user has to manually match the value with Jack.
@@ -916,7 +916,7 @@ void DlgPrefSound::updateAPIs() {
 /// Slot called when the sample rate combo box changes to update the
 /// sample rate in the config.
 void DlgPrefSound::sampleRateChanged(int index) {
-    m_config.setSampleRate(sampleRateComboBox->itemData(index).value<mixxx::audio::SampleRate>());
+    m_config.setSampleRate(sampleRateComboBox->itemData(index).value<muxxx::audio::SampleRate>());
     m_bLatencyChanged = true;
 
     if (!m_pSoundManager->isPipewireSelected()) {
@@ -997,9 +997,9 @@ void DlgPrefSound::updateAudioBufferSizes(int sampleRateIndex) {
                                 JackAudioBufferSizeIndex::Size4096fpp));
     } else {
         DEBUG_ASSERT(sampleRateComboBox->itemData(sampleRateIndex)
-                        .canConvert<mixxx::audio::SampleRate>());
+                        .canConvert<muxxx::audio::SampleRate>());
         double sampleRate = sampleRateComboBox->itemData(sampleRateIndex)
-                                    .value<mixxx::audio::SampleRate>()
+                                    .value<muxxx::audio::SampleRate>()
                                     .toDouble();
         unsigned int framesPerBuffer = 1; // start this at 0 and inf loop happens
         // we don't want to display any sub-1ms buffer sizes (well maybe we do but I
@@ -1154,7 +1154,7 @@ void DlgPrefSound::updateKeylockMultithreading(bool enabled) {
 #endif
 
 /// Slot called when a device from the config can not be selected, i.e. is
-/// currently not available. This may happen during startup when MixxxMainWindow
+/// currently not available. This may happen during startup when MuxxxMainWindow
 /// opens this page to allow users to make adjustments in case configured
 /// devices are busy/missing.
 /// The issue is that the visual state (combobox(es) with 'None') does not match
@@ -1357,7 +1357,7 @@ void DlgPrefSound::checkLatencyCompensation() {
             latencyCompensationSpinBox->setEnabled(true);
             const QString lineBreak("<br/>");
             const QString kMicMonitorHintTrString =
-                    tr("Refer to the Mixxx User Manual for details.");
+                    tr("Refer to the Muxxx User Manual for details.");
             // TODO(Be): Make the "User Manual" text link to the manual.
             if (m_pLatencyCompensation.get() == 0.0) {
                 latencyCompensationWarningLabel->setText(kWarningIconHtmlString +
@@ -1371,7 +1371,7 @@ void DlgPrefSound::checkLatencyCompensation() {
                         coloredLinkString(
                                 m_pLinkColor,
                                 kMicMonitorHintTrString,
-                                MIXXX_MANUAL_MIC_MONITOR_MODES_URL) +
+                                MUXXX_MANUAL_MIC_MONITOR_MODES_URL) +
                         "</html>");
                 latencyCompensationWarningLabel->show();
             } else if (m_bLatencyChanged) {
@@ -1384,7 +1384,7 @@ void DlgPrefSound::checkLatencyCompensation() {
                         coloredLinkString(
                                 m_pLinkColor,
                                 kMicMonitorHintTrString,
-                                MIXXX_MANUAL_MIC_MONITOR_MODES_URL) +
+                                MUXXX_MANUAL_MIC_MONITOR_MODES_URL) +
                         "</html>");
                 latencyCompensationWarningLabel->show();
             } else {
@@ -1405,11 +1405,11 @@ bool DlgPrefSound::okayToClose() const {
     return m_configValid;
 }
 
-void DlgPrefSound::updateSampleRates(const QList<mixxx::audio::SampleRate>& sampleRates) {
+void DlgPrefSound::updateSampleRates(const QList<muxxx::audio::SampleRate>& sampleRates) {
     int currentIndex = sampleRateComboBox->currentIndex();
-    mixxx::audio::SampleRate selectedRate =
+    muxxx::audio::SampleRate selectedRate =
             sampleRateComboBox->itemData(currentIndex)
-                    .value<mixxx::audio::SampleRate>();
+                    .value<muxxx::audio::SampleRate>();
     sampleRateComboBox->clear();
     for (const auto& sampleRate : sampleRates) {
         if (sampleRate.isValid()) {

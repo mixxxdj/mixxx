@@ -1,6 +1,6 @@
 import QtQuick 2.15
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 import '../Widgets' as Widgets
 import '../Defines' as Defines
@@ -32,7 +32,7 @@ Item {
     anchors.left: parent.left
     anchors.right: parent.right
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: beatjump
         group: deckInfo.group
         key: "beatjump_size"

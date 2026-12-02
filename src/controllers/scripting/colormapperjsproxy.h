@@ -17,7 +17,7 @@ class ColorMapperJSProxy final : public QObject {
     // QMap<QRgb, QVariant>.
     Q_INVOKABLE ColorMapperJSProxy(const QVariantMap& availableColors);
 
-    // Mixxx would segfault without this if a script calls "new ColorMapper()"
+    // Muxxx would segfault without this if a script calls "new ColorMapper()"
     // This should not actually be used.
     Q_INVOKABLE ColorMapperJSProxy();
 

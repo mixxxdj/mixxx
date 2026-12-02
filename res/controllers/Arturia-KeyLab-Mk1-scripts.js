@@ -947,7 +947,7 @@ var KeyLabMk1;
 
     KeyLabMk1.init = function(id, _debugging) {
         KeyLabMk1.controller = new Controller(id);
-        writeDisplay("Welcome to Mixxx");
+        writeDisplay("Welcome to Muxxx");
     };
 
     KeyLabMk1.shutdown = function() {

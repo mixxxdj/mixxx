@@ -17,7 +17,7 @@ KONTROL1.bankIndicatorLED={bank1:0x37, bank2:0x36, bank3:0x35, bank4:0x34};//mid
 KONTROL1.defaultDeck={0:"[Channel1]", 1:"[Channel2]", 2:"[Channel3]", 3:"[Channel4]"};//default deck for each channel
 KONTROL1.altDeck={0:"[Channel2]", 1:"[Channel1]", 2:"[Channel4]", 3:"[Channel3]"};//alt deck for each channel
 KONTROL1.syncDeck={0:"[Sampler1]", 1:"[Sampler2]", 2:"[Sampler3]", 3:"[Sampler4]"};//sync deck for each channel
-KONTROL1.beatloopLengths=new Array(0,0.03125,0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32);//store loop lengths with presets in Mixxx
+KONTROL1.beatloopLengths=new Array(0,0.03125,0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32);//store loop lengths with presets in Muxxx
 
 KONTROL1.beatlooprollactive={};
 KONTROL1.beatlooprolllen={};
@@ -249,9 +249,9 @@ KONTROL1.updateLEDs = function updateLEDs(knobsonly, force) {
 
         //clear hooks
         if (KONTROL1.controls[midino]["hookSet"]===true){
-            hookgroup=KONTROL1.getGroup(control[5]);//get mixxx control group
+            hookgroup=KONTROL1.getGroup(control[5]);//get muxxx control group
             //clear the hook
-            engine.connectControl(KONTROL1.controls[midino]["hookGroup"], KONTROL1.controls[midino]["hookMixxxControl"], KONTROL1.controls[midino]["hookFunction"], true);
+            engine.connectControl(KONTROL1.controls[midino]["hookGroup"], KONTROL1.controls[midino]["hookMuxxxControl"], KONTROL1.controls[midino]["hookFunction"], true);
             KONTROL1.controls[midino]["hookSet"]=false;
             }//end if
         }
@@ -268,12 +268,12 @@ KONTROL1.updateLEDs = function updateLEDs(knobsonly, force) {
         else if (control[2]=="off"){//LED is always off
             state=0;
             }
-        else if (control[2]=="hook"){//LED is hooked to a mixxx control
+        else if (control[2]=="hook"){//LED is hooked to a muxxx control
             print("#####-----SETTING HOOK##"+hookgroup+" - "+control[3]+" - "+control[4]);
-            hookgroup=KONTROL1.getGroup(control[5]);//get mixxx control group
+            hookgroup=KONTROL1.getGroup(control[5]);//get muxxx control group
             engine.connectControl(hookgroup, control[3], control[4]);//set hook
             KONTROL1.controls[midino]["hookGroup"]=hookgroup;
-            KONTROL1.controls[midino]["hookMixxxControl"]=control[3];
+            KONTROL1.controls[midino]["hookMuxxxControl"]=control[3];
             KONTROL1.controls[midino]["hookFunction"]=control[4];
             KONTROL1.controls[midino]["hookSet"]=true;
             engine.trigger(hookgroup, control[3]);
@@ -302,7 +302,7 @@ KONTROL1.updateLEDs = function updateLEDs(knobsonly, force) {
 //connected control functions
 KONTROL1.doLogKnobLEDs = function doLogKnobLEDs(value,group,control) {
     if (KONTROL1.debug>2){print("##function: "+KONTROL1.getFunctionName())};
-    //show values of mixxx control on knob leds
+    //show values of muxxx control on knob leds
     //logarithmic scale (0 min, 4 max) - used for pregain and lo mid hi filters, for example.
     //K = 4*(V)^2
     //V = (K/4)^0.5 -- K= value coming from prog (0-4, logarithmic scale), V=value adjusted to linear 0-1
@@ -508,7 +508,7 @@ KONTROL1.toggleBinaryControl = function toggleBinaryControl(control, newstate){/
 
 KONTROL1.logKnobAdjust = function logKnobAdjust(group, control, minRange, maxRange, value){
     if (KONTROL1.debug>2){print("##function: "+KONTROL1.getFunctionName())};
-    //use a knob to adjust a mixxx control
+    //use a knob to adjust a muxxx control
     //on a logarithmic scale (0 min, 4 max)
     //K = 4*(V)^2
     //V = (K/4)^0.5 -- K= value coming from prog (0-4, logarithmic scale), V=value adjusted to linear 0-1
@@ -1221,7 +1221,7 @@ KONTROL1.getNoShiftNoModBankCode = function getNoShiftNoModBankCode() {//return 
     return outstr;
     };
 
-KONTROL1.getGroup = function getGroup(groupstr) {//return Mixxx group
+KONTROL1.getGroup = function getGroup(groupstr) {//return Muxxx group
     if (KONTROL1.debug>2){print("##function: "+KONTROL1.getFunctionName())};
 
     var outstr;
@@ -1351,8 +1351,8 @@ KONTROL1.controls[0x37]={};KONTROL1.controls[0x36]={};KONTROL1.controls[0x35]={}
 //KONTROL1.controls[midino]["bank-ooooooo"]=new Array('PressEvalStr', 'ReleaseEvalStr', 'LEDstateType', 'LEDStr1', 'LEDstr2', 'LEDstr3');
 //LEDstateType = false if control has no LED, "hook" if using connectControl, "eval" if using an eval statement to get LED state
 //LEDstateType = "off" if LED is always off, "on" if LED is always on
-//for HOOKS: LEDstr1 = mixxx control to connect to, LEDstr2 = script function
-//for HOOKS: LEDstr3 = mixxx control group - literals accepted, or "default", "sync" or "alt" = default, sync or alt deck for that channel
+//for HOOKS: LEDstr1 = muxxx control to connect to, LEDstr2 = script function
+//for HOOKS: LEDstr3 = muxxx control group - literals accepted, or "default", "sync" or "alt" = default, sync or alt deck for that channel
 //for EVAL: LEDstr1 = javascript to evaluate to get LED state, LEDstr2 and 3 are not used
 //mod = o=off I=on - order: mod1 mod2 knob1 knob2 knob3 knob4 shift
 

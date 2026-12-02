@@ -1,5 +1,5 @@
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQml.Models // DelegateChoice for Qt >= 6.9
 import Qt.labs.qmlmodels // DelegateChooser
 import QtQuick 2.12
@@ -110,7 +110,7 @@ Window {
             onWidthChanged: forceLayout()
             boundsBehavior: Flickable.StopAtBounds
 
-            model: Mixxx.ControlSortFilterModel {
+            model: Muxxx.ControlSortFilterModel {
                 id: controlModel
 
                 function toggleSortColumn(column) {

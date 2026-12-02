@@ -145,7 +145,7 @@ bool WaveformRendererPreroll::preprocessInner() {
     const int totalVSamples = m_pWaveformRenderer->getTotalVSample();
 
     const float breadth = m_pWaveformRenderer->getBreadth();
-    const int numBoxes = splitStemTracks ? mixxx::kMaxSupportedStems : 1;
+    const int numBoxes = splitStemTracks ? muxxx::kMaxSupportedStems : 1;
     const float boxBreadth = breadth / static_cast<float>(numBoxes);
     const float halfBoxBreadth = boxBreadth * 0.5f;
 

@@ -7,9 +7,9 @@
 
 namespace {
 static constexpr int kMaxDelayFrames =
-        mixxx::audio::SampleRate::kValueMax - 1;
+        muxxx::audio::SampleRate::kValueMax - 1;
 static constexpr int kDelayBufferSize =
-        mixxx::audio::SampleRate::kValueMax * mixxx::kEngineChannelOutputCount;
+        muxxx::audio::SampleRate::kValueMax * muxxx::kEngineChannelOutputCount;
 } // anonymous namespace
 
 /// The effect can produce the output signal with a specific delay caused
@@ -53,7 +53,7 @@ class EngineEffectsDelay final : public EngineObject {
         // to aware problems with a number of channels. The inner
         // EngineEffectsDelay structure works with delay samples, so the value
         // is recalculated for the EngineEffectsDelay usage.
-        m_currentDelaySamples = delayFrames * mixxx::kEngineChannelOutputCount;
+        m_currentDelaySamples = delayFrames * muxxx::kEngineChannelOutputCount;
     }
 
     /// The method delays the input buffer by the set number of samples

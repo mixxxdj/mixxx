@@ -9,7 +9,7 @@
 #include "track/trackid.h"
 #include "util/itemiterator.h"
 
-namespace mixxx {
+namespace muxxx {
 
 typedef ItemIterator<TrackId> TrackIdIterator;
 typedef ListItemIterator<TrackId> TrackIdListIterator;
@@ -17,4 +17,4 @@ typedef ListItemIterator<TrackId> TrackIdListIterator;
 typedef ItemIterator<TrackPointer> TrackPointerIterator;
 typedef ListItemIterator<TrackPointer> TrackPointerListIterator;
 
-} // namespace mixxx
+} // namespace muxxx

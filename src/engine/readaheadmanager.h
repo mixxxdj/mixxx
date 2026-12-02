@@ -37,7 +37,7 @@ class ReadAheadManager {
     virtual SINT getNextSamples(double dRate,
             CSAMPLE* buffer,
             SINT requested_samples,
-            mixxx::audio::ChannelCount channelCount);
+            muxxx::audio::ChannelCount channelCount);
 
     /// Used to add a new EngineControls that ReadAheadManager will use to decide
     /// which samples to return.
@@ -45,7 +45,7 @@ class ReadAheadManager {
     void addRateControl(RateControl* pRateControl);
 
     /// Get the current read-ahead position in samples.
-    /// unused in Mixxx, but needed for testing
+    /// unused in Muxxx, but needed for testing
     virtual inline double getPlaypos() const {
         return m_currentPosition;
     }
@@ -56,17 +56,17 @@ class ReadAheadManager {
     /// indicate that the given portion of a song is about to be read.
     virtual void hintReader(double dRate,
             gsl::not_null<HintVector*> pHintList,
-            mixxx::audio::ChannelCount channelCount);
+            muxxx::audio::ChannelCount channelCount);
 
     /// Return the position in sample
     virtual double getFilePlaypositionFromLog(
             double currentFilePlayposition,
             double numConsumedSamples);
     /// Return the position in frame
-    mixxx::audio::FramePos getFilePlaypositionFromLog(
-            mixxx::audio::FramePos currentPosition,
-            mixxx::audio::FrameDiff_t numConsumedFrames,
-            mixxx::audio::ChannelCount channelCount);
+    muxxx::audio::FramePos getFilePlaypositionFromLog(
+            muxxx::audio::FramePos currentPosition,
+            muxxx::audio::FrameDiff_t numConsumedFrames,
+            muxxx::audio::ChannelCount channelCount);
 
   private:
     /// An entry in the read log indicates the virtual playposition the read

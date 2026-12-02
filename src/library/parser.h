@@ -32,7 +32,7 @@ class Parser {
     static QList<QString> parse(const QString& playlistFile);
 
     // Resolve an absolute or relative file path
-    static mixxx::FileInfo playlistEntryToFileInfo(
+    static muxxx::FileInfo playlistEntryToFileInfo(
             const QString& playlistEntry,
             const QString& basePath = QString());
 

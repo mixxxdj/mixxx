@@ -17,7 +17,7 @@
 class Library;
 class KeyboardEventFilter;
 
-namespace mixxx {
+namespace muxxx {
 class LibraryExporter;
 namespace qml {
 
@@ -27,7 +27,7 @@ class QmlLibrarySource : public QObject {
     Q_PROPERTY(uint totalSecond MEMBER m_totalSecond CONSTANT)
     Q_PROPERTY(uint trackCount MEMBER m_trackCount CONSTANT)
     QML_NAMED_ELEMENT(LibrarySource)
-    QML_UNCREATABLE("Only accessible via Mixxx.Library.sources")
+    QML_UNCREATABLE("Only accessible via Muxxx.Library.sources")
   public:
     QmlLibrarySource(const DirectoryDAO::RootDirectoryInfo& record)
             : m_path(record.path),
@@ -46,7 +46,7 @@ class QmlLibraryScannerProxy : public QObject {
     Q_PROPERTY(bool running READ isRunning NOTIFY stateChanged)
     Q_PROPERTY(bool cancelling READ isCancelling NOTIFY stateChanged)
     QML_NAMED_ELEMENT(LibraryScanner)
-    QML_UNCREATABLE("Only accessible via Mixxx.Library.scanner")
+    QML_UNCREATABLE("Only accessible via Muxxx.Library.scanner")
   public:
     QmlLibraryScannerProxy(
             LibraryScanner* libraryScanner,
@@ -91,9 +91,9 @@ class QmlLibraryScannerProxy : public QObject {
 
 class QmlLibraryProxy : public QObject {
     Q_OBJECT
-    Q_PROPERTY(mixxx::qml::QmlLibraryTrackListModel* model MEMBER m_pModelProperty CONSTANT)
-    Q_PROPERTY(QQmlListProperty<mixxx::qml::QmlLibrarySource> sources READ sources CONSTANT)
-    Q_PROPERTY(mixxx::qml::QmlLibraryScannerProxy* scanner MEMBER m_pScanner CONSTANT)
+    Q_PROPERTY(muxxx::qml::QmlLibraryTrackListModel* model MEMBER m_pModelProperty CONSTANT)
+    Q_PROPERTY(QQmlListProperty<muxxx::qml::QmlLibrarySource> sources READ sources CONSTANT)
+    Q_PROPERTY(muxxx::qml::QmlLibraryScannerProxy* scanner MEMBER m_pScanner CONSTANT)
     Q_PROPERTY(bool libraryScanActive READ libraryScanActive NOTIFY libraryScanActiveChanged)
     Q_PROPERTY(bool enginePrimeExportAvailable READ enginePrimeExportAvailable CONSTANT)
     Q_PROPERTY(QString waveformCacheDiskUsage READ waveformCacheDiskUsage NOTIFY
@@ -163,11 +163,11 @@ class QmlLibraryProxy : public QObject {
                 &QmlLibraryProxy::sources_clear};
     }
 
-    Q_INVOKABLE mixxx::qml::QmlLibraryProxy::AddResult addSource(const QUrl& newPath);
-    Q_INVOKABLE mixxx::qml::QmlLibraryProxy::RemoveResult removeSource(
+    Q_INVOKABLE muxxx::qml::QmlLibraryProxy::AddResult addSource(const QUrl& newPath);
+    Q_INVOKABLE muxxx::qml::QmlLibraryProxy::RemoveResult removeSource(
             const QUrl& oldPath,
-            mixxx::qml::QmlLibraryProxy::SourceRemovalType type);
-    Q_INVOKABLE mixxx::qml::QmlLibraryProxy::RelocateResult relinkSource(
+            muxxx::qml::QmlLibraryProxy::SourceRemovalType type);
+    Q_INVOKABLE muxxx::qml::QmlLibraryProxy::RelocateResult relinkSource(
             const QUrl& oldPath, const QUrl& newPath);
 
     static void registerKeyboardEventFilter(std::shared_ptr<KeyboardEventFilter> pKeyboard) {
@@ -185,7 +185,7 @@ class QmlLibraryProxy : public QObject {
     }
     bool enginePrimeExportAvailable() const;
 
-    Q_INVOKABLE void analyze(const mixxx::qml::QmlTrackProxy* track) const;
+    Q_INVOKABLE void analyze(const muxxx::qml::QmlTrackProxy* track) const;
     Q_INVOKABLE void createCrate();
     Q_INVOKABLE void createPlaylist();
     Q_INVOKABLE void exportLibrary();
@@ -194,23 +194,23 @@ class QmlLibraryProxy : public QObject {
     Q_INVOKABLE void searchInTracksLibrary();
     Q_INVOKABLE void showAutoDJ();
     Q_INVOKABLE QString deckHotcueLabel(
-            mixxx::qml::QmlTrackProxy* track,
+            muxxx::qml::QmlTrackProxy* track,
             int hotcueNumber) const;
     Q_INVOKABLE bool setDeckHotcueLabel(
-            mixxx::qml::QmlTrackProxy* track,
+            muxxx::qml::QmlTrackProxy* track,
             int hotcueNumber,
             const QString& label);
     Q_INVOKABLE bool setDeckHotcueType(
-            mixxx::qml::QmlTrackProxy* track,
+            muxxx::qml::QmlTrackProxy* track,
             const QString& group,
             int hotcueNumber,
             const QString& action);
-    Q_INVOKABLE mixxx::qml::QmlLibraryProxy::JumpDirection deckHotcueJumpDirection(
-            mixxx::qml::QmlTrackProxy* track,
+    Q_INVOKABLE muxxx::qml::QmlLibraryProxy::JumpDirection deckHotcueJumpDirection(
+            muxxx::qml::QmlTrackProxy* track,
             const QString& group,
             int hotcueNumber) const;
     Q_INVOKABLE void cleanupDeckHotcuePopup(
-            mixxx::qml::QmlTrackProxy* track,
+            muxxx::qml::QmlTrackProxy* track,
             int hotcueNumber);
 
   signals:
@@ -238,9 +238,9 @@ class QmlLibraryProxy : public QObject {
     static void sources_clear(QQmlListProperty<QmlLibrarySource>* property);
     static inline std::shared_ptr<KeyboardEventFilter> s_pKeyboard;
 #ifdef __ENGINEPRIME__
-    std::unique_ptr<mixxx::LibraryExporter> m_pLibraryExporter;
+    std::unique_ptr<muxxx::LibraryExporter> m_pLibraryExporter;
 #endif
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

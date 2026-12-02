@@ -17,7 +17,7 @@
 class ScannerGlobal {
   public:
     ScannerGlobal(const QSet<QString>& trackLocations,
-            const QHash<QString, mixxx::cache_key_t>& directoryHashes,
+            const QHash<QString, muxxx::cache_key_t>& directoryHashes,
             const QRegularExpression& supportedExtensionsMatcher,
             const QRegularExpression& supportedCoverExtensionsMatcher,
             const QStringList& directoriesBlacklist)
@@ -42,9 +42,9 @@ class ScannerGlobal {
         return m_trackLocations.contains(trackLocation);
     }
 
-    // Returns the directory hash if it exists or mixxx::invalidCacheKey() if it doesn't.
-    mixxx::cache_key_t directoryHashInDatabase(const QString& directoryPath) const {
-        return m_directoryHashes.value(directoryPath, mixxx::invalidCacheKey());
+    // Returns the directory hash if it exists or muxxx::invalidCacheKey() if it doesn't.
+    muxxx::cache_key_t directoryHashInDatabase(const QString& directoryPath) const {
+        return m_directoryHashes.value(directoryPath, muxxx::invalidCacheKey());
     }
 
     bool directoryBlacklisted(const QString& directoryPath) const {
@@ -66,12 +66,12 @@ class ScannerGlobal {
         }
     }
 
-    void addUnhashedDir(const mixxx::FileAccess& dirAccess) {
+    void addUnhashedDir(const muxxx::FileAccess& dirAccess) {
         const auto locker = QMutexLocker(&m_directoriesUnhashedMutex);
         m_directoriesUnhashed.append(dirAccess);
     }
 
-    const QList<mixxx::FileAccess>& unhashedDirs() const {
+    const QList<muxxx::FileAccess>& unhashedDirs() const {
         // no need for locking here, because it is only used
         // when only one using thread is around.
         return m_directoriesUnhashed;
@@ -136,7 +136,7 @@ class ScannerGlobal {
     }
 
     // Elapsed time since startTimer was called.
-    mixxx::Duration timerElapsed() {
+    muxxx::Duration timerElapsed() {
         return m_timer.elapsed();
     }
 
@@ -165,7 +165,7 @@ class ScannerGlobal {
     TaskWatcher m_watcher;
 
     QSet<QString> m_trackLocations;
-    QHash<QString, mixxx::cache_key_t> m_directoryHashes;
+    QHash<QString, muxxx::cache_key_t> m_directoryHashes;
 
     mutable QMutex m_supportedExtensionsMatcherMutex;
     QRegularExpression m_supportedExtensionsMatcher;
@@ -183,7 +183,7 @@ class ScannerGlobal {
     // discovered directories, they are scanned in a
     // second run to avoid swapping between duplicated tracks
     mutable QMutex m_directoriesUnhashedMutex;
-    QList<mixxx::FileAccess> m_directoriesUnhashed;
+    QList<muxxx::FileAccess> m_directoriesUnhashed;
 
     // Typically there are 1 to 2 entries in the blacklist so a O(n) search in a
     // QList may have better constant factors than a O(1) QSet check. However,

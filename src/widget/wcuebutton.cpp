@@ -15,7 +15,7 @@
 #include "util/defs.h"
 #include "util/dnd.h"
 
-using namespace mixxx::hotcuedrag;
+using namespace muxxx::hotcuedrag;
 
 WCueButton::WCueButton(QWidget* pParent, const QString& group)
         : WPushButton(pParent),

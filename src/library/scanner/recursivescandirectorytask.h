@@ -13,13 +13,13 @@ class RecursiveScanDirectoryTask : public ScannerTask {
   public:
     RecursiveScanDirectoryTask(LibraryScanner* pScanner,
             const ScannerGlobalPointer& scannerGlobal,
-            const mixxx::FileAccess&& dirAccess,
+            const muxxx::FileAccess&& dirAccess,
             bool scanUnhashed);
     ~RecursiveScanDirectoryTask() override = default;
 
     void run() override;
 
   private:
-    const mixxx::FileAccess m_dirAccess;
+    const muxxx::FileAccess m_dirAccess;
     const bool m_scanUnhashed;
 };

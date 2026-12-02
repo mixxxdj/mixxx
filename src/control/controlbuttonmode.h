@@ -3,7 +3,7 @@
 // required for Qt-Macros
 #include <qobjectdefs.h>
 
-namespace mixxx {
+namespace muxxx {
 
 namespace control {
 
@@ -20,4 +20,4 @@ enum class ButtonMode {
 Q_ENUM_NS(ButtonMode);
 
 } // namespace control
-} // namespace mixxx
+} // namespace muxxx

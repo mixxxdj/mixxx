@@ -7,7 +7,7 @@
 #include "moc_qmlautoreload.cpp"
 #include "util/autofilereloader.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace qml {
 
@@ -30,4 +30,4 @@ QUrl QmlAutoReload::intercept(const QUrl& url, QQmlAbstractUrlInterceptor::DataT
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

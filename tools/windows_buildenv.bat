@@ -2,7 +2,7 @@
 SETLOCAL ENABLEDELAYEDEXPANSION
 
 CALL :REALPATH "%~dp0\.."
-SET MIXXX_ROOT=%RETVAL%
+SET MUXXX_ROOT=%RETVAL%
 
 REM Detect host architecture
 IF /I "%PROCESSOR_ARCHITECTURE%"=="AMD64" (
@@ -21,15 +21,15 @@ IF NOT DEFINED PLATFORM (
 )
 
 IF NOT DEFINED BUILDENV_BASEPATH (
-    SET BUILDENV_BASEPATH=%MIXXX_ROOT%\buildenv
+    SET BUILDENV_BASEPATH=%MUXXX_ROOT%\buildenv
 )
 
 IF NOT DEFINED BUILD_ROOT (
-    SET BUILD_ROOT=%MIXXX_ROOT%\build
+    SET BUILD_ROOT=%MUXXX_ROOT%\build
 )
 
 IF NOT DEFINED INSTALL_ROOT (
-    SET INSTALL_ROOT=%MIXXX_ROOT%\install
+    SET INSTALL_ROOT=%MUXXX_ROOT%\install
 )
 
 IF /I "%PLATFORM%"=="arm64" (
@@ -74,7 +74,7 @@ IF "%~1"=="" (
 )
 
 REM Make These permanent, not local to the batch script.
-ENDLOCAL & SET "MIXXX_VCPKG_ROOT=%MIXXX_VCPKG_ROOT%" & SET "VCPKG_DEFAULT_TRIPLET=%VCPKG_DEFAULT_TRIPLET%" & SET "X_VCPKG_APPLOCAL_DEPS_INSTALL=%X_VCPKG_APPLOCAL_DEPS_INSTALL%" & SET "CMAKE_GENERATOR=%CMAKE_GENERATOR%" & SET "BUILDENV_BASEPATH=%BUILDENV_BASEPATH%" & SET "BUILDENV_URL=%BUILDENV_URL%" & SET "BUILDENV_SHA256=%BUILDENV_SHA256%"
+ENDLOCAL & SET "MUXXX_VCPKG_ROOT=%MUXXX_VCPKG_ROOT%" & SET "VCPKG_DEFAULT_TRIPLET=%VCPKG_DEFAULT_TRIPLET%" & SET "X_VCPKG_APPLOCAL_DEPS_INSTALL=%X_VCPKG_APPLOCAL_DEPS_INSTALL%" & SET "CMAKE_GENERATOR=%CMAKE_GENERATOR%" & SET "BUILDENV_BASEPATH=%BUILDENV_BASEPATH%" & SET "BUILDENV_URL=%BUILDENV_URL%" & SET "BUILDENV_SHA256=%BUILDENV_SHA256%"
 
 EXIT /B 0
 
@@ -88,19 +88,19 @@ EXIT /B 0
     SET BUILDENV_PATH=%BUILDENV_BASEPATH%\%BUILDENV_NAME%
     ECHO ^Build environment path: !BUILDENV_PATH!
 
-    SET "MIXXX_VCPKG_ROOT=!BUILDENV_PATH!"
+    SET "MUXXX_VCPKG_ROOT=!BUILDENV_PATH!"
     SET "CMAKE_GENERATOR=Ninja"
     SET "CMAKE_PREFIX_PATH=!BUILDENV_PATH!\installed\!VCPKG_TARGET_TRIPLET!"
 
     ECHO ^Environment Variables:
-    ECHO ^- MIXXX_VCPKG_ROOT='!MIXXX_VCPKG_ROOT!'
+    ECHO ^- MUXXX_VCPKG_ROOT='!MUXXX_VCPKG_ROOT!'
     ECHO ^- CMAKE_GENERATOR='!CMAKE_GENERATOR!'
     ECHO ^- BUILDENV_BASEPATH='!BUILDENV_BASEPATH!'
     ECHO ^- BUILDENV_URL='!BUILDENV_URL!'
     ECHO ^- BUILDENV_SHA256='!BUILDENV_SHA256!'
 
     IF DEFINED GITHUB_ENV (
-        ECHO MIXXX_VCPKG_ROOT=!MIXXX_VCPKG_ROOT!>>!GITHUB_ENV!
+        ECHO MUXXX_VCPKG_ROOT=!MUXXX_VCPKG_ROOT!>>!GITHUB_ENV!
         ECHO CMAKE_GENERATOR=!CMAKE_GENERATOR!>>!GITHUB_ENV!
         ECHO VCPKG_TARGET_TRIPLET=!VCPKG_TARGET_TRIPLET!>>!GITHUB_ENV!
         ECHO BUILDENV_BASEPATH=!BUILDENV_BASEPATH!>>!GITHUB_ENV!
@@ -159,7 +159,7 @@ EXIT /B 0
 
 :GENERATE_CMakeSettings_JSON
 REM Generate CMakeSettings.json which is read by MS Visual Studio to determine the supported CMake build environments
-    SET CMakeSettings=%MIXXX_ROOT%\CMakeSettings.json
+    SET CMakeSettings=%MUXXX_ROOT%\CMakeSettings.json
     IF EXIST "%CMakeSettings%" (
         REM Use PowerShell to generate timestamp (wmic removed on Win11 25H2)
         for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMddHHmmss"') do set DateTime=%%i
@@ -173,7 +173,7 @@ REM Generate CMakeSettings.json which is read by MS Visual Studio to determine t
     REM Start with a UTF-8-BOM
     REM Correct values are EF BB BF (&iuml; &raquo; &iquest;)
     REM Make sure the BOM is not removed from UTF-8-BOM.txt
-    copy "%MIXXX_ROOT%\tools\UTF-8-BOM.txt" "%CMakeSettings%"
+    copy "%MUXXX_ROOT%\tools\UTF-8-BOM.txt" "%CMakeSettings%"
     CALL :SETUTF8CONSOLE
 
     >>"%CMakeSettings%" echo {
@@ -191,7 +191,7 @@ REM Generate CMakeSettings.json which is read by MS Visual Studio to determine t
 
     echo ^You can now open CMakeSetting.json from Visual Studio
     echo ^or configure cmake from the command line in an EMPTY build directory via:
-    echo ^cmake -DCMAKE_TOOLCHAIN_FILE=!MIXXX_VCPKG_ROOT!\scripts\buildsystems\vcpkg.cmake %MIXXX_ROOT%
+    echo ^cmake -DCMAKE_TOOLCHAIN_FILE=!MUXXX_VCPKG_ROOT!\scripts\buildsystems\vcpkg.cmake %MUXXX_ROOT%
 
     CALL :RESTORECONSOLE %OLDCODEPAGE%
     GOTO :EOF
@@ -206,12 +206,12 @@ REM Generate CMakeSettings.json which is read by MS Visual Studio to determine t
     REM <compiler>_<architecture>_<host_arch>
     >>"%CMakeSettings%" echo       "inheritEnvironments": [ "msvc_!PLATFORM!_!HOST_ARCH!" ],
     >>"%CMakeSettings%" echo       "installRoot": "!INSTALL_ROOT:\=\\!\\${name}",
-    >>"%CMakeSettings%" echo       "cmakeToolchain": "!MIXXX_VCPKG_ROOT:\=\\!\\scripts\\buildsystems\\vcpkg.cmake",
+    >>"%CMakeSettings%" echo       "cmakeToolchain": "!MUXXX_VCPKG_ROOT:\=\\!\\scripts\\buildsystems\\vcpkg.cmake",
     REM <platform>-<compiler>-<architecture>
     >>"%CMakeSettings%" echo       "intelliSenseMode": "windows-msvc-!PLATFORM!",
     >>"%CMakeSettings%" echo       "variables": [
     SET variableElementTermination=,
-    CALL :AddCMakeVar2CMakeSettings_JSON "MIXXX_VCPKG_ROOT"                   "STRING"   "!MIXXX_VCPKG_ROOT:\=\\!"
+    CALL :AddCMakeVar2CMakeSettings_JSON "MUXXX_VCPKG_ROOT"                   "STRING"   "!MUXXX_VCPKG_ROOT:\=\\!"
     CALL :AddCMakeVar2CMakeSettings_JSON "BUILDENV_BASEPATH"                  "STRING"   "!BUILDENV_BASEPATH:\=\\!"
     CALL :AddCMakeVar2CMakeSettings_JSON "BUILDENV_URL"                       "STRING"   "!BUILDENV_URL!"
     CALL :AddCMakeVar2CMakeSettings_JSON "BUILDENV_SHA256"                    "STRING"   "!BUILDENV_SHA256:\=\\!"

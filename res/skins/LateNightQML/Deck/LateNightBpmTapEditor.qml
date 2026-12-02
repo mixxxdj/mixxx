@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../LateNightTheme"
 
 Item {
@@ -104,37 +104,37 @@ Item {
         switchMode("listen");
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: tempoTapProxy
         group: root.group
         key: "tempo_tap"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: bpmTapProxy
         group: root.group
         key: "bpm_tap"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedProxy
         group: root.group
         key: "track_loaded"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: bpmProxy
         group: root.group
         key: "bpm"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: fileBpmProxy
         group: root.group
         key: "file_bpm"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: rateRatioProxy
         group: root.group
         key: "rate_ratio"

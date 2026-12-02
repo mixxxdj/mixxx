@@ -1,5 +1,5 @@
 import ".." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import Qt5Compat.GraphicalEffects
 import QtQuick 2.12
 import QtQuick.Shapes
@@ -13,7 +13,7 @@ Rectangle {
 
     property list<string> availableData: ["none", "title", "year", "time", "artist", "rating"]
     readonly property var currentTrack: deckPlayer?.currentTrack
-    property var deckPlayer: Mixxx.PlayerManager.getPlayer(group)
+    property var deckPlayer: Muxxx.PlayerManager.getPlayer(group)
     property bool editMode: false
     required property string group
     property color lineColor: Theme.deckLineColor
@@ -109,13 +109,13 @@ Rectangle {
                 visible: root.width > 450
                 item.text: time.text
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: durationControl
 
                     group: root.group
                     key: "duration"
                 }
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: playPositionControl
 
                     group: root.group
@@ -124,9 +124,9 @@ Rectangle {
 
                 TrackTime {
                     id: time
-                    display: Mixxx.Config.controlPositionDisplay
+                    display: Muxxx.Config.controlPositionDisplay
                     elapsed: durationControl.value * playPositionControl.value
-                    mode: Mixxx.Config.controlTimeFormat
+                    mode: Muxxx.Config.controlTimeFormat
                     remaining: durationControl.value * (1 - playPositionControl.value)
                     visible: false
                 }
@@ -147,7 +147,7 @@ Rectangle {
                 Layout.preferredWidth: index == 0 ? 0 : rightColumnWidth
                 visible: root.width > 400
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: rateRatioControl
 
                     group: root.group

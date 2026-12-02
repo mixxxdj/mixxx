@@ -9,7 +9,7 @@ namespace {
 constexpr bool kEnableTraceLogging = false;
 
 inline
-void logTrace(const mixxx::Logger& log, const char* msg) {
+void logTrace(const muxxx::Logger& log, const char* msg) {
     if (kEnableTraceLogging) {
         log.trace() << (msg);
     }

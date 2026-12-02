@@ -60,9 +60,9 @@ DlgPrefControllers::DlgPrefControllers(DlgPreferences* pPreferences,
     txt_midithrough->setText(tr(
             "%1 is a virtual controller that allows to use e.g. the 'MIDI for light' "
             "mapping.<br/>"
-            "You need to restart Mixxx in order to enable it.<br/>"
+            "You need to restart Muxxx in order to enable it.<br/>"
             "<b>Note:</b> mappings meant for physical controllers can cause issues and "
-            "even render the Mixxx GUI unresponsive when being loaded to %1.")
+            "even render the Muxxx GUI unresponsive when being loaded to %1.")
                     .arg(kMidiThroughPortPrefix));
 #else
     line_midithrough->hide();
@@ -73,8 +73,8 @@ DlgPrefControllers::DlgPrefControllers(DlgPreferences* pPreferences,
     // Setting the description text here instead of in the ui file allows to paste
     // a formatted link (text color is a more readable blend of text color and original link color).
     txtMappingsOverview->setText(tr(
-            "Mixxx uses \"mappings\" to connect messages from your controller to "
-            "controls in Mixxx. If you do not see a mapping for your controller "
+            "Muxxx uses \"mappings\" to connect messages from your controller to "
+            "controls in Muxxx. If you do not see a mapping for your controller "
             "in the \"Load Mapping\" menu when you click on your controller on the "
             "left sidebar, you may be able to download one online from the %1. "
             "Place the XML (.xml) and Javascript (.js) file(s) in the \"User Mapping "
@@ -84,28 +84,28 @@ DlgPrefControllers::DlgPrefControllers(DlgPreferences* pPreferences,
             "\"User Mapping Folder\" then click the Reload button.")
                     .arg(coloredLinkString(
                             m_pLinkColor,
-                            QStringLiteral("Mixxx Controller Forums"),
-                            MIXXX_CONTROLLER_FORUMS_URL)));
+                            QStringLiteral("Muxxx Controller Forums"),
+                            MUXXX_CONTROLLER_FORUMS_URL)));
 
     txtHardwareCompatibility->setText(coloredLinkString(
             m_pLinkColor,
-            tr("Mixxx DJ Hardware Guide"),
-            MIXXX_WIKI_HARDWARE_COMPATIBILITY_URL));
+            tr("Muxxx DJ Hardware Guide"),
+            MUXXX_WIKI_HARDWARE_COMPATIBILITY_URL));
 
     txtControllerForums->setText(coloredLinkString(
             m_pLinkColor,
-            QStringLiteral("Mixxx Controller Forums"),
-            MIXXX_CONTROLLER_FORUMS_URL));
+            QStringLiteral("Muxxx Controller Forums"),
+            MUXXX_CONTROLLER_FORUMS_URL));
 
     txtControllerMappingFormat->setText(coloredLinkString(
             m_pLinkColor,
             tr("MIDI Mapping File Format"),
-            MIXXX_WIKI_CONTROLLER_MAPPING_FORMAT_URL));
+            MUXXX_WIKI_CONTROLLER_MAPPING_FORMAT_URL));
 
     txtControllerScripting->setText(coloredLinkString(
             m_pLinkColor,
             tr("MIDI Scripting with Javascript"),
-            MIXXX_WIKI_MIDI_SCRIPTING_URL));
+            MUXXX_WIKI_MIDI_SCRIPTING_URL));
 }
 
 DlgPrefControllers::~DlgPrefControllers() {
@@ -113,7 +113,7 @@ DlgPrefControllers::~DlgPrefControllers() {
 }
 
 void DlgPrefControllers::openLocalFile(const QString& file) {
-    mixxx::DesktopHelper::openUrl(QUrl::fromLocalFile(file));
+    muxxx::DesktopHelper::openUrl(QUrl::fromLocalFile(file));
 }
 
 void DlgPrefControllers::slotUpdate() {
@@ -138,7 +138,7 @@ void DlgPrefControllers::slotResetToDefaults() {
 }
 
 QUrl DlgPrefControllers::helpUrl() const {
-    return QUrl(MIXXX_MANUAL_CONTROLLERS_URL);
+    return QUrl(MUXXX_MANUAL_CONTROLLERS_URL);
 }
 
 bool DlgPrefControllers::handleTreeItemClick(QTreeWidgetItem* clickedItem) {
@@ -167,7 +167,7 @@ void DlgPrefControllers::rescanControllers() {
 }
 
 void DlgPrefControllers::destroyControllerWidgets() {
-    // NOTE: this assumes that the list of controllers does not change during the lifetime of Mixxx.
+    // NOTE: this assumes that the list of controllers does not change during the lifetime of Muxxx.
     // This is currently true, but once we support hotplug, we will need better lifecycle management
     // to keep this dialog and the controllermanager consistent.
     QList<Controller*> controllerList =

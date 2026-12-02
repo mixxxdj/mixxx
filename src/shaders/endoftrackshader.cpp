@@ -1,6 +1,6 @@
 #include "shaders/endoftrackshader.h"
 
-using namespace mixxx;
+using namespace muxxx;
 
 void EndOfTrackShader::init() {
     QString vertexShaderCode = QStringLiteral(R"--(

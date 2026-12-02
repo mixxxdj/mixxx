@@ -13,7 +13,7 @@
 RecursiveScanDirectoryTask::RecursiveScanDirectoryTask(
         LibraryScanner* pScanner,
         const ScannerGlobalPointer& scannerGlobal,
-        const mixxx::FileAccess&& dirAccess,
+        const muxxx::FileAccess&& dirAccess,
         bool scanUnhashed)
         : ScannerTask(pScanner, scannerGlobal),
           m_dirAccess(std::move(dirAccess)),
@@ -43,7 +43,7 @@ void RecursiveScanDirectoryTask::run() {
 
     std::list<QFileInfo> filesToImport;
     std::list<QFileInfo> possibleCovers;
-    std::list<mixxx::FileInfo> dirsToScan;
+    std::list<muxxx::FileInfo> dirsToScan;
     QStringList presentTrackLocations;
 
     QCryptographicHash hasher(QCryptographicHash::Sha256);
@@ -69,7 +69,7 @@ void RecursiveScanDirectoryTask::run() {
                 // so the unchanged-hash path can clear fs_deleted only for
                 // files that are still physically present in this directory.
                 presentTrackLocations.append(
-                        mixxx::FileInfo(currentFileInfo).location());
+                        muxxx::FileInfo(currentFileInfo).location());
             } else {
                 const QRegularExpressionMatch supportedCoverExtensionsMatch =
                         supportedCoverExtensionsRegex.match(fileName);
@@ -84,18 +84,18 @@ void RecursiveScanDirectoryTask::run() {
                 // Art Folder since it is probably a waste of time.
                 continue;
             }
-            dirsToScan.push_back(mixxx::FileInfo(std::move(currentFileInfo)));
+            dirsToScan.push_back(muxxx::FileInfo(std::move(currentFileInfo)));
         }
     }
 
     // Calculate a hash of the directory's file list.
-    const mixxx::cache_key_t newHash = mixxx::cacheKeyFromMessageDigest(hasher.result());
+    const muxxx::cache_key_t newHash = muxxx::cacheKeyFromMessageDigest(hasher.result());
 
     QString dirLocation = m_dirAccess.info().location();
 
     // Try to retrieve a hash from the last time that directory was scanned.
-    const mixxx::cache_key_t prevHash = m_scannerGlobal->directoryHashInDatabase(dirLocation);
-    const bool prevHashExists = mixxx::isValidCacheKey(prevHash);
+    const muxxx::cache_key_t prevHash = m_scannerGlobal->directoryHashInDatabase(dirLocation);
+    const bool prevHashExists = muxxx::isValidCacheKey(prevHash);
 
     if (prevHashExists || m_scanUnhashed) {
         // Compare the hashes, and if they don't match, rescan the files in that
@@ -123,7 +123,7 @@ void RecursiveScanDirectoryTask::run() {
     }
 
     // Process all of the sub-directories.
-    for (const mixxx::FileInfo& dirInfo : dirsToScan) {
+    for (const muxxx::FileInfo& dirInfo : dirsToScan) {
         // Atomically test and mark the directory as scanned to avoid
         // that the same directory is scanned multiple times by different
         // tasks.
@@ -132,7 +132,7 @@ void RecursiveScanDirectoryTask::run() {
                     new RecursiveScanDirectoryTask(
                             m_pScanner,
                             m_scannerGlobal,
-                            mixxx::FileAccess(dirInfo, m_dirAccess.token()),
+                            muxxx::FileAccess(dirInfo, m_dirAccess.token()),
                             m_scanUnhashed));
         }
     }

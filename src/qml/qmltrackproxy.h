@@ -14,7 +14,7 @@
 #include "track/track_decl.h"
 #include "util/parented_ptr.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlTrackProxy : public QObject {
@@ -41,14 +41,14 @@ class QmlTrackProxy : public QObject {
     Q_PROPERTY(QUrl coverArtUrl READ getCoverArtUrl NOTIFY coverArtUrlChanged)
     Q_PROPERTY(QUrl trackLocationUrl READ getTrackLocationUrl NOTIFY trackLocationUrlChanged)
 
-    Q_PROPERTY(mixxx::qml::QmlBeatsModel* beatsModel READ getBeatsModel CONSTANT);
-    Q_PROPERTY(mixxx::qml::QmlCuesModel* hotcuesModel READ getCuesModel CONSTANT);
+    Q_PROPERTY(muxxx::qml::QmlBeatsModel* beatsModel READ getBeatsModel CONSTANT);
+    Q_PROPERTY(muxxx::qml::QmlCuesModel* hotcuesModel READ getCuesModel CONSTANT);
 #ifdef __STEM__
-    Q_PROPERTY(mixxx::qml::QmlStemsModel* stemsModel READ getStemsModel CONSTANT);
+    Q_PROPERTY(muxxx::qml::QmlStemsModel* stemsModel READ getStemsModel CONSTANT);
 #endif
 
     QML_NAMED_ELEMENT(Track)
-    QML_UNCREATABLE("Only accessible via Mixxx.PlayerManager and Mixxx.Library")
+    QML_UNCREATABLE("Only accessible via Muxxx.PlayerManager and Muxxx.Library")
   public:
     explicit QmlTrackProxy(TrackPointer track, QObject* parent = nullptr);
 
@@ -145,6 +145,6 @@ class QmlTrackProxy : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_METATYPE(mixxx::qml::QmlTrackProxy*)
+Q_DECLARE_METATYPE(muxxx::qml::QmlTrackProxy*)

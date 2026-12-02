@@ -5,7 +5,7 @@
 #include "moc_qmlcuesmodel.cpp"
 #include "track/cue.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 namespace {
 const QHash<int, QByteArray> kRoleNames = {
@@ -80,4 +80,4 @@ QVariant QmlCuesModel::get(int row) const {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

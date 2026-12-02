@@ -1,6 +1,6 @@
 #include "shaders/slipmodeshader.h"
 
-using namespace mixxx;
+using namespace muxxx;
 
 void SlipModeShader::init() {
     QString vertexShaderCode = QStringLiteral(R"--(

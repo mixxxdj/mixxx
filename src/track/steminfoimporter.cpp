@@ -12,11 +12,11 @@
 
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
-const mixxx::Logger kLogger("StemInfoImporter");
+const muxxx::Logger kLogger("StemInfoImporter");
 constexpr int kSupportedStemVersion = 1;
 const QStringList kStemMimes = {"audio/mp4", "audio/m4a", "audio/x-m4a", "video/mp4"};
 // STEM file are usually detected by probing the specific stem atom contained in
@@ -211,14 +211,14 @@ QList<StemInfo> StemInfoImporter::importStemInfos(
 
     // Extract DSP information
     // TODO(XXX) DSP only contains a limiter and a compressor effect, which
-    // Mixxx doesn't have yet. Parse and implement when supported
+    // Muxxx doesn't have yet. Parse and implement when supported
     auto masteringDsp = json.value("mastering_dsp").toObject();
     auto compressor = masteringDsp.value("compressor").toObject();
     auto limiter = masteringDsp.value("limiter").toObject();
 
     if (compressor.value("enabled").toBool() || limiter.value("enabled").toBool()) {
         kLogger.debug() << "The STEM manifest is requesting DSP effects but "
-                           "this isn't supported by Mixxx yet.";
+                           "this isn't supported by Muxxx yet.";
     }
 
     file.close();
@@ -226,4 +226,4 @@ QList<StemInfo> StemInfoImporter::importStemInfos(
     return stemsList;
 }
 
-} // namespace mixxx
+} // namespace muxxx

@@ -14,7 +14,7 @@
 class ControlObject;
 class LaunchImage;
 
-namespace mixxx {
+namespace muxxx {
 
 class CoreServices;
 
@@ -48,7 +48,7 @@ class Skin {
     virtual QWidget* loadSkin(QWidget* pParent,
             UserSettingsPointer pConfig,
             QSet<ControlObject*>* pSkinCreatedControls,
-            mixxx::CoreServices* pCoreServices) const = 0;
+            muxxx::CoreServices* pCoreServices) const = 0;
 
     virtual QString mainQmlFilePath() const {
         return QString();
@@ -58,4 +58,4 @@ class Skin {
 typedef std::shared_ptr<Skin> SkinPointer;
 
 } // namespace skin
-} // namespace mixxx
+} // namespace muxxx

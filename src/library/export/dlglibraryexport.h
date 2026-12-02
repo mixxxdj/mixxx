@@ -15,12 +15,12 @@ class TrackCollectionManager;
 class QWidget;
 class CrateId;
 
-namespace mixxx {
+namespace muxxx {
 
 struct EnginePrimeExportRequest;
 
 /// The DlgLibraryExport class is a UI window that gathers information from
-/// the user about how they would like to export the Mixxx library.
+/// the user about how they would like to export the Muxxx library.
 ///
 /// Currently, the dialog only supports exporting to the Engine Library format,
 /// but in future it is expected that this dialog could be expanded to include
@@ -46,7 +46,7 @@ class DlgLibraryExport : public QDialog {
     /// The startEnginePrimeExport signal is emitted when sufficient information
     /// has been gathered from the user to kick off an Engine DJ export, and
     /// details of the request are provided as part of the signal.
-    void startEnginePrimeExport(QSharedPointer<mixxx::EnginePrimeExportRequest>);
+    void startEnginePrimeExport(QSharedPointer<muxxx::EnginePrimeExportRequest>);
 
   private slots:
     void browseExportDirectory();
@@ -67,4 +67,4 @@ class DlgLibraryExport : public QDialog {
     parented_ptr<QLabel> m_pExistingDatabaseLabel;
 };
 
-} // namespace mixxx
+} // namespace muxxx

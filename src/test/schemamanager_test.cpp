@@ -3,21 +3,21 @@
 #include <QSqlQuery>
 
 #include "library/dao/settingsdao.h"
-#include "test/mixxxdbtest.h"
+#include "test/muxxxdbtest.h"
 
-class SchemaManagerTest : public MixxxDbTest {};
+class SchemaManagerTest : public MuxxxDbTest {};
 
 TEST_F(SchemaManagerTest, UpgradeFromPreviousToNextVersion) {
     // Verify that all schema migrations work as expected
     for (int currentVersion = 0;
-            currentVersion < MixxxDb::kRequiredSchemaVersion;
+            currentVersion < MuxxxDb::kRequiredSchemaVersion;
             ++currentVersion) {
         const auto targetVersion = currentVersion + 1;
         SchemaManager schemaManager(dbConnection());
 
         {
             const auto result = schemaManager.upgradeToSchemaVersion(
-                    targetVersion, MixxxDb::kDefaultSchemaFile);
+                    targetVersion, MuxxxDb::kDefaultSchemaFile);
             EXPECT_EQ(SchemaManager::Result::UpgradeSucceeded, result);
             EXPECT_EQ(targetVersion, schemaManager.readCurrentVersion());
             EXPECT_EQ(targetVersion, schemaManager.readLastUsedVersion());
@@ -25,7 +25,7 @@ TEST_F(SchemaManagerTest, UpgradeFromPreviousToNextVersion) {
 
         {
             const auto result = schemaManager.upgradeToSchemaVersion(
-                    targetVersion, MixxxDb::kDefaultSchemaFile);
+                    targetVersion, MuxxxDb::kDefaultSchemaFile);
             EXPECT_EQ(SchemaManager::Result::CurrentVersion, result);
             EXPECT_EQ(targetVersion, schemaManager.readCurrentVersion());
             EXPECT_EQ(targetVersion, schemaManager.readLastUsedVersion());
@@ -41,7 +41,7 @@ TEST_F(SchemaManagerTest, UpgradeFromPreviousToNextVersion) {
 
         {
             const auto result = schemaManager.upgradeToSchemaVersion(
-                    minCompatibleVersion, MixxxDb::kDefaultSchemaFile);
+                    minCompatibleVersion, MuxxxDb::kDefaultSchemaFile);
             EXPECT_EQ(SchemaManager::Result::NewerVersionBackwardsCompatible, result);
             EXPECT_EQ(targetVersion, schemaManager.readCurrentVersion());
             EXPECT_EQ(minCompatibleVersion, schemaManager.readLastUsedVersion());
@@ -49,7 +49,7 @@ TEST_F(SchemaManagerTest, UpgradeFromPreviousToNextVersion) {
 
         if (minCompatibleVersion > 0) {
             const auto result = schemaManager.upgradeToSchemaVersion(
-                    minCompatibleVersion - 1, MixxxDb::kDefaultSchemaFile);
+                    minCompatibleVersion - 1, MuxxxDb::kDefaultSchemaFile);
             EXPECT_EQ(SchemaManager::Result::NewerVersionIncompatible, result);
             EXPECT_EQ(targetVersion, schemaManager.readCurrentVersion());
             EXPECT_EQ(minCompatibleVersion, schemaManager.readLastUsedVersion());
@@ -57,7 +57,7 @@ TEST_F(SchemaManagerTest, UpgradeFromPreviousToNextVersion) {
 
         {
             const auto result = schemaManager.upgradeToSchemaVersion(
-                    targetVersion, MixxxDb::kDefaultSchemaFile);
+                    targetVersion, MuxxxDb::kDefaultSchemaFile);
             EXPECT_EQ(SchemaManager::Result::UpgradeSucceeded, result);
             EXPECT_EQ(targetVersion, schemaManager.readCurrentVersion());
             EXPECT_EQ(targetVersion, schemaManager.readLastUsedVersion());
@@ -68,7 +68,7 @@ TEST_F(SchemaManagerTest, UpgradeFromPreviousToNextVersion) {
 TEST_F(SchemaManagerTest, NonExistentSchema) {
     SchemaManager schemaManager(dbConnection());
     SchemaManager::Result result = schemaManager.upgradeToSchemaVersion(
-            MixxxDb::kRequiredSchemaVersion, ":file_doesnt_exist.xml");
+            MuxxxDb::kRequiredSchemaVersion, ":file_doesnt_exist.xml");
     EXPECT_EQ(SchemaManager::Result::SchemaError, result);
 }
 
@@ -78,7 +78,7 @@ TEST_F(SchemaManagerTest, UpgradeFailed) {
         // Upgrade to version 3 to get the modern library table.
         SchemaManager schemaManager(dbConnection());
         SchemaManager::Result result = schemaManager.upgradeToSchemaVersion(
-                3, MixxxDb::kDefaultSchemaFile);
+                3, MuxxxDb::kDefaultSchemaFile);
         ASSERT_EQ(SchemaManager::Result::UpgradeSucceeded, result);
 
         // Drop a table that is expected to exist.
@@ -88,6 +88,6 @@ TEST_F(SchemaManagerTest, UpgradeFailed) {
 
     SchemaManager schemaManager(dbConnection());
     SchemaManager::Result result = schemaManager.upgradeToSchemaVersion(
-            MixxxDb::kRequiredSchemaVersion, MixxxDb::kDefaultSchemaFile);
+            MuxxxDb::kRequiredSchemaVersion, MuxxxDb::kDefaultSchemaFile);
     EXPECT_EQ(SchemaManager::Result::UpgradeFailed, result);
 }

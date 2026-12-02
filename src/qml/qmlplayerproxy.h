@@ -11,7 +11,7 @@
 #include "qmltrackproxy.h"
 #include "track/track_decl.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlPlayerProxy : public QObject {
@@ -21,7 +21,7 @@ class QmlPlayerProxy : public QObject {
     Q_PROPERTY(bool isLoaded READ isLoaded NOTIFY trackChanged)
     Q_PROPERTY(bool trackLoaded READ isTrackLoaded NOTIFY trackLoadedChanged)
     QML_NAMED_ELEMENT(Player)
-    QML_UNCREATABLE("Only accessible via Mixxx.PlayerManager.getPlayer(group)")
+    QML_UNCREATABLE("Only accessible via Muxxx.PlayerManager.getPlayer(group)")
 
   public:
     explicit QmlPlayerProxy(BaseTrackPlayer* pTrackPlayer, QObject* parent = nullptr);
@@ -34,7 +34,7 @@ class QmlPlayerProxy : public QObject {
         return m_pTrackPlayer;
     }
 
-    Q_INVOKABLE void loadTrack(mixxx::qml::QmlTrackProxy* track, bool play = false);
+    Q_INVOKABLE void loadTrack(muxxx::qml::QmlTrackProxy* track, bool play = false);
     Q_INVOKABLE void loadTrackFromLocation(const QString& trackLocation, bool play = false);
     Q_INVOKABLE void loadTrackFromLocationUrl(const QUrl& trackLocationUrl, bool play = false);
 
@@ -56,7 +56,7 @@ class QmlPlayerProxy : public QObject {
     void loadTrackFromLocationRequested(const QString& trackLocation, bool play);
     void loadTrackRequested(TrackPointer track,
 #ifdef __STEM__
-            mixxx::StemChannelSelection stemSelection,
+            muxxx::StemChannelSelection stemSelection,
 #endif
             bool play);
 
@@ -71,4 +71,4 @@ class QmlPlayerProxy : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

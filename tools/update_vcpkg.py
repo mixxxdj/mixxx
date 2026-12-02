@@ -7,7 +7,7 @@ from datetime import datetime
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
-MIXXX_DOWNLOAD_BASE = "https://downloads.mixxx.org/dependencies/"
+MUXXX_DOWNLOAD_BASE = "https://downloads.mixxx.org/dependencies/"
 DEFAULT_PATTERN = (
     r'BUILDENV_BRANCH="[^"]+'
     r'"(\s+)BUILDENV_NAME="mixxx-deps-[0-9]+\.[0-9]+(-{triplet}-)([a-z0-9]+)'
@@ -72,12 +72,6 @@ PLATFORMS = [
         "triplet": "arm64-osx",
         "release_triplet": "arm64-osx-rel",
         "file": "tools/macos_buildenv.sh",
-    },
-    {
-        "host_os": "Linux",
-        "triplet": "arm64-android",
-        "release_triplet": "arm64-android-rel",
-        "file": "tools/android_buildenv.sh",
     },
     {
         # The AppImage buildenv defaults use the `${VAR:=value}` form, so they
@@ -178,11 +172,11 @@ def update(host_os, channel, data):
 
 
 def get_raw_releases(platform, version):
-    url = f"{MIXXX_DOWNLOAD_BASE}{version}/{platform}/"
+    url = f"{MUXXX_DOWNLOAD_BASE}{version}/{platform}/"
     request = Request(
         url,
         headers={
-            "User-Agent": "Mozilla/5.0 (Mixxx vcpkg updater)",
+            "User-Agent": "Mozilla/5.0 (Muxxx vcpkg updater)",
             "Accept": "text/html,application/xhtml+xml",
         },
     )
@@ -191,11 +185,11 @@ def get_raw_releases(platform, version):
 
 
 def get_sha256sum(platform, version, filename):
-    url = f"{MIXXX_DOWNLOAD_BASE}{version}/{platform}/" f"{filename}.sha256sum"
+    url = f"{MUXXX_DOWNLOAD_BASE}{version}/{platform}/" f"{filename}.sha256sum"
     request = Request(
         url,
         headers={
-            "User-Agent": "Mozilla/5.0 (Mixxx vcpkg updater)",
+            "User-Agent": "Mozilla/5.0 (Muxxx vcpkg updater)",
             "Accept": "text/plain",
         },
     )

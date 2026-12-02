@@ -8,7 +8,7 @@
 #include "track/beatsimporter.h"
 #include "track/serato/beatgrid.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class SeratoBeatsImporter : public BeatsImporter {
   public:
@@ -34,4 +34,4 @@ class SeratoBeatsImporter : public BeatsImporter {
     SeratoBeatGridTerminalMarkerPointer m_pTerminalMarker;
 };
 
-} // namespace mixxx
+} // namespace muxxx

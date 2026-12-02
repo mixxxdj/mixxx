@@ -8,7 +8,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("TrackAnalysisScheduler");
+muxxx::Logger kLogger("TrackAnalysisScheduler");
 
 constexpr QThread::Priority kWorkerThreadPriority = QThread::LowPriority;
 
@@ -34,7 +34,7 @@ TrackAnalysisScheduler::NullPointer::NullPointer()
 TrackAnalysisScheduler::Pointer TrackAnalysisScheduler::createInstance(
         std::unique_ptr<const TrackAnalysisSchedulerEnvironment> pEnvironment,
         int numWorkerThreads,
-        const mixxx::DbConnectionPoolPtr& pDbConnectionPool,
+        const muxxx::DbConnectionPoolPtr& pDbConnectionPool,
         const UserSettingsPointer& pConfig,
         AnalyzerModeFlags modeFlags) {
     return Pointer(new TrackAnalysisScheduler(
@@ -49,7 +49,7 @@ TrackAnalysisScheduler::Pointer TrackAnalysisScheduler::createInstance(
 TrackAnalysisScheduler::TrackAnalysisScheduler(
         std::unique_ptr<const TrackAnalysisSchedulerEnvironment> pEnvironment,
         int numWorkerThreads,
-        const mixxx::DbConnectionPoolPtr& pDbConnectionPool,
+        const muxxx::DbConnectionPoolPtr& pDbConnectionPool,
         const UserSettingsPointer& pConfig,
         AnalyzerModeFlags modeFlags)
         : m_pEnvironment(std::move(pEnvironment)),

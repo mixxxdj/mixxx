@@ -428,7 +428,7 @@
 
           <WidgetGroup>
             <Size>94f,22f</Size>
-            <BackPath scalemode="STRETCH_ASPECT">image/mixxx_logo.svg</BackPath>
+            <BackPath scalemode="STRETCH_ASPECT">image/muxxx_logo.svg</BackPath>
           </WidgetGroup>
 
           <WidgetGroup>

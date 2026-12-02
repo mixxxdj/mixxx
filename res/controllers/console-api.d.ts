@@ -1,5 +1,5 @@
 /**
-     Mixxx installs the QJSEngine::ConsoleExtension for the use in controller mapping scripts.
+     Muxxx installs the QJSEngine::ConsoleExtension for the use in controller mapping scripts.
     See also:
       https://doc.qt.io/qt-5/qtquick-debugging.html#console-api
       https://developer.mozilla.org/en-US/docs/Web/API/console
@@ -10,7 +10,7 @@ declare namespace console {
     /**
      * Prints debugging information to the console, when
      * QT_LOGGING_RULES="js.debug=true;" or
-     * Mixxx is started with --controller-debug
+     * Muxxx is started with --controller-debug
      * This function is identical to console.debug
      *
      * @param data Message to print
@@ -22,7 +22,7 @@ declare namespace console {
     /**
      * Prints debugging information to the console, when
      * QT_LOGGING_RULES="js.debug=true;" or
-     * Mixxx is started with --controller-debug
+     * Muxxx is started with --controller-debug
      * This function is identical to console.log
      *
      * @param data Message to print
@@ -34,7 +34,7 @@ declare namespace console {
     /**
      * Prints information to the console, when
      * QT_LOGGING_RULES="js.info=true;" or
-     * Mixxx is started with --controller-debug
+     * Muxxx is started with --controller-debug
      *
      * @param data Message to print
      *    - Either a list of objects whose string representations get concatenated into the message string
@@ -45,7 +45,7 @@ declare namespace console {
     /**
      * Prints a warning message to the console, when
      * QT_LOGGING_RULES="js.warning=true;" or
-     * Mixxx is started with --controller-debug
+     * Muxxx is started with --controller-debug
      *
      * @param data Message to print
      *    - Either a list of objects whose string representations get concatenated into the message string
@@ -56,7 +56,7 @@ declare namespace console {
     /**
      * Prints an error message to the console, when
      * QT_LOGGING_RULES="js.critical=true;" or
-     * Mixxx is started with --controller-debug
+     * Muxxx is started with --controller-debug
      *
      * @param data Message to print
      *    - Either a list of objects whose string representations get concatenated into the message string
@@ -94,7 +94,7 @@ declare namespace console {
      * The stack trace is limited to last 10 stack frames.
      *
      * Unfortunately this function does use the wrong logging category "default" instead of "js",
-     * which is set when you start Mixxx with --controller-debug. Without setting logging category
+     * which is set when you start Muxxx with --controller-debug. Without setting logging category
      * "default" manually, you will not see any output.
      * [see QTBUG-108673]{@link https://bugreports.qt.io/browse/QTBUG-108673}
      *

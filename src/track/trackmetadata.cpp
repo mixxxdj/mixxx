@@ -3,7 +3,7 @@
 #include "audio/streaminfo.h"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -180,4 +180,4 @@ QDebug operator<<(QDebug dbg, const TrackMetadata& arg) {
     return dbg;
 }
 
-} // namespace mixxx
+} // namespace muxxx

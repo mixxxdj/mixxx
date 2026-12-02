@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../LateNightTheme"
 
@@ -82,25 +82,25 @@ Item {
         x: decks.implicitWidth + 2
         y: 0
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showEqKnobsControl
 
         group: "[Skin]"
         key: "show_eq_knobs"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showEqKillButtonsControl
 
         group: "[Skin]"
         key: "show_eq_kill_buttons"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showXfaderControl
 
         group: "[Skin]"
         key: "show_xfader"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showMainHeadMixerControl
 
         group: "[Skin]"

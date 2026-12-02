@@ -3,15 +3,12 @@
 #include "waveform/renderers/waveformrendererabstract.h"
 #include "waveform/waveform.h"
 
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
 #include <QOpenGLShaderProgram>
 #include <QOpenGLWindow>
 #else
 #include <QGLFormat>
 #include <QGLShaderProgram>
-#endif
-#ifdef Q_OS_ANDROID
-#include <GLES3/gl3.h>
 #endif
 
 #include <QGuiApplication>
@@ -31,7 +28,7 @@
 #include "waveform/sharedglcontext.h"
 #include "waveform/visualsmanager.h"
 #include "waveform/vsyncthread.h"
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
 #include "waveform/renderers/allshader/waveformrenderersignalbase.h"
 #include "waveform/widgets/allshader/waveformwidget.h"
 #include "waveform/widgets/glvsynctestwidget.h"
@@ -173,7 +170,7 @@ WaveformWidgetFactory::WaveformWidgetFactory()
     m_visualGain[Mid] = kVisualGainDefault[Mid];
     m_visualGain[High] = kVisualGainDefault[High];
 
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     WGLWidget* widget = SharedGLContext::getWidget();
     if (widget) {
         widget->makeCurrentIfNeeded();
@@ -654,7 +651,7 @@ bool WaveformWidgetFactory::widgetTypeSupportsStems() const {
     return false;
 }
 
-/// Called by MixxxMainWindow after skin loaded via slotSkinLoaded
+/// Called by MuxxxMainWindow after skin loaded via slotSkinLoaded
 bool WaveformWidgetFactory::setWidgetTypeFromConfig() {
     int empty = findHandleIndexFromType(WaveformWidgetType::Empty);
     int desired = findHandleIndexFromType(m_configType);
@@ -738,7 +735,7 @@ bool WaveformWidgetFactory::setWidgetTypeFromHandle(int handleIndex, bool force)
 WaveformWidgetBackend WaveformWidgetFactory::setAcceleration(bool enabled) {
     WaveformWidgetBackend backend = WaveformWidgetBackend::None;
     if (enabled && (isOpenGlAvailable() || isOpenGlesAvailable())) {
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
         backend = WaveformWidgetBackend::AllShader;
 #else
         backend = WaveformWidgetBackend::GL;
@@ -914,8 +911,8 @@ void WaveformWidgetFactory::renderSelf() {
         // qDebug() << "emit" << m_pVsyncThread->elapsed() - t1;
 
         m_frameCnt += 1.0f;
-        mixxx::Duration timeCnt = m_time.elapsed();
-        if (timeCnt > mixxx::Duration::fromSeconds(1)) {
+        muxxx::Duration timeCnt = m_time.elapsed();
+        if (timeCnt > muxxx::Duration::fromSeconds(1)) {
             m_time.start();
             m_frameCnt = m_frameCnt * 1000 / timeCnt.toIntegerMillis(); // latency correction
             emit waveformMeasured(m_frameCnt, m_pVsyncThread->droppedFrames());
@@ -938,8 +935,8 @@ bool WaveformWidgetFactory::reportQmlFrame() {
     }
 
     m_frameCnt += 1.0f;
-    const mixxx::Duration timeCnt = m_time.elapsed();
-    if (timeCnt > mixxx::Duration::fromSeconds(1)) {
+    const muxxx::Duration timeCnt = m_time.elapsed();
+    if (timeCnt > muxxx::Duration::fromSeconds(1)) {
         m_time.start();
         m_frameCnt = m_frameCnt * 1000 / timeCnt.toIntegerMillis();
         m_actualFrameRate = m_frameCnt;
@@ -1012,7 +1009,7 @@ void WaveformWidgetFactory::swapAndRender() {
 }
 
 void WaveformWidgetFactory::slotFrameSwapped() {
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     if (m_pVsyncThread->pllInitializing()) {
         // continuously trigger redraws during PLL init
         WGLWidget* widget = SharedGLContext::getWidget();
@@ -1048,7 +1045,7 @@ void WaveformWidgetFactory::addHandle(
         // not expose a SharedGLContext to this legacy factory. Keep the
         // all-shader waveform types available to DlgPrefWaveform so the shared
         // preferences page can still edit them in QML mode.
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
         if (!WaveformWidgetFactory::isQmlMode() ||
                 (vars.m_category != WaveformWidgetCategory::AllShader &&
                         (vars.m_useGLES || vars.m_useGL || vars.m_useGLSL))) {
@@ -1063,7 +1060,7 @@ void WaveformWidgetFactory::addHandle(
             !CmdlineArgs::Instance().getDeveloper()) {
         active = false;
     }
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     else if (vars.m_category == WaveformWidgetCategory::AllShader) {
         backend = WaveformWidgetBackend::AllShader;
     }
@@ -1110,7 +1107,7 @@ void WaveformWidgetFactory::evaluateWidgets() {
             addHandle(collectedHandles, type, waveformWidgetVars<EmptyWaveformWidget>());
             break;
         case WaveformWidgetType::Simple:
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
             addHandle(collectedHandles, type, allshader::WaveformWidget::vars());
             supportedOptions[type] =
                     allshader::WaveformWidget::supportedOptions(
@@ -1119,7 +1116,7 @@ void WaveformWidgetFactory::evaluateWidgets() {
             addHandle(collectedHandles, type, waveformWidgetVars<SimpleSignalWaveformWidget>());
             break;
         case WaveformWidgetType::Filtered:
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
             addHandle(collectedHandles, type, allshader::WaveformWidget::vars());
             supportedOptions[type] =
                     allshader::WaveformWidget::supportedOptions(
@@ -1128,12 +1125,12 @@ void WaveformWidgetFactory::evaluateWidgets() {
             addHandle(collectedHandles, type, waveformWidgetVars<SoftwareWaveformWidget>());
             break;
         case WaveformWidgetType::VSyncTest:
-#if defined(MIXXX_USE_QOPENGL) && !defined(QT_OPENGL_ES_2)
+#if defined(MUXXX_USE_QOPENGL) && !defined(QT_OPENGL_ES_2)
             addHandle(collectedHandles, type, waveformWidgetVars<GLVSyncTestWidget>());
 #endif
             break;
         case WaveformWidgetType::RGB:
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
             addHandle(collectedHandles, type, allshader::WaveformWidget::vars());
             supportedOptions[type] =
                     allshader::WaveformWidget::supportedOptions(
@@ -1142,7 +1139,7 @@ void WaveformWidgetFactory::evaluateWidgets() {
             addHandle(collectedHandles, type, waveformWidgetVars<RGBWaveformWidget>());
             break;
         case WaveformWidgetType::HSV:
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
             addHandle(collectedHandles, type, allshader::WaveformWidget::vars());
             supportedOptions[type] =
                     allshader::WaveformWidget::supportedOptions(
@@ -1151,7 +1148,7 @@ void WaveformWidgetFactory::evaluateWidgets() {
             addHandle(collectedHandles, type, waveformWidgetVars<HSVWaveformWidget>());
             break;
         case WaveformWidgetType::Stacked:
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
             addHandle(collectedHandles, type, allshader::WaveformWidget::vars());
             supportedOptions[type] =
                     allshader::WaveformWidget::supportedOptions(
@@ -1175,7 +1172,7 @@ void WaveformWidgetFactory::evaluateWidgets() {
         const auto& backends = handleIter.value();
 #endif
         m_waveformWidgetHandles.push_back(WaveformWidgetAbstractHandle(type, backends
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
                 ,
                 supportedOptions.value(type, WaveformRendererSignalBase::Option::None)
 #endif
@@ -1200,7 +1197,7 @@ WaveformWidgetAbstract* WaveformWidgetFactory::createFilteredWaveformWidget(
 
     switch (backend) {
     case WaveformWidgetBackend::AllShader:
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
         return createAllshaderWaveformWidget(WaveformWidgetType::Type::Filtered, pViewer);
 #endif
     case WaveformWidgetBackend::None:
@@ -1217,7 +1214,7 @@ WaveformWidgetAbstract* WaveformWidgetFactory::createHSVWaveformWidget(
 
     switch (backend) {
     case WaveformWidgetBackend::AllShader:
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
         return createAllshaderWaveformWidget(WaveformWidgetType::HSV, pViewer);
 #endif
     case WaveformWidgetBackend::None:
@@ -1234,7 +1231,7 @@ WaveformWidgetAbstract* WaveformWidgetFactory::createRGBWaveformWidget(
 
     switch (backend) {
     case WaveformWidgetBackend::AllShader:
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
         return createAllshaderWaveformWidget(WaveformWidgetType::Type::RGB, pViewer);
 #endif
     case WaveformWidgetBackend::None:
@@ -1251,7 +1248,7 @@ WaveformWidgetAbstract* WaveformWidgetFactory::createStackedWaveformWidget(
 
     switch (backend) {
     case WaveformWidgetBackend::AllShader:
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
         return createAllshaderWaveformWidget(WaveformWidgetType::Type::Stacked, pViewer);
 #endif
     case WaveformWidgetBackend::None:
@@ -1268,7 +1265,7 @@ WaveformWidgetAbstract* WaveformWidgetFactory::createSimpleWaveformWidget(
 
     switch (backend) {
     case WaveformWidgetBackend::AllShader:
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
         return createAllshaderWaveformWidget(WaveformWidgetType::Type::Simple, pViewer);
 #endif
     case WaveformWidgetBackend::None:
@@ -1281,7 +1278,7 @@ WaveformWidgetAbstract* WaveformWidgetFactory::createSimpleWaveformWidget(
 
 WaveformWidgetAbstract* WaveformWidgetFactory::createVSyncTestWaveformWidget(
         WWaveformViewer* pViewer) {
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     return new GLVSyncTestWidget(pViewer->getGroup(), pViewer);
 #else
     return new EmptyWaveformWidget(pViewer->getGroup(), pViewer);
@@ -1360,7 +1357,7 @@ void WaveformWidgetFactory::startVSync(
     m_pVsyncThread->setObjectName(QStringLiteral("VSync"));
     m_pVsyncThread->setSyncIntervalTimeMicros(static_cast<int>(1e6 / m_frameRate));
 
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     if (m_pVsyncThread->vsyncMode() == VSyncThread::ST_PLL) {
         WGLWidget* widget = SharedGLContext::getWidget();
         if (widget) {
@@ -1432,7 +1429,7 @@ bool WaveformWidgetFactory::widgetTypeSupportsSoftware(WaveformWidgetType::Type 
 
 WaveformWidgetBackend WaveformWidgetFactory::getBackendFromConfig() const {
     WaveformWidgetBackend backend = preferredBackend();
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (WaveformWidgetFactory::isQmlMode()) {
         // QML waveform renderers use the scene graph's accelerated backend even
         // though the legacy factory has no SharedGLContext to inspect.
@@ -1468,7 +1465,7 @@ WaveformWidgetBackend WaveformWidgetFactory::getBackendFromConfig() const {
         }
         break;
     case WaveformWidgetBackend::AllShader:
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
         if (!m_openGlAvailable && !m_openGlesAvailable) {
             backend = WaveformWidgetBackend::None;
         }
@@ -1481,7 +1478,7 @@ WaveformWidgetBackend WaveformWidgetFactory::getBackendFromConfig() const {
 }
 
 WaveformWidgetBackend WaveformWidgetFactory::preferredBackend() const {
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     if (m_openGlAvailable || m_openGlesAvailable) {
         return WaveformWidgetBackend::AllShader;
     }

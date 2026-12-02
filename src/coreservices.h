@@ -24,7 +24,7 @@ class SkinControls;
 class ControlPushButton;
 struct LibraryScanResultSummary;
 
-namespace mixxx {
+namespace muxxx {
 
 class ControlIndicatorTimer;
 class DbConnectionPool;
@@ -46,7 +46,7 @@ class CoreServices : public QObject {
 
     std::shared_ptr<ConfigObject<ConfigValueKbd>> getKeyboardConfig() const;
 
-    std::shared_ptr<mixxx::ControlIndicatorTimer> getControlIndicatorTimer() const {
+    std::shared_ptr<muxxx::ControlIndicatorTimer> getControlIndicatorTimer() const {
         return m_pControlIndicatorTimer;
     }
 
@@ -116,7 +116,7 @@ class CoreServices : public QObject {
     void initializeSettings();
     void initializeScreensaverManager();
     void initializeLogging();
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     void initializeQMLSingletons();
 #endif
 
@@ -124,7 +124,7 @@ class CoreServices : public QObject {
     void finalize();
 
     std::shared_ptr<SettingsManager> m_pSettingsManager;
-    std::shared_ptr<mixxx::ControlIndicatorTimer> m_pControlIndicatorTimer;
+    std::shared_ptr<muxxx::ControlIndicatorTimer> m_pControlIndicatorTimer;
     std::shared_ptr<EffectsManager> m_pEffectsManager;
     std::shared_ptr<EngineMixer> m_pEngine;
     std::shared_ptr<SoundManager> m_pSoundManager;
@@ -143,7 +143,7 @@ class CoreServices : public QObject {
 
     std::shared_ptr<KeyboardEventFilter> m_pKeyboardEventFilter;
 
-    std::shared_ptr<mixxx::ScreensaverManager> m_pScreensaverManager;
+    std::shared_ptr<muxxx::ScreensaverManager> m_pScreensaverManager;
 
     std::unique_ptr<SkinControls> m_pSkinControls;
     std::unique_ptr<ControlPushButton> m_pTouchShift;
@@ -153,4 +153,4 @@ class CoreServices : public QObject {
     bool m_isInitialized;
 };
 
-} // namespace mixxx
+} // namespace muxxx

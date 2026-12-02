@@ -6,11 +6,11 @@
 
 #include "qml/qmltrackproxy.h"
 #include "qml/qmlwaveformoverview.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "track/track.h"
 #include "waveform/waveform.h"
 
-using namespace mixxx::qml;
+using namespace muxxx::qml;
 
 namespace {
 
@@ -47,7 +47,7 @@ void setWaveformSample(Waveform* pWaveform, int index) {
     pData[index].filtered.all = 192;
 }
 
-class QmlWaveformOverviewTest : public MixxxTest {};
+class QmlWaveformOverviewTest : public MuxxxTest {};
 
 TEST_F(QmlWaveformOverviewTest, RendersAvailableSummaryWithoutAnalyzerProgress) {
     TrackPointer pTrack = Track::newTemporary();

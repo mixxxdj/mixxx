@@ -12,7 +12,7 @@
 
 #include "util/assert.h"
 
-namespace mixxx {
+namespace muxxx {
 
 /// A thin wrapper (shim) around QFileInfo with a limited API and
 /// some additional methods.
@@ -131,11 +131,11 @@ class FileInfo final {
 
     /// Refresh the canonical location if it is still empty, i.e. if
     /// the file may have re-appeared after mounting the corresponding
-    /// drive while Mixxx is already running.
+    /// drive while Muxxx is already running.
     ///
     /// We ignore the case when the user changes a symbolic link to
     /// point a file to an other location, since this is a user action.
-    /// We also don't care if a file disappears while Mixxx is running.
+    /// We also don't care if a file disappears while Muxxx is running.
     /// Opening a non-existent file is already handled and doesn't cause
     /// any malfunction.
     ///
@@ -261,7 +261,7 @@ class FileInfo final {
         // This only works because Qt's implicit sharing allows copies to be
         // threadsafe and this class only consists of a single QFileInfo member.
         // Additional member variables will violate this assumption
-        return (sizeof(QFileInfo) == sizeof(mixxx::FileInfo) &&
+        return (sizeof(QFileInfo) == sizeof(muxxx::FileInfo) &&
                 std::is_same_v<decltype(m_fileInfo), QFileInfo>);
     }
 
@@ -269,7 +269,7 @@ class FileInfo final {
         return lhs.m_fileInfo == rhs.m_fileInfo;
     }
 
-    friend QDebug operator<<(QDebug dbg, const mixxx::FileInfo& arg) {
+    friend QDebug operator<<(QDebug dbg, const muxxx::FileInfo& arg) {
         return dbg << arg.m_fileInfo;
     }
 
@@ -290,7 +290,7 @@ inline bool operator!=(const FileInfo& lhs, const FileInfo& rhs) {
     return !(lhs == rhs);
 }
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_TYPEINFO(mixxx::FileInfo, Q_MOVABLE_TYPE); // QFileInfo is movable
-Q_DECLARE_METATYPE(mixxx::FileInfo)
+Q_DECLARE_TYPEINFO(muxxx::FileInfo, Q_MOVABLE_TYPE); // QFileInfo is movable
+Q_DECLARE_METATYPE(muxxx::FileInfo)

@@ -204,7 +204,7 @@ void PlaylistDAO::deletePlaylist(const int playlistId) {
         // TODO: QSet<T>::fromList(const QList<T>&) is deprecated and should be
         // replaced with QSet<T>(list.begin(), list.end()).
         // However, the proposed alternative has just been introduced in Qt
-        // 5.14. Until the minimum required Qt version of Mixxx is increased,
+        // 5.14. Until the minimum required Qt version of Muxxx is increased,
         // we need a version check here
         playedTrackIds = QSet<TrackId>(trackIds.constBegin(), trackIds.constEnd());
     }
@@ -409,7 +409,7 @@ bool PlaylistDAO::setPlaylistLocked(const int playlistId, const bool locked) {
 int PlaylistDAO::setPlaylistsLockedByType(const HiddenType hidden, const bool lock) {
     QSqlQuery query(m_database);
     query.prepare(
-            mixxx::DbConnection::collateLexicographically(
+            muxxx::DbConnection::collateLexicographically(
                     QString("SELECT id, name FROM Playlists "
                             "WHERE hidden = %1 "
                             "ORDER BY name")
@@ -591,7 +591,7 @@ QList<QPair<int, QString>> PlaylistDAO::getPlaylists(const HiddenType hidden) co
 
     QSqlQuery query(m_database);
     query.prepare(
-            mixxx::DbConnection::collateLexicographically(
+            muxxx::DbConnection::collateLexicographically(
                     QString("SELECT id, name FROM Playlists "
                             "WHERE hidden = %1 "
                             "ORDER BY name")
@@ -617,7 +617,7 @@ QList<QPair<int, QString>> PlaylistDAO::getUnlockedPlaylists(const HiddenType hi
 
     QSqlQuery query(m_database);
     query.prepare(
-            mixxx::DbConnection::collateLexicographically(
+            muxxx::DbConnection::collateLexicographically(
                     QString("SELECT id, name FROM Playlists "
                             "WHERE hidden = %1 AND locked = 0 "
                             "ORDER BY name")
@@ -707,7 +707,7 @@ void PlaylistDAO::removeHiddenTracks(const int playlistId) {
             "SELECT p2.id FROM PlaylistTracks AS p2 "
             "INNER JOIN library ON library.id=p2.track_id "
             "WHERE p2.playlist_id=:id "
-            "AND library.mixxx_deleted=0) "
+            "AND library.muxxx_deleted=0) "
             "AND p1.playlist_id=:id"));
     query.bindValue(":id", playlistId);
     query.setForwardOnly(true);

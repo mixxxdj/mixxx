@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../../../qml/Deck" as SharedDeck
 import "../LateNightTheme"
 
@@ -18,7 +18,7 @@ Item {
     clip: true
     implicitHeight: LateNightTheme.compactDeckTransportHeight
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showFourEffectsProxy
 
         group: "[Skin]"

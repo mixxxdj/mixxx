@@ -1,16 +1,16 @@
 // #include "library/coverart.h"
 // #include "sources/soundsourceproxy.h"
 // #include "test/soundsourceproviderregistration.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "track/cue.h"
 #include "track/track.h"
 
 // Test for updating track metadata and cover art from files.
-class TrackHotcueOrderByPosTest : public MixxxTest {
+class TrackHotcueOrderByPosTest : public MuxxxTest {
   protected:
     static TrackPointer newTestTrack() {
         return Track::newTemporary(
-                QDir(MixxxTest::getOrInitTestDir().filePath(QStringLiteral("track-test-data"))),
+                QDir(MuxxxTest::getOrInitTestDir().filePath(QStringLiteral("track-test-data"))),
                 "THOBP.mp3");
     }
 };
@@ -20,23 +20,23 @@ TEST_F(TrackHotcueOrderByPosTest, orderHotcuesKeepOffsets) {
     pTrack->markClean();
 
     // create hotcues with ascending position but unordered indices
-    CuePointer pHotcue1 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+    CuePointer pHotcue1 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             2,
-            mixxx::audio::FramePos(100),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pHotcue2 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            muxxx::audio::FramePos(100),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pHotcue2 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             1,
-            mixxx::audio::FramePos(200),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pHotcue3 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            muxxx::audio::FramePos(200),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pHotcue3 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             7,
-            mixxx::audio::FramePos(300),
-            mixxx::audio::kInvalidFramePos,
-            mixxx::PredefinedColorPalettes::kDefaultCueColor);
-    CuePointer pHotcue4 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            muxxx::audio::FramePos(300),
+            muxxx::audio::kInvalidFramePos,
+            muxxx::PredefinedColorPalettes::kDefaultCueColor);
+    CuePointer pHotcue4 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             5,
-            mixxx::audio::FramePos(400),
-            mixxx::audio::kInvalidFramePos);
+            muxxx::audio::FramePos(400),
+            muxxx::audio::kInvalidFramePos);
 
     pTrack->setHotcueIndicesSortedByPosition(HotcueSortMode::KeepOffsets);
 
@@ -52,23 +52,23 @@ TEST_F(TrackHotcueOrderByPosTest, orderHotcuesRemoveOffsets) {
     pTrack->markClean();
 
     // create hotcues with ascending position but unordered indices
-    CuePointer pHotcue1 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+    CuePointer pHotcue1 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             2,
-            mixxx::audio::FramePos(100),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pHotcue2 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            muxxx::audio::FramePos(100),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pHotcue2 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             1,
-            mixxx::audio::FramePos(200),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pHotcue3 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            muxxx::audio::FramePos(200),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pHotcue3 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             7,
-            mixxx::audio::FramePos(300),
-            mixxx::audio::kInvalidFramePos,
-            mixxx::PredefinedColorPalettes::kDefaultCueColor);
-    CuePointer pHotcue4 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            muxxx::audio::FramePos(300),
+            muxxx::audio::kInvalidFramePos,
+            muxxx::PredefinedColorPalettes::kDefaultCueColor);
+    CuePointer pHotcue4 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             5,
-            mixxx::audio::FramePos(400),
-            mixxx::audio::kInvalidFramePos);
+            muxxx::audio::FramePos(400),
+            muxxx::audio::kInvalidFramePos);
 
     pTrack->setHotcueIndicesSortedByPosition(HotcueSortMode::RemoveOffsets);
 
@@ -85,22 +85,22 @@ TEST_F(TrackHotcueOrderByPosTest, orderHotcuesDuplicatePositionsKeepOffsets) {
 
     // create hotcues with ascending positions, two of them sharing
     // the same position
-    CuePointer pHotcue1 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+    CuePointer pHotcue1 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             3,
-            mixxx::audio::FramePos(100),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pHotcue2 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            muxxx::audio::FramePos(100),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pHotcue2 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             1,
-            mixxx::audio::FramePos(200),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pHotcue3 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            muxxx::audio::FramePos(200),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pHotcue3 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             7,
-            mixxx::audio::FramePos(200),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pHotcue4 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            muxxx::audio::FramePos(200),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pHotcue4 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             5,
-            mixxx::audio::FramePos(400),
-            mixxx::audio::kInvalidFramePos);
+            muxxx::audio::FramePos(400),
+            muxxx::audio::kInvalidFramePos);
 
     pTrack->setHotcueIndicesSortedByPosition(HotcueSortMode::KeepOffsets);
 
@@ -119,22 +119,22 @@ TEST_F(TrackHotcueOrderByPosTest, orderHotcuesDuplicatePositionsRemoveOffsets) {
 
     // create hotcues with ascending positions, two of them sharing
     // the same position
-    CuePointer pHotcue1 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+    CuePointer pHotcue1 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             3,
-            mixxx::audio::FramePos(100),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pHotcue2 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            muxxx::audio::FramePos(100),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pHotcue2 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             1,
-            mixxx::audio::FramePos(200),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pHotcue3 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            muxxx::audio::FramePos(200),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pHotcue3 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             7,
-            mixxx::audio::FramePos(200),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pHotcue4 = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            muxxx::audio::FramePos(200),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pHotcue4 = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             5,
-            mixxx::audio::FramePos(400),
-            mixxx::audio::kInvalidFramePos);
+            muxxx::audio::FramePos(400),
+            muxxx::audio::kInvalidFramePos);
 
     pTrack->setHotcueIndicesSortedByPosition(HotcueSortMode::RemoveOffsets);
 
@@ -153,18 +153,18 @@ TEST_F(TrackHotcueOrderByPosTest, orderHotcuesMixedTypesDuplicatePositionsKeepOf
 
     // create a hotcue, a loop and a jump cue at the same position, with
     // indices defining an existing order that differs from the type order
-    CuePointer pHotcue = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+    CuePointer pHotcue = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             9,
-            mixxx::audio::FramePos(100),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pLoop = pTrack->createAndAddCue(mixxx::CueType::Loop,
+            muxxx::audio::FramePos(100),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pLoop = pTrack->createAndAddCue(muxxx::CueType::Loop,
             7,
-            mixxx::audio::FramePos(100),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pJump = pTrack->createAndAddCue(mixxx::CueType::Jump,
+            muxxx::audio::FramePos(100),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pJump = pTrack->createAndAddCue(muxxx::CueType::Jump,
             8,
-            mixxx::audio::FramePos(100),
-            mixxx::audio::kInvalidFramePos);
+            muxxx::audio::FramePos(100),
+            muxxx::audio::kInvalidFramePos);
 
     pTrack->setHotcueIndicesSortedByPosition(HotcueSortMode::KeepOffsets);
 
@@ -181,18 +181,18 @@ TEST_F(TrackHotcueOrderByPosTest, orderHotcuesMixedTypesDuplicatePositionsRemove
 
     // create a hotcue, a loop and a jump cue at the same position, with
     // indices defining an existing order that differs from the type order
-    CuePointer pHotcue = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+    CuePointer pHotcue = pTrack->createAndAddCue(muxxx::CueType::HotCue,
             9,
-            mixxx::audio::FramePos(100),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pLoop = pTrack->createAndAddCue(mixxx::CueType::Loop,
+            muxxx::audio::FramePos(100),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pLoop = pTrack->createAndAddCue(muxxx::CueType::Loop,
             7,
-            mixxx::audio::FramePos(100),
-            mixxx::audio::kInvalidFramePos);
-    CuePointer pJump = pTrack->createAndAddCue(mixxx::CueType::Jump,
+            muxxx::audio::FramePos(100),
+            muxxx::audio::kInvalidFramePos);
+    CuePointer pJump = pTrack->createAndAddCue(muxxx::CueType::Jump,
             8,
-            mixxx::audio::FramePos(100),
-            mixxx::audio::kInvalidFramePos);
+            muxxx::audio::FramePos(100),
+            muxxx::audio::kInvalidFramePos);
 
     pTrack->setHotcueIndicesSortedByPosition(HotcueSortMode::RemoveOffsets);
 

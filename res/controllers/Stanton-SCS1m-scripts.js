@@ -2,7 +2,7 @@
 /*      Stanton SCS.1m MIDI controller script v1.20             */
 /*          Copyright (C) 2009-2011, Sean M. Pappalardo         */
 /*      but feel free to tweak this to your heart's content!    */
-/*      For Mixxx version 1.9.x                                 */
+/*      For Muxxx version 1.9.x                                 */
 /****************************************************************/
 
 function StantonSCS1m() {}
@@ -17,7 +17,7 @@ StantonSCS1m.scratchFactor = 2;     // Adjusts the speed of scratching with the 
 StantonSCS1m.debug = false; // Enable/disable debugging messages to the console
 StantonSCS1m.id = "";   // The ID for the particular device being controlled for use in debugging, set at init time
 StantonSCS1m.channel = 0;   // MIDI channel the device is on
-StantonSCS1m.swVersion = "1.9";   // Mixxx version for display
+StantonSCS1m.swVersion = "1.9";   // Muxxx version for display
 StantonSCS1m.sysex = [0xF0, 0x00, 0x01, 0x02];  // Preamble for all SysEx messages for this device
 StantonSCS1m.modifier = { };    // Modifier buttons (allowing alternate controls) defined on-the-fly if needed
 StantonSCS1m.selectKnobMode = "browse"; // Current mode for the gray select knob
@@ -62,7 +62,7 @@ StantonSCS1m.init = function (id) {    // called when the MIDI device is opened 
     message = "to";
     midi.sendSysexMsg(StantonSCS1m.sysex.concat([StantonSCS1m.channel, 2],message.toInt(), 0xF7),7+message.length);   // Set LCD2
     midi.sendShortMsg(No,49+1,127); // to orange
-    message = "Mixxx  v";
+    message = "Muxxx  v";
     midi.sendSysexMsg(StantonSCS1m.sysex.concat([StantonSCS1m.channel, 3],message.toInt(), 0xF7),7+message.length);   // Set LCD3
     midi.sendShortMsg(No,49+2,127); // to orange
     midi.sendSysexMsg(StantonSCS1m.sysex.concat([StantonSCS1m.channel, 4],StantonSCS1m.swVersion.toInt(), 0xF7),7+StantonSCS1m.swVersion.length);   // Set LCD4
@@ -146,7 +146,7 @@ StantonSCS1m.init = function (id) {    // called when the MIDI device is opened 
 StantonSCS1m.shutdown = function () {   // called when the MIDI device is closed
 
     // Graffiti :)
-    var message = "Mixxx";
+    var message = "Muxxx";
     midi.sendSysexMsg(StantonSCS1m.sysex.concat([StantonSCS1m.channel, 1],message.toInt(), 0xF7),7+message.length);   // Set LCD1
     midi.sendSysexMsg(StantonSCS1m.sysex.concat([StantonSCS1m.channel, 2],StantonSCS1m.swVersion.toInt(), 0xF7),7+StantonSCS1m.swVersion.length);   // Set LCD2
     message = "was here";
@@ -174,7 +174,7 @@ StantonSCS1m.initLCDs = function () {
     midi.sendShortMsg(No,49+2,32);   // to red
 }
 
-// (Dis)connects the appropriate Mixxx control signals to/from functions based on the currently controlled deck and what mode the controller section is in
+// (Dis)connects the appropriate Muxxx control signals to/from functions based on the currently controlled deck and what mode the controller section is in
 StantonSCS1m.connectPresetSignals = function (channel, disconnect) {
 
     var signalList = StantonSCS1m.hotcueSignals;

@@ -7,7 +7,7 @@
 #include "util/math.h"
 #include "util/thread_affinity.h"
 
-namespace mixxx {
+namespace muxxx {
 
 TaskMonitor::TaskMonitor(
         const QString& labelText,
@@ -206,4 +206,4 @@ PercentageOfCompletion TaskMonitor::avgEstimatedPercentageOfCompletion() const {
     }
 }
 
-} // namespace mixxx
+} // namespace muxxx

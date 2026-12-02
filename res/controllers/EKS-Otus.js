@@ -2,7 +2,7 @@
 // EKS Otus HID controller script v1.0
 // Copyright (C) 2012, Sean M. Pappalardo, Ilkka Tuohela
 // but feel free to tweak this to your heart's content!
-// For Mixxx version 1.11.x
+// For Muxxx version 1.11.x
 //
 
 // EKS Otus HID interface specification
@@ -425,7 +425,7 @@ EksOtus.loadedTrackDuration = function(value) {
     EksOtus.activeTrackDuration = value;
 }
 
-// Link virtual HID naming of input and LED controls to mixxx
+// Link virtual HID naming of input and LED controls to muxxx
 // Note: HID specification has more fields than we map here.
 EksOtus.registerCallbacks = function() {
     var controller = EksOtus.controller;

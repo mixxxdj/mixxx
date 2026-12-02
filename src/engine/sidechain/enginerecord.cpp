@@ -56,7 +56,7 @@ int EngineRecord::updateFromPreferences() {
             ConfigKey(RECORDING_PREF_KEY, QStringLiteral("CueEnabled")));
     m_bCueUsesFileAnnotation = m_pConfig->getValue<bool>(
             ConfigKey(RECORDING_PREF_KEY, QStringLiteral("cue_file_annotation_enabled")));
-    m_sampleRate = mixxx::audio::SampleRate::fromDouble(m_sampleRateControl.get());
+    m_sampleRate = muxxx::audio::SampleRate::fromDouble(m_sampleRateControl.get());
 
     // Delete m_pEncoder if it has been initialized (with maybe) different bitrate.
     if (m_pEncoder) {
@@ -93,7 +93,7 @@ bool EngineRecord::metaDataHasChanged()
 {
     //Originally, m_iMetaDataLife was used so that getCurrentPlayingTrack was called
     //less often, because it was calculating it.
-    //Nowadays (since Mixxx 1.11), it just accesses a map on a thread safe method.
+    //Nowadays (since Muxxx 1.11), it just accesses a map on a thread safe method.
     TrackPointer pTrack = PlayerInfo::instance().getCurrentPlayingTrack();
     if (!pTrack) {
         m_iMetaDataLife = kMetaDataLifeTimeout;
@@ -165,7 +165,7 @@ void EngineRecord::process(const CSAMPLE* pBuffer, const std::size_t bufferSize)
 
             // clean frames counting and get current sample rate.
             m_frames = 0;
-            m_sampleRate = mixxx::audio::SampleRate::fromDouble(m_sampleRateControl.get());
+            m_sampleRate = muxxx::audio::SampleRate::fromDouble(m_sampleRateControl.get());
             m_recordedDuration = 0;
 
             if (m_bCueIsEnabled) {
@@ -198,7 +198,7 @@ void EngineRecord::process(const CSAMPLE* pBuffer, const std::size_t bufferSize)
 
             // clean frames counting and get current sample rate.
             m_frames = 0;
-            m_sampleRate = mixxx::audio::SampleRate::fromDouble(m_sampleRateControl.get());
+            m_sampleRate = muxxx::audio::SampleRate::fromDouble(m_sampleRateControl.get());
             m_recordedDuration = 0;
 
             if (m_bCueIsEnabled) {

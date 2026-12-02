@@ -1,6 +1,6 @@
 function HerculesMp3 () {}
 
-//wheel sensitivity is changing between different versions of Mixxx.
+//wheel sensitivity is changing between different versions of Muxxx.
 //Change this accordingly.
 
 jog_sens = 1;
@@ -8,7 +8,7 @@ jog_sens = 1;
 //Warning! setting enable_beats to true, will enable Autobeat lights to flash near a beat.
 //Unfortunately I had to use a buffer to avoid sending signal to the controller too close each other.
 //If you enable this feature, leds could not properly work.
-//In the future, a function midi.sendShortMsgBuffered() will be implemented in Mixxx code and I will try to fix this.
+//In the future, a function midi.sendShortMsgBuffered() will be implemented in Muxxx code and I will try to fix this.
 //Until there, I recommend to not change this setting.
 
 

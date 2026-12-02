@@ -5,7 +5,7 @@
 
 struct GainGroupState : public EffectState {
   public:
-    GainGroupState(const mixxx::EngineParameters& engineParameters)
+    GainGroupState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters),
               previous_gain(1.0) {
     }
@@ -25,7 +25,7 @@ class GainEffect : public EffectProcessorImpl<GainGroupState> {
             GainGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

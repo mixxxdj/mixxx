@@ -7,7 +7,7 @@
 #include "util/math.h"
 
 namespace {
-constexpr mixxx::audio::SampleRate kStartupSamplerate(44100);
+constexpr muxxx::audio::SampleRate kStartupSamplerate(44100);
 constexpr double kMinimumFrequency = 10.0;
 constexpr double kMaximumFrequency = static_cast<double>(kStartupSamplerate) / 2.0;
 constexpr double kStartupMidFreq = 1100.0;
@@ -49,7 +49,7 @@ double knobValueToBesselRatio(double value, bool kill) {
 
 // static
 QString BiquadFullKillEQEffect::getId() {
-    return "org.mixxx.effects.biquadfullkilleq";
+    return "org.muxxx.effects.biquadfullkilleq";
 }
 
 // static
@@ -58,7 +58,7 @@ EffectManifestPointer BiquadFullKillEQEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Biquad Full Kill Equalizer"));
     pManifest->setShortName(QObject::tr("BQ EQ/ISO"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(
             QObject::tr(
@@ -73,7 +73,7 @@ EffectManifestPointer BiquadFullKillEQEffect::getManifest() {
 }
 
 BiquadFullKillEQEffectGroupState::BiquadFullKillEQEffectGroupState(
-        const mixxx::EngineParameters& engineParameters)
+        const muxxx::EngineParameters& engineParameters)
         : EffectState(engineParameters),
           m_pLowBuf(engineParameters.samplesPerBuffer()),
           m_pBandBuf(engineParameters.samplesPerBuffer()),
@@ -115,14 +115,14 @@ BiquadFullKillEQEffectGroupState::BiquadFullKillEQEffectGroupState(
             LVMixEQEffectGroupState<EngineFilterBessel4Low>>(engineParameters);
 
     setFilters(
-            mixxx::audio::SampleRate(
-                    static_cast<mixxx::audio::SampleRate::value_t>(kStartupSamplerate)),
+            muxxx::audio::SampleRate(
+                    static_cast<muxxx::audio::SampleRate::value_t>(kStartupSamplerate)),
             LVMixEQEffectGroupStateConstants::kStartupLoFreq,
             LVMixEQEffectGroupStateConstants::kStartupHiFreq);
 }
 
 void BiquadFullKillEQEffectGroupState::setFilters(
-        mixxx::audio::SampleRate sampleRate,
+        muxxx::audio::SampleRate sampleRate,
         double lowFreqCorner,
         double highFreqCorner) {
     double lowCenter = getCenterFrequency(kMinimumFrequency, lowFreqCorner);
@@ -167,7 +167,7 @@ void BiquadFullKillEQEffect::processChannel(
         BiquadFullKillEQEffectGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

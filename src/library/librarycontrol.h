@@ -28,7 +28,7 @@ class LoadToGroupController : public QObject {
   signals:
 #ifdef __STEM__
     void loadToGroup(const QString& group,
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
             bool);
 #else
     void loadToGroup(const QString& group,
@@ -71,7 +71,7 @@ class LibraryControl : public QObject {
     // Deprecated navigation slots
 #ifdef __STEM__
     void slotLoadSelectedTrackToGroup(const QString& group,
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
             bool play);
 #else
     void slotLoadSelectedTrackToGroup(const QString& group, bool play);

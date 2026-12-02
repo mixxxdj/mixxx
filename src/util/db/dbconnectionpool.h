@@ -7,7 +7,7 @@
 #include "util/assert.h"
 #include "util/db/dbconnection.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class DbConnectionPool;
 typedef std::shared_ptr<DbConnectionPool> DbConnectionPoolPtr;
@@ -61,4 +61,4 @@ class DbConnectionPool final {
 
 };
 
-} // namespace mixxx
+} // namespace muxxx

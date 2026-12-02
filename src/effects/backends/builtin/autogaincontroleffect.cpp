@@ -11,14 +11,14 @@ constexpr double kDefaultTargetDB = -5;
 constexpr double kDefaultGainDB = 20;
 constexpr double kDefaultKneeDB = 10;
 
-double calculateBallistics(double paramMs, const mixxx::EngineParameters& engineParameters) {
+double calculateBallistics(double paramMs, const muxxx::EngineParameters& engineParameters) {
     return exp(-1000.0 / (paramMs * engineParameters.sampleRate()));
 }
 } // anonymous namespace
 
 // static
 QString AutoGainControlEffect::getId() {
-    return "org.mixxx.effects.autogaincontrol";
+    return "org.muxxx.effects.autogaincontrol";
 }
 
 // static
@@ -27,7 +27,7 @@ EffectManifestPointer AutoGainControlEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Auto Gain Control"));
     pManifest->setShortName(QObject::tr("AGC"));
-    pManifest->setAuthor(QObject::tr("The Mixxx Team"));
+    pManifest->setAuthor(QObject::tr("The Muxxx Team"));
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr(
             "Auto Gain Control (AGC) automatically adjusts the gain of an "
@@ -110,7 +110,7 @@ EffectManifestPointer AutoGainControlEffect::getManifest() {
     return pManifest;
 }
 
-void AutoGainControlGroupState::clear(const mixxx::EngineParameters& engineParameters) {
+void AutoGainControlGroupState::clear(const muxxx::EngineParameters& engineParameters) {
     state = CSAMPLE_ONE;
     attackCoeff = calculateBallistics(kDefaultAttack.count(), engineParameters);
     releaseCoeff = calculateBallistics(kDefaultRelease.count(), engineParameters);
@@ -121,7 +121,7 @@ void AutoGainControlGroupState::clear(const mixxx::EngineParameters& engineParam
 }
 
 void AutoGainControlGroupState::calculateCoeffsIfChanged(
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         double attackParamMs,
         double releaseParamMs) {
     if (engineParameters.sampleRate() != previousSampleRate) {
@@ -159,7 +159,7 @@ void AutoGainControlEffect::processChannel(
         AutoGainControlGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);
@@ -174,7 +174,7 @@ void AutoGainControlEffect::processChannel(
 }
 
 void AutoGainControlEffect::applyAutoGainControl(AutoGainControlGroupState* pState,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput) {
     // Get user-defined parameters

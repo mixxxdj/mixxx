@@ -61,7 +61,7 @@
        dotted="false" />
   </sodipodi:namedview>
   <title
-     id="title5647">Mixxx 1.12+ iconset</title>
+     id="title5647">Muxxx 1.12+ iconset</title>
   <defs
      id="defs28">
     <linearGradient
@@ -154,10 +154,10 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title>Mixxx 1.12+ iconset</dc:title>
+        <dc:title>Muxxx 1.12+ iconset</dc:title>
         <dc:subject>
           <rdf:Bag>
-            <rdf:li>Mixxx</rdf:li>
+            <rdf:li>Muxxx</rdf:li>
             <rdf:li>GUI</rdf:li>
             <rdf:li>Interface</rdf:li>
             <rdf:li>Icons</rdf:li>
@@ -172,7 +172,7 @@
            rdf:resource="http://creativecommons.org/licenses/publicdomain/" />
         <dc:date>2014-04-18</dc:date>
         <dc:source>www.mixxx.org</dc:source>
-        <dc:description>Iconset for use in Mixxx 1.12s+. Optimized for 48px (16px) icon size. Contains icons for preference menu and library widget
+        <dc:description>Iconset for use in Muxxx 1.12s+. Optimized for 48px (16px) icon size. Contains icons for preference menu and library widget
 
 Grid based on suggestions from http://techbase.kde.org/Projects/Oxygen/Style</dc:description>
         <dc:coverage />

@@ -3,7 +3,7 @@
 #include "util/logger.h"
 
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -34,4 +34,4 @@ DbConnectionPooled::operator QSqlDatabase() const {
     return *pDbConnection;
 }
 
-} // namespace mixxx
+} // namespace muxxx

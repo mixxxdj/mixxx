@@ -17,11 +17,11 @@ class WPushButtonTest : public ::testing::Test {
             QStringLiteral("[Controls]"), QStringLiteral("touch_shift"));
     ControlPushButton pushControl = ConfigKey(QStringLiteral("[Test]"), QStringLiteral("push"));
     WPushButton pushButton = WPushButton(nullptr,
-            mixxx::control::ButtonMode::LongPressLatching,
-            mixxx::control::ButtonMode::Push);
+            muxxx::control::ButtonMode::LongPressLatching,
+            muxxx::control::ButtonMode::Push);
 
     WPushButtonTest() {
-        pushControl.setButtonMode(mixxx::control::ButtonMode::LongPressLatching);
+        pushControl.setButtonMode(muxxx::control::ButtonMode::LongPressLatching);
         pushButton.setStates(2);
         pushButton.addConnection(
                 std::make_unique<ControlParameterWidgetConnection>(

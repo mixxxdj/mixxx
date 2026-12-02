@@ -1027,7 +1027,7 @@ ControlPickerMenu::ControlPickerMenu(QWidget* pParent)
 #ifdef __STEM__
         pQuickEffectMenu->addSeparator();
         // Stem Quick Effects
-        for (int j = 1; j <= mixxx::kMaxSupportedStems; ++j) {
+        for (int j = 1; j <= muxxx::kMaxSupportedStems; ++j) {
             const QString stemGroup = PlayerManager::groupForDeckStem(i - 1, j - 1);
             const QString stemQuickEffectGroup =
                     QuickEffectChain::formatEffectChainGroup(stemGroup);
@@ -1716,7 +1716,7 @@ void ControlPickerMenu::addPlayerControl(const QString& control,
 #ifdef __STEM__
         if (deckStemControls) {
             QMenu* pStemsControlMenu = addSubmenu(tr("Deck %1 Stems").arg(i), pControlMenu);
-            for (int j = 1; j <= mixxx::kMaxSupportedStems; ++j) {
+            for (int j = 1; j <= muxxx::kMaxSupportedStems; ++j) {
                 const QString stemPrefix = m_deckStemStr.arg(
                         QString::number(i), QString::number(j));
                 const QString stemGroup = PlayerManager::groupForDeckStem(i - 1, j - 1);
@@ -1744,7 +1744,7 @@ void ControlPickerMenu::addPlayerControl(const QString& control,
             if (deckStemControls) {
                 QMenu* pStemsControlMenu = addSubmenu(
                         tr("Deck %1 Stems").arg(i), pResetControlMenu);
-                for (int j = 1; j <= mixxx::kMaxSupportedStems; ++j) {
+                for (int j = 1; j <= muxxx::kMaxSupportedStems; ++j) {
                     const QString stemPrefix = m_deckStemStr.arg(
                             QString::number(i), QString::number(j));
                     const QString stemGroup = PlayerManager::groupForDeckStem(i - 1, j - 1);

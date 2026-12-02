@@ -6,7 +6,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("SeratoMarkers2");
+muxxx::Logger kLogger("SeratoMarkers2");
 
 constexpr quint32 kLoopUnknownField2ExpectedValue = 0xFFFFFFFF;
 constexpr quint8 kLoopUnknownField3ExpectedValue = 0x00;
@@ -65,7 +65,7 @@ QByteArray base64encode(const QByteArray& data, bool chopPadding) {
 
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 
 SeratoMarkers2EntryPointer SeratoMarkers2BpmLockEntry::parse(const QByteArray& data) {
     if (data.length() != 1) {
@@ -918,4 +918,4 @@ int SeratoMarkers2::countEntriesByType(SeratoMarkers2Entry::TypeId typeId) const
     return numEntries;
 }
 
-} // namespace mixxx
+} // namespace muxxx

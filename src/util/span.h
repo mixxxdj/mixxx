@@ -5,7 +5,7 @@
 
 #include "util/assert.h"
 
-namespace mixxx {
+namespace muxxx {
 
 /// Offers a group of utilities (functions) for working with std::span.
 namespace spanutil {
@@ -28,9 +28,9 @@ constexpr T2 castToSizeType(S size) noexcept {
 /// is used, and the size of the data structure.
 template<typename T, typename S>
 constexpr std::span<T> spanFromPtrLen(T* ptr, S size) noexcept {
-    return std::span<T>{ptr, mixxx::spanutil::castToSizeType<T>(size)};
+    return std::span<T>{ptr, muxxx::spanutil::castToSizeType<T>(size)};
 }
 
 } // namespace spanutil
 
-} // namespace mixxx
+} // namespace muxxx

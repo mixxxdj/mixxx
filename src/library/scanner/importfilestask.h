@@ -14,7 +14,7 @@ class ImportFilesTask : public ScannerTask {
             const ScannerGlobalPointer scannerGlobal,
             const QString& dirPath,
             const bool prevHashExists,
-            const mixxx::cache_key_t newHash,
+            const muxxx::cache_key_t newHash,
             const std::list<QFileInfo>& filesToImport,
             const std::list<QFileInfo>& possibleCovers,
             SecurityTokenPointer pToken);
@@ -29,7 +29,7 @@ class ImportFilesTask : public ScannerTask {
   private:
     const QString m_dirPath;
     const bool m_prevHashExists;
-    const mixxx::cache_key_t m_newHash;
+    const muxxx::cache_key_t m_newHash;
     const std::list<QFileInfo> m_filesToImport;
     const std::list<QFileInfo> m_possibleCovers;
     SecurityTokenPointer m_pToken;

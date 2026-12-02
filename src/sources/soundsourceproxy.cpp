@@ -47,18 +47,18 @@
 #include "util/regex.h"
 
 //Static memory allocation
-/*static*/ mixxx::SoundSourceProviderRegistry SoundSourceProxy::s_soundSourceProviders;
+/*static*/ muxxx::SoundSourceProviderRegistry SoundSourceProxy::s_soundSourceProviders;
 /*static*/ QStringList SoundSourceProxy::s_supportedFileNamePatterns;
 /*static*/ QRegularExpression SoundSourceProxy::s_supportedFileNamesRegex;
 /*static*/ QHash<QMimeType, QString> SoundSourceProxy::s_fileTypeByMimeType;
 
 namespace {
 
-const mixxx::Logger kLogger("SoundSourceProxy");
+const muxxx::Logger kLogger("SoundSourceProxy");
 
 bool registerSoundSourceProvider(
-        mixxx::SoundSourceProviderRegistry* pProviderRegistry,
-        const mixxx::SoundSourceProviderPointer& pProvider) {
+        muxxx::SoundSourceProviderRegistry* pProviderRegistry,
+        const muxxx::SoundSourceProviderPointer& pProvider) {
     VERIFY_OR_DEBUG_ASSERT(pProvider) {
         return false;
     }
@@ -73,8 +73,8 @@ bool registerSoundSourceProvider(
 }
 
 void registerReferenceSoundSourceProvider(
-        mixxx::SoundSourceProviderRegistry* pProviderRegistry,
-        const mixxx::SoundSourceProviderPointer& pProvider) {
+        muxxx::SoundSourceProviderRegistry* pProviderRegistry,
+        const muxxx::SoundSourceProviderPointer& pProvider) {
     if (!registerSoundSourceProvider(pProviderRegistry, pProvider)) {
         return;
     }
@@ -103,7 +103,7 @@ void registerReferenceSoundSourceProvider(
 /// and priority level. This is achieved by registering them before
 /// all other providers.
 bool registerPlatformAndFallbackSoundSourceProviders(
-        mixxx::SoundSourceProviderRegistry* pProviderRegistry) {
+        muxxx::SoundSourceProviderRegistry* pProviderRegistry) {
     VERIFY_OR_DEBUG_ASSERT(pProviderRegistry) {
         return false;
     }
@@ -115,7 +115,7 @@ bool registerPlatformAndFallbackSoundSourceProviders(
     VERIFY_OR_DEBUG_ASSERT(
             registerSoundSourceProvider(
                     pProviderRegistry,
-                    std::make_shared<mixxx::SoundSourceProviderCoreAudio>())) {
+                    std::make_shared<muxxx::SoundSourceProviderCoreAudio>())) {
         return false;
     }
 #endif // __COREAUDIO__
@@ -125,7 +125,7 @@ bool registerPlatformAndFallbackSoundSourceProviders(
     VERIFY_OR_DEBUG_ASSERT(
             registerSoundSourceProvider(
                     pProviderRegistry,
-                    std::make_shared<mixxx::SoundSourceProviderMediaFoundation>())) {
+                    std::make_shared<muxxx::SoundSourceProviderMediaFoundation>())) {
         return false;
     }
 #endif // __MEDIAFOUNDATION__
@@ -134,7 +134,7 @@ bool registerPlatformAndFallbackSoundSourceProviders(
     // as the common default and fallback provider.
     registerSoundSourceProvider(
             pProviderRegistry,
-            std::make_shared<mixxx::SoundSourceProviderFFmpeg>());
+            std::make_shared<muxxx::SoundSourceProviderFFmpeg>());
 #endif // __FFMPEG__
     return true;
 }
@@ -144,7 +144,7 @@ bool registerPlatformAndFallbackSoundSourceProviders(
 /// These providers are always chosen with a higher priority and could
 /// therefore be registered after all other providers.
 void registerReferenceSoundSourceProviders(
-        mixxx::SoundSourceProviderRegistry* pProviderRegistry) {
+        muxxx::SoundSourceProviderRegistry* pProviderRegistry) {
     VERIFY_OR_DEBUG_ASSERT(pProviderRegistry) {
         return;
     }
@@ -152,19 +152,19 @@ void registerReferenceSoundSourceProviders(
             << "Registering reference SoundSource providers";
     registerReferenceSoundSourceProvider(
             pProviderRegistry,
-            std::make_shared<mixxx::SoundSourceProviderFLAC>());
+            std::make_shared<muxxx::SoundSourceProviderFLAC>());
     registerReferenceSoundSourceProvider(
             pProviderRegistry,
-            std::make_shared<mixxx::SoundSourceProviderOggVorbis>());
+            std::make_shared<muxxx::SoundSourceProviderOggVorbis>());
 #ifdef __OPUS__
     registerReferenceSoundSourceProvider(
             pProviderRegistry,
-            std::make_shared<mixxx::SoundSourceProviderOpus>());
+            std::make_shared<muxxx::SoundSourceProviderOpus>());
 #endif
 #ifdef __WV__
     registerReferenceSoundSourceProvider(
             pProviderRegistry,
-            std::make_shared<mixxx::SoundSourceProviderWV>());
+            std::make_shared<muxxx::SoundSourceProviderWV>());
 #endif
 }
 
@@ -173,7 +173,7 @@ QList<QMimeType> mimeTypesForFileType(const QString& fileType) {
     auto mimeTypes = QMimeDatabase().mimeTypesForFileName(dummyFileName);
     if (fileType == "opus") {
         // *.opus suffix is registered for QMimeType("audio/ogg") and QMimeType("audio/x-opus+ogg")
-        // the Mixxx fileType "opus" only supports QMimeType("audio/x-opus+ogg");
+        // the Muxxx fileType "opus" only supports QMimeType("audio/x-opus+ogg");
         for (auto& mimeType : mimeTypes) {
             if (mimeType.name() == "audio/x-opus+ogg") {
                 return {mimeType};
@@ -224,28 +224,28 @@ bool SoundSourceProxy::registerProviders() {
 #ifdef __MAD__
     registerSoundSourceProvider(
             &s_soundSourceProviders,
-            std::make_shared<mixxx::SoundSourceProviderMp3>());
+            std::make_shared<muxxx::SoundSourceProviderMp3>());
 #endif
 #ifdef __MODPLUG__
     registerSoundSourceProvider(
             &s_soundSourceProviders,
-            std::make_shared<mixxx::SoundSourceProviderModPlug>());
+            std::make_shared<muxxx::SoundSourceProviderModPlug>());
 #endif
 #ifdef __FAAD__
     registerSoundSourceProvider(
             &s_soundSourceProviders,
-            std::make_shared<mixxx::SoundSourceProviderM4A>());
+            std::make_shared<muxxx::SoundSourceProviderM4A>());
 #endif
 #ifdef __SNDFILE__
     // libsndfile is another fallback
     registerSoundSourceProvider(
             &s_soundSourceProviders,
-            std::make_shared<mixxx::SoundSourceProviderSndFile>());
+            std::make_shared<muxxx::SoundSourceProviderSndFile>());
 #endif
 #ifdef __STEM__
     registerSoundSourceProvider(
             &s_soundSourceProviders,
-            std::make_shared<mixxx::SoundSourceProviderSTEM>());
+            std::make_shared<muxxx::SoundSourceProviderSTEM>());
 #endif
     // Register the high-priority reference providers AFTER all other
     // providers to verify that their priorities are correct.
@@ -270,7 +270,7 @@ bool SoundSourceProxy::registerProviders() {
         }
         if (kLogger.infoEnabled()) {
             kLogger.info() << "SoundSource providers for file type" << supportedFileType;
-            const QList<mixxx::SoundSourceProviderRegistration> registrationsForFileType(
+            const QList<muxxx::SoundSourceProviderRegistration> registrationsForFileType(
                     s_soundSourceProviders.getRegistrationsForFileType(
                             supportedFileType));
             for (const auto& registration : registrationsForFileType) {
@@ -302,13 +302,13 @@ bool SoundSourceProxy::registerProviders() {
 
 // static
 bool SoundSourceProxy::isUrlSupported(const QUrl& url) {
-    return isFileSupported(mixxx::FileInfo::fromQUrl(url));
+    return isFileSupported(muxxx::FileInfo::fromQUrl(url));
 }
 
 // static
-bool SoundSourceProxy::isFileSupported(const mixxx::FileInfo& fileInfo) {
+bool SoundSourceProxy::isFileSupported(const muxxx::FileInfo& fileInfo) {
     const QString fileType =
-            mixxx::SoundSource::getTypeFromFile(fileInfo.asQFileInfo());
+            muxxx::SoundSource::getTypeFromFile(fileInfo.asQFileInfo());
     // qDebug() << "isFileSupported" << fileType;
     return isFileTypeSupported(fileType);
 }
@@ -329,7 +329,7 @@ bool SoundSourceProxy::isFileSuffixSupported(const QString& fileSuffix) {
 }
 
 //static
-mixxx::SoundSourceProviderPointer SoundSourceProxy::getPrimaryProviderForFileType(
+muxxx::SoundSourceProviderPointer SoundSourceProxy::getPrimaryProviderForFileType(
         const QString& fileType) {
     return s_soundSourceProviders.getPrimaryProviderForFileType(fileType);
 }
@@ -364,7 +364,7 @@ QStringList SoundSourceProxy::getSupportedFileSuffixes() {
 }
 
 // static
-QList<mixxx::SoundSourceProviderRegistration>
+QList<muxxx::SoundSourceProviderRegistration>
 SoundSourceProxy::allProviderRegistrationsForUrl(
         const QUrl& url) {
     if (url.isEmpty()) {
@@ -372,7 +372,7 @@ SoundSourceProxy::allProviderRegistrationsForUrl(
         return {};
     }
     const QString fileType =
-            mixxx::SoundSource::getTypeFromUrl(url);
+            muxxx::SoundSource::getTypeFromUrl(url);
     if (fileType.isEmpty()) {
         kLogger.warning()
                 << "Unknown file type:"
@@ -397,7 +397,7 @@ SoundSourceProxy::exportTrackMetadataBeforeSaving(
         const SyncTrackMetadataParams& syncParams) {
     DEBUG_ASSERT(pTrack);
     const auto fileInfo = pTrack->getFileInfo();
-    mixxx::SoundSourcePointer pSoundSource;
+    muxxx::SoundSourcePointer pSoundSource;
     {
         auto proxy = SoundSourceProxy(fileInfo.toQUrl());
         // Ensure that the actual audio properties of the
@@ -435,7 +435,7 @@ SoundSourceProxy::exportTrackMetadataBeforeSaving(
 // Used during tests only
 SoundSourceProxy::SoundSourceProxy(
         TrackPointer pTrack,
-        mixxx::SoundSourceProviderPointer pProvider)
+        muxxx::SoundSourceProviderPointer pProvider)
         : m_pTrack(std::move(pTrack)),
           m_url(m_pTrack ? m_pTrack->getFileInfo().toQUrl() : QUrl()),
           m_providerRegistrationIndex(-1) {
@@ -455,7 +455,7 @@ SoundSourceProxy::SoundSourceProxy(const QUrl& url)
     findProviderAndInitSoundSource();
 }
 
-mixxx::SoundSourceProviderPointer SoundSourceProxy::primaryProvider() {
+muxxx::SoundSourceProviderPointer SoundSourceProxy::primaryProvider() {
     m_providerRegistrationIndex = 0;
     if (m_providerRegistrationIndex >= m_providerRegistrations.size()) {
         return nullptr;
@@ -463,7 +463,7 @@ mixxx::SoundSourceProviderPointer SoundSourceProxy::primaryProvider() {
     return m_providerRegistrations[m_providerRegistrationIndex].getProvider();
 }
 
-mixxx::SoundSourceProviderPointer SoundSourceProxy::nextProvider() {
+muxxx::SoundSourceProviderPointer SoundSourceProxy::nextProvider() {
     VERIFY_OR_DEBUG_ASSERT(m_providerRegistrationIndex >= 0) {
         return nullptr;
     }
@@ -477,16 +477,16 @@ mixxx::SoundSourceProviderPointer SoundSourceProxy::nextProvider() {
     return m_providerRegistrations[m_providerRegistrationIndex].getProvider();
 }
 
-std::pair<mixxx::SoundSourceProviderPointer, mixxx::SoundSource::OpenMode>
+std::pair<muxxx::SoundSourceProviderPointer, muxxx::SoundSource::OpenMode>
 SoundSourceProxy::nextProviderWithOpenMode(
-        mixxx::SoundSource::OpenMode openMode) {
+        muxxx::SoundSource::OpenMode openMode) {
     if (m_providerRegistrationIndex < 0) {
-        if (openMode == mixxx::SoundSource::OpenMode::Strict) {
+        if (openMode == muxxx::SoundSource::OpenMode::Strict) {
             // try again using m_pProvider, but only once
-            openMode = mixxx::SoundSource::OpenMode::Permissive;
+            openMode = muxxx::SoundSource::OpenMode::Permissive;
         } else {
             // abort
-            DEBUG_ASSERT(openMode == mixxx::SoundSource::OpenMode::Permissive);
+            DEBUG_ASSERT(openMode == muxxx::SoundSource::OpenMode::Permissive);
             m_pProvider.reset();
         }
         return std::make_pair(m_pProvider, openMode);
@@ -494,13 +494,13 @@ SoundSourceProxy::nextProviderWithOpenMode(
         m_pProvider.reset();
         auto pNextProvider = nextProvider();
         if (!pNextProvider) {
-            if (openMode == mixxx::SoundSource::OpenMode::Strict) {
+            if (openMode == muxxx::SoundSource::OpenMode::Strict) {
                 // try again, i.e. start next round
-                openMode = mixxx::SoundSource::OpenMode::Permissive;
+                openMode = muxxx::SoundSource::OpenMode::Permissive;
                 pNextProvider = primaryProvider();
             } else {
                 // abort
-                DEBUG_ASSERT(openMode == mixxx::SoundSource::OpenMode::Permissive);
+                DEBUG_ASSERT(openMode == muxxx::SoundSource::OpenMode::Permissive);
             }
         }
         return std::make_pair(pNextProvider, openMode);
@@ -513,7 +513,7 @@ void SoundSourceProxy::findProviderAndInitSoundSource() {
     for (m_providerRegistrationIndex = 0;
             m_providerRegistrationIndex < m_providerRegistrations.size();
             ++m_providerRegistrationIndex) {
-        mixxx::SoundSourceProviderPointer pProvider =
+        muxxx::SoundSourceProviderPointer pProvider =
                 m_providerRegistrations[m_providerRegistrationIndex]
                         .getProvider();
         VERIFY_OR_DEBUG_ASSERT(pProvider) {
@@ -531,7 +531,7 @@ void SoundSourceProxy::findProviderAndInitSoundSource() {
 }
 
 bool SoundSourceProxy::initSoundSourceWithProvider(
-        mixxx::SoundSourceProviderPointer&& pProvider) {
+        muxxx::SoundSourceProviderPointer&& pProvider) {
     DEBUG_ASSERT(!m_pProvider);
     DEBUG_ASSERT(!m_pSoundSource);
     DEBUG_ASSERT(pProvider);
@@ -557,18 +557,18 @@ bool SoundSourceProxy::initSoundSourceWithProvider(
 
 namespace {
 
-inline std::pair<mixxx::MetadataSource::ImportResult, QDateTime>
+inline std::pair<muxxx::MetadataSource::ImportResult, QDateTime>
 importTrackMetadataAndCoverImageUnavailable() {
-    return std::make_pair(mixxx::MetadataSource::ImportResult::Unavailable, QDateTime());
+    return std::make_pair(muxxx::MetadataSource::ImportResult::Unavailable, QDateTime());
 }
 
 } // anonymous namespace
 
 //static
-std::pair<mixxx::MetadataSource::ImportResult, QDateTime>
+std::pair<muxxx::MetadataSource::ImportResult, QDateTime>
 SoundSourceProxy::importTrackMetadataAndCoverImageFromFile(
-        const mixxx::FileAccess& trackFileAccess,
-        mixxx::TrackMetadata* pTrackMetadata,
+        const muxxx::FileAccess& trackFileAccess,
+        muxxx::TrackMetadata* pTrackMetadata,
         QImage* pCoverImage,
         bool resetMissingTagMetadata) {
     if (!trackFileAccess.info().checkFileExists()) {
@@ -597,9 +597,9 @@ SoundSourceProxy::importTrackMetadataAndCoverImageFromFile(
     }
 }
 
-std::pair<mixxx::MetadataSource::ImportResult, QDateTime>
+std::pair<muxxx::MetadataSource::ImportResult, QDateTime>
 SoundSourceProxy::importTrackMetadataAndCoverImage(
-        mixxx::TrackMetadata* pTrackMetadata,
+        muxxx::TrackMetadata* pTrackMetadata,
         QImage* pCoverImage,
         bool resetMissingTagMetadata) const {
     if (!m_pSoundSource) {
@@ -616,25 +616,25 @@ SoundSourceProxy::importTrackMetadataAndCoverImage(
 namespace {
 
 inline bool shouldUpdateTrackMetadataFromSource(
-        mixxx::TrackRecord::SourceSyncStatus sourceSyncStatus,
+        muxxx::TrackRecord::SourceSyncStatus sourceSyncStatus,
         SoundSourceProxy::UpdateTrackFromSourceMode mode) {
     return mode == SoundSourceProxy::UpdateTrackFromSourceMode::Always ||
             (mode == SoundSourceProxy::UpdateTrackFromSourceMode::Newer &&
-                    sourceSyncStatus == mixxx::TrackRecord::SourceSyncStatus::Outdated) ||
+                    sourceSyncStatus == muxxx::TrackRecord::SourceSyncStatus::Outdated) ||
             (mode == SoundSourceProxy::UpdateTrackFromSourceMode::Once &&
-                    sourceSyncStatus == mixxx::TrackRecord::SourceSyncStatus::Void);
+                    sourceSyncStatus == muxxx::TrackRecord::SourceSyncStatus::Void);
 }
 
 inline bool shouldImportSeratoTagsFromSource(
-        mixxx::TrackRecord::SourceSyncStatus sourceSyncStatus,
+        muxxx::TrackRecord::SourceSyncStatus sourceSyncStatus,
         const SyncTrackMetadataParams& syncParams) {
     // Only reimport track metadata from Serato markers if export of
     // Serato markers is enabled. This should ensure that track color,
     // cue points, and loops do not get lost after they have been
-    // modified in Mixxx.
+    // modified in Muxxx.
     // A reimport of metadata happens if
-    // sourceSyncStatus == mixxx::TrackRecord::SourceSyncStatus::Outdated
-    return sourceSyncStatus != mixxx::TrackRecord::SourceSyncStatus::Outdated ||
+    // sourceSyncStatus == muxxx::TrackRecord::SourceSyncStatus::Outdated
+    return sourceSyncStatus != muxxx::TrackRecord::SourceSyncStatus::Outdated ||
             syncParams.syncSeratoMetadata;
 }
 
@@ -676,11 +676,11 @@ SoundSourceProxy::UpdateTrackFromSourceResult SoundSourceProxy::updateTrackFromS
     // values if the corresponding file tags are missing. Depending
     // on the file type some kind of tags might even not be supported
     // at all and this information would get lost entirely otherwise!
-    mixxx::TrackRecord::SourceSyncStatus sourceSyncStatus;
-    mixxx::TrackMetadata trackMetadata =
+    muxxx::TrackRecord::SourceSyncStatus sourceSyncStatus;
+    muxxx::TrackMetadata trackMetadata =
             m_pTrack->getMetadata(&sourceSyncStatus);
 
-    if (sourceSyncStatus == mixxx::TrackRecord::SourceSyncStatus::Undefined) {
+    if (sourceSyncStatus == muxxx::TrackRecord::SourceSyncStatus::Undefined) {
         kLogger.warning()
                 << "Unable to update track from missing or inaccessible file"
                 << getUrl().toString();
@@ -732,14 +732,14 @@ SoundSourceProxy::UpdateTrackFromSourceResult SoundSourceProxy::updateTrackFromS
         sourceSynchronizedAt = sourceSynchronizedAt.toUTC();
     }
     if (metadataImportResult ==
-            mixxx::MetadataSource::ImportResult::Failed) {
+            muxxx::MetadataSource::ImportResult::Failed) {
         kLogger.warning()
                 << "Failed to import track metadata"
                 << (pCoverImg ? "and embedded cover art" : "")
                 << "from file"
                 << getUrl().toString(QUrl::PreferLocalFile);
         // make sure that the trackMetadata was not messed up due to the failure
-        mixxx::TrackRecord::SourceSyncStatus sourceSyncStatusNew;
+        muxxx::TrackRecord::SourceSyncStatus sourceSyncStatusNew;
         trackMetadata = m_pTrack->getMetadata(&sourceSyncStatusNew);
         if (sourceSyncStatus != sourceSyncStatusNew) {
             // Do not continue after detecting an inconsistency due to
@@ -758,7 +758,7 @@ SoundSourceProxy::UpdateTrackFromSourceResult SoundSourceProxy::updateTrackFromS
         // Only import and merge extra metadata that might be missing
         // in the database.
         DEBUG_ASSERT(!pCoverImg);
-        if (metadataImportResult == mixxx::MetadataSource::ImportResult::Succeeded) {
+        if (metadataImportResult == muxxx::MetadataSource::ImportResult::Succeeded) {
             if (m_pTrack->mergeExtraMetadataFromSource(trackMetadata)) {
                 return UpdateTrackFromSourceResult::ExtraMetadataImportedAndMerged;
             } else {
@@ -776,7 +776,7 @@ SoundSourceProxy::UpdateTrackFromSourceResult SoundSourceProxy::updateTrackFromS
         // Reset Serato tags to disable the (re-)import
         trackMetadata.refTrackInfo().refSeratoTags() = {};
     }
-    if (sourceSyncStatus == mixxx::TrackRecord::SourceSyncStatus::Void) {
+    if (sourceSyncStatus == muxxx::TrackRecord::SourceSyncStatus::Void) {
         DEBUG_ASSERT(pCoverImg);
         if (kLogger.debugEnabled()) {
             kLogger.debug()
@@ -803,7 +803,7 @@ SoundSourceProxy::UpdateTrackFromSourceResult SoundSourceProxy::updateTrackFromS
         // Special case: Only the bitrate might be invalid or unknown
         trackMetadata.refStreamInfo().setSignalInfo(
                 preciseStreamInfo.getSignalInfo());
-        if (preciseStreamInfo.getDuration() > mixxx::Duration::empty()) {
+        if (preciseStreamInfo.getDuration() > muxxx::Duration::empty()) {
             trackMetadata.refStreamInfo().setDuration(preciseStreamInfo.getDuration());
         }
     }
@@ -837,12 +837,12 @@ SoundSourceProxy::UpdateTrackFromSourceResult SoundSourceProxy::updateTrackFromS
         if (trackMetadata.refTrackInfo().parseArtistTitleFromFileName(
                     fileInfo.fileName(), splitArtistTitle)) {
             // Pretend that metadata import succeeded
-            metadataImportResult = mixxx::MetadataSource::ImportResult::Succeeded;
+            metadataImportResult = muxxx::MetadataSource::ImportResult::Succeeded;
         }
     }
 
     // Do not continue with unknown and maybe invalid metadata!
-    if (metadataImportResult != mixxx::MetadataSource::ImportResult::Succeeded) {
+    if (metadataImportResult != muxxx::MetadataSource::ImportResult::Succeeded) {
         return UpdateTrackFromSourceResult::MetadataImportFailed;
     }
     DEBUG_ASSERT(sourceSynchronizedAt.isValid());
@@ -888,14 +888,14 @@ SoundSourceProxy::UpdateTrackFromSourceResult SoundSourceProxy::updateTrackFromS
 }
 
 bool SoundSourceProxy::openSoundSource(
-        const mixxx::AudioSource::OpenParams& params) {
-    auto openMode = mixxx::SoundSource::OpenMode::Strict;
+        const muxxx::AudioSource::OpenParams& params) {
+    auto openMode = muxxx::SoundSource::OpenMode::Strict;
     int attemptCount = 0;
     while (m_pProvider && m_pSoundSource) {
         ++attemptCount;
-        const mixxx::SoundSource::OpenResult openResult =
+        const muxxx::SoundSource::OpenResult openResult =
                 m_pSoundSource->open(openMode, params);
-        if (openResult == mixxx::SoundSource::OpenResult::Succeeded) {
+        if (openResult == muxxx::SoundSource::OpenResult::Succeeded) {
             if (m_pSoundSource->verifyReadable()) {
                 return true;
             }
@@ -913,8 +913,8 @@ bool SoundSourceProxy::openSoundSource(
                     << m_pProvider->getDisplayName()
                     << "using mode"
                     << openMode;
-            if (openMode == mixxx::SoundSource::OpenMode::Permissive) {
-                if (openResult == mixxx::SoundSource::OpenResult::Failed) {
+            if (openMode == muxxx::SoundSource::OpenMode::Permissive) {
+                if (openResult == muxxx::SoundSource::OpenResult::Failed) {
                     // Do NOT retry with the next SoundSource provider if the file
                     // itself seems to be the cause when opening still fails during
                     // the 2nd (= permissive) round.
@@ -922,12 +922,12 @@ bool SoundSourceProxy::openSoundSource(
                 } else {
                     // Continue and give other providers the chance to open the file
                     // in turn.
-                    DEBUG_ASSERT(openResult == mixxx::SoundSource::OpenResult::Aborted);
+                    DEBUG_ASSERT(openResult == muxxx::SoundSource::OpenResult::Aborted);
                 }
             } else {
                 // Continue and give other providers the chance to open the file
                 // in turn, independent of why opening the file failed.
-                DEBUG_ASSERT(openMode == mixxx::SoundSource::OpenMode::Strict);
+                DEBUG_ASSERT(openMode == muxxx::SoundSource::OpenMode::Strict);
             }
         }
         // Continue with the next available SoundSource provider
@@ -953,8 +953,8 @@ bool SoundSourceProxy::openSoundSource(
     return false;
 }
 
-mixxx::AudioSourcePointer SoundSourceProxy::openAudioSource(
-        const mixxx::AudioSource::OpenParams& params) {
+muxxx::AudioSourcePointer SoundSourceProxy::openAudioSource(
+        const muxxx::AudioSource::OpenParams& params) {
     VERIFY_OR_DEBUG_ASSERT(m_pTrack) {
         return nullptr;
     }
@@ -964,5 +964,5 @@ mixxx::AudioSourcePointer SoundSourceProxy::openAudioSource(
     // Overwrite metadata with actual audio properties
     m_pTrack->updateStreamInfoFromSource(
             m_pSoundSource->getStreamInfo());
-    return mixxx::AudioSourceTrackProxy::create(m_pTrack, m_pSoundSource);
+    return muxxx::AudioSourceTrackProxy::create(m_pTrack, m_pSoundSource);
 }

@@ -69,16 +69,16 @@ class EngineBufferScaleRubberBand final : public EngineBufferScale {
     RubberBandWrapper m_rubberBand;
 
     /// The audio buffers samples used to send audio to Rubber Band and to
-    /// receive processed audio from Rubber Band. This is needed because Mixxx
+    /// receive processed audio from Rubber Band. This is needed because Muxxx
     /// uses interleaved buffers in most other places.
-    std::vector<mixxx::SampleBuffer> m_buffers;
+    std::vector<muxxx::SampleBuffer> m_buffers;
     /// These point to the buffers in `m_buffers`. They can be defined here
     /// since this object cannot be moved or copied.
     std::vector<float*> m_bufferPtrs;
 
     /// Contains interleaved samples read from `m_pReadAheadManager`. These need
     /// to be deinterleaved before they can be passed to Rubber Band.
-    mixxx::SampleBuffer m_interleavedReadBuffer;
+    muxxx::SampleBuffer m_interleavedReadBuffer;
 
     // Holds the playback direction
     bool m_bBackwards;

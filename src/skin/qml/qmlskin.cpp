@@ -17,7 +17,7 @@ const QString kMinPixelHeightKey(QStringLiteral("min_pixel_height"));
 
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 namespace skin {
 namespace qml {
 
@@ -137,7 +137,7 @@ LaunchImage* QmlSkin::loadLaunchImage(QWidget*, UserSettingsPointer) const {
 QWidget* QmlSkin::loadSkin(QWidget*,
         UserSettingsPointer,
         QSet<ControlObject*>*,
-        mixxx::CoreServices*) const {
+        muxxx::CoreServices*) const {
     return nullptr;
 }
 
@@ -151,4 +151,4 @@ QFileInfo QmlSkin::skinIniFile() const {
 
 } // namespace qml
 } // namespace skin
-} // namespace mixxx
+} // namespace muxxx

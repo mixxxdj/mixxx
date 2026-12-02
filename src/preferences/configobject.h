@@ -229,7 +229,7 @@ class ConfigObject {
     QList<ConfigKey> getKeysWithGroup(const QString& group) const;
 
   protected:
-    // We use QMap because we want a sorted list in mixxx.cfg
+    // We use QMap because we want a sorted list in muxxx.cfg
     QMap<ConfigKey, ValueType> m_values;
     mutable QReadWriteLock m_valuesLock;
     QString m_filename;

@@ -5,7 +5,7 @@
 #include "sources/audiosource.h"
 #include "sources/metadatasourcetaglib.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // Base class for sound sources with a default implementation (Taglib)
 // for reading/writing metadata.
@@ -47,4 +47,4 @@ SoundSourcePointer newSoundSourceFromUrl(const QUrl& url) {
     return std::make_shared<T>(url);
 }
 
-} // namespace mixxx
+} // namespace muxxx

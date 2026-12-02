@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.12+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.12+" schemaVersion="1">
     <info>
       <name>Hercules DJ Control Instinct</name>
       <author>Mich Wyser</author>
@@ -1327,4 +1327,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

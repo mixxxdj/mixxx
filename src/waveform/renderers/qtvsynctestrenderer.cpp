@@ -29,7 +29,7 @@ inline void setPoint(QPointF& point, qreal x, qreal y) {
 void QtVSyncTestRenderer::draw(QPainter* pPainter, QPaintEvent* /*event*/) {
 
     PerformanceTimer timer;
-    //mixxx::Duration t5, t6, t7, t8, t9, t10, t11, t12, t13;
+    //muxxx::Duration t5, t6, t7, t8, t9, t10, t11, t12, t13;
 
 
     timer.start();

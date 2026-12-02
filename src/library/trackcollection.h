@@ -43,7 +43,7 @@ class TrackCollection : public QObject,
         return m_database;
     }
 
-    QList<mixxx::FileInfo> loadRootDirs(
+    QList<muxxx::FileInfo> loadRootDirs(
             bool skipInvalidOrMissing = false) const;
     QStringList getRootDirStrings() const;
     QList<DirectoryDAO::RootDirectoryInfo> getRootDirectories() const;
@@ -127,10 +127,10 @@ class TrackCollection : public QObject,
     // This function returns a track ID of all file in the list not already visible,
     // it adds and unhides the tracks as well.
     QList<TrackId> resolveTrackIds(
-            const QList<mixxx::FileInfo>& trackFiles,
+            const QList<muxxx::FileInfo>& trackFiles,
             TrackDAO::ResolveTrackIdFlags flags);
     QList<TrackId> resolveTrackIds(
-            const QList<mixxx::FileInfo>& trackFiles,
+            const QList<muxxx::FileInfo>& trackFiles,
             QObject* pSource);
     QList<TrackId> resolveTrackIds(
             const QList<QUrl>& urls,
@@ -164,8 +164,8 @@ class TrackCollection : public QObject,
     bool purgeTracks(const QList<TrackId>& trackIds);
     bool purgeAllTracks(const QDir& rootDir);
 
-    DirectoryDAO::AddResult addDirectory(const mixxx::FileInfo& rootDir);
-    DirectoryDAO::RemoveResult removeDirectory(const mixxx::FileInfo& rootDir);
+    DirectoryDAO::AddResult addDirectory(const muxxx::FileInfo& rootDir);
+    DirectoryDAO::RemoveResult removeDirectory(const muxxx::FileInfo& rootDir);
     DirectoryDAO::RelocateResult relocateDirectory(const QString& oldDir, const QString& newDir);
 
     bool saveTrack(Track* pTrack) const;

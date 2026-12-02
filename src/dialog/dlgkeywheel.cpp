@@ -9,7 +9,7 @@
 #include "library/library_prefs.h"
 #include "moc_dlgkeywheel.cpp"
 
-using namespace mixxx::track::io::key;
+using namespace muxxx::track::io::key;
 
 namespace {
 const auto kKeywheelSVG = QStringLiteral(":/images/keywheel/keywheel.svg");
@@ -46,7 +46,7 @@ DlgKeywheel::DlgKeywheel(QWidget* parent, const UserSettingsPointer& pConfig)
 
     // load the user configured setting as default
     const int notation = static_cast<int>(ControlObject::get(
-            mixxx::library::prefs::kKeyNotationConfigKey));
+            muxxx::library::prefs::kKeyNotationConfigKey));
     m_notation = static_cast<KeyUtils::KeyNotation>(notation);
     // Display the current or next valid notation
     switchNotation(0);

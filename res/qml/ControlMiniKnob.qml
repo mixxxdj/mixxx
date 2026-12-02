@@ -1,5 +1,5 @@
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 
 Skin.MiniKnob {
@@ -11,7 +11,7 @@ Skin.MiniKnob {
     value: control.parameter
     onTurned: control.parameter = value
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: control
     }
 

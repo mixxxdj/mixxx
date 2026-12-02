@@ -1,11 +1,11 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Controls
 
 ComboBox {
     id: root
 
-    required property Mixxx.EffectSlotProxy slot
+    required property Muxxx.EffectSlotProxy slot
 
     function syncCurrentEffect() {
         for (let index = 0; index < count; ++index) {
@@ -19,7 +19,7 @@ ComboBox {
 
     readonly property string observedEffectId: root.slot?.effectId ?? ""
 
-    model: Mixxx.EffectsManager.visibleEffectsModel
+    model: Muxxx.EffectsManager.visibleEffectsModel
     textRole: "display"
 
     Component.onCompleted: syncCurrentEffect()

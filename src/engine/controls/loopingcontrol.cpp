@@ -15,10 +15,10 @@
 #include "util/math.h"
 
 namespace {
-constexpr mixxx::audio::FrameDiff_t kMinimumAudibleLoopSizeFrames = 150;
+constexpr muxxx::audio::FrameDiff_t kMinimumAudibleLoopSizeFrames = 150;
 
 // returns true if a is valid and is fairly close to target (within +/- 1 frame).
-bool positionNear(mixxx::audio::FramePos a, mixxx::audio::FramePos target) {
+bool positionNear(muxxx::audio::FramePos a, muxxx::audio::FramePos target) {
     return a.isValid() && a > target - 1 && a < target + 1;
 }
 } // namespace
@@ -57,7 +57,7 @@ LoopingControl::LoopingControl(const QString& group,
           m_bLoopOutPressedWhileLoopDisabled(false),
           m_prevLoopSize(-1),
           m_trueTrackBeats(false) {
-    m_currentPosition.setValue(mixxx::audio::kStartFramePos);
+    m_currentPosition.setValue(muxxx::audio::kStartFramePos);
     m_pActiveBeatLoop = nullptr;
     m_pRateControl = nullptr;
     //Create loop-in, loop-out, loop-exit, and reloop/exit ControlObjects
@@ -136,7 +136,7 @@ LoopingControl::LoopingControl(const QString& group,
     m_pCOLoopAnchor = new ControlPushButton(ConfigKey(group, "loop_anchor"),
             true,
             static_cast<double>(LoopAnchorPoint::Start));
-    m_pCOLoopAnchor->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pCOLoopAnchor->setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     m_pCOBeatLoopSize = new ControlObject(ConfigKey(group, "beatloop_size"),
                                           true, false, false, 4.0);
@@ -236,7 +236,7 @@ LoopingControl::LoopingControl(const QString& group,
             this, &LoopingControl::slotLoopDouble);
 
     m_pLoopRemoveButton = new ControlPushButton(ConfigKey(group, "loop_remove"));
-    m_pLoopRemoveButton->setButtonMode(mixxx::control::ButtonMode::Trigger);
+    m_pLoopRemoveButton->setButtonMode(muxxx::control::ButtonMode::Trigger);
     connect(m_pLoopRemoveButton,
             &ControlObject::valueChanged,
             this,
@@ -302,7 +302,7 @@ void LoopingControl::slotLoopScale(double scaleFactor) {
         return;
     }
 
-    const mixxx::audio::FrameDiff_t loopLength =
+    const muxxx::audio::FrameDiff_t loopLength =
             (loopInfo.endPosition - loopInfo.startPosition) * scaleFactor;
     const FrameInfo info = frameInfo();
     const auto trackEndPosition = info.trackEndPosition;
@@ -366,7 +366,7 @@ void LoopingControl::slotLoopDouble(double pressed) {
 }
 
 void LoopingControl::process(const double rate,
-        mixxx::audio::FramePos currentPosition,
+        muxxx::audio::FramePos currentPosition,
         const std::size_t bufferSize) {
     Q_UNUSED(bufferSize);
 
@@ -411,10 +411,10 @@ void LoopingControl::process(const double rate,
     }
 }
 
-mixxx::audio::FramePos LoopingControl::nextTrigger(bool reverse,
-        mixxx::audio::FramePos currentPosition,
-        mixxx::audio::FramePos* pTargetPosition) {
-    *pTargetPosition = mixxx::audio::kInvalidFramePos;
+muxxx::audio::FramePos LoopingControl::nextTrigger(bool reverse,
+        muxxx::audio::FramePos currentPosition,
+        muxxx::audio::FramePos* pTargetPosition) {
+    *pTargetPosition = muxxx::audio::kInvalidFramePos;
 
     LoopInfo loopInfo = m_loopInfo.getValue();
 
@@ -534,17 +534,17 @@ mixxx::audio::FramePos LoopingControl::nextTrigger(bool reverse,
         const FrameInfo info = frameInfo();
         if (reverse) {
             *pTargetPosition = info.trackEndPosition;
-            return mixxx::audio::kStartFramePos;
+            return muxxx::audio::kStartFramePos;
         } else {
-            *pTargetPosition = mixxx::audio::kStartFramePos;
+            *pTargetPosition = muxxx::audio::kStartFramePos;
             return info.trackEndPosition;
         }
     }
 
-    return mixxx::audio::kInvalidFramePos;
+    return muxxx::audio::kInvalidFramePos;
 }
 
-mixxx::audio::FramePos LoopingControl::getTrackFrame() const {
+muxxx::audio::FramePos LoopingControl::getTrackFrame() const {
     const FrameInfo info = frameInfo();
     return info.trackEndPosition;
 }
@@ -583,7 +583,7 @@ void LoopingControl::hintReader(gsl::not_null<HintVector*> pHintList) {
             pHintList->append(loop_hint);
         }
         // We anticipate a potential loop being set from its end point
-        mixxx::BeatsPointer pBeats = m_pBeats;
+        muxxx::BeatsPointer pBeats = m_pBeats;
         if (!pBeats) {
             return;
         }
@@ -602,9 +602,9 @@ void LoopingControl::hintReader(gsl::not_null<HintVector*> pHintList) {
     }
 }
 
-mixxx::audio::FramePos LoopingControl::getSyncPositionInsideLoop(
-        mixxx::audio::FramePos requestedPlayPosition,
-        mixxx::audio::FramePos syncedPlayPosition) {
+muxxx::audio::FramePos LoopingControl::getSyncPositionInsideLoop(
+        muxxx::audio::FramePos requestedPlayPosition,
+        muxxx::audio::FramePos syncedPlayPosition) {
     // no loop, no adjustment
     if (!m_bLoopingEnabled) {
         return syncedPlayPosition;
@@ -621,12 +621,12 @@ mixxx::audio::FramePos LoopingControl::getSyncPositionInsideLoop(
     }
 
     // the requested position is inside the loop (e.g hotcue at start)
-    const mixxx::audio::FrameDiff_t loopSizeFrames = loopInfo.endPosition - loopInfo.startPosition;
+    const muxxx::audio::FrameDiff_t loopSizeFrames = loopInfo.endPosition - loopInfo.startPosition;
 
     // the synced position is in front of the loop
     // adjust the synced position to same amount in front of the loop end
     if (syncedPlayPosition < loopInfo.startPosition) {
-        mixxx::audio::FrameDiff_t adjustment = loopInfo.startPosition - syncedPlayPosition;
+        muxxx::audio::FrameDiff_t adjustment = loopInfo.startPosition - syncedPlayPosition;
 
         // prevents jumping in front of the loop if loop is smaller than adjustment
         adjustment = fmod(adjustment, loopSizeFrames);
@@ -642,7 +642,7 @@ mixxx::audio::FramePos LoopingControl::getSyncPositionInsideLoop(
     // the synced position is behind the loop
     // adjust the synced position to same amount behind the loop start
     if (syncedPlayPosition >= loopInfo.endPosition) {
-        mixxx::audio::FrameDiff_t adjustment = syncedPlayPosition - loopInfo.endPosition;
+        muxxx::audio::FrameDiff_t adjustment = syncedPlayPosition - loopInfo.endPosition;
 
         // prevents jumping behind the loop if loop is smaller than adjustment
         adjustment = fmod(adjustment, loopSizeFrames);
@@ -654,12 +654,12 @@ mixxx::audio::FramePos LoopingControl::getSyncPositionInsideLoop(
     return syncedPlayPosition;
 }
 
-void LoopingControl::setBeatLoop(mixxx::audio::FramePos startPosition, bool enabled) {
+void LoopingControl::setBeatLoop(muxxx::audio::FramePos startPosition, bool enabled) {
     VERIFY_OR_DEBUG_ASSERT(startPosition.isValid()) {
         return;
     }
 
-    mixxx::BeatsPointer pBeats = m_pBeats;
+    muxxx::BeatsPointer pBeats = m_pBeats;
     if (!pBeats) {
         return;
     }
@@ -674,8 +674,8 @@ void LoopingControl::setBeatLoop(mixxx::audio::FramePos startPosition, bool enab
     }
 }
 
-void LoopingControl::setLoop(mixxx::audio::FramePos startPosition,
-        mixxx::audio::FramePos endPosition,
+void LoopingControl::setLoop(muxxx::audio::FramePos startPosition,
+        muxxx::audio::FramePos endPosition,
         bool enabled) {
     VERIFY_OR_DEBUG_ASSERT(startPosition.isValid() && endPosition.isValid() &&
             startPosition < endPosition) {
@@ -720,20 +720,20 @@ void LoopingControl::setLoop(mixxx::audio::FramePos startPosition,
 
 void LoopingControl::setLoopInToCurrentPosition() {
     // set loop-in position
-    const mixxx::BeatsPointer pBeats = m_pBeats;
+    const muxxx::BeatsPointer pBeats = m_pBeats;
     LoopInfo loopInfo = m_loopInfo.getValue();
-    mixxx::audio::FramePos quantizedBeatPosition;
+    muxxx::audio::FramePos quantizedBeatPosition;
     const FrameInfo info = frameInfo();
     // Note: currentPos can be past the end of the track, in the padded
     // silence of the last buffer. This position might be not reachable in
     // a future runs, depending on the buffering.
-    mixxx::audio::FramePos position = math_min(info.currentPosition, info.trackEndPosition);
+    muxxx::audio::FramePos position = math_min(info.currentPosition, info.trackEndPosition);
     if (quantizeEnabledAndHasTrueTrackBeats()) {
-        mixxx::audio::FramePos prevBeatPosition;
-        mixxx::audio::FramePos nextBeatPosition;
+        muxxx::audio::FramePos prevBeatPosition;
+        muxxx::audio::FramePos nextBeatPosition;
         if (pBeats->findPrevNextBeats(position, &prevBeatPosition, &nextBeatPosition, false)) {
             // both beat positions are valid
-            mixxx::audio::FramePos closestBeatPosition =
+            muxxx::audio::FramePos closestBeatPosition =
                     (nextBeatPosition - position > position - prevBeatPosition)
                     ? prevBeatPosition
                     : nextBeatPosition;
@@ -748,7 +748,7 @@ void LoopingControl::setLoopInToCurrentPosition() {
     // Reset the loop out position if it is before the loop in so that loops
     // cannot be inverted.
     if (loopInfo.endPosition.isValid() && loopInfo.endPosition <= position) {
-        loopInfo.endPosition = mixxx::audio::kInvalidFramePos;
+        loopInfo.endPosition = muxxx::audio::kInvalidFramePos;
         m_pCOLoopEndPosition->set(loopInfo.endPosition.toEngineSamplePosMaybeInvalid());
         if (m_bLoopingEnabled) {
             setLoopingEnabled(false);
@@ -861,20 +861,20 @@ void LoopingControl::slotLoopInGoto(double pressed) {
 }
 
 void LoopingControl::setLoopOutToCurrentPosition() {
-    mixxx::BeatsPointer pBeats = m_pBeats;
+    muxxx::BeatsPointer pBeats = m_pBeats;
     LoopInfo loopInfo = m_loopInfo.getValue();
-    mixxx::audio::FramePos quantizedBeatPosition;
+    muxxx::audio::FramePos quantizedBeatPosition;
     FrameInfo info = frameInfo();
     // Note: currentPos can be past the end of the track, in the padded
     // silence of the last buffer. This position might be not reachable in
     // a future runs, depending on the buffering.
-    mixxx::audio::FramePos position = math_min(info.currentPosition, info.trackEndPosition);
+    muxxx::audio::FramePos position = math_min(info.currentPosition, info.trackEndPosition);
     if (quantizeEnabledAndHasTrueTrackBeats()) {
-        mixxx::audio::FramePos prevBeatPosition;
-        mixxx::audio::FramePos nextBeatPosition;
+        muxxx::audio::FramePos prevBeatPosition;
+        muxxx::audio::FramePos nextBeatPosition;
         if (pBeats->findPrevNextBeats(position, &prevBeatPosition, &nextBeatPosition, false)) {
             // both beat positions are valid
-            const mixxx::audio::FramePos closestBeatPosition =
+            const muxxx::audio::FramePos closestBeatPosition =
                     (nextBeatPosition - position > position - prevBeatPosition)
                     ? prevBeatPosition
                     : nextBeatPosition;
@@ -891,7 +891,7 @@ void LoopingControl::setLoopOutToCurrentPosition() {
             // will return a position inside the new/old loop.
             if (position > quantizedBeatPosition &&
                     quantizedBeatPosition == m_oldLoopInfo.endPosition) {
-                m_oldLoopInfo.endPosition = mixxx::audio::kInvalidFramePos;
+                m_oldLoopInfo.endPosition = muxxx::audio::kInvalidFramePos;
             }
             position = quantizedBeatPosition;
         }
@@ -1106,7 +1106,7 @@ void LoopingControl::slotLoopStartPos(double positionSamples) {
 
     {
         const auto position =
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         positionSamples);
         if (loopInfo.startPosition == position) {
             // Nothing to do
@@ -1124,7 +1124,7 @@ void LoopingControl::slotLoopStartPos(double positionSamples) {
         setLoopingEnabled(false);
     } else if (loopInfo.endPosition.isValid() && loopInfo.endPosition <= loopInfo.startPosition) {
         emit loopReset();
-        loopInfo.endPosition = mixxx::audio::kInvalidFramePos;
+        loopInfo.endPosition = muxxx::audio::kInvalidFramePos;
         m_pCOLoopEndPosition->set(kNoTrigger);
         setLoopingEnabled(false);
     }
@@ -1138,7 +1138,7 @@ void LoopingControl::slotLoopEndPos(double positionSamples) {
     // This slot is triggered by `loop_end_position` CO changes, and is
     // also called directly by trackLoaded() to restore the new track's
     // saved loop.
-    const auto position = mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(positionSamples);
+    const auto position = muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(positionSamples);
 
     LoopInfo loopInfo = m_loopInfo.getValue();
     if (position.isValid() && loopInfo.endPosition == position) {
@@ -1168,7 +1168,7 @@ void LoopingControl::slotLoopEndPos(double positionSamples) {
 }
 
 // This is called from the engine thread
-void LoopingControl::notifySeek(mixxx::audio::FramePos newPosition) {
+void LoopingControl::notifySeek(muxxx::audio::FramePos newPosition) {
     // Leave loop alone if we're in slip mode and if it was turned on
     // by something that was not a rolling beatloop.
     if (m_pSlipEnabled->toBool() && !m_bLoopRollActive) {
@@ -1240,7 +1240,7 @@ void LoopingControl::repeatToggled(double value) {
 
 void LoopingControl::trackLoaded(TrackPointer pNewTrack) {
     m_pTrack = pNewTrack;
-    mixxx::BeatsPointer pBeats;
+    muxxx::BeatsPointer pBeats;
     if (pNewTrack) {
         pBeats = pNewTrack->getBeats();
 
@@ -1254,7 +1254,7 @@ void LoopingControl::trackLoaded(TrackPointer pNewTrack) {
         CuePointer pFirstLoopCue;
         const QList<CuePointer> trackCues = pNewTrack->getCuePoints();
         for (const auto& pCue : trackCues) {
-            if (pCue->getType() != mixxx::CueType::Loop) {
+            if (pCue->getType() != muxxx::CueType::Loop) {
                 continue;
             }
             if (pFirstLoopCue && pFirstLoopCue->getHotCue() <= pCue->getHotCue()) {
@@ -1291,7 +1291,7 @@ void LoopingControl::trackLoaded(TrackPointer pNewTrack) {
     trackBeatsUpdated(pBeats);
 }
 
-void LoopingControl::trackBeatsUpdated(mixxx::BeatsPointer pBeats) {
+void LoopingControl::trackBeatsUpdated(muxxx::BeatsPointer pBeats) {
     clearActiveBeatLoop();
     if (pBeats) {
         m_pBeats = pBeats;
@@ -1436,7 +1436,7 @@ void LoopingControl::clearActiveBeatLoop() {
 }
 
 bool LoopingControl::currentLoopMatchesBeatloopSize(const LoopInfo& loopInfo) const {
-    const mixxx::BeatsPointer pBeats = m_pBeats;
+    const muxxx::BeatsPointer pBeats = m_pBeats;
     if (!pBeats) {
         return false;
     }
@@ -1457,9 +1457,9 @@ bool LoopingControl::quantizeEnabledAndHasTrueTrackBeats() const {
 }
 
 double LoopingControl::findBeatloopSizeForLoop(
-        mixxx::audio::FramePos startPosition,
-        mixxx::audio::FramePos endPosition) const {
-    const mixxx::BeatsPointer pBeats = m_pBeats;
+        muxxx::audio::FramePos startPosition,
+        muxxx::audio::FramePos endPosition) const {
+    const muxxx::BeatsPointer pBeats = m_pBeats;
     if (!pBeats) {
         return -1;
     }
@@ -1497,21 +1497,21 @@ void LoopingControl::updateBeatLoopingControls() {
     clearActiveBeatLoop();
 }
 
-mixxx::audio::FramePos LoopingControl::findQuantizedBeatloopStart(
-        const mixxx::BeatsPointer& pBeats,
-        mixxx::audio::FramePos currentPosition,
+muxxx::audio::FramePos LoopingControl::findQuantizedBeatloopStart(
+        const muxxx::BeatsPointer& pBeats,
+        muxxx::audio::FramePos currentPosition,
         double beats) const {
     // The closest beat might be ahead of play position and will cause a catching loop.
-    mixxx::audio::FramePos prevBeatPosition;
-    mixxx::audio::FramePos nextBeatPosition;
+    muxxx::audio::FramePos prevBeatPosition;
+    muxxx::audio::FramePos nextBeatPosition;
     if (!pBeats->findPrevNextBeats(currentPosition, &prevBeatPosition, &nextBeatPosition, false)) {
         return currentPosition;
     }
 
-    const mixxx::audio::FrameDiff_t beatLength = nextBeatPosition - prevBeatPosition;
+    const muxxx::audio::FrameDiff_t beatLength = nextBeatPosition - prevBeatPosition;
     double loopLength = beatLength * beats;
     if (beats >= 1.0) {
-        const mixxx::audio::FramePos closestBeatPosition =
+        const muxxx::audio::FramePos closestBeatPosition =
                 (nextBeatPosition - currentPosition >
                         currentPosition - prevBeatPosition)
                 ? prevBeatPosition
@@ -1526,11 +1526,11 @@ mixxx::audio::FramePos LoopingControl::findQuantizedBeatloopStart(
     //
     // If we press 1/2 beatloop we want loop from 50% to 100%,
     // If I press 1/4 beatloop, we want loop from 50% to 75% etc
-    const mixxx::audio::FrameDiff_t framesSinceLastBeat =
+    const muxxx::audio::FrameDiff_t framesSinceLastBeat =
             currentPosition - prevBeatPosition;
     // find the previous beat fraction and check if the current position is closer to this or the next one
     // place the new loop start to the closer one
-    const mixxx::audio::FramePos previousFractionBeatPosition =
+    const muxxx::audio::FramePos previousFractionBeatPosition =
             prevBeatPosition + floor(framesSinceLastBeat / loopLength) * loopLength;
     double framesSinceLastFractionBeatPosition = currentPosition - previousFractionBeatPosition;
     if (framesSinceLastFractionBeatPosition <= (loopLength / 2.0)) {
@@ -1549,7 +1549,7 @@ void LoopingControl::slotBeatLoop(double beats,
     }
 
     // if a seek was queued in the engine buffer move the current sample to its position
-    const mixxx::audio::FramePos seekPosition = getEngineBuffer()->queuedSeekPosition();
+    const muxxx::audio::FramePos seekPosition = getEngineBuffer()->queuedSeekPosition();
     if (seekPosition.isValid()) {
         // seek position is already quantized if quantization is enabled
         m_currentPosition.setValue(seekPosition);
@@ -1569,7 +1569,7 @@ void LoopingControl::slotBeatLoop(double beats,
 
     FrameInfo info = frameInfo();
     const auto trackEndPosition = info.trackEndPosition;
-    const mixxx::BeatsPointer pBeats = m_pBeats;
+    const muxxx::BeatsPointer pBeats = m_pBeats;
     if (!trackEndPosition.isValid() || !pBeats) {
         clearActiveBeatLoop();
         m_pCOBeatLoopSize->setAndConfirm(beats);
@@ -1581,11 +1581,11 @@ void LoopingControl::slotBeatLoop(double beats,
             : forcedAnchor;
     // Calculate the new loop start and end positions
     // give start and end defaults so we can detect problems
-    LoopInfo newloopInfo = {mixxx::audio::kInvalidFramePos,
-            mixxx::audio::kInvalidFramePos,
+    LoopInfo newloopInfo = {muxxx::audio::kInvalidFramePos,
+            muxxx::audio::kInvalidFramePos,
             LoopSeekMode::MovedOut};
     LoopInfo loopInfo = m_loopInfo.getValue();
-    mixxx::audio::FramePos currentPosition = info.currentPosition;
+    muxxx::audio::FramePos currentPosition = info.currentPosition;
     // Start from the current position/closest beat and
     // create the loop around X beats from there.
     if (keepSetPoint) {
@@ -1657,7 +1657,7 @@ void LoopingControl::slotBeatLoop(double beats,
         // the end of the track, let beatloop_size be set to
         // a smaller size, but not get larger.
         const double previousBeatloopSize = m_pCOBeatLoopSize->get();
-        const mixxx::audio::FramePos previousLoopEndPosition =
+        const muxxx::audio::FramePos previousLoopEndPosition =
                 pBeats->findNBeatsFromPosition(newloopInfo.startPosition, previousBeatloopSize);
         if (previousLoopEndPosition < newloopInfo.startPosition && beats < previousBeatloopSize) {
             m_pCOBeatLoopSize->setAndConfirm(beats);
@@ -1805,7 +1805,7 @@ void LoopingControl::slotBeatLoopRollActivate(double pressed) {
 }
 
 void LoopingControl::slotBeatJump(double beats) {
-    const mixxx::BeatsPointer pBeats = m_pBeats;
+    const muxxx::BeatsPointer pBeats = m_pBeats;
     if (!pBeats) {
         return;
     }
@@ -1865,7 +1865,7 @@ void LoopingControl::slotBeatJumpBackward(double pressed) {
 }
 
 void LoopingControl::slotLoopMove(double beats) {
-    const mixxx::BeatsPointer pBeats = m_pBeats;
+    const muxxx::BeatsPointer pBeats = m_pBeats;
     if (!pBeats || beats == 0) {
         return;
     }
@@ -1924,7 +1924,7 @@ void LoopingControl::updateLoopCue(const LoopInfo& loopInfo) {
 
     const QList<CuePointer> cuePoints = m_pTrack->getCuePoints();
     for (const auto& pCue : cuePoints) {
-        if (pCue->getType() == mixxx::CueType::Loop && pCue->getHotCue() == Cue::kNoHotCue) {
+        if (pCue->getType() == muxxx::CueType::Loop && pCue->getHotCue() == Cue::kNoHotCue) {
             pCue->setStartAndEndPosition(loopInfo.startPosition, loopInfo.endPosition);
             return;
         }
@@ -1932,15 +1932,15 @@ void LoopingControl::updateLoopCue(const LoopInfo& loopInfo) {
 
     // We didn't find a loop cue to modify, create a new one
     m_pTrack->createAndAddCue(
-            mixxx::CueType::Loop,
+            muxxx::CueType::Loop,
             Cue::kNoHotCue,
             loopInfo.startPosition,
             loopInfo.endPosition);
 }
 
 /// Used to simulate looping while slip mode is enabled
-mixxx::audio::FramePos LoopingControl::adjustedPositionForCurrentLoopOrRepeat(
-        mixxx::audio::FramePos currentPosition,
+muxxx::audio::FramePos LoopingControl::adjustedPositionForCurrentLoopOrRepeat(
+        muxxx::audio::FramePos currentPosition,
         bool reverse) {
     if (!m_bLoopingEnabled && !m_pRepeatButton->toBool()) {
         return currentPosition;
@@ -1949,7 +1949,7 @@ mixxx::audio::FramePos LoopingControl::adjustedPositionForCurrentLoopOrRepeat(
     if (m_bLoopingEnabled) {
         loopInfo = m_loopInfo.getValue();
     } else {
-        loopInfo.startPosition = mixxx::audio::kStartFramePos;
+        loopInfo.startPosition = muxxx::audio::kStartFramePos;
         loopInfo.endPosition = frameInfo().trackEndPosition;
     }
     const auto targetPosition = adjustedPositionInsideAdjustedLoop(
@@ -1966,24 +1966,24 @@ mixxx::audio::FramePos LoopingControl::adjustedPositionForCurrentLoopOrRepeat(
     }
 }
 
-mixxx::audio::FramePos LoopingControl::adjustedPositionInsideAdjustedLoop(
-        mixxx::audio::FramePos currentPosition,
+muxxx::audio::FramePos LoopingControl::adjustedPositionInsideAdjustedLoop(
+        muxxx::audio::FramePos currentPosition,
         bool reverse,
-        mixxx::audio::FramePos oldLoopStartPosition,
-        mixxx::audio::FramePos oldLoopEndPosition,
-        mixxx::audio::FramePos newLoopStartPosition,
-        mixxx::audio::FramePos newLoopEndPosition) {
+        muxxx::audio::FramePos oldLoopStartPosition,
+        muxxx::audio::FramePos oldLoopEndPosition,
+        muxxx::audio::FramePos newLoopStartPosition,
+        muxxx::audio::FramePos newLoopEndPosition) {
     if (reverse) {
         if (currentPosition <= newLoopEndPosition && currentPosition > newLoopStartPosition) {
             // playposition already is inside the loop
-            return mixxx::audio::kInvalidFramePos;
+            return muxxx::audio::kInvalidFramePos;
         }
         if (oldLoopEndPosition.isValid() &&
                 currentPosition > oldLoopEndPosition &&
                 currentPosition > newLoopStartPosition) {
             // Playposition was after) a catching loop and is still
             // a catching loop. nothing to do
-            return mixxx::audio::kInvalidFramePos;
+            return muxxx::audio::kInvalidFramePos;
         }
         if (currentPosition == newLoopStartPosition) {
             // wrap around since the "end" is considered outside the loop
@@ -1991,21 +1991,21 @@ mixxx::audio::FramePos LoopingControl::adjustedPositionInsideAdjustedLoop(
         }
     } else {
         if (currentPosition >= newLoopStartPosition && currentPosition < newLoopEndPosition) {
-            return mixxx::audio::kInvalidFramePos;
+            return muxxx::audio::kInvalidFramePos;
         }
         if (oldLoopStartPosition.isValid() &&
                 currentPosition < oldLoopStartPosition &&
                 currentPosition < newLoopEndPosition) {
-            return mixxx::audio::kInvalidFramePos;
+            return muxxx::audio::kInvalidFramePos;
         }
         if (currentPosition == newLoopEndPosition) {
             return newLoopStartPosition;
         }
     }
 
-    const mixxx::audio::FrameDiff_t newLoopSize = newLoopEndPosition - newLoopStartPosition;
+    const muxxx::audio::FrameDiff_t newLoopSize = newLoopEndPosition - newLoopStartPosition;
     DEBUG_ASSERT(newLoopSize > 0);
-    mixxx::audio::FramePos adjustedPosition = currentPosition;
+    muxxx::audio::FramePos adjustedPosition = currentPosition;
     if (adjustedPosition > newLoopEndPosition) {
         // In case play head has already passed the new out position, seek in whole
         // loop size steps back, as if playback has been looped within the boundaries
@@ -2044,7 +2044,7 @@ mixxx::audio::FramePos LoopingControl::adjustedPositionInsideAdjustedLoop(
     if (adjustedPosition != currentPosition) {
         return adjustedPosition;
     } else {
-        return mixxx::audio::kInvalidFramePos;
+        return muxxx::audio::kInvalidFramePos;
     }
 }
 
@@ -2119,7 +2119,7 @@ BeatLoopingControl::BeatLoopingControl(const QString& group, double size)
     // is the state of the beatloop control (1 for enabled, 0 for disabled).
     m_pLegacy = std::make_unique<ControlPushButton>(
             keyForControl(group, "beatloop_%1", size));
-    m_pLegacy->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pLegacy->setButtonMode(muxxx::control::ButtonMode::Toggle);
     connect(m_pLegacy.get(),
             &ControlObject::valueChanged,
             this,

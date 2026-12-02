@@ -11,7 +11,7 @@ inline CSAMPLE tanh_approx(CSAMPLE input) {
 
 // static
 QString DistortionEffect::getId() {
-    return "org.mixxx.effects.distortion";
+    return "org.muxxx.effects.distortion";
 }
 
 //static
@@ -20,7 +20,7 @@ EffectManifestPointer DistortionEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Distortion"));
     pManifest->setShortName(QObject::tr("Distortion"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(
             "A Distortion effect with several modes ranging from soft to hard "
@@ -55,7 +55,7 @@ EffectManifestPointer DistortionEffect::getManifest() {
 }
 
 DistortionGroupState::DistortionGroupState(
-        const mixxx::EngineParameters& engineParameters)
+        const muxxx::EngineParameters& engineParameters)
         : EffectState(engineParameters),
           m_driveGain(1),
           m_crossfadeParameter(0),
@@ -93,7 +93,7 @@ void DistortionEffect::processChannel(
         DistortionGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../LateNightTheme"
 import "../../../qml/Deck" as SharedDeck
 
@@ -11,8 +11,8 @@ Item {
 
     required property string group
 
-    readonly property Mixxx.Player deckPlayer: Mixxx.PlayerManager.getPlayer(root.group)
-    readonly property Mixxx.Track currentTrack: root.deckPlayer?.currentTrack ?? null
+    readonly property Muxxx.Player deckPlayer: Muxxx.PlayerManager.getPlayer(root.group)
+    readonly property Muxxx.Track currentTrack: root.deckPlayer?.currentTrack ?? null
     readonly property bool isLoaded: deckPlayer?.isLoaded ?? false
     readonly property bool useSecondaryDeckText: root.group === "[Channel3]" || root.group === "[Channel4]"
     readonly property color loadedDeckTextColor: useSecondaryDeckText ? LateNightTheme.secondaryDeckTextColor : LateNightTheme.primaryDeckTextColor
@@ -27,7 +27,7 @@ Item {
         if (!Number.isFinite(value) || value <= 0) {
             return "";
         }
-        return Mixxx.DurationFormatter.format(value, Mixxx.DurationFormatter.Mode.TraditionalCoarse);
+        return Muxxx.DurationFormatter.format(value, Muxxx.DurationFormatter.Mode.TraditionalCoarse);
     }
 
     function formatTrackTime(value, mode) {
@@ -36,14 +36,14 @@ Item {
         }
 
         const sign = value < 0 ? "-" : "";
-        return sign + Mixxx.DurationFormatter.format(Math.abs(value), mode);
+        return sign + Muxxx.DurationFormatter.format(Math.abs(value), mode);
     }
 
     function formatPositionTime() {
         const elapsed = durationProxy.value * playpositionProxy.value;
         const remaining = durationProxy.value * (1 - playpositionProxy.value);
-        const mode = Mixxx.Config.controlTimeFormat;
-        switch (Mixxx.Config.controlPositionDisplay) {
+        const mode = Muxxx.Config.controlTimeFormat;
+        switch (Muxxx.Config.controlPositionDisplay) {
         case SharedDeck.TrackTime.Display.Remaining:
             return "-" + root.formatTrackTime(remaining, mode);
         case SharedDeck.TrackTime.Display.Both:
@@ -56,7 +56,7 @@ Item {
 
     function cyclePositionDisplay() {
         let nextDisplay;
-        switch (Mixxx.Config.controlPositionDisplay) {
+        switch (Muxxx.Config.controlPositionDisplay) {
         case SharedDeck.TrackTime.Display.Elapsed:
             nextDisplay = SharedDeck.TrackTime.Display.Remaining;
             break;
@@ -68,16 +68,16 @@ Item {
             nextDisplay = SharedDeck.TrackTime.Display.Elapsed;
             break;
         }
-        Mixxx.Config.controlPositionDisplay = nextDisplay;
+        Muxxx.Config.controlPositionDisplay = nextDisplay;
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: durationProxy
         group: root.group
         key: "duration"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: playpositionProxy
         group: root.group
         key: "playposition"

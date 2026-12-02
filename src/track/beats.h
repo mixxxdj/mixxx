@@ -16,7 +16,7 @@
 #define BEAT_GRID_2_VERSION "BeatGrid-2.0"
 #define BEAT_MAP_VERSION "BeatMap-1.0"
 
-namespace mixxx {
+namespace muxxx {
 
 class Beats;
 typedef std::shared_ptr<const Beats> BeatsPointer;
@@ -24,14 +24,14 @@ typedef std::shared_ptr<const Beats> BeatsPointer;
 /// A beat marker is denotes the border of a tempo section inside a track.
 class BeatMarker {
   public:
-    BeatMarker(mixxx::audio::FramePos position, int beatsTillNextMarker)
+    BeatMarker(muxxx::audio::FramePos position, int beatsTillNextMarker)
             : m_position(position), m_beatsTillNextMarker(beatsTillNextMarker) {
         DEBUG_ASSERT(m_position.isValid());
         DEBUG_ASSERT(!m_position.isFractional());
         DEBUG_ASSERT(m_beatsTillNextMarker > 0);
     }
 
-    mixxx::audio::FramePos position() const {
+    muxxx::audio::FramePos position() const {
         return m_position;
     }
 
@@ -40,7 +40,7 @@ class BeatMarker {
     }
 
   private:
-    mixxx::audio::FramePos m_position;
+    muxxx::audio::FramePos m_position;
     int m_beatsTillNextMarker;
 };
 
@@ -68,7 +68,7 @@ class Beats : private std::enable_shared_from_this<Beats> {
     class ConstIterator {
       public:
         using iterator_category = std::random_access_iterator_tag;
-        using value_type = mixxx::audio::FramePos;
+        using value_type = muxxx::audio::FramePos;
         using difference_type = int;
         using pointer = value_type*;
         using reference = value_type&;
@@ -82,7 +82,7 @@ class Beats : private std::enable_shared_from_this<Beats> {
             updateValue();
         }
 
-        mixxx::audio::FrameDiff_t beatLengthFrames() const;
+        muxxx::audio::FrameDiff_t beatLengthFrames() const;
 
         // Iterator methods
 
@@ -146,7 +146,7 @@ class Beats : private std::enable_shared_from_this<Beats> {
       private:
         void updateValue();
 
-        mixxx::audio::FramePos m_value;
+        muxxx::audio::FramePos m_value;
 
         const Beats* m_beats;
         std::vector<BeatMarker>::const_iterator m_it;
@@ -154,9 +154,9 @@ class Beats : private std::enable_shared_from_this<Beats> {
     };
 
     Beats(std::vector<BeatMarker> markers,
-            mixxx::audio::FramePos lastMarkerPosition,
-            mixxx::Bpm lastMarkerBpm,
-            mixxx::audio::SampleRate sampleRate,
+            muxxx::audio::FramePos lastMarkerPosition,
+            muxxx::Bpm lastMarkerBpm,
+            muxxx::audio::SampleRate sampleRate,
             const QString& subVersion)
             : m_markers(std::move(markers)),
               m_lastMarkerPosition(lastMarkerPosition),
@@ -169,9 +169,9 @@ class Beats : private std::enable_shared_from_this<Beats> {
         DEBUG_ASSERT(m_sampleRate.isValid());
     }
 
-    Beats(mixxx::audio::FramePos lastMarkerPosition,
-            mixxx::Bpm lastMarkerBpm,
-            mixxx::audio::SampleRate sampleRate,
+    Beats(muxxx::audio::FramePos lastMarkerPosition,
+            muxxx::Bpm lastMarkerBpm,
+            muxxx::audio::SampleRate sampleRate,
             const QString& subVersion)
             : Beats(std::vector<BeatMarker>(),
                       lastMarkerPosition,
@@ -229,8 +229,8 @@ class Beats : private std::enable_shared_from_this<Beats> {
         return shared_from_this();
     }
 
-    static mixxx::BeatsPointer fromByteArray(
-            mixxx::audio::SampleRate sampleRate,
+    static muxxx::BeatsPointer fromByteArray(
+            muxxx::audio::SampleRate sampleRate,
             const QString& beatsVersion,
             const QString& beatsSubVersion,
             const QByteArray& beatsSerialized);
@@ -245,18 +245,18 @@ class Beats : private std::enable_shared_from_this<Beats> {
             const QString& subVersion,
             const QByteArray& byteArray);
 
-    static mixxx::BeatsPointer fromConstTempo(
+    static muxxx::BeatsPointer fromConstTempo(
             audio::SampleRate sampleRate,
             audio::FramePos position,
             Bpm bpm,
             const QString& subVersion = QString());
 
-    static mixxx::BeatsPointer fromBeatPositions(
+    static muxxx::BeatsPointer fromBeatPositions(
             audio::SampleRate sampleRate,
             const QVector<audio::FramePos>& beatPositions,
             const QString& subVersion = QString());
 
-    static mixxx::BeatsPointer fromBeatMarkers(
+    static muxxx::BeatsPointer fromBeatMarkers(
             audio::SampleRate sampleRate,
             const std::vector<BeatMarker>& beatMarker,
             const audio::FramePos lastMarkerPosition,
@@ -328,7 +328,7 @@ class Beats : private std::enable_shared_from_this<Beats> {
     /// Return the frame position of the first beat in the track, or an invalid
     /// position if none exists.
     audio::FramePos firstBeat() const {
-        return findNextBeat(mixxx::audio::kStartFramePos);
+        return findNextBeat(muxxx::audio::kStartFramePos);
     }
 
     /// Starting from frame position `position`, return the frame position of
@@ -364,13 +364,13 @@ class Beats : private std::enable_shared_from_this<Beats> {
 
     /// Return the predominant BPM value between `startPosition` and `endPosition`
     /// if the BPM is valid, otherwise returns an invalid BPM value.
-    mixxx::Bpm getBpmInRange(audio::FramePos startPosition,
+    muxxx::Bpm getBpmInRange(audio::FramePos startPosition,
             audio::FramePos endPosition) const;
 
     /// Return the arithmetic average BPM over the range of n*2 beats centered around
     /// frame position `position`. For example, n=4 results in an averaging of 8 beats.
     /// The returned Bpm value may be invalid.
-    mixxx::Bpm getBpmAroundPosition(audio::FramePos position, int n) const;
+    muxxx::Bpm getBpmAroundPosition(audio::FramePos position, int n) const;
 
     audio::SampleRate getSampleRate() const {
         return m_sampleRate;
@@ -380,10 +380,10 @@ class Beats : private std::enable_shared_from_this<Beats> {
         return m_markers;
     }
 
-    mixxx::audio::FramePos getLastMarkerPosition() const {
+    muxxx::audio::FramePos getLastMarkerPosition() const {
         return m_lastMarkerPosition;
     }
-    mixxx::Bpm getLastMarkerBpm() const {
+    muxxx::Bpm getLastMarkerBpm() const {
         return m_lastMarkerBpm;
     }
 
@@ -416,7 +416,7 @@ class Beats : private std::enable_shared_from_this<Beats> {
     //
     /// Returns a pointer to the modified beats object, or `nullopt` on
     /// failure.
-    std::optional<BeatsPointer> trySetBpm(mixxx::Bpm bpm) const;
+    std::optional<BeatsPointer> trySetBpm(muxxx::Bpm bpm) const;
 
   protected:
     /// Type tag for making public constructors of derived classes inaccessible.
@@ -435,16 +435,16 @@ class Beats : private std::enable_shared_from_this<Beats> {
     QByteArray toBeatGridByteArray() const;
     QByteArray toBeatMapByteArray() const;
 
-    mixxx::audio::FrameDiff_t firstBeatLengthFrames() const;
-    mixxx::audio::FrameDiff_t lastBeatLengthFrames() const;
+    muxxx::audio::FrameDiff_t firstBeatLengthFrames() const;
+    muxxx::audio::FrameDiff_t lastBeatLengthFrames() const;
 
     std::vector<BeatMarker> m_markers;
-    mixxx::audio::FramePos m_lastMarkerPosition;
-    mixxx::Bpm m_lastMarkerBpm;
-    mixxx::audio::SampleRate m_sampleRate;
+    muxxx::audio::FramePos m_lastMarkerPosition;
+    muxxx::Bpm m_lastMarkerBpm;
+    muxxx::audio::SampleRate m_sampleRate;
 
     // The sub-version of this beatgrid.
     const QString m_subVersion;
 };
 
-} // namespace mixxx
+} // namespace muxxx

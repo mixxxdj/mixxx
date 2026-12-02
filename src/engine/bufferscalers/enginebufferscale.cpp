@@ -6,9 +6,9 @@
 
 EngineBufferScale::EngineBufferScale()
         : m_signal(
-                  mixxx::audio::SignalInfo(
-                          mixxx::kEngineChannelOutputCount,
-                          mixxx::audio::SampleRate())),
+                  muxxx::audio::SignalInfo(
+                          muxxx::kEngineChannelOutputCount,
+                          muxxx::audio::SampleRate())),
           m_dBaseRate(1.0),
           m_bSpeedAffectsPitch(false),
           m_dTempoRatio(1.0),
@@ -18,8 +18,8 @@ EngineBufferScale::EngineBufferScale()
 }
 
 void EngineBufferScale::setSignal(
-        mixxx::audio::SampleRate sampleRate,
-        mixxx::audio::ChannelCount channelCount) {
+        muxxx::audio::SampleRate sampleRate,
+        muxxx::audio::ChannelCount channelCount) {
     DEBUG_ASSERT(sampleRate.isValid());
     DEBUG_ASSERT(channelCount.isValid());
     bool changed = false;

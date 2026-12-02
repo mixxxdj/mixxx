@@ -5,17 +5,17 @@
 #include <memory>
 
 #include "qml/qmlspinnyposition.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "waveform/visualplayposition.h"
 
 namespace {
 
-class QmlSpinnyPositionTest : public MixxxTest {
+class QmlSpinnyPositionTest : public MuxxxTest {
   protected:
     void SetUp() override {
         m_group = QStringLiteral("[QmlSpinnyPositionTest]");
         m_visualPlayPosition = VisualPlayPosition::getVisualPlayPosition(m_group);
-        m_position = std::make_unique<mixxx::qml::QmlSpinnyPosition>();
+        m_position = std::make_unique<muxxx::qml::QmlSpinnyPosition>();
         m_position->setGroup(m_group);
     }
 
@@ -42,7 +42,7 @@ class QmlSpinnyPositionTest : public MixxxTest {
 
     QString m_group;
     QSharedPointer<VisualPlayPosition> m_visualPlayPosition;
-    std::unique_ptr<mixxx::qml::QmlSpinnyPosition> m_position;
+    std::unique_ptr<muxxx::qml::QmlSpinnyPosition> m_position;
 };
 
 TEST_F(QmlSpinnyPositionTest, UsesForegroundPositionOutsideSlipPlayback) {

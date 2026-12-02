@@ -48,7 +48,7 @@ class EngineFilterMoogLadderBase : public EngineObjectConstIn {
 
   public:
     EngineFilterMoogLadderBase(
-            mixxx::audio::SampleRate sampleRate, float cutoff, float resonance) {
+            muxxx::audio::SampleRate sampleRate, float cutoff, float resonance) {
          initBuffers();
          setParameter(sampleRate, cutoff, resonance);
          m_postGain = m_postGainNew;
@@ -67,7 +67,7 @@ class EngineFilterMoogLadderBase : public EngineObjectConstIn {
 
     // cutoff  in Hz
     // resonance  range 0 ... 4 (4 = self resonance)
-    void setParameter(mixxx::audio::SampleRate sampleRate, float cutoff, float resonance) {
+    void setParameter(muxxx::audio::SampleRate sampleRate, float cutoff, float resonance) {
         constexpr float v2 = 2 + kVt; // twice the 'thermal voltage of a transistor'
 
         float kfc = cutoff / sampleRate;
@@ -123,7 +123,7 @@ class EngineFilterMoogLadderBase : public EngineObjectConstIn {
                 pOutput, // fade out filtered
                 pIn,     // fade in dry
                 bufferSize,
-                mixxx::kEngineChannelOutputCount);
+                muxxx::kEngineChannelOutputCount);
         initBuffers();
     }
 
@@ -266,7 +266,7 @@ class EngineFilterMoogLadderBase : public EngineObjectConstIn {
 class EngineFilterMoogLadder4Low : public EngineFilterMoogLadderBase<MoogMode::LowPassOversampling> {
     Q_OBJECT
   public:
-    EngineFilterMoogLadder4Low(mixxx::audio::SampleRate sampleRate,
+    EngineFilterMoogLadder4Low(muxxx::audio::SampleRate sampleRate,
             double freqCorner1,
             double resonance);
 };
@@ -275,7 +275,7 @@ class EngineFilterMoogLadder4Low : public EngineFilterMoogLadderBase<MoogMode::L
 class EngineFilterMoogLadder4High : public EngineFilterMoogLadderBase<MoogMode::HighPassOversampling> {
     Q_OBJECT
   public:
-    EngineFilterMoogLadder4High(mixxx::audio::SampleRate sampleRate,
+    EngineFilterMoogLadder4High(muxxx::audio::SampleRate sampleRate,
             double freqCorner1,
             double resonance);
 };

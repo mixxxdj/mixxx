@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../LateNightTheme"
 
@@ -49,7 +49,7 @@ Item {
                 TapHandler {
                     onPressedChanged: assignControl.value = pressed ? 1 : 0
                 }
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: assignControl
 
                     group: root.group
@@ -58,7 +58,7 @@ Item {
             }
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: orientationControl
 
         group: root.group

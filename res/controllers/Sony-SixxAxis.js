@@ -1,7 +1,7 @@
 //
 // Sony SixxAxis PS3 Game Controller HID mapping
 // Copyright (C) 2012, Ilkka Tuohela
-// For Mixxx version 1.11.x
+// For Muxxx version 1.11.x
 //
 
 function SonySixxAxisController() {
@@ -101,7 +101,7 @@ function SonySixxAxisController() {
 // SonySixxAxisController is defined in SonySixxAxis.hid.js
 SonySixxAxis = new SonySixxAxisController();
 
-// Mandatory function for mixxx controllers
+// Mandatory function for muxxx controllers
 SonySixxAxis.init = function(id) {
     SonySixxAxis.id = id;
     var controller = SonySixxAxis.controller;
@@ -119,7 +119,7 @@ SonySixxAxis.init = function(id) {
     HIDDebug("Sony SixxAxis controller initialized: " + SonySixxAxis.id);
 }
 
-// Mandatory function for mixxx controllers
+// Mandatory function for muxxx controllers
 SonySixxAxis.shutdown = function() {
     SonySixxAxis.controller.close();
     HIDDebug("Sony SixxAxis controller shutdown: " + SonySixxAxis.id);

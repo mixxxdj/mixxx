@@ -41,7 +41,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("TrackDAO");
+muxxx::Logger kLogger("TrackDAO");
 
 enum { UndefinedRecordIndex = -2 };
 
@@ -73,8 +73,8 @@ QString locationPathPrefixFromRootDir(const QDir& rootDir) {
     // Appending '/' is required to disambiguate files from parent
     // directories, e.g. "a/b.mp3" and "a/b/c.mp3" where "a/b" would
     // match both instead of only files in the parent directory "a/b/".
-    DEBUG_ASSERT(!mixxx::FileInfo(rootDir).location().endsWith('/'));
-    return mixxx::FileInfo(rootDir).location() + '/';
+    DEBUG_ASSERT(!muxxx::FileInfo(rootDir).location().endsWith('/'));
+    return muxxx::FileInfo(rootDir).location() + '/';
 }
 
 QSet<QString> collectTrackLocations(FwdSqlQuery& query) {
@@ -100,7 +100,7 @@ TrackDAO::TrackDAO(CueDAO& cueDao,
           m_pConfig(pConfig),
           m_trackLocationIdColumn(UndefinedRecordIndex),
           m_queryLibraryIdColumn(UndefinedRecordIndex),
-          m_queryLibraryMixxxDeletedColumn(UndefinedRecordIndex) {
+          m_queryLibraryMuxxxDeletedColumn(UndefinedRecordIndex) {
     connect(&m_playlistDao,
             &PlaylistDAO::tracksRemovedFromPlayedHistory,
             this,
@@ -125,7 +125,7 @@ void TrackDAO::finish() {
     kLogger.debug() << "finish()";
 
     // clear out played information on exit
-    // crash prevention: if mixxx crashes, played information will be maintained
+    // crash prevention: if muxxx crashes, played information will be maintained
     kLogger.debug() << "Clearing played information for this session";
     QSqlQuery query(m_database);
     if (!query.exec("UPDATE library SET played=0 where played>0")) {
@@ -192,7 +192,7 @@ QList<TrackId> TrackDAO::resolveTrackIds(
 }
 
 QList<TrackId> TrackDAO::resolveTrackIds(
-        const QList<mixxx::FileInfo>& fileInfos,
+        const QList<muxxx::FileInfo>& fileInfos,
         ResolveTrackIdFlags flags) {
     QStringList pathList;
     pathList.reserve(fileInfos.size());
@@ -373,7 +373,7 @@ bool TrackDAO::saveTrack(Track* pTrack) const {
     // not receive any signals that are usually forwarded to
     // BaseTrackCache.
     pTrack->markClean();
-    emit mixxx::thisAsNonConst(this)->trackClean(trackId);
+    emit muxxx::thisAsNonConst(this)->trackClean(trackId);
 
     return true;
 }
@@ -465,7 +465,7 @@ void TrackDAO::addTracksPrepare() {
             "timesplayed,"
             "last_played_at,"
             "played,"
-            "mixxx_deleted,"
+            "muxxx_deleted,"
             "header_parsed,"
             "source_synchronized_ms,"
             "channels,"
@@ -514,7 +514,7 @@ void TrackDAO::addTracksPrepare() {
             ":timesplayed,"
             ":last_played_at,"
             ":played,"
-            ":mixxx_deleted,"
+            ":muxxx_deleted,"
             ":header_parsed,"
             ":source_synchronized_ms,"
             ":channels,"
@@ -537,10 +537,10 @@ void TrackDAO::addTracksPrepare() {
             ":datetime_added"
             ")");
 
-    m_pQueryLibraryUpdate->prepare("UPDATE library SET mixxx_deleted = 0 "
+    m_pQueryLibraryUpdate->prepare("UPDATE library SET muxxx_deleted = 0 "
             "WHERE id=:id");
 
-    m_pQueryLibrarySelect->prepare("SELECT location, id, mixxx_deleted from library "
+    m_pQueryLibrarySelect->prepare("SELECT location, id, muxxx_deleted from library "
             "WHERE location=:location");
 }
 
@@ -567,7 +567,7 @@ namespace {
 
 bool insertTrackLocation(
         QSqlQuery* pTrackLocationInsert,
-        const mixxx::FileInfo& fileInfo) {
+        const muxxx::FileInfo& fileInfo) {
     DEBUG_ASSERT(pTrackLocationInsert);
     pTrackLocationInsert->bindValue(":location", fileInfo.location());
     pTrackLocationInsert->bindValue(":directory", fileInfo.locationPath());
@@ -587,11 +587,11 @@ bool insertTrackLocation(
 // Bind common values for insert/update
 void bindTrackLibraryValues(
         QSqlQuery* pTrackLibraryQuery,
-        const mixxx::TrackRecord& track,
-        const mixxx::BeatsPointer& pBeats) {
-    const mixxx::TrackMetadata& trackMetadata = track.getMetadata();
-    const mixxx::TrackInfo& trackInfo = trackMetadata.getTrackInfo();
-    const mixxx::AlbumInfo& albumInfo = trackMetadata.getAlbumInfo();
+        const muxxx::TrackRecord& track,
+        const muxxx::BeatsPointer& pBeats) {
+    const muxxx::TrackMetadata& trackMetadata = track.getMetadata();
+    const muxxx::TrackInfo& trackInfo = trackMetadata.getTrackInfo();
+    const muxxx::AlbumInfo& albumInfo = trackMetadata.getAlbumInfo();
 
     pTrackLibraryQuery->bindValue(":artist", trackInfo.getArtist());
     pTrackLibraryQuery->bindValue(":title", trackInfo.getTitle());
@@ -604,7 +604,7 @@ void bindTrackLibraryValues(
     pTrackLibraryQuery->bindValue(":tracknumber", trackInfo.getTrackNumber());
     pTrackLibraryQuery->bindValue(":tracktotal", trackInfo.getTrackTotal());
     pTrackLibraryQuery->bindValue(":filetype", track.getFileType());
-    pTrackLibraryQuery->bindValue(":color", mixxx::RgbColor::toQVariant(track.getColor()));
+    pTrackLibraryQuery->bindValue(":color", muxxx::RgbColor::toQVariant(track.getColor()));
     pTrackLibraryQuery->bindValue(":comment", trackInfo.getComment());
     pTrackLibraryQuery->bindValue(":url", track.getUrl());
     pTrackLibraryQuery->bindValue(":rating", track.getRating());
@@ -641,14 +641,14 @@ void bindTrackLibraryValues(
     const PlayCounter& playCounter = track.getPlayCounter();
     pTrackLibraryQuery->bindValue(":timesplayed", playCounter.getTimesPlayed());
     pTrackLibraryQuery->bindValue(":last_played_at",
-            mixxx::sqlite::writeGeneratedTimestamp(playCounter.getLastPlayedAt()));
+            muxxx::sqlite::writeGeneratedTimestamp(playCounter.getLastPlayedAt()));
     pTrackLibraryQuery->bindValue(":played", playCounter.isPlayed() ? 1 : 0);
 
     const CoverInfoRelative& coverInfo = track.getCoverInfo();
     pTrackLibraryQuery->bindValue(":coverart_source", coverInfo.source);
     pTrackLibraryQuery->bindValue(":coverart_type", coverInfo.type);
     pTrackLibraryQuery->bindValue(":coverart_location", coverInfo.coverLocation);
-    pTrackLibraryQuery->bindValue(":coverart_color", mixxx::RgbColor::toQVariant(coverInfo.color));
+    pTrackLibraryQuery->bindValue(":coverart_color", muxxx::RgbColor::toQVariant(coverInfo.color));
     pTrackLibraryQuery->bindValue(":coverart_digest", coverInfo.imageDigest());
     pTrackLibraryQuery->bindValue(":coverart_hash", coverInfo.legacyHash());
 
@@ -656,17 +656,17 @@ void bindTrackLibraryValues(
     QString beatsVersion;
     QString beatsSubVersion;
     // Fall back on cached BPM
-    mixxx::Bpm bpm = trackInfo.getBpm();
+    muxxx::Bpm bpm = trackInfo.getBpm();
     if (pBeats) {
         beatsBlob = pBeats->toByteArray();
         beatsVersion = pBeats->getVersion();
         beatsSubVersion = pBeats->getSubVersion();
-        const auto trackEndPosition = mixxx::audio::FramePos{
+        const auto trackEndPosition = muxxx::audio::FramePos{
                 trackMetadata.getStreamInfo().getDuration().toDoubleSeconds() *
                 pBeats->getSampleRate()};
-        bpm = pBeats->getBpmInRange(mixxx::audio::kStartFramePos, trackEndPosition);
+        bpm = pBeats->getBpmInRange(muxxx::audio::kStartFramePos, trackEndPosition);
     }
-    const double bpmValue = bpm.isValid() ? bpm.value() : mixxx::Bpm::kValueUndefined;
+    const double bpmValue = bpm.isValid() ? bpm.value() : muxxx::Bpm::kValueUndefined;
     pTrackLibraryQuery->bindValue(":bpm", bpmValue);
     pTrackLibraryQuery->bindValue(":beats_version", beatsVersion);
     pTrackLibraryQuery->bindValue(":beats_sub_version", beatsSubVersion);
@@ -676,7 +676,7 @@ void bindTrackLibraryValues(
     QByteArray keysBlob = keys.toByteArray();
     QString keysVersion = keys.getVersion();
     QString keysSubVersion = keys.getSubVersion();
-    mixxx::track::io::key::ChromaticKey key = keys.getGlobalKey();
+    muxxx::track::io::key::ChromaticKey key = keys.getGlobalKey();
     QString keyText = keys.getGlobalKeyText();
     pTrackLibraryQuery->bindValue(":keys", keysBlob);
     pTrackLibraryQuery->bindValue(":keys_version", keysVersion);
@@ -687,10 +687,10 @@ void bindTrackLibraryValues(
 
 bool insertTrackLibrary(
         QSqlQuery* pTrackLibraryInsert,
-        const mixxx::TrackRecord& trackRecord,
-        const mixxx::BeatsPointer& pBeats,
+        const muxxx::TrackRecord& trackRecord,
+        const muxxx::BeatsPointer& pBeats,
         DbId trackLocationId,
-        const mixxx::FileInfo& fileInfo,
+        const muxxx::FileInfo& fileInfo,
         const QDateTime& trackDateAdded) {
     bindTrackLibraryValues(pTrackLibraryInsert, trackRecord, pBeats);
 
@@ -708,7 +708,7 @@ bool insertTrackLibrary(
     // Column datetime_added is set implicitly
     //pTrackLibraryInsert->bindValue(":datetime_added", track.getDateAdded());
 
-    pTrackLibraryInsert->bindValue(":mixxx_deleted", 0);
+    pTrackLibraryInsert->bindValue(":muxxx_deleted", 0);
 
     // We no longer store the wavesummary in the library table.
     pTrackLibraryInsert->bindValue(":wavesummaryhex", QVariant(QMetaType(QMetaType::QByteArray)));
@@ -729,7 +729,7 @@ bool insertTrackLibrary(
 
 TrackId TrackDAO::addTracksAddTrack(const TrackPointer& pTrack, bool unremove) {
     DEBUG_ASSERT(pTrack);
-    const mixxx::FileInfo fileInfo = pTrack->getFileInfo();
+    const muxxx::FileInfo fileInfo = pTrack->getFileInfo();
 
     if (!(m_pQueryLibraryInsert || m_pQueryTrackLocationInsert ||
                 m_pQueryLibrarySelect || m_pQueryTrackLocationSelect)) {
@@ -762,7 +762,7 @@ TrackId TrackDAO::addTracksAddTrack(const TrackPointer& pTrack, bool unremove) {
         if (m_trackLocationIdColumn == UndefinedRecordIndex) {
             m_trackLocationIdColumn =
                     m_pQueryTrackLocationSelect->record().indexOf(
-                            LIBRARYTABLE_MIXXXDELETED);
+                            LIBRARYTABLE_MUXXXDELETED);
         }
         DbId trackLocationId;
         while (m_pQueryTrackLocationSelect->next()) {
@@ -783,8 +783,8 @@ TrackId TrackDAO::addTracksAddTrack(const TrackPointer& pTrack, bool unremove) {
         if (m_queryLibraryIdColumn == UndefinedRecordIndex) {
             QSqlRecord queryLibraryRecord = m_pQueryLibrarySelect->record();
             m_queryLibraryIdColumn = queryLibraryRecord.indexOf(LIBRARYTABLE_ID);
-            m_queryLibraryMixxxDeletedColumn =
-                    queryLibraryRecord.indexOf(LIBRARYTABLE_MIXXXDELETED);
+            m_queryLibraryMuxxxDeletedColumn =
+                    queryLibraryRecord.indexOf(LIBRARYTABLE_MUXXXDELETED);
         }
         while (m_pQueryLibrarySelect->next()) {
             // This loop body is executed at most once
@@ -797,9 +797,9 @@ TrackId TrackDAO::addTracksAddTrack(const TrackPointer& pTrack, bool unremove) {
         }
         pTrack->initId(trackId);
         // Track already included in library, but maybe marked as deleted
-        bool mixxx_deleted = m_pQueryLibrarySelect->value(m_queryLibraryMixxxDeletedColumn).toBool();
-        if (unremove && mixxx_deleted) {
-            // Set mixxx_deleted back to 0
+        bool muxxx_deleted = m_pQueryLibrarySelect->value(m_queryLibraryMuxxxDeletedColumn).toBool();
+        if (unremove && muxxx_deleted) {
+            // Set muxxx_deleted back to 0
             m_pQueryLibraryUpdate->bindValue(":id", trackId.toVariant());
             if (!m_pQueryLibraryUpdate->exec()) {
                 LOG_FAILED_QUERY(*m_pQueryLibraryUpdate)
@@ -869,7 +869,7 @@ TrackId TrackDAO::addTracksAddTrack(const TrackPointer& pTrack, bool unremove) {
 TrackPointer TrackDAO::addTracksAddFile(
         const QString& filePath,
         bool unremove) {
-    const auto fileAccess = mixxx::FileAccess(mixxx::FileInfo(filePath));
+    const auto fileAccess = muxxx::FileAccess(muxxx::FileInfo(filePath));
     // Check that track is a supported extension.
     // TODO(uklotzde): The following check can be skipped if
     // the track is already in the library. A refactoring is
@@ -975,7 +975,7 @@ bool TrackDAO::hideTracks(
         idList.append(trackId.toString());
     }
     FwdSqlQuery query(m_database, QString(
-            "UPDATE library SET mixxx_deleted=1 WHERE id in (%1)").arg(
+            "UPDATE library SET muxxx_deleted=1 WHERE id in (%1)").arg(
                     idList.join(",")));
     return !query.hasError() && query.execPrepared();
 }
@@ -986,17 +986,17 @@ void TrackDAO::afterHidingTracks(
     // TODO: QSet<T>::fromList(const QList<T>&) is deprecated and should be
     // replaced with QSet<T>(list.begin(), list.end()).
     // However, the proposed alternative has just been introduced in Qt
-    // 5.14. Until the minimum required Qt version of Mixxx is increased,
+    // 5.14. Until the minimum required Qt version of Muxxx is increased,
     // we need a version check here
     emit tracksRemoved(QSet<TrackId>(trackIds.begin(), trackIds.end()));
 }
 
-// If a track has been manually "hidden" from Mixxx's library by the user via
-// Mixxx's interface, this lets you add it back. When a track is hidden,
-// mixxx_deleted in the DB gets set to 1. This clears that, and makes it show
+// If a track has been manually "hidden" from Muxxx's library by the user via
+// Muxxx's interface, this lets you add it back. When a track is hidden,
+// muxxx_deleted in the DB gets set to 1. This clears that, and makes it show
 // up in the library views again.
 // This function should get called if you drag-and-drop a file that's been
-// "hidden" from Mixxx back into the library view.
+// "hidden" from Muxxx back into the library view.
 bool TrackDAO::unhideTracks(
         const QList<TrackId>& trackIds) const {
     QStringList idList;
@@ -1004,8 +1004,8 @@ bool TrackDAO::unhideTracks(
         idList.append(trackId.toString());
     }
     FwdSqlQuery query(m_database,
-            "UPDATE library SET mixxx_deleted=0 "
-            "WHERE mixxx_deleted!=0 "
+            "UPDATE library SET muxxx_deleted=0 "
+            "WHERE muxxx_deleted!=0 "
             "AND id in (" + idList.join(",") + ")");
     return !query.hasError() && query.execPrepared();
 }
@@ -1015,7 +1015,7 @@ void TrackDAO::afterUnhidingTracks(
     // TODO: QSet<T>::fromList(const QList<T>&) is deprecated and should be
     // replaced with QSet<T>(list.begin(), list.end()).
     // However, the proposed alternative has just been introduced in Qt
-    // 5.14. Until the minimum required Qt version of Mixxx is increased,
+    // 5.14. Until the minimum required Qt version of Muxxx is increased,
     // we need a version check here
     emit tracksAdded(QSet<TrackId>(trackIds.begin(), trackIds.end()));
 }
@@ -1177,7 +1177,7 @@ void setTrackTotal(const QSqlRecord& record, const int column, Track* pTrack) {
 }
 
 void setTrackColor(const QSqlRecord& record, const int column, Track* pTrack) {
-    pTrack->setColor(mixxx::RgbColor::fromQVariant(record.value(column)));
+    pTrack->setColor(muxxx::RgbColor::fromQVariant(record.value(column)));
 }
 
 void setTrackComment(const QSqlRecord& record, const int column, Track* pTrack) {
@@ -1193,18 +1193,18 @@ void setTrackRating(const QSqlRecord& record, const int column, Track* pTrack) {
 }
 
 void setTrackCuePoint(const QSqlRecord& record, const int column, Track* pTrack) {
-    pTrack->setMainCuePosition(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    pTrack->setMainCuePosition(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             record.value(column).toDouble()));
 }
 
 void setTrackReplayGainRatio(const QSqlRecord& record, const int column, Track* pTrack) {
-    mixxx::ReplayGain replayGain(pTrack->getReplayGain());
+    muxxx::ReplayGain replayGain(pTrack->getReplayGain());
     replayGain.setRatio(record.value(column).toDouble());
     pTrack->setReplayGain(replayGain);
 }
 
 void setTrackReplayGainPeak(const QSqlRecord& record, const int column, Track* pTrack) {
-    mixxx::ReplayGain replayGain(pTrack->getReplayGain());
+    muxxx::ReplayGain replayGain(pTrack->getReplayGain());
     replayGain.setPeak(record.value(column).toFloat());
     pTrack->setReplayGain(replayGain);
 }
@@ -1224,13 +1224,13 @@ void setTrackPlayed(const QSqlRecord& record, const int column, Track* pTrack) {
 void setTrackLastPlayedAt(const QSqlRecord& record, const int column, Track* pTrack) {
     auto playCounter = pTrack->getPlayCounter();
     playCounter.setLastPlayedAt(
-            mixxx::sqlite::readGeneratedTimestamp(record.value(column)));
+            muxxx::sqlite::readGeneratedTimestamp(record.value(column)));
     pTrack->setPlayCounter(playCounter);
 }
 
 void setTrackDateAdded(const QSqlRecord& record, const int column, Track* pTrack) {
     pTrack->setDateAdded(
-            mixxx::convertVariantToDateTime(record.value(column)));
+            muxxx::convertVariantToDateTime(record.value(column)));
 }
 
 void setTrackFiletype(const QSqlRecord& record, const int column, Track* pTrack) {
@@ -1269,14 +1269,14 @@ void setTrackAudioProperties(
     const auto bitrate = record.value(firstColumn + 2).toInt();
     const auto duration = record.value(firstColumn + 3).toDouble();
     pTrack->setAudioProperties(
-            mixxx::audio::ChannelCount(channels),
-            mixxx::audio::SampleRate(samplerate),
-            mixxx::audio::Bitrate(bitrate),
-            mixxx::Duration::fromSeconds(duration));
+            muxxx::audio::ChannelCount(channels),
+            muxxx::audio::SampleRate(samplerate),
+            muxxx::audio::Bitrate(bitrate),
+            muxxx::Duration::fromSeconds(duration));
 }
 
 void setTrackBeats(const QSqlRecord& record, const int column, Track* pTrack) {
-    const auto bpm = mixxx::Bpm(record.value(column).toDouble());
+    const auto bpm = muxxx::Bpm(record.value(column).toDouble());
     QString beatsVersion = record.value(column + 1).toString();
     QString beatsSubVersion = record.value(column + 2).toString();
     QByteArray beatsBlob = record.value(column + 3).toByteArray();
@@ -1285,14 +1285,14 @@ void setTrackBeats(const QSqlRecord& record, const int column, Track* pTrack) {
         DEBUG_ASSERT(beatsBlob.isEmpty());
         return;
     }
-    const mixxx::BeatsPointer pBeats = mixxx::Beats::fromByteArray(
+    const muxxx::BeatsPointer pBeats = muxxx::Beats::fromByteArray(
             pTrack->getSampleRate(), beatsVersion, beatsSubVersion, beatsBlob);
     if (pBeats) {
         pTrack->trySetBeats(pBeats);
     } else if (bpm.isValid()) {
         // Load a temporary beat grid without offset that will be replaced by the analyzer.
-        const auto pBeats = mixxx::Beats::fromConstTempo(
-                pTrack->getSampleRate(), mixxx::audio::kStartFramePos, bpm);
+        const auto pBeats = muxxx::Beats::fromConstTempo(
+                pTrack->getSampleRate(), muxxx::audio::kStartFramePos, bpm);
         pTrack->trySetBeats(pBeats);
     } else {
         pTrack->trySetBeats(nullptr);
@@ -1315,11 +1315,11 @@ void setTrackKey(const QSqlRecord& record, const int column, Track* pTrack) {
                 &keysBlob));
     } else if (!keyText.isEmpty()) {
         // Typically this happens if we are upgrading from an older (<1.12.0)
-        // version of Mixxx that didn't support Keys. We treat all legacy data
+        // version of Muxxx that didn't support Keys. We treat all legacy data
         // as user-generated because that way it will be treated sensitively.
         pTrack->setKeys(KeyFactory::makeBasicKeysKeepText(
                 keyText,
-                mixxx::track::io::key::USER));
+                muxxx::track::io::key::USER));
     }
 }
 
@@ -1337,7 +1337,7 @@ void setTrackCoverInfo(const QSqlRecord& record, const int column, Track* pTrack
         coverInfo.type = CoverInfo::NONE;
     }
     coverInfo.coverLocation = record.value(column + 2).toString();
-    coverInfo.color = mixxx::RgbColor::fromQVariant(record.value(column + 3));
+    coverInfo.color = muxxx::RgbColor::fromQVariant(record.value(column + 3));
     coverInfo.setImageDigest(
             record.value(column + 4).toByteArray(),
             record.value(column + 5).toUInt());
@@ -1470,8 +1470,8 @@ TrackPointer TrackDAO::getTrackById(TrackId trackId) const {
         // Location is the first column.
         DEBUG_ASSERT(queryRecord.count() > 0);
         const auto trackLocation = queryRecord.value(0).toString();
-        const auto fileInfo = mixxx::FileInfo(trackLocation);
-        const auto fileAccess = mixxx::FileAccess(fileInfo);
+        const auto fileInfo = muxxx::FileInfo(trackLocation);
+        const auto fileAccess = muxxx::FileAccess(fileInfo);
         // Look up the track. First by trackId again, then find duplicates using the
         // fileAccess (canonical location) and if all fails add a new track object
         // to the cache
@@ -1559,7 +1559,7 @@ TrackPointer TrackDAO::getTrackById(TrackId trackId) const {
             SoundSourceProxy::UpdateTrackFromSourceMode::Once;
     if (m_pConfig &&
             m_pConfig->getValue(
-                    mixxx::library::prefs::kSyncTrackMetadataConfigKey,
+                    muxxx::library::prefs::kSyncTrackMetadataConfigKey,
                     false)) {
         // An implicit re-import and update is performed if the
         // user has enabled export of file tags in the preferences.
@@ -1613,13 +1613,13 @@ TrackPointer TrackDAO::getTrackById(TrackId trackId) const {
             this,
             [this](TrackId trackId) {
                 // Adapt and forward signal
-                emit mixxx::thisAsNonConst(this)->tracksChanged(QSet<TrackId>{trackId});
+                emit muxxx::thisAsNonConst(this)->tracksChanged(QSet<TrackId>{trackId});
             });
     connect(pTrack.get(),
             &Track::waveformSummaryUpdated,
             this,
             [this, trackId]() {
-                emit mixxx::thisAsNonConst(this)->waveformSummaryUpdated(trackId);
+                emit muxxx::thisAsNonConst(this)->waveformSummaryUpdated(trackId);
             });
 
     // BaseTrackCache cares about track trackDirty/trackClean notifications
@@ -1627,9 +1627,9 @@ TrackPointer TrackDAO::getTrackById(TrackId trackId) const {
     // track modifications above have been sent before the TrackDAO has been
     // connected to the track's signals and need to be replayed manually.
     if (pTrack->isDirty()) {
-        emit mixxx::thisAsNonConst(this)->trackDirty(trackId);
+        emit muxxx::thisAsNonConst(this)->trackDirty(trackId);
     } else {
-        emit mixxx::thisAsNonConst(this)->trackClean(trackId);
+        emit muxxx::thisAsNonConst(this)->trackClean(trackId);
     }
 
     return pTrack;
@@ -1822,7 +1822,7 @@ void TrackDAO::markUnverifiedTracksAsDeleted() {
         DEBUG_ASSERT(!"Failed query");
     }
     while (query.next()) {
-        trackIds.insert(TrackId(query.value(query.record().indexOf(LIBRARYTABLE_MIXXXDELETED))));
+        trackIds.insert(TrackId(query.value(query.record().indexOf(LIBRARYTABLE_MUXXXDELETED))));
     }
     emit tracksRemoved(trackIds);
     query.prepare("UPDATE track_locations "
@@ -1926,7 +1926,7 @@ bool TrackDAO::detectMovedTracks(
                 << "Looking for substitute of missing track location"
                 << oldTrackLocation;
 
-        emit mixxx::thisAsNonConst(this)->progressLookingForSubstituteTracks(oldTrackLocation);
+        emit muxxx::thisAsNonConst(this)->progressLookingForSubstituteTracks(oldTrackLocation);
 
         newTrackQuery.bindValue(":filename", filename);
         newTrackQuery.bindValue(":duration", duration);
@@ -2049,7 +2049,7 @@ bool TrackDAO::detectMovedTracks(
 }
 
 bool TrackDAO::verifyRemainingTracks(
-        const QList<mixxx::FileInfo>& libraryRootDirs,
+        const QList<muxxx::FileInfo>& libraryRootDirs,
         volatile const bool* pCancel) {
     // This function is called from the LibraryScanner Thread, which also has a
     // transaction running, so we do NOT NEED to use one here
@@ -2205,7 +2205,7 @@ void TrackDAO::detectCoverArtForTracksWithoutCover(volatile const bool* pCancel,
         // kLogger.debug() << "Searching for cover art for" << trackLocation;
         emit progressCoverArt(track.trackLocation);
 
-        const auto fileInfo = mixxx::FileInfo(track.trackLocation);
+        const auto fileInfo = muxxx::FileInfo(track.trackLocation);
         if (!fileInfo.checkFileExists()) {
             // kLogger.debug() << fileInfo << "does not exist";
             continue;
@@ -2213,7 +2213,7 @@ void TrackDAO::detectCoverArtForTracksWithoutCover(volatile const bool* pCancel,
 
         const auto embeddedCover =
                 CoverArtUtils::extractEmbeddedCover(
-                        mixxx::FileAccess(fileInfo));
+                        muxxx::FileAccess(fileInfo));
         const auto coverInfo =
                 coverInfoGuesser.guessCoverInfo(
                         fileInfo,
@@ -2227,7 +2227,7 @@ void TrackDAO::detectCoverArtForTracksWithoutCover(volatile const bool* pCancel,
         updateQuery.bindValue(":coverart_source",
                               static_cast<int>(coverInfo.source));
         updateQuery.bindValue(":coverart_location", coverInfo.coverLocation);
-        updateQuery.bindValue(":coverart_color", mixxx::RgbColor::toQVariant(coverInfo.color));
+        updateQuery.bindValue(":coverart_color", muxxx::RgbColor::toQVariant(coverInfo.color));
         updateQuery.bindValue(":coverart_digest", coverInfo.imageDigest());
         updateQuery.bindValue(":coverart_hash", coverInfo.legacyHash());
 
@@ -2292,13 +2292,13 @@ TrackPointer TrackDAO::getOrAddTrack(
     return pAddedTrack;
 }
 
-mixxx::FileAccess TrackDAO::relocateCachedTrack(TrackId trackId) {
+muxxx::FileAccess TrackDAO::relocateCachedTrack(TrackId trackId) {
     QString trackLocation = getTrackLocation(trackId);
     if (trackLocation.isEmpty()) {
         // not found
-        return mixxx::FileAccess();
+        return muxxx::FileAccess();
     } else {
-        return mixxx::FileAccess(mixxx::FileInfo(trackLocation));
+        return muxxx::FileAccess(muxxx::FileInfo(trackLocation));
     }
 }
 
@@ -2455,7 +2455,7 @@ bool TrackDAO::updatePlayCounterFromPlayedHistory(
     // TODO: DAOs should be passive and simply execute queries. They
     // should neither make assumptions about transaction boundaries
     // nor receive or emit any signals.
-    emit mixxx::thisAsNonConst(this)->tracksChanged(trackIds);
+    emit muxxx::thisAsNonConst(this)->tracksChanged(trackIds);
     return true;
 }
 
@@ -2472,7 +2472,7 @@ void TrackDAO::setTrackHeaderParsedInternal(Track* pTrack, bool headerParsed) {
 }
 
 //static
-bool TrackDAO::getTrackHeaderParsedInternal(const mixxx::TrackRecord& trackRecord) {
+bool TrackDAO::getTrackHeaderParsedInternal(const muxxx::TrackRecord& trackRecord) {
     return trackRecord.m_headerParsed;
 }
 

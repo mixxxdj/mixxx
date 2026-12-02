@@ -5,7 +5,7 @@
 
 #include "util/types.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // This is used for downmixing a stereo buffer into mono and framing it into
 // overlapping windows as is typically necessary when taking a short-time
@@ -39,4 +39,4 @@ class DownmixAndOverlapHelper {
     WindowReadyCallback m_callback;
 };
 
-} // namespace mixxx
+} // namespace muxxx

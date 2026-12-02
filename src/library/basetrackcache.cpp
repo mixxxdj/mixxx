@@ -381,7 +381,7 @@ QVariant BaseTrackCache::getTrackValueForColumn(TrackPointer pTrack,
         return QVariant{pTrack->isBpmLocked()};
     }
     if (fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_COLOR) == column) {
-        return mixxx::RgbColor::toQVariant(pTrack->getColor());
+        return muxxx::RgbColor::toQVariant(pTrack->getColor());
     }
     if (fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_COVERART_LOCATION) == column) {
         return QVariant{pTrack->getCoverInfo().coverLocation};
@@ -393,7 +393,7 @@ QVariant BaseTrackCache::getTrackValueForColumn(TrackPointer pTrack,
         return QVariant{pTrack->getCoverInfo().imageDigest()};
     }
     if (fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_COVERART_COLOR) == column) {
-        return mixxx::RgbColor::toQVariant(pTrack->getCoverInfo().color);
+        return muxxx::RgbColor::toQVariant(pTrack->getCoverInfo().color);
     }
     if (fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_COVERART_DIGEST) == column) {
         return QVariant{pTrack->getCoverInfo().imageDigest()};

@@ -13,14 +13,14 @@ class RubberBandStretcher;
 
 class PitchShiftGroupState : public EffectState {
   public:
-    PitchShiftGroupState(const mixxx::EngineParameters& engineParameters);
+    PitchShiftGroupState(const muxxx::EngineParameters& engineParameters);
     ~PitchShiftGroupState() override;
 
-    void initializeBuffer(const mixxx::EngineParameters& engineParameters);
-    void audioParametersChanged(const mixxx::EngineParameters& engineParameters);
+    void initializeBuffer(const muxxx::EngineParameters& engineParameters);
+    void audioParametersChanged(const muxxx::EngineParameters& engineParameters);
 
     std::unique_ptr<RubberBand::RubberBandStretcher> m_pRubberBand;
-    mixxx::SampleBuffer m_retrieveBuffer[2];
+    muxxx::SampleBuffer m_retrieveBuffer[2];
 };
 
 class PitchShiftEffect final : public EffectProcessorImpl<PitchShiftGroupState> {
@@ -38,7 +38,7 @@ class PitchShiftEffect final : public EffectProcessorImpl<PitchShiftGroupState> 
             PitchShiftGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

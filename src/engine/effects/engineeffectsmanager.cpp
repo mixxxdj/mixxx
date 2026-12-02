@@ -96,7 +96,7 @@ void EngineEffectsManager::processPreFaderInPlace(const ChannelHandle& inputHand
         const ChannelHandle& outputHandle,
         CSAMPLE* pInOut,
         std::size_t numSamples,
-        mixxx::audio::SampleRate sampleRate) {
+        muxxx::audio::SampleRate sampleRate) {
     // Feature state is gathered after prefader effects processing.
     // This is okay because the equalizer effects do not make use of it.
     GroupFeatureState featureState;
@@ -115,7 +115,7 @@ void EngineEffectsManager::processPostFaderInPlace(
         const ChannelHandle& outputHandle,
         CSAMPLE* pInOut,
         std::size_t numSamples,
-        mixxx::audio::SampleRate sampleRate,
+        muxxx::audio::SampleRate sampleRate,
         const GroupFeatureState& groupFeatures,
         CSAMPLE_GAIN oldGain,
         CSAMPLE_GAIN newGain,
@@ -139,7 +139,7 @@ void EngineEffectsManager::processPostFaderAndMix(
         CSAMPLE* pIn,
         CSAMPLE* pOut,
         std::size_t numSamples,
-        mixxx::audio::SampleRate sampleRate,
+        muxxx::audio::SampleRate sampleRate,
         const GroupFeatureState& groupFeatures,
         CSAMPLE_GAIN oldGain,
         CSAMPLE_GAIN newGain,
@@ -164,7 +164,7 @@ void EngineEffectsManager::processInner(
         CSAMPLE* pIn,
         CSAMPLE* pOut,
         std::size_t numSamples,
-        mixxx::audio::SampleRate sampleRate,
+        muxxx::audio::SampleRate sampleRate,
         const GroupFeatureState& groupFeatures,
         CSAMPLE_GAIN oldGain,
         CSAMPLE_GAIN newGain,
@@ -240,7 +240,7 @@ bool EngineEffectsManager::addEffectChain(EngineEffectChain* pChain,
     VERIFY_OR_DEBUG_ASSERT(!chains.contains(pChain)) {
         return false;
     }
-    // This might allocate in the audio thread, but it is only used when Mixxx
+    // This might allocate in the audio thread, but it is only used when Muxxx
     // is starting up so there is no issue.
     chains.append(pChain);
     return true;

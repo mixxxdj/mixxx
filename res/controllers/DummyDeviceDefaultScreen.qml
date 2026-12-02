@@ -8,16 +8,16 @@ import QtQuick.Window 2.15
 
 import Qt5Compat.GraphicalEffects
 
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 
 import "." as Skin
 import "Theme"
 
-Mixxx.ControllerScreen {
+Muxxx.ControllerScreen {
     id: root
 
-    property var deckPlayer: Mixxx.PlayerManager.getPlayer(root.group)
+    property var deckPlayer: Muxxx.PlayerManager.getPlayer(root.group)
     property color fontColor: Qt.rgba(242 / 255, 242 / 255, 242 / 255, 1)
     property string group: "[Channel1]"
     required property string screenId
@@ -43,12 +43,12 @@ Mixxx.ControllerScreen {
         return new ArrayBuffer(0);
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: root.group
         key: "track_loaded"
 
         onValueChanged: value => {
-            deckPlayer = Mixxx.PlayerManager.getPlayer(root.group);
+            deckPlayer = Muxxx.PlayerManager.getPlayer(root.group);
         }
     }
     Timer {
@@ -60,7 +60,7 @@ Mixxx.ControllerScreen {
 
         onTriggered: {
             root.group = root.group === "[Channel1]" ? "[Channel2]" : "[Channel1]";
-            deckPlayer = Mixxx.PlayerManager.getPlayer(root.group);
+            deckPlayer = Muxxx.PlayerManager.getPlayer(root.group);
         }
     }
     Component {
@@ -73,7 +73,7 @@ Mixxx.ControllerScreen {
             Image {
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectFit
-                source: "../images/templates/logo_mixxx.png"
+                source: "../images/templates/logo_muxxx.png"
             }
         }
     }
@@ -90,7 +90,7 @@ Mixxx.ControllerScreen {
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectFit
                 height: 100
-                source: deckPlayer.coverArtUrl ?? "../images/templates/logo_mixxx.png"
+                source: deckPlayer.coverArtUrl ?? "../images/templates/logo_muxxx.png"
                 visible: deckPlayer.trackLocationUrl?.toString().length !== 0
                 width: 100
             }
@@ -225,8 +225,8 @@ Mixxx.ControllerScreen {
 
                             spacing: 4
 
-                            Mixxx.ControlProxy {
-                                id: mixxxValue
+                            Muxxx.ControlProxy {
+                                id: muxxxValue
 
                                 group: root.group
                                 key: modelData.controllerKey
@@ -244,7 +244,7 @@ Mixxx.ControllerScreen {
                                 font.family: "Noto Sans"
                                 font.letterSpacing: -1
                                 font.pixelSize: 18
-                                text: mixxxValue.value
+                                text: muxxxValue.value
                             }
                         }
                     }
@@ -286,13 +286,13 @@ Mixxx.ControllerScreen {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
 
-                    Mixxx.ControlProxy {
+                    Muxxx.ControlProxy {
                         id: zoomControl
 
                         group: root.group
                         key: "waveform_zoom"
                     }
-                    MixxxControls.WaveformDisplay {
+                    MuxxxControls.WaveformDisplay {
                         backgroundColor: "#36000000"
                         group: root.group
                         height: 100
@@ -300,16 +300,16 @@ Mixxx.ControllerScreen {
                         x: 0
                         zoom: zoomControl.value
 
-                        Mixxx.WaveformRendererEndOfTrack {
+                        Muxxx.WaveformRendererEndOfTrack {
                             color: 'blue'
                             endOfTrackWarningTime: 30
                         }
-                        Mixxx.WaveformRendererPreroll {
+                        Muxxx.WaveformRendererPreroll {
                             color: '#998977'
                         }
-                        Mixxx.WaveformRendererMarkRange {
+                        Muxxx.WaveformRendererMarkRange {
                             // Loop
-                            Mixxx.WaveformMarkRange {
+                            Muxxx.WaveformMarkRange {
                                 color: '#00b400'
                                 disabledColor: '#FFFFFF'
                                 disabledOpacity: 0.6
@@ -319,7 +319,7 @@ Mixxx.ControllerScreen {
                                 startControl: "loop_start_position"
                             }
                             // Intro
-                            Mixxx.WaveformMarkRange {
+                            Muxxx.WaveformMarkRange {
                                 color: '#2c5c9a'
                                 durationTextColor: '#ffffff'
                                 durationTextLocation: 'after'
@@ -328,7 +328,7 @@ Mixxx.ControllerScreen {
                                 startControl: "intro_start_position"
                             }
                             // Outro
-                            Mixxx.WaveformMarkRange {
+                            Muxxx.WaveformMarkRange {
                                 color: '#2c5c9a'
                                 durationTextColor: '#ffffff'
                                 durationTextLocation: 'before'
@@ -337,7 +337,7 @@ Mixxx.ControllerScreen {
                                 startControl: "outro_start_position"
                             }
                         }
-                        Mixxx.WaveformRendererRGB {
+                        Muxxx.WaveformRendererRGB {
                             axesColor: '#00ffffff'
                             gainAll: 1.0
                             gainHigh: 1.0
@@ -347,13 +347,13 @@ Mixxx.ControllerScreen {
                             lowColor: 'red'
                             midColor: 'green'
                         }
-                        Mixxx.WaveformRendererStem {
+                        Muxxx.WaveformRendererStem {
                             gainAll: 1.0
                         }
-                        Mixxx.WaveformRendererBeat {
+                        Muxxx.WaveformRendererBeat {
                             color: '#cfcfcf'
                         }
-                        Mixxx.WaveformRendererMark {
+                        Muxxx.WaveformRendererMark {
                             playMarkerBackground: 'transparent'
                             playMarkerColor: 'cyan'
                             untilMark.align: Qt.AlignCenter
@@ -361,55 +361,55 @@ Mixxx.ControllerScreen {
                             untilMark.showTime: false
                             untilMark.textSize: 14
 
-                            defaultMark: Mixxx.WaveformMark {
+                            defaultMark: Muxxx.WaveformMark {
                                 align: "bottom|center"
                                 color: "#FF0000"
                                 text: " %1 "
                                 textColor: "#FFFFFF"
                             }
 
-                            Mixxx.WaveformMark {
+                            Muxxx.WaveformMark {
                                 align: 'top|right'
                                 color: '#FF8000'
                                 control: "cue_point"
                                 text: 'CUE'
                                 textColor: '#FFFFFF'
                             }
-                            Mixxx.WaveformMark {
+                            Muxxx.WaveformMark {
                                 align: 'top|left'
                                 color: 'green'
                                 control: "loop_start_position"
                                 text: '↻'
                                 textColor: '#FFFFFF'
                             }
-                            Mixxx.WaveformMark {
+                            Muxxx.WaveformMark {
                                 align: 'bottom|right'
                                 color: 'green'
                                 control: "loop_end_position"
                                 textColor: '#FFFFFF'
                             }
-                            Mixxx.WaveformMark {
+                            Muxxx.WaveformMark {
                                 align: 'top|right'
                                 color: 'blue'
                                 control: "intro_start_position"
                                 text: '◢'
                                 textColor: '#FFFFFF'
                             }
-                            Mixxx.WaveformMark {
+                            Muxxx.WaveformMark {
                                 align: 'top|left'
                                 color: 'blue'
                                 control: "intro_end_position"
                                 text: '◢'
                                 textColor: '#FFFFFF'
                             }
-                            Mixxx.WaveformMark {
+                            Muxxx.WaveformMark {
                                 align: 'top|right'
                                 color: 'blue'
                                 control: "outro_start_position"
                                 text: '◣'
                                 textColor: '#FFFFFF'
                             }
-                            Mixxx.WaveformMark {
+                            Muxxx.WaveformMark {
                                 align: 'top|left'
                                 color: 'blue'
                                 control: "outro_end_position"

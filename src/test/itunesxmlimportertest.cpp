@@ -12,12 +12,12 @@
 #include "library/itunes/itunespathmapping.h"
 #include "library/itunes/itunesxmlimporter.h"
 #include "library/treeitem.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
-class ITunesXMLImporterTest : public MixxxTest {
+class ITunesXMLImporterTest : public MuxxxTest {
   protected:
     QDir getITunesTestDir() {
-        return MixxxTest::getOrInitTestDir().filePath("itunes/");
+        return MuxxxTest::getOrInitTestDir().filePath("itunes/");
     }
 
     std::unique_ptr<ITunesXMLImporter> makeImporter(

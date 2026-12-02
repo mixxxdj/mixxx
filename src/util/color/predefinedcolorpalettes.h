@@ -1,24 +1,24 @@
 #pragma once
 #include "util/color/colorpalette.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class PredefinedColorPalettes {
   public:
-    static const ColorPalette kMixxxHotcueColorPalette;
+    static const ColorPalette kMuxxxHotcueColorPalette;
     static const ColorPalette kSeratoTrackMetadataHotcueColorPalette;
     static const ColorPalette kSeratoDJProHotcueColorPalette;
     static const ColorPalette kRekordboxCOLD1HotcueColorPalette;
     static const ColorPalette kRekordboxCOLD2HotcueColorPalette;
     static const ColorPalette kRekordboxCOLORFULHotcueColorPalette;
 
-    static const ColorPalette kMixxxTrackColorPalette;
+    static const ColorPalette kMuxxxTrackColorPalette;
     static const ColorPalette kRekordboxTrackColorPalette;
     static const ColorPalette kSeratoDJProTrackColorPalette;
     static const ColorPalette kTraktorProTrackColorPalette;
     static const ColorPalette kVirtualDJTrackColorPalette;
 
-    static const ColorPalette kMixxxKeyColorPalette;
+    static const ColorPalette kMuxxxKeyColorPalette;
     static const ColorPalette kTraktorKeyColorPalette;
     static const ColorPalette kMIKKeyColorPalette;
     static const ColorPalette kProtKeyColorPalette;
@@ -30,8 +30,8 @@ class PredefinedColorPalettes {
     static const ColorPalette kDefaultKeyColorPalette;
 
     static const QList<ColorPalette> kPalettes;
-    static const mixxx::RgbColor kDefaultCueColor;
-    static const mixxx::RgbColor kDefaultLoopColor;
+    static const muxxx::RgbColor kDefaultCueColor;
+    static const muxxx::RgbColor kDefaultLoopColor;
 };
 
-} // namespace mixxx
+} // namespace muxxx

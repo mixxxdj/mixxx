@@ -1,5 +1,5 @@
 import "../LateNightTheme"
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 
 Item {
@@ -63,13 +63,13 @@ Item {
         anchors.fill: parent
         color: "#040404"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: peakControl
 
         group: root.group
         key: "peak_indicator"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: vuControl
 
         group: root.group

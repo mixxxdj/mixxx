@@ -5,7 +5,7 @@
 #include "util/color/predefinedcolorpalettes.h"
 
 namespace {
-const mixxx::RgbColor kColorBlack(0x000000);
+const muxxx::RgbColor kColorBlack(0x000000);
 const QString kColorPaletteConfigGroup = QStringLiteral("[Config]");
 const QString kColorPaletteGroupStart = QStringLiteral("[ColorPalette ");
 const QString kColorPaletteGroupEnd = QStringLiteral("]");
@@ -39,7 +39,7 @@ ColorPalette ColorPaletteSettings::getColorPalette(
     }
 
     // If we find a predefined palette with this name, return it
-    for (const ColorPalette& palette : mixxx::PredefinedColorPalettes::kPalettes) {
+    for (const ColorPalette& palette : muxxx::PredefinedColorPalettes::kPalettes) {
         if (name == palette.getName()) {
             return palette;
         }
@@ -47,7 +47,7 @@ ColorPalette ColorPaletteSettings::getColorPalette(
 
     // Read colors from configuration
     const QString group = kColorPaletteGroupStart + name + kColorPaletteGroupEnd;
-    QList<mixxx::RgbColor> colorList;
+    QList<muxxx::RgbColor> colorList;
     QList<int> hotcueIndices;
     const QList<ConfigKey> keys = m_pConfig->getKeysWithGroup(group);
     for (const auto& key : keys) {
@@ -64,7 +64,7 @@ ColorPalette ColorPaletteSettings::getColorPalette(
                 }
             }
         } else {
-            mixxx::RgbColor color = mixxx::RgbColor(m_pConfig->getValue<mixxx::RgbColor>(key, kColorBlack));
+            muxxx::RgbColor color = muxxx::RgbColor(m_pConfig->getValue<muxxx::RgbColor>(key, kColorBlack));
             colorList.append(color);
         }
     }
@@ -83,7 +83,7 @@ void ColorPaletteSettings::setColorPalette(const QString& name, const ColorPalet
         return;
     }
 
-    for (const ColorPalette& palette : mixxx::PredefinedColorPalettes::kPalettes) {
+    for (const ColorPalette& palette : muxxx::PredefinedColorPalettes::kPalettes) {
         if (name == palette.getName()) {
             qDebug() << "Color Palette" << name << "is a built-in palette, not writing to config!";
             return;
@@ -94,8 +94,8 @@ void ColorPaletteSettings::setColorPalette(const QString& name, const ColorPalet
 
     int numDigits = numberOfDecimalDigits(colorPalette.size() - 1);
     for (int index = 0; index < colorPalette.size(); ++index) {
-        mixxx::RgbColor color = colorPalette.at(index);
-        m_pConfig->setValue<mixxx::RgbColor>(keyForIndex(group, index, numDigits), color);
+        muxxx::RgbColor color = colorPalette.at(index);
+        m_pConfig->setValue<muxxx::RgbColor>(keyForIndex(group, index, numDigits), color);
     }
 
     QStringList stringIndices;
@@ -127,7 +127,7 @@ ColorPalette ColorPaletteSettings::getHotcueColorPalette(
         const QString& name) const {
     return getColorPalette(
             name,
-            mixxx::PredefinedColorPalettes::kDefaultHotcueColorPalette);
+            muxxx::PredefinedColorPalettes::kDefaultHotcueColorPalette);
 }
 
 void ColorPaletteSettings::setHotcueColorPalette(const ColorPalette& colorPalette) {
@@ -144,7 +144,7 @@ ColorPalette ColorPaletteSettings::getTrackColorPalette(
         const QString& name) const {
     return getColorPalette(
             name,
-            mixxx::PredefinedColorPalettes::kDefaultTrackColorPalette);
+            muxxx::PredefinedColorPalettes::kDefaultTrackColorPalette);
 }
 
 ColorPalette ColorPaletteSettings::getTrackColorPalette() const {
@@ -166,7 +166,7 @@ ColorPalette ColorPaletteSettings::getKeyColorPalette(
         const QString& name) const {
     return getColorPalette(
             name,
-            mixxx::PredefinedColorPalettes::kDefaultKeyColorPalette);
+            muxxx::PredefinedColorPalettes::kDefaultKeyColorPalette);
 }
 
 ColorPalette ColorPaletteSettings::getConfigKeyColorPalette() const {

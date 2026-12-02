@@ -32,7 +32,7 @@ class BrowseThread : public QThread {
     Q_OBJECT
   public:
     virtual ~BrowseThread();
-    void executePopulation(mixxx::FileAccess path, BrowseTableModel* client);
+    void executePopulation(muxxx::FileAccess path, BrowseTableModel* client);
     void run();
     static BrowseThreadPointer getInstanceRef();
 
@@ -51,7 +51,7 @@ class BrowseThread : public QThread {
 
     // You must hold m_path_mutex to touch m_path or m_model_observer
     QMutex m_path_mutex;
-    mixxx::FileAccess m_path;
+    muxxx::FileAccess m_path;
     BrowseTableModel* m_model_observer;
 
     static QWeakPointer<BrowseThread> m_weakInstanceRef;

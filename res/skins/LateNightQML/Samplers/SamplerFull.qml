@@ -4,8 +4,8 @@ import "../Controls" as Controls
 import "../Deck" as DeckControls
 import "../LateNightTheme"
 import "../../../qml" as Shared
-import "../../../qml/Mixxx/Controls" as MixxxControls
-import Mixxx 1.0 as Mixxx
+import "../../../qml/Muxxx/Controls" as MuxxxControls
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Layouts
 
@@ -15,13 +15,13 @@ Controls.Panel {
     property var currentTrack: player?.currentTrack ?? null
     required property string group
     readonly property bool loaded: trackLoadedControl.value > 0
-    property var player: Mixxx.PlayerManager.getPlayer(group)
+    property var player: Muxxx.PlayerManager.getPlayer(group)
     property bool show8Hotcues: true
     property bool showFxAssignments: true
     readonly property int tempoGainVuWidth: 52
     readonly property bool useFilteredOverview: waveformOverviewType === 0
     readonly property bool useHsvOverview: waveformOverviewType === 1
-    readonly property int waveformOverviewType: Mixxx.Config.waveformOverviewType
+    readonly property int waveformOverviewType: Muxxx.Config.waveformOverviewType
     property bool waveformsActive: true
 
     bottomBorderColor: LateNightTheme.mixerPanelBorderBottom
@@ -181,8 +181,8 @@ Controls.Panel {
                                 asynchronous: true
 
                                 sourceComponent: Component {
-                                    MixxxControls.WaveformOverview {
-                                        channels: Mixxx.WaveformOverview.Channels.BothChannels
+                                    MuxxxControls.WaveformOverview {
+                                        channels: Muxxx.WaveformOverview.Channels.BothChannels
                                         colorHigh: root.useFilteredOverview ? LateNightTheme.samplerWaveformFilteredHighColor : LateNightTheme.overviewRgbLowColor
                                         colorLow: root.useFilteredOverview ? LateNightTheme.samplerWaveformFilteredLowColor : LateNightTheme.overviewRgbHighColor
                                         colorMid: root.useFilteredOverview ? LateNightTheme.samplerWaveformFilteredMidColor : LateNightTheme.overviewRgbMidColor
@@ -191,7 +191,7 @@ Controls.Panel {
                                         introOutroMarkerColor: LateNightTheme.waveformIntroOutroColor
                                         loopMarkerColor: LateNightTheme.waveformLoopColor
                                         playPositionMarkerColor: LateNightTheme.waveformPlayPositionColor.toString()
-                                        renderer: root.useFilteredOverview ? Mixxx.WaveformOverview.Renderer.Filtered : root.useHsvOverview ? Mixxx.WaveformOverview.Renderer.HSV : Mixxx.WaveformOverview.Renderer.RGB
+                                        renderer: root.useFilteredOverview ? Muxxx.WaveformOverview.Renderer.Filtered : root.useHsvOverview ? Muxxx.WaveformOverview.Renderer.HSV : Muxxx.WaveformOverview.Renderer.RGB
                                     }
                                 }
                             }
@@ -505,43 +505,43 @@ Controls.Panel {
             }
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedControl
 
         group: root.group
         key: "track_loaded"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: visualBpmControl
 
         group: root.group
         key: "visual_bpm"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: playControl
 
         group: root.group
         key: "play"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: playLatchedControl
 
         group: root.group
         key: "play_latched"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: show4EffectUnitsControl
 
         group: "[Skin]"
         key: "show_4effectunits"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: waveformOverviewTypeControl
 
         group: "[Waveform]"
         key: "WaveformOverviewType"
     }
-    Mixxx.PlayerDropArea {
+    Muxxx.PlayerDropArea {
         anchors.fill: parent
         group: root.group
     }

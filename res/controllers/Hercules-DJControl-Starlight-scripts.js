@@ -15,7 +15,7 @@ DJCStarlight.bendScale = 1.0;
 // DJControl_Starlight_scripts.js
 //
 // ****************************************************************************
-// * Mixxx mapping script file for the Hercules DJControl Starlight.
+// * Muxxx mapping script file for the Hercules DJControl Starlight.
 // * Author: DJ Phatso and Kerrick Staley
 // * Version 1.3 (March 21 2019)
 // * Forum: https://mixxx.org/forums/viewtopic.php?f=7&t=12570
@@ -26,7 +26,7 @@ DJCStarlight.bendScale = 1.0;
 // - Tweak scratch, seek, and bend behavior.
 // - Refactor to reduce code size.
 // Changes to v1.2
-// - Controller knob/slider values are queried on startup, so MIXXX is synced.
+// - Controller knob/slider values are queried on startup, so MUXXX is synced.
 // - Fixed vinyl button behavior the first time it's pressed.
 // Changes to v1.1
 // - Vinyl button now enables/disables scratch function (On by default);
@@ -102,7 +102,7 @@ DJCStarlight.init = function() {
     engine.setParameter("[EffectRack1_EffectUnit2]", "mix", 1);
 
     // Ask the controller to send all current knob/slider values over MIDI, which will update
-    // the corresponding GUI controls in MIXXX.
+    // the corresponding GUI controls in MUXXX.
     midi.sendShortMsg(0xB0, 0x7F, 0x7F);
 };
 

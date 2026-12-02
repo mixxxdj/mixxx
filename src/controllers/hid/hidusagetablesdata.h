@@ -19,7 +19,7 @@
 #include <QString>
 #include <QVector>
 
-namespace mixxx {
+namespace muxxx {
 
 namespace hid {
 
@@ -3646,4 +3646,4 @@ const QVector<UsagePage> kHidUsagePages = {
 
 } // namespace hid
 
-} // namespace mixxx
+} // namespace muxxx

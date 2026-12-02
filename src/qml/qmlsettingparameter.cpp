@@ -6,7 +6,7 @@
 #include "moc_qmlsettingparameter.cpp"
 #include "util/assert.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlSettingGroup::QmlSettingGroup(QQuickItem* parent)
@@ -71,4 +71,4 @@ void QmlSettingParameterManager::search(const QString& criteria) {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

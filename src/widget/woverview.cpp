@@ -33,8 +33,8 @@ constexpr int kDragOutsideLimitX = 100;
 constexpr int kDragOutsideLimitY = 50;
 } // anonymous namespace
 
-// for mixxx::OverviewType
-using namespace mixxx;
+// for muxxx::OverviewType
+using namespace muxxx;
 
 WOverview::WOverview(
         const QString& group,
@@ -512,15 +512,15 @@ void WOverview::updateCues(const QList<CuePointer> &loadedCues) {
 
         if (pMark != nullptr && pMark->isValid() && pMark->isVisible()
             && pMark->getSamplePosition() != Cue::kNoPosition) {
-            QColor newColor = mixxx::RgbColor::toQColor(currentCue->getColor());
+            QColor newColor = muxxx::RgbColor::toQColor(currentCue->getColor());
             if (newColor != pMark->fillColor() || newColor != pMark->m_textColor) {
                 pMark->setBaseColor(newColor, m_dimBrightThreshold);
             }
 
             int hotcueNumber = currentCue->getHotCue();
-            if ((currentCue->getType() == mixxx::CueType::HotCue ||
-                        currentCue->getType() == mixxx::CueType::Loop ||
-                        currentCue->getType() == mixxx::CueType::Jump) &&
+            if ((currentCue->getType() == muxxx::CueType::HotCue ||
+                        currentCue->getType() == muxxx::CueType::Loop ||
+                        currentCue->getType() == muxxx::CueType::Jump) &&
                     hotcueNumber != Cue::kNoHotCue) {
                 // Prepend the hotcue number to hotcues' labels
                 QString newLabel = currentCue->getLabel();
@@ -1098,7 +1098,7 @@ void WOverview::drawMarks(QPainter* pPainter, const float offset, const float ga
             // Less opacity for inactive jump cues to not unnecessarily obstruct
             // the waveform image.
             // TODO Use played color for forward jumps to clarify we'll skip that region?
-            if (pMark->getType() == mixxx::CueType::Jump && pMark->isActive()) {
+            if (pMark->getType() == muxxx::CueType::Jump && pMark->isActive()) {
                 rangeColor.setAlphaF(0.5f);
             } else {
                 rangeColor.setAlphaF(0.2f);
@@ -1222,9 +1222,9 @@ void WOverview::drawMarks(QPainter* pPainter, const float offset, const float ga
             double markTime = samplePositionToSeconds(markSamples);
             double markTimeRemaining = samplePositionToSeconds(trackSamples - markSamples);
             double markTimeDistance = samplePositionToSeconds(markSamples - currentPositionSamples);
-            const QString cuePositionText = mixxx::Duration::formatTime(markTime) + " -" +
-                    mixxx::Duration::formatTime(markTimeRemaining);
-            QString cueTimeDistanceText = mixxx::Duration::formatTime(fabs(markTimeDistance));
+            const QString cuePositionText = muxxx::Duration::formatTime(markTime) + " -" +
+                    muxxx::Duration::formatTime(markTimeRemaining);
+            QString cueTimeDistanceText = muxxx::Duration::formatTime(fabs(markTimeDistance));
             // Cast to int to avoid confusingly switching from -0:00 to 0:00 as
             // the playhead passes the cue
             if (static_cast<int>(markTimeDistance) < 0) {
@@ -1336,8 +1336,8 @@ void WOverview::drawTimeRuler(QPainter* pPainter) {
         qreal timeDistance = samplePositionToSeconds(
                 (widgetPositionFraction - m_playpositionControl.get()) * trackSamples);
 
-        const QString timeText = mixxx::Duration::formatTime(timePosition) +
-                " -" + mixxx::Duration::formatTime(timePositionTillEnd);
+        const QString timeText = muxxx::Duration::formatTime(timePosition) +
+                " -" + muxxx::Duration::formatTime(timePositionTillEnd);
 
         m_timeRulerPositionLabel.prerender(textPoint,
                 QPixmap(),
@@ -1349,7 +1349,7 @@ void WOverview::drawTimeRuler(QPainter* pPainter) {
                 devicePixelRatioF());
         m_timeRulerPositionLabel.draw(pPainter);
 
-        QString timeDistanceText = mixxx::Duration::formatTime(fabs(timeDistance));
+        QString timeDistanceText = muxxx::Duration::formatTime(fabs(timeDistance));
         // Cast to int to avoid confusingly switching from -0:00 to 0:00 as
         // the playhead passes the point
         if (static_cast<int>(timeDistance) < 0) {
@@ -1414,7 +1414,7 @@ void WOverview::drawMarkLabels(QPainter* pPainter, const float offset, const flo
             if (startPosition < 0.0 && endPosition < 0.0) {
                 continue;
             }
-            QString duration = mixxx::Duration::formatTime(
+            QString duration = muxxx::Duration::formatTime(
                     samplePositionToSeconds(endValue - startValue));
 
             QRectF durationRect = fontMetrics.boundingRect(duration);
@@ -1587,7 +1587,7 @@ double WOverview::samplePositionToSeconds(double sample) {
     }
 
     double trackTime = sample /
-            (m_trackSampleRateControl.get() * mixxx::kEngineChannelOutputCount);
+            (m_trackSampleRateControl.get() * muxxx::kEngineChannelOutputCount);
     return trackTime / rate;
 }
 

@@ -30,17 +30,17 @@ class WBaseWidget {
     }
 
     void appendBaseTooltip(const QString& tooltip) {
-        m_baseTooltip.append(mixxx::removeTrailingWhitespaces(tooltip));
+        m_baseTooltip.append(muxxx::removeTrailingWhitespaces(tooltip));
         updateBaseTooltipOptShortcuts();
     }
 
     void prependBaseTooltip(const QString& tooltip) {
-        m_baseTooltip.prepend(mixxx::removeTrailingWhitespaces(tooltip));
+        m_baseTooltip.prepend(muxxx::removeTrailingWhitespaces(tooltip));
         updateBaseTooltipOptShortcuts();
     }
 
     void setBaseTooltip(const QString& tooltip) {
-        m_baseTooltip = mixxx::removeTrailingWhitespaces(tooltip);
+        m_baseTooltip = muxxx::removeTrailingWhitespaces(tooltip);
         updateBaseTooltipOptShortcuts();
     }
 

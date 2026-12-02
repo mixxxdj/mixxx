@@ -9,26 +9,26 @@ class Waveform;
 #define WAVEFORM_2_DESCRIPTION "Waveform 2.0"
 #define WAVEFORMSUMMARY_2_DESCRIPTION "WaveformSummary 2.0"
 
-// Used in Mixxx 1.11 beta
+// Used in Muxxx 1.11 beta
 #define WAVEFORM_3_VERSION "Waveform-3.0"
 #define WAVEFORMSUMMARY_3_VERSION "WaveformSummary-3.0"
 #define WAVEFORM_3_DESCRIPTION "Waveform 3.0"
 #define WAVEFORMSUMMARY_3_DESCRIPTION "WaveformSummary 3.0"
 
-// Used from Mixxx 1.11 pre
+// Used from Muxxx 1.11 pre
 #define WAVEFORM_4_VERSION "Waveform-4.0"
 #define WAVEFORMSUMMARY_4_VERSION "WaveformSummary-4.0"
 #define WAVEFORM_4_DESCRIPTION "Waveform 4.0"
 #define WAVEFORMSUMMARY_4_DESCRIPTION "WaveformSummary 4.0"
 
-// Used from Mixxx 1.12 alpha
+// Used from Muxxx 1.12 alpha
 #define WAVEFORM_5_VERSION "Waveform-5.0"
 #define WAVEFORMSUMMARY_5_VERSION "WaveformSummary-5.0"
 #define WAVEFORM_5_DESCRIPTION "Waveform 5.0"
 #define WAVEFORMSUMMARY_5_DESCRIPTION "WaveformSummary 5.0"
 
 #ifdef __STEM__
-// Used from Mixxx 2.6-pre-alpha with Stem data (6.0) and without
+// Used from Muxxx 2.6-pre-alpha with Stem data (6.0) and without
 // analyzer/analyzerwaveform.h:scaleSignal (6.1)
 #define WAVEFORM_6_0_VERSION "Waveform-6.0" // Superseded by 6.1
 #define WAVEFORM_6_VERSION "Waveform-6.1"

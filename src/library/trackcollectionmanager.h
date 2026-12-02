@@ -21,7 +21,7 @@ class TrackCollection;
 class ExternalTrackCollection;
 class RelocatedTrack;
 
-// Manages Mixxx's internal database of tracks as well as external track collections.
+// Manages Muxxx's internal database of tracks as well as external track collections.
 //
 // All modifying operations that might affect external collections
 // must be invoked through this class to keep all track collections
@@ -37,7 +37,7 @@ class TrackCollectionManager : public QObject,
     TrackCollectionManager(
             QObject* parent,
             UserSettingsPointer pConfig,
-            mixxx::DbConnectionPoolPtr pDbConnectionPool,
+            muxxx::DbConnectionPoolPtr pDbConnectionPool,
             deleteTrackFn_t deleteTrackForTestingFn = nullptr);
     ~TrackCollectionManager() override;
 
@@ -56,7 +56,7 @@ class TrackCollectionManager : public QObject,
     TrackPointer getTrackByRef(
             const TrackRef& trackRef) const;
     QList<TrackId> resolveTrackIds(
-            const QList<mixxx::FileInfo>& fileInfos,
+            const QList<muxxx::FileInfo>& fileInfos,
             QObject* pSource) const;
     QList<TrackId> resolveTrackIdsFromUrls(
             const QList<QUrl>& urls,
@@ -80,8 +80,8 @@ class TrackCollectionManager : public QObject,
     void purgeTracks(const QList<TrackRef>& trackRefs) const;
     void purgeAllTracks(const QDir& rootDir) const;
 
-    DirectoryDAO::AddResult addDirectory(const mixxx::FileInfo& newDir) const;
-    DirectoryDAO::RemoveResult removeDirectory(const mixxx::FileInfo& oldDir) const;
+    DirectoryDAO::AddResult addDirectory(const muxxx::FileInfo& newDir) const;
+    DirectoryDAO::RemoveResult removeDirectory(const muxxx::FileInfo& oldDir) const;
     DirectoryDAO::RelocateResult relocateDirectory(
             const QString& oldDir, const QString& newDir) const;
 

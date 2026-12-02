@@ -12,7 +12,7 @@
 class QQuickWindow;
 class VisualPlayPosition;
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlSpinnyPosition : public QQuickItem, public VSyncTimeProvider {
@@ -78,4 +78,4 @@ class QmlSpinnyPosition : public QQuickItem, public VSyncTimeProvider {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

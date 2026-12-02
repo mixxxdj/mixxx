@@ -5,7 +5,7 @@
 
 
 namespace {
-const mixxx::Logger kLogger("NetworkStreamWorker");
+const muxxx::Logger kLogger("NetworkStreamWorker");
 } // namespace
 
 NetworkOutputStreamWorker::NetworkOutputStreamWorker()
@@ -30,7 +30,7 @@ QSharedPointer<FIFO<CSAMPLE>> NetworkOutputStreamWorker::getOutputFifo() {
 }
 
 void NetworkOutputStreamWorker::startStream(
-        mixxx::audio::SampleRate sampleRate, mixxx::audio::ChannelCount numOutputChannels) {
+        muxxx::audio::SampleRate sampleRate, muxxx::audio::ChannelCount numOutputChannels) {
     m_sampleRate = sampleRate;
     m_numOutputChannels = numOutputChannels;
 
@@ -39,8 +39,8 @@ void NetworkOutputStreamWorker::startStream(
 }
 
 void NetworkOutputStreamWorker::stopStream() {
-    m_sampleRate = mixxx::audio::SampleRate();
-    m_numOutputChannels = mixxx::audio::ChannelCount();
+    m_sampleRate = muxxx::audio::SampleRate();
+    m_numOutputChannels = muxxx::audio::ChannelCount();
 
     m_streamStartTimeUs = -1;
 }

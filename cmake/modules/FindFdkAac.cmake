@@ -4,7 +4,7 @@ FindFdkAac
 
 Finds the Fraunhofer FDK AAC library (libfdk-aac).
 
-FDK-AAC is used in two distinct ways in Mixxx:
+FDK-AAC is used in two distinct ways in Muxxx:
 ``Encoding in EncoderFdkAac``
   which loads libfdk-aac dynamically the DLL/dylib
   which is bundled in the Windows and macOS packages
@@ -84,7 +84,7 @@ if(DEFINED PC_FdkAac_VERSION AND NOT PC_FdkAac_VERSION STREQUAL "")
 endif()
 
 include(FindPackageHandleStandardArgs)
-# Only the library is required. Headers are optional as no Mixxx code includes
+# Only the library is required. Headers are optional as no Muxxx code includes
 # FDK-AAC headers directly, so the include dir may legitimately be absent.
 find_package_handle_standard_args(
   FdkAac

@@ -35,8 +35,8 @@
 namespace {
 QVariantList paletteToQColorList(const ColorPalette& palette) {
     QVariantList colors;
-    for (mixxx::RgbColor rgbColor : palette) {
-        colors.append(mixxx::RgbColor::toQVariantColor(rgbColor));
+    for (muxxx::RgbColor rgbColor : palette) {
+        colors.append(muxxx::RgbColor::toQVariantColor(rgbColor));
     }
     return colors;
 }
@@ -137,7 +137,7 @@ const QString kSyncLockAlgorithmKey = QStringLiteral("sync_lock_algorithm");
 
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlConfigProxy::QmlConfigProxy(
@@ -251,7 +251,7 @@ QVariantList QmlConfigProxy::keyColorPalette() const {
 QVariantList QmlConfigProxy::getKeyColorPalette(const QString& paletteName) const {
     ColorPaletteSettings colorPaletteSettings(m_pConfig);
     return paletteToQColorList(colorPaletteSettings.getColorPalette(paletteName,
-            mixxx::PredefinedColorPalettes::kDefaultKeyColorPalette));
+            muxxx::PredefinedColorPalettes::kDefaultKeyColorPalette));
 }
 
 void QmlConfigProxy::setKeyColorPalette(const QString& paletteName) {
@@ -264,12 +264,12 @@ void QmlConfigProxy::setKeyColorPalette(const QString& paletteName) {
 QVariantList QmlConfigProxy::colorPalette(const QString& paletteName) const {
     ColorPaletteSettings colorPaletteSettings(m_pConfig);
     return paletteToQColorList(colorPaletteSettings.getColorPalette(paletteName,
-            mixxx::PredefinedColorPalettes::kDefaultKeyColorPalette));
+            muxxx::PredefinedColorPalettes::kDefaultKeyColorPalette));
 }
 
 QStringList QmlConfigProxy::paletteNames() const {
     QStringList palettes;
-    for (const auto& palette : mixxx::PredefinedColorPalettes::kPalettes) {
+    for (const auto& palette : muxxx::PredefinedColorPalettes::kPalettes) {
         palettes.append(palette.getName());
     }
     return palettes;
@@ -277,9 +277,9 @@ QStringList QmlConfigProxy::paletteNames() const {
 
 PROPERTY_IMPL(kPreferencesGroup,
         kMultiSamplingKey,
-        mixxx::preferences::MultiSamplingMode,
+        muxxx::preferences::MultiSamplingMode,
         multiSamplingLevel,
-        mixxx::preferences::MultiSamplingMode::Disabled);
+        muxxx::preferences::MultiSamplingMode::Disabled);
 
 bool QmlConfigProxy::useAcceleration() const {
     if (!m_pConfig->exists(
@@ -771,14 +771,14 @@ double QmlConfigProxy::waveformAverageFrameRate() const {
 }
 PROPERTY_IMPL(kControlsGroup,
         kTooltipsKey,
-        mixxx::preferences::Tooltips,
+        muxxx::preferences::Tooltips,
         libraryTooltips,
-        mixxx::preferences::Tooltips::On);
+        muxxx::preferences::Tooltips::On);
 PROPERTY_IMPL(kConfigGroup,
         kInhibitScreensaverKey,
-        mixxx::preferences::ScreenSaver,
+        muxxx::preferences::ScreenSaver,
         libraryInhibitScreensaver,
-        mixxx::preferences::ScreenSaver::On);
+        muxxx::preferences::ScreenSaver::On);
 PROPERTY_IMPL(kConfigGroup, kHideMenuBarKey, bool, libraryHideMenuBar, false);
 PROPERTY_IMPL(kLibraryGroup,
         kEnableSearchCompletionsKey,
@@ -790,48 +790,48 @@ PROPERTY_IMPL(kLibraryGroup,
         bool,
         librarySearchHistoryShortcutsEnable,
         true);
-PROPERTY_IMPL_CONFIGKEY(mixxx::library::prefs::kSyncTrackMetadataConfigKey,
+PROPERTY_IMPL_CONFIGKEY(muxxx::library::prefs::kSyncTrackMetadataConfigKey,
         bool,
         librarySyncTrackMetadataExport,
         false);
-PROPERTY_IMPL_CONFIGKEY(mixxx::library::prefs::kSyncSeratoMetadataConfigKey,
+PROPERTY_IMPL_CONFIGKEY(muxxx::library::prefs::kSyncSeratoMetadataConfigKey,
         bool,
         librarySeratoMetadataExport,
         false);
 PROPERTY_IMPL_CONFIGKEY(
-        mixxx::library::prefs::kUseRelativePathOnExportConfigKey,
+        muxxx::library::prefs::kUseRelativePathOnExportConfigKey,
         bool,
         libraryUseRelativePathOnExport,
         false);
-PROPERTY_IMPL_CONFIGKEY(mixxx::library::prefs::kHistoryMinTracksToKeepConfigKey,
+PROPERTY_IMPL_CONFIGKEY(muxxx::library::prefs::kHistoryMinTracksToKeepConfigKey,
         int,
         libraryHistoryMinTracksToKeep,
         1);
 PROPERTY_IMPL_CONFIGKEY(
-        mixxx::library::prefs::kHistoryTrackDuplicateDistanceConfigKey,
+        muxxx::library::prefs::kHistoryTrackDuplicateDistanceConfigKey,
         int,
         libraryHistoryTrackDuplicateDistance,
         6);
-PROPERTY_IMPL_CONFIGKEY(mixxx::library::prefs::kSearchBpmFuzzyRangeConfigKey,
+PROPERTY_IMPL_CONFIGKEY(muxxx::library::prefs::kSearchBpmFuzzyRangeConfigKey,
         double,
         librarySearchBpmFuzzyRange,
         0.06);
 PROPERTY_IMPL_CONFIGKEY(
-        mixxx::library::prefs::kSearchDebouncingTimeoutMillisConfigKey,
+        muxxx::library::prefs::kSearchDebouncingTimeoutMillisConfigKey,
         int,
         librarySearchDebouncingTimeout,
         300);
 PROPERTY_IMPL_CONFIGKEY(
-        mixxx::library::prefs::kEnableSearchCompletionsConfigKey,
+        muxxx::library::prefs::kEnableSearchCompletionsConfigKey,
         bool,
         librarySearchCompletionsEnable,
         true);
 PROPERTY_IMPL_CONFIGKEY(
-        mixxx::library::prefs::kEnableSearchHistoryShortcutsConfigKey,
+        muxxx::library::prefs::kEnableSearchHistoryShortcutsConfigKey,
         bool,
         libraryEnableSearchHistoryShortcuts,
         true);
-PROPERTY_IMPL_CONFIGKEY(mixxx::library::prefs::kBpmColumnPrecisionConfigKey,
+PROPERTY_IMPL_CONFIGKEY(muxxx::library::prefs::kBpmColumnPrecisionConfigKey,
         int,
         libraryBpmColumnPrecision,
         BaseTrackTableModel::kBpmColumnPrecisionDefault);
@@ -845,7 +845,7 @@ PROPERTY_IMPL(kLibraryGroup, kSeratoEnabled, bool, librarySeratoEnabled, false);
 
 PROPERTY_IMPL(kControlGroup, kHotcueDefaultColorIndexKey, int, controlHotcueDefaultColorIndex, -1);
 PROPERTY_IMPL(kControlGroup, kLoopDefaultColorIndexKey, double, controlLoopDefaultColorIndex, -1);
-PROPERTY_IMPL(kControlGroup, kCueDefaultKey, CueMode, controlCueDefault, CueMode::Mixxx);
+PROPERTY_IMPL(kControlGroup, kCueDefaultKey, CueMode, controlCueDefault, CueMode::Muxxx);
 PROPERTY_IMPL(kControlGroup, kSetIntroStartAtMainCueKey, bool, controlSetIntroStartAtMainCue, true);
 PROPERTY_IMPL(kControlGroup,
         kCloneDeckOnLoadDoubleTapKey,
@@ -905,7 +905,7 @@ PROPERTY_IMPL(kConfigGroup,
         kHotcueColorPaletteKey,
         QString,
         configHotcueColorPalette,
-        mixxx::PredefinedColorPalettes::kDefaultHotcueColorPalette.getName());
+        muxxx::PredefinedColorPalettes::kDefaultHotcueColorPalette.getName());
 PROPERTY_IMPL(kConfigGroup,
         kTrackColorPaletteKey,
         QString,
@@ -958,4 +958,4 @@ QmlConfigProxy* QmlConfigProxy::create(QQmlEngine* pQmlEngine, QJSEngine*) {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

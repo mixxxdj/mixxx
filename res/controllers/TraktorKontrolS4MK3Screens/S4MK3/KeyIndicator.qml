@@ -5,8 +5,8 @@ Currently this section is dedicated to key/pitch information.
 import QtQuick 2.14
 import QtQuick.Controls 2.15
 
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 
 Rectangle {
     id: root
@@ -97,7 +97,7 @@ Rectangle {
                                "3m"
     ]
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: keyProxy
         group: root.group
         key: "key"

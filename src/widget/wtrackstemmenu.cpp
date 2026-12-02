@@ -5,11 +5,11 @@
 #include "moc_wtrackstemmenu.cpp"
 
 namespace {
-const QList<mixxx::StemChannel> stemTracks = {
-        mixxx::StemChannel::First,
-        mixxx::StemChannel::Second,
-        mixxx::StemChannel::Third,
-        mixxx::StemChannel::Fourth,
+const QList<muxxx::StemChannel> stemTracks = {
+        muxxx::StemChannel::First,
+        muxxx::StemChannel::Second,
+        muxxx::StemChannel::Third,
+        muxxx::StemChannel::Fourth,
 };
 } // namespace
 
@@ -27,18 +27,18 @@ WTrackStemMenu::WTrackStemMenu(const QString& label,
         QAction* pAction = new QAction(tr("Load for stem mixing"), this);
         addAction(pAction);
         connect(pAction, &QAction::triggered, this, [this, group] {
-            emit selectedStem(group, {mixxx::StemChannelSelection()});
+            emit selectedStem(group, {muxxx::StemChannelSelection()});
         });
     }
 
     QAction* pAction = new QAction(tr("Load pre-mixed stereo track"), this);
     addAction(pAction);
     connect(pAction, &QAction::triggered, this, [this, group] {
-        emit selectedStem(group, mixxx::StemChannel::All);
+        emit selectedStem(group, muxxx::StemChannel::All);
     });
     addSeparator();
 
-    DEBUG_ASSERT(stemTracks.count() == mixxx::kMaxSupportedStems);
+    DEBUG_ASSERT(stemTracks.count() == muxxx::kMaxSupportedStems);
     int stemIdx = 0;
     for (const auto& stemTrack : stemTracks) {
         m_stemActions.emplace_back(
@@ -110,7 +110,7 @@ void WTrackStemMenu::keyReleaseEvent(QKeyEvent* pQEvent) {
     bool selectMode = pQEvent->modifiers() & Qt::ControlModifier;
     if (!selectMode && m_selectMode && m_currentSelection) {
         emit selectedStem(m_group, m_currentSelection);
-        m_currentSelection = mixxx::StemChannelSelection();
+        m_currentSelection = muxxx::StemChannelSelection();
     }
     m_selectMode = selectMode;
     updateActions();

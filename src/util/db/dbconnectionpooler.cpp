@@ -3,7 +3,7 @@
 #include "util/logger.h"
 
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -29,4 +29,4 @@ DbConnectionPooler::~DbConnectionPooler() {
     }
 }
 
-} // namespace mixxx
+} // namespace muxxx

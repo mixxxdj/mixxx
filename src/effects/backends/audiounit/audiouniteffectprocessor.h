@@ -14,10 +14,10 @@
 
 class AudioUnitEffectGroupState final : public EffectState {
   public:
-    AudioUnitEffectGroupState(const mixxx::EngineParameters& engineParameters);
+    AudioUnitEffectGroupState(const muxxx::EngineParameters& engineParameters);
 
     void render(AudioUnit _Nonnull audioUnit,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const CSAMPLE* _Nonnull pInput,
             CSAMPLE* _Nonnull pOutput);
 
@@ -50,7 +50,7 @@ class AudioUnitEffectProcessor final : public EffectProcessorImpl<AudioUnitEffec
     void processChannel(AudioUnitEffectGroupState* _Nonnull channelState,
             const CSAMPLE* _Nonnull pInput,
             CSAMPLE* _Nonnull pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 
@@ -59,9 +59,9 @@ class AudioUnitEffectProcessor final : public EffectProcessorImpl<AudioUnitEffec
 
     QList<EngineEffectParameterPointer> m_parameters;
     QList<AudioUnitParameterValue> m_lastValues;
-    mixxx::audio::ChannelCount m_lastChannelCount;
-    mixxx::audio::SampleRate m_lastSampleRate;
+    muxxx::audio::ChannelCount m_lastChannelCount;
+    muxxx::audio::SampleRate m_lastSampleRate;
 
     void syncParameters();
-    void syncStreamFormat(const mixxx::EngineParameters& engineParameters);
+    void syncStreamFormat(const muxxx::EngineParameters& engineParameters);
 };

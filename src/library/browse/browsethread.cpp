@@ -63,7 +63,7 @@ BrowseThreadPointer BrowseThread::getInstanceRef() {
     return strong;
 }
 
-void BrowseThread::executePopulation(mixxx::FileAccess path, BrowseTableModel* client) {
+void BrowseThread::executePopulation(muxxx::FileAccess path, BrowseTableModel* client) {
     m_path_mutex.lock();
     m_path = std::move(path);
     m_model_observer = client;
@@ -80,7 +80,7 @@ void BrowseThread::run() {
         m_locationUpdated.wait(&m_mutex);
         Trace trace("BrowseThread");
 
-        //Terminate thread if Mixxx closes
+        //Terminate thread if Muxxx closes
         if(m_bStopThread) {
             break;
         }
@@ -102,7 +102,7 @@ public:
       switch (role) {
       case Qt::DisplayRole: {
           const QString year(QStandardItem::data(role).toString());
-          return mixxx::TrackMetadata::formatCalendarYear(year);
+          return muxxx::TrackMetadata::formatCalendarYear(year);
       }
       default:
           return QStandardItem::data(role);
@@ -160,11 +160,11 @@ void BrowseThread::populateModel() {
         item->setData("0", Qt::UserRole);
         row_data.insert(COLUMN_PREVIEW, item);
 
-        const auto fileAccess = mixxx::FileAccess(
-                mixxx::FileInfo(fileIt.next()),
+        const auto fileAccess = muxxx::FileAccess(
+                muxxx::FileInfo(fileIt.next()),
                 thisPath.token());
         {
-            mixxx::TrackMetadata trackMetadata;
+            muxxx::TrackMetadata trackMetadata;
             // Both resetMissingTagMetadata = false/true have the same effect
             constexpr auto resetMissingTagMetadata = false;
             SoundSourceProxy::importTrackMetadataAndCoverImageFromFile(
@@ -215,7 +215,7 @@ void BrowseThread::populateModel() {
             item = new YearItem(year);
             item->setToolTip(year);
             // The year column is sorted according to the numeric calendar year
-            item->setData(mixxx::TrackMetadata::parseCalendarYear(year), Qt::UserRole);
+            item->setData(muxxx::TrackMetadata::parseCalendarYear(year), Qt::UserRole);
             row_data.insert(COLUMN_YEAR, item);
 
             item = new QStandardItem(trackMetadata.getTrackInfo().getGenre());
@@ -234,7 +234,7 @@ void BrowseThread::populateModel() {
             row_data.insert(COLUMN_COMMENT, item);
 
             QString duration = trackMetadata.getDurationText(
-                    mixxx::Duration::Precision::SECONDS);
+                    muxxx::Duration::Precision::SECONDS);
             item = new QStandardItem(duration);
             item->setToolTip(item->text());
             item->setData(trackMetadata.getStreamInfo()
@@ -245,8 +245,8 @@ void BrowseThread::populateModel() {
 
             item = new QStandardItem(trackMetadata.getTrackInfo().getBpmText());
             item->setToolTip(item->text());
-            const mixxx::Bpm bpm = trackMetadata.getTrackInfo().getBpm();
-            item->setData(bpm.isValid() ? bpm.value() : mixxx::Bpm::kValueUndefined, Qt::UserRole);
+            const muxxx::Bpm bpm = trackMetadata.getTrackInfo().getBpm();
+            item->setData(bpm.isValid() ? bpm.value() : muxxx::Bpm::kValueUndefined, Qt::UserRole);
             row_data.insert(COLUMN_BPM, item);
 
             item = new QStandardItem(trackMetadata.getTrackInfo().getKeyText());
@@ -287,7 +287,7 @@ void BrowseThread::populateModel() {
             const auto fileLastModified =
                     fileAccess.info().lastModified();
             item = new QStandardItem(
-                    mixxx::displayLocalDateTime(fileLastModified));
+                    muxxx::displayLocalDateTime(fileLastModified));
             item->setToolTip(item->text());
             item->setData(fileLastModified, Qt::UserRole);
             row_data.insert(COLUMN_FILE_MODIFIED_TIME, item);
@@ -295,14 +295,14 @@ void BrowseThread::populateModel() {
             const auto fileCreated =
                     fileAccess.info().birthTime();
             item = new QStandardItem(
-                    mixxx::displayLocalDateTime(fileCreated));
+                    muxxx::displayLocalDateTime(fileCreated));
             item->setToolTip(item->text());
             item->setData(fileCreated, Qt::UserRole);
             row_data.insert(COLUMN_FILE_CREATION_TIME, item);
 
-            const mixxx::ReplayGain replayGain(trackMetadata.getTrackInfo().getReplayGain());
+            const muxxx::ReplayGain replayGain(trackMetadata.getTrackInfo().getReplayGain());
             item = new QStandardItem(
-                    mixxx::ReplayGain::ratioToString(replayGain.getRatio()));
+                    muxxx::ReplayGain::ratioToString(replayGain.getRatio()));
             item->setToolTip(item->text());
             item->setData(replayGain.getRatio(), Qt::UserRole);
             row_data.insert(COLUMN_REPLAYGAIN, item);

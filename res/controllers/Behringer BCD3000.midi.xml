@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.8.0+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.8.0+" schemaVersion="1">
     <info>
         <name>Behringer BCD3000</name>
         <author>Aposto</author>
@@ -642,4 +642,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

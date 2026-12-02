@@ -46,8 +46,8 @@ typedef QMap<EffectParameterType, QList<EffectParameterPointer>> ParameterMap;
 /// This is useful to let the user customize which parameters are available for
 /// controlling with the finite amount of knobs and buttons on their controller.
 /// It is also useful for making external effects plugins such as LV2 plugins
-/// work better with Mixxx because they often have lots of parameters with only
-/// a few of them being useful in the context of Mixxx.
+/// work better with Muxxx because they often have lots of parameters with only
+/// a few of them being useful in the context of Muxxx.
 ///
 /// The state of an EffectSlot is loaded from an EffectPreset and a snapshot
 /// of an EffectSlot's state can be serialized into a EffectPreset.

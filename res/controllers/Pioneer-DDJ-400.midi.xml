@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxMIDIPreset schemaVersion="1" mixxxVersion="2.2">
+<MuxxxMIDIPreset schemaVersion="1" muxxxVersion="2.2">
     <info>
         <name>Pioneer DDJ-400</name>
         <author>Warker, nschloe, dj3730, jusko, tiesjan</author>
@@ -889,9 +889,9 @@
                 </options>
             </control>
 
-            <!-- HEADPHONES MIXING knob is handled by DDJ-400 hardware, not Mixxx.
+            <!-- HEADPHONES MIXING knob is handled by DDJ-400 hardware, not Muxxx.
                  The DDJ-400 blends channels 1-2 (Master) and 3-4 (Headphones) in hardware.
-                 Mixxx should always send pure PFL to channels 3-4, so we don't map this knob.
+                 Muxxx should always send pure PFL to channels 3-4, so we don't map this knob.
             -->
 
             <control>
@@ -3025,4 +3025,4 @@
             <!-- SAMPLER Mode Pads end-->
         </outputs>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

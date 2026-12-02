@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset schemaVersion="1" mixxxVersion="2.5.0+">
+<MuxxxControllerPreset schemaVersion="1" muxxxVersion="2.5.0+">
   <info>
     <name>Numark Scratch</name>
     <author>Al Hadebe(NotYourAverageAl)</author>
@@ -99,7 +99,7 @@
   </settings>
   <controller id="Numark-Scratch">
     <scriptfiles>
-      <file functionprefix="" filename="lodash.mixxx.js"/>
+      <file functionprefix="" filename="lodash.muxxx.js"/>
       <file functionprefix="" filename="midi-components-0.0.js"/>
       <file functionprefix="NumarkScratch" filename="Numark-Scratch-scripts.js"/>
     </scriptfiles>
@@ -1008,4 +1008,4 @@
       </control>
     </controls>
   </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

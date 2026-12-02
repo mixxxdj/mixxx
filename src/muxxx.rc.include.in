@@ -1,0 +1,31 @@
+#define GIT_INFO
+#include "gitinfo.h"
+
+#ifdef GIT_COMMIT_YEAR
+    #define CUR_YEAR                GIT_COMMIT_YEAR
+#else
+    #define CUR_YEAR                "@MUXXX_YEAR@"
+#endif
+
+#ifdef GIT_DIRTY
+    #define VER_PATCHED VS_FF_PATCHED
+#else
+    #define VER_PATCHED 0
+#endif
+
+#ifdef GIT_COMMIT_COUNT
+    #define VER_FILEVERSION         @MUXXX_FILEVERSION@,GIT_COMMIT_COUNT
+    #define VER_PRODUCTVERSION      @MUXXX_PRODUCTVERSION@,GIT_COMMIT_COUNT
+#else
+    #define VER_FILEVERSION         @MUXXX_FILEVERSION@
+    #define VER_PRODUCTVERSION      @MUXXX_PRODUCTVERSION@
+#endif
+#define MUXXX_VERSION               "@MUXXX_VERSION@"
+
+#if @MUXXX_DEBUG@
+    #define DEBUG
+#endif
+
+#if @MUXXX_PRERELEASE@
+    #define PRERELEASE
+#endif

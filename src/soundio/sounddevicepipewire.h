@@ -32,7 +32,7 @@ class SoundDevicePipewire : public SoundDevice {
     }
 
     QString getChannelString(ChannelGroup channelGroup, bool input) const override;
-    mixxx::audio::SampleRate getDefaultSampleRate() const override;
+    muxxx::audio::SampleRate getDefaultSampleRate() const override;
 
     void writeOutput(float* output, int channel, int framesPerBuffer, int offset = 0);
     void writeInput(const float* input, int channel, int framesPerBuffer, int offset = 0);
@@ -43,11 +43,11 @@ class SoundDevicePipewire : public SoundDevice {
             uint32_t inPortId);
 
     void setNumInputs(SINT count) {
-        m_numInputChannels = mixxx::audio::ChannelCount::fromInt(count);
+        m_numInputChannels = muxxx::audio::ChannelCount::fromInt(count);
     }
 
     void setNumOutputs(SINT count) {
-        m_numOutputChannels = mixxx::audio::ChannelCount::fromInt(count);
+        m_numOutputChannels = muxxx::audio::ChannelCount::fromInt(count);
     }
 
   private:

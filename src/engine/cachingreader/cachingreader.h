@@ -18,7 +18,7 @@
 // the reader work thread.
 typedef struct Hint {
     enum class Type {
-        SlipPosition,     // prio 1 (so far unused Mixxx 2.3 priority for reference)
+        SlipPosition,     // prio 1 (so far unused Muxxx 2.3 priority for reference)
         CurrentPosition,  // prio 1
         LoopStartEnabled, // prio 2
         MainCue,          // prio 10
@@ -83,7 +83,7 @@ class CachingReader : public QObject {
     // Construct a CachingReader with the given group.
     CachingReader(const QString& group,
             UserSettingsPointer _config,
-            mixxx::audio::ChannelCount maxSupportedChannel);
+            muxxx::audio::ChannelCount maxSupportedChannel);
     ~CachingReader() override;
 
     void process();
@@ -105,7 +105,7 @@ class CachingReader : public QObject {
             SINT numSamples,
             bool reverse,
             CSAMPLE* buffer,
-            mixxx::audio::ChannelCount channelCount);
+            muxxx::audio::ChannelCount channelCount);
 
     // Issue a list of hints, but check whether any of the hints request a chunk
     // that is not in the cache. If any hints do request a chunk not in cache,
@@ -117,7 +117,7 @@ class CachingReader : public QObject {
     // processed in the work thread, so the reader must be woken up via wake()
     // for this to take effect.
 #ifdef __STEM__
-    void newTrack(TrackPointer pTrack, mixxx::StemChannelSelection stemMask = {});
+    void newTrack(TrackPointer pTrack, muxxx::StemChannelSelection stemMask = {});
 #else
     void newTrack(TrackPointer pTrack);
 #endif
@@ -130,9 +130,9 @@ class CachingReader : public QObject {
     // Emitted once a new track is loaded and ready to be read from.
     void trackLoading();
     void trackLoaded(TrackPointer pTrack,
-            mixxx::audio::SampleRate trackSampleRate,
-            mixxx::audio::ChannelCount trackChannelCount,
-            mixxx::audio::FramePos trackNumFrame);
+            muxxx::audio::SampleRate trackSampleRate,
+            muxxx::audio::ChannelCount trackChannelCount,
+            muxxx::audio::FramePos trackNumFrame);
     void trackLoadFailed(TrackPointer pTrack, const QString& reason);
 
   private:
@@ -192,10 +192,10 @@ class CachingReader : public QObject {
     CachingReaderChunkForOwner* m_lruCachingReaderChunk;
 
     // The raw memory buffer which is divided up into chunks.
-    mixxx::SampleBuffer m_sampleBuffer;
+    muxxx::SampleBuffer m_sampleBuffer;
 
     // The readable frame index range as reported by the worker.
-    mixxx::IndexRange m_readableFrameIndexRange;
+    muxxx::IndexRange m_readableFrameIndexRange;
 
     CachingReaderWorker m_worker;
 };

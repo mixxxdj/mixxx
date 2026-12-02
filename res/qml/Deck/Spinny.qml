@@ -1,6 +1,6 @@
 import ".." as Skin
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 import QtQuick 2.12
 import QtQuick.Controls 2.12
 import "../Theme"
@@ -10,7 +10,7 @@ Item {
 
     required property string group
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedControl
 
         group: root.group
@@ -33,7 +33,7 @@ Item {
         anchors {
             top: parent.top
         }
-        MixxxControls.Spinny {
+        MuxxxControls.Spinny {
             id: spinnyIndicator
 
             anchors.fill: parent
@@ -88,7 +88,7 @@ Item {
             color: '#BDBDBD'
             text: `${Math.round(bpm)}.${((bpm % 1) * Math.pow(10, precision)).toFixed().padEnd(precision, "0")}`
 
-            Mixxx.ControlProxy {
+            Muxxx.ControlProxy {
                 id: bpmControl
 
                 group: root.group
@@ -108,7 +108,7 @@ Item {
             color: Theme.darkGray3
             text: ((ratio > 0) ? "+" + ratio.toFixed(2) : ratio.toFixed(2)) + "%"
 
-            Mixxx.ControlProxy {
+            Muxxx.ControlProxy {
                 id: rateRatioControl
 
                 group: root.group

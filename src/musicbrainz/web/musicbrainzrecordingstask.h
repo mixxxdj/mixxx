@@ -10,7 +10,7 @@
 #include "network/webtask.h"
 #include "util/performancetimer.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class MusicBrainzRecordingsTask : public network::WebTask {
     Q_OBJECT
@@ -24,9 +24,9 @@ class MusicBrainzRecordingsTask : public network::WebTask {
 
   signals:
     void succeeded(
-            const QList<mixxx::musicbrainz::TrackRelease>& trackReleases);
+            const QList<muxxx::musicbrainz::TrackRelease>& trackReleases);
     void failed(
-            const mixxx::network::WebResponse& response,
+            const muxxx::network::WebResponse& response,
             int errorCode,
             const QString& errorMessage);
     void currentRecordingFetchedFromMusicBrainz();
@@ -63,4 +63,4 @@ class MusicBrainzRecordingsTask : public network::WebTask {
     int m_parentTimeoutMillis;
 };
 
-} // namespace mixxx
+} // namespace muxxx

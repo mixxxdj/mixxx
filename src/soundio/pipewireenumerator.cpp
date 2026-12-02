@@ -121,7 +121,7 @@ PipewireEnumerator::PipewireEnumerator(
 
     pw_init(nullptr, nullptr);
 
-    m_pPwThreadLoop = pw_thread_loop_new("mixxx_loop", nullptr);
+    m_pPwThreadLoop = pw_thread_loop_new("muxxx_loop", nullptr);
     spa_zero(m_pwCoreListener);
     spa_zero(m_pwRegistryListener);
     spa_zero(m_pwMetadataListener);
@@ -167,9 +167,9 @@ void PipewireEnumerator::initialize() {
     // see https://docs.pipewire.org/page_man_pipewire-props_7.html
     // and pipewire/keys.h header
     m_pPwFilter = pw_filter_new(m_pPwCore,
-            "mixxx",
+            "muxxx",
             pw_properties_new(PW_KEY_MEDIA_NAME,
-                    "Mixxx",
+                    "Muxxx",
                     PW_KEY_MEDIA_TYPE,
                     "Audio",
                     PW_KEY_MEDIA_CATEGORY,
@@ -179,9 +179,9 @@ void PipewireEnumerator::initialize() {
                     PW_KEY_MEDIA_CLASS,
                     "Audio/Duplex",
                     PW_KEY_NODE_NAME,
-                    "Mixxx",
+                    "Muxxx",
                     PW_KEY_NODE_NICK,
-                    "Mixxx",
+                    "Muxxx",
                     // we need to limit the maximum quantum pipewire will give us
                     // since the callback can run before we configure any quantum
                     // from preference page (by using external patchbay)
@@ -214,7 +214,7 @@ void PipewireEnumerator::initialize() {
     }
 
     // queue an event when device enumeration is complete
-    // so we can compare from Mixxx config and configure the devices
+    // so we can compare from Muxxx config and configure the devices
     m_coreSyncSeq = pw_core_sync(m_pPwCore, PW_ID_CORE, 0);
 
     pw_thread_loop_start(m_pPwThreadLoop);
@@ -304,7 +304,7 @@ void PipewireEnumerator::registryEventGlobal(uint32_t id,
         // any previous element is either invalid or already removed
         m_soundDevices.insert_or_assign(id, std::move(pDevice));
 
-        if (name.find("Mixxx") != std::string::npos) {
+        if (name.find("Muxxx") != std::string::npos) {
             uint32_t filterId = pw_filter_get_node_id(m_pPwFilter);
             if (filterId == id) {
                 m_filterId = filterId;
@@ -340,7 +340,7 @@ void PipewireEnumerator::registryEventGlobal(uint32_t id,
         }
 
         // m_numInputChannels, m_numOutputChannels, m_audioInputs, m_audioOutputs
-        // are with respect to Mixxx and not the SoundDevice
+        // are with respect to Muxxx and not the SoundDevice
         if (isInput) {
             node.inputs.push_back(id);
             pSoundDevice->setNumOutputs(node.inputs.size());
@@ -403,7 +403,7 @@ void PipewireEnumerator::registryEventGlobal(uint32_t id,
         outputPort.links.push_back(id);
 
         if (in_node == m_filterId) {
-            // device output, mixxx input
+            // device output, muxxx input
             for (auto& [input, ports] : m_inputs) {
                 if (ports.left.id != in_port and ports.right.id != in_port) {
                     continue;
@@ -419,7 +419,7 @@ void PipewireEnumerator::registryEventGlobal(uint32_t id,
         }
 
         if (out_node == m_filterId) {
-            // device input, mixxx output
+            // device input, muxxx output
             for (auto& [output, ports] : m_outputs) {
                 if (ports.left.id != out_port and ports.right.id != out_port) {
                     continue;
@@ -545,7 +545,7 @@ int PipewireEnumerator::metadataProperty(
     PipewireEnumerator* pEnumerator = static_cast<PipewireEnumerator*>(data);
 
     if (strcmp(key, "clock.rate") == 0) {
-        pEnumerator->m_defaultSampleRate = mixxx::audio::SampleRate(std::atoi(value));
+        pEnumerator->m_defaultSampleRate = muxxx::audio::SampleRate(std::atoi(value));
     }
 
     return 0;
@@ -778,7 +778,7 @@ void PipewireEnumerator::callback(const spa_io_position* pos) {
     const unsigned int engineSamplerate = static_cast<unsigned int>(m_coSamplerate.get());
     const unsigned int engineBufferSize = static_cast<unsigned int>(m_coBufferSize.get());
 
-    const mixxx::audio::SampleRate configSamplerate = m_pSoundManager->getConfig().getSampleRate();
+    const muxxx::audio::SampleRate configSamplerate = m_pSoundManager->getConfig().getSampleRate();
     const unsigned int configBufferSize = configForceQuantum
             ? m_pSoundManager->getConfig().getFramesPerBuffer()
             // server set buffer size can be arbitrary (non power of 2)
@@ -846,7 +846,7 @@ void PipewireEnumerator::updateAudioLatencyUsage(SINT samplerate, SINT framesPer
         double secInAudioCb = m_timeInAudioCallback.toDoubleSeconds();
         m_audioLatencyUsage.set(
                 secInAudioCb / (m_framesSinceAudioLatencyUsageUpdate / (double)samplerate));
-        m_timeInAudioCallback = mixxx::Duration::fromSeconds(0);
+        m_timeInAudioCallback = muxxx::Duration::fromSeconds(0);
         m_framesSinceAudioLatencyUsageUpdate = 0;
         // qDebug() << m_audioLatencyUsage
         //          << m_audioLatencyUsage->get();
@@ -1028,7 +1028,7 @@ void PipewireEnumerator::coreEventError(uint32_t id, int seq, int res, const cha
 QString PipewireEnumerator::getChannelString(
         uint32_t id, ChannelGroup channelGroup, bool input) const {
     unsigned char base = channelGroup.getChannelBase();
-    mixxx::audio::ChannelCount count = channelGroup.getChannelCount();
+    muxxx::audio::ChannelCount count = channelGroup.getChannelCount();
 
     const Node& node = m_nodes.at(id);
 

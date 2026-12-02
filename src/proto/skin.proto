@@ -1,6 +1,6 @@
 syntax = "proto2";
 
-package mixxx.skin;
+package muxxx.skin;
 
 option optimize_for = LITE_RUNTIME;
 

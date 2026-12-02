@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxControllerPreset schemaVersion="1" mixxxVersion="2.3.3">
+<MuxxxControllerPreset schemaVersion="1" muxxxVersion="2.3.3">
   <info>
     <name>Numark Party Mix</name>
     <!-- inspired by https://github.com/mixxxdj/mixxx/blob/main/res/controllers/Numark%20Mixtrack%20Pro%20FX.midi.xml -->
     <author>olaf</author>
     <description>Full Mappings for Numark Party Mix including selectable pad modes</description>
-    <wiki>      <!-- Encoded URL to Mixxx wiki page documenting this controller mapping (coming soon!) --></wiki>
+    <wiki>      <!-- Encoded URL to Muxxx wiki page documenting this controller mapping (coming soon!) --></wiki>
     <forums>https://www.mixxx.org/forums/viewtopic.php?f=7&amp;t=9232</forums>
   </info>
   <controller id="Numark Party Mix">
@@ -607,4 +607,4 @@
       </control>
     </controls>
   </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

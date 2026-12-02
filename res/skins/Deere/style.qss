@@ -1,12 +1,12 @@
 /*
-  Deere , Skin for Mixxx 1.12.x
+  Deere , Skin for Muxxx 1.12.x
   www.mixxx.org
   Copyright (C) 2010-2015 RJ Ryan <rryan@mixxx.org>, S.Brandt <s.brandt@mixxx.org>
-  This file is part of the "Deere" Skin for Mixxx
+  This file is part of the "Deere" Skin for Muxxx
   "Deere" is licensed under the Creative Commons Attribution-ShareAlike 3.0 Unported license.
   http://creativecommons.org/licenses/by-sa/3.0/
 
-  Mixxx skin documentation:
+  Muxxx skin documentation:
   http://mixxx.org/wiki/doku.php/creating_skins
 
   List of controls:
@@ -864,7 +864,7 @@ WSearchLineEdit QAbstractScrollArea::corner,
  ** END SKIN SETTINGS **********************************************************
  *******************************************************************************/
 
-#Mixxx {
+#Muxxx {
   background-color: black;
 }
 
@@ -872,7 +872,7 @@ WSearchLineEdit QAbstractScrollArea::corner,
   background-color: #222;
 }
 
-#Mixxx, WWidget,
+#Muxxx, WWidget,
 QToolTip,
 WLabel, #LibraryFeatureControls QLabel,
 WNumber, WNumberPos,

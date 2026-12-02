@@ -10,11 +10,11 @@
 
 class EncoderCallback;
 
-namespace mixxx {
+namespace muxxx {
 namespace audio {
 class SampleRate;
 } // namespace audio
-} // namespace mixxx
+} // namespace muxxx
 
 class Encoder {
   public:
@@ -28,7 +28,7 @@ class Encoder {
     Encoder() {}
     virtual ~Encoder() = default;
 
-    virtual int initEncoder(mixxx::audio::SampleRate sampleRate,
+    virtual int initEncoder(muxxx::audio::SampleRate sampleRate,
             QString* pUserErrorMessage) = 0;
     // encodes the provided buffer of audio.
     virtual void encodeBuffer(const CSAMPLE* samples, const std::size_t bufferSize) = 0;

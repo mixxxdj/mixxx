@@ -4,7 +4,7 @@
 #include <QMetaType>
 #include <type_traits> // static_assert
 
-namespace mixxx {
+namespace muxxx {
 
 typedef quint64 cache_key_t;
 
@@ -33,6 +33,6 @@ inline constexpr cache_key_t signedCacheKey(cache_key_t cacheKey) {
 // bytes as the size (in bytes) of the cache key.
 cache_key_t cacheKeyFromMessageDigest(const QByteArray& messageDigest);
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_METATYPE(mixxx::cache_key_t);
+Q_DECLARE_METATYPE(muxxx::cache_key_t);

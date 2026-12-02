@@ -1,4 +1,4 @@
-// Script file for Mixxx Vestax Spin mapping
+// Script file for Muxxx Vestax Spin mapping
 // Bill Good, Oct 31, 2010
 // Parts of addButton and handleEvent are the work of Anders Gunnarsson
 
@@ -16,7 +16,7 @@ VestaxSpin.DECK_LIGHTS = [0x32, 0x35, 0x33, 0x24, 0x25, 0x46, 0x42, 0x21, 0x20, 
     0x2c, 0x2d];
 VestaxSpin.MISC_LIGHTS = [0x26, 0x29, 0x28, 0x2a];
 VestaxSpin.SCRATCH_TIMER_PERIOD = 20; // timer period in milliseconds,
-// mixxx enforces a minimum of 20.
+// muxxx enforces a minimum of 20.
 
 VestaxSpin.init = function(id) {
     VestaxSpin.decks = {

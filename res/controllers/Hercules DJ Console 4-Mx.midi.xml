@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset mixxxVersion="2.0.0+" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.0.0+" schemaVersion="1">
     <info>
         <name>Hercules DJ Console 4-Mx</name>
         <author>josepma</author>
@@ -2144,4 +2144,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

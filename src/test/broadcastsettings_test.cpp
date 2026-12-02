@@ -6,11 +6,11 @@
 #include <QString>
 
 #include "preferences/broadcastsettingsmodel.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 namespace {
 
-class BroadcastSettingsTest : public MixxxTest {};
+class BroadcastSettingsTest : public MuxxxTest {};
 
 TEST_F(BroadcastSettingsTest, SaveLoadAndRename) {
     QString originalProfileName("Original Profile Name");

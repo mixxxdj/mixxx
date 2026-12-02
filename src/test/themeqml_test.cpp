@@ -13,14 +13,14 @@
 #include <memory>
 
 #include "qml/qmlconfigproxy.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 namespace {
 
-class ThemeQmlTest : public MixxxTest {
+class ThemeQmlTest : public MuxxxTest {
   protected:
     QObject* loadTheme() {
-        mixxx::qml::QmlConfigProxy::registerUserSettings(config());
+        muxxx::qml::QmlConfigProxy::registerUserSettings(config());
         m_engine.addImportPath(QStringLiteral(RESOURCE_FOLDER "/qml"));
 
         QQmlComponent component(&m_engine);
@@ -53,7 +53,7 @@ QtObject {
 
     QObject* loadLateNightTheme(const QString& schemeName) {
         config()->set(ConfigKey(QStringLiteral("[Config]"), QStringLiteral("Scheme")), schemeName);
-        mixxx::qml::QmlConfigProxy::registerUserSettings(config());
+        muxxx::qml::QmlConfigProxy::registerUserSettings(config());
         m_engine.addImportPath(QStringLiteral(RESOURCE_FOLDER "/qml"));
 
         QQmlComponent component(&m_engine);

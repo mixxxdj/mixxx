@@ -9,7 +9,7 @@ DMG_FILE="${1}"
 [ -z "${APPLE_APP_SPECIFIC_PASSWORD}" ] && echo 'Please set the APPLE_APP_SPECIFIC_PASSWORD env var.' >&2 && exit 1
 [ -z "${APPLE_TEAM_ID}" ] && echo 'Please set the APPLE_TEAM_ID env var.' >&2 && exit 1
 
-tmp_dir="$(mktemp -dt mixxx_notarize)"
+tmp_dir="$(mktemp -dt muxxx_notarize)"
 # We want $tmp_dir to expand now, therefore we disable the check
 # shellcheck disable=SC2064
 trap "rm -rf '$tmp_dir'" EXIT

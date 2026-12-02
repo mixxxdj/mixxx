@@ -253,7 +253,7 @@ void EncoderWave::initStream() {
     }
 }
 
-int EncoderWave::initEncoder(mixxx::audio::SampleRate sampleRate,
+int EncoderWave::initEncoder(muxxx::audio::SampleRate sampleRate,
         QString* pUserErrorMessage) {
     Q_UNUSED(pUserErrorMessage);
     // set sfInfo.

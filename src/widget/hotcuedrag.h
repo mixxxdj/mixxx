@@ -14,7 +14,7 @@ class TrackId;
 class QDragEnterEvent;
 class QDropEvent;
 
-namespace mixxx {
+namespace muxxx {
 
 namespace hotcuedrag {
 
@@ -66,4 +66,4 @@ bool isValidHotcueDropEvent(QDropEvent* pEvent,
 
 } // namespace hotcuedrag
 
-} // namespace mixxx
+} // namespace muxxx

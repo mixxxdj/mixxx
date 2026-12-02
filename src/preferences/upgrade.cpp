@@ -9,7 +9,7 @@
 
 #include "config.h"
 #include "controllers/defs_controllers.h"
-#include "database/mixxxdb.h"
+#include "database/muxxxdb.h"
 #include "defs_urls.h"
 #include "library/library_prefs.h"
 #include "library/trackcollection.h"
@@ -175,9 +175,9 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
 
     QDir oldLocation = QDir(QDir::homePath());
 #ifdef __WINDOWS__
-    QFileInfo* pre170Config = new QFileInfo(oldLocation.filePath("mixxx.cfg"));
+    QFileInfo* pre170Config = new QFileInfo(oldLocation.filePath("muxxx.cfg"));
 #else
-    QFileInfo* pre170Config = new QFileInfo(oldLocation.filePath(".mixxx.cfg"));
+    QFileInfo* pre170Config = new QFileInfo(oldLocation.filePath(".muxxx.cfg"));
 #endif
 
     if (pre170Config->exists()) {
@@ -193,12 +193,12 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
         QString errorText = "Error moving your %1 file %2 to the new location %3: \n";
 
 #ifdef __WINDOWS__
-        QString oldFilePath = oldLocation.filePath("mixxxtrack.xml");
+        QString oldFilePath = oldLocation.filePath("muxxxtrack.xml");
 #else
-        QString oldFilePath = oldLocation.filePath(".mixxxtrack.xml");
+        QString oldFilePath = oldLocation.filePath(".muxxxtrack.xml");
 #endif
 
-        QString newFilePath = newLocation.filePath("mixxxtrack.xml");
+        QString newFilePath = newLocation.filePath("muxxxtrack.xml");
         QFile* oldFile = new QFile(oldFilePath);
         if (oldFile->exists()) {
             if (oldFile->copy(newFilePath)) {
@@ -219,11 +219,11 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
         delete oldFile;
 
 #ifdef __WINDOWS__
-        oldFilePath = oldLocation.filePath("mixxxbpmschemes.xml");
+        oldFilePath = oldLocation.filePath("muxxxbpmschemes.xml");
 #else
-        oldFilePath = oldLocation.filePath(".mixxxbpmscheme.xml");
+        oldFilePath = oldLocation.filePath(".muxxxbpmscheme.xml");
 #endif
-        newFilePath = newLocation.filePath("mixxxbpmscheme.xml");
+        newFilePath = newLocation.filePath("muxxxbpmscheme.xml");
         oldFile = new QFile(oldFilePath);
         if (oldFile->exists()) {
             if (oldFile->copy(newFilePath)) {
@@ -242,14 +242,14 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
         }
         delete oldFile;
 #ifdef __WINDOWS__
-        oldFilePath = oldLocation.filePath("MixxxMIDIBindings.xml");
+        oldFilePath = oldLocation.filePath("MuxxxMIDIBindings.xml");
 #else
-        oldFilePath = oldLocation.filePath(".MixxxMIDIBindings.xml");
+        oldFilePath = oldLocation.filePath(".MuxxxMIDIBindings.xml");
 #endif
-        newFilePath = newLocation.filePath("MixxxMIDIBindings.xml");
+        newFilePath = newLocation.filePath("MuxxxMIDIBindings.xml");
         oldFile = new QFile(oldFilePath);
         if (oldFile->exists()) {
-            qWarning() << "The MIDI mapping file format has changed in this version of Mixxx. You will need to reconfigure your MIDI controller. See the Wiki for full details on the new format.";
+            qWarning() << "The MIDI mapping file format has changed in this version of Muxxx. You will need to reconfigure your MIDI controller. See the Wiki for full details on the new format.";
             if (oldFile->copy(newFilePath)) {
                 oldFile->remove();
             } else {
@@ -269,17 +269,17 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
         // Tidy up
         delete oldFile;
 #ifdef __WINDOWS__
-        QFile::remove(oldLocation.filePath("MixxxMIDIDevice.xml")); // Obsolete file, so just delete it
+        QFile::remove(oldLocation.filePath("MuxxxMIDIDevice.xml")); // Obsolete file, so just delete it
 #else
-        QFile::remove(oldLocation.filePath(".MixxxMIDIDevice.xml")); // Obsolete file, so just delete it
+        QFile::remove(oldLocation.filePath(".MuxxxMIDIDevice.xml")); // Obsolete file, so just delete it
 #endif
 
 #ifdef __WINDOWS__
-        oldFilePath = oldLocation.filePath("mixxx.cfg");
+        oldFilePath = oldLocation.filePath("muxxx.cfg");
 #else
-        oldFilePath = oldLocation.filePath(".mixxx.cfg");
+        oldFilePath = oldLocation.filePath(".muxxx.cfg");
 #endif
-        newFilePath = newLocation.filePath(MIXXX_SETTINGS_FILE);
+        newFilePath = newLocation.filePath(MUXXX_SETTINGS_FILE);
         oldFile = new QFile(oldFilePath);
         if (oldFile->copy(newFilePath)) {
             oldFile->remove();
@@ -312,7 +312,7 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
 
     // Read the config file from home directory
     UserSettingsPointer config(new ConfigObject<ConfigValue>(
-            QDir(settingsPath).filePath(MIXXX_SETTINGS_FILE)));
+            QDir(settingsPath).filePath(MUXXX_SETTINGS_FILE)));
 
     QString configVersion = config->getValueString(ConfigKey("[Config]","Version"));
 
@@ -321,41 +321,41 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
 #ifdef __APPLE__
         qDebug() << "Config version is empty, trying to read pre-1.9.0 config";
         // Try to read the config from the pre-1.9.0 final directory on OS X (we moved it in 1.9.0 final)
-        QScopedPointer<QFile> oldConfigFile(new QFile(QDir::homePath().append("/").append(".mixxx/mixxx.cfg")));
+        QScopedPointer<QFile> oldConfigFile(new QFile(QDir::homePath().append("/").append(".muxxx/muxxx.cfg")));
         if (oldConfigFile->exists() && ! CmdlineArgs::Instance().getSettingsPathSet()) {
             qDebug() << "Found pre-1.9.0 config for OS X";
-            // Note: We changed MIXXX_SETTINGS_PATH in 1.9.0 final on OS X so
-            // it must be hardcoded to ".mixxx" here for legacy.
+            // Note: We changed MUXXX_SETTINGS_PATH in 1.9.0 final on OS X so
+            // it must be hardcoded to ".muxxx" here for legacy.
             config = UserSettingsPointer(new ConfigObject<ConfigValue>(
-                QDir::homePath().append("/.mixxx/mixxx.cfg")));
-            // Just to be sure all files like logs and soundconfig go with mixxx.cfg
+                QDir::homePath().append("/.muxxx/muxxx.cfg")));
+            // Just to be sure all files like logs and soundconfig go with muxxx.cfg
             // TODO(XXX) Trailing slash not needed anymore as we switches from String::append
             // to QDir::filePath elsewhere in the code. This is candidate for removal.
-            CmdlineArgs::Instance().setSettingsPath(QDir::homePath().append("/.mixxx/"));
+            CmdlineArgs::Instance().setSettingsPath(QDir::homePath().append("/.muxxx/"));
             configVersion = config->getValueString(ConfigKey("[Config]","Version"));
         }
         else {
 #elif defined(__WINDOWS__)
         qDebug() << "Config version is empty, trying to read pre-1.12.0 config";
         // Try to read the config from the pre-1.12.0 final directory on Windows (we moved it in 1.12.0 final)
-        QScopedPointer<QFile> oldConfigFile(new QFile(QDir::homePath().append("/Local Settings/Application Data/Mixxx/mixxx.cfg")));
+        QScopedPointer<QFile> oldConfigFile(new QFile(QDir::homePath().append("/Local Settings/Application Data/Muxxx/muxxx.cfg")));
         if (oldConfigFile->exists() && ! CmdlineArgs::Instance().getSettingsPathSet()) {
             qDebug() << "Found pre-1.12.0 config for Windows";
-            // Note: We changed MIXXX_SETTINGS_PATH in 1.12.0 final on Windows
+            // Note: We changed MUXXX_SETTINGS_PATH in 1.12.0 final on Windows
             // so it must be hardcoded to "Local Settings/Application
-            // Data/Mixxx/" here for legacy.
+            // Data/Muxxx/" here for legacy.
             config = UserSettingsPointer(new ConfigObject<ConfigValue>(
-                QDir::homePath().append("/Local Settings/Application Data/Mixxx/mixxx.cfg")));
-            // Just to be sure all files like logs and soundconfig go with mixxx.cfg
+                QDir::homePath().append("/Local Settings/Application Data/Muxxx/muxxx.cfg")));
+            // Just to be sure all files like logs and soundconfig go with muxxx.cfg
             // TODO(XXX) Trailing slash not needed anymore as we switches from String::append
             // to QDir::filePath elsewhere in the code. This is candidate for removal.
-            CmdlineArgs::Instance().setSettingsPath(QDir::homePath().append("/Local Settings/Application Data/Mixxx/"));
+            CmdlineArgs::Instance().setSettingsPath(QDir::homePath().append("/Local Settings/Application Data/Muxxx/"));
             configVersion = config->getValueString(ConfigKey("[Config]","Version"));
         }
         else {
 #endif
             // This must have been the first run... right? :)
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
             if (CmdlineArgs::Instance().isQml()) {
                 // If running the QML version (aka 3.0 unstable), we set a dummy
                 // unstable version in the settings. This is used to detect if
@@ -407,9 +407,9 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
     */
 
     // We use the following blocks to detect if this is the first time
-    // you've run the latest version of Mixxx. This lets us show
+    // you've run the latest version of Muxxx. This lets us show
     // the promo tracks stats agreement stuff for all users that are
-    // upgrading Mixxx.
+    // upgrading Muxxx.
 
     if (configVersion.startsWith("1.7")) {
         qDebug() << "Upgrading from v1.7.x...";
@@ -430,7 +430,7 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
         qDebug() << "Upgrading from" << configVersion << "...";
         // Upgrade tasks go here
 #ifdef __APPLE__
-        QString OSXLocation180 = QDir::homePath().append("/").append(".mixxx");
+        QString OSXLocation180 = QDir::homePath().append("/").append(".muxxx");
         QString OSXLocation190 = settingsPath;
         QDir newOSXDir(OSXLocation190);
         newOSXDir.mkpath(OSXLocation190);
@@ -472,7 +472,7 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
         // Reload the configuration file from the new location.
         // (We want to make sure we save to the new location...)
         config = UserSettingsPointer(new ConfigObject<ConfigValue>(
-                QDir(settingsPath).filePath(MIXXX_SETTINGS_FILE)));
+                QDir(settingsPath).filePath(MUXXX_SETTINGS_FILE)));
 #endif
         configVersion = "1.9.0";
         config->set(ConfigKey("[Config]","Version"), ConfigValue("1.9.0"));
@@ -527,19 +527,19 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
         qDebug() << "Upgrading from v1.11.x...";
         bool successful = false;
         {
-            MixxxDb mixxxDb(config);
-            const mixxx::DbConnectionPooler dbConnectionPooler(
-                    mixxxDb.connectionPool());
+            MuxxxDb muxxxDb(config);
+            const muxxx::DbConnectionPooler dbConnectionPooler(
+                    muxxxDb.connectionPool());
             if (dbConnectionPooler.isPooling()) {
-                QSqlDatabase dbConnection = mixxx::DbConnectionPooled(mixxxDb.connectionPool());
+                QSqlDatabase dbConnection = muxxx::DbConnectionPooled(muxxxDb.connectionPool());
                 DEBUG_ASSERT(dbConnection.isOpen());
-                if (MixxxDb::initDatabaseSchema(dbConnection)) {
+                if (MuxxxDb::initDatabaseSchema(dbConnection)) {
                     TrackCollection tc(config);
                     tc.connectDatabase(dbConnection);
 
                     // upgrade to the multi library folder settings
                     QString currentFolder =
-                            config->getValueString(mixxx::library::prefs::
+                            config->getValueString(muxxx::library::prefs::
                                             kLegacyDirectoryConfigKey);
                     // to migrate the DB just add the current directory to the new
                     // directories table
@@ -550,7 +550,7 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
                     // the config settings path and this function is what loads the config
                     // so it's not ready yet.
                     successful =
-                            tc.addDirectory(mixxx::FileInfo(currentFolder)) ==
+                            tc.addDirectory(muxxx::FileInfo(currentFolder)) ==
                             DirectoryDAO::AddResult::Ok;
                     ;
                     tc.disconnectDatabase();
@@ -562,7 +562,7 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
         // this variable when the library scanner is constructed.
         m_bRescanLibrary = askReScanLibrary();
 
-        // Versions of mixxx until 1.11 had a hack that multiplied gain by 1/2,
+        // Versions of muxxx until 1.11 had a hack that multiplied gain by 1/2,
         // which was compensation for another hack that set replaygain to a
         // default of 6.  We've now removed all of the hacks, so subtracting
         // 6 from everyone's replay gain should keep things consistent for
@@ -620,7 +620,7 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
         // TrackCollectionManager ctor):
         // in `track_locations` table the `directory` column may be incorrect,
         // see https://github.com/mixxxdj/mixxx/pull/16578
-        config->setValue(mixxx::library::prefs::kRepairDatabaseOnNextRestartConfigKey, true);
+        config->setValue(muxxx::library::prefs::kRepairDatabaseOnNextRestartConfigKey, true);
 
         // mark the configuration as updated
         configVersion = "2.6.0";
@@ -654,9 +654,9 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
 
 bool Upgrade::askReScanLibrary() {
     QMessageBox msgBox;
-    msgBox.setIconPixmap(QPixmap(MIXXX_ICON_PATH));
-    msgBox.setWindowTitle(QMessageBox::tr("Upgrading Mixxx"));
-    msgBox.setText(QMessageBox::tr("Mixxx now supports displaying cover art.\n"
+    msgBox.setIconPixmap(QPixmap(MUXXX_ICON_PATH));
+    msgBox.setWindowTitle(QMessageBox::tr("Upgrading Muxxx"));
+    msgBox.setText(QMessageBox::tr("Muxxx now supports displaying cover art.\n"
                       "Do you want to scan your library for cover files now?"));
     QPushButton* rescanButton = msgBox.addButton(
         QMessageBox::tr("Scan"), QMessageBox::AcceptRole);
@@ -669,24 +669,24 @@ bool Upgrade::askReScanLibrary() {
 
 bool Upgrade::askReanalyzeBeats() {
     QString windowTitle =
-            QMessageBox::tr("Upgrading Mixxx from v1.9.x/1.10.x.");
+            QMessageBox::tr("Upgrading Muxxx from v1.9.x/1.10.x.");
     QString mainHeading =
-            QMessageBox::tr("Mixxx has a new and improved beat detector.");
+            QMessageBox::tr("Muxxx has a new and improved beat detector.");
     QString paragraph1 = QMessageBox::tr(
-        "When you load tracks, Mixxx can re-analyze them "
+        "When you load tracks, Muxxx can re-analyze them "
         "and generate new, more accurate beatgrids. This will make "
         "automatic beatsync and looping more reliable.");
     QString paragraph2 = QMessageBox::tr(
         "This does not affect saved cues, hotcues, playlists, or crates.");
     QString paragraph3 = QMessageBox::tr(
-        "If you do not want Mixxx to re-analyze your tracks, choose "
+        "If you do not want Muxxx to re-analyze your tracks, choose "
         "\"Keep Current Beatgrids\". You can change this setting at any time "
         "from the \"Beat Detection\" section of the Preferences.");
     QString keepCurrent = QMessageBox::tr("Keep Current Beatgrids");
     QString generateNew = QMessageBox::tr("Generate New Beatgrids");
 
     QMessageBox msgBox;
-    msgBox.setIconPixmap(QPixmap(MIXXX_ICON_PATH));
+    msgBox.setIconPixmap(QPixmap(MUXXX_ICON_PATH));
     msgBox.setWindowTitle(windowTitle);
     msgBox.setText(QString("<html><h2>%1</h2><p>%2</p><p>%3</p><p>%4</p></html>")
                    .arg(mainHeading, paragraph1, paragraph2, paragraph3));

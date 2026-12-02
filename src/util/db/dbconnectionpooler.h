@@ -2,7 +2,7 @@
 
 #include "util/db/dbconnectionpool.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // Manages the lifetime of a thread-local database connection that is
 // shared through DbConnectionPool. It is created and added to the pool
@@ -43,4 +43,4 @@ class DbConnectionPooler final {
     DbConnectionPoolPtr m_pDbConnectionPool;
 };
 
-} // namespace mixxx
+} // namespace muxxx

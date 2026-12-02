@@ -16,7 +16,7 @@
 #include "util/fpclassify.h"
 
 AudioUnitEffectGroupState::AudioUnitEffectGroupState(
-        const mixxx::EngineParameters& engineParameters)
+        const muxxx::EngineParameters& engineParameters)
         : EffectState(engineParameters),
           m_timestamp{
                   .mSampleTime = 0,
@@ -58,7 +58,7 @@ OSStatus AudioUnitEffectGroupState::renderCallback(AudioUnitRenderActionFlags*,
 }
 
 void AudioUnitEffectGroupState::render(AudioUnit _Nonnull audioUnit,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const CSAMPLE* _Nonnull pInput,
         CSAMPLE* _Nonnull pOutput) {
     // Find the max number of samples per buffer that the Audio Unit can handle.
@@ -157,7 +157,7 @@ void AudioUnitEffectProcessor::processChannel(
         AudioUnitEffectGroupState* _Nonnull channelState,
         const CSAMPLE* _Nonnull pInput,
         CSAMPLE* _Nonnull pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState,
         const GroupFeatureState&) {
     AudioUnit _Nullable audioUnit = m_pManager->getAudioUnit();
@@ -213,7 +213,7 @@ void AudioUnitEffectProcessor::syncParameters() {
 }
 
 void AudioUnitEffectProcessor::syncStreamFormat(
-        const mixxx::EngineParameters& parameters) {
+        const muxxx::EngineParameters& parameters) {
     AudioUnit _Nullable audioUnit = m_pManager->getAudioUnit();
     DEBUG_ASSERT(audioUnit != nil);
 

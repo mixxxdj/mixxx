@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -66,7 +66,7 @@ Rectangle {
     property int hiddenConnections: 2
     property var inputDevices: new Object()
     property var inputs: new Object()
-    property var manager: Mixxx.SoundManager
+    property var manager: Muxxx.SoundManager
     readonly property var mode: modeChoice.selected == "simple" ? AudioRouter.Mode.Simple : modeChoice.selected == "legacy" ? AudioRouter.Mode.Legacy : AudioRouter.Mode.Advanced
     property alias multiSoundcard: multiSoundcardChoice
     property var newConnection: null
@@ -161,7 +161,6 @@ Rectangle {
         // case "PulseAudio":
         // case "sndio":
 
-        case "Android Oboe":
         case "ALSA":
             {
                 const hwAlsa = / (\(hw:\d+,\d+\))/;
@@ -268,7 +267,7 @@ Rectangle {
             for (let address of Object.keys(root.outputs[device].gateways)) {
                 let gateway = root.outputs[device].gateways[address];
                 let node = gateway.node;
-                let connections = root.outputs[device].gateways[address].device.connections(Mixxx.SoundManager);
+                let connections = root.outputs[device].gateways[address].device.connections(Muxxx.SoundManager);
 
                 if (!connections)
                     continue;
@@ -284,7 +283,7 @@ Rectangle {
             for (let address of Object.keys(root.inputs[device].gateways)) {
                 let gateway = root.inputs[device].gateways[address];
                 let node = gateway.node;
-                let connections = root.inputs[device].gateways[address].device.connections(Mixxx.SoundManager);
+                let connections = root.inputs[device].gateways[address].device.connections(Muxxx.SoundManager);
                 console.log("INPUT", gateway, node, connections);
 
                 if (!connections)
@@ -502,7 +501,7 @@ Rectangle {
                         root.hasChanges = true;
                     }
 
-                    Mixxx.SettingParameter {
+                    Muxxx.SettingParameter {
                         label: "Multi-Soundcard Synchronization"
                     }
                 }
@@ -739,28 +738,28 @@ Rectangle {
             }
         }
 
-        Mixxx.SettingParameter {
+        Muxxx.SettingParameter {
             label: "PFL"
         }
-        Mixxx.SettingParameter {
+        Muxxx.SettingParameter {
             label: "Main"
         }
-        Mixxx.SettingParameter {
+        Muxxx.SettingParameter {
             label: "Booth"
         }
-        Mixxx.SettingParameter {
+        Muxxx.SettingParameter {
             label: "Mixer"
         }
-        Mixxx.SettingParameter {
+        Muxxx.SettingParameter {
             label: "Decks"
         }
-        Mixxx.SettingParameter {
+        Muxxx.SettingParameter {
             label: "Input"
         }
-        Mixxx.SettingParameter {
+        Muxxx.SettingParameter {
             label: "Output"
         }
-        Mixxx.SettingParameter {
+        Muxxx.SettingParameter {
             label: "Broadcast"
         }
     }

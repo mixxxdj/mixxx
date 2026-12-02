@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../LateNightTheme"
 
 Item {
@@ -13,19 +13,19 @@ Item {
     implicitWidth: 158
     implicitHeight: 20
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: vinylEnabledControl
         group: root.group
         key: "vinylcontrol_enabled"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: vinylStatusProxy
         group: root.group
         key: "vinylcontrol_status"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: passthroughControl
         group: root.group
         key: "passthrough"

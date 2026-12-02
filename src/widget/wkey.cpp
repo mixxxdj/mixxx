@@ -11,7 +11,7 @@
 
 WKey::WKey(const QString& group, UserSettingsPointer pConfig, QWidget* pParent)
         : WLabel(pParent),
-          m_keyNotation(mixxx::library::prefs::kKeyNotationConfigKey, this),
+          m_keyNotation(muxxx::library::prefs::kKeyNotationConfigKey, this),
           m_engineKeyDistance(group,
                   "visual_key_distance",
                   this,
@@ -43,7 +43,7 @@ void WKey::setup(const QDomNode& node, const SkinContext& context) {
 void WKey::setValue() {
     m_key = KeyUtils::keyFromNumericValue(m_engineKey.get());
     m_diff_cents = m_engineKeyDistance.get();
-    if (m_key != mixxx::track::io::key::INVALID) {
+    if (m_key != muxxx::track::io::key::INVALID) {
         // Render this key with the user-provided notation.
         QString keyStr = "";
         if (m_displayKey) {
@@ -78,7 +78,7 @@ void WKey::keyNotationChanged(double dKeyNotationValue) {
 }
 
 void WKey::paintEvent(QPaintEvent* event) {
-    if (m_key == mixxx::track::io::key::INVALID || !m_colorPaletteSettings.getKeyColorsEnabled()) {
+    if (m_key == muxxx::track::io::key::INVALID || !m_colorPaletteSettings.getKeyColorsEnabled()) {
         WLabel::paintEvent(event);
         return;
     }

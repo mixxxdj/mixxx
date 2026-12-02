@@ -38,7 +38,7 @@ QKeySequence safeKeySequence(const QString& str) {
     return ks;
 }
 
-mixxx::Logger kLogger("KeyboardEventFilter");
+muxxx::Logger kLogger("KeyboardEventFilter");
 
 bool isEditableTextInput(QObject* object) {
     for (QObject* current = object; current; current = current->parent()) {
@@ -76,12 +76,12 @@ KeyboardEventFilter::KeyboardEventFilter(UserSettingsPointer pConfig,
                                             QStringLiteral("Enabled")),
             true);
 
-    mixxx::preferences::Tooltips cfgOnlyKbdShortcts =
+    muxxx::preferences::Tooltips cfgOnlyKbdShortcts =
             pConfig->getValue(
                     ConfigKey("[Controls]", "Tooltips"),
-                    mixxx::preferences::Tooltips::OnlyKbdShortcuts);
+                    muxxx::preferences::Tooltips::OnlyKbdShortcuts);
     m_showOnlyKeyboardShortcuts =
-            cfgOnlyKbdShortcts == mixxx::preferences::Tooltips::OnlyKbdShortcuts;
+            cfgOnlyKbdShortcts == muxxx::preferences::Tooltips::OnlyKbdShortcuts;
 
     createKeyboardConfig();
 
@@ -282,7 +282,7 @@ void KeyboardEventFilter::setEnabled(bool enabled) {
     }
     m_enabled = enabled;
     m_pConfig->setValue(ConfigKey("[Keyboard]", "Enabled"), enabled);
-    // Shortcuts may be toggled off and on again to make Mixxx discover a new
+    // Shortcuts may be toggled off and on again to make Muxxx discover a new
     // Custom.kbd.cfg, so reload now.
     // Note: the other way around (removing a loaded Custom.kbd.cfg) is covered
     // by the auto-reloader and we'll try to load a built-in mapping then.
@@ -461,7 +461,7 @@ void KeyboardEventFilter::createKeyboardConfig() {
     // to the built-in default mapping.
     m_autoReloader.clear();
 
-    // Check first in user's Mixxx directory
+    // Check first in user's Muxxx directory
     QString keyboardFile = mappingFilePath(m_pConfig->getSettingsPath(), QStringLiteral("Custom"));
     if (QFile::exists(keyboardFile)) {
         kLogger.debug() << "Found and will use custom keyboard mapping" << keyboardFile;
@@ -491,7 +491,7 @@ void KeyboardEventFilter::createKeyboardConfig() {
     // Keyboard configs are a surjection from ConfigKey to key sequence.
     // We invert the mapping to create an injection from key sequence to
     // ConfigKey. This allows a key sequence to trigger multiple controls in
-    // Mixxx.
+    // Muxxx.
     m_pKbdConfig = std::make_shared<ConfigObject<ConfigValueKbd>>(keyboardFile);
     m_keySequenceToControlHash = m_pKbdConfig->transpose();
 }

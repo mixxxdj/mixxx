@@ -13,7 +13,7 @@ class ControlProxy;
 class ControlPushButton;
 class QWidget;
 
-namespace mixxx {
+namespace muxxx {
 namespace skin {
 
 class SkinLoader : public QObject {
@@ -24,7 +24,7 @@ class SkinLoader : public QObject {
 
     QWidget* loadConfiguredSkin(QWidget* pParent,
             QSet<ControlObject*>* skinCreatedControls,
-            mixxx::CoreServices* pCoreServices);
+            muxxx::CoreServices* pCoreServices);
 
     LaunchImage* loadLaunchImage(QWidget* pParent) const;
 
@@ -68,4 +68,4 @@ class SkinLoader : public QObject {
 };
 
 } // namespace skin
-} // namespace mixxx
+} // namespace muxxx

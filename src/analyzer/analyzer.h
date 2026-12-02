@@ -10,7 +10,7 @@
  * An Analyzer is an object which wants to process an entire song to
  * calculate some kind of metadata about it. This could be bpm, the
  * summary, key or something else crazy. This is to help consolidate the
- * many different threads currently processing the whole track in Mixxx on load.
+ * many different threads currently processing the whole track in Muxxx on load.
  *   -- Adam
  */
 
@@ -25,8 +25,8 @@ class Analyzer {
     //  2. Perform the initialization and return true on success.
     //  3. If the initialization failed log the internal error and return false.
     virtual bool initialize(const AnalyzerTrack& track,
-            mixxx::audio::SampleRate sampleRate,
-            mixxx::audio::ChannelCount channelCount,
+            muxxx::audio::SampleRate sampleRate,
+            muxxx::audio::ChannelCount channelCount,
             SINT frameLength) = 0;
 
     // Analyze the next chunk of audio samples and return true if successful.
@@ -68,8 +68,8 @@ class AnalyzerWithState final {
     }
 
     bool initialize(const AnalyzerTrack& track,
-            mixxx::audio::SampleRate sampleRate,
-            mixxx::audio::ChannelCount channelCount,
+            muxxx::audio::SampleRate sampleRate,
+            muxxx::audio::ChannelCount channelCount,
             SINT frameLength) {
         DEBUG_ASSERT(!m_active);
         return m_active = m_analyzer->initialize(track, sampleRate, channelCount, frameLength);

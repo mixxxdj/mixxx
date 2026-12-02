@@ -2,7 +2,7 @@
 
 #include "track/serato/tags.h"
 
-namespace mixxx {
+namespace muxxx {
 
 bool SeratoCueInfoImporter::hasCueOfType(CueType cueType) const {
     // Make this a little more efficient by skipping cue types this importer
@@ -27,4 +27,4 @@ double SeratoCueInfoImporter::guessTimingOffsetMillis(
     return SeratoTags::guessTimingOffsetMillis(filePath, fileType, signalInfo);
 }
 
-} // namespace mixxx
+} // namespace muxxx

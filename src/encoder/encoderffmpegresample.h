@@ -17,9 +17,9 @@ class EncoderFfmpegResample {
   public:
     explicit EncoderFfmpegResample(AVCodecContext *codecCtx);
     ~EncoderFfmpegResample();
-    int openMixxx(AVSampleFormat inSampleFmt, AVSampleFormat outSampleFmt);
+    int openMuxxx(AVSampleFormat inSampleFmt, AVSampleFormat outSampleFmt);
 
-    unsigned int reSampleMixxx(AVFrame *inframe, quint8 **outbuffer);
+    unsigned int reSampleMuxxx(AVFrame *inframe, quint8 **outbuffer);
 
   private:
     AVCodecContext *m_pCodecCtx;

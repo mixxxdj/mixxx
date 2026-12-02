@@ -127,7 +127,7 @@ void WVuMeterLegacy::setPeak(double parameter) {
     }
 }
 
-void WVuMeterLegacy::updateState(mixxx::Duration elapsed) {
+void WVuMeterLegacy::updateState(muxxx::Duration elapsed) {
     double msecsElapsed = elapsed.toDoubleMillis();
     // If we're holding at a peak then don't update anything
     m_dPeakHoldCountdownMs -= msecsElapsed;
@@ -156,7 +156,7 @@ void WVuMeterLegacy::showEvent(QShowEvent* e) {
     Q_UNUSED(e);
     WWidget::showEvent(e);
     // Find the base color recursively in parent widget.
-    const auto bgColor = mixxx::widgethelper::findBaseColor(this);
+    const auto bgColor = muxxx::widgethelper::findBaseColor(this);
     QPalette pal = QPalette();
 
     pal.setColor(QPalette::Window, bgColor);

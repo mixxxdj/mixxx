@@ -32,19 +32,19 @@ namespace
     constexpr SINT kFingerprintDuration = 120; // in seconds
 
 QString calcFingerprint(
-        mixxx::AudioSourceStereoProxy& audioSourceProxy,
-        mixxx::IndexRange fingerprintRange) {
+        muxxx::AudioSourceStereoProxy& audioSourceProxy,
+        muxxx::IndexRange fingerprintRange) {
     PerformanceTimer timerReadingFile;
     timerReadingFile.start();
 
-    mixxx::SampleBuffer sampleBuffer(math_max(
+    muxxx::SampleBuffer sampleBuffer(math_max(
             fingerprintRange.length(),
             audioSourceProxy.getSignalInfo().frames2samples(fingerprintRange.length())));
     const auto readableSampleFrames =
             audioSourceProxy.readSampleFrames(
-                    mixxx::WritableSampleFrames(
+                    muxxx::WritableSampleFrames(
                             fingerprintRange,
-                            mixxx::SampleBuffer::WritableSlice(sampleBuffer)));
+                            muxxx::SampleBuffer::WritableSlice(sampleBuffer)));
     if (fingerprintRange != readableSampleFrames.frameIndexRange()) {
         qWarning() << "Failed to read sample data for fingerprint";
         return QString();
@@ -112,9 +112,9 @@ ChromaPrinter::ChromaPrinter(QObject* parent)
 }
 
 QString ChromaPrinter::getFingerprint(TrackPointer pTrack) {
-    mixxx::AudioSource::OpenParams config;
+    muxxx::AudioSource::OpenParams config;
     // always stereo / 2 channels (see below)
-    config.setChannelCount(mixxx::audio::ChannelCount(2));
+    config.setChannelCount(muxxx::audio::ChannelCount(2));
     auto pAudioSource = SoundSourceProxy(pTrack).openAudioSource(config);
     if (!pAudioSource) {
         qDebug()
@@ -125,10 +125,10 @@ QString ChromaPrinter::getFingerprint(TrackPointer pTrack) {
 
     const auto fingerprintRange = intersect(
             pAudioSource->frameIndexRange(),
-            mixxx::IndexRange::forward(
+            muxxx::IndexRange::forward(
                     pAudioSource->frameIndexMin(),
                     kFingerprintDuration * pAudioSource->getSignalInfo().getSampleRate()));
-    mixxx::AudioSourceStereoProxy audioSourceProxy(
+    muxxx::AudioSourceStereoProxy audioSourceProxy(
             pAudioSource,
             fingerprintRange.length());
 

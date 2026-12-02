@@ -1,37 +1,37 @@
 #include <gtest/gtest.h>
 
 #include "preferences/colorpalettesettings.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/color/colorpalette.h"
 #include "util/color/predefinedcolorpalettes.h"
 #include "util/color/rgbcolor.h"
 
-class ColorConfigTest : public MixxxTest {};
+class ColorConfigTest : public MuxxxTest {};
 
 TEST_F(ColorConfigTest, SavingColor) {
     ConfigKey key("[Color]", "color");
-    mixxx::RgbColor originalColor(0xFF9900);
+    muxxx::RgbColor originalColor(0xFF9900);
     config()->setValue(key, originalColor);
     saveAndReloadConfig();
-    mixxx::RgbColor colorFromConfig = config()->getValue(key, mixxx::RgbColor(0));
+    muxxx::RgbColor colorFromConfig = config()->getValue(key, muxxx::RgbColor(0));
     ASSERT_EQ(originalColor, colorFromConfig);
 }
 
 TEST_F(ColorConfigTest, GetDefaultColorWhenNoStoredColor) {
     ConfigKey key("[Color]", "color");
-    mixxx::RgbColor defaultColor(0x66FF99);
-    mixxx::RgbColor colorFromConfig = config()->getValue(key, defaultColor);
+    muxxx::RgbColor defaultColor(0x66FF99);
+    muxxx::RgbColor colorFromConfig = config()->getValue(key, defaultColor);
     ASSERT_EQ(defaultColor, colorFromConfig);
 }
 
 TEST_F(ColorConfigTest, SaveColorPalette) {
     ColorPaletteSettings colorPaletteSettings(config());
     ColorPalette originalColorPalette(
-            "SaveColorPaletteTest", QList<mixxx::RgbColor>{
-                                            mixxx::RgbColor(0x66FF99),
-                                            mixxx::RgbColor(0xFF9900),
-                                            mixxx::RgbColor(0x000000),
-                                            mixxx::RgbColor(0xFFFFFF),
+            "SaveColorPaletteTest", QList<muxxx::RgbColor>{
+                                            muxxx::RgbColor(0x66FF99),
+                                            muxxx::RgbColor(0xFF9900),
+                                            muxxx::RgbColor(0x000000),
+                                            muxxx::RgbColor(0xFFFFFF),
                                     });
     colorPaletteSettings.setHotcueColorPalette(originalColorPalette);
     saveAndReloadConfig();
@@ -43,16 +43,16 @@ TEST_F(ColorConfigTest, SaveColorPalette) {
 TEST_F(ColorConfigTest, ReplaceColorPalette) {
     ColorPaletteSettings colorPaletteSettings(config());
     ColorPalette colorPalette1(
-            "ReplaceColorPaletteTest", QList<mixxx::RgbColor>{
-                                               mixxx::RgbColor(0x66FF99),
-                                               mixxx::RgbColor(0xFF9900),
-                                               mixxx::RgbColor(0x000000),
-                                               mixxx::RgbColor(0xFFFFFF),
+            "ReplaceColorPaletteTest", QList<muxxx::RgbColor>{
+                                               muxxx::RgbColor(0x66FF99),
+                                               muxxx::RgbColor(0xFF9900),
+                                               muxxx::RgbColor(0x000000),
+                                               muxxx::RgbColor(0xFFFFFF),
                                        });
     ColorPalette colorPalette2(
-            "ReplaceColorPaletteTest", QList<mixxx::RgbColor>{
-                                               mixxx::RgbColor(0x0000FF),
-                                               mixxx::RgbColor(0xFF0000),
+            "ReplaceColorPaletteTest", QList<muxxx::RgbColor>{
+                                               muxxx::RgbColor(0x0000FF),
+                                               muxxx::RgbColor(0xFF0000),
                                        });
     colorPaletteSettings.setHotcueColorPalette(colorPalette1);
     saveAndReloadConfig();
@@ -69,24 +69,24 @@ TEST_F(ColorConfigTest, LoadSavePalettes) {
     const QString kName3 = QStringLiteral("I'm blue, da ba dee");
     ColorPaletteSettings colorPaletteSettings(config());
     ColorPalette colorPalette1(
-            kName1, QList<mixxx::RgbColor>{
-                            mixxx::RgbColor(0x66FF99),
-                            mixxx::RgbColor(0xFF9900),
-                            mixxx::RgbColor(0x000000),
-                            mixxx::RgbColor(0xFFFFFF),
+            kName1, QList<muxxx::RgbColor>{
+                            muxxx::RgbColor(0x66FF99),
+                            muxxx::RgbColor(0xFF9900),
+                            muxxx::RgbColor(0x000000),
+                            muxxx::RgbColor(0xFFFFFF),
                     });
     colorPaletteSettings.setColorPalette(colorPalette1.getName(), colorPalette1);
     ColorPalette colorPalette2(
-            kName2, QList<mixxx::RgbColor>{
-                            mixxx::RgbColor(0x0000FF),
-                            mixxx::RgbColor(0xFF0000),
+            kName2, QList<muxxx::RgbColor>{
+                            muxxx::RgbColor(0x0000FF),
+                            muxxx::RgbColor(0xFF0000),
                     });
     colorPaletteSettings.setColorPalette(colorPalette2.getName(), colorPalette2);
     ColorPalette colorPalette3(
-            kName3, QList<mixxx::RgbColor>{
-                            mixxx::RgbColor(0x0000FF),
-                            mixxx::RgbColor(0x123456),
-                            mixxx::RgbColor(0x000080),
+            kName3, QList<muxxx::RgbColor>{
+                            muxxx::RgbColor(0x0000FF),
+                            muxxx::RgbColor(0x123456),
+                            muxxx::RgbColor(0x000080),
                     });
     colorPaletteSettings.setColorPalette(colorPalette3.getName(), colorPalette3);
     saveAndReloadConfig();
@@ -100,8 +100,8 @@ TEST_F(ColorConfigTest, LoadSavePalettes) {
 
 TEST_F(ColorConfigTest, DefaultColorPalette) {
     ColorPaletteSettings colorPaletteSettings(config());
-    ASSERT_EQ(mixxx::PredefinedColorPalettes::kDefaultHotcueColorPalette,
+    ASSERT_EQ(muxxx::PredefinedColorPalettes::kDefaultHotcueColorPalette,
             colorPaletteSettings.getHotcueColorPalette());
-    ASSERT_EQ(mixxx::PredefinedColorPalettes::kDefaultTrackColorPalette,
+    ASSERT_EQ(muxxx::PredefinedColorPalettes::kDefaultTrackColorPalette,
             colorPaletteSettings.getTrackColorPalette());
 }

@@ -4,7 +4,7 @@
 
 syntax = "proto2";
 
-package mixxx.library;
+package muxxx.library;
 
 option optimize_for = LITE_RUNTIME;
 

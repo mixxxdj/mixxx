@@ -20,11 +20,11 @@ class ControlIndicator;
 class ControlProxy;
 
 enum class CueMode {
-    Mixxx,
+    Muxxx,
     Pioneer,
     Denon,
     Numark,
-    MixxxNoBlinking,
+    MuxxxNoBlinking,
     CueAndPlay
 };
 
@@ -83,30 +83,30 @@ class HotcueControl : public QObject {
     void setCue(const CuePointer& pCue);
     void resetCue();
 
-    mixxx::audio::FramePos getPosition() const;
-    void setPosition(mixxx::audio::FramePos position);
+    muxxx::audio::FramePos getPosition() const;
+    void setPosition(muxxx::audio::FramePos position);
 
-    mixxx::audio::FramePos getEndPosition() const;
-    void setEndPosition(mixxx::audio::FramePos endPosition);
+    muxxx::audio::FramePos getEndPosition() const;
+    void setEndPosition(muxxx::audio::FramePos endPosition);
 
-    mixxx::CueType getType() const;
-    void setType(mixxx::CueType type);
+    muxxx::CueType getType() const;
+    void setType(muxxx::CueType type);
 
     void setStatus(HotcueControl::Status status);
     HotcueControl::Status getStatus() const;
 
-    void setColor(mixxx::RgbColor::optional_t newColor);
-    mixxx::RgbColor::optional_t getColor() const;
+    void setColor(muxxx::RgbColor::optional_t newColor);
+    muxxx::RgbColor::optional_t getColor() const;
 
     /// Used for caching the preview state of this hotcue control
     /// for the case the cue is deleted during preview.
-    mixxx::CueType getPreviewingType() const {
+    muxxx::CueType getPreviewingType() const {
         return m_previewingType.getValue();
     }
 
     /// Used for caching the preview state of this hotcue control
     /// for the case the cue is deleted during preview.
-    mixxx::audio::FramePos getPreviewingPosition() const {
+    muxxx::audio::FramePos getPreviewingPosition() const {
         return m_previewingPosition.getValue();
     }
 
@@ -117,7 +117,7 @@ class HotcueControl : public QObject {
             m_previewingPosition.setValue(m_pCue->getPosition());
             m_previewingType.setValue(m_pCue->getType());
         } else {
-            m_previewingType.setValue(mixxx::CueType::Invalid);
+            m_previewingType.setValue(muxxx::CueType::Invalid);
         }
     }
 
@@ -185,8 +185,8 @@ class HotcueControl : public QObject {
     std::unique_ptr<ControlPushButton> m_hotcueClear;
     std::unique_ptr<ControlPushButton> m_hotcueSwap;
 
-    ControlValueAtomic<mixxx::CueType> m_previewingType;
-    ControlValueAtomic<mixxx::audio::FramePos> m_previewingPosition;
+    ControlValueAtomic<muxxx::CueType> m_previewingType;
+    ControlValueAtomic<muxxx::audio::FramePos> m_previewingPosition;
 };
 
 class CueControl : public EngineControl {
@@ -196,14 +196,14 @@ class CueControl : public EngineControl {
             UserSettingsPointer pConfig);
     ~CueControl() override;
 
-    void notifySeek(mixxx::audio::FramePos position) override;
+    void notifySeek(muxxx::audio::FramePos position) override;
 
     /// nextTrigger returns the sample at which the engine will be triggered to
     /// take a jump. This is only used for active saved jumps.
-    virtual mixxx::audio::FramePos nextTrigger(bool reverse,
-            mixxx::audio::FramePos currentPosition,
-            mixxx::audio::FramePos* pTargetPosition,
-            mixxx::audio::FrameDiff_t lookAheadFrames);
+    virtual muxxx::audio::FramePos nextTrigger(bool reverse,
+            muxxx::audio::FramePos currentPosition,
+            muxxx::audio::FramePos* pTargetPosition,
+            muxxx::audio::FrameDiff_t lookAheadFrames);
 
     void hintReader(gsl::not_null<HintVector*> pHintList) override;
     bool updateIndicatorsAndModifyPlay(bool newPlay, bool oldPlay, bool playPossible);
@@ -214,7 +214,7 @@ class CueControl : public EngineControl {
     bool getPlayFlashingAtPause();
     SeekOnLoadMode getSeekOnLoadPreference();
     void trackLoaded(TrackPointer pNewTrack) override;
-    void trackBeatsUpdated(mixxx::BeatsPointer pBeats) override;
+    void trackBeatsUpdated(muxxx::BeatsPointer pBeats) override;
 
   signals:
     void loopRemove();
@@ -222,7 +222,7 @@ class CueControl : public EngineControl {
   public slots:
     void slotLoopReset();
     void slotLoopEnabledChanged(bool enabled);
-    void slotLoopUpdated(mixxx::audio::FramePos startPosition, mixxx::audio::FramePos endPosition);
+    void slotLoopUpdated(muxxx::audio::FramePos startPosition, muxxx::audio::FramePos endPosition);
 
   private slots:
     void quantizeChanged(double v);
@@ -296,17 +296,17 @@ class CueControl : public EngineControl {
     void detachCue(HotcueControl* pControl);
     void setCurrentSavedLoopControlAndActivate(HotcueControl* pControl);
     void loadCuesFromTrack();
-    mixxx::audio::FramePos quantizeCuePoint(mixxx::audio::FramePos position);
-    mixxx::audio::FramePos getQuantizedCurrentPosition();
+    muxxx::audio::FramePos quantizeCuePoint(muxxx::audio::FramePos position);
+    muxxx::audio::FramePos getQuantizedCurrentPosition();
     TrackAt getTrackAt() const;
-    void seekOnLoad(mixxx::audio::FramePos seekOnLoadPosition);
+    void seekOnLoad(muxxx::audio::FramePos seekOnLoadPosition);
     void setHotcueFocusIndex(int hotcueIndex);
     int getHotcueFocusIndex() const;
-    mixxx::RgbColor colorFromConfig(const ConfigKey& configKey);
+    muxxx::RgbColor colorFromConfig(const ConfigKey& configKey);
 
-    void jumpTo(mixxx::audio::FramePos currentPosition,
-            mixxx::audio::FramePos source,
-            mixxx::audio::FramePos target);
+    void jumpTo(muxxx::audio::FramePos currentPosition,
+            muxxx::audio::FramePos source,
+            muxxx::audio::FramePos target);
 
     UserSettingsPointer m_pConfig;
     ColorPaletteSettings m_colorPaletteSettings;
@@ -321,7 +321,7 @@ class CueControl : public EngineControl {
     parented_ptr<ControlProxy> m_pBeatLoopActivate;
     parented_ptr<ControlProxy> m_pBeatLoopSize;
     bool m_bypassCueSetByPlay;
-    ControlValueAtomic<mixxx::audio::FramePos> m_usedSeekOnLoadPosition;
+    ControlValueAtomic<muxxx::audio::FramePos> m_usedSeekOnLoadPosition;
 
     QList<HotcueControl*> m_hotcueControls;
 

@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../LateNightTheme"
 
 Popup {
@@ -12,9 +12,9 @@ Popup {
     required property string group
     required property int hotcueNumber
 
-    readonly property Mixxx.Player deckPlayer: Mixxx.PlayerManager.getPlayer(root.group)
-    readonly property Mixxx.Track currentTrack: deckPlayer?.currentTrack
-    property Mixxx.Track popupTrack: null
+    readonly property Muxxx.Player deckPlayer: Muxxx.PlayerManager.getPlayer(root.group)
+    readonly property Muxxx.Track currentTrack: deckPlayer?.currentTrack
+    property Muxxx.Track popupTrack: null
     property int cueRevision: 0
     property int jumpDirectionRevision: 0
     readonly property string hotcueLabel: root.getHotcueLabel(root.cueRevision)
@@ -48,14 +48,14 @@ Popup {
         if (revision < 0 || !popupTrack || root.hotcueNumber <= 0) {
             return "";
         }
-        return Mixxx.Library.deckHotcueLabel(popupTrack, root.hotcueNumber);
+        return Muxxx.Library.deckHotcueLabel(popupTrack, root.hotcueNumber);
     }
 
     function getSavedJumpDirection(revision) {
         if (revision < 0 || !popupTrack || root.hotcueNumber <= 0) {
-            return Mixxx.Library.JumpDirection.Impossible;
+            return Muxxx.Library.JumpDirection.Impossible;
         }
-        return Mixxx.Library.deckHotcueJumpDirection(popupTrack,
+        return Muxxx.Library.deckHotcueJumpDirection(popupTrack,
                 root.group,
                 root.hotcueNumber);
     }
@@ -73,7 +73,7 @@ Popup {
     }
 
     function setCueType(action) {
-        if (popupTrack && root.hotcueNumber > 0 && Mixxx.Library.setDeckHotcueType(popupTrack,
+        if (popupTrack && root.hotcueNumber > 0 && Muxxx.Library.setDeckHotcueType(popupTrack,
                 root.group,
                 root.hotcueNumber,
                 action)) {
@@ -91,7 +91,7 @@ Popup {
 
     onClosed: {
         if (popupTrack && root.hotcueNumber > 0) {
-            Mixxx.Library.cleanupDeckHotcuePopup(popupTrack, root.hotcueNumber);
+            Muxxx.Library.cleanupDeckHotcuePopup(popupTrack, root.hotcueNumber);
         }
         popupTrack = null;
     }
@@ -118,14 +118,14 @@ Popup {
         target: root.popupTrack
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: colorProxy
 
         group: root.group
         key: "hotcue_" + root.hotcueNumber + "_color"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: hotcuePositionProxy
 
         group: root.group
@@ -134,7 +134,7 @@ Popup {
         onValueChanged: root.jumpDirectionRevision += 1
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: hotcueEndPositionProxy
 
         group: root.group
@@ -143,7 +143,7 @@ Popup {
         onValueChanged: root.jumpDirectionRevision += 1
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackSamplesProxy
 
         group: root.group
@@ -152,7 +152,7 @@ Popup {
         onValueChanged: root.jumpDirectionRevision += 1
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: typeProxy
 
         group: root.group
@@ -161,7 +161,7 @@ Popup {
         onValueChanged: root.jumpDirectionRevision += 1
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: playPositionProxy
 
         group: root.group
@@ -170,7 +170,7 @@ Popup {
         onValueChanged: root.jumpDirectionRevision += 1
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: quantizeProxy
 
         group: root.group
@@ -179,14 +179,14 @@ Popup {
         onValueChanged: root.jumpDirectionRevision += 1
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: clearProxy
 
         group: root.group
         key: "hotcue_" + root.hotcueNumber + "_clear"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: durationProxy
 
         group: root.group
@@ -251,7 +251,7 @@ Popup {
 
             onTextEdited: {
                 if (root.popupTrack && root.hotcueNumber > 0) {
-                    Mixxx.Library.setDeckHotcueLabel(root.popupTrack,
+                    Muxxx.Library.setDeckHotcueLabel(root.popupTrack,
                             root.hotcueNumber,
                             text);
                 }
@@ -278,7 +278,7 @@ Popup {
             columnSpacing: 11
 
             Repeater {
-                model: Mixxx.Config.hotcueColorPalette
+                model: Muxxx.Config.hotcueColorPalette
 
                 delegate: Item {
                     required property color modelData
@@ -366,12 +366,12 @@ Popup {
 
         LateNightCueMenuButton {
             readonly property bool forwardJump:
-                root.savedJumpDirection === Mixxx.Library.JumpDirection.Forward
+                root.savedJumpDirection === Muxxx.Library.JumpDirection.Forward
 
             x: 176
             y: 183
             checked: Math.round(typeProxy.value) === 5
-            impossible: root.savedJumpDirection === Mixxx.Library.JumpDirection.Impossible
+            impossible: root.savedJumpDirection === Muxxx.Library.JumpDirection.Impossible
             iconSource: LateNightTheme.lateNightButton(forwardJump ? "btn__beatjump_right.svg" : "btn__beatjump_left.svg")
             activeIconSuffix: LateNightTheme.isPaleMoon ? "active" : ""
             onClicked: root.setCueType("jump-auto")

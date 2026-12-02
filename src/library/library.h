@@ -24,7 +24,7 @@ class LibraryControl;
 class LibraryFeature;
 class LibraryTableModel;
 class KeyboardEventFilter;
-class MixxxLibraryFeature;
+class MuxxxLibraryFeature;
 class PlayerManager;
 class PlaylistFeature;
 class RecordingManager;
@@ -36,9 +36,9 @@ class WLibrary;
 class QAbstractItemModel;
 
 #ifdef __ENGINEPRIME__
-namespace mixxx {
+namespace muxxx {
 class LibraryExporter;
-} // namespace mixxx
+} // namespace muxxx
 #endif
 
 // A Library class is a container for all the model-side aspects of the library.
@@ -49,7 +49,7 @@ class Library: public QObject {
   public:
     Library(QObject* parent,
             UserSettingsPointer pConfig,
-            mixxx::DbConnectionPoolPtr pDbConnectionPool,
+            muxxx::DbConnectionPoolPtr pDbConnectionPool,
             TrackCollectionManager* pTrackCollectionManager,
             PlayerManager* pPlayerManager,
             RecordingManager* pRecordingManager);
@@ -57,7 +57,7 @@ class Library: public QObject {
 
     void stopPendingTasks();
 
-    const mixxx::DbConnectionPoolPtr& dbConnectionPool() const {
+    const muxxx::DbConnectionPoolPtr& dbConnectionPool() const {
         return m_pDbConnectionPool;
     }
 
@@ -115,7 +115,7 @@ class Library: public QObject {
     bool requestRelocateDir(const QString& previousDirectory, const QString& newDirectory);
 
 #ifdef __ENGINEPRIME__
-    std::unique_ptr<mixxx::LibraryExporter> makeLibraryExporter(QWidget* parent);
+    std::unique_ptr<muxxx::LibraryExporter> makeLibraryExporter(QWidget* parent);
 #endif
 
   public slots:
@@ -125,7 +125,7 @@ class Library: public QObject {
 #ifdef __STEM__
     void slotLoadTrackToPlayer(TrackPointer pTrack,
             const QString& group,
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
             bool play);
 #else
     void slotLoadTrackToPlayer(TrackPointer pTrack, const QString& group, bool play);
@@ -147,7 +147,7 @@ class Library: public QObject {
 #ifdef __STEM__
     void loadTrackToPlayer(TrackPointer pTrack,
             const QString& group,
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
             bool play = false);
 #else
     void loadTrackToPlayer(TrackPointer pTrack,
@@ -186,8 +186,8 @@ class Library: public QObject {
   private:
     const UserSettingsPointer m_pConfig;
 
-    // The Mixxx database connection pool
-    const mixxx::DbConnectionPoolPtr m_pDbConnectionPool;
+    // The Muxxx database connection pool
+    const muxxx::DbConnectionPoolPtr m_pDbConnectionPool;
 
     const QPointer<TrackCollectionManager> m_pTrackCollectionManager;
 
@@ -197,7 +197,7 @@ class Library: public QObject {
     QList<LibraryFeature*> m_features;
     const static QString m_sTrackViewName;
     WLibrary* m_pLibraryWidget;
-    parented_ptr<MixxxLibraryFeature> m_pMixxxLibraryFeature;
+    parented_ptr<MuxxxLibraryFeature> m_pMuxxxLibraryFeature;
     parented_ptr<AutoDJFeature> m_pAutoDJFeature;
     parented_ptr<PlaylistFeature> m_pPlaylistFeature;
     parented_ptr<CrateFeature> m_pCrateFeature;

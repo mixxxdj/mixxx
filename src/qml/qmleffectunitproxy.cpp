@@ -5,7 +5,7 @@
 #include "moc_qmleffectunitproxy.cpp"
 #include "util/assert.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlEffectUnitProxy::QmlEffectUnitProxy(std::shared_ptr<EffectsManager> pEffectsManager,
@@ -100,4 +100,4 @@ void QmlEffectUnitProxy::savePresetAs() {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

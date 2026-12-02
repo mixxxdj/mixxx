@@ -66,9 +66,9 @@ TrackPointer BaseExternalTrackModel::getTrack(const QModelIndex& index) const {
             &track_already_in_library);
 
     if (pTrack) {
-        // If this track was not in the Mixxx library it is now added and will be
+        // If this track was not in the Muxxx library it is now added and will be
         // saved with the metadata from external library. If it was already in the
-        // Mixxx library then we do not touch it so that we do not over-write the
+        // Muxxx library then we do not touch it so that we do not over-write the
         // user's metadata.
         if (!track_already_in_library) {
             pTrack->setArtist(artist);

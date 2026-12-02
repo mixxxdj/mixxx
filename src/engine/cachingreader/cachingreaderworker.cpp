@@ -15,7 +15,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("CachingReaderWorker");
+muxxx::Logger kLogger("CachingReaderWorker");
 
 // we need the last silence frame and the first sound frame
 constexpr SINT kNumSoundFrameToVerify = 2;
@@ -26,7 +26,7 @@ CachingReaderWorker::CachingReaderWorker(
         const QString& group,
         FIFO<CachingReaderChunkReadRequest>* pChunkReadRequestFIFO,
         FIFO<ReaderStatusUpdate>* pReaderStatusFIFO,
-        mixxx::audio::ChannelCount maxSupportedChannel)
+        muxxx::audio::ChannelCount maxSupportedChannel)
         : m_group(group),
           m_tag(QString("CachingReaderWorker %1").arg(m_group)),
           m_pChunkReadRequestFIFO(pChunkReadRequestFIFO),
@@ -47,14 +47,14 @@ ReaderStatusUpdate CachingReaderWorker::processReadRequest(
             chunkFrameIndexRange.isSubrangeOf(m_pAudioSource->frameIndexRange()));
     if (chunkFrameIndexRange.empty()) {
         ReaderStatusUpdate result;
-        result.init(CHUNK_READ_INVALID, pChunk, m_pAudioSource ? m_pAudioSource->frameIndexRange() : mixxx::IndexRange());
+        result.init(CHUNK_READ_INVALID, pChunk, m_pAudioSource ? m_pAudioSource->frameIndexRange() : muxxx::IndexRange());
         return result;
     }
 
     // Try to read the data required for the chunk from the audio source
-    const mixxx::IndexRange bufferedFrameIndexRange = pChunk->bufferSampleFrames(
+    const muxxx::IndexRange bufferedFrameIndexRange = pChunk->bufferSampleFrames(
             m_pAudioSource,
-            mixxx::SampleBuffer::WritableSlice(m_tempReadBuffer));
+            muxxx::SampleBuffer::WritableSlice(m_tempReadBuffer));
     DEBUG_ASSERT(!m_pAudioSource ||
             bufferedFrameIndexRange.isSubrangeOf(m_pAudioSource->frameIndexRange()));
     // The readable frame range might have changed
@@ -89,13 +89,13 @@ ReaderStatusUpdate CachingReaderWorker::processReadRequest(
     }
 
     ReaderStatusUpdate result;
-    result.init(status, pChunk, m_pAudioSource ? m_pAudioSource->frameIndexRange() : mixxx::IndexRange());
+    result.init(status, pChunk, m_pAudioSource ? m_pAudioSource->frameIndexRange() : muxxx::IndexRange());
     return result;
 }
 
 // WARNING: Always called from a different thread (GUI)
 #ifdef __STEM__
-void CachingReaderWorker::newTrack(TrackPointer pTrack, mixxx::StemChannelSelection stemMask) {
+void CachingReaderWorker::newTrack(TrackPointer pTrack, muxxx::StemChannelSelection stemMask) {
 #else
 void CachingReaderWorker::newTrack(TrackPointer pTrack) {
 #endif
@@ -191,7 +191,7 @@ void CachingReaderWorker::unloadTrack() {
 
 #ifdef __STEM__
 void CachingReaderWorker::loadTrack(
-        const TrackPointer& pTrack, mixxx::StemChannelSelection stemMask) {
+        const TrackPointer& pTrack, muxxx::StemChannelSelection stemMask) {
 #else
 void CachingReaderWorker::loadTrack(const TrackPointer& pTrack) {
 #endif
@@ -214,7 +214,7 @@ void CachingReaderWorker::loadTrack(const TrackPointer& pTrack) {
         return;
     }
 
-    mixxx::AudioSource::OpenParams config;
+    muxxx::AudioSource::OpenParams config;
     config.setChannelCount(m_maxSupportedChannel);
 #ifdef __STEM__
     config.setStemMask(stemMask);
@@ -236,7 +236,7 @@ void CachingReaderWorker::loadTrack(const TrackPointer& pTrack) {
     // It is critical that the audio source doesn't contain more channels than
     // requested as this could lead to overflow when reading chunks
     VERIFY_OR_DEBUG_ASSERT(m_pAudioSource->getSignalInfo().getChannelCount() >=
-                    mixxx::audio::ChannelCount::mono() &&
+                    muxxx::audio::ChannelCount::mono() &&
             m_pAudioSource->getSignalInfo().getChannelCount() <=
                     m_maxSupportedChannel) {
         // Cache the channel count before we reset the AudioSourcePointer
@@ -275,7 +275,7 @@ void CachingReaderWorker::loadTrack(const TrackPointer& pTrack) {
             m_pAudioSource->getSignalInfo().frames2samples(
                     CachingReaderChunk::kFrames);
     if (m_tempReadBuffer.size() != tempReadBufferSize) {
-        mixxx::SampleBuffer(tempReadBufferSize).swap(m_tempReadBuffer);
+        muxxx::SampleBuffer(tempReadBufferSize).swap(m_tempReadBuffer);
     }
 
     const auto update =
@@ -288,7 +288,7 @@ void CachingReaderWorker::loadTrack(const TrackPointer& pTrack) {
     // This code is a workaround until we have found a better solution to
     // verify and correct offsets.
     CuePointer pN60dBSound =
-            pTrack->findCueByType(mixxx::CueType::N60dBSound);
+            pTrack->findCueByType(muxxx::CueType::N60dBSound);
     if (pN60dBSound) {
         m_firstSoundFrameToVerify = pN60dBSound->getPosition();
     }
@@ -301,7 +301,7 @@ void CachingReaderWorker::loadTrack(const TrackPointer& pTrack) {
             pTrack,
             m_pAudioSource->getSignalInfo().getSampleRate(),
             m_pAudioSource->getSignalInfo().getChannelCount(),
-            mixxx::audio::FramePos(m_pAudioSource->frameLength()));
+            muxxx::audio::FramePos(m_pAudioSource->frameLength()));
 }
 
 void CachingReaderWorker::quitWait() {
@@ -311,7 +311,7 @@ void CachingReaderWorker::quitWait() {
 }
 
 void CachingReaderWorker::verifyFirstSound(const CachingReaderChunk* pChunk,
-        mixxx::audio::ChannelCount channelCount) {
+        muxxx::audio::ChannelCount channelCount) {
     if (!m_firstSoundFrameToVerify.isValid()) {
         return;
     }
@@ -321,16 +321,16 @@ void CachingReaderWorker::verifyFirstSound(const CachingReaderChunk* pChunk,
                     m_firstSoundFrameToVerify.toLowerFrameBoundary()
                             .value()));
     if (pChunk->getIndex() == firstSoundIndex) {
-        auto sampleBuffer = mixxx::SampleBuffer(
+        auto sampleBuffer = muxxx::SampleBuffer(
                 kNumSoundFrameToVerify * channelCount);
         // We read two frames, the last silence frame and the first non-silence frame from
         // m_firstSoundFrameToVerify. end points to one position after them.
         sampleBuffer.clear(); // we need to clear the buffer, for the case the
                               // very first sample is the first sound.
         SINT end = static_cast<SINT>(m_firstSoundFrameToVerify.toLowerFrameBoundary().value()) + 1;
-        mixxx::IndexRange probeFrameIndexRange =
-                mixxx::IndexRange::between(end - kNumSoundFrameToVerify, end);
-        mixxx::IndexRange bufferedFrameIndexRange =
+        muxxx::IndexRange probeFrameIndexRange =
+                muxxx::IndexRange::between(end - kNumSoundFrameToVerify, end);
+        muxxx::IndexRange bufferedFrameIndexRange =
                 pChunk->readBufferedSampleFrames(
                         sampleBuffer.data(), channelCount, probeFrameIndexRange);
         VERIFY_OR_DEBUG_ASSERT(bufferedFrameIndexRange.end() == probeFrameIndexRange.end()) {
@@ -338,7 +338,7 @@ void CachingReaderWorker::verifyFirstSound(const CachingReaderChunk* pChunk,
             return;
         }
         if (AnalyzerSilence::verifyFirstSound(sampleBuffer.span(),
-                    mixxx::audio::FramePos(1),
+                    muxxx::audio::FramePos(1),
                     channelCount)) {
             qDebug() << "First sound found at the previously stored position";
         } else {
@@ -348,6 +348,6 @@ void CachingReaderWorker::verifyFirstSound(const CachingReaderChunk* pChunk,
                           "other annotations are no longer valid"
                        << m_pAudioSource->getUrlString();
         }
-        m_firstSoundFrameToVerify = mixxx::audio::FramePos();
+        m_firstSoundFrameToVerify = muxxx::audio::FramePos();
     }
 }

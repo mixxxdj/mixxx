@@ -1,6 +1,6 @@
 #include "util/fileaccess.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -26,4 +26,4 @@ FileAccess::FileAccess(
                           &m_fileInfo)) {
 }
 
-} // namespace mixxx
+} // namespace muxxx

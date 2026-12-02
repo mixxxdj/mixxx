@@ -26,7 +26,7 @@ class LegacyControllerSettingsLayoutElement {
 /// @brief This layout element can hold others element. It is also the one used
 /// to represent a `row` in the settings
 class LegacyControllerSettingsLayoutContainer : public LegacyControllerSettingsLayoutElement {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     Q_GADGET
     Q_PROPERTY(Disposition disposition MEMBER m_disposition CONSTANT)
     Q_PROPERTY(Disposition widgetOrientation MEMBER m_widgetOrientation CONSTANT)
@@ -40,7 +40,7 @@ class LegacyControllerSettingsLayoutContainer : public LegacyControllerSettingsL
         HORIZONTAL = 0,
         VERTICAL,
     };
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     Q_ENUM(Disposition);
 #endif
 

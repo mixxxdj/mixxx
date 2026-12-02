@@ -107,8 +107,8 @@ QDebug operator<<(QDebug dbg, const LegacyControllerMapping& mapping) {
                << ", forumlink=" << mapping.m_forumlink
                << ", manualPage=" << mapping.m_manualPage << ", wikilink"
                << mapping.m_wikilink << ", schemaVersion"
-               << mapping.m_schemaVersion << ", mixxxVersion"
-               << mapping.m_mixxxVersion.toString()
+               << mapping.m_schemaVersion << ", muxxxVersion"
+               << mapping.m_muxxxVersion.toString()
                << ", deviceDirection=" << mapping.m_deviceDirection;
     return dbg;
 }
@@ -130,7 +130,7 @@ bool operator==(const LegacyControllerMapping::ScriptFileInfo& e1,
             e1.builtin == e2.builtin;
 }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 QDebug operator<<(QDebug dbg, const LegacyControllerMapping::QMLModuleInfo& module) {
     return dbg << "QMLModuleInfo<builtin=" << module.builtin
                << ", dirinfo=" << module.dirinfo << ">";

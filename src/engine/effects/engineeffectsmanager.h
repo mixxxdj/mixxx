@@ -33,7 +33,7 @@ class EngineEffectsManager final : public EffectsRequestHandler {
             const ChannelHandle& outputHandle,
             CSAMPLE* pInOut,
             std::size_t numSamples,
-            mixxx::audio::SampleRate sampleRate);
+            muxxx::audio::SampleRate sampleRate);
 
     /// Process the postfader EngineEffectChains on the pInOut buffer, modifying
     /// the contents of the input buffer.
@@ -42,7 +42,7 @@ class EngineEffectsManager final : public EffectsRequestHandler {
             const ChannelHandle& outputHandle,
             CSAMPLE* pInOut,
             std::size_t numSamples,
-            mixxx::audio::SampleRate sampleRate,
+            muxxx::audio::SampleRate sampleRate,
             const GroupFeatureState& groupFeatures,
             CSAMPLE_GAIN oldGain = CSAMPLE_GAIN_ONE,
             CSAMPLE_GAIN newGain = CSAMPLE_GAIN_ONE,
@@ -59,7 +59,7 @@ class EngineEffectsManager final : public EffectsRequestHandler {
             CSAMPLE* pIn,
             CSAMPLE* pOut,
             std::size_t numSamples,
-            mixxx::audio::SampleRate sampleRate,
+            muxxx::audio::SampleRate sampleRate,
             const GroupFeatureState& groupFeatures,
             CSAMPLE_GAIN oldGain = CSAMPLE_GAIN_ONE,
             CSAMPLE_GAIN newGain = CSAMPLE_GAIN_ONE,
@@ -90,7 +90,7 @@ class EngineEffectsManager final : public EffectsRequestHandler {
             CSAMPLE* pIn,
             CSAMPLE* pOut,
             std::size_t numSamples,
-            mixxx::audio::SampleRate sampleRate,
+            muxxx::audio::SampleRate sampleRate,
             const GroupFeatureState& groupFeatures,
             CSAMPLE_GAIN oldGain = CSAMPLE_GAIN_ONE,
             CSAMPLE_GAIN newGain = CSAMPLE_GAIN_ONE,
@@ -100,6 +100,6 @@ class EngineEffectsManager final : public EffectsRequestHandler {
     QHash<SignalProcessingStage, QList<EngineEffectChain*>> m_chainsByStage;
     QList<EngineEffect*> m_effects;
 
-    mixxx::SampleBuffer m_buffer1;
-    mixxx::SampleBuffer m_buffer2;
+    muxxx::SampleBuffer m_buffer1;
+    muxxx::SampleBuffer m_buffer2;
 };

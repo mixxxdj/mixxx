@@ -10,9 +10,6 @@
 #include "util/cmdlineargs.h"
 #include "util/time.h"
 
-#if defined(Q_OS_ANDROID)
-#include "controllers/android.h"
-#endif
 
 BulkReader::BulkReader(libusb_device_handle* handle,
         libusb_context* context,
@@ -48,7 +45,7 @@ void BulkReader::handleTransfer(libusb_transfer* pTransfer) {
         if (pTransfer->actual_length > 0) {
             QByteArray byteArray(reinterpret_cast<char*>(pTransfer->buffer),
                     pTransfer->actual_length);
-            emit incomingData(byteArray, mixxx::Time::elapsed());
+            emit incomingData(byteArray, muxxx::Time::elapsed());
         }
         if (m_stop.loadAcquire() == 0) {
             if (libusb_submit_transfer(pTransfer)) {
@@ -152,7 +149,6 @@ void BulkReader::run() {
     qDebug() << "Stopped Reader";
 }
 
-#ifndef Q_OS_ANDROID
 static QString get_string(libusb_device_handle* pHandle, uint8_t id) {
     unsigned char buf[128] = { 0 };
 
@@ -184,33 +180,6 @@ BulkController::BulkController(libusb_context* pContext,
     setInputDevice(true);
     setOutputDevice(true);
 }
-#else
-BulkController::BulkController(const QJniObject& usbDevice)
-        : Controller(QString("%1 %2").arg(
-                  usbDevice.callMethod<jstring>("getProductName").toString(),
-                  usbDevice.callMethod<jstring>("getSerialNumber").toString())),
-          m_pContext(nullptr),
-          m_pHandle(nullptr),
-          m_androidUsbDevice(usbDevice),
-          m_inEndpointAddr(0),
-          m_outEndpointAddr(0),
-          m_pReader(nullptr) {
-    m_vendorId = static_cast<unsigned short>(usbDevice.callMethod<jint>("getVendorId"));
-    m_productId = static_cast<unsigned short>(usbDevice.callMethod<jint>("getProductId"));
-
-    m_manufacturer = usbDevice.callMethod<jstring>("getManufacturerName").toString();
-    m_product = usbDevice.callMethod<jstring>("getProductName").toString();
-    m_sUID = usbDevice.callMethod<jstring>("getSerialNumber").toString();
-    if (m_sUID.isEmpty()) {
-        // Android won't allow reading serial number if permission wasn't
-        // granted previously. Is this an issue?
-        m_sUID = "N/A";
-    }
-
-    setInputDevice(true);
-    setOutputDevice(true);
-}
-#endif
 
 BulkController::~BulkController() {
     if (isOpen()) {
@@ -241,7 +210,7 @@ QList<std::shared_ptr<AbstractLegacyControllerSetting>> BulkController::getMappi
     return m_pMapping->getSettings();
 }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 QList<LegacyControllerMapping::QMLModuleInfo> BulkController::getMappingModules() {
     if (!m_pMapping) {
         return {};
@@ -310,69 +279,6 @@ int BulkController::open(const QString& resourcePath) {
     m_outEndpointAddr = pDevice->endpoints.out_epaddr;
     m_interfaceNumber = pDevice->endpoints.interface_number;
 
-#ifdef __ANDROID__
-    QJniObject context = QNativeInterface::QAndroidApplication::context();
-    QJniObject USB_SERVICE =
-            QJniObject::getStaticObjectField(
-                    "android/content/Context",
-                    "USB_SERVICE",
-                    "Ljava/lang/String;");
-    auto usbManager = context.callObjectMethod("getSystemService",
-            "(Ljava/lang/String;)Ljava/lang/Object;",
-            USB_SERVICE.object());
-    if (!usbManager.isValid()) {
-        qDebug() << "usbManager invalid";
-        return -1;
-    }
-
-    if (!usbManager.callMethod<jboolean>("hasPermission",
-                "(Landroid/hardware/usb/UsbDevice;)Z",
-                m_androidUsbDevice)) {
-        auto pendingIntent = mixxx::android::getIntent();
-        usbManager.callMethod<void>("requestPermission",
-                "(Landroid/hardware/usb/UsbDevice;Landroid/app/"
-                "PendingIntent;)V",
-                m_androidUsbDevice,
-                pendingIntent);
-        // Wait for permission
-        if (!mixxx::android::waitForPermission(m_androidUsbDevice)) {
-            qDebug() << "access to device wasn't granted";
-            return -1;
-        }
-        m_sUID = m_androidUsbDevice.callMethod<jstring>("getSerialNumber").toString();
-    }
-    m_androidConnection = usbManager.callMethod<jobject>("openDevice",
-            "(Landroid/hardware/usb/UsbDevice;)Landroid/hardware/usb/"
-            "UsbDeviceConnection;",
-            m_androidUsbDevice);
-
-    if (!m_androidConnection.isValid()) {
-        qDebug() << "Unable to open BULK device";
-        return -1;
-    }
-
-    auto fileDescriptor = static_cast<intptr_t>(
-            m_androidConnection.callMethod<jint>("getFileDescriptor"));
-
-    // Open device by file descriptor
-    qCInfo(m_logBase) << "Opening BULK device" << getName()
-                      << "by file descriptor"
-                      << fileDescriptor << "and interface"
-                      << m_interfaceNumber;
-
-    libusb_set_option(nullptr, LIBUSB_OPTION_NO_DEVICE_DISCOVERY);
-    libusb_init(&m_pContext);
-
-    int error = libusb_wrap_sys_device(nullptr, fileDescriptor, &m_pHandle);
-    if (error < 0) {
-        qCWarning(m_logBase) << "Cannot open interface for" << getName()
-                             << ":" << libusb_error_name(error);
-        libusb_close(m_pHandle);
-        return -1;
-    } else {
-        qCDebug(m_logBase) << "Opened interface for" << getName();
-    }
-#else
     // XXX: we should enumerate devices and match vendor, product, and serial
     if (m_pHandle == nullptr) {
         m_pHandle = libusb_open_device_with_vid_pid(
@@ -386,7 +292,6 @@ int BulkController::open(const QString& resourcePath) {
     if (libusb_set_auto_detach_kernel_driver(m_pHandle, true) == LIBUSB_ERROR_NOT_SUPPORTED) {
         qCDebug(m_logBase) << "unable to automatically detach kernel driver for" << getName();
     }
-#endif
 
     if (m_interfaceNumber.has_value()) {
         int error = libusb_claim_interface(m_pHandle, *m_interfaceNumber);
@@ -462,11 +367,6 @@ int BulkController::close() {
     qCInfo(m_logBase) << "  Closing device";
     libusb_close(m_pHandle);
 
-#ifdef Q_OS_ANDROID
-    if (m_androidConnection.isValid()) {
-        m_androidConnection.callMethod<void>("close");
-    }
-#endif
     m_pHandle = nullptr;
     setOpen(false);
     return 0;

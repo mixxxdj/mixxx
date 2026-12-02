@@ -7,7 +7,7 @@
 #include "track/steminfoimporter.h"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -41,7 +41,7 @@ QString SoundSource::getTypeFromFile(const QFileInfo& fileInfo) {
         // In case of "audio/x-opus+ogg" only the container format "audio/ogg"
         // is detected, which will be decoded with the SoundSourceOggVobis()
         // but we want SoundSourceOpus(). "audio/opus" files without ogg
-        // container are detected as "text/plain". They are not yet supported by Mixxx.
+        // container are detected as "text/plain". They are not yet supported by Muxxx.
         return fileSuffix;
     }
     if (fileSuffix == QStringLiteral("flac")) {
@@ -111,4 +111,4 @@ SoundSource::SoundSource(const QUrl& url, const QString& type)
           m_type(type) {
 }
 
-} // namespace mixxx
+} // namespace muxxx

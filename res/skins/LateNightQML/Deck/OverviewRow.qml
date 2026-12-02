@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../LateNightTheme"
-import "../../../qml/Mixxx/Controls" as MixxxControls
+import "../../../qml/Muxxx/Controls" as MuxxxControls
 
 Item {
     id: root
@@ -15,17 +15,17 @@ Item {
     readonly property color waveformSignalColor: useSecondaryDeckColors ? LateNightTheme.secondaryWaveformSignalColor : LateNightTheme.primaryWaveformSignalColor
     readonly property bool passthroughEnabled: passthroughControl.value > 0
     readonly property bool trackLoaded: trackLoadedProxy.value > 0
-    readonly property int waveformOverviewType: Mixxx.Config.waveformOverviewType
+    readonly property int waveformOverviewType: Muxxx.Config.waveformOverviewType
     readonly property bool useFilteredOverview: waveformOverviewType === 0
     readonly property bool useHsvOverview: waveformOverviewType === 1
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: passthroughControl
         group: root.group
         key: "passthrough"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedProxy
         group: root.group
         key: "track_loaded"
@@ -72,7 +72,7 @@ Item {
                 color: LateNightTheme.overviewBorderRightColor
             }
 
-            MixxxControls.WaveformOverview {
+            MuxxxControls.WaveformOverview {
                 id: waveformOverview
 
                 anchors.fill: parent
@@ -83,10 +83,10 @@ Item {
                 colorHigh: root.useFilteredOverview ? root.waveformSignalColor : LateNightTheme.overviewRgbHighColor
                 interactive: !root.passthroughEnabled
                 renderer: root.useFilteredOverview
-                        ? Mixxx.WaveformOverview.Renderer.Filtered
+                        ? Muxxx.WaveformOverview.Renderer.Filtered
                         : root.useHsvOverview
-                        ? Mixxx.WaveformOverview.Renderer.HSV
-                        : Mixxx.WaveformOverview.Renderer.RGB
+                        ? Muxxx.WaveformOverview.Renderer.HSV
+                        : Muxxx.WaveformOverview.Renderer.RGB
                 analyzerStatusColor: root.waveformSignalColor
                 showAnalyzerStatus: true
             }
@@ -97,61 +97,61 @@ Item {
                 anchors.fill: parent
                 anchors.margins: 1
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: trackSamplesProxy
                     group: root.group
                     key: "track_samples"
                 }
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: cuePointProxy
                     group: root.group
                     key: "cue_point"
                 }
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: loopStartProxy
                     group: root.group
                     key: "loop_start_position"
                 }
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: loopEndProxy
                     group: root.group
                     key: "loop_end_position"
                 }
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: loopEnabledProxy
                     group: root.group
                     key: "loop_enabled"
                 }
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: introStartProxy
                     group: root.group
                     key: "intro_start_position"
                 }
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: introEndProxy
                     group: root.group
                     key: "intro_end_position"
                 }
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: outroStartProxy
                     group: root.group
                     key: "outro_start_position"
                 }
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: outroEndProxy
                     group: root.group
                     key: "outro_end_position"
                 }
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: showIntroOutroCuesProxy
                     group: "[Skin]"
                     key: "show_intro_outro_cues"
@@ -206,21 +206,21 @@ Item {
                             verticalAlignment: Text.AlignVCenter
                         }
 
-                        Mixxx.ControlProxy {
+                        Muxxx.ControlProxy {
                             id: statusProxy
 
                             group: root.group
                             key: "hotcue_" + hotcueMarker.hotcueNumber + "_status"
                         }
 
-                        Mixxx.ControlProxy {
+                        Muxxx.ControlProxy {
                             id: positionProxy
 
                             group: root.group
                             key: "hotcue_" + hotcueMarker.hotcueNumber + "_position"
                         }
 
-                        Mixxx.ControlProxy {
+                        Muxxx.ControlProxy {
                             id: colorProxy
 
                             group: root.group

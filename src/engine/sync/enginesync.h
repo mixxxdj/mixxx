@@ -11,7 +11,7 @@ class EngineChannel;
 const QString kBpmConfigGroup = QStringLiteral("[BPM]");
 const QString kSyncLockAlgorithmConfigKey = QStringLiteral("sync_lock_algorithm");
 
-/// EngineSync is the heart of the Mixxx Sync Lock engine.  It knows which objects
+/// EngineSync is the heart of the Muxxx Sync Lock engine.  It knows which objects
 /// (Decks, Internal Clock, etc) are participating in Sync and what their statuses
 /// are. It also orchestrates sync handoffs between different decks as they play,
 /// stop, or request their status to change.
@@ -38,13 +38,13 @@ class EngineSync : public SyncableListener {
     /// Syncables notify EngineSync directly about various events. EngineSync
     /// does not have a say in whether these succeed or not, they are simply
     /// notifications.
-    void notifyBaseBpmChanged(Syncable* pSyncable, mixxx::Bpm bpm) override;
-    void notifyRateChanged(Syncable* pSyncable, mixxx::Bpm bpm) override;
-    void requestBpmUpdate(Syncable* pSyncable, mixxx::Bpm bpm) override;
+    void notifyBaseBpmChanged(Syncable* pSyncable, muxxx::Bpm bpm) override;
+    void notifyRateChanged(Syncable* pSyncable, muxxx::Bpm bpm) override;
+    void requestBpmUpdate(Syncable* pSyncable, muxxx::Bpm bpm) override;
 
     /// Instantaneous BPM refers to the actual, honest-to-god speed of playback
     /// at any moment, including any scratching that may be happening.
-    void notifyInstantaneousBpmChanged(Syncable* pSyncable, mixxx::Bpm bpm) override;
+    void notifyInstantaneousBpmChanged(Syncable* pSyncable, muxxx::Bpm bpm) override;
 
     /// the beat distance is updated on every callback.
     void notifyBeatDistanceChanged(Syncable* pSyncable, double beatDistance) override;
@@ -52,7 +52,7 @@ class EngineSync : public SyncableListener {
     /// Notify the engine that a syncable has started or stopped playing
     void notifyPlayingAudible(Syncable* pSyncable, bool playingAudible) override;
     void notifyScratching(Syncable* pSyncable, bool scratching) override;
-    void notifySeek(Syncable* pSyncable, mixxx::audio::FramePos position) override;
+    void notifySeek(Syncable* pSyncable, muxxx::audio::FramePos position) override;
 
     /// Used to pick a sync target for cases where Leader sync mode is not sufficient.
     /// Guaranteed to pick a Syncable that is a real deck and has an EngineBuffer,
@@ -71,8 +71,8 @@ class EngineSync : public SyncableListener {
 
     void addSyncableDeck(Syncable* pSyncable);
     EngineChannel* getLeaderChannel() const;
-    void onCallbackStart(mixxx::audio::SampleRate sampleRate, std::size_t bufferSize);
-    void onCallbackEnd(mixxx::audio::SampleRate sampleRate, std::size_t bufferSize);
+    void onCallbackStart(muxxx::audio::SampleRate sampleRate, std::size_t bufferSize);
+    void onCallbackEnd(muxxx::audio::SampleRate sampleRate, std::size_t bufferSize);
 
   private:
     /// Iterate over decks, and based on sync and play status, pick a new Leader, or return the
@@ -105,7 +105,7 @@ class EngineSync : public SyncableListener {
 
     /// Return the current BPM of the Leader Syncable. If no Leader syncable is
     /// set then returns the BPM of the internal clock.
-    mixxx::Bpm leaderBpm() const;
+    muxxx::Bpm leaderBpm() const;
 
     /// Returns the current beat distance of the Leader Syncable. If no Leader
     /// Syncable is set, then returns the beat distance of the internal clock.
@@ -114,14 +114,14 @@ class EngineSync : public SyncableListener {
     /// Returns the overall average BPM of the Leader Syncable if it were playing
     /// at 1.0 rate. This is used to calculate half/double multipliers and whether
     /// the Leader has a bpm at all.
-    mixxx::Bpm leaderBaseBpm() const;
+    muxxx::Bpm leaderBaseBpm() const;
 
     /// Set the BPM on every sync-enabled Syncable except pSource.
-    void updateLeaderBpm(Syncable* pSource, mixxx::Bpm bpm);
+    void updateLeaderBpm(Syncable* pSource, muxxx::Bpm bpm);
 
     /// Set the Leader instantaneous BPM on every sync-enabled Syncable except
     /// pSource.
-    void updateLeaderInstantaneousBpm(Syncable* pSource, mixxx::Bpm bpm);
+    void updateLeaderInstantaneousBpm(Syncable* pSource, muxxx::Bpm bpm);
 
     /// Set the Leader beat distance on every sync-enabled Syncable except
     /// pSource.

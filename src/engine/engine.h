@@ -3,7 +3,7 @@
 #include "audio/signalinfo.h"
 
 
-namespace mixxx {
+namespace muxxx {
 static constexpr audio::ChannelCount kEngineChannelOutputCount =
         audio::ChannelCount::stereo();
 static constexpr audio::ChannelCount kMaxEngineChannelInputCount =

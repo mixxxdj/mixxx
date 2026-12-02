@@ -54,10 +54,10 @@ class SoundDevicePortAudio : public SoundDevice {
     // Callback called once the process callback returns paAbort.
     void finishedCallback();
 
-    mixxx::audio::SampleRate getDefaultSampleRate() const override {
-        return m_deviceInfo ? mixxx::audio::SampleRate::fromDouble(
+    muxxx::audio::SampleRate getDefaultSampleRate() const override {
+        return m_deviceInfo ? muxxx::audio::SampleRate::fromDouble(
                                       m_deviceInfo->defaultSampleRate)
-                            : SoundManagerConfig::kMixxxDefaultSampleRate;
+                            : SoundManagerConfig::kMuxxxDefaultSampleRate;
     }
 
   private:
@@ -92,7 +92,7 @@ class SoundDevicePortAudio : public SoundDevice {
     // Whether we have set the thread priority to realtime or not.
     bool m_bSetThreadPriority;
     PollingControlProxy m_audioLatencyUsage;
-    mixxx::Duration m_timeInAudioCallback;
+    muxxx::Duration m_timeInAudioCallback;
     int m_framesSinceAudioLatencyUsageUpdate;
     int m_syncBuffers;
     int m_invalidTimeInfoCount;

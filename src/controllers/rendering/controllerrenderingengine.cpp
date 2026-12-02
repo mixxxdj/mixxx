@@ -31,7 +31,7 @@
     }
 
 namespace {
-const mixxx::Logger kLogger("ControllerRenderingEngine");
+const muxxx::Logger kLogger("ControllerRenderingEngine");
 } // anonymous namespace
 
 using Clock = std::chrono::steady_clock;

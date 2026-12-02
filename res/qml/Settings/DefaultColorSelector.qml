@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 Item {
     id: root

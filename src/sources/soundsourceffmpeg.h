@@ -11,7 +11,7 @@ extern "C" {
 #include "sources/readaheadframebuffer.h"
 #include "sources/soundsourceprovider.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class SoundSourceFFmpeg : public SoundSource {
   public:
@@ -241,4 +241,4 @@ class SoundSourceProviderFFmpeg : public SoundSourceProvider {
     QString getVersionString() const;
 };
 
-} // namespace mixxx
+} // namespace muxxx

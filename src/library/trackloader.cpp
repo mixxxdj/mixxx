@@ -8,7 +8,7 @@
 #include "track/trackref.h"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -61,4 +61,4 @@ void TrackLoader::slotLoadTrack(
     emit trackLoaded(std::move(trackRef), std::move(trackPtr));
 }
 
-} // namespace mixxx
+} // namespace muxxx

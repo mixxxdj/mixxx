@@ -21,9 +21,9 @@ on:
         required: false
       AZURE_TENANT_ID:
         required: false
-      DOWNLOADS_HOSTGATOR_DOT_MIXXX_DOT_ORG_KEY:
+      DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY:
         required: false
-      DOWNLOADS_HOSTGATOR_DOT_MIXXX_DOT_ORG_KEY_PASSWORD:
+      DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY_PASSWORD:
         required: false
       MACOS_CODESIGN_CERTIFICATE_P12_BASE64:
         required: false
@@ -31,13 +31,9 @@ on:
         required: false
       MACOS_NOTARIZATION_APP_SPECIFIC_PASSWORD:
         required: false
-      ANDROID_SIGNING_KEYSTORE_BASE64:
-        required: false
-      ANDROID_SIGNING_PASSWORD:
-        required: false
       NETLIFY_BUILD_HOOK:
         required: false
-      DASCHUER_AT_MIXXX_DOT_ORG_GPG_PRIVATE_KEY:
+      DASCHUER_AT_MUXXX_DOT_ORG_GPG_PRIVATE_KEY:
         required: false
       PPA_SSH_PRIVATE_KEY:
         required: false
@@ -177,28 +173,6 @@ jobs:
             artifacts_path: build/*.msi
             artifacts_slug: windows-winarm
             arch: arm64
-          - name: Android 15 arm64
-            os: ubuntu-24.04
-            # DBUILD_TESTING=OFF: error: OpenMP support and version of OpenMP (31, 40 or 45) differs
-            cmake_args: >-
-              -DBULK=ON
-              -DQT6=ON
-              -DQML=ON
-              -DHID=ON
-              -DVCPKG_TARGET_TRIPLET=arm64-android
-              -DVCPKG_DEFAULT_HOST_TRIPLET=x64-linux-release
-              -DCMAKE_SYSTEM_NAME=Android
-              -DBUILD_TESTING=OFF
-              -DBUILD_BENCH=OFF
-            buildenv_basepath: /home/runner/buildenv
-            buildenv_script: tools/android_buildenv.sh
-            artifacts_name: Android 15 APK
-            artifacts_path: build/android-build/build/outputs/apk/release/*.apk
-            artifacts_slug: android-15
-            compiler_cache: ccache
-            compiler_cache_path: /home/runner/.cache/ccache
-            crosscompile: true
-            arch: arm64
           # Ubuntu 22.04 (glibc 2.35) is the lowest viable glibc baseline: the
           # AppImage must run on as many distributions as possible. Qt 6.11
           # requires glibc >= 2.34, and the buildenv itself is built on 22.04.
@@ -208,7 +182,7 @@ jobs:
             cmake_args: >-
               -DQT6=ON
               -DQML=ON
-              -DMIXXX_APPIMAGE=ON
+              -DMUXXX_APPIMAGE=ON
               -DINSTALL_USER_UDEV_RULES=OFF
               -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG"
               -DCMAKE_INSTALL_PREFIX=/usr
@@ -234,9 +208,6 @@ jobs:
       # macOS codesigning
       MACOS_CODESIGN_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CODESIGN_CERTIFICATE_P12_BASE64 }}
       MACOS_CODESIGN_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CODESIGN_CERTIFICATE_PASSWORD }}
-      # Android signing
-      ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
-      ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
 
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.name }}
@@ -332,46 +303,19 @@ jobs:
           echo "${{ env.MACOS_CODESIGN_CERTIFICATE_P12_BASE64 }}" | base64 -d -o ~/certificate.p12
 
           # Create a temporary keychain for the certificate and import it.
-          security create-keychain -p mixxx Mixxx.keychain
-          security unlock-keychain -p mixxx Mixxx.keychain
-          security import ~/certificate.p12 -k Mixxx.keychain \
+          security create-keychain -p muxxx Muxxx.keychain
+          security unlock-keychain -p muxxx Muxxx.keychain
+          security import ~/certificate.p12 -k Muxxx.keychain \
             -P "${MACOS_CODESIGN_CERTIFICATE_PASSWORD}" -A
-          security find-certificate -a -Z Mixxx.keychain
-          APPLE_CODESIGN_IDENTITY="$(security find-certificate -a -Z Mixxx.keychain | grep ^SHA-1 | cut -d " " -f3 | uniq)"
-          security set-key-partition-list -S "apple-tool:,apple:" -k mixxx Mixxx.keychain
+          security find-certificate -a -Z Muxxx.keychain
+          APPLE_CODESIGN_IDENTITY="$(security find-certificate -a -Z Muxxx.keychain | grep ^SHA-1 | cut -d " " -f3 | uniq)"
+          security set-key-partition-list -S "apple-tool:,apple:" -k muxxx Muxxx.keychain
           # Add keychain to search list
-          security list-keychains -s Mixxx.keychain
+          security list-keychains -s Muxxx.keychain
           # Prevent keychain access from timing out
-          security set-keychain-settings Mixxx.keychain
+          security set-keychain-settings Muxxx.keychain
           echo "CMAKE_ARGS_EXTRA=${CMAKE_ARGS_EXTRA} -DAPPLE_CODESIGN_IDENTITY=${APPLE_CODESIGN_IDENTITY}" >> "${GITHUB_ENV}"
           echo "APPLE_CODESIGN_IDENTITY=${APPLE_CODESIGN_IDENTITY}" >> $GITHUB_ENV
-
-      - name: "[android] Setup signing key"
-        if: startsWith(matrix.artifacts_slug, 'android')
-        run: |
-          if [ -z "${ANDROID_SIGNING_KEYSTORE_BASE64}" ]; then
-            # If no signing key is available (e.g running on a fork), generate a temporary key
-            keytool \
-              -genkey \
-              -keystore mixxx.keystore \
-              -alias mixxx \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 365 \
-              -keypass mixxxandroid \
-              -storepass mixxxandroid \
-              -dname "CN=${{ github.actor }}"
-            echo "QT_ANDROID_KEYSTORE_ALIAS=mixxx" >> $GITHUB_ENV
-            echo "QT_ANDROID_KEYSTORE_KEY_PASS=mixxxandroid" >> $GITHUB_ENV
-            echo "QT_ANDROID_KEYSTORE_STORE_PASS=mixxxandroid" >> $GITHUB_ENV
-            echo "QT_ANDROID_KEYSTORE_PATH=${{ github.workspace }}/mixxx.keystore" >> $GITHUB_ENV
-          else
-            echo "${{ env.ANDROID_SIGNING_KEYSTORE_BASE64 }}" | base64 -d > ${{ github.workspace }}/mixxx.keystore
-            echo "QT_ANDROID_KEYSTORE_ALIAS=mixxx" >> $GITHUB_ENV
-            echo "QT_ANDROID_KEYSTORE_KEY_PASS=${{ env.ANDROID_SIGNING_PASSWORD }}" >> $GITHUB_ENV
-            echo "QT_ANDROID_KEYSTORE_STORE_PASS=${{ env.ANDROID_SIGNING_PASSWORD }}" >> $GITHUB_ENV
-            echo "QT_ANDROID_KEYSTORE_PATH=${{ github.workspace }}/mixxx.keystore" >> $GITHUB_ENV
-          fi
 
       - name: "[AppImage] Set up cmake"
         # The CPack AppImage generator requires CMake >= 4.2, which is not
@@ -433,29 +377,6 @@ jobs:
           ${{ matrix.compiler_cache }} --max-size=2G
           echo "CCACHE_BUILD_START=$(date +%s)" >> "$GITHUB_ENV"
         if: runner.os != 'windows'
-
-      # Remove unused pre-installed software as the runner runs out of space otherwise
-      # Currently freeing up about 17.7G, ~20%
-      - name: "[android] Free up disk space"
-        if: startsWith(matrix.artifacts_slug, 'android')
-        run: |
-          sudo apt-get autoremove -y && sudo apt-get clean
-          sudo rm -rf /home/packer                 # Free up 677M
-          sudo rm -rf /opt/az                      # Free up 649M
-          sudo rm -rf /opt/google                  # Free up 378M
-          sudo rm -rf /opt/hostedtoolcache/CodeQL  # Free up 1.6G
-          sudo rm -rf /opt/hostedtoolcache/go      # Free up 808M
-          sudo rm -rf /opt/hostedtoolcache/node    # Free up 532M
-          sudo rm -rf /opt/hostedtoolcache/PyPy    # Free up 520M
-          sudo rm -rf /opt/hostedtoolcache/Python  # Free up 1.5G
-          sudo rm -rf /opt/microsoft               # Free up 781M
-          sudo rm -rf /opt/pipx                    # Free up 499M
-          sudo rm -rf /usr/lib/google-cloud-sdk    # Free up 957M
-          sudo rm -rf /usr/local/julia1.11.7       # Free up 996M
-          sudo rm -rf /usr/local/share/powershell  # Free up 1.3G
-          sudo rm -rf /usr/share/dotnet            # Free up 3.4G
-          sudo rm -rf /usr/share/swift             # Free up 3.2G
-          sudo rm -rf /usr/local/share/vcpkg       # Size unknown, but obvious duplicate
 
       - name: "Create build directory"
         run: mkdir build
@@ -569,8 +490,8 @@ jobs:
           azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
           azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
           endpoint: https://weu.codesigning.azure.net/
-          signing-account-name: mixxx
-          certificate-profile-name: mixxx
+          signing-account-name: muxxx
+          certificate-profile-name: muxxx
           files-folder: build
           files-folder-filter: exe
           file-digest: SHA256
@@ -593,9 +514,9 @@ jobs:
           azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
           azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
           endpoint: https://weu.codesigning.azure.net/
-          trusted-signing-account-name: mixxx
-          certificate-profile-name: mixxx
-          files: ${{ github.workspace }}/build/packaging/wix/mixxxupgradecustomaction.dll
+          trusted-signing-account-name: muxxx
+          certificate-profile-name: muxxx
+          files: ${{ github.workspace }}/build/packaging/wix/muxxxupgradecustomaction.dll
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
@@ -614,18 +535,18 @@ jobs:
         # Sign the AppImage with the release GPG key, like the Flatpak
         # publishing.  The secret is only passed on release builds; on develop
         # and pull-request builds it is empty and the step is a no-op.  The
-        # import and the MIXXX_APPIMAGE_SIGN switch make CPackConfig.cmake pass
+        # import and the MUXXX_APPIMAGE_SIGN switch make CPackConfig.cmake pass
         # --sign to appimagetool.
         # This job runs in a container, where run blocks use /bin/sh (unlike
         # the host-runner Ubuntu job below), so feed the key over stdin instead
         # of bash-only process substitution.
         if: startsWith(matrix.buildenv_script, 'tools/appimage_')
         env:
-          GPG_PRIVATE_KEY: ${{ secrets.DASCHUER_AT_MIXXX_DOT_ORG_GPG_PRIVATE_KEY }}
+          GPG_PRIVATE_KEY: ${{ secrets.DASCHUER_AT_MUXXX_DOT_ORG_GPG_PRIVATE_KEY }}
         run: |
           if [ -n "${GPG_PRIVATE_KEY}" ]; then
             printf '%s' "${GPG_PRIVATE_KEY}" | gpg --batch --import
-            echo "MIXXX_APPIMAGE_SIGN=ON" >> "${GITHUB_ENV}"
+            echo "MUXXX_APPIMAGE_SIGN=ON" >> "${GITHUB_ENV}"
           fi
 
       - name: "Package"
@@ -674,7 +595,7 @@ jobs:
         # (e.g. the ld.so assertion a broken linker produces, or missing
         # bundled libraries) that a build-only pipeline cannot see.  The
         # runner has no display, so --version may exit non-zero after
-        # initializing Qt — reaching Mixxx startup is what matters.
+        # initializing Qt — reaching Muxxx startup is what matters.
         if: matrix.cpack_generator == 'AppImage'
         run: |
           # The AppImage does not bundle libpipewire (it is excluded), so the
@@ -691,8 +612,8 @@ jobs:
             cat /tmp/smoke.log
             exit 1
           fi
-          if ! grep -qE "Mixxx [0-9]|Using preferences|Selected Qt style|ConfigObject:" /tmp/smoke.log; then
-            echo "FAIL: AppImage did not reach Mixxx startup (rc=${rc})"
+          if ! grep -qE "Muxxx [0-9]|Using preferences|Selected Qt style|ConfigObject:" /tmp/smoke.log; then
+            echo "FAIL: AppImage did not reach Muxxx startup (rc=${rc})"
             cat /tmp/smoke.log
             exit 1
           fi
@@ -708,7 +629,7 @@ jobs:
       - name: "[Ubuntu] Import DEB package maintainer GPG key"
         if: matrix.name == 'Ubuntu 24.04' && env.GPG_PRIVATE_KEY != null
         env:
-          GPG_PRIVATE_KEY: ${{ secrets.DASCHUER_AT_MIXXX_DOT_ORG_GPG_PRIVATE_KEY }}
+          GPG_PRIVATE_KEY: ${{ secrets.DASCHUER_AT_MUXXX_DOT_ORG_GPG_PRIVATE_KEY }}
         run: gpg --import <(echo "$GPG_PRIVATE_KEY")
 
       - name: "[Ubuntu] Set up for Launchpad PPA SSH upload"
@@ -737,13 +658,13 @@ jobs:
         if: matrix.name == 'Ubuntu 24.04'
         run: |
           if [[ "${{ inputs.ref }}" == "refs/heads/main" ]] && [[ "${{ github.repository }}" == "mixxxdj/mixxx" ]]; then
-            CPACK_ARGS="-D DEB_UPLOAD_PPA=ssh-ppa:mixxx/nightlies"
+            CPACK_ARGS="-D DEB_UPLOAD_PPA=ssh-ppa:muxxx/nightlies"
           elif [[ "${{ inputs.ref }}" == "refs/heads/2.6" ]] && [[ "${{ github.repository }}" == "mixxxdj/mixxx" ]]; then
-            CPACK_ARGS="-D DEB_UPLOAD_PPA=ssh-ppa:mixxx/mixxxbetas"
+            CPACK_ARGS="-D DEB_UPLOAD_PPA=ssh-ppa:muxxx/muxxxbetas"
           elif [[ "${{ inputs.ref }}" =~ ^refs/tags/[0-9]+\.[0-9]+\.[0-9]+$ ]] && [[ "${{ github.repository }}" == "mixxxdj/mixxx" ]]; then
-            CPACK_ARGS="-D DEB_UPLOAD_PPA=ssh-ppa:mixxx/mixxx"
+            CPACK_ARGS="-D DEB_UPLOAD_PPA=ssh-ppa:muxxx/muxxx"
           elif [[ "${{ inputs.ref }}" == "refs/heads/2.5" ]] && [[ "${{ github.repository }}" == "mixxxdj/mixxx" ]]; then
-            CPACK_ARGS="-D DEB_UPLOAD_PPA=ssh-ppa:mixxx/mixxxpatches"
+            CPACK_ARGS="-D DEB_UPLOAD_PPA=ssh-ppa:muxxx/muxxxpatches"
           else
             # only build the source DEB, do not upload
             CPACK_ARGS="-D DEB_SOURCEPKG=ON"
@@ -769,8 +690,8 @@ jobs:
           azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
           azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
           endpoint: https://weu.codesigning.azure.net/
-          trusted-signing-account-name: mixxx
-          certificate-profile-name: mixxx
+          trusted-signing-account-name: muxxx
+          certificate-profile-name: muxxx
           files-folder: build
           files-folder-filter: msi
           file-digest: SHA256
@@ -792,9 +713,9 @@ jobs:
         run: >
           if [[ "${{ inputs.ref }}" =~ ^refs/tags/.* ]];
           then
-            export DEPLOY_PATH='releases/{git_describe}/mixxx-{git_describe}-{package_slug}{ext}';
+            export DEPLOY_PATH='releases/{git_describe}/muxxx-{git_describe}-{package_slug}{ext}';
           else
-            export DEPLOY_PATH='snapshots/{git_branch}/mixxx-{git_describe}-{package_slug}{ext}';
+            export DEPLOY_PATH='snapshots/{git_branch}/muxxx-{git_describe}-{package_slug}{ext}';
           fi;
           python3 tools/deploy.py prepare-deployment
           --slug '${{ matrix.artifacts_slug }}'
@@ -816,7 +737,7 @@ jobs:
       # https://github.com/actions/cache/issues/531
       - name: "[Windows] Install rsync and openssh"
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MIXXX_DOT_ORG_KEY }}
+          SSH_PRIVATE_KEY: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY }}
         if: runner.os == 'Windows' && inputs.publish && env.SSH_PRIVATE_KEY != null
         run: |
           if (Test-Path "C:\msys64\usr\bin") {
@@ -856,7 +777,7 @@ jobs:
         shell: bash
         env:
           SSH_AUTH_SOCK: /tmp/ssh_agent.sock
-          SSH_PRIVATE_KEY: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MIXXX_DOT_ORG_KEY }}
+          SSH_PRIVATE_KEY: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY }}
           SSH_HOST: downloads-hostgator.mixxx.org
         run: |
           ssh-agent -a $SSH_AUTH_SOCK > /dev/null
@@ -865,7 +786,7 @@ jobs:
           ssh-keyscan "${SSH_HOST}" >> "${HOME}/.ssh/known_hosts"
           echo "SSH_AUTH_SOCK=${SSH_AUTH_SOCK}" >> "${GITHUB_ENV}"
 
-      - name: "[Android/macOS/Windows] Upload build to downloads.mixxx.org"
+      - name: "[macOS/Windows] Upload build to downloads.mixxx.org"
         # Skip deploying Ubuntu builds to downloads.mixxx.org (these are
         # deployed to the PPA) and the AppImage (published via appimage.yml).
         if: matrix.cpack_generator != 'AppImage' && startsWith(matrix.artifacts_slug, 'ubuntu') != true && inputs.publish && env.SSH_AUTH_SOCK != null
@@ -874,7 +795,7 @@ jobs:
         env:
           DESTDIR: public_html/downloads
           SSH_HOST: downloads-hostgator.mixxx.org
-          SSH_USER: mixxx
+          SSH_USER: muxxx
 
       # Workaround for https://github.com/actions/cache/issues/531
       - name: Use system tar & zstd from Chocolatey for caching
@@ -913,7 +834,6 @@ jobs:
         run: |
           rm -rf /host/opt/hostedtoolcache/CodeQL
           rm -rf /host/opt/hostedtoolcache/go
-          rm -rf /host/usr/local/lib/android
           rm -rf /host/usr/local/.ghcup
           rm -rf /host/usr/local/share/powershell
           rm -rf /host/usr/share/swift
@@ -936,7 +856,7 @@ jobs:
       - name: "Build Flatpak"
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
-          manifest-path: packaging/flatpak/org.mixxx.Mixxx.yaml
+          manifest-path: packaging/flatpak/org.muxxx.Muxxx.yaml
           arch: ${{ matrix.variant.arch }}
           build-bundle: false
           upload-artifact: false
@@ -950,25 +870,25 @@ jobs:
           flatpak build-bundle repo \
             --arch=${{ matrix.variant.arch }} \
             --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
-            Mixxx-${GIT_DESC}-${{ matrix.variant.arch }}.flatpak org.mixxx.Mixxx
+            Muxxx-${GIT_DESC}-${{ matrix.variant.arch }}.flatpak org.muxxx.Muxxx
 
       - name: "Create Debug extension"
         run: |
           flatpak build-bundle repo \
             --arch=${{ matrix.variant.arch }} \
-            --runtime Mixxx-${GIT_DESC}-${{ matrix.variant.arch }}.Debug.flatpak org.mixxx.Mixxx.Debug
+            --runtime Muxxx-${GIT_DESC}-${{ matrix.variant.arch }}.Debug.flatpak org.muxxx.Muxxx.Debug
 
       - name: "Upload Flatpak bundle"
         uses: actions/upload-artifact@v7.0.2
         with:
           archive: "false"
-          path: Mixxx-${{ env.GIT_DESC }}-${{ matrix.variant.arch }}.flatpak
+          path: Muxxx-${{ env.GIT_DESC }}-${{ matrix.variant.arch }}.flatpak
 
       - name: "Upload Debug extension"
         uses: actions/upload-artifact@v7.0.2
         with:
           archive: "false"
-          path: Mixxx-${{ env.GIT_DESC }}-${{ matrix.variant.arch }}.Debug.flatpak
+          path: Muxxx-${{ env.GIT_DESC }}-${{ matrix.variant.arch }}.Debug.flatpak
 
   update_manifest:
     name: "Update manifest file on download server"
@@ -1009,14 +929,14 @@ jobs:
           --dest-url 'https://downloads.mixxx.org'
         env:
           JOB_DATA: ${{ toJSON(needs.build) }}
-          SSH_PASSWORD: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MIXXX_DOT_ORG_KEY_PASSWORD }}
+          SSH_PASSWORD: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY_PASSWORD }}
 
       - name: "Set up SSH Agent"
         if: inputs.publish && env.SSH_PRIVATE_KEY != null  && env.MANIFEST_DIRTY != null && env.MANIFEST_DIRTY != '0'
         shell: bash
         env:
           SSH_AUTH_SOCK: /tmp/ssh_agent.sock
-          SSH_PRIVATE_KEY: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MIXXX_DOT_ORG_KEY }}
+          SSH_PRIVATE_KEY: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY }}
           SSH_HOST: downloads-hostgator.mixxx.org
         run: |
           ssh-agent -a $SSH_AUTH_SOCK > /dev/null
@@ -1032,7 +952,7 @@ jobs:
         env:
           DESTDIR: public_html/downloads
           SSH_HOST: downloads-hostgator.mixxx.org
-          SSH_USER: mixxx
+          SSH_USER: muxxx
 
       - name: "Trigger Netlify build"
         if: env.NETLIFY_BUILD_HOOK != null && env.MANIFEST_DIRTY != null && env.MANIFEST_DIRTY != '0'

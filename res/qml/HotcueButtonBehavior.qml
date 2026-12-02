@@ -1,5 +1,5 @@
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 
 Skin.ControlProxyButtonBehavior {
@@ -20,14 +20,14 @@ Skin.ControlProxyButtonBehavior {
     key: "hotcue_" + root.hotcueNumber + "_activate"
     displayKey: "hotcue_" + root.hotcueNumber + "_status"
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: colorProxy
 
         group: root.group
         key: "hotcue_" + root.hotcueNumber + "_color"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: statusProxy
 
         group: root.group

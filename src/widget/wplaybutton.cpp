@@ -6,7 +6,7 @@
 #include "moc_wplaybutton.cpp"
 #include "widget/hotcuedrag.h"
 
-using namespace mixxx::hotcuedrag;
+using namespace muxxx::hotcuedrag;
 
 WPlayButton::WPlayButton(QWidget* pParent, const QString& group)
         : WPushButton(pParent),

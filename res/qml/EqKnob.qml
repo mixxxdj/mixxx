@@ -1,5 +1,5 @@
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 import "Theme"
 
@@ -28,7 +28,7 @@ Rectangle {
         height: 36
         width: 36
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: statusControl
 
         group: root.statusGroup

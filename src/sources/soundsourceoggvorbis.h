@@ -9,7 +9,7 @@
 
 QT_FORWARD_DECLARE_CLASS(QFile);
 
-namespace mixxx {
+namespace muxxx {
 
 class SoundSourceOggVorbis final : public SoundSource {
   public:
@@ -61,4 +61,4 @@ class SoundSourceProviderOggVorbis : public SoundSourceProvider {
     }
 };
 
-} // namespace mixxx
+} // namespace muxxx

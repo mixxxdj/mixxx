@@ -11,7 +11,7 @@
 #include <QtDebug>
 
 #include "engine/sync/synccontrol.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "test/mockedenginebackendtest.h"
 
 class SyncControlTest : public MockedEngineBackendTest {
@@ -21,13 +21,13 @@ TEST_F(SyncControlTest, TestDetermineBpmMultiplier) {
     EXPECT_EQ(SyncControl::kBpmUnity,
             m_pChannel1->getEngineBuffer()
                     ->m_pSyncControl->determineBpmMultiplier(
-                            mixxx::Bpm(70), mixxx::Bpm(80)));
+                            muxxx::Bpm(70), muxxx::Bpm(80)));
     EXPECT_EQ(SyncControl::kBpmHalve,
             m_pChannel1->getEngineBuffer()
                     ->m_pSyncControl->determineBpmMultiplier(
-                            mixxx::Bpm(70), mixxx::Bpm(160)));
+                            muxxx::Bpm(70), muxxx::Bpm(160)));
     EXPECT_EQ(SyncControl::kBpmDouble,
             m_pChannel1->getEngineBuffer()
                     ->m_pSyncControl->determineBpmMultiplier(
-                            mixxx::Bpm(70), mixxx::Bpm(40)));
+                            muxxx::Bpm(70), muxxx::Bpm(40)));
 }

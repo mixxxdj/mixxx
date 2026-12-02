@@ -12,7 +12,7 @@
 #include "util/assert.h"
 #include "util/parented_ptr.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 namespace {
@@ -85,4 +85,4 @@ void QmlSidebarModelProxy::slotShowTrackModel(std::shared_ptr<QmlLibraryTrackLis
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

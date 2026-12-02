@@ -7,16 +7,16 @@ if(NOT Protobuf_FOUND)
   find_package(Protobuf MODULE REQUIRED)
 endif()
 
-add_library(mixxx-proto OBJECT)
+add_library(muxxx-proto OBJECT)
 
 if(TARGET protobuf::libprotobuf-lite)
-  target_link_libraries(mixxx-proto PUBLIC protobuf::libprotobuf-lite)
+  target_link_libraries(muxxx-proto PUBLIC protobuf::libprotobuf-lite)
 elseif(TARGET protobuf::libprotobuf)
-  target_link_libraries(mixxx-proto PUBLIC protobuf::libprotobuf)
+  target_link_libraries(muxxx-proto PUBLIC protobuf::libprotobuf)
 else()
   message(
     FATAL_ERROR
-    "Protobuf or Protobuf-lite libraries are required to compile Mixxx."
+    "Protobuf or Protobuf-lite libraries are required to compile Muxxx."
   )
 endif()
 
@@ -25,12 +25,12 @@ if(EMSCRIPTEN)
   #   wasm-ld: error: --shared-memory is disallowed by keys.pb.cc.o
   #   because it was not compiled with 'atomics' or 'bulk-memory' features.
   # See https://groups.google.com/g/emscripten-discuss/c/G4nwFprZFYo
-  target_compile_options(mixxx-proto PRIVATE -pthread)
+  target_compile_options(muxxx-proto PRIVATE -pthread)
 endif()
 
 protobuf_generate(
   LANGUAGE cpp
-  TARGET mixxx-proto
+  TARGET muxxx-proto
   PROTOS
     beats.proto
     headers.proto

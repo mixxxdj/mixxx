@@ -12,7 +12,7 @@ namespace {
 
 constexpr std::size_t kUnorderedCollectionMinCapacity = 1024;
 
-const mixxx::Logger kLogger("GlobalTrackCache");
+const muxxx::Logger kLogger("GlobalTrackCache");
 
 //static
 GlobalTrackCache* volatile s_pInstance = nullptr;
@@ -152,7 +152,7 @@ QSet<TrackId> GlobalTrackCacheLocker::getCachedTrackIds() const {
 }
 
 GlobalTrackCacheResolver::GlobalTrackCacheResolver(
-        mixxx::FileAccess fileAccess,
+        muxxx::FileAccess fileAccess,
         bool temporary)
         : m_lookupResult(GlobalTrackCacheLookupResult::None) {
     DEBUG_ASSERT(m_pInstance);
@@ -165,7 +165,7 @@ GlobalTrackCacheResolver::GlobalTrackCacheResolver(
 }
 
 GlobalTrackCacheResolver::GlobalTrackCacheResolver(
-        mixxx::FileAccess fileAccess,
+        muxxx::FileAccess fileAccess,
         TrackId trackId)
         : m_lookupResult(GlobalTrackCacheLookupResult::None) {
     DEBUG_ASSERT(m_pInstance);
@@ -326,7 +326,7 @@ void GlobalTrackCache::relocateTracks(
             ++i) {
         const QString oldCanonicalLocation = i->first;
         Track* plainPtr = i->second->getPlainPtr();
-        const mixxx::FileInfo fileInfo = plainPtr->getFileInfo();
+        const muxxx::FileInfo fileInfo = plainPtr->getFileInfo();
         TrackRef trackRef = TrackRef::fromFileInfo(fileInfo, plainPtr->getId());
         if (!trackRef.hasCanonicalLocation() && trackRef.hasId() && pRelocator) {
             auto relocatedFileAccess = pRelocator->relocateCachedTrack(trackRef.getId());
@@ -569,7 +569,7 @@ TrackPointer GlobalTrackCache::revive(
 
 void GlobalTrackCache::resolve(
         GlobalTrackCacheResolver* /*in/out*/ pCacheResolver,
-        mixxx::FileAccess /*in*/ fileAccess,
+        muxxx::FileAccess /*in*/ fileAccess,
         TrackId trackId) {
     DEBUG_ASSERT(pCacheResolver);
     // Primary lookup by id (if available)
@@ -716,7 +716,7 @@ void GlobalTrackCache::resolve(
 
 void GlobalTrackCache::resolveTemporary(
         GlobalTrackCacheResolver* /*in/out*/ pCacheResolver,
-        mixxx::FileAccess /*in*/ fileAccess) {
+        muxxx::FileAccess /*in*/ fileAccess) {
     DEBUG_ASSERT(pCacheResolver);
 
     TrackPointer pTrack;

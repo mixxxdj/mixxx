@@ -6,7 +6,7 @@ namespace {
 const QString backendTypeNameAudioUnit = QStringLiteral("AudioUnit");
 const QString backendTypeNameLV2 = QStringLiteral("LV2");
 // QString::tr requires const char[] rather than QString
-//: Backend type for effects that are built into Mixxx.
+//: Backend type for effects that are built into Muxxx.
 constexpr char backendTypeNameBuiltIn[] = QT_TRANSLATE_NOOP("EffectsBackend", "Built-In");
 //: Backend type for effects were the backend is unknown.
 constexpr char backendTypeNameUnknown[] = QT_TRANSLATE_NOOP("EffectsBackend", "Unknown");

@@ -24,8 +24,8 @@ SoundDevicePipewire::SoundDevicePipewire(UserSettingsPointer pConfig,
     m_deviceId.name = name.data();
     m_deviceId.deviceIndex = id;
     m_strDisplayName = QString::fromUtf8(name);
-    m_numInputChannels = mixxx::audio::ChannelCount(0);
-    m_numOutputChannels = mixxx::audio::ChannelCount(0);
+    m_numInputChannels = muxxx::audio::ChannelCount(0);
+    m_numOutputChannels = muxxx::audio::ChannelCount(0);
     m_sampleRate = getDefaultSampleRate();
 }
 
@@ -124,13 +124,13 @@ void SoundDevicePipewire::writeInput(
     }
 }
 
-mixxx::audio::SampleRate SoundDevicePipewire::getDefaultSampleRate() const {
+muxxx::audio::SampleRate SoundDevicePipewire::getDefaultSampleRate() const {
     auto defaultSampleRate = m_pEnumerator->getDefaultSampleRate();
     if (defaultSampleRate.isValid()) {
         return defaultSampleRate;
     }
 
-    return SoundManagerConfig::kMixxxDefaultSampleRate;
+    return SoundManagerConfig::kMuxxxDefaultSampleRate;
 }
 
 QString SoundDevicePipewire::getChannelString(ChannelGroup channelGroup, bool input) const {

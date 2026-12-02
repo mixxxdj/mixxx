@@ -14,7 +14,7 @@ class EncoderFdkAac : public Encoder {
     EncoderFdkAac(EncoderCallback* pCallback);
     virtual ~EncoderFdkAac();
 
-    int initEncoder(mixxx::audio::SampleRate sampleRate,
+    int initEncoder(muxxx::audio::SampleRate sampleRate,
             QString* pUserErrorMessage) override;
     void encodeBuffer(const CSAMPLE* samples, const std::size_t bufferSize) override;
     void updateMetaData(const QString& artist,
@@ -207,7 +207,7 @@ class EncoderFdkAac : public Encoder {
     int m_aacAot;
     int m_bitrate;
     int m_channels;
-    mixxx::audio::SampleRate m_sampleRate;
+    muxxx::audio::SampleRate m_sampleRate;
     EncoderCallback* m_pCallback;
     std::unique_ptr<QLibrary> m_pLibrary;
     FIFO<SAMPLE>* m_pInputFifo;

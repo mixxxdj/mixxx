@@ -1,5 +1,5 @@
 import ".." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 
 Skin.EmbeddedText {
@@ -31,7 +31,7 @@ Skin.EmbeddedText {
         }
 
         const sign = value < 0 ? "-" : "";
-        return sign + Mixxx.DurationFormatter.format(Math.abs(value), root.mode);
+        return sign + Muxxx.DurationFormatter.format(Math.abs(value), root.mode);
     }
 
     text: {
@@ -47,13 +47,13 @@ Skin.EmbeddedText {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: durationControl
 
         group: root.group
         key: "duration"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: playPositionControl
 
         group: root.group

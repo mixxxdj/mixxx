@@ -18,14 +18,14 @@
 
 WPushButton::WPushButton(QWidget* pParent)
         : WWidget(pParent),
-          m_leftButtonMode(mixxx::control::ButtonMode::Push),
-          m_rightButtonMode(mixxx::control::ButtonMode::Push) {
+          m_leftButtonMode(muxxx::control::ButtonMode::Push),
+          m_rightButtonMode(muxxx::control::ButtonMode::Push) {
     setStates(0);
 }
 
 WPushButton::WPushButton(QWidget* pParent,
-        mixxx::control::ButtonMode leftButtonMode,
-        mixxx::control::ButtonMode rightButtonMode)
+        muxxx::control::ButtonMode leftButtonMode,
+        muxxx::control::ButtonMode rightButtonMode)
         : WWidget(pParent),
           m_leftButtonMode(leftButtonMode),
           m_rightButtonMode(rightButtonMode) {
@@ -143,7 +143,7 @@ void WPushButton::setup(const QDomNode& node, const SkinContext& context) {
 
     if (leftConnection) {
         bool leftClickForcePush = context.selectBool(node, "LeftClickIsPushButton", false);
-        m_leftButtonMode = mixxx::control::ButtonMode::Push;
+        m_leftButtonMode = muxxx::control::ButtonMode::Push;
         if (!leftClickForcePush) {
             const ConfigKey& configKey = leftConnection->getKey();
             ControlPushButton* p = qobject_cast<ControlPushButton*>(
@@ -155,18 +155,18 @@ void WPushButton::setup(const QDomNode& node, const SkinContext& context) {
         if (leftConnection->getEmitOption() &
                 ControlParameterWidgetConnection::EMIT_DEFAULT) {
             switch (m_leftButtonMode) {
-            case mixxx::control::ButtonMode::Push:
-            case mixxx::control::ButtonMode::PowerWindow:
+            case muxxx::control::ButtonMode::Push:
+            case muxxx::control::ButtonMode::PowerWindow:
                 leftConnection->setEmitOption(
                         ControlParameterWidgetConnection::EMIT_ON_PRESS_AND_RELEASE);
                 break;
-            case mixxx::control::ButtonMode::LongPressLatching:
+            case muxxx::control::ButtonMode::LongPressLatching:
                 leftConnection->setEmitOption(
                         ControlParameterWidgetConnection::EMIT_ON_PRESS_AND_RELEASE);
                 m_pLongPressLatching = std::make_unique<LongPressLatching>(this);
                 break;
-            case mixxx::control::ButtonMode::Toggle:
-            case mixxx::control::ButtonMode::Trigger:
+            case muxxx::control::ButtonMode::Toggle:
+            case muxxx::control::ButtonMode::Trigger:
             default:
                 leftConnection->setEmitOption(
                         ControlParameterWidgetConnection::EMIT_ON_PRESS);
@@ -190,16 +190,16 @@ void WPushButton::setup(const QDomNode& node, const SkinContext& context) {
     if (!m_rightConnections.empty()) {
         auto& rightConnection = m_rightConnections[0];
         bool rightClickForcePush = context.selectBool(node, "RightClickIsPushButton", false);
-        m_rightButtonMode = mixxx::control::ButtonMode::Push;
+        m_rightButtonMode = muxxx::control::ButtonMode::Push;
         if (!rightClickForcePush) {
             const ConfigKey configKey = rightConnection->getKey();
             ControlPushButton* p = qobject_cast<ControlPushButton*>(
                     ControlObject::getControl(configKey));
             if (p) {
                 m_rightButtonMode = p->getButtonMode();
-                if (m_rightButtonMode != mixxx::control::ButtonMode::Push &&
-                        m_rightButtonMode != mixxx::control::ButtonMode::Toggle &&
-                        m_rightButtonMode != mixxx::control::ButtonMode::Trigger) {
+                if (m_rightButtonMode != muxxx::control::ButtonMode::Push &&
+                        m_rightButtonMode != muxxx::control::ButtonMode::Toggle &&
+                        m_rightButtonMode != muxxx::control::ButtonMode::Trigger) {
                     SKIN_WARNING(node,
                             context,
                             "WPushButton::setup: Connecting a Pushbutton not "
@@ -213,14 +213,14 @@ void WPushButton::setup(const QDomNode& node, const SkinContext& context) {
         if (rightConnection->getEmitOption() &
                 ControlParameterWidgetConnection::EMIT_DEFAULT) {
             switch (m_rightButtonMode) {
-            case mixxx::control::ButtonMode::Push:
-            case mixxx::control::ButtonMode::PowerWindow:
-            case mixxx::control::ButtonMode::LongPressLatching:
+            case muxxx::control::ButtonMode::Push:
+            case muxxx::control::ButtonMode::PowerWindow:
+            case muxxx::control::ButtonMode::LongPressLatching:
                 rightConnection->setEmitOption(
                         ControlParameterWidgetConnection::EMIT_ON_PRESS_AND_RELEASE);
                 break;
-            case mixxx::control::ButtonMode::Toggle:
-            case mixxx::control::ButtonMode::Trigger:
+            case muxxx::control::ButtonMode::Toggle:
+            case muxxx::control::ButtonMode::Trigger:
             default:
                 rightConnection->setEmitOption(
                         ControlParameterWidgetConnection::EMIT_ON_PRESS);
@@ -379,7 +379,7 @@ void WPushButton::mousePressEvent(QMouseEvent * e) {
     const bool leftClick = e->button() == Qt::LeftButton;
     const bool rightClick = e->button() == Qt::RightButton;
 
-    if (m_leftButtonMode == mixxx::control::ButtonMode::PowerWindow && m_iNoStates == 2) {
+    if (m_leftButtonMode == muxxx::control::ButtonMode::PowerWindow && m_iNoStates == 2) {
         if (leftClick) {
             m_clickTimer.setSingleShot(true);
             m_clickTimer.start(ControlPushButtonBehavior::kPowerWindowTimeMillis);
@@ -396,8 +396,8 @@ void WPushButton::mousePressEvent(QMouseEvent * e) {
     if (rightClick) {
         // This is the secondary button function always a Pushbutton
         // due the lack of visual feedback we do not allow a toggle function
-        if (m_rightButtonMode == mixxx::control::ButtonMode::Push ||
-                m_rightButtonMode == mixxx::control::ButtonMode::Trigger ||
+        if (m_rightButtonMode == muxxx::control::ButtonMode::Push ||
+                m_rightButtonMode == muxxx::control::ButtonMode::Trigger ||
                 m_iNoStates == 1) {
             m_bPressed = true;
             setControlParameterRightDown(1.0);
@@ -409,7 +409,7 @@ void WPushButton::mousePressEvent(QMouseEvent * e) {
     if (leftClick) {
         m_bPressed = true;
         double emitValue;
-        if (m_leftButtonMode == mixxx::control::ButtonMode::Push || m_iNoStates == 1) {
+        if (m_leftButtonMode == muxxx::control::ButtonMode::Push || m_iNoStates == 1) {
             // This is either forced to behave like a push button on left-click
             // or this is a push button.
             emitValue = 1.0;
@@ -420,7 +420,7 @@ void WPushButton::mousePressEvent(QMouseEvent * e) {
             if (!util_isnan(emitValue) && m_iNoStates > 0) {
                 emitValue = static_cast<int>(emitValue + 1.0) % m_iNoStates;
             }
-            if (m_leftButtonMode == mixxx::control::ButtonMode::LongPressLatching) {
+            if (m_leftButtonMode == muxxx::control::ButtonMode::LongPressLatching) {
                 m_clickTimer.setSingleShot(true);
                 m_clickTimer.start(ControlPushButtonBehavior::kLongPressLatchingTimeMillis);
                 if (oldValue == 0.0 && m_pLongPressLatching) {
@@ -476,7 +476,7 @@ void WPushButton::mouseReleaseEvent(QMouseEvent * e) {
         m_pLongPressLatching->stop();
     }
 
-    if (m_leftButtonMode == mixxx::control::ButtonMode::PowerWindow && m_iNoStates == 2) {
+    if (m_leftButtonMode == muxxx::control::ButtonMode::PowerWindow && m_iNoStates == 2) {
         if (leftClick) {
             const bool rightButtonDown = QApplication::mouseButtons() & Qt::RightButton;
             if (m_bPressed && !m_clickTimer.isActive() && !rightButtonDown) {
@@ -497,7 +497,7 @@ void WPushButton::mouseReleaseEvent(QMouseEvent * e) {
         // due the lack of visual feedback we do not allow a toggle
         // function
         m_bPressed = false;
-        if (m_rightButtonMode == mixxx::control::ButtonMode::Push || m_iNoStates == 1) {
+        if (m_rightButtonMode == muxxx::control::ButtonMode::Push || m_iNoStates == 1) {
             setControlParameterRightUp(0.0);
         }
         restyleAndRepaint();
@@ -507,11 +507,11 @@ void WPushButton::mouseReleaseEvent(QMouseEvent * e) {
     if (leftClick) {
         m_bPressed = false;
         double emitValue = getControlParameterLeft();
-        if (m_leftButtonMode == mixxx::control::ButtonMode::Push || m_iNoStates == 1) {
+        if (m_leftButtonMode == muxxx::control::ButtonMode::Push || m_iNoStates == 1) {
             // This is a Pushbutton
             emitValue = 0.0;
         } else {
-            if (m_leftButtonMode == mixxx::control::ButtonMode::LongPressLatching &&
+            if (m_leftButtonMode == muxxx::control::ButtonMode::LongPressLatching &&
                     m_clickTimer.isActive() && emitValue >= 1.0) {
                 // revert toggle if button is released too early
                 if (!util_isnan(emitValue) && m_iNoStates > 0) {

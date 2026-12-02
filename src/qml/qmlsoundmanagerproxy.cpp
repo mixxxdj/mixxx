@@ -11,7 +11,7 @@
 #include "util/assert.h"
 #include "util/scopedoverridecursor.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 namespace {
@@ -32,8 +32,8 @@ SoundDeviceId QmlSoundDeviceProxy::getDeviceId() const {
 }
 
 QmlSoundDeviceConnectionList QmlSoundInputDeviceProxy::connections(
-        mixxx::qml::QmlSoundManagerProxy* manager) {
-    DEBUG_ASSERT(qml_owned_ptr<mixxx::qml::QmlSoundManagerProxy>(manager));
+        muxxx::qml::QmlSoundManagerProxy* manager) {
+    DEBUG_ASSERT(qml_owned_ptr<muxxx::qml::QmlSoundManagerProxy>(manager));
     QmlSoundDeviceConnectionList connections;
 
     auto pManager = manager->internal();
@@ -50,8 +50,8 @@ QmlSoundDeviceConnectionList QmlSoundInputDeviceProxy::connections(
 }
 
 QmlSoundDeviceConnectionList QmlSoundOutputDeviceProxy::connections(
-        mixxx::qml::QmlSoundManagerProxy* manager) {
-    DEBUG_ASSERT(qml_owned_ptr<mixxx::qml::QmlSoundManagerProxy>(manager));
+        muxxx::qml::QmlSoundManagerProxy* manager) {
+    DEBUG_ASSERT(qml_owned_ptr<muxxx::qml::QmlSoundManagerProxy>(manager));
     QmlSoundDeviceConnectionList connections;
 
     auto pManager = manager->internal();
@@ -182,12 +182,12 @@ uint32_t QmlSoundManagerProxy::getSampleRate() const {
 }
 
 void QmlSoundManagerProxy::setSampleRate(uint32_t sampleRate) {
-    m_config.setSampleRate(mixxx::audio::SampleRate(sampleRate));
+    m_config.setSampleRate(muxxx::audio::SampleRate(sampleRate));
 }
 
 QList<uint32_t> QmlSoundManagerProxy::getSampleRates(const QString& filterAPI) const {
     QList<uint32_t> sampleRatesU32;
-    const QList<mixxx::audio::SampleRate> sampleRates = m_pSoundManager->getSampleRates(filterAPI);
+    const QList<muxxx::audio::SampleRate> sampleRates = m_pSoundManager->getSampleRates(filterAPI);
     for (const auto& sampleRate : sampleRates) {
         if (sampleRate.isValid()) {
             sampleRatesU32.append(sampleRate);
@@ -222,7 +222,7 @@ void QmlSoundManagerProxy::addOutput(QmlSoundOutputDeviceProxy* device,
     m_config.addOutput(device->getDeviceId(),
             AudioOutput(static_cast<AudioPathType>(type),
                     channelGroup,
-                    mixxx::audio::ChannelCount::stereo(),
+                    muxxx::audio::ChannelCount::stereo(),
                     index));
 }
 
@@ -236,7 +236,7 @@ void QmlSoundManagerProxy::addInput(QmlSoundInputDeviceProxy* device,
     m_config.addInput(device->getDeviceId(),
             AudioInput(static_cast<AudioPathType>(type),
                     channelGroup,
-                    mixxx::audio::ChannelCount::stereo(),
+                    muxxx::audio::ChannelCount::stereo(),
                     index));
 }
 
@@ -262,4 +262,4 @@ void QmlSoundManagerProxy::commit() {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

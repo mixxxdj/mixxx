@@ -11,7 +11,7 @@
 
 class QNetworkAccessManager;
 
-namespace mixxx {
+namespace muxxx {
 
 namespace network {
 
@@ -137,7 +137,7 @@ class WebTask : public NetworkTask {
     void networkError(
             QNetworkReply::NetworkError errorCode,
             const QString& errorString,
-            const mixxx::network::WebResponseWithContent& responseWithContent);
+            const muxxx::network::WebResponseWithContent& responseWithContent);
 
   public slots:
     void slotStart(
@@ -230,8 +230,8 @@ class WebTask : public NetworkTask {
 
 } // namespace network
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_METATYPE(mixxx::network::WebResponse);
+Q_DECLARE_METATYPE(muxxx::network::WebResponse);
 
-Q_DECLARE_METATYPE(mixxx::network::WebResponseWithContent);
+Q_DECLARE_METATYPE(muxxx::network::WebResponseWithContent);

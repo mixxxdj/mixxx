@@ -6,7 +6,7 @@
 
 #include <id3tag.h>
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -109,7 +109,7 @@ bool isUnrecoverableError(mad_error error) {
     return (MAD_ERROR_NONE != error) && !MAD_RECOVERABLE(error);
 }
 
-#ifndef MIXXX_DEBUG_ASSERTIONS_ENABLED
+#ifndef MUXXX_DEBUG_ASSERTIONS_ENABLED
 [[maybe_unused]]
 #endif
 bool hasUnrecoverableError(const mad_stream* pMadStream) {
@@ -233,7 +233,7 @@ SoundSource::OpenResult SoundSourceMp3::tryOpen(
     m_pFileData = m_file.map(0, m_fileSize);
     // NOTE(uklotzde): If the file disappears unexpectedly while mapped
     // a SIGBUS error might occur that is not handled and will terminate
-    // Mixxx immediately. This behavior is documented in the manpage of
+    // Muxxx immediately. This behavior is documented in the manpage of
     // mmap(). It has already appeared due to hardware errors and is
     // described in the following bug report:
     // https://github.com/mixxxdj/mixxx/issues/8011
@@ -267,10 +267,10 @@ SoundSource::OpenResult SoundSourceMp3::tryOpen(
     // first frame uncoditionally, to not have these extra portion of silence
     // in the track. This has the issue that with files without this frame real
     // samples are dropped.
-    // Since this issue exists since the early days of Mixxx the analysis data
+    // Since this issue exists since the early days of Muxxx the analysis data
     // is affected by the offset. Fixing this without fixing the analysis data
     // will silently invalidate analysis, cues and loops.
-    // Note: A relates issue with not accurate seeks has been fixed in Mixxx 2.1.0 2015
+    // Note: A relates issue with not accurate seeks has been fixed in Muxxx 2.1.0 2015
     // https://github.com/mixxxdj/mixxx/pull/411
     bool mp3InfoTagSkipped = false;
 
@@ -436,7 +436,7 @@ SoundSource::OpenResult SoundSourceMp3::tryOpen(
 
         kLogger.warning() << "MP3 files with varying sample rate are not supported!";
         kLogger.warning() << "Since this happens most likely due to a corrupt file";
-        kLogger.warning() << "Mixxx tries to plays it with the most common sample rate for this file";
+        kLogger.warning() << "Muxxx tries to plays it with the most common sample rate for this file";
     }
 
     // Initialize the AudioSource
@@ -742,7 +742,7 @@ ReadableSampleFrames SoundSourceMp3::readSampleFramesClamped(
 
 #ifndef QT_NO_DEBUG_OUTPUT
             const auto madFrameChannelCount =
-                    mixxx::audio::ChannelCount{MAD_NCHANNELS(&m_madFrame.header)};
+                    muxxx::audio::ChannelCount{MAD_NCHANNELS(&m_madFrame.header)};
             if (madFrameChannelCount != getSignalInfo().getChannelCount()) {
                 kLogger.warning() << "MP3 frame header with mismatching number of channels"
                                   << madFrameChannelCount << "<>" << getSignalInfo().getChannelCount()
@@ -755,7 +755,7 @@ ReadableSampleFrames SoundSourceMp3::readSampleFramesClamped(
             mad_synth_frame(&m_madSynth, &m_madFrame);
 #ifndef QT_NO_DEBUG_OUTPUT
             const auto madSynthSampleRate =
-                    mixxx::audio::SampleRate{m_madSynth.pcm.samplerate};
+                    muxxx::audio::SampleRate{m_madSynth.pcm.samplerate};
             if (madSynthSampleRate != getSignalInfo().getSampleRate()) {
                 kLogger.warning() << "Reading MP3 data with different sample rate"
                                   << madSynthSampleRate << "<>" << getSignalInfo().getSampleRate()
@@ -882,4 +882,4 @@ bool SoundSourceMp3::copyLeftoverFrame() {
     return false;
 }
 
-} // namespace mixxx
+} // namespace muxxx

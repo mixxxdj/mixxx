@@ -1,10 +1,10 @@
 #!/bin/bash
 #
-#   Test sound file generator for Mixxx
+#   Test sound file generator for Muxxx
 #       created by Sean M. Pappalardo on 7/20/2009
 #
 #   This script generates sound files in all of the formats
-#   Mixxx supports with all of the various sample sizes,
+#   Muxxx supports with all of the various sample sizes,
 #   sample rates, and channel numbers
 #
 #   Pass it the "clean" argument to delete all the files it makes

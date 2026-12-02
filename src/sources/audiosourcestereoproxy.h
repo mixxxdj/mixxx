@@ -2,7 +2,7 @@
 
 #include "sources/audiosourceproxy.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class AudioSourceStereoProxy : public AudioSourceProxy {
   public:
@@ -34,4 +34,4 @@ class AudioSourceStereoProxy : public AudioSourceProxy {
     SampleBuffer::WritableSlice m_tempWritableSlice;
 };
 
-} // namespace mixxx
+} // namespace muxxx

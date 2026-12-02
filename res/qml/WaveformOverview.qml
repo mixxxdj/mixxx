@@ -1,6 +1,6 @@
 import "." as Skin
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 import QtQuick 2.12
 import "Theme"
 
@@ -104,7 +104,7 @@ Item {
         }
     ]
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: passthroughControl
 
         group: root.group
@@ -117,13 +117,13 @@ Item {
         anchors.fill: parent
         color: Theme.deckBackgroundColor
 
-        MixxxControls.WaveformOverview {
+        MuxxxControls.WaveformOverview {
             anchors.fill: parent
-            channels: Mixxx.WaveformOverview.Channels.BothChannels
-            minuteMarkers: Mixxx.Config.waveformOverviewMinuteMarkers
-            normalized: Mixxx.Config.waveformOverviewNormalized
-            renderer: Mixxx.Config.waveformOverviewType === 0 ? Mixxx.WaveformOverview.Renderer.Filtered : Mixxx.Config.waveformOverviewType === 1 ? Mixxx.WaveformOverview.Renderer.HSV : Mixxx.WaveformOverview.Renderer.RGB
-            stereo: Mixxx.Config.waveformOverviewStereo
+            channels: Muxxx.WaveformOverview.Channels.BothChannels
+            minuteMarkers: Muxxx.Config.waveformOverviewMinuteMarkers
+            normalized: Muxxx.Config.waveformOverviewNormalized
+            renderer: Muxxx.Config.waveformOverviewType === 0 ? Muxxx.WaveformOverview.Renderer.Filtered : Muxxx.Config.waveformOverviewType === 1 ? Muxxx.WaveformOverview.Renderer.HSV : Muxxx.WaveformOverview.Renderer.RGB
+            stereo: Muxxx.Config.waveformOverviewStereo
             colorHigh: Theme.white
             colorMid: Theme.blue
             colorLow: Theme.green

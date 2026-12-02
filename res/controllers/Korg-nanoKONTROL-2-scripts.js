@@ -51,7 +51,7 @@ for (i=1; i<9; i++){//initialize Deck reference objects
     NK2.deckData[NK2.Deck[i]]['muteVol']=-1;//store previous volume for mute functions
 }
 
-NK2.beatloopLengths=new Array(0.03125,0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32);//store loop lengths with presets in Mixxx
+NK2.beatloopLengths=new Array(0.03125,0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32);//store loop lengths with presets in Muxxx
 
 //############################################################################
 //INIT & SHUTDOWN
@@ -266,7 +266,7 @@ NK2.updateLEDs = function updateLEDs() {
             state=0;
             NK2.Controls[key]["LEDstate"]=0;
             }
-        else if (LEDstateType=="hook"){//LED is hooked to a mixxx control
+        else if (LEDstateType=="hook"){//LED is hooked to a muxxx control
 
             NK2.setHook(LEDhookGroup, LEDhookControl, LEDhookFunction);//set hook
             engine.trigger(LEDhookGroup, LEDhookControl);
@@ -475,7 +475,7 @@ NK2.bin2dec = function bin2dec(str){//convert binary string to decimal
 NK2.knobAdjust = function knobAdjust(group, control, value, min, max){
     if (NK2.debug>2){print("##function: "+NK2.getFunctionName())};
     if (group=="default"){group=NK2.Deck[NK2.curDeck];};
-    //use a knob to adjust a mixxx control
+    //use a knob to adjust a muxxx control
 
     var range=max-min;
     var newValue=min+((value/127)*range);
@@ -487,7 +487,7 @@ NK2.knobAdjust = function knobAdjust(group, control, value, min, max){
 NK2.logKnobAdjust = function logKnobAdjust(group, control, value, min, max){
     if (NK2.debug>2){print("##function: "+NK2.getFunctionName())};
     if (group=="default"){group=NK2.Deck[NK2.curDeck];};
-    //use a knob to adjust a mixxx control
+    //use a knob to adjust a muxxx control
     //on a logarithmic scale (0 min, 4 max)
     //K = 4*(V)^2
     //V = (K/4)^0.5 -- K= value coming from prog (0-4, logarithmic scale), V=value adjusted to linear 0-1
@@ -958,8 +958,8 @@ NK2.initControls(NK2.leftButton);
 //eval strs can be false if no function on press or release - eg: knobs are false on release, since they don't release
 //LEDstateType = false if control has no LED, "hook" if using connectControl, "eval" if using an eval statement to get initial LED state
 //LEDstateType = "off" if LED is always off, "on" if LED is always on
-//for HOOKS: LEDhookControl = mixxx control to connect to, LEDhookFunction = script function
-//for HOOKS: LEDhookGroup = mixxx control group - literals accepted (eg: "[Channel1]", or "default", "sync" or "alt" = default, sync or alt deck for that channel
+//for HOOKS: LEDhookControl = muxxx control to connect to, LEDhookFunction = script function
+//for HOOKS: LEDhookGroup = muxxx control group - literals accepted (eg: "[Channel1]", or "default", "sync" or "alt" = default, sync or alt deck for that channel
 //for EVAL: LEDstateEval = javascript to evaluate to get LED state
 //init: {"isset":false, "pressEval":false, "releaseEval":false, "LEDstateType":false, "LEDstateEval":false, "LEDhookControl":false, "LEDhookFunction":false, "LEDhookGroup":false}\
 

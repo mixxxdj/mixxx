@@ -43,7 +43,7 @@ class MidiController : public Controller {
 
     QList<LegacyControllerMapping::ScriptFileInfo> getMappingScriptFiles() override;
     QList<std::shared_ptr<AbstractLegacyControllerSetting>> getMappingSettings() override;
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     QList<LegacyControllerMapping::QMLModuleInfo> getMappingModules() override;
     QList<LegacyControllerMapping::ScreenInfo> getMappingInfoScreens() override;
 #endif
@@ -90,9 +90,9 @@ class MidiController : public Controller {
             unsigned char status,
             unsigned char control,
             unsigned char value,
-            mixxx::Duration timestamp);
+            muxxx::Duration timestamp);
     // For receiving System Exclusive messages
-    void receive(const QByteArray& data, mixxx::Duration timestamp) override;
+    void receive(const QByteArray& data, muxxx::Duration timestamp) override;
     void slotBeforeEngineShutdown() override;
 
   private slots:
@@ -106,11 +106,11 @@ class MidiController : public Controller {
             unsigned char status,
             unsigned char control,
             unsigned char value,
-            mixxx::Duration timestamp);
+            muxxx::Duration timestamp);
     void processInputMapping(
             const MidiInputMapping& mapping,
             const QByteArray& data,
-            mixxx::Duration timestamp);
+            muxxx::Duration timestamp);
 
     double computeValue(MidiOptions options, double _prevmidivalue, double _newmidivalue);
     void createOutputHandlers();

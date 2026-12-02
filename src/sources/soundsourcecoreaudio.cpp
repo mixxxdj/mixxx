@@ -7,7 +7,7 @@
 #include "util/logger.h"
 #include "util/math.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -127,7 +127,7 @@ SoundSource::OpenResult SoundSourceCoreAudio::tryOpen(
     const UInt32 maxChannels =
             params.getSignalInfo().getChannelCount().isValid()
             ? params.getSignalInfo().getChannelCount()
-            : mixxx::kMaxEngineChannelInputCount;
+            : muxxx::kMaxEngineChannelInputCount;
     m_outputFormat = CAStreamBasicDescription(m_inputFormat.mSampleRate,
             std::min(m_inputFormat.mChannelsPerFrame, maxChannels),
             CAStreamBasicDescription::kPCMFormatFloat32,
@@ -218,7 +218,7 @@ SoundSource::OpenResult SoundSourceCoreAudio::tryOpen(
     seekSampleFrame(frameIndexMin());
 
     return OpenResult::Succeeded;
-} // namespace mixxx
+} // namespace muxxx
 
 void SoundSourceCoreAudio::close() {
     ExtAudioFileDispose(m_audioFile);
@@ -303,4 +303,4 @@ SINT SoundSourceCoreAudio::readSampleFrames(
     return numFramesRead;
 }
 
-} // namespace mixxx
+} // namespace muxxx

@@ -70,7 +70,7 @@ case "$1" in
         else
             echo ""
             echo "WARNING: The package 'fonts-ubuntu' is not available."
-            echo "This package is required for Mixxx and is located in the Debian non-free repository."
+            echo "This package is required for Muxxx and is located in the Debian non-free repository."
             echo ""
             echo "See also: https://wiki.debian.org/SourcesList"
             echo ""

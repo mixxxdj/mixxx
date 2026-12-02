@@ -4,7 +4,7 @@
 
 #include "track/cueinfo.h"
 
-namespace mixxx {
+namespace muxxx {
 
 /// Importer class for CueInfo objects that can correct timing offsets when the
 /// signal info (channel number, sample rate, bitrate) is known.
@@ -37,4 +37,4 @@ class CueInfoImporter {
     QList<CueInfo> m_cueInfos;
 };
 
-} // namespace mixxx
+} // namespace muxxx

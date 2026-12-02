@@ -10,7 +10,7 @@ const QString dryWetParameterId = QStringLiteral("dry_wet");
 
 // static
 QString WhiteNoiseEffect::getId() {
-    return QStringLiteral("org.mixxx.effects.whitenoise");
+    return QStringLiteral("org.muxxx.effects.whitenoise");
 }
 
 // static
@@ -18,7 +18,7 @@ EffectManifestPointer WhiteNoiseEffect::getManifest() {
     EffectManifestPointer pManifest(new EffectManifest());
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("White Noise"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr("Mix white noise with the input signal"));
     pManifest->setEffectRampsFromDry(true);
@@ -45,7 +45,7 @@ void WhiteNoiseEffect::processChannel(
         WhiteNoiseGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

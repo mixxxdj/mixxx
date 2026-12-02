@@ -7,7 +7,7 @@
 #include "analyzer/analyzertrack.h"
 #include "analyzer/analyzerwaveform.h"
 #include "library/dao/analysisdao.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "track/track.h"
 
 namespace {
@@ -19,7 +19,7 @@ constexpr float kCanaryFloat = 0.0f;
 constexpr int kChannelCount = 2;
 const QString kReferenceBuffersPath = QStringLiteral("reference_buffers/");
 
-class AnalyzerWaveformTest : public MixxxTest {
+class AnalyzerWaveformTest : public MuxxxTest {
   protected:
     AnalyzerWaveformTest()
             : m_aw(config(), QSqlDatabase()) {
@@ -28,10 +28,10 @@ class AnalyzerWaveformTest : public MixxxTest {
     void SetUp() override {
         m_pTrack = Track::newTemporary();
         m_pTrack->setAudioProperties(
-                mixxx::audio::ChannelCount(kChannelCount),
-                mixxx::audio::SampleRate(44100),
-                mixxx::audio::Bitrate(),
-                mixxx::Duration::fromMillis(1000));
+                muxxx::audio::ChannelCount(kChannelCount),
+                muxxx::audio::SampleRate(44100),
+                muxxx::audio::Bitrate(),
+                muxxx::Duration::fromMillis(1000));
 
         // Memory layout for m_canaryBigBuf looks like
         //   [ canary | big buf | canary ]

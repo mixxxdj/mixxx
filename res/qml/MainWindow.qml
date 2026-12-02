@@ -1,5 +1,5 @@
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -28,7 +28,7 @@ Item {
     Loader {
         id: nativeApplicationMenuLoader
 
-        active: Qt.platform.os === "osx" || (Mixxx.Application.supportsGlobalMenuBar && root.applicationWindow.visibility !== Window.FullScreen)
+        active: Qt.platform.os === "osx" || (Muxxx.Application.supportsGlobalMenuBar && root.applicationWindow.visibility !== Window.FullScreen)
 
         sourceComponent: Skin.MainMenuBar {
             actions: applicationMenuActions
@@ -60,7 +60,7 @@ Item {
     }
     Skin.LibraryScanSummaryDialog {
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[App]"
         key: "num_decks"
 
@@ -68,7 +68,7 @@ Item {
             value = root.numDecks;
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[App]"
         key: "num_samplers"
 
@@ -76,7 +76,7 @@ Item {
             value = root.numSamplers;
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[App]"
         key: "num_preview_decks"
 
@@ -84,7 +84,7 @@ Item {
             value = root.numPreviewDecks;
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Waveform]"
         key: "WaveformOverviewType"
 
@@ -134,7 +134,7 @@ Item {
                         showMaximizedLibrary.value = this.checked;
                     }
 
-                    Mixxx.ControlProxy {
+                    Muxxx.ControlProxy {
                         id: showMaximizedLibrary
 
                         group: "[Skin]"
@@ -214,7 +214,7 @@ Item {
                         }
                     }
                     onPressAndHold: {
-                        Mixxx.PreferencesDialog.show();
+                        Muxxx.PreferencesDialog.show();
                     }
                 }
             }
@@ -700,7 +700,7 @@ Item {
         Overlay.modal: Rectangle {
             id: overlayModal
 
-            readonly property bool hasHardwareAcceleration: Mixxx.Config.useAcceleration
+            readonly property bool hasHardwareAcceleration: Muxxx.Config.useAcceleration
             property real radius: 12
 
             anchors.fill: parent

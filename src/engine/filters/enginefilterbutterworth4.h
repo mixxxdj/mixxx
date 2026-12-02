@@ -6,17 +6,17 @@
 class EngineFilterButterworth4Low : public EngineFilterIIR<4, IIR_LP> {
     Q_OBJECT
   public:
-    EngineFilterButterworth4Low(mixxx::audio::SampleRate sampleRate, double freqCorner1);
-    void setFrequencyCorners(mixxx::audio::SampleRate sampleRate, double freqCorner1);
+    EngineFilterButterworth4Low(muxxx::audio::SampleRate sampleRate, double freqCorner1);
+    void setFrequencyCorners(muxxx::audio::SampleRate sampleRate, double freqCorner1);
 };
 
 class EngineFilterButterworth4Band : public EngineFilterIIR<8, IIR_BP> {
     Q_OBJECT
   public:
-    EngineFilterButterworth4Band(mixxx::audio::SampleRate sampleRate,
+    EngineFilterButterworth4Band(muxxx::audio::SampleRate sampleRate,
             double freqCorner1,
             double freqCorner2);
-    void setFrequencyCorners(mixxx::audio::SampleRate sampleRate,
+    void setFrequencyCorners(muxxx::audio::SampleRate sampleRate,
             double freqCorner1,
             double freqCorner2);
 };
@@ -24,6 +24,6 @@ class EngineFilterButterworth4Band : public EngineFilterIIR<8, IIR_BP> {
 class EngineFilterButterworth4High : public EngineFilterIIR<4, IIR_HP> {
     Q_OBJECT
   public:
-    EngineFilterButterworth4High(mixxx::audio::SampleRate sampleRate, double freqCorner1);
-    void setFrequencyCorners(mixxx::audio::SampleRate sampleRate, double freqCorner1);
+    EngineFilterButterworth4High(muxxx::audio::SampleRate sampleRate, double freqCorner1);
+    void setFrequencyCorners(muxxx::audio::SampleRate sampleRate, double freqCorner1);
 };

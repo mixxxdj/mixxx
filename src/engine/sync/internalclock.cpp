@@ -10,15 +10,15 @@
 #include "util/math.h"
 
 namespace {
-const mixxx::Logger kLogger("InternalClock");
-constexpr mixxx::Bpm kDefaultBpm(124.0);
+const muxxx::Logger kLogger("InternalClock");
+constexpr muxxx::Bpm kDefaultBpm(124.0);
 } // namespace
 
 InternalClock::InternalClock(const QString& group, SyncableListener* pEngineSync)
         : m_group(group),
           m_pEngineSync(pEngineSync),
           m_mode(SyncMode::None),
-          m_oldSampleRate(mixxx::audio::SampleRate{44100}),
+          m_oldSampleRate(muxxx::audio::SampleRate{44100}),
           m_oldBpm(kDefaultBpm),
           m_baseBpm(kDefaultBpm),
           m_dBeatLength(m_oldSampleRate * 60.0 / m_oldBpm.value()),
@@ -44,7 +44,7 @@ InternalClock::InternalClock(const QString& group, SyncableListener* pEngineSync
 
     m_pSyncLeaderEnabled.reset(
             new ControlPushButton(ConfigKey(m_group, "sync_leader")));
-    m_pSyncLeaderEnabled->setBehavior(mixxx::control::ButtonMode::Toggle, 3);
+    m_pSyncLeaderEnabled->setBehavior(muxxx::control::ButtonMode::Toggle, 3);
     m_pSyncLeaderEnabled->connectValueChangeRequest(
             this, &InternalClock::slotSyncLeaderEnabledChangeRequest, Qt::DirectConnection);
     m_pSyncLeaderEnabled->addAlias(ConfigKey(m_group, QStringLiteral("sync_master")));
@@ -113,15 +113,15 @@ void InternalClock::updateLeaderBeatDistance(double beatDistance) {
     m_pEngineSync->notifyBeatDistanceChanged(this, beatDistance);
 }
 
-mixxx::Bpm InternalClock::getBaseBpm() const {
+muxxx::Bpm InternalClock::getBaseBpm() const {
     return m_baseBpm;
 }
 
-mixxx::Bpm InternalClock::getBpm() const {
-    return mixxx::Bpm(m_pClockBpm->get());
+muxxx::Bpm InternalClock::getBpm() const {
+    return muxxx::Bpm(m_pClockBpm->get());
 }
 
-void InternalClock::updateLeaderBpm(mixxx::Bpm bpm) {
+void InternalClock::updateLeaderBpm(muxxx::Bpm bpm) {
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "setBpm" << bpm;
     }
@@ -132,7 +132,7 @@ void InternalClock::updateLeaderBpm(mixxx::Bpm bpm) {
     updateBeatLength(m_oldSampleRate, bpm);
 }
 
-void InternalClock::updateInstantaneousBpm(mixxx::Bpm bpm) {
+void InternalClock::updateInstantaneousBpm(muxxx::Bpm bpm) {
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "setInstantaneousBpm" << bpm;
     }
@@ -143,7 +143,7 @@ void InternalClock::updateInstantaneousBpm(mixxx::Bpm bpm) {
 void InternalClock::notifyLeaderParamSource() {
 }
 
-void InternalClock::reinitLeaderParams(double beatDistance, mixxx::Bpm baseBpm, mixxx::Bpm bpm) {
+void InternalClock::reinitLeaderParams(double beatDistance, muxxx::Bpm baseBpm, muxxx::Bpm bpm) {
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "reinitLeaderParams" << beatDistance << baseBpm << bpm;
     }
@@ -156,7 +156,7 @@ void InternalClock::reinitLeaderParams(double beatDistance, mixxx::Bpm baseBpm, 
 }
 
 void InternalClock::slotBpmChanged(double bpm) {
-    m_baseBpm = mixxx::Bpm(bpm);
+    m_baseBpm = muxxx::Bpm(bpm);
     updateBeatLength(m_oldSampleRate, m_baseBpm);
     if (!isSynchronized()) {
         return;
@@ -174,7 +174,7 @@ void InternalClock::slotBeatDistanceChanged(double beatDistance) {
     updateLeaderBeatDistance(beatDistance);
 }
 
-void InternalClock::updateBeatLength(mixxx::audio::SampleRate sampleRate, mixxx::Bpm bpm) {
+void InternalClock::updateBeatLength(muxxx::audio::SampleRate sampleRate, muxxx::Bpm bpm) {
     if (m_oldSampleRate == sampleRate && bpm == m_oldBpm) {
         return;
     }
@@ -210,13 +210,13 @@ void InternalClock::updateBeatLength(mixxx::audio::SampleRate sampleRate, mixxx:
     updateLeaderBeatDistance(oldBeatDistance);
 }
 
-void InternalClock::onCallbackStart(mixxx::audio::SampleRate sampleRate, std::size_t bufferSize) {
+void InternalClock::onCallbackStart(muxxx::audio::SampleRate sampleRate, std::size_t bufferSize) {
     Q_UNUSED(sampleRate)
     Q_UNUSED(bufferSize)
     m_pEngineSync->notifyInstantaneousBpmChanged(this, getBpm());
 }
 
-void InternalClock::onCallbackEnd(mixxx::audio::SampleRate sampleRate, std::size_t bufferSize) {
+void InternalClock::onCallbackEnd(muxxx::audio::SampleRate sampleRate, std::size_t bufferSize) {
     updateBeatLength(sampleRate, getBpm());
 
     // stereo samples, so divide by 2

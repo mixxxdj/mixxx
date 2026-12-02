@@ -1,5 +1,5 @@
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "Theme"
 
 Skin.Button {
@@ -46,21 +46,21 @@ Skin.Button {
     onClicked: toggleSync()
     onPressAndHold: toggleLeader()
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: enabledControl
 
         group: root.group
         key: "sync_enabled"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: modeControl
 
         group: root.group
         key: "sync_mode"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: leaderControl
 
         group: root.group

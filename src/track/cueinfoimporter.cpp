@@ -1,6 +1,6 @@
 #include "track/cueinfoimporter.h"
 
-namespace mixxx {
+namespace muxxx {
 
 CueInfoImporter::CueInfoImporter(QList<CueInfo> cueInfos)
         : m_cueInfos(std::move(cueInfos)) {
@@ -68,4 +68,4 @@ QList<CueInfo> CueInfoImporter::importCueInfosAndApplyTimingOffset(
     return cueInfos;
 }
 
-} // namespace mixxx
+} // namespace muxxx

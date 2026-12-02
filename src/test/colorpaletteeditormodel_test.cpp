@@ -7,7 +7,7 @@
 #include <QStandardItem>
 #include <memory>
 
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/color/rgbcolor.h"
 
 namespace {
@@ -44,7 +44,7 @@ void dragAndDropRow(
 
 } // namespace
 
-class ColorPaletteEditorModelTest : public MixxxTest {};
+class ColorPaletteEditorModelTest : public MuxxxTest {};
 
 TEST_F(ColorPaletteEditorModelTest, MoveRowKeepsAllItems) {
     ColorPaletteEditorModel model;
@@ -105,9 +105,9 @@ TEST_F(ColorPaletteEditorModelTest, GetColorPaletteAfterMove) {
     // toHotcueIndexListItem() dereferenced through the virtual type() call.
     const ColorPalette palette = model.getColorPalette(QStringLiteral("Test"));
     ASSERT_EQ(palette.size(), 3);
-    EXPECT_EQ(mixxx::RgbColor::toQColor(palette.at(0)), kTestColors[1]);
-    EXPECT_EQ(mixxx::RgbColor::toQColor(palette.at(1)), kTestColors[2]);
-    EXPECT_EQ(mixxx::RgbColor::toQColor(palette.at(2)), kTestColors[0]);
+    EXPECT_EQ(muxxx::RgbColor::toQColor(palette.at(0)), kTestColors[1]);
+    EXPECT_EQ(muxxx::RgbColor::toQColor(palette.at(1)), kTestColors[2]);
+    EXPECT_EQ(muxxx::RgbColor::toQColor(palette.at(2)), kTestColors[0]);
 }
 
 TEST_F(ColorPaletteEditorModelTest, RowWithoutHotcueItemIsSkipped) {
@@ -121,7 +121,7 @@ TEST_F(ColorPaletteEditorModelTest, RowWithoutHotcueItemIsSkipped) {
 
     const ColorPalette palette = model.getColorPalette(QStringLiteral("Test"));
     ASSERT_EQ(palette.size(), 1);
-    EXPECT_EQ(mixxx::RgbColor::toQColor(palette.at(0)), kTestColors[0]);
+    EXPECT_EQ(muxxx::RgbColor::toQColor(palette.at(0)), kTestColors[0]);
 }
 
 TEST_F(ColorPaletteEditorModelTest, DropRejectsForeignData) {

@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 import "../LateNightTheme"
 
 Item {
@@ -15,13 +15,13 @@ Item {
     }
 
     required property string group
-    readonly property int activeWaveformType: Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Simple || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Filtered || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.HSV || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.RGB || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Stacked ? Mixxx.Config.waveformType : Mixxx.WaveformDisplay.Type.RGB
+    readonly property int activeWaveformType: Muxxx.Config.waveformType === Muxxx.WaveformDisplay.Type.Simple || Muxxx.Config.waveformType === Muxxx.WaveformDisplay.Type.Filtered || Muxxx.Config.waveformType === Muxxx.WaveformDisplay.Type.HSV || Muxxx.Config.waveformType === Muxxx.WaveformDisplay.Type.RGB || Muxxx.Config.waveformType === Muxxx.WaveformDisplay.Type.Stacked ? Muxxx.Config.waveformType : Muxxx.WaveformDisplay.Type.RGB
     // Renderer factories are created once by QmlWaveformDisplay. Keep track
     // of the type that was used for the scene-graph stack so a change from
     // the legacy preferences dialog can recreate that stack explicitly.
     property int renderedWaveformType: -1
     property bool splitStemTracks: false
-    readonly property string zoomGroup: Mixxx.Config.waveformZoomSynchronization ? "[Channel1]" : group
+    readonly property string zoomGroup: Muxxx.Config.waveformZoomSynchronization ? "[Channel1]" : group
 
     readonly property bool isPrimaryDeck: group === "[Channel1]" || group === "[Channel2]"
     readonly property color waveformBgColor: isPrimaryDeck
@@ -39,14 +39,14 @@ Item {
 
     signal splitStemTracksToggleRequested
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedControl
 
         group: root.group
         key: "track_loaded"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: passthroughControl
 
         group: root.group
@@ -60,7 +60,7 @@ Item {
     }
 
     Connections {
-        target: Mixxx.Config
+        target: Muxxx.Config
 
         function onWaveformTypeChanged() {
             // The legacy QWidget preferences page writes UserSettings
@@ -82,20 +82,20 @@ Item {
             // decks as well, while leaving a shared [Channel1] zoom alone on
             // secondary decks.
             if (zoomControl.group === root.group) {
-                zoomControl.value = Mixxx.Config.waveformDefaultZoom;
+                zoomControl.value = Muxxx.Config.waveformDefaultZoom;
             }
         }
     }
 
-    MixxxControls.WaveformDisplay {
+    MuxxxControls.WaveformDisplay {
         id: waveformDisplay
 
-        visible: !root.passthroughEnabled && Mixxx.Config.waveformEnabled
+        visible: !root.passthroughEnabled && Muxxx.Config.waveformEnabled
         anchors.fill: parent
         backgroundColor: root.waveformBgColor
-        frameRate: Mixxx.Config.waveformFrameRate
+        frameRate: Muxxx.Config.waveformFrameRate
         group: root.group
-        options: Mixxx.Config.waveformOptions
+        options: Muxxx.Config.waveformOptions
         zoom: zoomControl.value
 
         Behavior on zoom {
@@ -105,16 +105,16 @@ Item {
             }
         }
 
-        Mixxx.WaveformRendererEndOfTrack {
+        Muxxx.WaveformRendererEndOfTrack {
             color: LateNightTheme.waveformEndOfTrackWarningColor
-            endOfTrackWarningTime: Mixxx.Config.waveformEndOfTrackWarningTime
+            endOfTrackWarningTime: Muxxx.Config.waveformEndOfTrackWarningTime
         }
-        Mixxx.WaveformRendererPreroll {
+        Muxxx.WaveformRendererPreroll {
             color: root.waveformSignalColor
         }
-        Mixxx.WaveformRendererMarkRange {
+        Muxxx.WaveformRendererMarkRange {
             // Loop
-            Mixxx.WaveformMarkRange {
+            Muxxx.WaveformMarkRange {
                 color: root.loopColor
                 disabledColor: LateNightTheme.waveformDisabledMarkColor
                 disabledOpacity: 0.6
@@ -124,7 +124,7 @@ Item {
                 startControl: "loop_start_position"
             }
             // Intro
-            Mixxx.WaveformMarkRange {
+            Muxxx.WaveformMarkRange {
                 color: root.introOutroColor
                 durationTextColor: LateNightTheme.waveformMarkerTextColor
                 durationTextLocation: 'after'
@@ -134,7 +134,7 @@ Item {
                 visibilityControl: "[Skin],show_intro_outro_cues"
             }
             // Outro
-            Mixxx.WaveformMarkRange {
+            Muxxx.WaveformMarkRange {
                 color: root.introOutroColor
                 durationTextColor: LateNightTheme.waveformMarkerTextColor
                 durationTextLocation: 'before'
@@ -144,79 +144,79 @@ Item {
                 visibilityControl: "[Skin],show_intro_outro_cues"
             }
         }
-        Mixxx.WaveformRendererFiltered {
+        Muxxx.WaveformRendererFiltered {
             axesColor: root.beatAxesColor
-            enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.Filtered
-            gainAll: Mixxx.Config.waveformVisualGainAll
-            gainHigh: Mixxx.Config.waveformVisualGainHigh
-            gainLow: Mixxx.Config.waveformVisualGainLow
-            gainMid: Mixxx.Config.waveformVisualGainMedium
+            enabled: root.activeWaveformType === Muxxx.WaveformDisplay.Type.Filtered
+            gainAll: Muxxx.Config.waveformVisualGainAll
+            gainHigh: Muxxx.Config.waveformVisualGainHigh
+            gainLow: Muxxx.Config.waveformVisualGainLow
+            gainMid: Muxxx.Config.waveformVisualGainMedium
             highColor: root.waveformSignalColor
             lowColor: root.waveformSignalColor
             midColor: root.waveformSignalColor
         }
-        Mixxx.WaveformRendererFiltered {
+        Muxxx.WaveformRendererFiltered {
             axesColor: root.beatAxesColor
-            enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.Stacked
-            gainAll: Mixxx.Config.waveformVisualGainAll
-            gainHigh: Mixxx.Config.waveformVisualGainHigh
-            gainLow: Mixxx.Config.waveformVisualGainLow
-            gainMid: Mixxx.Config.waveformVisualGainMedium
+            enabled: root.activeWaveformType === Muxxx.WaveformDisplay.Type.Stacked
+            gainAll: Muxxx.Config.waveformVisualGainAll
+            gainHigh: Muxxx.Config.waveformVisualGainHigh
+            gainLow: Muxxx.Config.waveformVisualGainLow
+            gainMid: Muxxx.Config.waveformVisualGainMedium
             highColor: LateNightTheme.waveformFilteredHighColor
             lowColor: LateNightTheme.waveformFilteredLowColor
             midColor: LateNightTheme.waveformFilteredMidColor
             stacked: true
         }
-        Mixxx.WaveformRendererSimple {
+        Muxxx.WaveformRendererSimple {
             axesColor: root.beatAxesColor
             color: LateNightTheme.waveformFilteredHighColor
-            enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.Simple
-            gain: Mixxx.Config.waveformVisualGainAll
+            enabled: root.activeWaveformType === Muxxx.WaveformDisplay.Type.Simple
+            gain: Muxxx.Config.waveformVisualGainAll
         }
-        Mixxx.WaveformRendererHSV {
+        Muxxx.WaveformRendererHSV {
             axesColor: root.beatAxesColor
             color: LateNightTheme.waveformFilteredHighColor
-            enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.HSV
-            gainAll: Mixxx.Config.waveformVisualGainAll
-            gainHigh: Mixxx.Config.waveformVisualGainHigh
-            gainLow: Mixxx.Config.waveformVisualGainLow
-            gainMid: Mixxx.Config.waveformVisualGainMedium
+            enabled: root.activeWaveformType === Muxxx.WaveformDisplay.Type.HSV
+            gainAll: Muxxx.Config.waveformVisualGainAll
+            gainHigh: Muxxx.Config.waveformVisualGainHigh
+            gainLow: Muxxx.Config.waveformVisualGainLow
+            gainMid: Muxxx.Config.waveformVisualGainMedium
         }
-        Mixxx.WaveformRendererRGB {
+        Muxxx.WaveformRendererRGB {
             axesColor: root.beatAxesColor
-            enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.RGB
-            gainAll: Mixxx.Config.waveformVisualGainAll
-            gainHigh: Mixxx.Config.waveformVisualGainHigh
-            gainLow: Mixxx.Config.waveformVisualGainLow
-            gainMid: Mixxx.Config.waveformVisualGainMedium
+            enabled: root.activeWaveformType === Muxxx.WaveformDisplay.Type.RGB
+            gainAll: Muxxx.Config.waveformVisualGainAll
+            gainHigh: Muxxx.Config.waveformVisualGainHigh
+            gainLow: Muxxx.Config.waveformVisualGainLow
+            gainMid: Muxxx.Config.waveformVisualGainMedium
             highColor: LateNightTheme.overviewRgbHighColor
             lowColor: LateNightTheme.overviewRgbLowColor
             midColor: LateNightTheme.overviewRgbMidColor
         }
-        Mixxx.WaveformRendererStem {
+        Muxxx.WaveformRendererStem {
             gainAll: root.splitStemTracks ? 2.0 : 1.0
-            opacity: Mixxx.Config.waveformStemOpacity
-            outlineOpacity: Mixxx.Config.waveformStemOutlineOpacity
-            reorderOnChange: Mixxx.Config.waveformStemReorderOnChange
-            splitStemTracks: root.splitStemTracks || Mixxx.Config.waveformStemSplitTracks
+            opacity: Muxxx.Config.waveformStemOpacity
+            outlineOpacity: Muxxx.Config.waveformStemOutlineOpacity
+            reorderOnChange: Muxxx.Config.waveformStemReorderOnChange
+            splitStemTracks: root.splitStemTracks || Muxxx.Config.waveformStemSplitTracks
         }
-        Mixxx.WaveformRendererBeat {
+        Muxxx.WaveformRendererBeat {
             color: Qt.rgba(root.beatAxesColor.r,
                     root.beatAxesColor.g,
                     root.beatAxesColor.b,
-                    Mixxx.Config.waveformBeatGridAlpha / 100)
+                    Muxxx.Config.waveformBeatGridAlpha / 100)
         }
-        Mixxx.WaveformRendererMark {
+        Muxxx.WaveformRendererMark {
             playMarkerBackground: root.trackLoaded ? root.playPosColor : "transparent"
             playMarkerColor: root.trackLoaded ? root.playPosColor : "transparent"
-            playMarkerPosition: Mixxx.Config.waveformPlayMarkerPosition
-            untilMark.align: Mixxx.Config.waveformUntilMarkAlign === 0 ? Qt.AlignTop : Mixxx.Config.waveformUntilMarkAlign === 2 ? Qt.AlignBottom : Qt.AlignVCenter
-            untilMark.showBeats: Mixxx.Config.waveformUntilMarkShowBeats
-            untilMark.showTime: Mixxx.Config.waveformUntilMarkShowTime
-            untilMark.textHeightLimit: Mixxx.Config.waveformUntilMarkTextHeightLimit
-            untilMark.textSize: Mixxx.Config.waveformUntilMarkTextPointSize
+            playMarkerPosition: Muxxx.Config.waveformPlayMarkerPosition
+            untilMark.align: Muxxx.Config.waveformUntilMarkAlign === 0 ? Qt.AlignTop : Muxxx.Config.waveformUntilMarkAlign === 2 ? Qt.AlignBottom : Qt.AlignVCenter
+            untilMark.showBeats: Muxxx.Config.waveformUntilMarkShowBeats
+            untilMark.showTime: Muxxx.Config.waveformUntilMarkShowTime
+            untilMark.textHeightLimit: Muxxx.Config.waveformUntilMarkTextHeightLimit
+            untilMark.textSize: Muxxx.Config.waveformUntilMarkTextPointSize
 
-            defaultMark: Mixxx.WaveformMark {
+            defaultMark: Muxxx.WaveformMark {
                 align: "bottom|right"
                 color: LateNightTheme.waveformDefaultMarkColor
                 disabledOpacity: 0.25
@@ -225,14 +225,14 @@ Item {
                 textColor: LateNightTheme.waveformMarkerTextColor
             }
 
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 align: 'top|right'
                 color: root.cueColor
                 control: "cue_point"
                 text: 'CUE'
                 textColor: LateNightTheme.waveformMarkerTextColor
             }
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 align: 'top|left'
                 color: root.loopColor
                 control: "loop_start_position"
@@ -240,13 +240,13 @@ Item {
                 text: '↻'
                 textColor: LateNightTheme.waveformMarkerTextColor
             }
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 align: 'top|right'
                 color: root.loopColor
                 control: "loop_end_position"
                 textColor: LateNightTheme.waveformMarkerTextColor
             }
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 align: 'top|right'
                 color: root.introOutroColor
                 control: "intro_start_position"
@@ -255,7 +255,7 @@ Item {
                 textColor: LateNightTheme.waveformMarkerTextColor
                 visibilityControl: "[Skin],show_intro_outro_cues"
             }
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 align: 'top|left'
                 color: root.introOutroColor
                 control: "intro_end_position"
@@ -264,7 +264,7 @@ Item {
                 textColor: LateNightTheme.waveformMarkerTextColor
                 visibilityControl: "[Skin],show_intro_outro_cues"
             }
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 align: 'top|right'
                 color: root.introOutroColor
                 control: "outro_start_position"
@@ -273,7 +273,7 @@ Item {
                 textColor: LateNightTheme.waveformMarkerTextColor
                 visibilityControl: "[Skin],show_intro_outro_cues"
             }
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 align: 'top|left'
                 color: root.introOutroColor
                 control: "outro_end_position"
@@ -301,31 +301,31 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: scratchPositionEnableControl
 
         group: root.group
         key: "scratch_position_enable"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: scratchPositionControl
 
         group: root.group
         key: "scratch_position"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: wheelControl
 
         group: root.group
         key: "wheel"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: rateRatioControl
 
         group: root.group
         key: "rate_ratio"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: zoomControl
 
         group: root.zoomGroup
@@ -333,7 +333,7 @@ Item {
 
         Component.onCompleted: {
             if (zoomControl.group === root.group) {
-                zoomControl.value = Mixxx.Config.waveformDefaultZoom;
+                zoomControl.value = Muxxx.Config.waveformDefaultZoom;
             }
         }
     }

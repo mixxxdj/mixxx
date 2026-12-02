@@ -364,7 +364,7 @@ class MarkerGeometry {
         // So, let's just use Open Sans which is used by all official skins to achieve
         // a consistent skin design.
         m_font.setFamily("Open Sans");
-        // For text, use a pixel size like everywhere else in Mixxx, which can be scaled
+        // For text, use a pixel size like everywhere else in Muxxx, which can be scaled
         // well in general.
         // Point sizes would work if only explicit Qt scaling QT_SCALE_FACTORS is used,
         // though as soon as other OS-based font and app scaling mechanics join the

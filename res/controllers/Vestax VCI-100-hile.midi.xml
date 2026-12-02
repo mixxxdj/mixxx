@@ -1,4 +1,4 @@
-<MixxxMIDIPreset schemaVersion="1" mixxxVersion="1.8.0+">
+<MuxxxMIDIPreset schemaVersion="1" muxxxVersion="1.8.0+">
   <info>
     <name>Vestax VCI-100 Hile Mod</name>
     <author>Ilkka Tuohela</author>
@@ -99,4 +99,4 @@
 
     </controls>
   </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

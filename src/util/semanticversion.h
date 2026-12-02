@@ -4,7 +4,7 @@
 
 class QString;
 
-namespace mixxx {
+namespace muxxx {
 
 // "major" and "minor" clash with symbols in glibc, so use more verbose variable names.
 class SemanticVersion {
@@ -62,4 +62,4 @@ constexpr bool operator>=(const SemanticVersion& a, const SemanticVersion& b) {
     return !(a < b);
 }
 
-} // namespace mixxx
+} // namespace muxxx

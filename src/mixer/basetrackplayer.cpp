@@ -28,7 +28,7 @@ constexpr double kShiftCuesOffsetMillis = 10;
 constexpr double kShiftCuesOffsetSmallMillis = 1;
 const QString kEffectGroupFormat = QStringLiteral("[EqualizerRack1_%1_Effect1]");
 
-inline double trackColorToDouble(mixxx::RgbColor::optional_t color) {
+inline double trackColorToDouble(muxxx::RgbColor::optional_t color) {
     return (color ? static_cast<double>(*color) : kNoTrackColor);
 }
 } // namespace
@@ -345,9 +345,9 @@ BaseTrackPlayerImpl::BaseTrackPlayerImpl(
     }
 
 #ifdef __STEM__
-    m_pStemColors.reserve(mixxx::kMaxSupportedStems);
+    m_pStemColors.reserve(muxxx::kMaxSupportedStems);
     QString group = getGroup();
-    for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; stemIdx++) {
+    for (int stemIdx = 0; stemIdx < muxxx::kMaxSupportedStems; stemIdx++) {
         QString stemGroup = EngineDeck::getGroupForStem(group, stemIdx);
         m_pStemColors.emplace_back(std::make_unique<ControlObject>(
                 ConfigKey(stemGroup, QStringLiteral("color"))));
@@ -364,10 +364,10 @@ BaseTrackPlayerImpl::~BaseTrackPlayerImpl() {
 TrackPointer BaseTrackPlayerImpl::loadFakeTrack(bool bPlay, double filebpm) {
     TrackPointer pTrack = Track::newTemporary();
     pTrack->setAudioProperties(
-            mixxx::kEngineChannelOutputCount,
-            mixxx::audio::SampleRate(44100),
-            mixxx::audio::Bitrate(),
-            mixxx::Duration::fromSeconds(10));
+            muxxx::kEngineChannelOutputCount,
+            muxxx::audio::SampleRate(44100),
+            muxxx::audio::Bitrate(),
+            muxxx::Duration::fromSeconds(10));
     if (filebpm > 0) {
         pTrack->trySetBpm(filebpm);
     }
@@ -427,16 +427,16 @@ void BaseTrackPlayerImpl::slotEjectTrack(double v) {
     }
 
     if (m_pPlayerManager) {
-        mixxx::Duration elapsed = m_ejectTimer.restart();
+        muxxx::Duration elapsed = m_ejectTimer.restart();
 
         // Double-click always restores the last replaced track, i.e. un-eject the second
         // last track: the first click ejects or unejects, and the second click reloads.
-        if (elapsed < mixxx::Duration::fromMillis(kUnreplaceDelay)) {
+        if (elapsed < muxxx::Duration::fromMillis(kUnreplaceDelay)) {
             TrackPointer lastEjected = m_pPlayerManager->getSecondLastEjectedTrack();
             if (lastEjected) {
                 slotLoadTrack(lastEjected,
 #ifdef __STEM__
-                        mixxx::StemChannelSelection(),
+                        muxxx::StemChannelSelection(),
 #endif
                         false);
             }
@@ -449,7 +449,7 @@ void BaseTrackPlayerImpl::slotEjectTrack(double v) {
             if (lastEjected) {
                 slotLoadTrack(lastEjected,
 #ifdef __STEM__
-                        mixxx::StemChannelSelection(),
+                        muxxx::StemChannelSelection(),
 #endif
                         false);
             }
@@ -537,7 +537,7 @@ void BaseTrackPlayerImpl::connectLoadedTrack() {
 }
 
 void BaseTrackPlayerImpl::disconnectLoadedTrack() {
-    // WARNING: Never. Ever. call bare disconnect() on an object. Mixxx
+    // WARNING: Never. Ever. call bare disconnect() on an object. Muxxx
     // relies on signals and slots to get tons of things done. Don't
     // randomly disconnect things.
     disconnect(m_pLoadedTrack.get(), nullptr, m_pFileBPM.get(), nullptr);
@@ -547,7 +547,7 @@ void BaseTrackPlayerImpl::disconnectLoadedTrack() {
 
 #ifdef __STEM__
 void BaseTrackPlayerImpl::slotLoadTrack(TrackPointer pNewTrack,
-        mixxx::StemChannelSelection stemMask,
+        muxxx::StemChannelSelection stemMask,
         bool bPlay) {
 #else
 void BaseTrackPlayerImpl::slotLoadTrack(TrackPointer pNewTrack,
@@ -737,7 +737,7 @@ void BaseTrackPlayerImpl::slotTrackLoaded(TrackPointer pNewTrack,
         for (size_t stemIdx = 0; stemIdx < m_pStemColors.size(); stemIdx++) {
             auto color = kNoTrackColor;
             if (stemIdx < static_cast<size_t>(stemInfo.size())) {
-                color = trackColorToDouble(mixxx::RgbColor::fromQColor(
+                color = trackColorToDouble(muxxx::RgbColor::fromQColor(
                         stemInfo.at(stemIdx).getColor()));
             }
             m_pStemColors[stemIdx]->forceSet(color);
@@ -844,7 +844,7 @@ void BaseTrackPlayerImpl::loadTrackFromGroup(const QString& group) {
 
     slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
 }
@@ -880,7 +880,7 @@ void BaseTrackPlayerImpl::slotSetAndConfirmTrackMenuControl(bool visible) {
     m_pShowTrackMenuControl->setAndConfirm(visible ? 1.0 : 0.0);
 }
 
-void BaseTrackPlayerImpl::slotSetReplayGain(mixxx::ReplayGain replayGain) {
+void BaseTrackPlayerImpl::slotSetReplayGain(muxxx::ReplayGain replayGain) {
     // Do not change replay gain when track is playing because
     // this may lead to an unexpected volume change.
     if (m_pPlay->get() == 0.0) {
@@ -891,7 +891,7 @@ void BaseTrackPlayerImpl::slotSetReplayGain(mixxx::ReplayGain replayGain) {
 }
 
 void BaseTrackPlayerImpl::slotAdjustReplayGain(
-        mixxx::ReplayGain replayGain, const QString& requestingPlayerGroup) {
+        muxxx::ReplayGain replayGain, const QString& requestingPlayerGroup) {
     const double factor = m_pReplayGain->get() / replayGain.getRatio();
     const double newPregain = m_pPreGain->get() * factor;
 
@@ -913,7 +913,7 @@ void BaseTrackPlayerImpl::slotAdjustReplayGain(
     }
 }
 
-void BaseTrackPlayerImpl::slotSetTrackColor(const mixxx::RgbColor::optional_t& color) {
+void BaseTrackPlayerImpl::slotSetTrackColor(const muxxx::RgbColor::optional_t& color) {
     m_pTrackColor->forceSet(trackColorToDouble(color));
 }
 
@@ -924,7 +924,7 @@ void BaseTrackPlayerImpl::slotTrackColorSelector(int steps) {
 
     ColorPaletteSettings colorPaletteSettings(m_pConfig);
     ColorPalette colorPalette = colorPaletteSettings.getTrackColorPalette();
-    mixxx::RgbColor::optional_t color = m_pLoadedTrack->getColor();
+    muxxx::RgbColor::optional_t color = m_pLoadedTrack->getColor();
 
     while (steps != 0) {
         if (steps > 0) {
@@ -943,13 +943,13 @@ void BaseTrackPlayerImpl::slotTrackColorChangeRequest(double v) {
         return;
     }
 
-    mixxx::RgbColor::optional_t color = std::nullopt;
+    muxxx::RgbColor::optional_t color = std::nullopt;
     if (v != kNoTrackColor) {
-        auto colorCode = static_cast<mixxx::RgbColor::code_t>(v);
-        if (!mixxx::RgbColor::isValidCode(colorCode)) {
+        auto colorCode = static_cast<muxxx::RgbColor::code_t>(v);
+        if (!muxxx::RgbColor::isValidCode(colorCode)) {
             return;
         }
-        color = mixxx::RgbColor::optional(colorCode);
+        color = muxxx::RgbColor::optional(colorCode);
     }
     m_pLoadedTrack->setColor(color);
 }
@@ -958,7 +958,7 @@ void BaseTrackPlayerImpl::slotTrackRatingChangeRequest(int rating) {
     if (!m_pLoadedTrack) {
         return;
     }
-    if (mixxx::TrackRecord::isValidRating(rating) &&
+    if (muxxx::TrackRecord::isValidRating(rating) &&
             rating != m_pLoadedTrack->getRating()) {
         m_pLoadedTrack->setRating(rating);
         emit trackRatingChanged(rating);

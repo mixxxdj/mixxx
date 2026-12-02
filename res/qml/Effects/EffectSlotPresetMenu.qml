@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Controls
 
@@ -17,7 +17,7 @@ Menu {
     property color hoverTextColor: "#ffffff"
     property color separatorBottomColor: "#333333"
     property color separatorTopColor: "#000000"
-    required property Mixxx.EffectSlotProxy slot
+    required property Muxxx.EffectSlotProxy slot
     property url submenuArrowSource
     property color textColor: "#c2b3a5"
 

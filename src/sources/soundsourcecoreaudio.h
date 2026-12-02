@@ -21,7 +21,7 @@
 
 #include "sources/v1/legacyaudiosourceadapter.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class SoundSourceCoreAudio
         : public SoundSource,
@@ -75,4 +75,4 @@ class SoundSourceProviderCoreAudio : public SoundSourceProvider {
     QString getVersionString() const;
 };
 
-} // namespace mixxx
+} // namespace muxxx

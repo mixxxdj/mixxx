@@ -23,8 +23,8 @@ AnalyzerEbur128::~AnalyzerEbur128() {
 
 bool AnalyzerEbur128::initialize(
         const AnalyzerTrack& track,
-        mixxx::audio::SampleRate sampleRate,
-        mixxx::audio::ChannelCount channelCount,
+        muxxx::audio::SampleRate sampleRate,
+        muxxx::audio::ChannelCount channelCount,
         SINT frameLength) {
     if (m_rgSettings.isAnalyzerDisabled(2, track.getTrack()) || frameLength <= 0) {
         qDebug() << "Skipping AnalyzerEbur128";
@@ -81,7 +81,7 @@ void AnalyzerEbur128::storeResults(TrackPointer pTrack) {
     }
 
     const double fReplayGain2 = kReplayGain2ReferenceLUFS - averageLufs;
-    mixxx::ReplayGain replayGain(pTrack->getReplayGain());
+    muxxx::ReplayGain replayGain(pTrack->getReplayGain());
     replayGain.setRatio(db2ratio(fReplayGain2));
     pTrack->setReplayGain(replayGain);
     qDebug() << "ReplayGain 2.0 (libebur128) result is" << fReplayGain2

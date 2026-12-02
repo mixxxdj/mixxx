@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset mixxxVersion="2.4.0" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.4.0" schemaVersion="1">
      <info>
         <name>Traktor Kontrol S4 MK3</name>
         <author>Be, A. Colombier</author>
@@ -328,27 +328,27 @@
                 variable="softwareMixerMain"
                 type="boolean"
                 default="false"
-                label="Main gain is handled by the Mixxx built-in mixer">
+                label="Main gain is handled by the Muxxx built-in mixer">
                 <description>
-                    When enabled, the master potentiometer on top right column of the mixer will drive both the main gain of the Mixxx internal mixer as well as the hardware built-in mixer in the device. This is useful if you aren't relying on the hardware output, but could result in undesired clipping if enabled when using the hardware audio outputs.
+                    When enabled, the master potentiometer on top right column of the mixer will drive both the main gain of the Muxxx internal mixer as well as the hardware built-in mixer in the device. This is useful if you aren't relying on the hardware output, but could result in undesired clipping if enabled when using the hardware audio outputs.
                 </description>
             </option>
             <option
                 variable="softwareMixerBooth"
                 type="boolean"
                 default="false"
-                label="Booth gain is handled by the Mixxx built-in mixer">
+                label="Booth gain is handled by the Muxxx built-in mixer">
                 <description>
-                    When enabled, the booth potentiometer on right column of the mixer will drive both the booth gain of the Mixxx internal mixer as well as the hardware built-in mixer in the device. This is useful if you aren't relying on the hardware output, but could result in undesired clipping if enabled when using the hardware audio outputs.
+                    When enabled, the booth potentiometer on right column of the mixer will drive both the booth gain of the Muxxx internal mixer as well as the hardware built-in mixer in the device. This is useful if you aren't relying on the hardware output, but could result in undesired clipping if enabled when using the hardware audio outputs.
                 </description>
             </option>
             <option
                 variable="softwareMixerHeadphone"
                 type="boolean"
                 default="false"
-                label="Headphone gain and cue mix is handled by the Mixxx built-in mixer">
+                label="Headphone gain and cue mix is handled by the Muxxx built-in mixer">
                 <description>
-                    When enabled, the headphone volume and cue potentiometers on bottom right column of the mixer will drive both the headphone controls of the Mixxx internal mixer as well as the hardware built-in mixer in the device. This is useful if you aren't relying on the hardware output, but could create undesirable clipping if enabled when using the hardware audio outputs.
+                    When enabled, the headphone volume and cue potentiometers on bottom right column of the mixer will drive both the headphone controls of the Muxxx internal mixer as well as the hardware built-in mixer in the device. This is useful if you aren't relying on the hardware output, but could create undesirable clipping if enabled when using the hardware audio outputs.
                 </description>
             </option>
         </group>
@@ -911,9 +911,9 @@
                 variable="useMotors"
                 type="boolean"
                 default="false"
-                label="Allow Mixxx to interact with jog wheel motors (BETA)">
+                label="Allow Muxxx to interact with jog wheel motors (BETA)">
                 <description>
-                    This will defines whether or not Mixxx is allowed to interact with the motors. &lt;br /&gt;&lt;b&gt;WARNING&lt;/b&gt;: while interacting with motors should be harmless for your device, it could cause excess wear and tear.
+                    This will defines whether or not Muxxx is allowed to interact with the motors. &lt;br /&gt;&lt;b&gt;WARNING&lt;/b&gt;: while interacting with motors should be harmless for your device, it could cause excess wear and tear.
                 </description>
             </option>
 
@@ -952,7 +952,7 @@
                     default="25000"
                     label="Jogwheel torque">
                     <description>
-                        This setting defines how much torque can Mixxx use on the motor.
+                        This setting defines how much torque can Muxxx use on the motor.
                     </description>
                 </option>
             </row>
@@ -963,4 +963,4 @@
             <file filename="Traktor-Kontrol-S4-MK3.js" functionprefix="TraktorS4MK3"/>
         </scriptfiles>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

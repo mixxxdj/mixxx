@@ -15,7 +15,7 @@
 
 #include <vector>
 
-namespace mixxx {
+namespace muxxx {
 
 /// Decode M4A (AAC in MP4) files using FAAD2.
 ///
@@ -91,4 +91,4 @@ class SoundSourceProviderM4A : public SoundSourceProvider {
     SoundSourcePointer newSoundSource(const QUrl& url) override;
 };
 
-} // namespace mixxx
+} // namespace muxxx

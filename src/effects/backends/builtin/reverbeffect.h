@@ -13,7 +13,7 @@
 
 class ReverbGroupState : public EffectState {
   public:
-    ReverbGroupState(const mixxx::EngineParameters& engineParameters)
+    ReverbGroupState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters),
               sampleRate(engineParameters.sampleRate()),
               sendPrevious(0) {
@@ -41,7 +41,7 @@ class ReverbEffect : public EffectProcessorImpl<ReverbGroupState> {
             ReverbGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

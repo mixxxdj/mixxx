@@ -10,11 +10,11 @@
 
 class ThreeBandBiquadEQEffectGroupState final : public EffectState {
   public:
-    ThreeBandBiquadEQEffectGroupState(const mixxx::EngineParameters& engineParameters);
+    ThreeBandBiquadEQEffectGroupState(const muxxx::EngineParameters& engineParameters);
     ~ThreeBandBiquadEQEffectGroupState() override = default;
 
     void setFilters(
-            mixxx::audio::SampleRate sampleRate, double lowFreqCorner, double highFreqCorner);
+            muxxx::audio::SampleRate sampleRate, double lowFreqCorner, double highFreqCorner);
 
     std::unique_ptr<EngineFilterBiquad1Peaking> m_lowBoost;
     std::unique_ptr<EngineFilterBiquad1Peaking> m_midBoost;
@@ -22,7 +22,7 @@ class ThreeBandBiquadEQEffectGroupState final : public EffectState {
     std::unique_ptr<EngineFilterBiquad1Peaking> m_lowCut;
     std::unique_ptr<EngineFilterBiquad1Peaking> m_midCut;
     std::unique_ptr<EngineFilterBiquad1HighShelving> m_highCut;
-    mixxx::SampleBuffer m_tempBuf;
+    muxxx::SampleBuffer m_tempBuf;
     double m_oldLowBoost;
     double m_oldMidBoost;
     double m_oldHighBoost;
@@ -33,7 +33,7 @@ class ThreeBandBiquadEQEffectGroupState final : public EffectState {
     double m_loFreqCorner;
     double m_highFreqCorner;
 
-    mixxx::audio::SampleRate m_oldSampleRate;
+    muxxx::audio::SampleRate m_oldSampleRate;
 };
 
 class ThreeBandBiquadEQEffect : public EffectProcessorImpl<ThreeBandBiquadEQEffectGroupState> {
@@ -51,11 +51,11 @@ class ThreeBandBiquadEQEffect : public EffectProcessorImpl<ThreeBandBiquadEQEffe
             ThreeBandBiquadEQEffectGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatureState) override;
 
-    void setFilters(mixxx::audio::SampleRate sampleRate,
+    void setFilters(muxxx::audio::SampleRate sampleRate,
             double lowFreqCorner,
             double highFreqCorner);
 

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset mixxxVersion="2.1.0+" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.1.0+" schemaVersion="1">
     <info>
         <name>Numark NS4FX</name>
         <author>Tomáš Bažant, Erik Puschendorf, Matthew Nicholson</author>
@@ -19,7 +19,7 @@
                 description="When the slip mode is on and you start scratching, exit the slip mode after you finish the scratching so that the track can continue playing from the position where it originally should have been."/>
         </group>
         <group label="Performance Pads">
-            <option type="enum" variable="defaultPadMode" label="Select default pad mode after Mixxx startup" description="Sets the performance pad mode that is active when Mixxx starts.">
+            <option type="enum" variable="defaultPadMode" label="Select default pad mode after Muxxx startup" description="Sets the performance pad mode that is active when Muxxx starts.">
                 <value label="Hot Cues" default="true">hotcue</value>
                 <value label="Auto Loop">autoloop</value>
                 <value label="Fader Cuts">fadercuts</value>
@@ -31,7 +31,7 @@
     </settings>
     <controller id="NS4FX">
         <scriptfiles>
-            <file filename="lodash.mixxx.js"/>
+            <file filename="lodash.muxxx.js"/>
             <file filename="midi-components-0.0.js"/>
             <file functionprefix="NS4FX" filename="Numark-NS4FX-scripts.js"/>
         </scriptfiles>
@@ -3471,4 +3471,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

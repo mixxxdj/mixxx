@@ -1,6 +1,6 @@
 #include "waveform/sharedglcontext.h"
 
-#ifndef MIXXX_USE_QOPENGL
+#ifndef MUXXX_USE_QOPENGL
 #include <QDebug>
 #include <QGLContext>
 #include <QGLFormat>
@@ -13,7 +13,7 @@ WGLWidget* SharedGLContext::s_pSharedGLWidget = nullptr;
 // static
 void SharedGLContext::setWidget(WGLWidget* pWidget) {
     s_pSharedGLWidget = pWidget;
-#ifndef MIXXX_USE_QOPENGL
+#ifndef MUXXX_USE_QOPENGL
     qDebug() << "Set root GL Context widget valid:"
              << pWidget << (pWidget && pWidget->isValid());
     if (pWidget) {

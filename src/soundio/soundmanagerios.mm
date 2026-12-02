@@ -3,7 +3,7 @@
 
 #import <AVFAudio/AVFAudio.h>
 
-namespace mixxx {
+namespace muxxx {
 
 void initializeAVAudioSession() {
     AVAudioSession* session = AVAudioSession.sharedInstance;
@@ -26,4 +26,4 @@ void initializeAVAudioSession() {
     }
 }
 
-}; // namespace mixxx
+}; // namespace muxxx

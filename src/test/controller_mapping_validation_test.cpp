@@ -18,7 +18,7 @@
 #include "mixer/playerinfo.h"
 #include "mixer/playermanager.h"
 #include "track/track.h"
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include "qml/qmlplayermanagerproxy.h"
 #endif
 #include "moc_controller_mapping_validation_test.cpp"
@@ -136,7 +136,7 @@ bool FakeController::isMappable() const {
     return false;
 }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 void deleteTrack(Track* pTrack) {
     // Delete track objects directly in unit tests with
     // no main event loop
@@ -145,7 +145,7 @@ void deleteTrack(Track* pTrack) {
 #endif
 
 void MappingTestFixture::SetUp() {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     // This setup mirrors coreservices -- it would be nice if we could use coreservices instead
     // but it does a lot of local disk / settings setup.
     auto pChannelHandleFactory = std::make_shared<ChannelHandleFactory>();
@@ -157,7 +157,7 @@ void MappingTestFixture::SetUp() {
             pChannelHandleFactory,
             true);
     m_pSoundManager = std::make_shared<SoundManager>(m_pConfig, m_pEngine.get());
-    m_pControlIndicatorTimer = std::make_shared<mixxx::ControlIndicatorTimer>(nullptr);
+    m_pControlIndicatorTimer = std::make_shared<muxxx::ControlIndicatorTimer>(nullptr);
     m_pEngine->registerNonEngineChannelSoundIO(gsl::make_not_null(m_pSoundManager.get()));
     m_pPlayerManager = std::make_shared<PlayerManager>(m_pConfig,
             m_pSoundManager.get(),
@@ -169,8 +169,8 @@ void MappingTestFixture::SetUp() {
     PlayerInfo::create();
     m_pEffectsManager->setup();
 
-    const auto dbConnection = mixxx::DbConnectionPooled(dbConnectionPooler());
-    if (!MixxxDb::initDatabaseSchema(dbConnection)) {
+    const auto dbConnection = muxxx::DbConnectionPooled(dbConnectionPooler());
+    if (!MuxxxDb::initDatabaseSchema(dbConnection)) {
         exit(1);
     }
     m_pTrackCollectionManager = std::make_shared<TrackCollectionManager>(
@@ -190,18 +190,18 @@ void MappingTestFixture::SetUp() {
             m_pRecordingManager.get());
 
     m_pPlayerManager->bindToLibrary(m_pLibrary.get());
-    mixxx::qml::QmlPlayerManagerProxy::registerPlayerManager(m_pPlayerManager);
+    muxxx::qml::QmlPlayerManagerProxy::registerPlayerManager(m_pPlayerManager);
     ControllerScriptEngineBase::registerPlayerManager(m_pPlayerManager);
     ControllerScriptEngineBase::registerTrackCollectionManager(m_pTrackCollectionManager);
 #endif
 }
 
 void MappingTestFixture::TearDown() {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     // Clean up in reverse order of initialization
     PlayerInfo::destroy();
     CoverArtCache::destroy();
-    mixxx::qml::QmlPlayerManagerProxy::registerPlayerManager(nullptr);
+    muxxx::qml::QmlPlayerManagerProxy::registerPlayerManager(nullptr);
     ControllerScriptEngineBase::registerPlayerManager(nullptr);
     ControllerScriptEngineBase::registerTrackCollectionManager(nullptr);
 #endif

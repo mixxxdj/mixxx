@@ -24,7 +24,7 @@ using ::testing::Return;
 
 namespace {
 const int kDefaultTransitionTime = 10;
-const mixxx::audio::ChannelCount kChannelCount = mixxx::kEngineChannelOutputCount;
+const muxxx::audio::ChannelCount kChannelCount = muxxx::kEngineChannelOutputCount;
 const QString kTrackLocationTest = QStringLiteral("id3-test-data/cover-test-øé~ł€˚-png.mp3");
 const QString kAppGroup = QStringLiteral("[App]");
 } // namespace
@@ -34,7 +34,7 @@ class FakeMixer {
     FakeMixer()
             : crossfader(ConfigKey("[Master]", "crossfader"), -1.0, 1.0),
               crossfaderReverse(ConfigKey("[Mixer Profile]", "xFaderReverse")) {
-        crossfaderReverse.setButtonMode(mixxx::control::ButtonMode::Toggle);
+        crossfaderReverse.setButtonMode(muxxx::control::ButtonMode::Toggle);
     }
 
     ControlPotmeter crossfader;
@@ -56,8 +56,8 @@ class FakeDeck : public BaseTrackPlayer {
               outroStartPos(ConfigKey(group, "outro_start_position")),
               outroEndPos(ConfigKey(group, "outro_end_position")),
               orientation(ConfigKey(group, "orientation")) {
-        play.setButtonMode(mixxx::control::ButtonMode::Toggle);
-        repeat.setButtonMode(mixxx::control::ButtonMode::Toggle);
+        play.setButtonMode(muxxx::control::ButtonMode::Toggle);
+        repeat.setButtonMode(muxxx::control::ButtonMode::Toggle);
         outroStartPos.set(Cue::kNoPosition);
         outroEndPos.set(Cue::kNoPosition);
         orientation.set(orient);
@@ -97,7 +97,7 @@ class FakeDeck : public BaseTrackPlayer {
     // fakeTrackLoadFailedEvent.
     void slotLoadTrack(TrackPointer pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection,
+            muxxx::StemChannelSelection,
 #endif
             bool bPlay) override {
         loadedTrack = pTrack;
@@ -270,7 +270,7 @@ TEST_F(AutoDJProcessorTest, FullIntroOutro_LongerIntro) {
     // Load track and mark it playing.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -293,7 +293,7 @@ TEST_F(AutoDJProcessorTest, FullIntroOutro_LongerIntro) {
     // Pretend the track load succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
 
@@ -356,7 +356,7 @@ TEST_F(AutoDJProcessorTest, FullIntroOutro_LongerOutro) {
     // Load track and mark it playing.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -377,7 +377,7 @@ TEST_F(AutoDJProcessorTest, FullIntroOutro_LongerOutro) {
     // Pretend the track load succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
 
@@ -444,7 +444,7 @@ TEST_F(AutoDJProcessorTest, FadeAtOutroStart_LongerIntro) {
     // Load track and mark it playing.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -465,7 +465,7 @@ TEST_F(AutoDJProcessorTest, FadeAtOutroStart_LongerIntro) {
     // Pretend the track load succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
 
@@ -528,7 +528,7 @@ TEST_F(AutoDJProcessorTest, FadeAtOutroStart_LongerOutro) {
     // Load track and mark it playing.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -549,7 +549,7 @@ TEST_F(AutoDJProcessorTest, FadeAtOutroStart_LongerOutro) {
     // Pretend the track load succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
 
@@ -683,7 +683,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_DecksStopped) {
     TrackPointer pTrack = trackCollectionManager()->getTrackById(testId);
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
 
@@ -733,7 +733,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_DecksStopped_TrackLoadFails) {
     TrackPointer pTrack(newTestTrack(testId));
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
 
@@ -755,7 +755,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_DecksStopped_TrackLoadFails) {
     // Now pretend that the follow-up load request succeeded.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     deck1.fakeTrackLoadedEvent(pTrack);
@@ -807,7 +807,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_DecksStopped_TrackLoadFailsRightDeck)
     TrackPointer pTrack(newTestTrack(testId));
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
 
@@ -835,7 +835,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_DecksStopped_TrackLoadFailsRightDeck)
     // Now pretend that the deck2 load request failed.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadFailedEvent(pTrack);
@@ -846,7 +846,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_DecksStopped_TrackLoadFailsRightDeck)
     // Pretend the deck2 load request succeeded.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -867,7 +867,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_PlayingDeck1) {
     // Load track and mark it playing.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -893,7 +893,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_PlayingDeck1) {
     // Pretend the track load succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -914,7 +914,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_PlayingDeck1_TrackLoadFailed) {
     // Load track and mark it playing.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -947,7 +947,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_PlayingDeck1_TrackLoadFailed) {
     // Pretend the track load fails.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadFailedEvent(pTrack);
@@ -961,7 +961,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_PlayingDeck1_TrackLoadFailed) {
     // Pretend the track load succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -982,7 +982,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_PlayingDeck2) {
     // Load track and mark it playing.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -1009,7 +1009,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_PlayingDeck2) {
     // Pretend the track load succeeds.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck1.fakeTrackLoadedEvent(pTrack);
@@ -1030,7 +1030,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_PlayingDeck2_TrackLoadFailed) {
     // Load track and mark it playing.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -1063,7 +1063,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_PlayingDeck2_TrackLoadFailed) {
     // Pretend the track load fails.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck1.fakeTrackLoadFailedEvent(pTrack);
@@ -1077,7 +1077,7 @@ TEST_F(AutoDJProcessorTest, EnabledSuccess_PlayingDeck2_TrackLoadFailed) {
     // Pretend the track load succeeds.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck1.fakeTrackLoadedEvent(pTrack);
@@ -1116,7 +1116,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck1_LoadOnDeck2_TrackLoadSuccess) {
     // Load track and mark it playing.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -1145,7 +1145,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck1_LoadOnDeck2_TrackLoadSuccess) {
     // Pretend the track load succeeds.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck1.fakeTrackLoadedEvent(pTrack);
@@ -1192,7 +1192,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck1_LoadOnDeck2_TrackLoadSuccess) {
     // Pretend the track load request succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -1215,7 +1215,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck1_LoadOnDeck2_TrackLoadFailed) {
     // Load track and mark it playing.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -1246,7 +1246,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck1_LoadOnDeck2_TrackLoadFailed) {
     // Pretend the track load succeeds.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck1.fakeTrackLoadedEvent(pTrack);
@@ -1297,7 +1297,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck1_LoadOnDeck2_TrackLoadFailed) {
     // Pretend the track load request fails.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadFailedEvent(pTrack);
@@ -1311,7 +1311,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck1_LoadOnDeck2_TrackLoadFailed) {
     // Pretend the second track load request succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -1334,7 +1334,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_LoadOnDeck1_TrackLoadSuccess) {
     // Load track and mark it playing.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -1363,7 +1363,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_LoadOnDeck1_TrackLoadSuccess) {
     // Pretend the track load succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -1410,7 +1410,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_LoadOnDeck1_TrackLoadSuccess) {
     // Pretend the track load request succeeds.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck1.fakeTrackLoadedEvent(pTrack);
@@ -1433,7 +1433,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_LoadOnDeck1_TrackLoadFailed) {
     // Load track and mark it playing.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -1464,7 +1464,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_LoadOnDeck1_TrackLoadFailed) {
     // Pretend the track load succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -1515,7 +1515,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_LoadOnDeck1_TrackLoadFailed) {
     // Pretend the track load request fails.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck1.fakeTrackLoadFailedEvent(pTrack);
@@ -1529,7 +1529,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_LoadOnDeck1_TrackLoadFailed) {
     // Pretend the track load request succeeds.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck1.fakeTrackLoadedEvent(pTrack);
@@ -1555,7 +1555,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_Long_Transition) {
     // Load track and mark it playing.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -1576,7 +1576,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_Long_Transition) {
     // Pretend the track load succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -1652,7 +1652,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_Pause_Transition) {
     // Load track and mark it playing.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -1672,7 +1672,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_Pause_Transition) {
     // Pretend the track load succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -1690,7 +1690,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_Pause_Transition) {
     // Pretend the track load succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -1744,7 +1744,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_SeekEnd) {
     // Load track and mark it playing.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -1765,7 +1765,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_SeekEnd) {
     // Pretend the track load succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -1804,7 +1804,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_SeekBeforeTransition) {
     // Load track and mark it playing.
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     // Indicate the track loaded successfully.
@@ -1825,7 +1825,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_SeekBeforeTransition) {
     // Pretend the track load succeeds.
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -1888,7 +1888,7 @@ TEST_F(AutoDJProcessorTest, TrackZeroLength) {
     pTrack->setDuration(0);
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
 
@@ -1912,7 +1912,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_ZeroTransition_PlayStopsBeforeEnd) {
     pTrack->setDuration(120);
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     deck1.fakeTrackLoadedEvent(pTrack);
@@ -1929,7 +1929,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_ZeroTransition_PlayStopsBeforeEnd) {
 
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -1973,7 +1973,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_ZeroTransition_MidTrackPauseDoesNotFade)
     pTrack->setDuration(120);
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     deck1.fakeTrackLoadedEvent(pTrack);
@@ -1990,7 +1990,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_ZeroTransition_MidTrackPauseDoesNotFade)
 
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);
@@ -2020,7 +2020,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_ZeroTransition_DelayedPlaypositionAfterS
     pTrack->setDuration(120);
     deck1.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             true);
     deck1.fakeTrackLoadedEvent(pTrack);
@@ -2037,7 +2037,7 @@ TEST_F(AutoDJProcessorTest, FadeToDeck2_ZeroTransition_DelayedPlaypositionAfterS
 
     deck2.slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     deck2.fakeTrackLoadedEvent(pTrack);

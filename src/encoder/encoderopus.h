@@ -14,19 +14,19 @@
 
 class EncoderCallback;
 class EncoderSettings;
-namespace mixxx {
+namespace muxxx {
 class SampleBuffer;
-} // namespace mixxx
+} // namespace muxxx
 
 class EncoderOpus: public Encoder {
   public:
-    static mixxx::audio::SampleRate getMainSampleRate();
+    static muxxx::audio::SampleRate getMainSampleRate();
     static QString getInvalidSamplerateMessage();
 
     explicit EncoderOpus(EncoderCallback* pCallback = nullptr);
     ~EncoderOpus() override;
 
-    int initEncoder(mixxx::audio::SampleRate sampleRate,
+    int initEncoder(muxxx::audio::SampleRate sampleRate,
             QString* pUserErrorMessage) override;
     void encodeBuffer(const CSAMPLE* samples, const std::size_t bufferSize) override;
     void updateMetaData(const QString& artist,
@@ -46,11 +46,11 @@ class EncoderOpus: public Encoder {
     int m_bitrate;
     int m_bitrateMode;
     int m_channels;
-    mixxx::audio::SampleRate m_sampleRate;
+    muxxx::audio::SampleRate m_sampleRate;
     int m_readRequired;
     EncoderCallback* m_pCallback;
     FIFO<CSAMPLE> m_fifoBuffer;
-    std::unique_ptr<mixxx::SampleBuffer> m_pFifoChunkBuffer;
+    std::unique_ptr<muxxx::SampleBuffer> m_pFifoChunkBuffer;
     OpusEncoder* m_pOpus;
     QVector<unsigned char> m_opusDataBuffer;
     ogg_stream_state m_oggStream;

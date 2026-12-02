@@ -16,7 +16,7 @@ class HidController final : public Controller {
     Q_OBJECT
   public:
     explicit HidController(
-            mixxx::hid::DeviceInfo&& deviceInfo);
+            muxxx::hid::DeviceInfo&& deviceInfo);
     ~HidController() override;
 
     ControllerJSProxy* jsProxy() override;
@@ -27,7 +27,7 @@ class HidController final : public Controller {
 
     QList<LegacyControllerMapping::ScriptFileInfo> getMappingScriptFiles() override;
     QList<std::shared_ptr<AbstractLegacyControllerSetting>> getMappingSettings() override;
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     QList<LegacyControllerMapping::QMLModuleInfo> getMappingModules() override;
     QList<LegacyControllerMapping::ScreenInfo> getMappingInfoScreens() override;
 #endif
@@ -108,7 +108,7 @@ class HidController final : public Controller {
     // 0x0.
     bool sendBytes(const QByteArray& data) override;
 
-    mixxx::hid::DeviceInfo m_deviceInfo;
+    muxxx::hid::DeviceInfo m_deviceInfo;
     // These optional members are not set before opening the device
     std::shared_ptr<hid::reportDescriptor::HidReportDescriptor> m_reportDescriptor;
     std::optional<bool> m_deviceUsesReportIds;
@@ -204,7 +204,7 @@ class HidControllerJSProxy : public ControllerJSProxy {
     }
 
     /// @brief getInputReport receives an InputReport from the HID device on request.
-    /// @details This can be used on startup to initialize the knob positions in Mixxx
+    /// @details This can be used on startup to initialize the knob positions in Muxxx
     ///          to the physical position of the hardware knobs on the controller.
     ///          This is an optional command in the HID standard - not all devices support it.
     /// @param reportID 1...255 for HID devices that uses ReportIDs - or 0 for devices, which don't use

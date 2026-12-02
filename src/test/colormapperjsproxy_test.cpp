@@ -4,7 +4,7 @@
 
 #include <QJSEngine>
 
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 namespace {
 
@@ -17,7 +17,7 @@ QJSEngine* createScriptEngine() {
 
 } // namespace
 
-class ColorMapperJSProxyTest : public MixxxTest {};
+class ColorMapperJSProxyTest : public MuxxxTest {};
 
 TEST_F(ColorMapperJSProxyTest, GetNearestColor) {
     QJSEngine* pEngine = createScriptEngine();

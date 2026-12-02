@@ -1,5 +1,5 @@
 import ".." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2
 import QtQuick.Layouts
 import QtQuick.Shapes
@@ -20,13 +20,13 @@ Rectangle {
         color: Theme.deckLoopLabelColor
         text: "Loop"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedControl
 
         group: root.group
         key: "track_loaded"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: loopEnabled
 
         group: root.group
@@ -55,19 +55,19 @@ Rectangle {
             512
         ]
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: beatloopActivate
 
         group: root.group
         key: "beatloop_activate"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: loopHalve
 
         group: root.group
         key: "loop_halve"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: loopDouble
 
         group: root.group
@@ -264,7 +264,7 @@ Rectangle {
                     }
                 }
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: sizedBeatloopActivate
 
                     group: root.group

@@ -8,7 +8,7 @@
 #include "track/keys.h"
 #include "util/types.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class AnalyzerPluginInfo {
   public:
@@ -60,7 +60,7 @@ class AnalyzerPlugin {
     }
     virtual AnalyzerPluginInfo info() const = 0;
 
-    virtual bool initialize(mixxx::audio::SampleRate sampleRate) = 0;
+    virtual bool initialize(muxxx::audio::SampleRate sampleRate) = 0;
     virtual bool processSamples(const CSAMPLE* pIn, SINT iLen) = 0;
     virtual bool finalize() = 0;
 };
@@ -70,10 +70,10 @@ class AnalyzerBeatsPlugin : public AnalyzerPlugin {
     ~AnalyzerBeatsPlugin() override = default;
 
     virtual bool supportsBeatTracking() const = 0;
-    virtual mixxx::Bpm getBpm() const {
+    virtual muxxx::Bpm getBpm() const {
         return {};
     }
-    virtual QVector<mixxx::audio::FramePos> getBeats() const {
+    virtual QVector<muxxx::audio::FramePos> getBeats() const {
         return {};
     }
 };
@@ -85,4 +85,4 @@ class AnalyzerKeyPlugin : public AnalyzerPlugin {
     virtual KeyChangeList getKeyChanges() const = 0;
 };
 
-} // namespace mixxx
+} // namespace muxxx

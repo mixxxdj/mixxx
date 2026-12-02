@@ -70,13 +70,13 @@ DenonMC6000MK2.RIGHT_EFX_PARAM_GROUP = "[EffectRack1_EffectUnit2_Effect1]";
 DenonMC6000MK2.MIDI_JOG_DELTA_BIAS = 0x40; // center value of relative movements
 DenonMC6000MK2.MIDI_JOG_DELTA_RANGE = 0x3F; // both forward (= positive) and reverse (= negative)
 
-// Mixxx constants
-DenonMC6000MK2.MIXXX_JOG_RANGE = 3.0;
-DenonMC6000MK2.MIXXX_SYNC_NONE = 0;
-DenonMC6000MK2.MIXXX_XFADER_LEFT = 0;
-DenonMC6000MK2.MIXXX_XFADER_CENTER = 1;
-DenonMC6000MK2.MIXXX_XFADER_RIGHT = 2;
-DenonMC6000MK2.MIXXX_LOOP_POSITION_UNDEFINED = -1;
+// Muxxx constants
+DenonMC6000MK2.MUXXX_JOG_RANGE = 3.0;
+DenonMC6000MK2.MUXXX_SYNC_NONE = 0;
+DenonMC6000MK2.MUXXX_XFADER_LEFT = 0;
+DenonMC6000MK2.MUXXX_XFADER_CENTER = 1;
+DenonMC6000MK2.MUXXX_XFADER_RIGHT = 2;
+DenonMC6000MK2.MUXXX_LOOP_POSITION_UNDEFINED = -1;
 
 // MIDI constants
 DenonMC6000MK2.MIDI_CH0 = 0x00;
@@ -654,15 +654,15 @@ DenonMC6000MK2.OldDeck.prototype.triggerValue = function(key) {
 /* Xfader */
 
 DenonMC6000MK2.OldDeck.prototype.assignXfaderLeft = function() {
-    this.setValue("orientation", DenonMC6000MK2.MIXXX_XFADER_LEFT);
+    this.setValue("orientation", DenonMC6000MK2.MUXXX_XFADER_LEFT);
 };
 
 DenonMC6000MK2.OldDeck.prototype.assignXfaderCenter = function() {
-    this.setValue("orientation", DenonMC6000MK2.MIXXX_XFADER_CENTER);
+    this.setValue("orientation", DenonMC6000MK2.MUXXX_XFADER_CENTER);
 };
 
 DenonMC6000MK2.OldDeck.prototype.assignXfaderRight = function() {
-    this.setValue("orientation", DenonMC6000MK2.MIXXX_XFADER_RIGHT);
+    this.setValue("orientation", DenonMC6000MK2.MUXXX_XFADER_RIGHT);
 };
 
 /* Tracks */
@@ -711,7 +711,7 @@ DenonMC6000MK2.OldDeck.prototype.resetKey = function() {
 /* Sync Mode */
 
 DenonMC6000MK2.OldDeck.prototype.disableSyncMode = function() {
-    this.setValue("sync_mode", DenonMC6000MK2.MIXXX_SYNC_NONE);
+    this.setValue("sync_mode", DenonMC6000MK2.MUXXX_SYNC_NONE);
 };
 
 /* Cue Mix */
@@ -901,7 +901,7 @@ DenonMC6000MK2.OldDeck.prototype.spinJog = function(jogDelta) {
                 scaledDeltaAbs = scaledDelta;
             }
             var scaledDeltaPow = direction * Math.pow(scaledDeltaAbs, jogExponent);
-            var jogValue = DenonMC6000MK2.MIXXX_JOG_RANGE * scaledDeltaPow;
+            var jogValue = DenonMC6000MK2.MUXXX_JOG_RANGE * scaledDeltaPow;
             this.setValue("jog", jogValue);
         }
     }
@@ -918,11 +918,11 @@ DenonMC6000MK2.OldDeck.prototype.applyFilter = function() {
 /* Loops */
 
 DenonMC6000MK2.OldDeck.prototype.hasLoopStart = function() {
-    return DenonMC6000MK2.MIXXX_LOOP_POSITION_UNDEFINED !== this.getValue("loop_start_position");
+    return DenonMC6000MK2.MUXXX_LOOP_POSITION_UNDEFINED !== this.getValue("loop_start_position");
 };
 
 DenonMC6000MK2.OldDeck.prototype.hasLoopEnd = function() {
-    return DenonMC6000MK2.MIXXX_LOOP_POSITION_UNDEFINED !== this.getValue("loop_end_position");
+    return DenonMC6000MK2.MUXXX_LOOP_POSITION_UNDEFINED !== this.getValue("loop_end_position");
 };
 
 DenonMC6000MK2.OldDeck.prototype.hasLoop = function() {
@@ -931,12 +931,12 @@ DenonMC6000MK2.OldDeck.prototype.hasLoop = function() {
 
 DenonMC6000MK2.OldDeck.prototype.deleteLoopStart = function() {
     this.setValue("loop_in", false);
-    this.setValue("loop_start_position", DenonMC6000MK2.MIXXX_LOOP_POSITION_UNDEFINED);
+    this.setValue("loop_start_position", DenonMC6000MK2.MUXXX_LOOP_POSITION_UNDEFINED);
 };
 
 DenonMC6000MK2.OldDeck.prototype.deleteLoopEnd = function() {
     this.setValue("loop_out", false);
-    this.setValue("loop_end_position", DenonMC6000MK2.MIXXX_LOOP_POSITION_UNDEFINED);
+    this.setValue("loop_end_position", DenonMC6000MK2.MUXXX_LOOP_POSITION_UNDEFINED);
 };
 
 DenonMC6000MK2.OldDeck.prototype.deleteLoop = function() {
@@ -1671,7 +1671,7 @@ DenonMC6000MK2.oldRightSide.recvDeckButton = function(_channel, _control, value,
 
 
 ////////////////////////////////////////////////////////////////////////
-// Mixxx connected controls callback functions                        //
+// Muxxx connected controls callback functions                        //
 ////////////////////////////////////////////////////////////////////////
 
 // Deck controls
@@ -1753,7 +1753,7 @@ DenonMC6000MK2.oldRightSide.efxUnit.ctrlEnabled = function(_value, _group, _cont
 };
 
 ////////////////////////////////////////////////////////////////////////
-// Mixxx Callback Functions                                           //
+// Muxxx Callback Functions                                           //
 ////////////////////////////////////////////////////////////////////////
 
 DenonMC6000MK2.init = function(id, debug) {

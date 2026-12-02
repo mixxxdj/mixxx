@@ -10,15 +10,15 @@
 
 class CompressorGroupState : public EffectState {
   public:
-    CompressorGroupState(const mixxx::EngineParameters& engineParameters)
+    CompressorGroupState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters) {
         clear(engineParameters);
     }
 
-    void clear(const mixxx::EngineParameters& engineParameters);
+    void clear(const muxxx::EngineParameters& engineParameters);
 
     void calculateCoeffsIfChanged(
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             double attackParamMs,
             double releaseParamMs);
 
@@ -31,7 +31,7 @@ class CompressorGroupState : public EffectState {
     double previousAttackParamMs;
     double previousReleaseParamMs;
     SINT previousFramesPerBuffer;
-    mixxx::audio::SampleRate previousSampleRate;
+    muxxx::audio::SampleRate previousSampleRate;
 };
 
 class CompressorEffect : public EffectProcessorImpl<CompressorGroupState> {
@@ -48,7 +48,7 @@ class CompressorEffect : public EffectProcessorImpl<CompressorGroupState> {
             CompressorGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 
@@ -73,7 +73,7 @@ class CompressorEffect : public EffectProcessorImpl<CompressorGroupState> {
     DISALLOW_COPY_AND_ASSIGN(CompressorEffect);
 
     CSAMPLE* applyCompression(CompressorGroupState* pState,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const CSAMPLE* pInput,
             CSAMPLE* pGainBuffer);
 

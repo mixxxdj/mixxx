@@ -14,18 +14,18 @@
 
 class ControlProxy;
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlWaveformOverview : public QQuickPaintedItem {
     Q_OBJECT
     Q_FLAGS(Channels)
     Q_PROPERTY(QString group READ getGroup WRITE setGroup NOTIFY groupChanged)
-    Q_PROPERTY(mixxx::qml::QmlTrackProxy* track READ getTrack WRITE setTrack
+    Q_PROPERTY(muxxx::qml::QmlTrackProxy* track READ getTrack WRITE setTrack
                     NOTIFY trackChanged REQUIRED)
-    Q_PROPERTY(mixxx::qml::QmlWaveformOverview::Channels channels READ
+    Q_PROPERTY(muxxx::qml::QmlWaveformOverview::Channels channels READ
                     getChannels WRITE setChannels NOTIFY channelsChanged)
-    Q_PROPERTY(mixxx::qml::QmlWaveformOverview::Renderer renderer READ
+    Q_PROPERTY(muxxx::qml::QmlWaveformOverview::Renderer renderer READ
                     renderer WRITE setRenderer NOTIFY rendererChanged)
     Q_PROPERTY(bool stereo READ stereo WRITE setStereo NOTIFY stereoChanged)
     Q_PROPERTY(bool normalized READ normalized WRITE setNormalized NOTIFY
@@ -95,8 +95,8 @@ class QmlWaveformOverview : public QQuickPaintedItem {
   signals:
     void groupChanged();
     void trackChanged();
-    void channelsChanged(mixxx::qml::QmlWaveformOverview::Channels channels);
-    void rendererChanged(mixxx::qml::QmlWaveformOverview::Renderer renderer);
+    void channelsChanged(muxxx::qml::QmlWaveformOverview::Channels channels);
+    void rendererChanged(muxxx::qml::QmlWaveformOverview::Renderer renderer);
     void stereoChanged();
     void normalizedChanged();
     void minuteMarkersChanged();
@@ -139,4 +139,4 @@ class QmlWaveformOverview : public QQuickPaintedItem {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

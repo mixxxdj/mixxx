@@ -14,7 +14,7 @@ WaveformSignalColors::WaveformSignalColors()
 
 bool WaveformSignalColors::setup(const QDomNode &node, const SkinContext& context) {
     // NOTE(rryan): It is critical that every color is converted to RGB with
-    // toRgb(). Otherwise Mixxx will waste 3% of its CPU time while rendering
+    // toRgb(). Otherwise Muxxx will waste 3% of its CPU time while rendering
     // the filtered waveform doing RGB color space conversions!
 
     m_signalColor = QColor(context.selectString(node, "SignalColor"));
@@ -180,7 +180,7 @@ void WaveformSignalColors::fallBackFromSignalColor() {
 
 
     // NOTE(rryan): It is critical that every color is converted to RGB with
-    // toRgb(). Otherwise Mixxx will waste 3% of its CPU time while rendering
+    // toRgb(). Otherwise Muxxx will waste 3% of its CPU time while rendering
     // the filtered waveform doing RGB color space conversions!
     m_lowColor = m_lowColor.toRgb();
     m_midColor = m_midColor.toRgb();

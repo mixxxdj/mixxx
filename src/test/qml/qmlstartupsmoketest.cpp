@@ -16,7 +16,7 @@
 #include "preferences/configobject.h"
 #include "qml/qmlapplication.h"
 #include "skin/qml/qmlskin.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/cmdlineargs.h"
 #include "util/versionstore.h"
 
@@ -59,7 +59,7 @@ class SettingsPathGuard final {
     const CmdlineArgs m_previousArgs;
 };
 
-class QmlStartupSmokeTest : public MixxxTest,
+class QmlStartupSmokeTest : public MuxxxTest,
                             public testing::WithParamInterface<QmlSkin> {
   protected:
     static CmdlineArgs makeCmdlineArgs(const QString& settingsPath) {
@@ -69,7 +69,7 @@ class QmlStartupSmokeTest : public MixxxTest,
     }
 
     static void writeProfile(const QString& settingsPath, const QmlSkin& skin) {
-        auto settings = UserSettingsPointer(new UserSettings(settingsPath + "mixxx.cfg"));
+        auto settings = UserSettingsPointer(new UserSettings(settingsPath + "muxxx.cfg"));
         settings->setValue(ConfigKey("[Config]", "Version"), VersionStore::FUTURE_UNSTABLE);
         if (!skin.useNewUi) {
             settings->setValue(
@@ -94,7 +94,7 @@ TEST_P(QmlStartupSmokeTest, Starts) {
     SettingsPathGuard settingsPathGuard(CmdlineArgs::Instance());
     CmdlineArgs::Instance().setSettingsPath(settingsPath);
     const auto args = makeCmdlineArgs(settingsPath);
-    auto coreServices = std::make_shared<mixxx::CoreServices>(args, application());
+    auto coreServices = std::make_shared<muxxx::CoreServices>(args, application());
 
     QString mainQmlFilePath;
     if (!skin.useNewUi) {
@@ -102,10 +102,10 @@ TEST_P(QmlStartupSmokeTest, Starts) {
                 QString::fromLatin1(skin.name),
                 coreServices->getSettings()->getValueString(
                         ConfigKey("[Config]", "ResizableSkin")));
-        const auto qmlSkin = mixxx::skin::qml::QmlSkin::fromDirectory(
+        const auto qmlSkin = muxxx::skin::qml::QmlSkin::fromDirectory(
                 QDir(QStringLiteral(RESOURCE_FOLDER "/skins/LateNightQML")));
         ASSERT_TRUE(qmlSkin);
-        ASSERT_EQ(mixxx::skin::SkinType::QML, qmlSkin->type());
+        ASSERT_EQ(muxxx::skin::SkinType::QML, qmlSkin->type());
         mainQmlFilePath = qmlSkin->mainQmlFilePath();
     }
 
@@ -113,13 +113,13 @@ TEST_P(QmlStartupSmokeTest, Starts) {
     application()->installEventFilter(&rejectFileDialogs);
     bool startupReady = false;
     {
-        mixxx::qml::QmlApplication qmlApplication(application(), coreServices, mainQmlFilePath);
+        muxxx::qml::QmlApplication qmlApplication(application(), coreServices, mainQmlFilePath);
         startupReady = qmlApplication.isReady();
     }
     application()->removeEventFilter(&rejectFileDialogs);
 
     EXPECT_TRUE(startupReady)
-            << "Mixxx failed to start the QML skin '" << skin.name << "'"
+            << "Muxxx failed to start the QML skin '" << skin.name << "'"
             << "\nQML entry point: "
             << (mainQmlFilePath.isEmpty() ? "<default>" : qPrintable(mainQmlFilePath))
             << "\nSettings path: " << qPrintable(settingsPath);

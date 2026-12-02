@@ -25,7 +25,7 @@ void WColorPickerAction::resetSelectedColor() {
     m_pColorPicker->resetSelectedColor();
 }
 
-void WColorPickerAction::setSelectedColor(const mixxx::RgbColor::optional_t& color) {
+void WColorPickerAction::setSelectedColor(const muxxx::RgbColor::optional_t& color) {
     m_pColorPicker->setSelectedColor(color);
 }
 

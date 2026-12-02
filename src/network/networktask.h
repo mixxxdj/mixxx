@@ -8,7 +8,7 @@
 
 class QNetworkAccessManager;
 
-namespace mixxx {
+namespace muxxx {
 
 namespace network {
 
@@ -101,4 +101,4 @@ class NetworkTask : public QObject {
 
 } // namespace network
 
-} // namespace mixxx
+} // namespace muxxx

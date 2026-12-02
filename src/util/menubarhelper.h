@@ -8,14 +8,14 @@
 #endif
 #endif
 
-namespace mixxx {
+namespace muxxx {
 
 // Detect if the desktop supports a global menu to decide whether we need to rebuild
 // and reconnect the menu bar when switching to/from fullscreen mode.
 // Compared to QMenuBar::isNativeMenuBar() (requires a set menu bar) and
 // Qt::AA_DontUseNativeMenuBar, which may both change, this is way more reliable
 // since it's rather unlikely that the Appmenu.Registrar service is unloaded/stopped
-// while Mixxx is running.
+// while Muxxx is running.
 // This is a reimplementation of QGenericUnixTheme > checkDBusGlobalMenuAvailable()
 inline bool desktopSupportsGlobalMenuBar() {
 #ifdef __LINUX__
@@ -30,4 +30,4 @@ inline bool desktopSupportsGlobalMenuBar() {
     return false;
 }
 
-} // namespace mixxx
+} // namespace muxxx

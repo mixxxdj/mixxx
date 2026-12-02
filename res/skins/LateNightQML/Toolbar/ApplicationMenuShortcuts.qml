@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 
 Item {
@@ -53,7 +53,7 @@ Item {
             root.applicationMenuRequested();
         }
 
-        target: Mixxx.Application
+        target: Muxxx.Application
     }
     Shortcut {
         context: Qt.ApplicationShortcut

@@ -82,8 +82,8 @@ EffectManifestPointer EffectsBackendManager::getManifestFromUniqueId(
     }
     int delimiterIndex = uid.lastIndexOf(" ");
     auto backendType = EffectBackendType::BuiltIn;
-    // Mixxx 2.0 - 2.3 did not store the backend type in mixxx.cfg,
-    // so this code will be executed once when upgrading to Mixxx 2.4.
+    // Muxxx 2.0 - 2.3 did not store the backend type in muxxx.cfg,
+    // so this code will be executed once when upgrading to Muxxx 2.4.
     // If it is triggered at any later time, there is a bug somewhere.
     // Do not manipulate the string passed to this function, just pass
     // it directly to BuiltInBackend.

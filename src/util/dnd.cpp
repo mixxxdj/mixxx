@@ -32,8 +32,8 @@ QDrag* dragUrls(
 }
 
 bool addFileToList(
-        mixxx::FileInfo fileInfo,
-        QList<mixxx::FileInfo>* fileInfos) {
+        muxxx::FileInfo fileInfo,
+        QList<muxxx::FileInfo>* fileInfos) {
     if (!fileInfo.checkFileExists()) {
         return false;
     }
@@ -48,7 +48,7 @@ bool addFileToList(
     return true;
 }
 
-QList<mixxx::FileInfo> dropEventFiles(
+QList<muxxx::FileInfo> dropEventFiles(
         const QMimeData& mimeData,
         const QString& sourceIdentifier,
         bool stopOnFirstMatch,
@@ -141,11 +141,11 @@ bool DragAndDropHelper::urlsContainSupportedTrackFiles(
 }
 
 //static
-QList<mixxx::FileInfo> DragAndDropHelper::supportedTracksFromUrls(
+QList<muxxx::FileInfo> DragAndDropHelper::supportedTracksFromUrls(
         const QList<QUrl>& urls,
         bool stopOnFirstMatch,
         bool acceptPlaylists) {
-    QList<mixxx::FileInfo> fileInfos;
+    QList<muxxx::FileInfo> fileInfos;
     for (const QUrl& url : urls) {
         // XXX: Possible WTF alert - Previously we thought we needed
         // toString() here but what you actually want in any case when
@@ -171,11 +171,11 @@ QList<mixxx::FileInfo> DragAndDropHelper::supportedTracksFromUrls(
             // Url is a playlist file
             const QList<QString> track_list = Parser::parse(file);
             for (const auto& playlistFile : track_list) {
-                addFileToList(mixxx::FileInfo(playlistFile), &fileInfos);
+                addFileToList(muxxx::FileInfo(playlistFile), &fileInfos);
             }
         } else {
             // Url is a file or a directory
-            mixxx::FileInfo fileInfo = mixxx::FileInfo::fromQUrl(url);
+            muxxx::FileInfo fileInfo = muxxx::FileInfo::fromQUrl(url);
             if (fileInfo.isFile()) {
                 addFileToList(fileInfo, &fileInfos);
             } else if (fileInfo.isDir()) {
@@ -188,7 +188,7 @@ QList<mixxx::FileInfo> DragAndDropHelper::supportedTracksFromUrls(
                         QDirIterator::Subdirectories);
 
                 while (fileIt.hasNext()) {
-                    addFileToList(mixxx::FileInfo(fileIt.next()), &fileInfos);
+                    addFileToList(muxxx::FileInfo(fileIt.next()), &fileInfos);
                     if (stopOnFirstMatch && !fileInfos.isEmpty()) {
                         break;
                     }
@@ -270,7 +270,7 @@ QDrag* DragAndDropHelper::dragTrackLocations(
         const QString& sourceIdentifier) {
     QList<QUrl> trackUrls;
     foreach (QString location, locations) {
-        trackUrls.append(mixxx::FileInfo(location).toQUrl());
+        trackUrls.append(muxxx::FileInfo(location).toQUrl());
     }
     return dragUrls(trackUrls, pDragSource, sourceIdentifier);
 }
@@ -301,7 +301,7 @@ void DragAndDropHelper::handleTrackDropEvent(
             target.emitCloneDeck(pEvent->mimeData()->text(), group);
             return;
         } else {
-            const QList<mixxx::FileInfo> files = dropEventFiles(
+            const QList<muxxx::FileInfo> files = dropEventFiles(
                     *pEvent->mimeData(), group, true, false);
             if (!files.isEmpty()) {
                 pEvent->accept();

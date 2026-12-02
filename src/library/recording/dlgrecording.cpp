@@ -23,7 +23,7 @@ DlgRecording::DlgRecording(
           m_browseModel(this,
                   pLibrary->trackCollectionManager(),
                   pRecordingManager,
-                  "mixxx.db.model.recording"),
+                  "muxxx.db.model.recording"),
           m_proxyModel(&m_browseModel, true),
           m_bytesRecordedStr("--"),
           m_durationRecordedStr("--:--"),
@@ -118,7 +118,7 @@ void DlgRecording::setFocus() {
 void DlgRecording::refreshBrowseModel() {
     saveCurrentViewState();
     QString recordingDir = m_pRecordingManager->getRecordingDir();
-    m_browseModel.setPath(mixxx::FileAccess(mixxx::FileInfo(recordingDir)));
+    m_browseModel.setPath(muxxx::FileAccess(muxxx::FileInfo(recordingDir)));
 }
 
 void DlgRecording::onSearch(const QString& text) {

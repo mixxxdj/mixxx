@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset mixxxVersion="2.1.0+" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.1.0+" schemaVersion="1">
     <info>
         <name>Reloop Digital Jockey 2 Interface Edition</name>
         <author>DJ aK</author>
@@ -9,7 +9,7 @@
     </info>
     <controller id="DIGITALJOCKEY2">
         <scriptfiles>
-            <file functionprefix="" filename="lodash.mixxx.js"/>
+            <file functionprefix="" filename="lodash.muxxx.js"/>
             <file functionprefix="" filename="midi-components-0.0.js"/>
             <file functionprefix="RDJ2" filename="Reloop-Digital-Jockey-2-IE.scripts.js"/>
         </scriptfiles>
@@ -1290,4 +1290,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

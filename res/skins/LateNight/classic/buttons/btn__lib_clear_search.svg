@@ -17,14 +17,14 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title>Mixxx 1.12+ iconset</dc:title>
+        <dc:title>Muxxx 1.12+ iconset</dc:title>
       </cc:Work>
     </rdf:RDF>
   </metadata>
   <defs
      id="defs14" />
   <title
-     id="title2">Mixxx 1.12+ iconset</title>
+     id="title2">Muxxx 1.12+ iconset</title>
   <path
      id="path846"
      d="M 17,4 V 15 H 7 L 2,9.5 7,4 Z"

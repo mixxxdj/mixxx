@@ -270,7 +270,7 @@ LPD8RK.setLeds = function () {
     //runs repeatedly on a timer set in init()
     //has to run on a timer because you apparently can only set LEDs on the current prog selection on the LPD8
     //ie: leds on a PAD or CC other than the one you're currently using can't be set.
-    //and no midi messages are sent when you change a PROG or pad.  No way of telling MIXXX which LEDs are currently active
+    //and no midi messages are sent when you change a PROG or pad.  No way of telling MUXXX which LEDs are currently active
     //so, this runs 4x a second to make sure LEDs are updated.  Kludge, but so it goes.
 
     //hotcues

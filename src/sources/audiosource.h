@@ -8,7 +8,7 @@
 #include "util/indexrange.h"
 #include "util/samplebuffer.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class SampleFrames {
   public:
@@ -196,13 +196,13 @@ class AudioSource : public UrlResource, public virtual /*implements*/ IAudioSour
 #ifdef __STEM__
         OpenParams()
                 : m_signalInfo(),
-                  m_stemMask(mixxx::StemChannelSelection()) {
+                  m_stemMask(muxxx::StemChannelSelection()) {
         }
 
         OpenParams(
                 audio::ChannelCount channelCount,
                 audio::SampleRate sampleRate,
-                mixxx::StemChannelSelection stemMask = mixxx::StemChannelSelection())
+                muxxx::StemChannelSelection stemMask = muxxx::StemChannelSelection())
                 : m_signalInfo(
                           channelCount,
                           sampleRate),
@@ -225,7 +225,7 @@ class AudioSource : public UrlResource, public virtual /*implements*/ IAudioSour
         }
 
 #ifdef __STEM__
-        mixxx::StemChannelSelection stemMask() const {
+        muxxx::StemChannelSelection stemMask() const {
             return m_stemMask;
         }
 #endif
@@ -237,8 +237,8 @@ class AudioSource : public UrlResource, public virtual /*implements*/ IAudioSour
 
 #ifdef __STEM__
         void setStemMask(
-                mixxx::StemChannelSelection stemMask) {
-            VERIFY_OR_DEBUG_ASSERT(stemMask <= 2 << mixxx::kMaxSupportedStems) {
+                muxxx::StemChannelSelection stemMask) {
+            VERIFY_OR_DEBUG_ASSERT(stemMask <= 2 << muxxx::kMaxSupportedStems) {
                 return;
             }
             m_stemMask = stemMask;
@@ -253,7 +253,7 @@ class AudioSource : public UrlResource, public virtual /*implements*/ IAudioSour
       private:
         audio::SignalInfo m_signalInfo;
 #ifdef __STEM__
-        mixxx::StemChannelSelection m_stemMask;
+        muxxx::StemChannelSelection m_stemMask;
 #endif
     };
 
@@ -450,4 +450,4 @@ inline QDebug operator<<(QDebug dbg, AudioSource::OpenResult openResult) {
     }
 }
 
-} // namespace mixxx
+} // namespace muxxx

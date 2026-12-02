@@ -34,7 +34,7 @@ namespace {
 
 // ConfigValue key for QTable vertical scrollbar position
 const ConfigKey kVScrollBarPosConfigKey{
-        // mixxx::library::prefs::kConfigGroup is defined in another
+        // muxxx::library::prefs::kConfigGroup is defined in another
         // unit of compilation and cannot be reused here!
         QStringLiteral("[Library]"),
         QStringLiteral("VScrollBarPos")};
@@ -66,7 +66,7 @@ WTrackTableView::WTrackTableView(QWidget* pParent,
             this);
     m_pCOTGuiTick->connectValueChanged(this, &WTrackTableView::slotGuiTick50ms);
 
-    m_pKeyNotation = new ControlProxy(mixxx::library::prefs::kKeyNotationConfigKey, this);
+    m_pKeyNotation = new ControlProxy(muxxx::library::prefs::kKeyNotationConfigKey, this);
     m_pKeyNotation->connectValueChanged(this, &WTrackTableView::keyNotationChanged);
 
     m_pSortColumn = new ControlProxy("[Library]", "sort_column", this);
@@ -118,7 +118,7 @@ void WTrackTableView::enableCachedOnly() {
         emit onlyCachedCoversAndOverviews(true);
         m_loadCachedOnly = true;
     }
-    m_lastUserAction = mixxx::Time::elapsed();
+    m_lastUserAction = muxxx::Time::elapsed();
 }
 
 void WTrackTableView::slotScrollValueChanged(int /*unused*/) {
@@ -151,8 +151,8 @@ void WTrackTableView::slotGuiTick50ms(double /*unused*/) {
 
     // if the user is stopped in the same row for more than 0.1 s,
     // we load un-cached cover arts as well.
-    mixxx::Duration timeDelta = mixxx::Time::elapsed() - m_lastUserAction;
-    if (m_loadCachedOnly && timeDelta > mixxx::Duration::fromMillis(100)) {
+    muxxx::Duration timeDelta = muxxx::Time::elapsed() - m_lastUserAction;
+    if (m_loadCachedOnly && timeDelta > muxxx::Duration::fromMillis(100)) {
         // Show the currently selected track in the large cover art view and
         // highlights crate and playlists. Doing this in selectionChanged
         // slows down scrolling performance so we wait until the user has
@@ -287,7 +287,7 @@ void WTrackTableView::loadTrackModel(QAbstractItemModel* pNewModel, bool restore
             //qDebug() << "Hiding column" << i;
             horizontalHeader()->hideSection(i);
         }
-        // If Mixxx starts the first time or the header states have been cleared
+        // If Muxxx starts the first time or the header states have been cleared
         // due to database schema evolution we gonna hide all columns that may
         // contain a potential large number of NULL values.  This will hide the
         // key column by default unless the user brings it to front
@@ -417,7 +417,7 @@ void WTrackTableView::slotMouseDoubleClicked(const QModelIndex& index) {
     // Read the current TrackDoubleClickAction setting
     // TODO simplify this casting madness
     int doubleClickActionConfigValue =
-            m_pConfig->getValue(mixxx::library::prefs::kTrackDoubleClickActionConfigKey,
+            m_pConfig->getValue(muxxx::library::prefs::kTrackDoubleClickActionConfigKey,
                     static_cast<int>(DlgPrefLibrary::TrackDoubleClickAction::LoadToDeck));
     DlgPrefLibrary::TrackDoubleClickAction doubleClickAction =
             static_cast<DlgPrefLibrary::TrackDoubleClickAction>(
@@ -488,7 +488,7 @@ void WTrackTableView::assignPreviousTrackColor() {
     if (pTrack) {
         ColorPaletteSettings colorPaletteSettings(m_pConfig);
         ColorPalette colorPalette = colorPaletteSettings.getTrackColorPalette();
-        mixxx::RgbColor::optional_t color = pTrack->getColor();
+        muxxx::RgbColor::optional_t color = pTrack->getColor();
         pTrack->setColor(colorPalette.previousColor(color));
     }
 }
@@ -508,7 +508,7 @@ void WTrackTableView::assignNextTrackColor() {
     if (pTrack) {
         ColorPaletteSettings colorPaletteSettings(m_pConfig);
         ColorPalette colorPalette = colorPaletteSettings.getTrackColorPalette();
-        mixxx::RgbColor::optional_t color = pTrack->getColor();
+        muxxx::RgbColor::optional_t color = pTrack->getColor();
         pTrack->setColor(colorPalette.nextColor(color));
     }
 }
@@ -527,7 +527,7 @@ void WTrackTableView::trackRatingChangeRequestRelative(int change) {
         TrackPointer pTrack = pTrackModel->getTrack(idx);
         if (pTrack) {
             int newRating = pTrack->getRating() + change;
-            if (mixxx::TrackRecord::isValidRating(newRating) &&
+            if (muxxx::TrackRecord::isValidRating(newRating) &&
                     newRating != pTrack->getRating()) {
                 pTrack->setRating(newRating);
             }
@@ -873,7 +873,7 @@ void WTrackTableView::dropEvent(QDropEvent * event) {
         }
 
         moveRows(selectedRows, destIndex.row());
-    } else { // Drag and drop inside Mixxx is only for few rows, bulks happen here
+    } else { // Drag and drop inside Muxxx is only for few rows, bulks happen here
         // Reset the selected tracks (if you had any tracks highlighted, it
         // clears them)
         pSelectionModel->clear();
@@ -900,7 +900,7 @@ void WTrackTableView::dropEvent(QDropEvent * event) {
         // Add all the dropped URLs/tracks to the track model (playlist/crate)
         int numNewRows;
         {
-            const QList<mixxx::FileInfo> trackFileInfos =
+            const QList<muxxx::FileInfo> trackFileInfos =
                     DragAndDropHelper::supportedTracksFromUrls(
                             event->mimeData()->urls(), false, true);
             QList<QString> trackLocations;
@@ -1493,7 +1493,7 @@ void WTrackTableView::activateSelectedTrack() {
 
 #ifdef __STEM__
 void WTrackTableView::loadSelectedTrackToGroup(const QString& group,
-        mixxx::StemChannelSelection stemMask,
+        muxxx::StemChannelSelection stemMask,
         bool play) {
 #else
 void WTrackTableView::loadSelectedTrackToGroup(const QString& group,
@@ -1894,7 +1894,7 @@ void WTrackTableView::applySorting() {
     }
     int sortColumnId = static_cast<int>(m_pSortColumn->get());
     if (sortColumnId == static_cast<int>(TrackModel::SortColumnId::Invalid)) {
-        // During startup phase of Mixxx, this method is called with Invalid
+        // During startup phase of Muxxx, this method is called with Invalid
         return;
     }
     VERIFY_OR_DEBUG_ASSERT(

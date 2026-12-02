@@ -1,12 +1,12 @@
 /*
 This module is used to draw an overlay on the waveform overview in order to highlight better the playback progression.
-As the native Mixxx QML component involves, this component might become redundant and should be replaces with native modules.
+As the native Muxxx QML component involves, this component might become redundant and should be replaces with native modules.
 */
 import QtQuick 2.15
 import QtQuick.Window 2.15
 
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 
 Item {
     id: root
@@ -15,13 +15,13 @@ Item {
 
     property real windowWidth: Window.width
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoaded
         group: root.group
         key: "track_loaded"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: playposition
         group: root.group
         key: "playposition"

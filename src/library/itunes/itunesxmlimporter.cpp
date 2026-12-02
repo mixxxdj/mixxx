@@ -52,12 +52,12 @@ ITunesXMLImporter::ITunesXMLImporter(
           m_xmlFile(xmlFilePath),
           m_xml(&m_xmlFile),
           m_dao(std::move(dao)) {
-    // By default set m_mixxxItunesRoot and m_dbItunesRoot to strip out
+    // By default set m_muxxxItunesRoot and m_dbItunesRoot to strip out
     // file://localhost/ from the URL. When we load the user's iTunes XML
     // configuration we may replace this with something based on the detected
     // location of the user's iTunes path but the defaults are necessary in case
     // their iTunes XML does not include the "Music Folder" key.
-    m_pathMapping.mixxxITunesRoot = "";
+    m_pathMapping.muxxxITunesRoot = "";
     m_pathMapping.dbITunesRoot = kiTunesLocalhostToken;
 }
 
@@ -68,7 +68,7 @@ ITunesImport ITunesXMLImporter::importLibrary() {
     bool isMusicFolderLocatedAfterTracks = false;
 
     // In sandboxed builds we have to obtain an access token
-    auto access = mixxx::FileAccess(mixxx::FileInfo(m_xmlFilePath));
+    auto access = muxxx::FileAccess(muxxx::FileInfo(m_xmlFilePath));
 
     if (!m_xmlFile.open(QIODevice::ReadOnly)) {
         qWarning() << "Could not open iTunes music collection XML at " << m_xmlFilePath
@@ -117,7 +117,7 @@ ITunesImport ITunesXMLImporter::importLibrary() {
     if (isMusicFolderLocatedAfterTracks) {
         qDebug() << "Updating iTunes real path from "
                  << m_pathMapping.dbITunesRoot << " to "
-                 << m_pathMapping.mixxxITunesRoot;
+                 << m_pathMapping.muxxxITunesRoot;
         // In some iTunes files "Music Folder" XML node is located at the end of
         // file. So, we need to
         m_dao->applyPathMapping(m_pathMapping);
@@ -204,9 +204,9 @@ void ITunesXMLImporter::guessMusicLibraryMountpoint() {
     }
 
     m_pathMapping.dbITunesRoot = musicFolder.left(musicFolderLcsIndex);
-    m_pathMapping.mixxxITunesRoot = m_xmlFilePath.left(dbfileLcsIndex);
+    m_pathMapping.muxxxITunesRoot = m_xmlFilePath.left(dbfileLcsIndex);
     qDebug() << "Detected translation rule for iTunes files:"
-             << m_pathMapping.dbITunesRoot << "->" << m_pathMapping.mixxxITunesRoot;
+             << m_pathMapping.dbITunesRoot << "->" << m_pathMapping.muxxxITunesRoot;
 }
 
 void ITunesXMLImporter::parseTracks() {
@@ -345,12 +345,12 @@ void ITunesXMLImporter::parseTrack() {
                     // path mapping below (otherwise we'd end up with duplicate drive letter
                     // prefixes, e.g. C:C:, if the translation rule already substitutes a
                     // path with a drive letter).
-                    location = mixxx::FileInfo::fromQUrl(QUrl(content)).asQFileInfo().filePath();
-                    // Replace first part of location with the mixxx iTunes Root
+                    location = muxxx::FileInfo::fromQUrl(QUrl(content)).asQFileInfo().filePath();
+                    // Replace first part of location with the muxxx iTunes Root
                     // on systems where iTunes installed it only strips //localhost
                     // on iTunes from foreign systems the mount point is replaced
                     if (!m_pathMapping.dbITunesRoot.isEmpty()) {
-                        location.replace(m_pathMapping.dbITunesRoot, m_pathMapping.mixxxITunesRoot);
+                        location.replace(m_pathMapping.dbITunesRoot, m_pathMapping.muxxxITunesRoot);
                     }
                     continue;
                 }
@@ -388,7 +388,7 @@ void ITunesXMLImporter::parseTrack() {
     }
 
     // If file is a remote file from iTunes Match, don't save it to the database.
-    // There's no way that mixxx can access it.
+    // There's no way that muxxx can access it.
     if (tracktype == kRemote) {
         return;
     }

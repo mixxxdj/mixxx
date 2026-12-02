@@ -3,8 +3,8 @@
 #include "analyzer/constants.h"
 #include "util/assert.h"
 
-using mixxx::track::io::key::ChromaticKey;
-using mixxx::track::io::key::ChromaticKey_IsValid;
+using muxxx::track::io::key::ChromaticKey;
+using muxxx::track::io::key::ChromaticKey_IsValid;
 
 namespace {
 // 2 is for the library version
@@ -69,7 +69,7 @@ ChromaticKey chromaticKeyFromKeyFinderKeyT(KeyFinder::key_t key) {
 }
 } // anonymous namespace
 
-namespace mixxx {
+namespace muxxx {
 
 AnalyzerKeyFinder::AnalyzerKeyFinder()
         : m_currentFrame(0) {
@@ -79,7 +79,7 @@ AnalyzerPluginInfo AnalyzerKeyFinder::pluginInfo() {
     return AnalyzerPluginInfo(pluginId, pluginAuthor, pluginName, false);
 }
 
-bool AnalyzerKeyFinder::initialize(mixxx::audio::SampleRate sampleRate) {
+bool AnalyzerKeyFinder::initialize(muxxx::audio::SampleRate sampleRate) {
     m_audioData.setFrameRate(sampleRate);
     m_audioData.setChannels(kAnalysisChannels);
     return true;
@@ -112,4 +112,4 @@ bool AnalyzerKeyFinder::finalize() {
     return true;
 }
 
-} // namespace mixxx
+} // namespace muxxx

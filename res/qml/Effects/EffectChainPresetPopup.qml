@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Controls
 
@@ -18,12 +18,12 @@ Menu {
     property color hoverTextColor: "#ffffff"
     property color separatorBottomColor: "#333333"
     property color separatorTopColor: "#000000"
-    required property Mixxx.EffectSlotProxy slot1
-    required property Mixxx.EffectSlotProxy slot2
-    required property Mixxx.EffectSlotProxy slot3
+    required property Muxxx.EffectSlotProxy slot1
+    required property Muxxx.EffectSlotProxy slot2
+    required property Muxxx.EffectSlotProxy slot3
     property url submenuArrowSource
     property color textColor: "#c2b3a5"
-    required property Mixxx.EffectUnitProxy unit
+    required property Muxxx.EffectUnitProxy unit
 
     bottomPadding: 5
     leftPadding: 5
@@ -49,7 +49,7 @@ Menu {
     }
 
     Instantiator {
-        model: Mixxx.EffectsManager.standardChainPresetModel
+        model: Muxxx.EffectsManager.standardChainPresetModel
 
         delegate: Skin.EffectPresetMenuItem {
             required property int index

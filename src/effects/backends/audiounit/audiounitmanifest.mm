@@ -88,7 +88,7 @@ AudioUnitManifest::AudioUnitManifest(
                     hasLinkedParam = true;
                 }
 
-                // TODO: Support more modes, e.g. squared, square root in Mixxx
+                // TODO: Support more modes, e.g. squared, square root in Muxxx
                 if (paramFlags & kAudioUnitParameterFlag_DisplayLogarithmic) {
                     manifestParam->setValueScaler(
                             EffectManifestParameter::ValueScaler::Logarithmic);

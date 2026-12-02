@@ -29,7 +29,7 @@
 // Since libshout-idjc provides no version macro, we probe for that symbol to
 // detect the 2.4.6+ API.
 #ifdef SHOUT_ATTR_F_DEPRECATED
-#define MIXXX_USE_SHOUT_API_246
+#define MUXXX_USE_SHOUT_API_246
 #endif
 
 namespace {
@@ -40,7 +40,7 @@ constexpr int kMaxNetworkCache = 491520; // 10 s mp3 @ 192 kbit/s
 // http://wiki.shoutcast.com/wiki/SHOUTcast_DNAS_Server_2
 constexpr int kMaxShoutFailures = 3;
 
-const mixxx::Logger kLogger("ShoutConnection");
+const muxxx::Logger kLogger("ShoutConnection");
 
 } // namespace
 
@@ -80,12 +80,12 @@ ShoutConnection::ShoutConnection(BroadcastProfilePtr profile,
 
     // shout_init() should've already been called by now
     if (!(m_pShout = shout_new())) {
-        errorDialog(tr("Mixxx encountered a problem"),
+        errorDialog(tr("Muxxx encountered a problem"),
                 tr("Could not allocate shout_t"));
     }
 
     if (!(m_pShoutMetaData = shout_metadata_new())) {
-        errorDialog(tr("Mixxx encountered a problem"),
+        errorDialog(tr("Muxxx encountered a problem"),
                 tr("Could not allocate shout_metadata_t"));
     }
 
@@ -387,7 +387,7 @@ void ShoutConnection::updateFromPreferences() {
         return;
     }
 
-#ifdef MIXXX_USE_SHOUT_API_246
+#ifdef MUXXX_USE_SHOUT_API_246
     // Note: shout_set_format() in libshout-idjc < 2.4.6 Ogg uses mime type
     // "application/ogg" Using here usage = SHOUT_USAGE_UNKNOWN keep that
     // unchanged
@@ -409,7 +409,7 @@ void ShoutConnection::updateFromPreferences() {
         qWarning() << "Error: unknown bit rate:" << iBitrate;
     }
 
-    auto mainSamplerate = mixxx::audio::SampleRate::fromDouble(m_mainSamplerate.get());
+    auto mainSamplerate = muxxx::audio::SampleRate::fromDouble(m_mainSamplerate.get());
     VERIFY_OR_DEBUG_ASSERT(mainSamplerate.isValid()) {
         qWarning() << "Invalid sample rate!" << mainSamplerate;
         return;
@@ -479,7 +479,7 @@ void ShoutConnection::updateFromPreferences() {
         ret = m_encoder->initEncoder(mainSamplerate, &userErrorMsg);
     }
 
-    // TODO(XXX): Use mixxx::audio::SampleRate instead of int in initEncoder
+    // TODO(XXX): Use muxxx::audio::SampleRate instead of int in initEncoder
     if (ret < 0) {
         // delete m_encoder calls write() make sure it will be exit early
         DEBUG_ASSERT(m_iShoutStatus != SHOUTERR_CONNECTED);
@@ -865,7 +865,7 @@ void ShoutConnection::updateMetaData() {
             setFunctionCode(10);
             insertMetaData("song", baSong.constData());
             setFunctionCode(11);
-#ifdef MIXXX_USE_SHOUT_API_246
+#ifdef MUXXX_USE_SHOUT_API_246
             int ret = shout_set_metadata_utf8(m_pShout, m_pShoutMetaData);
 #else
             int ret = shout_set_metadata(m_pShout, m_pShoutMetaData);
@@ -890,7 +890,7 @@ void ShoutConnection::updateMetaData() {
             }
 
             setFunctionCode(13);
-#ifdef MIXXX_USE_SHOUT_API_246
+#ifdef MUXXX_USE_SHOUT_API_246
             int metaRet = shout_set_metadata_utf8(m_pShout, m_pShoutMetaData);
 #else
             int metaRet = shout_set_metadata(m_pShout, m_pShoutMetaData);
@@ -1074,7 +1074,7 @@ void ShoutConnection::run() {
 #ifndef __WINDOWS__
 void ShoutConnection::ignoreSigpipe() {
     // If the remote connection is closed, shout_send_raw() can cause a
-    // SIGPIPE. If it is unhandled then Mixxx will quit immediately.
+    // SIGPIPE. If it is unhandled then Muxxx will quit immediately.
 #ifdef Q_OS_MAC
     // The per-thread approach using pthread_sigmask below does not seem to work
     // on macOS.

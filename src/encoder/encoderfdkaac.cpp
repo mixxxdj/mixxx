@@ -17,7 +17,7 @@
 namespace {
 // recommended in encoder documentation, section 2.4.1
 constexpr int kOutBufferBits = 6144;
-const mixxx::Logger kLogger("EncoderFdkAac");
+const muxxx::Logger kLogger("EncoderFdkAac");
 } // namespace
 
 EncoderFdkAac::EncoderFdkAac(EncoderCallback* pCallback)
@@ -39,7 +39,7 @@ EncoderFdkAac::EncoderFdkAac(EncoderCallback* pCallback)
     // Load the shared library
     //
     // Libraries from external sources take priority because they may include HE-AAC support,
-    // but we do not risk shipping that with Mixxx because of patents and GPL compatibility.
+    // but we do not risk shipping that with Muxxx because of patents and GPL compatibility.
     //
     // From https://bugzilla.redhat.com/show_bug.cgi?id=1501522#c112 :
     // The Fedora Project is aware that the Free Software Foundation
@@ -47,7 +47,7 @@ EncoderFdkAac::EncoderFdkAac(EncoderCallback* pCallback)
     // incompatible, specifically, because of Clause 3.
     //
     // We believe that the fdk-aac software codec implementation that we
-    // wish to include in Fedora [which is shipped with Mixxx on Windows and macOS]
+    // wish to include in Fedora [which is shipped with Muxxx on Windows and macOS]
     // is no longer encumbered by AAC patents.
     // This fact means that Clause 3 in the FDK AAC license is a "no op",
     // or to put it plainly, if no patents are in play, there are no
@@ -68,7 +68,7 @@ EncoderFdkAac::EncoderFdkAac(EncoderCallback* pCallback)
     // MacPorts
     libnames << QStringLiteral("/opt/local/lib/libfdk-aac");
 
-    // Mixxx application bundle
+    // Muxxx application bundle
     QFileInfo bundlePath(QCoreApplication::applicationDirPath() +
             QStringLiteral("/../Frameworks/libfdk-aac"));
     libnames << bundlePath.absoluteFilePath();
@@ -247,17 +247,17 @@ void EncoderFdkAac::setEncoderSettings(const EncoderSettings& settings) {
     }
 }
 
-int EncoderFdkAac::initEncoder(mixxx::audio::SampleRate sampleRate,
+int EncoderFdkAac::initEncoder(muxxx::audio::SampleRate sampleRate,
         QString* pUserErrorMessage) {
     m_sampleRate = sampleRate;
 
     if (!m_pLibrary) {
         kLogger.warning() << "initEncoder failed: fdk-aac library not loaded";
         if (pUserErrorMessage) {
-            // TODO(Palakis): write installation guide on Mixxx's wiki
+            // TODO(Palakis): write installation guide on Muxxx's wiki
             // and include link in message below
             *pUserErrorMessage = QObject::tr(
-                    "<html>Mixxx cannot record or stream in AAC "
+                    "<html>Muxxx cannot record or stream in AAC "
                     "or HE-AAC without the FDK-AAC encoder. "
                     "In order to record or stream in AAC or AAC+, you need to "
                     "download <b>libfdk-aac</b> "

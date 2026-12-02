@@ -13,7 +13,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("OverviewDelegate");
+const muxxx::Logger kLogger("OverviewDelegate");
 
 inline TrackModel* asTrackModel(
         QTableView* pTableView) {
@@ -42,7 +42,7 @@ OverviewDelegate::OverviewDelegate(QTableView* pTableView)
         : TableItemDelegate(pTableView),
           m_pTrackModel(asTrackModel(pTableView)),
           m_pCache(OverviewCache::instance()),
-          m_type(mixxx::OverviewType::RGB),
+          m_type(muxxx::OverviewType::RGB),
           m_inhibitLazyLoading(false) {
     WLibrary* pLibrary = findLibraryWidgetParent(pTableView);
     if (pLibrary) {
@@ -69,8 +69,8 @@ OverviewDelegate::OverviewDelegate(QTableView* pTableView)
 
 void OverviewDelegate::slotTypeControlChanged(double v) {
     // Assert that v is in enum range to prevent UB.
-    DEBUG_ASSERT(v >= 0 && v < QMetaEnum::fromType<mixxx::OverviewType>().keyCount());
-    mixxx::OverviewType type = static_cast<mixxx::OverviewType>(static_cast<int>(v));
+    DEBUG_ASSERT(v >= 0 && v < QMetaEnum::fromType<muxxx::OverviewType>().keyCount());
+    muxxx::OverviewType type = static_cast<muxxx::OverviewType>(static_cast<int>(v));
     if (type == m_type) {
         return;
     }

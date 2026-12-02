@@ -4,7 +4,7 @@
 #include "util/assert.h"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -268,12 +268,12 @@ void importTrackMetadataFromTag(
     }
 }
 
-bool isMultiValueTagEqual(const TagLib::String& taglibVal, QString mixxxVal) {
+bool isMultiValueTagEqual(const TagLib::String& taglibVal, QString muxxxVal) {
     // Taglib 2 uses " / " instead of " " as a multi value separator.
     // We may have read or write with either TagLib 1 or 2.
     QString taglibValStripped = toQString(taglibVal).remove(" /");
-    QString mixxxValStripped = mixxxVal.remove(" /");
-    return taglibValStripped == mixxxValStripped;
+    QString muxxxValStripped = muxxxVal.remove(" /");
+    return taglibValStripped == muxxxValStripped;
 }
 
 void exportTrackMetadataIntoTag(
@@ -284,7 +284,7 @@ void exportTrackMetadataIntoTag(
 
     // The mapping of multi-valued fields in TagLib is not bijective.
     // We don't want to overwrite existing values if the corresponding
-    // field has not been modified in Mixxx.
+    // field has not been modified in Muxxx.
     //
     // See also: <https://github.com/mixxxdj/mixxx/issues/12587>
     if (!isMultiValueTagEqual(pTag->title(), trackMetadata.getTrackInfo().getTitle())) {
@@ -341,4 +341,4 @@ void exportTrackMetadataIntoTag(
 
 } // namespace taglib
 
-} // namespace mixxx
+} // namespace muxxx

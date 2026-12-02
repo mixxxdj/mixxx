@@ -42,7 +42,7 @@ namespace {
 constexpr double kFrameSmoothAverageFactor = 20;
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlControllerSettingItem::QmlControllerSettingItem(
@@ -172,7 +172,7 @@ void QmlControllerScreenElement::updateFrame(
 }
 
 QList<QmlControllerScreenElement*> QmlControllerMappingProxy::loadScreens(
-        const QmlConfigProxy* pConfig, mixxx::qml::QmlControllerDeviceProxy* pController) {
+        const QmlConfigProxy* pConfig, muxxx::qml::QmlControllerDeviceProxy* pController) {
     VERIFY_OR_DEBUG_ASSERT(pController->internal()) {
         return {};
     }
@@ -213,7 +213,7 @@ QList<QmlControllerScreenElement*> QmlControllerMappingProxy::loadScreens(
 }
 
 QmlControllerSettingElement* QmlControllerMappingProxy::loadSettings(
-        const QmlConfigProxy* pConfig, mixxx::qml::QmlControllerDeviceProxy* pController) {
+        const QmlConfigProxy* pConfig, muxxx::qml::QmlControllerDeviceProxy* pController) {
     if (!hasSettings()) {
         return nullptr;
     }
@@ -236,7 +236,7 @@ QmlControllerSettingElement* QmlControllerMappingProxy::loadSettings(
     return pSettings;
 }
 
-void QmlControllerMappingProxy::resetSettings(mixxx::qml::QmlControllerDeviceProxy* pController) {
+void QmlControllerMappingProxy::resetSettings(muxxx::qml::QmlControllerDeviceProxy* pController) {
     if (!pController) {
         qmlEngine(this)->throwError(QStringLiteral("must pass a valid controller!"));
         return;
@@ -590,7 +590,7 @@ void QmlControllerDeviceProxy::setInstanceFor(const QString& mappingPath,
 QString QmlControllerDeviceProxy::getSinceVersion() const {
     QVersionNumber version;
     for (const auto& mapping : m_mappings) {
-        const auto& currentVersion = mapping->definition().getMixxxVersion();
+        const auto& currentVersion = mapping->definition().getMuxxxVersion();
         if (currentVersion.isNull()) {
             continue;
         }
@@ -783,4 +783,4 @@ std::shared_ptr<ControllerManager> QmlControllerManagerProxy::internal() const {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

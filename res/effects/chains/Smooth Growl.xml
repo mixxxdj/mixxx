@@ -6,7 +6,7 @@
  <Effects>
   <Effect>
    <MetaParameterValue>0</MetaParameterValue>
-   <Id>org.mixxx.effects.bitcrusher</Id>
+   <Id>org.muxxx.effects.bitcrusher</Id>
    <BackendType>Built-In</BackendType>
    <Parameters>
     <Parameter>
@@ -27,7 +27,7 @@
   </Effect>
   <Effect>
    <MetaParameterValue>0</MetaParameterValue>
-   <Id>org.mixxx.effects.moogladder4filter</Id>
+   <Id>org.muxxx.effects.moogladder4filter</Id>
    <BackendType>Built-In</BackendType>
    <Parameters>
     <Parameter>
@@ -55,7 +55,7 @@
   </Effect>
   <Effect>
    <MetaParameterValue>0</MetaParameterValue>
-   <Id>org.mixxx.effects.echo</Id>
+   <Id>org.muxxx.effects.echo</Id>
    <BackendType>Built-In</BackendType>
    <Parameters>
     <Parameter>

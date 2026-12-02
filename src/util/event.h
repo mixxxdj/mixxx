@@ -16,7 +16,7 @@ class Event {
 
     QString m_tag;
     EventType m_type;
-    mixxx::Duration m_time;
+    muxxx::Duration m_time;
 
     static bool event(const QString& tag, Event::EventType type = Stat::EVENT) {
         return Stat::track(tag, type, Stat::experimentFlags(Stat::COUNT), 0.0);

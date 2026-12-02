@@ -12,9 +12,9 @@ void Timer::start() {
     m_time.start();
 }
 
-mixxx::Duration Timer::restart(bool report) {
+muxxx::Duration Timer::restart(bool report) {
     if (m_time.running()) {
-        mixxx::Duration elapsed = m_time.restart();
+        muxxx::Duration elapsed = m_time.restart();
         if (report) {
             // Ignore the report if it crosses the experiment boundary.
             Experiment::Mode oldMode = Stat::modeFromFlags(m_compute);
@@ -26,12 +26,12 @@ mixxx::Duration Timer::restart(bool report) {
         return elapsed;
     } else {
         start();
-        return mixxx::Duration::fromNanos(0);
+        return muxxx::Duration::fromNanos(0);
     }
 }
 
-mixxx::Duration Timer::elapsed(bool report) {
-    mixxx::Duration elapsedTime = m_time.elapsed();
+muxxx::Duration Timer::elapsed(bool report) {
+    muxxx::Duration elapsedTime = m_time.elapsed();
     if (report) {
         // Ignore the report if it crosses the experiment boundary.
         Experiment::Mode oldMode = Stat::modeFromFlags(m_compute);

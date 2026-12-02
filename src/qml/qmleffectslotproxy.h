@@ -5,7 +5,7 @@
 #include "effects/effectsmanager.h"
 #include "qml/qmleffectslotparametersmodel.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlEffectSlotProxy : public QObject {
@@ -20,12 +20,12 @@ class QmlEffectSlotProxy : public QObject {
     Q_PROPERTY(double metaDefault READ getMetaDefault NOTIFY effectIdChanged)
     Q_PROPERTY(QString effectId READ getEffectId WRITE setEffectId NOTIFY effectIdChanged)
     Q_PROPERTY(QString uniqueEffectId READ getUniqueEffectId NOTIFY effectIdChanged)
-    Q_PROPERTY(mixxx::qml::QmlEffectSlotParametersModel* parametersModel
+    Q_PROPERTY(muxxx::qml::QmlEffectSlotParametersModel* parametersModel
                     READ getParametersModel CONSTANT)
     QML_NAMED_ELEMENT(EffectSlotProxy)
     QML_UNCREATABLE(
             "Only accessible via "
-            "Mixxx.EffectsManager.getEffectSlot(rackNumber, unitNumber, "
+            "Muxxx.EffectsManager.getEffectSlot(rackNumber, unitNumber, "
             "effectNumber)");
 
   public:
@@ -93,4 +93,4 @@ class QmlEffectSlotProxy : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

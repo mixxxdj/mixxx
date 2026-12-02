@@ -3,11 +3,11 @@
 #include <QTestEventList>
 #include <QScopedPointer>
 
-#include "mixxxtest.h"
+#include "muxxxtest.h"
 #include "control/controlobject.h"
 #include "util/math.h"
 
-class AudioTaperPotTest : public MixxxTest {};
+class AudioTaperPotTest : public MuxxxTest {};
 
 TEST_F(AudioTaperPotTest, ScaleTest) {
     {

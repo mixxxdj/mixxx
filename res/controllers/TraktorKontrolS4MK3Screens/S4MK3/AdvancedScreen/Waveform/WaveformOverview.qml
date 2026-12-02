@@ -2,7 +2,7 @@ import QtQuick 2.15
 import QtQuick.Window 2.15
 
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 Item {
     id: waveform
@@ -17,13 +17,13 @@ Item {
         id: progression
 
         property real windowWidth: Window.width
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propPosition
             group: waveform.group
             key: "playposition"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propVisible
             group: waveform.group
             key: "track_loaded"
@@ -49,8 +49,8 @@ Item {
         }
     }
 
-    Mixxx.WaveformOverview {
-        readonly property var player: Mixxx.PlayerManager.getPlayer(waveform.group)
+    Muxxx.WaveformOverview {
+        readonly property var player: Muxxx.PlayerManager.getPlayer(waveform.group)
         id: waveformOverview
         anchors.fill: parent
         anchors.topMargin: 6
@@ -58,7 +58,7 @@ Item {
         track: player.currentTrack
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: samplesControl
 
         group: waveform.group
@@ -72,7 +72,7 @@ Item {
     //     S4MK3.HotcuePoint {
     //         required property int index
 
-    //         Mixxx.ControlProxy {
+    //         Muxxx.ControlProxy {
     //             id: samplesControl
 
     //             group: waveform.group
@@ -83,7 +83,7 @@ Item {
     //             }
     //         }
 
-    //         Mixxx.ControlProxy {
+    //         Muxxx.ControlProxy {
     //             id: hotcueEnabled
     //             group: waveform.group
     //             key: `hotcue_${index + 1}_status`
@@ -93,7 +93,7 @@ Item {
     //             }
     //         }
 
-    //         Mixxx.ControlProxy {
+    //         Muxxx.ControlProxy {
     //             id: hotcuePosition
     //             group: waveform.group
     //             key: `hotcue_${index + 1}_position`
@@ -103,7 +103,7 @@ Item {
     //             }
     //         }
 
-    //         Mixxx.ControlProxy {
+    //         Muxxx.ControlProxy {
     //             id: hotcueColor
     //             group: waveform.group
     //             key: `hotcue_${number}_color`
@@ -127,7 +127,7 @@ Item {
     // // Intro
     // S4MK3.HotcuePoint {
 
-    //     Mixxx.ControlProxy {
+    //     Muxxx.ControlProxy {
     //         id: introStartEnabled
     //         group: waveform.group
     //         key: `intro_start_enabled`
@@ -137,7 +137,7 @@ Item {
     //         }
     //     }
 
-    //     Mixxx.ControlProxy {
+    //     Muxxx.ControlProxy {
     //         id: introStartPosition
     //         group: waveform.group
     //         key: `intro_start_position`
@@ -158,7 +158,7 @@ Item {
     // // Extro
     // S4MK3.HotcuePoint {
 
-    //     Mixxx.ControlProxy {
+    //     Muxxx.ControlProxy {
     //         id: introEndEnabled
     //         group: waveform.group
     //         key: `intro_end_enabled`
@@ -168,7 +168,7 @@ Item {
     //         }
     //     }
 
-    //     Mixxx.ControlProxy {
+    //     Muxxx.ControlProxy {
     //         id: introEndPosition
     //         group: waveform.group
     //         key: `intro_end_position`
@@ -188,7 +188,7 @@ Item {
 
     // // Loop in
     // S4MK3.HotcuePoint {
-    //     Mixxx.ControlProxy {
+    //     Muxxx.ControlProxy {
     //         id: loopStartPosition
     //         group: waveform.group
     //         key: `loop_start_position`
@@ -208,7 +208,7 @@ Item {
 
     // // Loop out
     // S4MK3.HotcuePoint {
-    //     Mixxx.ControlProxy {
+    //     Muxxx.ControlProxy {
     //         id: loopEndPosition
     //         group: waveform.group
     //         key: `loop_end_position`

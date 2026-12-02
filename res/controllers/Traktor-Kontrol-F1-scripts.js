@@ -1,7 +1,7 @@
 //
 // Native Instruments Traktor Kontrol F1 HID controller script v0.9
 // Copyright (C) 2012, Ilkka Tuohela
-// For Mixxx version 1.11.x
+// For Muxxx version 1.11.x
 //
 
 // Native Instruments Traktor Kontrol F1 HID interface specification

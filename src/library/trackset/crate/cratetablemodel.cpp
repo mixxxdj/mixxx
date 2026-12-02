@@ -22,7 +22,7 @@ CrateTableModel::CrateTableModel(
         : TrackSetTableModel(
                   pParent,
                   pTrackCollectionManager,
-                  "mixxx.db.model.crate") {
+                  "muxxx.db.model.crate") {
 }
 
 void CrateTableModel::selectCrate(CrateId crateId) {
@@ -51,7 +51,7 @@ void CrateTableModel::selectCrate(CrateId crateId) {
             // the same value as the cover digest.
             << LIBRARYTABLE_COVERART_DIGEST + " AS " + LIBRARYTABLE_COVERART;
     // We hide files that have been explicitly deleted in the library
-    // (mixxx_deleted = 0) from the view.
+    // (muxxx_deleted = 0) from the view.
     // They are kept in the database, because we treat crate membership as a
     // track property, which persist over a hide / unhide cycle.
     QString queryString =
@@ -65,7 +65,7 @@ void CrateTableModel::selectCrate(CrateId crateId) {
                             LIBRARYTABLE_ID,
                             CrateStorage::formatSubselectQueryForCrateTrackIds(
                                     crateId),
-                            LIBRARYTABLE_MIXXXDELETED);
+                            LIBRARYTABLE_MUXXXDELETED);
     FwdSqlQuery(m_database, queryString).execPrepared();
 
     columns[0] = LIBRARYTABLE_ID;
@@ -85,7 +85,7 @@ bool CrateTableModel::addTrack(const QModelIndex& index, const QString& location
     Q_UNUSED(index);
 
     // This will only succeed if the file actually exist.
-    mixxx::FileInfo fileInfo(location);
+    muxxx::FileInfo fileInfo(location);
     if (!fileInfo.checkFileExists()) {
         qDebug() << "CrateTableModel::addTrack:"
                  << "File" << location << "not found";
@@ -93,7 +93,7 @@ bool CrateTableModel::addTrack(const QModelIndex& index, const QString& location
     }
 
     // If a track is dropped but it isn't in the library, then add it because
-    // the user probably dropped a file from outside Mixxx into this crate.
+    // the user probably dropped a file from outside Muxxx into this crate.
     // If the track is already contained in the library it will not insert
     // a duplicate. It also handles unremoving logic if the track has been
     // removed from the library recently and re-adds it.
@@ -164,7 +164,7 @@ int CrateTableModel::addTracksWithTrackIds(
     }
 
     // If a track is dropped but it isn't in the library, then add it because
-    // the user probably dropped a file from outside Mixxx into this crate.
+    // the user probably dropped a file from outside Muxxx into this crate.
     if (!m_pTrackCollectionManager->internalCollection()->addCrateTracks(
                 m_selectedCrate, trackIds)) {
         qWarning() << "CrateTableModel::addTracks could not add"

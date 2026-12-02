@@ -5,8 +5,8 @@ import '../Widgets' as Widgets
 import '../Overlays' as Overlays
 import '../ViewModels' as ViewModels
 
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 
 Item {
     id: view
@@ -32,42 +32,42 @@ Item {
   // WAVEFORM Position
   //------------------------------------------------------------------------------------------------------------------
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: scratchPositionEnableControl
 
         group: root.group
         key: "scratch_position_enable"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: scratchPositionControl
 
         group: root.group
         key: "scratch_position"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: wheelControl
 
         group: root.group
         key: "wheel"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: rateRatioControl
 
         group: root.group
         key: "rate_ratio"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: zoomControl
 
         group: root.group
         key: "waveform_zoom"
     }
 
-    MixxxControls.WaveformDisplay {
+    MuxxxControls.WaveformDisplay {
         id: singleWaveform
         group: `[Channel${view.deckId}]`
         x: 0
@@ -79,18 +79,18 @@ Item {
         zoom: zoomControl.value
         backgroundColor: "#36000000"
 
-        Mixxx.WaveformRendererEndOfTrack {
+        Muxxx.WaveformRendererEndOfTrack {
             color: 'blue'
             endOfTrackWarningTime: 30
         }
 
-        Mixxx.WaveformRendererPreroll {
+        Muxxx.WaveformRendererPreroll {
             color: '#998977'
         }
 
-        Mixxx.WaveformRendererMarkRange {
+        Muxxx.WaveformRendererMarkRange {
             // <!-- Loop -->
-            Mixxx.WaveformMarkRange {
+            Muxxx.WaveformMarkRange {
                 startControl: "loop_start_position"
                 endControl: "loop_end_position"
                 enabledControl: "loop_enabled"
@@ -100,7 +100,7 @@ Item {
                 disabledOpacity: 0.6
             }
             // <!-- Intro -->
-            Mixxx.WaveformMarkRange {
+            Muxxx.WaveformMarkRange {
                 startControl: "intro_start_position"
                 endControl: "intro_end_position"
                 color: '#2c5c9a'
@@ -109,7 +109,7 @@ Item {
                 durationTextLocation: 'after'
             }
             // <!-- Outro -->
-            Mixxx.WaveformMarkRange {
+            Muxxx.WaveformMarkRange {
                 startControl: "outro_start_position"
                 endControl: "outro_end_position"
                 color: '#2c5c9a'
@@ -119,7 +119,7 @@ Item {
             }
         }
 
-        Mixxx.WaveformRendererRGB {
+        Muxxx.WaveformRendererRGB {
             axesColor: '#00ffffff'
             lowColor: 'red'
             midColor: 'green'
@@ -131,18 +131,18 @@ Item {
             gainHigh: 1.0
         }
 
-        Mixxx.WaveformRendererStem {
+        Muxxx.WaveformRendererStem {
             gainAll: 1.5
         }
 
-        Mixxx.WaveformRendererBeat {
+        Muxxx.WaveformRendererBeat {
             color: settings.hideBeatgrid ? 'transparent' : Qt.rgba(0.81, 0.81, 0.81, settings.beatgridVisibility)
         }
 
-        Mixxx.WaveformRendererMark {
+        Muxxx.WaveformRendererMark {
             playMarkerColor: 'cyan'
             playMarkerBackground: 'transparent'
-            defaultMark: Mixxx.WaveformMark {
+            defaultMark: Muxxx.WaveformMark {
                 align: "bottom|right"
                 color: "#FF0000"
                 textColor: "#FFFFFF"
@@ -154,47 +154,47 @@ Item {
             untilMark.align: settings.distanceToCueAlignment == "bottom" ? Qt.AlignBottom : settings.distanceToCueAlignment == "top" ? Qt.AlignTop : Qt.AlignCenter
             untilMark.textSize: settings.distanceToCueFontSize
 
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 control: "cue_point"
                 text: 'C'
                 align: 'top|right'
                 color: 'red'
                 textColor: '#FFFFFF'
             }
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 control: "loop_start_position"
                 text: '↻'
                 align: 'top|left'
                 color: 'green'
                 textColor: '#FFFFFF'
             }
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 control: "loop_end_position"
                 align: 'bottom|right'
                 color: 'green'
                 textColor: '#FFFFFF'
             }
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 control: "intro_start_position"
                 align: 'top|right'
                 color: 'blue'
                 textColor: '#FFFFFF'
             }
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 control: "intro_end_position"
                 text: '◢'
                 align: 'top|left'
                 color: 'blue'
                 textColor: '#FFFFFF'
             }
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 control: "outro_start_position"
                 text: '◣'
                 align: 'top|right'
                 color: 'blue'
                 textColor: '#FFFFFF'
             }
-            Mixxx.WaveformMark {
+            Muxxx.WaveformMark {
                 control: "outro_end_position"
                 align: 'top|left'
                 color: 'blue'

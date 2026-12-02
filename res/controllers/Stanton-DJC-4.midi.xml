@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<MixxxControllerPreset mixxxVersion="2.2.3" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.2.3" schemaVersion="1">
   <info>
     <name>Stanton DJC.4</name>
     <author>Martin Bruset Solberg, Christoph Zimmermann</author>
@@ -8,7 +8,7 @@
   </info>
   <controller id="DJC-4">
     <scriptfiles>
-      <file functionprefix="" filename="lodash.mixxx.js"/>
+      <file functionprefix="" filename="lodash.muxxx.js"/>
       <file functionprefix="" filename="midi-components-0.0.js"/>
       <file functionprefix="DJC4" filename="Stanton-DJC-4-scripts.js" />
     </scriptfiles>
@@ -3503,4 +3503,4 @@
       </output>
     </outputs>
   </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

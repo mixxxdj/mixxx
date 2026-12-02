@@ -58,7 +58,7 @@ bool FolderTreeModel::directoryHasChildren(const QString& path) const {
     }
 
     // Acquire a security token for the path.
-    const auto dirAccess = mixxx::FileAccess(mixxx::FileInfo(path));
+    const auto dirAccess = muxxx::FileAccess(muxxx::FileInfo(path));
 
     // The following code is too expensive, general and SLOW since
     // QDIR::EntryInfoList returns a full QFileInfolist
@@ -164,6 +164,6 @@ void FolderTreeModel::removeChildDirsFromCache(const QStringList& rootPaths) {
     }
 
     // qWarning() << "     checked:" << checked << "| removed:" << removed;
-    // qWarning() << "     elapsed:" << mixxx::Duration(time.elapsed() -
+    // qWarning() << "     elapsed:" << muxxx::Duration(time.elapsed() -
     // start).debugMicrosWithUnit();
 }

@@ -43,7 +43,7 @@ class DlgRecording : public QWidget, public Ui::DlgRecording, public virtual Lib
 #ifdef __STEM__
     void loadTrackToPlayer(TrackPointer tio,
             const QString& group,
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
             bool);
 #else
     void loadTrackToPlayer(TrackPointer tio, const QString& group, bool);

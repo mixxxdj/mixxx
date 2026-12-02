@@ -40,7 +40,7 @@ class VSyncThread : public QThread, public VSyncTimeProvider {
     void getAvailableVSyncTypes(QList<QPair<int, QString>>* list);
     void setupSync(WGLWidget* glw, int index);
     void waitUntilSwap(WGLWidget* glw);
-    mixxx::Duration sinceLastSwap() const;
+    muxxx::Duration sinceLastSwap() const;
     // VSyncTimerProvider
     std::chrono::microseconds getSyncInterval() const override {
         return std::chrono::microseconds(m_syncIntervalTimeMicros);
@@ -70,7 +70,7 @@ class VSyncThread : public QThread, public VSyncTimeProvider {
     QSemaphore m_semaVsyncSlot;
     double m_displayFrameRate;
     int m_vSyncPerRendering;
-    mixxx::Duration m_sinceLastSwap;
+    muxxx::Duration m_sinceLastSwap;
     // phase locked loop
     std::mutex m_pllMutex;
     PerformanceTimer m_pllTimer;

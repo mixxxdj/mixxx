@@ -1,6 +1,6 @@
 #include "track/bpm.h"
 
-namespace mixxx {
+namespace muxxx {
 
 /*static*/ constexpr double Bpm::kValueUndefined;
 /*static*/ constexpr double Bpm::kValueMin;
@@ -75,4 +75,4 @@ QDebug operator<<(QDebug dbg, Bpm arg) {
     return dbg;
 }
 
-} // namespace mixxx
+} // namespace muxxx

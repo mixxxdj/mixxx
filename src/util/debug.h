@@ -5,7 +5,7 @@
 
 #include "errordialoghandler.h"
 
-#ifdef MIXXX_DEBUG_ASSERTIONS_ENABLED
+#ifdef MUXXX_DEBUG_ASSERTIONS_ENABLED
 #define DBG(value)                                                                         \
     (([](auto&& val) {                                                                     \
         qDebug().nospace() << #value " = " << val << " [" __FILE__ ":" << __LINE__ << "]"; \
@@ -30,7 +30,7 @@ QString toDebugString(const T& object) {
     return output;
 }
 
-// Calling this will report a qFatal and quit Mixxx, possibly disgracefully. Use
+// Calling this will report a qFatal and quit Muxxx, possibly disgracefully. Use
 // very sparingly! A modal message box will be issued to the user which allows
 // the Qt event loop to continue processing. This means that you must not call
 // this function from a code section which is not re-entrant (e.g. paintEvent on
@@ -44,7 +44,7 @@ inline void reportFatalErrorAndQuit(const QString& message) {
     }
 }
 
-// Calling this will report a qCritical and quit Mixxx, possibly
+// Calling this will report a qCritical and quit Muxxx, possibly
 // disgracefully. Use very sparingly! A modal message box will be issued to the
 // user which allows the Qt event loop to continue processing. This means that
 // you must not call this function from a code section which is not re-entrant

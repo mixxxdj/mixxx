@@ -1,10 +1,10 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 
 Rectangle {
     id: root
 
-    readonly property bool isClassic: Mixxx.Core.colorScheme === "Classic"
+    readonly property bool isClassic: Muxxx.Core.colorScheme === "Classic"
     readonly property string schemeDirectory: isClassic ? "classic" : "palemoon"
     readonly property color backgroundColor: isClassic ? "#1e1e1e" : "#0f0f0f"
     readonly property int logoWidth: isClassic ? 162 : 160
@@ -20,7 +20,7 @@ Rectangle {
         return Qt.resolvedUrl("../LateNight/" + schemeDirectory + "/style/" + fileName);
     }
 
-    Accessible.name: Mixxx.Core.initializationService
+    Accessible.name: Muxxx.Core.initializationService
 
     Column {
         anchors.centerIn: parent
@@ -28,7 +28,7 @@ Rectangle {
 
         Image {
             height: root.logoHeight
-            source: root.asset("mixxx_logo.svg")
+            source: root.asset("muxxx_logo.svg")
             sourceSize.height: height
             sourceSize.width: width
             width: root.logoWidth

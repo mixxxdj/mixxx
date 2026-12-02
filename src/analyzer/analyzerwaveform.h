@@ -130,7 +130,7 @@ struct WaveformStride {
 
     float m_overallData[ChannelCount];
     float m_filteredData[ChannelCount][BandCount];
-    float m_stemData[ChannelCount][mixxx::kMaxSupportedStems];
+    float m_stemData[ChannelCount][muxxx::kMaxSupportedStems];
 
     float m_averageOverallData[ChannelCount];
     float m_averageFilteredData[ChannelCount][BandCount];
@@ -146,8 +146,8 @@ class AnalyzerWaveform : public Analyzer {
     ~AnalyzerWaveform() override;
 
     bool initialize(const AnalyzerTrack& track,
-            mixxx::audio::SampleRate sampleRate,
-            mixxx::audio::ChannelCount channelCount,
+            muxxx::audio::SampleRate sampleRate,
+            muxxx::audio::ChannelCount channelCount,
             SINT frameLength) override;
     bool processSamples(const CSAMPLE* buffer, SINT count) override;
     void storeResults(TrackPointer tio) override;
@@ -159,7 +159,7 @@ class AnalyzerWaveform : public Analyzer {
     void storeCurrentStridePower();
     void resetCurrentStride();
 
-    void createFilters(mixxx::audio::SampleRate sampleRate);
+    void createFilters(muxxx::audio::SampleRate sampleRate);
     void destroyFilters();
     void storeIfGreater(float* pDest, float source);
 
@@ -174,7 +174,7 @@ class AnalyzerWaveform : public Analyzer {
 
     int m_currentStride;
     int m_currentSummaryStride;
-    mixxx::audio::ChannelCount m_channelCount;
+    muxxx::audio::ChannelCount m_channelCount;
 
     struct Filters {
         std::unique_ptr<EngineFilterIIRBase> low;

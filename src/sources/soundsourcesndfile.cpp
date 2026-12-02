@@ -5,7 +5,7 @@
 #include "util/logger.h"
 #include "util/semanticversion.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -24,13 +24,13 @@ const QStringList kSupportedFileTypes = {
 
 // SoundSourceProxyTest fails for version >= 1.0.30 and OGG files
 // https://github.com/libsndfile/libsndfile/issues/643
-const mixxx::SemanticVersion kVersionStringWithBrokenOggDecoding(1, 0, 30);
+const muxxx::SemanticVersion kVersionStringWithBrokenOggDecoding(1, 0, 30);
 
 QStringList getSupportedFileTypesFiltered() {
     auto supportedFileTypes = kSupportedFileTypes;
     QString libsndfileVersion = sf_version_string();
     int separatorIndex = libsndfileVersion.lastIndexOf("-");
-    auto semver = mixxx::SemanticVersion(libsndfileVersion.right(separatorIndex));
+    auto semver = muxxx::SemanticVersion(libsndfileVersion.right(separatorIndex));
     if (semver >= kVersionStringWithBrokenOggDecoding) {
         kLogger.info()
                 << "Disabling OGG decoding for"
@@ -180,4 +180,4 @@ ReadableSampleFrames SoundSourceSndFile::readSampleFramesClamped(
     }
 }
 
-} // namespace mixxx
+} // namespace muxxx

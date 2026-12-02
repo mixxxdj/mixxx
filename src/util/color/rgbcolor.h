@@ -8,7 +8,7 @@
 #include "util/assert.h"
 #include "util/optional.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // Type-safe wrapper for 24-bit RGB color codes without an alpha
 // channel. Code values are implicitly validated upon construction.
@@ -98,12 +98,12 @@ class RgbColor {
     // e.g. for tool tips or settings.
 
     static QString toQString(
-            mixxx::RgbColor color) {
+            muxxx::RgbColor color) {
         return toQColor(color).name(QColor::HexRgb);
     }
 
     static QString toQString(
-            mixxx::RgbColor::optional_t color,
+            muxxx::RgbColor::optional_t color,
             const QString& defaultString = QString()) {
         if (color) {
             return toQString(*color);
@@ -242,8 +242,8 @@ inline QDebug operator<<(QDebug dbg, const RgbColor::optional_t& optionalColor) 
     return dbg << RgbColor::toQString(optionalColor).toLatin1().constData();
 }
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_TYPEINFO(mixxx::RgbColor, Q_MOVABLE_TYPE);
-Q_DECLARE_TYPEINFO(std::optional<mixxx::RgbColor>, Q_MOVABLE_TYPE);
-Q_DECLARE_METATYPE(std::optional<mixxx::RgbColor>)
+Q_DECLARE_TYPEINFO(muxxx::RgbColor, Q_MOVABLE_TYPE);
+Q_DECLARE_TYPEINFO(std::optional<muxxx::RgbColor>, Q_MOVABLE_TYPE);
+Q_DECLARE_METATYPE(std::optional<muxxx::RgbColor>)

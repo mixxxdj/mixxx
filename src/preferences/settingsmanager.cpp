@@ -9,12 +9,12 @@
 SettingsManager::SettingsManager(const QString& settingsPath)
         : m_bShouldRescanLibrary(false) {
     // First make sure the settings path exists. If we don't then other parts of
-    // Mixxx (such as the library) will produce confusing errors.
+    // Muxxx (such as the library) will produce confusing errors.
     if (!QDir(settingsPath).exists()) {
         QDir().mkpath(settingsPath);
     }
 
-    // Check to see if this is the first time this version of Mixxx is run
+    // Check to see if this is the first time this version of Muxxx is run
     // after an upgrade and make any needed changes.
     Upgrade upgrader;
     m_pSettings = upgrader.versionUpgrade(settingsPath);

@@ -61,7 +61,7 @@ constexpr const char* kStreamPublic = "StreamPublic";
 constexpr const char* kStreamWebsite = "StreamWebsite";
 
 #ifdef __QTKEYCHAIN__
-constexpr const char* kKeychainPrefix = "Mixxx - ";
+constexpr const char* kKeychainPrefix = "Muxxx - ";
 #endif
 
 constexpr int kDefaultBitrate = 128;
@@ -76,7 +76,7 @@ constexpr bool kDefaultNoDelayFirstReconnect = true;
 constexpr bool kDefaultOggDynamicupdate = false;
 constexpr double kDefaultReconnectFirstDelay = 0.0;
 constexpr double kDefaultReconnectPeriod = 5.0;
-const QString kDefaultStreamName = QStringLiteral("Mixxx");
+const QString kDefaultStreamName = QStringLiteral("Muxxx");
 const QString kDefaultStreamDesc =
         QObject::tr("This stream is online for testing purposes!");
 const QString kDefaultStreamGenre = QObject::tr("Live Mix");
@@ -93,7 +93,7 @@ const QRegularExpression kForbiddenChars =
 const QRegularExpression kControlChars =
         QRegularExpression(QStringLiteral("[\\x00-\\x1F\\x7F]"));
 
-const mixxx::Logger kLogger("BroadcastProfile");
+const muxxx::Logger kLogger("BroadcastProfile");
 } // anonymous namespace
 
 BroadcastProfile::BroadcastProfile(const QString& profileName,
@@ -289,7 +289,7 @@ void BroadcastProfile::adoptDefaultValues() {
     m_streamGenre = kDefaultStreamGenre;
     m_streamName = kDefaultStreamName;
     m_streamPublic = kDefaultStreamPublic;
-    m_streamWebsite = MIXXX_WEBSITE_URL;
+    m_streamWebsite = MUXXX_WEBSITE_URL;
     m_streamIRC.clear();
     m_streamAIM.clear();
     m_streamICQ.clear();
@@ -612,7 +612,7 @@ void BroadcastProfile::relayConnectionStatus(int newConnectionStatus) {
 }
 
 // This was useless before, but now comes in handy for multi-broadcasting,
-// where it means "this connection is enabled and will be started by Mixxx"
+// where it means "this connection is enabled and will be started by Muxxx"
 bool BroadcastProfile::getEnabled() const {
     return m_enabled;
 }

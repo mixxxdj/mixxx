@@ -34,7 +34,7 @@ class SyncControl : public EngineControl, public Syncable {
     EngineChannel* getChannel() const override {
         return m_pChannel;
     }
-    mixxx::Bpm getBpm() const override;
+    muxxx::Bpm getBpm() const override;
 
     SyncMode getSyncMode() const override;
     void setSyncMode(SyncMode mode) override;
@@ -52,12 +52,12 @@ class SyncControl : public EngineControl, public Syncable {
     /// per callback and uses the current playposition as a reference point.
     void updateTargetBeatDistance();
     /// This override uses the provided position, and is used after seeks.
-    void updateTargetBeatDistance(mixxx::audio::FramePos position);
-    mixxx::Bpm getBaseBpm() const override;
+    void updateTargetBeatDistance(muxxx::audio::FramePos position);
+    muxxx::Bpm getBaseBpm() const override;
 
     // The local bpm is the base bpm of the track around the current position.
     // For beatmap tracks, this can change with every beat.
-    void setLocalBpm(mixxx::Bpm localBpm);
+    void setLocalBpm(muxxx::Bpm localBpm);
     void updateAudible();
 
     // Must never result in a call to
@@ -65,21 +65,21 @@ class SyncControl : public EngineControl, public Syncable {
     void updateLeaderBeatDistance(double beatDistance) override;
     // Must never result in a call to
     // SyncableListener::notifyBpmChanged or signal loops could occur.
-    void updateLeaderBpm(mixxx::Bpm bpm) override;
+    void updateLeaderBpm(muxxx::Bpm bpm) override;
     void notifyLeaderParamSource() override;
-    void reinitLeaderParams(double beatDistance, mixxx::Bpm baseBpm, mixxx::Bpm bpm) override;
+    void reinitLeaderParams(double beatDistance, muxxx::Bpm baseBpm, muxxx::Bpm bpm) override;
 
     // Must never result in a call to
     // SyncableListener::notifyInstantaneousBpmChanged or signal loops could
     // occur.
-    void updateInstantaneousBpm(mixxx::Bpm bpm) override;
+    void updateInstantaneousBpm(muxxx::Bpm bpm) override;
 
     void setEngineControls(RateControl* pRateControl, BpmControl* pBpmControl);
 
     void reportPlayerSpeed(double speed, bool scratching);
     void trackLoaded(TrackPointer pNewTrack) override;
-    void trackBeatsUpdated(mixxx::BeatsPointer pBeats) override;
-    void notifySeek(mixxx::audio::FramePos position) override;
+    void trackBeatsUpdated(muxxx::BeatsPointer pBeats) override;
+    void notifySeek(muxxx::audio::FramePos position) override;
 
   private slots:
     void slotControlBeatSync(double);
@@ -109,9 +109,9 @@ class SyncControl : public EngineControl, public Syncable {
     // bpm.  e.g. 70 matches better with 140/2.  This function returns the
     // best factor for multiplying the leader bpm to get a bpm this syncable
     // should match against.
-    double determineBpmMultiplier(mixxx::Bpm myBpm, mixxx::Bpm targetBpm) const;
-    mixxx::Bpm fileBpm() const;
-    mixxx::Bpm getLocalBpm() const;
+    double determineBpmMultiplier(muxxx::Bpm myBpm, muxxx::Bpm targetBpm) const;
+    muxxx::Bpm fileBpm() const;
+    muxxx::Bpm getLocalBpm() const;
 
     QString m_sGroup;
     // The only reason we have this pointer is an optimization so that the
@@ -133,7 +133,7 @@ class SyncControl : public EngineControl, public Syncable {
     // It is handy to store the raw reported target beat distance in case the
     // multiplier changes and we need to recalculate the target distance.
     double m_unmultipliedTargetBeatDistance;
-    ControlValueAtomic<mixxx::Bpm> m_prevLocalBpm;
+    ControlValueAtomic<muxxx::Bpm> m_prevLocalBpm;
     QAtomicInt m_audible;
 
     QScopedPointer<ControlPushButton> m_pSyncMode;
@@ -159,5 +159,5 @@ class SyncControl : public EngineControl, public Syncable {
     ControlProxy* m_pQuantize;
 
     // m_pBeats is written from an engine worker thread
-    mixxx::BeatsPointer m_pBeats;
+    muxxx::BeatsPointer m_pBeats;
 };

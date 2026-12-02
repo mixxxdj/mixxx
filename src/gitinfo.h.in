@@ -1,11 +1,11 @@
 #pragma once
-// This file contains the exact Mixxx git version and commit date. Since this
+// This file contains the exact Muxxx git version and commit date. Since this
 // changes on every single commit (or even if just the dirty flag changes), all
 // files that include this will be recompile very often. Therefore, this should
 // only be included from versionstore.cpp.
 
 #ifndef GIT_INFO
-    #error "Include only from gitinfostore.cpp and mixxx.rc.include to avoid unnecessary recompile on every commit."
+    #error "Include only from gitinfostore.cpp and muxxx.rc.include to avoid unnecessary recompile on every commit."
 #endif
 
 #define GIT_BRANCH "@GIT_BRANCH@"

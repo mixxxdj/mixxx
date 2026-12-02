@@ -13,7 +13,7 @@
 #include "track/tracknumbers.h"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -516,7 +516,7 @@ bool exportTrackMetadataIntoTag(
 
 } // namespace taglib
 
-} // namespace mixxx
+} // namespace muxxx
 
 #if defined(_MSC_VER)
 #pragma warning(pop)

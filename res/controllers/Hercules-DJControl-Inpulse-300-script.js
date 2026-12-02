@@ -1,7 +1,7 @@
 // DJControl_Inpulse_300_script.js
 //
 // ***************************************************************************
-// * Mixxx mapping script file for the Hercules DJControl Inpulse 300.
+// * Muxxx mapping script file for the Hercules DJControl Inpulse 300.
 // * Author: DJ Phatso, contributions by Kerrick Staley and BoredGuy1
 // * Version 1.3 (May 2024)
 // * Forum: https://www.mixxx.org/forums/viewtopic.php?f=7&t=12599
@@ -22,7 +22,7 @@
 // Changes to v1.1
 // - Fix seek-to-start and cue-master behavior.
 // - Tweak scratch, seek, and bend behavior.
-// - Controller knob/slider values are queried on startup, so MIXXX is synced.
+// - Controller knob/slider values are queried on startup, so MUXXX is synced.
 // - Fixed vinyl button behavior the first time it's pressed.
 //
 // v1.0 : Original forum release
@@ -160,7 +160,7 @@ DJCi300.init = function() {
     engine.makeConnection("[Channel1]", "beat_distance", DJCi300.updateBeatmatchAlignLED);
 
     // Ask the controller to send all current knob/slider values over MIDI, which will update
-    // the corresponding GUI controls in MIXXX.
+    // the corresponding GUI controls in MUXXX.
     midi.sendShortMsg(0xB0, 0x7F, 0x7F);
 
     DJCi300.deck = [];

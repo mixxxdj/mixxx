@@ -6,7 +6,7 @@
 
 #include "util/duration.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace musicbrainz {
 
@@ -44,8 +44,8 @@ void registerMetaTypesOnce();
 
 } // namespace musicbrainz
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_METATYPE(mixxx::musicbrainz::TrackRelease);
+Q_DECLARE_METATYPE(muxxx::musicbrainz::TrackRelease);
 
-Q_DECLARE_METATYPE(QList<mixxx::musicbrainz::TrackRelease>);
+Q_DECLARE_METATYPE(QList<muxxx::musicbrainz::TrackRelease>);

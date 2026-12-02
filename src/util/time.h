@@ -5,7 +5,7 @@
 #include "util/duration.h"
 #include "util/performancetimer.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class Time {
     using LLTIMER = PerformanceTimer;
@@ -30,8 +30,8 @@ class Time {
         return time_point(s_timer.elapsed().toStdDuration());
     }
 
-    // Returns a Duration representing time elapsed since Mixxx started up.
-    static mixxx::Duration elapsed() {
+    // Returns a Duration representing time elapsed since Muxxx started up.
+    static muxxx::Duration elapsed() {
         if (s_testMode) {
             return Duration::fromStdDuration(s_testElapsed.time_since_epoch());
         }
@@ -61,4 +61,4 @@ class Time {
 static_assert(std::chrono::is_clock_v<Time>);
 #endif
 
-} // namespace mixxx
+} // namespace muxxx

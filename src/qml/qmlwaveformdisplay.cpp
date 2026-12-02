@@ -30,7 +30,7 @@ namespace {
 constexpr int kDefaultFrameRate = 60;
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlWaveformDisplay::QmlWaveformDisplay(QQuickItem* parent)
@@ -269,7 +269,7 @@ void QmlWaveformDisplay::setStaticTrack(QmlTrackProxy* track) {
             0,
             0,
             m_pTrack->internal()->getDuration(),
-            1024. / static_cast<double>(mixxx::kEngineChannelOutputCount) /
+            1024. / static_cast<double>(muxxx::kEngineChannelOutputCount) /
                     static_cast<double>(m_pTrack->internal()->getSampleRate()) * 1000000.0);
     setCurrentTrack(track->internal());
     emit trackChanged(track);
@@ -291,7 +291,7 @@ void QmlWaveformDisplay::slotWindowChanged(QQuickWindow* window) {
     m_frameRequestTimer.restart();
 }
 
-void QmlWaveformDisplay::setOptions(mixxx::qml::WaveformRendererSignalBaseOptions options) {
+void QmlWaveformDisplay::setOptions(muxxx::qml::WaveformRendererSignalBaseOptions options) {
     m_options = options;
     emit optionsChanged(options);
 
@@ -593,4 +593,4 @@ void QmlWaveformDisplay::renderers_clear(QQmlListProperty<QmlWaveformRendererFac
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

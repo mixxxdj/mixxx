@@ -8,7 +8,7 @@
 
 class RecordingManager;
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlRecordingProxy : public QObject {
@@ -42,4 +42,4 @@ class QmlRecordingProxy : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

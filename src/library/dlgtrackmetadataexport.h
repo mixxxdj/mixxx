@@ -3,7 +3,7 @@
 #include <QDialog>
 
 
-namespace mixxx {
+namespace muxxx {
 
 // This is just an ugly hack to avoid duplicate code and to define
 // translatable strings only once. Inheritance from QDialog is
@@ -18,4 +18,4 @@ class DlgTrackMetadataExport: private QDialog {
     static bool s_bShownDuringThisSession;
 };
 
-} // namespace mixxx
+} // namespace muxxx

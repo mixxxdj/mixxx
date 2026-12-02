@@ -8,7 +8,7 @@
 #include "effects/presets/effectpreset.h"
 #include "moc_qmlchainpresetmodel.cpp"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 namespace {
 const QHash<int, QByteArray> kRoleNames = {
@@ -114,4 +114,4 @@ QVariant QmlChainPresetModel::get(int row) const {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

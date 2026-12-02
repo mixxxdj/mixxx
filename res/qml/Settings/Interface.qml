@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import Qt5Compat.GraphicalEffects
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "." as Setting
 import "../Deck" as DeckComponents
 import "." as SettingComponents
@@ -19,30 +19,30 @@ Category {
     }
     function loadDeck() {
         // Decks tab
-        cueModeInput.currentIndex = Mixxx.Config.controlCueDefault;
-        setIntroStartToMainCueInput.selected = Mixxx.Config.controlSetIntroStartAtMainCue ? "on" : "off";
-        trackTimeDisplayInput.selected = trackTimeDisplayInput.options[Mixxx.Config.controlPositionDisplay];
-        timeMode.currentIndex = Mixxx.Config.controlTimeFormat;
-        doublePressLoadToCloneInput.selected = Mixxx.Config.controlCloneDeckOnLoadDoubleTap ? "on" : "off";
-        trackLoadPointInput.currentIndex = Mixxx.Config.controlCueRecall;
-        loadingTrackWhenPlayingInput.selected = loadingTrackWhenPlayingInput.options[Mixxx.Config.controlLoadWhenDeckPlaying];
-        resetOnTrackLoadInput.selected = resetOnTrackLoadInput.options[Mixxx.Config.controlSpeedAutoReset];
-        sliderRangeInput.currentIndex = sliderRangeInput.values.indexOf(Mixxx.Config.controlRateRange);
+        cueModeInput.currentIndex = Muxxx.Config.controlCueDefault;
+        setIntroStartToMainCueInput.selected = Muxxx.Config.controlSetIntroStartAtMainCue ? "on" : "off";
+        trackTimeDisplayInput.selected = trackTimeDisplayInput.options[Muxxx.Config.controlPositionDisplay];
+        timeMode.currentIndex = Muxxx.Config.controlTimeFormat;
+        doublePressLoadToCloneInput.selected = Muxxx.Config.controlCloneDeckOnLoadDoubleTap ? "on" : "off";
+        trackLoadPointInput.currentIndex = Muxxx.Config.controlCueRecall;
+        loadingTrackWhenPlayingInput.selected = loadingTrackWhenPlayingInput.options[Muxxx.Config.controlLoadWhenDeckPlaying];
+        resetOnTrackLoadInput.selected = resetOnTrackLoadInput.options[Muxxx.Config.controlSpeedAutoReset];
+        sliderRangeInput.currentIndex = sliderRangeInput.values.indexOf(Muxxx.Config.controlRateRange);
         if (sliderRangeInput.currentIndex === -1) {
-            sliderRangeInput.values.push(Mixxx.Config.controlRateRange);
-            sliderRangeInput.model.push(`${Mixxx.Config.controlRateRange}%`);
+            sliderRangeInput.values.push(Muxxx.Config.controlRateRange);
+            sliderRangeInput.model.push(`${Muxxx.Config.controlRateRange}%`);
             sliderRangeInput.currentIndex = sliderRangeInput.model.length - 1;
         }
-        syncModeInput.selected = syncModeInput.options[Mixxx.Config.bpmSyncLockAlgorithm];
-        sliderOrientationInput.selected = Mixxx.Config.controlRateDir === -1 ? "down" : "up";
-        keylockModeInput.selected = keylockModeInput.options[Mixxx.Config.controlKeylockMode];
-        keyunlockModeInput.selected = keyunlockModeInput.options[Mixxx.Config.controlKeyunlockMode];
-        pitchBendBehaviourInput.selected = pitchBendBehaviourInput.options[Mixxx.Config.controlPitchBendBehaviour];
-        adjustmentButtonsTemporaryCoarseInput.value = Mixxx.Config.controlRateTempCoarse * 100;
-        adjustmentButtonsTemporaryFineInput.value = Mixxx.Config.controlRateTempFine * 100;
-        adjustmentButtonsPermanentCoarseInput.value = Mixxx.Config.controlRatePermCoarse * 100;
-        adjustmentButtonsPermanentFineInput.value = Mixxx.Config.controlRatePermFine * 100;
-        rampingSensitivityInput.value = Mixxx.Config.controlRateRampSensitivity;
+        syncModeInput.selected = syncModeInput.options[Muxxx.Config.bpmSyncLockAlgorithm];
+        sliderOrientationInput.selected = Muxxx.Config.controlRateDir === -1 ? "down" : "up";
+        keylockModeInput.selected = keylockModeInput.options[Muxxx.Config.controlKeylockMode];
+        keyunlockModeInput.selected = keyunlockModeInput.options[Muxxx.Config.controlKeyunlockMode];
+        pitchBendBehaviourInput.selected = pitchBendBehaviourInput.options[Muxxx.Config.controlPitchBendBehaviour];
+        adjustmentButtonsTemporaryCoarseInput.value = Muxxx.Config.controlRateTempCoarse * 100;
+        adjustmentButtonsTemporaryFineInput.value = Muxxx.Config.controlRateTempFine * 100;
+        adjustmentButtonsPermanentCoarseInput.value = Muxxx.Config.controlRatePermCoarse * 100;
+        adjustmentButtonsPermanentFineInput.value = Muxxx.Config.controlRatePermFine * 100;
+        rampingSensitivityInput.value = Muxxx.Config.controlRateRampSensitivity;
         decksTab.dirty = false;
     }
     function loadInterface() {
@@ -50,23 +50,23 @@ Category {
         // skinInput.value =
         // colorInput.value =
         // layoutInput.value =
-        tooltipsInput.selected = tooltipsInput.options[Mixxx.Config.libraryTooltips];
-        disableScreensaverInput.selected = disableScreensaverInput.options[Mixxx.Config.libraryInhibitScreensaver];
-        startFullscreenInput.selected = Mixxx.Config.configStartInFullscreenKey ? "on" : "off";
-        autoHideMenuBarInput.selected = Mixxx.Config.libraryHideMenuBar ? "on" : "off";
-        searchCompletionInput.selected = Mixxx.Config.libraryEnableSearchCompletions ? "on" : "off";
-        searchHistoryKeyboardInput.selected = Mixxx.Config.libraryEnableSearchHistoryShortcuts ? "on" : "off";
-        bpmPrecisionInput.value = Mixxx.Config.libraryBpmColumnPrecision;
-        libraryRowHeightInput.value = Mixxx.Config.libraryRowHeight;
-        trackPaletteComboBox.currentIndex = trackPaletteComboBox.model.indexOf(Mixxx.Config.configTrackColorPalette);
-        hotcuePaletteComboBox.currentIndex = hotcuePaletteComboBox.model.indexOf(Mixxx.Config.configHotcueColorPalette);
-        keyPaletteInput.selected = Mixxx.Config.configKeyColorsEnabled ? "on" : "off";
-        keyPaletteComboBox.currentIndex = keyPaletteComboBox.model.indexOf(Mixxx.Config.configKeyColorPalette);
-        colorPane.hotcuePaletteColorIndex = Mixxx.Config.controlHotcueDefaultColorIndex;
+        tooltipsInput.selected = tooltipsInput.options[Muxxx.Config.libraryTooltips];
+        disableScreensaverInput.selected = disableScreensaverInput.options[Muxxx.Config.libraryInhibitScreensaver];
+        startFullscreenInput.selected = Muxxx.Config.configStartInFullscreenKey ? "on" : "off";
+        autoHideMenuBarInput.selected = Muxxx.Config.libraryHideMenuBar ? "on" : "off";
+        searchCompletionInput.selected = Muxxx.Config.libraryEnableSearchCompletions ? "on" : "off";
+        searchHistoryKeyboardInput.selected = Muxxx.Config.libraryEnableSearchHistoryShortcuts ? "on" : "off";
+        bpmPrecisionInput.value = Muxxx.Config.libraryBpmColumnPrecision;
+        libraryRowHeightInput.value = Muxxx.Config.libraryRowHeight;
+        trackPaletteComboBox.currentIndex = trackPaletteComboBox.model.indexOf(Muxxx.Config.configTrackColorPalette);
+        hotcuePaletteComboBox.currentIndex = hotcuePaletteComboBox.model.indexOf(Muxxx.Config.configHotcueColorPalette);
+        keyPaletteInput.selected = Muxxx.Config.configKeyColorsEnabled ? "on" : "off";
+        keyPaletteComboBox.currentIndex = keyPaletteComboBox.model.indexOf(Muxxx.Config.configKeyColorPalette);
+        colorPane.hotcuePaletteColorIndex = Muxxx.Config.controlHotcueDefaultColorIndex;
         if (colorPane.hotcuePaletteColorIndex < 0)
             colorPane.hotcuePaletteColorIndex = colorPane.defaultPalette.length - 1;
         hotcuePaletteInput.currentIndex = colorPane.hotcuePaletteColorIndex;
-        colorPane.loopPaletteColorIndex = Mixxx.Config.controlLoopDefaultColorIndex;
+        colorPane.loopPaletteColorIndex = Muxxx.Config.controlLoopDefaultColorIndex;
         if (colorPane.loopPaletteColorIndex < 0)
             colorPane.loopPaletteColorIndex = colorPane.defaultPalette.length - 2;
         loopPaletteInput.currentIndex = colorPane.loopPaletteColorIndex;
@@ -80,31 +80,31 @@ Category {
     function resetInterface() {
     }
     function saveDeck() {
-        Mixxx.Config.controlCueDefault = cueModeInput.currentIndex;
-        Mixxx.Config.controlSetIntroStartAtMainCue = setIntroStartToMainCueInput.selected === "on";
-        Mixxx.Config.controlPositionDisplay = trackTimeDisplayInput.options.indexOf(trackTimeDisplayInput.selected);
-        Mixxx.Config.controlTimeFormat = timeMode.currentIndex;
-        Mixxx.Config.controlCloneDeckOnLoadDoubleTap = doublePressLoadToCloneInput.selected === "on";
-        Mixxx.Config.controlCueRecall = trackLoadPointInput.currentIndex;
-        Mixxx.Config.controlLoadWhenDeckPlaying = loadingTrackWhenPlayingInput.options.indexOf(loadingTrackWhenPlayingInput.selected);
-        Mixxx.Config.controlSpeedAutoReset = resetOnTrackLoadInput.options.indexOf(resetOnTrackLoadInput.selected);
+        Muxxx.Config.controlCueDefault = cueModeInput.currentIndex;
+        Muxxx.Config.controlSetIntroStartAtMainCue = setIntroStartToMainCueInput.selected === "on";
+        Muxxx.Config.controlPositionDisplay = trackTimeDisplayInput.options.indexOf(trackTimeDisplayInput.selected);
+        Muxxx.Config.controlTimeFormat = timeMode.currentIndex;
+        Muxxx.Config.controlCloneDeckOnLoadDoubleTap = doublePressLoadToCloneInput.selected === "on";
+        Muxxx.Config.controlCueRecall = trackLoadPointInput.currentIndex;
+        Muxxx.Config.controlLoadWhenDeckPlaying = loadingTrackWhenPlayingInput.options.indexOf(loadingTrackWhenPlayingInput.selected);
+        Muxxx.Config.controlSpeedAutoReset = resetOnTrackLoadInput.options.indexOf(resetOnTrackLoadInput.selected);
         for (let i = 0; i < deckRateRange.count; i++) {
             deckRateRange.objectAt(i).value = sliderRangeInput.values[sliderRangeInput.currentIndex];
         }
-        Mixxx.Config.controlRateRange = sliderRangeInput.values[sliderRangeInput.currentIndex];
-        Mixxx.Config.bpmSyncLockAlgorithm = syncModeInput.options.indexOf(syncModeInput.selected);
+        Muxxx.Config.controlRateRange = sliderRangeInput.values[sliderRangeInput.currentIndex];
+        Muxxx.Config.bpmSyncLockAlgorithm = syncModeInput.options.indexOf(syncModeInput.selected);
         for (let i = 0; i < deckRateDirection.count; i++) {
             deckRateDirection.objectAt(i).value = sliderOrientationInput.selected === "down" ? -1 : 1;
         }
-        Mixxx.Config.controlRateDir = sliderOrientationInput.selected === "down" ? -1 : 1;
-        Mixxx.Config.controlKeylockMode = keylockModeInput.options.indexOf(keylockModeInput.selected);
-        Mixxx.Config.controlKeyunlockMode = keyunlockModeInput.options.indexOf(keyunlockModeInput.selected);
-        Mixxx.Config.controlPitchBendBehaviour = pitchBendBehaviourInput.options.indexOf(pitchBendBehaviourInput.selected);
-        Mixxx.Config.controlRateTempCoarse = adjustmentButtonsTemporaryCoarseInput.value / 100;
-        Mixxx.Config.controlRateTempFine = adjustmentButtonsTemporaryFineInput.value / 100;
-        Mixxx.Config.controlRatePermCoarse = adjustmentButtonsPermanentCoarseInput.value / 100;
-        Mixxx.Config.controlRatePermFine = adjustmentButtonsPermanentFineInput.value / 100;
-        Mixxx.Config.controlRateRampSensitivity = rampingSensitivityInput.value;
+        Muxxx.Config.controlRateDir = sliderOrientationInput.selected === "down" ? -1 : 1;
+        Muxxx.Config.controlKeylockMode = keylockModeInput.options.indexOf(keylockModeInput.selected);
+        Muxxx.Config.controlKeyunlockMode = keyunlockModeInput.options.indexOf(keyunlockModeInput.selected);
+        Muxxx.Config.controlPitchBendBehaviour = pitchBendBehaviourInput.options.indexOf(pitchBendBehaviourInput.selected);
+        Muxxx.Config.controlRateTempCoarse = adjustmentButtonsTemporaryCoarseInput.value / 100;
+        Muxxx.Config.controlRateTempFine = adjustmentButtonsTemporaryFineInput.value / 100;
+        Muxxx.Config.controlRatePermCoarse = adjustmentButtonsPermanentCoarseInput.value / 100;
+        Muxxx.Config.controlRatePermFine = adjustmentButtonsPermanentFineInput.value / 100;
+        Muxxx.Config.controlRateRampSensitivity = rampingSensitivityInput.value;
         loadDeck();
     }
     function saveInterface() {
@@ -112,21 +112,21 @@ Category {
         // skinInput.value =
         // colorInput.value =
         // layoutInput.value =
-        Mixxx.Config.libraryTooltips = tooltipsInput.options.indexOf(tooltipsInput.selected);
-        Mixxx.Config.libraryInhibitScreensaver = disableScreensaverInput.options.indexOf(disableScreensaverInput.selected);
-        Mixxx.Config.configStartInFullscreenKey = startFullscreenInput.selected === "on";
-        Mixxx.Config.libraryHideMenuBar = autoHideMenuBarInput.selected === "on";
-        Mixxx.Config.libraryEnableSearchCompletions = searchCompletionInput.selected === "on";
-        Mixxx.Config.libraryEnableSearchHistoryShortcuts = searchHistoryKeyboardInput.selected === "on";
-        Mixxx.Config.libraryBpmColumnPrecision = bpmPrecisionInput.value;
-        Mixxx.Config.libraryRowHeight = libraryRowHeightInput.value;
-        Mixxx.Config.configTrackColorPalette = trackPaletteComboBox.model[trackPaletteComboBox.currentIndex];
-        Mixxx.Config.configHotcueColorPalette = hotcuePaletteComboBox.model[hotcuePaletteComboBox.currentIndex];
-        Mixxx.Config.configKeyColorsEnabled = keyPaletteInput.selected === "on";
-        Mixxx.Config.configKeyColorPalette = keyPaletteComboBox.model[keyPaletteComboBox.currentIndex];
+        Muxxx.Config.libraryTooltips = tooltipsInput.options.indexOf(tooltipsInput.selected);
+        Muxxx.Config.libraryInhibitScreensaver = disableScreensaverInput.options.indexOf(disableScreensaverInput.selected);
+        Muxxx.Config.configStartInFullscreenKey = startFullscreenInput.selected === "on";
+        Muxxx.Config.libraryHideMenuBar = autoHideMenuBarInput.selected === "on";
+        Muxxx.Config.libraryEnableSearchCompletions = searchCompletionInput.selected === "on";
+        Muxxx.Config.libraryEnableSearchHistoryShortcuts = searchHistoryKeyboardInput.selected === "on";
+        Muxxx.Config.libraryBpmColumnPrecision = bpmPrecisionInput.value;
+        Muxxx.Config.libraryRowHeight = libraryRowHeightInput.value;
+        Muxxx.Config.configTrackColorPalette = trackPaletteComboBox.model[trackPaletteComboBox.currentIndex];
+        Muxxx.Config.configHotcueColorPalette = hotcuePaletteComboBox.model[hotcuePaletteComboBox.currentIndex];
+        Muxxx.Config.configKeyColorsEnabled = keyPaletteInput.selected === "on";
+        Muxxx.Config.configKeyColorPalette = keyPaletteComboBox.model[keyPaletteComboBox.currentIndex];
         // keyPaletteInput.value
-        Mixxx.Config.controlHotcueDefaultColorIndex = hotcuePaletteInput.currentIndex;
-        Mixxx.Config.controlLoopDefaultColorIndex = loopPaletteInput.currentIndex;
+        Muxxx.Config.controlHotcueDefaultColorIndex = hotcuePaletteInput.currentIndex;
+        Muxxx.Config.controlLoopDefaultColorIndex = loopPaletteInput.currentIndex;
         // jumpPaletteInput.value =
         loadInterface();
     }
@@ -139,7 +139,7 @@ Category {
         root.load();
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: numDecks
 
         group: "[App]"
@@ -150,7 +150,7 @@ Category {
 
         model: numDecks.value
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             required property int index
 
             group: `[Channel${index + 1}]`
@@ -162,7 +162,7 @@ Category {
 
         model: numDecks.value
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             required property int index
 
             group: `[Channel${index + 1}]`
@@ -176,7 +176,7 @@ Category {
         anchors.right: parent.right
         anchors.top: parent.top
 
-        Mixxx.SettingGroup {
+        Muxxx.SettingGroup {
             id: themeColorTab
 
             property bool dirty: false
@@ -207,7 +207,7 @@ Category {
                         spacing: 15
 
                         RowLayout {
-                            Mixxx.SettingParameter {
+                            Muxxx.SettingParameter {
                                 Layout.fillWidth: true
                                 label: "Skin"
 
@@ -226,7 +226,7 @@ Category {
                             }
                         }
                         RowLayout {
-                            Mixxx.SettingParameter {
+                            Muxxx.SettingParameter {
                                 Layout.fillWidth: true
                                 label: "Color"
 
@@ -245,7 +245,7 @@ Category {
                             }
                         }
                         RowLayout {
-                            Mixxx.SettingParameter {
+                            Muxxx.SettingParameter {
                                 Layout.fillWidth: true
                                 label: "Layout"
 
@@ -264,7 +264,7 @@ Category {
                             }
                         }
                         RowLayout {
-                            Mixxx.SettingParameter {
+                            Muxxx.SettingParameter {
                                 Layout.fillWidth: true
                                 label: "Tool tips"
 
@@ -283,7 +283,7 @@ Category {
                             }
                         }
                         RowLayout {
-                            Mixxx.SettingParameter {
+                            Muxxx.SettingParameter {
                                 Layout.fillWidth: true
                                 label: "Disable screen saver"
 
@@ -302,7 +302,7 @@ Category {
                             }
                         }
                         RowLayout {
-                            Mixxx.SettingParameter {
+                            Muxxx.SettingParameter {
                                 Layout.fillWidth: true
                                 label: "Start in full-screen mode"
 
@@ -328,7 +328,7 @@ Category {
                             ColumnLayout {
                                 Layout.fillWidth: true
 
-                                Mixxx.SettingParameter {
+                                Muxxx.SettingParameter {
                                     Layout.fillWidth: true
                                     height: 14
                                     label: "Auto-hide the menu bar"
@@ -379,7 +379,7 @@ Category {
                         }
                     }
                 }
-                Mixxx.SettingGroup {
+                Muxxx.SettingGroup {
                     Layout.bottomMargin: 6
                     Layout.fillWidth: true
                     Layout.topMargin: 40
@@ -424,7 +424,7 @@ Category {
                                 RowLayout {
                                     Layout.preferredWidth: libraryPane.width * 0.5
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         implicitWidth: searchCompletionText.implicitWidth
                                         label: "Search completion"
@@ -455,7 +455,7 @@ Category {
                                 RowLayout {
                                     Layout.preferredWidth: libraryPane.width * 0.5
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         implicitWidth: searchHistoryText.implicitWidth
                                         label: "Search history keyboard shortcuts"
@@ -486,7 +486,7 @@ Category {
                                 RowLayout {
                                     Layout.preferredWidth: libraryPane.width * 0.5
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         implicitWidth: bpmDisplayText.implicitWidth
                                         label: "BPM display precision"
@@ -564,7 +564,7 @@ Category {
                                 RowLayout {
                                     Layout.preferredWidth: libraryPane.width * 0.5
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         label: "Library Row Height"
 
@@ -595,7 +595,7 @@ Category {
                         }
                     }
                 }
-                Mixxx.SettingGroup {
+                Muxxx.SettingGroup {
                     Layout.bottomMargin: 6
                     Layout.fillWidth: true
                     Layout.topMargin: 40
@@ -628,7 +628,7 @@ Category {
                             GridLayout {
                                 id: colorPane
 
-                                readonly property var defaultPalette: Mixxx.Config.getHotcueColorPalette(hotcuePaletteComboBox.currentText)
+                                readonly property var defaultPalette: Muxxx.Config.getHotcueColorPalette(hotcuePaletteComboBox.currentText)
                                 property int hotcuePaletteColorIndex: 0
                                 property int jumpPaletteColorIndex: 0
                                 property int loopPaletteColorIndex: 0
@@ -653,7 +653,7 @@ Category {
                                     Layout.preferredWidth: (colorPane.width - 56) * 0.5
                                     Layout.rightMargin: 14
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         label: "Track palette"
 
@@ -683,7 +683,7 @@ Category {
                                         anchors.fill: parent
                                         spacing: 0
 
-                                        Mixxx.SettingParameter {
+                                        Muxxx.SettingParameter {
                                             Layout.fillWidth: true
                                             implicitHeight: hotcueDefaultColorText.implicitHeight
                                             implicitWidth: hotcueDefaultColorText.implicitWidth
@@ -718,7 +718,7 @@ Category {
                                     Layout.preferredWidth: (colorPane.width - 56) * 0.5
                                     Layout.rightMargin: 14
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         implicitWidth: keyColorText.implicitWidth
                                         label: "Key color"
@@ -748,7 +748,7 @@ Category {
                                         id: keyPaletteComboBox
 
                                         enabled: keyPaletteInput.enabled
-                                        // model: Mixxx.Config.paletteNames.filter(palette => Mixxx.Config.colorPalette(palette).length == 12)
+                                        // model: Muxxx.Config.paletteNames.filter(palette => Muxxx.Config.colorPalette(palette).length == 12)
                                         opacity: enabled ? 1 : 0.4
 
                                         onCurrentIndexChanged: themeColorTab.dirty = true
@@ -764,7 +764,7 @@ Category {
                                         anchors.fill: parent
                                         spacing: 0
 
-                                        Mixxx.SettingParameter {
+                                        Muxxx.SettingParameter {
                                             Layout.fillWidth: true
                                             implicitHeight: loopDefaultColorText.implicitHeight
                                             implicitWidth: loopDefaultColorText.implicitWidth
@@ -799,7 +799,7 @@ Category {
                                     Layout.preferredWidth: (colorPane.width - 56) * 0.5
                                     Layout.rightMargin: 14
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         label: "Hotcue palette"
 
@@ -829,7 +829,7 @@ Category {
                                         anchors.fill: parent
                                         spacing: 0
 
-                                        Mixxx.SettingParameter {
+                                        Muxxx.SettingParameter {
                                             Layout.fillWidth: true
                                             implicitHeight: jumpDefaultColorText.implicitHeight
                                             implicitWidth: jumpDefaultColorText.implicitWidth
@@ -869,7 +869,7 @@ Category {
                 }
             }
         }
-        Mixxx.SettingGroup {
+        Muxxx.SettingGroup {
             id: decksTab
 
             property bool dirty: false
@@ -903,7 +903,7 @@ Category {
                         Layout.preferredWidth: (deckPane.width - 56) * 0.5
                         Layout.rightMargin: 14
 
-                        Mixxx.SettingParameter {
+                        Muxxx.SettingParameter {
                             Layout.fillWidth: true
                             label: "Cue mode"
 
@@ -921,7 +921,7 @@ Category {
                             id: cueModeInput
 
                             implicitWidth: 200
-                            model: ["Mixxx", "Mixxx (no blinking)", "Pioneer", "Denon", "Numark", "CUP",]
+                            model: ["Muxxx", "Muxxx (no blinking)", "Pioneer", "Denon", "Numark", "CUP",]
 
                             onCurrentIndexChanged: decksTab.dirty = true
                         }
@@ -930,7 +930,7 @@ Category {
                         Layout.preferredWidth: (deckPane.width - 56) * 0.5
                         Layout.rightMargin: 14
 
-                        Mixxx.SettingParameter {
+                        Muxxx.SettingParameter {
                             Layout.fillWidth: true
                             label: "Time format"
 
@@ -989,7 +989,7 @@ Category {
                         Layout.preferredWidth: (deckPane.width - 56) * 0.5
                         Layout.rightMargin: 14
 
-                        Mixxx.SettingParameter {
+                        Muxxx.SettingParameter {
                             Layout.fillWidth: true
                             label: "Set intro start to main cue when analyzing tracks"
 
@@ -1017,7 +1017,7 @@ Category {
                         Layout.preferredWidth: (deckPane.width - 56) * 0.5
                         Layout.rightMargin: 14
 
-                        Mixxx.SettingParameter {
+                        Muxxx.SettingParameter {
                             Layout.fillWidth: true
                             label: "Track time display"
 
@@ -1046,7 +1046,7 @@ Category {
                         Layout.preferredWidth: (deckPane.width - 56) * 0.5
                         Layout.rightMargin: 14
 
-                        Mixxx.SettingParameter {
+                        Muxxx.SettingParameter {
                             Layout.fillWidth: true
                             label: "Double-press Load button to clone playing track"
 
@@ -1072,7 +1072,7 @@ Category {
                         Layout.preferredWidth: (deckPane.width - 56) * 0.5
                         Layout.rightMargin: 14
 
-                        Mixxx.SettingParameter {
+                        Muxxx.SettingParameter {
                             Layout.fillWidth: true
                             label: "Track load point"
 
@@ -1099,7 +1099,7 @@ Category {
                         Layout.preferredWidth: (deckPane.width - 56) * 0.5
                         Layout.rightMargin: 14
 
-                        Mixxx.SettingParameter {
+                        Muxxx.SettingParameter {
                             Layout.fillWidth: true
                             label: "Loading a track when playing"
 
@@ -1124,7 +1124,7 @@ Category {
                         }
                     }
                 }
-                Mixxx.SettingGroup {
+                Muxxx.SettingGroup {
                     Layout.bottomMargin: 6
                     Layout.fillWidth: true
                     Layout.topMargin: 40
@@ -1179,7 +1179,7 @@ Category {
                                 RowLayout {
                                     Layout.preferredWidth: speedKeyPane.width * 0.5
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         label: "Reset on track load"
 
@@ -1204,7 +1204,7 @@ Category {
                                 RowLayout {
                                     Layout.preferredWidth: speedKeyPane.width * 0.5
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         label: "Slider range"
 
@@ -1231,7 +1231,7 @@ Category {
                                 RowLayout {
                                     Layout.preferredWidth: speedKeyPane.width * 0.5
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         label: "Sync mode"
 
@@ -1258,7 +1258,7 @@ Category {
                                 RowLayout {
                                     Layout.preferredWidth: speedKeyPane.width * 0.5
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         height: 32
                                         label: "Slider orientation"
@@ -1292,7 +1292,7 @@ Category {
                                 RowLayout {
                                     Layout.preferredWidth: speedKeyPane.width * 0.5
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         label: "Keylock mode"
 
@@ -1319,7 +1319,7 @@ Category {
                                 RowLayout {
                                     Layout.preferredWidth: speedKeyPane.width * 0.5
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         label: "Keyunlock mode"
 
@@ -1345,7 +1345,7 @@ Category {
                                 RowLayout {
                                     Layout.preferredWidth: speedKeyPane.width * 0.5
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         label: "Pitch bend behaviour"
 
@@ -1371,7 +1371,7 @@ Category {
                                     Layout.preferredWidth: speedKeyPane.width * 0.5
                                     Layout.rowSpan: 3
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         label: "Pitch bend behaviour"
                                     }
                                     GridLayout {
@@ -1482,7 +1482,7 @@ Category {
                                 RowLayout {
                                     Layout.preferredWidth: speedKeyPane.width * 0.5
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         Layout.fillWidth: true
                                         label: "Ramping sensitivity"
 

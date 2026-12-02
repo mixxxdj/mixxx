@@ -19,7 +19,7 @@ const ConfigKey kConfigkeyLastImportExportDirectory(
         "[Samplers]", "last_import_export_directory");
 // This is used in multiple tr() calls below which accepts const char* as a key.
 // lupdate finds the single string here.
-const char kSamplerFileType[] = QT_TRANSLATE_NOOP("SamplerBank", "Mixxx Sampler Banks (*.xml)");
+const char kSamplerFileType[] = QT_TRANSLATE_NOOP("SamplerBank", "Muxxx Sampler Banks (*.xml)");
 
 const QString kRepeat = QStringLiteral("repeat");
 const QString kQuantize = QStringLiteral("quantize");
@@ -57,7 +57,7 @@ void SamplerBank::slotSaveSamplerBank(double v) {
 
     QString lastImportExportDirectory = m_pConfig->getValue(
             kConfigkeyLastImportExportDirectory,
-            // When Mixxx exits samplers are auto-exported to the config directory.
+            // When Muxxx exits samplers are auto-exported to the config directory.
             // Let's choose a different location to avoid confusion.
             QStandardPaths::writableLocation(QStandardPaths::MusicLocation));
 
@@ -224,7 +224,7 @@ bool SamplerBank::loadSamplerBankFromPath(const QString& samplerBankPath) {
                         m_pPlayerManager->slotLoadTrackToPlayer(
                                 TrackPointer(), group,
 #ifdef __STEM__
-                                mixxx::StemChannelSelection(),
+                                muxxx::StemChannelSelection(),
 #endif
                                 false);
                     } else {

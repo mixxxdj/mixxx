@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.11.0+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.11.0+" schemaVersion="1">
   <info>
     <name>Keith McMillen Instruments QuNeo</name>
     <author>Daniel Leja</author>
@@ -3296,7 +3296,7 @@
     <midino>0x37</midino>  <!-- Second byte -->
     <on>0x7F</on>  <!-- Third byte. If not specified, 0x7F is used. -->
     <off>0x00</off> <!-- Alternate third byte. 0x00 is the default. If set to 0xFF, nothing is sent.-->
-    <maximum>1</maximum>  <!-- Optional upper value for the Mixxx control, above which the 'off' value is sent. 1.0 is the default. -->
+    <maximum>1</maximum>  <!-- Optional upper value for the Muxxx control, above which the 'off' value is sent. 1.0 is the default. -->
     <minimum>1</minimum>
       </output>
       <output>
@@ -3580,4 +3580,4 @@
 
     </outputs>
   </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

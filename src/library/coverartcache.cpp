@@ -12,9 +12,9 @@
 
 namespace {
 
-mixxx::Logger kLogger("CoverArtCache");
+muxxx::Logger kLogger("CoverArtCache");
 
-QString pixmapCacheKey(mixxx::cache_key_t hash, int width) {
+QString pixmapCacheKey(muxxx::cache_key_t hash, int width) {
     return QString("CoverArtCache_%1_%2")
             .arg(QString::number(hash), QString::number(width));
 }
@@ -74,7 +74,7 @@ QPixmap CoverArtCache::getCachedCover(
     if (!coverInfo.hasImage()) {
         return QPixmap();
     }
-    const mixxx::cache_key_t requestedCacheKey = coverInfo.cacheKey();
+    const muxxx::cache_key_t requestedCacheKey = coverInfo.cacheKey();
     QString cacheKey = pixmapCacheKey(requestedCacheKey, desiredWidth);
 
     QPixmap pixmap;
@@ -151,7 +151,7 @@ void CoverArtCache::tryLoadCover(
         return;
     }
 
-    const mixxx::cache_key_t requestedCacheKey = coverInfo.cacheKey();
+    const muxxx::cache_key_t requestedCacheKey = coverInfo.cacheKey();
     // keep a list of cache keys for which a future is currently running
     // to avoid loading the same picture again while we are loading it.
     // This fixes also https://github.com/mixxxdj/mixxx/issues/11131 on
@@ -281,7 +281,7 @@ void CoverArtCache::coverLoaded() {
             const int imageSize = math_max(1, res.coverArt.resizedToWidth);
             QImage placeholderImage(imageSize, imageSize, QImage::Format_RGB32);
             placeholderImage.fill(
-                    mixxx::RgbColor::toQColor(res.coverArt.color, Qt::darkGray));
+                    muxxx::RgbColor::toQColor(res.coverArt.color, Qt::darkGray));
             res.coverArt.loadedImage.image = placeholderImage;
         }
         // Create pixmap, GUI thread only!

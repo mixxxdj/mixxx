@@ -14,8 +14,8 @@ class EngineFilterBiquad1LowShelving : public EngineFilterIIR<5, IIR_BP> {
     Q_OBJECT
   public:
     EngineFilterBiquad1LowShelving(
-            mixxx::audio::SampleRate sampleRate, double centerFreq, double Q);
-    void setFrequencyCorners(mixxx::audio::SampleRate sampleRate,
+            muxxx::audio::SampleRate sampleRate, double centerFreq, double Q);
+    void setFrequencyCorners(muxxx::audio::SampleRate sampleRate,
             double centerFreq,
             double Q,
             double dBgain);
@@ -27,8 +27,8 @@ class EngineFilterBiquad1LowShelving : public EngineFilterIIR<5, IIR_BP> {
 class EngineFilterBiquad1Peaking : public EngineFilterIIR<5, IIR_BP> {
     Q_OBJECT
   public:
-    EngineFilterBiquad1Peaking(mixxx::audio::SampleRate sampleRate, double centerFreq, double Q);
-    void setFrequencyCorners(mixxx::audio::SampleRate sampleRate,
+    EngineFilterBiquad1Peaking(muxxx::audio::SampleRate sampleRate, double centerFreq, double Q);
+    void setFrequencyCorners(muxxx::audio::SampleRate sampleRate,
             double centerFreq,
             double Q,
             double dBgain);
@@ -41,8 +41,8 @@ class EngineFilterBiquad1HighShelving : public EngineFilterIIR<5, IIR_BP> {
     Q_OBJECT
   public:
     EngineFilterBiquad1HighShelving(
-            mixxx::audio::SampleRate sampleRate, double centerFreq, double Q);
-    void setFrequencyCorners(mixxx::audio::SampleRate sampleRate,
+            muxxx::audio::SampleRate sampleRate, double centerFreq, double Q);
+    void setFrequencyCorners(muxxx::audio::SampleRate sampleRate,
             double centerFreq,
             double Q,
             double dBgain);
@@ -54,11 +54,11 @@ class EngineFilterBiquad1HighShelving : public EngineFilterIIR<5, IIR_BP> {
 class EngineFilterBiquad1Low : public EngineFilterIIR<2, IIR_LP> {
     Q_OBJECT
   public:
-    EngineFilterBiquad1Low(mixxx::audio::SampleRate sampleRate,
+    EngineFilterBiquad1Low(muxxx::audio::SampleRate sampleRate,
             double centerFreq,
             double Q,
             bool startFromDry);
-    void setFrequencyCorners(mixxx::audio::SampleRate sampleRate, double centerFreq, double Q);
+    void setFrequencyCorners(muxxx::audio::SampleRate sampleRate, double centerFreq, double Q);
 
   private:
     char m_spec[FIDSPEC_LENGTH];
@@ -67,8 +67,8 @@ class EngineFilterBiquad1Low : public EngineFilterIIR<2, IIR_LP> {
 class EngineFilterBiquad1Band : public EngineFilterIIR<2, IIR_BP> {
     Q_OBJECT
   public:
-    EngineFilterBiquad1Band(mixxx::audio::SampleRate sampleRate, double centerFreq, double Q);
-    void setFrequencyCorners(mixxx::audio::SampleRate sampleRate, double centerFreq, double Q);
+    EngineFilterBiquad1Band(muxxx::audio::SampleRate sampleRate, double centerFreq, double Q);
+    void setFrequencyCorners(muxxx::audio::SampleRate sampleRate, double centerFreq, double Q);
 
   private:
     char m_spec[FIDSPEC_LENGTH];
@@ -77,11 +77,11 @@ class EngineFilterBiquad1Band : public EngineFilterIIR<2, IIR_BP> {
 class EngineFilterBiquad1High : public EngineFilterIIR<2, IIR_HP> {
     Q_OBJECT
   public:
-    EngineFilterBiquad1High(mixxx::audio::SampleRate sampleRate,
+    EngineFilterBiquad1High(muxxx::audio::SampleRate sampleRate,
             double centerFreq,
             double Q,
             bool startFromDry);
-    void setFrequencyCorners(mixxx::audio::SampleRate sampleRate, double centerFreq, double Q);
+    void setFrequencyCorners(muxxx::audio::SampleRate sampleRate, double centerFreq, double Q);
 
   private:
     char m_spec[FIDSPEC_LENGTH];

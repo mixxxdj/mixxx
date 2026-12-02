@@ -7,7 +7,7 @@
 
 #include "util/duration.h"
 
-namespace mixxx {
+namespace muxxx {
 
 typedef double PercentageOfCompletion;
 
@@ -76,7 +76,7 @@ class TaskMonitor
     void slotUnregisterTask();
 
     void slotReportTaskProgress(
-            mixxx::PercentageOfCompletion estimatedPercentageOfCompletion,
+            muxxx::PercentageOfCompletion estimatedPercentageOfCompletion,
             const QString& progressMessage);
 
   private:
@@ -97,4 +97,4 @@ class TaskMonitor
     std::unique_ptr<QProgressDialog> m_pProgressDlg;
 };
 
-} // namespace mixxx
+} // namespace muxxx

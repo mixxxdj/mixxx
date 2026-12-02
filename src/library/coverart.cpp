@@ -8,7 +8,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("CoverArt");
+muxxx::Logger kLogger("CoverArt");
 
 QString sourceToString(CoverInfo::Source source) {
     switch (source) {
@@ -43,7 +43,7 @@ quint16 calculateLegacyHash(
     // reserved value CoverInfo::defaultLegacyHash() which might cause
     // unexpected behavior. In this case we simply invert all bits to
     // get a hash value that is considered valid.
-    // See also (same special case handling): mixxx::cacheKeyFromMessageDigest()
+    // See also (same special case handling): muxxx::cacheKeyFromMessageDigest()
     // https://mixxx.discourse.group/t/mixxx-2-2-4-reads-id3v1-tags-mixxx-2-3-or-2-4-does-not/21041/11
     if (legacyHash == CoverInfo::defaultLegacyHash() && !image.isNull()) {
         legacyHash = ~legacyHash;
@@ -113,7 +113,7 @@ CoverInfo::LoadedImage CoverInfo::loadImage(TrackPointer pTrack) const {
             loadedImage.image = CoverArtUtils::extractEmbeddedCover(pTrack);
         } else {
             loadedImage.image = CoverArtUtils::extractEmbeddedCover(
-                    mixxx::FileAccess(mixxx::FileInfo(trackLocation)));
+                    muxxx::FileAccess(muxxx::FileInfo(trackLocation)));
         }
         if (loadedImage.image.isNull()) {
             // TODO: extractEmbeddedCover() should indicate if no image
@@ -125,7 +125,7 @@ CoverInfo::LoadedImage CoverInfo::loadImage(TrackPointer pTrack) const {
             loadedImage.result = LoadedImage::Result::Ok;
         }
     } else if (type == CoverInfo::FILE) {
-        auto coverFile = mixxx::FileInfo(coverLocation);
+        auto coverFile = muxxx::FileInfo(coverLocation);
         if (coverFile.isRelative()) {
             VERIFY_OR_DEBUG_ASSERT(!trackLocation.isEmpty()) {
                 // This is not expected to happen, because every track
@@ -137,8 +137,8 @@ CoverInfo::LoadedImage CoverInfo::loadImage(TrackPointer pTrack) const {
                 return loadedImage;
             }
             // Compose track directory with relative path
-            const auto fileInfo = mixxx::FileInfo(trackLocation);
-            coverFile = mixxx::FileInfo(
+            const auto fileInfo = muxxx::FileInfo(trackLocation);
+            coverFile = muxxx::FileInfo(
                     fileInfo.locationPath(),
                     coverLocation);
         }

@@ -56,7 +56,7 @@ class DlgTrackInfoMulti : public QDialog, public Ui::DlgTrackInfoMulti {
     void slotKeyTextChanged();
 
     void slotColorButtonClicked();
-    void slotColorPicked(const mixxx::RgbColor::optional_t& newColor);
+    void slotColorPicked(const muxxx::RgbColor::optional_t& newColor);
 
     void slotStarRatingChanged(int rating);
 
@@ -81,7 +81,7 @@ class DlgTrackInfoMulti : public QDialog, public Ui::DlgTrackInfoMulti {
     void disconnectTracksChanged();
 
     void updateFromTracks();
-    void replaceTrackRecords(const QList<mixxx::TrackRecord>& trackRecords);
+    void replaceTrackRecords(const QList<muxxx::TrackRecord>& trackRecords);
 
     void updateTrackMetadataFields();
     template<typename T>
@@ -94,7 +94,7 @@ class DlgTrackInfoMulti : public QDialog, public Ui::DlgTrackInfoMulti {
     void updateCommentPlaceholder(bool dirty);
 
     void updateCoverArtFromTracks();
-    void trackColorDialogSetColorStyleButton(const mixxx::RgbColor::optional_t& color,
+    void trackColorDialogSetColorStyleButton(const muxxx::RgbColor::optional_t& color,
             bool variousColors = false);
 
     TrackPointer getTrackFromSetById(TrackId trackId) {
@@ -109,7 +109,7 @@ class DlgTrackInfoMulti : public QDialog, public Ui::DlgTrackInfoMulti {
     const UserSettingsPointer m_pUserSettings;
 
     QHash<TrackId, TrackPointer> m_pLoadedTracks;
-    QList<mixxx::TrackRecord> m_trackRecords;
+    QList<muxxx::TrackRecord> m_trackRecords;
 
     QHash<QString, QWidget*> m_propertyWidgets;
 
@@ -119,7 +119,7 @@ class DlgTrackInfoMulti : public QDialog, public Ui::DlgTrackInfoMulti {
     bool m_starRatingModified;
     int m_newRating;
     bool m_colorChanged;
-    mixxx::RgbColor::optional_t m_newColor;
+    muxxx::RgbColor::optional_t m_newColor;
     parented_ptr<WColorPickerAction> m_pColorPicker;
 
     bool m_widgetSizesFixed;

@@ -11,7 +11,7 @@
 #include "util/logger.h"
 
 namespace {
-const mixxx::Logger kLogger("BroadcastManager");
+const muxxx::Logger kLogger("BroadcastManager");
 } // namespace
 
 BroadcastManager::BroadcastManager(SettingsManager* pSettingsManager,
@@ -22,7 +22,7 @@ BroadcastManager::BroadcastManager(SettingsManager* pSettingsManager,
     const bool persist = true;
     m_pBroadcastEnabled = new ControlPushButton(
             ConfigKey(BROADCAST_PREF_KEY,"enabled"), persist);
-    m_pBroadcastEnabled->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pBroadcastEnabled->setButtonMode(muxxx::control::ButtonMode::Toggle);
     connect(m_pBroadcastEnabled,
             &ControlPushButton::valueChanged,
             this,
@@ -59,7 +59,7 @@ BroadcastManager::BroadcastManager(SettingsManager* pSettingsManager,
 }
 
 BroadcastManager::~BroadcastManager() {
-    // Disable broadcast so when Mixxx starts again it will not connect.
+    // Disable broadcast so when Muxxx starts again it will not connect.
     m_pBroadcastEnabled->set(0);
 
     delete m_pStatusCO;

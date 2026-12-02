@@ -7,7 +7,7 @@ ImportFilesTask::ImportFilesTask(LibraryScanner* pScanner,
         const ScannerGlobalPointer scannerGlobal,
         const QString& dirPath,
         const bool prevHashExists,
-        const mixxx::cache_key_t newHash,
+        const muxxx::cache_key_t newHash,
         const std::list<QFileInfo>& filesToImport,
         const std::list<QFileInfo>& possibleCovers,
         SecurityTokenPointer pToken)
@@ -29,13 +29,13 @@ void ImportFilesTask::run() {
             return;
         }
 
-        const QString trackLocation(mixxx::FileInfo(fileInfo).location());
+        const QString trackLocation(muxxx::FileInfo(fileInfo).location());
         //qDebug() << "ImportFilesTask::run" << trackLocation;
 
         // If the file does not exist in the database then add it. If it
         // does then it is either in the user's library OR the user has
         // "removed" the track via "Right-Click -> Remove". These tracks
-        // stay in the library, but their mixxx_deleted column is 1.
+        // stay in the library, but their muxxx_deleted column is 1.
         if (m_scannerGlobal->trackExistsInDatabase(trackLocation)) {
             // If the track is in the database, mark it as existing. This code gets
             // executed when other files in the same directory have changed (the

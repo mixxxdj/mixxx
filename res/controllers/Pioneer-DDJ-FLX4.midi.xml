@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxControllerPreset schemaVersion="1" mixxxVersion="2.6">
+<MuxxxControllerPreset schemaVersion="1" muxxxVersion="2.6">
     <info>
         <name>Pioneer DDJ-FLX4</name>
         <author>Robert904</author>
@@ -3848,4 +3848,4 @@
             <!-- SAMPLER Mode Pads end-->
         </outputs>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

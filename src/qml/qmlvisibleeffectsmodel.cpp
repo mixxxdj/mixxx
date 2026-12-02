@@ -8,7 +8,7 @@
 #include "effects/visibleeffectslist.h"
 #include "moc_qmlvisibleeffectsmodel.cpp"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 namespace {
 const QHash<int, QByteArray> kRoleNames = {
@@ -87,4 +87,4 @@ QVariant QmlVisibleEffectsModel::get(int row) const {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

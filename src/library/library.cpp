@@ -19,7 +19,7 @@
 #include "library/library_prefs.h"
 #include "library/librarycontrol.h"
 #include "library/libraryfeature.h"
-#include "library/mixxxlibraryfeature.h"
+#include "library/muxxxlibraryfeature.h"
 #include "library/recording/recordingfeature.h"
 #include "library/rekordbox/rekordboxfeature.h"
 #include "library/rhythmbox/rhythmboxfeature.h"
@@ -44,11 +44,11 @@
 
 namespace {
 
-const mixxx::Logger kLogger("Library");
+const muxxx::Logger kLogger("Library");
 
 } // namespace
 
-using namespace mixxx::library::prefs;
+using namespace muxxx::library::prefs;
 
 // This is the name which we use to register the WTrackTableView with the
 // WLibrary
@@ -62,7 +62,7 @@ const int Library::kDefaultRowHeightPx = 20;
 Library::Library(
         QObject* parent,
         UserSettingsPointer pConfig,
-        mixxx::DbConnectionPoolPtr pDbConnectionPool,
+        muxxx::DbConnectionPoolPtr pDbConnectionPool,
         TrackCollectionManager* pTrackCollectionManager,
         PlayerManager* pPlayerManager,
         RecordingManager* pRecordingManager)
@@ -74,7 +74,7 @@ Library::Library(
           m_pLibraryControl(make_parented<LibraryControl>(this)),
           m_pLibraryWidget(nullptr),
           m_pKeyNotation(std::make_unique<ControlObject>(
-                  mixxx::library::prefs::kKeyNotationConfigKey, false)) {
+                  muxxx::library::prefs::kKeyNotationConfigKey, false)) {
     qRegisterMetaType<LibraryRemovalType>("LibraryRemovalType");
 
     DateFormatChangedBroadcaster::createInstance();
@@ -86,13 +86,13 @@ Library::Library(
 
     // TODO(rryan) -- turn this construction / adding of features into a static
     // method or something -- CreateDefaultLibrary
-    m_pMixxxLibraryFeature = make_parented<MixxxLibraryFeature>(
+    m_pMuxxxLibraryFeature = make_parented<MuxxxLibraryFeature>(
             this,
             m_pConfig);
-    addFeature(m_pMixxxLibraryFeature);
+    addFeature(m_pMuxxxLibraryFeature);
 #ifdef __ENGINEPRIME__
-    connect(m_pMixxxLibraryFeature,
-            &MixxxLibraryFeature::exportLibrary,
+    connect(m_pMuxxxLibraryFeature,
+            &MuxxxLibraryFeature::exportLibrary,
             this,
             &Library::exportLibrary,
             Qt::DirectConnection /* signal-to-signal */);
@@ -237,7 +237,7 @@ Library::Library(
     // accessible to us. If the user is using a database from <1.12.0 with
     // sandboxing then we will need them to give us permission.
     const auto rootDirs = m_pTrackCollectionManager->internalCollection()->loadRootDirs();
-    for (mixxx::FileInfo dirInfo : rootDirs) {
+    for (muxxx::FileInfo dirInfo : rootDirs) {
         if (!dirInfo.exists() || !dirInfo.isDir()) {
             kLogger.warning()
                     << "Skipping access check for missing or invalid directory"
@@ -587,7 +587,7 @@ void Library::slotLoadLocationToPlayer(const QString& location, const QString& g
     TrackPointer pTrack = m_pTrackCollectionManager->getOrAddTrack(trackRef);
     if (pTrack) {
 #ifdef __STEM__
-        emit loadTrackToPlayer(pTrack, group, mixxx::StemChannelSelection(), play);
+        emit loadTrackToPlayer(pTrack, group, muxxx::StemChannelSelection(), play);
 #else
         emit loadTrackToPlayer(pTrack, group, play);
 #endif
@@ -597,7 +597,7 @@ void Library::slotLoadLocationToPlayer(const QString& location, const QString& g
 #ifdef __STEM__
 void Library::slotLoadTrackToPlayer(TrackPointer pTrack,
         const QString& group,
-        mixxx::StemChannelSelection stemMask,
+        muxxx::StemChannelSelection stemMask,
         bool play) {
     emit loadTrackToPlayer(pTrack, group, stemMask, play);
 }
@@ -609,7 +609,7 @@ void Library::slotLoadTrackToPlayer(
 #endif
 
 void Library::slotRefreshLibraryModels() {
-    m_pMixxxLibraryFeature->refreshLibraryModels();
+    m_pMuxxxLibraryFeature->refreshLibraryModels();
     m_pAnalysisFeature->refreshLibraryModels();
 }
 
@@ -637,7 +637,7 @@ bool Library::requestAddDir(const QString& dir) {
     Sandbox::createSecurityTokenForDir(directory);
 
     DirectoryDAO::AddResult result =
-            m_pTrackCollectionManager->addDirectory(mixxx::FileInfo(dir));
+            m_pTrackCollectionManager->addDirectory(muxxx::FileInfo(dir));
     QString error;
     switch (result) {
     case DirectoryDAO::AddResult::Ok:
@@ -676,7 +676,7 @@ bool Library::requestAddDir(const QString& dir) {
 bool Library::requestRemoveDir(const QString& dir, LibraryRemovalType removalType) {
     // Remove the directory from the directory list.
     DirectoryDAO::RemoveResult result =
-            m_pTrackCollectionManager->removeDirectory(mixxx::FileInfo(dir));
+            m_pTrackCollectionManager->removeDirectory(muxxx::FileInfo(dir));
     if (result != DirectoryDAO::RemoveResult::Ok) {
         switch (result) {
         case DirectoryDAO::RemoveResult::NotFound:
@@ -773,18 +773,18 @@ void Library::slotSearchInAllTracks() {
 }
 
 void Library::searchTracksInCollection() {
-    VERIFY_OR_DEBUG_ASSERT(m_pMixxxLibraryFeature) {
+    VERIFY_OR_DEBUG_ASSERT(m_pMuxxxLibraryFeature) {
         return;
     }
-    m_pMixxxLibraryFeature->selectAndActivate();
+    m_pMuxxxLibraryFeature->selectAndActivate();
     m_pLibraryControl->setLibraryFocus(FocusWidget::Searchbar, Qt::ShortcutFocusReason);
 }
 
 void Library::searchTracksInCollection(const QString& query) {
-    VERIFY_OR_DEBUG_ASSERT(m_pMixxxLibraryFeature) {
+    VERIFY_OR_DEBUG_ASSERT(m_pMuxxxLibraryFeature) {
         return;
     }
-    m_pMixxxLibraryFeature->searchAndActivate(query);
+    m_pMuxxxLibraryFeature->searchAndActivate(query);
 }
 
 void Library::showAutoDJ() {
@@ -795,9 +795,9 @@ void Library::showAutoDJ() {
 }
 
 #ifdef __ENGINEPRIME__
-std::unique_ptr<mixxx::LibraryExporter> Library::makeLibraryExporter(
+std::unique_ptr<muxxx::LibraryExporter> Library::makeLibraryExporter(
         QWidget* parent) {
-    return std::make_unique<mixxx::LibraryExporter>(
+    return std::make_unique<muxxx::LibraryExporter>(
             parent, m_pConfig, m_pTrackCollectionManager);
 }
 #endif
@@ -826,9 +826,9 @@ void Library::slotRestoreCurrentViewState() const {
 }
 
 LibraryTableModel* Library::trackTableModel() const {
-    VERIFY_OR_DEBUG_ASSERT(m_pMixxxLibraryFeature) {
+    VERIFY_OR_DEBUG_ASSERT(m_pMuxxxLibraryFeature) {
         return nullptr;
     }
 
-    return m_pMixxxLibraryFeature->trackTableModel();
+    return m_pMuxxxLibraryFeature->trackTableModel();
 }

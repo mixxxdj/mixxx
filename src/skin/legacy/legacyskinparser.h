@@ -50,7 +50,7 @@ class LegacySkinParser : public QObject, public SkinParser {
     // Legacy support for looking up the scheme list.
     static QList<QString> getSchemeList(const QString& qSkinPath);
     // Parse a skin manifest from the provided skin document root.
-    static mixxx::skin::SkinManifest getSkinManifest(const QDomElement& skinDocument);
+    static muxxx::skin::SkinManifest getSkinManifest(const QDomElement& skinDocument);
     static void clearSharedGroupStrings();
 
     static Qt::MouseButton parseButtonState(const QDomNode& node,

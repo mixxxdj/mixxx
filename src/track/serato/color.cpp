@@ -4,10 +4,10 @@
 
 namespace {
 
-mixxx::RgbColor getColorFromOtherPalette(
+muxxx::RgbColor getColorFromOtherPalette(
         const ColorPalette& source,
         const ColorPalette& dest,
-        mixxx::RgbColor color) {
+        muxxx::RgbColor color) {
     DEBUG_ASSERT(source.size() == dest.size());
     int sourceIndex = source.indexOf(color);
     if (sourceIndex >= 0 && sourceIndex < dest.size()) {
@@ -18,12 +18,12 @@ mixxx::RgbColor getColorFromOtherPalette(
 
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 
 /// Serato stores Track colors differently from how they are displayed in
 /// the library column. Instead of the color from the library view, the
 /// value from the color picker is stored instead (which is different).
-/// To make sure that the track looks the same in both Mixxx' and Serato's
+/// To make sure that the track looks the same in both Muxxx' and Serato's
 /// libraries, we need to convert between the two values.
 ///
 /// See this for details:
@@ -98,4 +98,4 @@ SeratoStoredHotcueColor SeratoStoredHotcueColor::fromDisplayedColor(RgbColor::op
             *color));
 }
 
-} // namespace mixxx
+} // namespace muxxx

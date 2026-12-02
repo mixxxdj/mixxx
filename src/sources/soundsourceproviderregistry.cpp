@@ -3,7 +3,7 @@
 #include "util/logger.h"
 #include "util/make_const_iterator.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -109,4 +109,4 @@ SoundSourceProviderRegistry::getRegistrationsForFileType(
     }
 }
 
-} // namespace mixxx
+} // namespace muxxx

@@ -2,12 +2,12 @@
 
 #include "library/coverart.h"
 #include "sources/soundsourceproxy.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "test/soundsourceproviderregistration.h"
 #include "track/track.h"
 
 // Test for updating track metadata and cover art from files.
-class TrackUpdateTest : public MixxxTest, SoundSourceProviderRegistration {
+class TrackUpdateTest : public MuxxxTest, SoundSourceProviderRegistration {
   protected:
     static bool hasTrackMetadata(const TrackPointer& pTrack) {
         return !pTrack->getArtist().isEmpty();
@@ -19,7 +19,7 @@ class TrackUpdateTest : public MixxxTest, SoundSourceProviderRegistration {
 
     static TrackPointer newTestTrack() {
         return Track::newTemporary(
-                QDir(MixxxTest::getOrInitTestDir().filePath(QStringLiteral("id3-test-data"))),
+                QDir(MuxxxTest::getOrInitTestDir().filePath(QStringLiteral("id3-test-data"))),
                 "TOAL_TPE2.mp3");
     }
 
@@ -155,8 +155,8 @@ TEST_F(TrackUpdateTest, importBpmWithoutValidSampleRate) {
     auto pTrack = Track::newTemporary();
     ASSERT_FALSE(pTrack->getSampleRate().isValid());
 
-    mixxx::TrackMetadata importedMetadata;
-    importedMetadata.refTrackInfo().setBpm(mixxx::Bpm(128.0));
+    muxxx::TrackMetadata importedMetadata;
+    importedMetadata.refTrackInfo().setBpm(muxxx::Bpm(128.0));
     pTrack->replaceMetadataFromSource(
             std::move(importedMetadata),
             QDateTime::currentDateTimeUtc());

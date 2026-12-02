@@ -5,8 +5,8 @@
 #include "controllers/midi/midicontroller.h"
 #include "util/duration.h"
 
-#define MIXXX_HSS1394_BUFFER_LEN 64 /**Number of MIDI messages to buffer*/
-#define MIXXX_HSS1394_NO_DEVICE_STRING "None" /**String to display for no HSS1394 devices present */
+#define MUXXX_HSS1394_BUFFER_LEN 64 /**Number of MIDI messages to buffer*/
+#define MUXXX_HSS1394_NO_DEVICE_STRING "None" /**String to display for no HSS1394 devices present */
 
 /// HSS1394-based MIDI backend
 ///
@@ -27,8 +27,8 @@ class DeviceChannelListener : public QObject, public hss1394::ChannelListener {
     void receivedShortMessage(unsigned char status,
             unsigned char control,
             unsigned char value,
-            mixxx::Duration timestamp);
-    void receivedSysex(const QByteArray& data, mixxx::Duration timestamp);
+            muxxx::Duration timestamp);
+    void receivedSysex(const QByteArray& data, muxxx::Duration timestamp);
 
   private:
     QString m_sName;

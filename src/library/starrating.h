@@ -22,7 +22,7 @@ class StarRating {
 
     explicit StarRating(
             int starCount = kMinStarCount,
-            int maxStarCount = mixxx::TrackRecord::kMaxRating - mixxx::TrackRecord::kMinRating);
+            int maxStarCount = muxxx::TrackRecord::kMaxRating - muxxx::TrackRecord::kMinRating);
 
     void paint(QPainter* painter, const QRect& rect) const;
     QSize sizeHint() const;

@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../Controls" as Controls
 import "../LateNightTheme"
 import "../Mixer" as Mixer
@@ -10,8 +10,8 @@ import "../Mixer" as Mixer
 Controls.Panel {
     id: root
 
-    readonly property Mixxx.Track currentTrack: root.deckPlayer?.currentTrack ?? null
-    readonly property Mixxx.Player deckPlayer: Mixxx.PlayerManager.getPlayer(root.group)
+    readonly property Muxxx.Track currentTrack: root.deckPlayer?.currentTrack ?? null
+    readonly property Muxxx.Player deckPlayer: Muxxx.PlayerManager.getPlayer(root.group)
     required property string group
     readonly property bool hasStems: stemCountProxy.value > 0 && root.currentTrack !== null
     property var stemInfos: []
@@ -36,7 +36,7 @@ Controls.Panel {
         root.stemInfos = infos;
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: stemCountProxy
 
         group: root.group

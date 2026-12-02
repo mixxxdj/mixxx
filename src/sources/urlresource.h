@@ -4,7 +4,7 @@
 
 #include <QUrl>
 
-namespace mixxx {
+namespace muxxx {
 
 class UrlResource {
   public:
@@ -39,4 +39,4 @@ class UrlResource {
     QUrl m_url;
 };
 
-} // namespace mixxx
+} // namespace muxxx

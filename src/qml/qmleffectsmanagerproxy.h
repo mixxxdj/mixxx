@@ -8,18 +8,18 @@
 #include "qml/qmleffectunitproxy.h"
 #include "qml/qmlvisibleeffectsmodel.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlChainPresetModel;
 
 class QmlEffectsManagerProxy : public QObject {
     Q_OBJECT
-    Q_PROPERTY(mixxx::qml::QmlVisibleEffectsModel* visibleEffectsModel
+    Q_PROPERTY(muxxx::qml::QmlVisibleEffectsModel* visibleEffectsModel
                     MEMBER m_pVisibleEffectsModel CONSTANT)
-    Q_PROPERTY(mixxx::qml::QmlChainPresetModel* quickChainPresetModel
+    Q_PROPERTY(muxxx::qml::QmlChainPresetModel* quickChainPresetModel
                     MEMBER m_pQuickChainPresetModel CONSTANT)
-    Q_PROPERTY(mixxx::qml::QmlChainPresetModel* standardChainPresetModel
+    Q_PROPERTY(muxxx::qml::QmlChainPresetModel* standardChainPresetModel
                     MEMBER m_pStandardChainPresetModel CONSTANT)
     QML_NAMED_ELEMENT(EffectsManager)
     QML_SINGLETON
@@ -29,9 +29,9 @@ class QmlEffectsManagerProxy : public QObject {
             std::shared_ptr<EffectsManager> pEffectsManager,
             QObject* parent = nullptr);
 
-    Q_INVOKABLE mixxx::qml::QmlEffectSlotProxy* getEffectSlot(
+    Q_INVOKABLE muxxx::qml::QmlEffectSlotProxy* getEffectSlot(
             int unitNumber, int effectNumber) const;
-    Q_INVOKABLE mixxx::qml::QmlEffectUnitProxy* getEffectUnit(int unitNumber) const;
+    Q_INVOKABLE muxxx::qml::QmlEffectUnitProxy* getEffectUnit(int unitNumber) const;
 
     static QmlEffectsManagerProxy* create(QQmlEngine* pQmlEngine, QJSEngine* pJsEngine);
     static void registerEffectsManager(std::shared_ptr<EffectsManager> pEffectsManager) {
@@ -49,4 +49,4 @@ class QmlEffectsManagerProxy : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

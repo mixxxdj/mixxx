@@ -11,8 +11,8 @@ class HeaderViewStateTest : public testing::Test {
 };
 
 TEST_F(HeaderViewStateTest, RoundTrip) {
-    mixxx::library::HeaderViewState headerViewState_pb;
-    mixxx::library::HeaderViewState::HeaderState* header_state_pb =
+    muxxx::library::HeaderViewState headerViewState_pb;
+    muxxx::library::HeaderViewState::HeaderState* header_state_pb =
                 headerViewState_pb.add_header_state();
 
     header_state_pb->set_hidden(true);

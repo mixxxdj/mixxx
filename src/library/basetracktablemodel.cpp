@@ -41,7 +41,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("BaseTrackTableModel");
+const muxxx::Logger kLogger("BaseTrackTableModel");
 
 constexpr double kRelativeHeightOfCoverartToolTip =
         0.165; // Height of the image for the cover art tooltip (Relative to the available screen size)
@@ -460,11 +460,11 @@ QVariant BaseTrackTableModel::data(
         const auto rgbColorValue = rawSiblingValue(
                 index,
                 ColumnCache::COLUMN_LIBRARYTABLE_COLOR);
-        const auto rgbColor = mixxx::RgbColor::fromQVariant(rgbColorValue);
+        const auto rgbColor = muxxx::RgbColor::fromQVariant(rgbColorValue);
         if (!rgbColor) {
             return QVariant();
         }
-        auto bgColor = mixxx::RgbColor::toQColor(rgbColor);
+        auto bgColor = muxxx::RgbColor::toQColor(rgbColor);
         DEBUG_ASSERT(bgColor.isValid());
         DEBUG_ASSERT(m_backgroundColorOpacity >= 0.0);
         DEBUG_ASSERT(m_backgroundColorOpacity <= 1.0);
@@ -651,7 +651,7 @@ QVariant BaseTrackTableModel::roleValue(
     case kDataExportRole:
         switch (field) {
         case ColumnCache::COLUMN_LIBRARYTABLE_COLOR:
-            return mixxx::RgbColor::toQString(mixxx::RgbColor::fromQVariant(rawValue));
+            return muxxx::RgbColor::toQString(muxxx::RgbColor::fromQVariant(rawValue));
         case ColumnCache::COLUMN_LIBRARYTABLE_COVERART:
             return composeCoverArtToolTipHtml(index);
         case ColumnCache::COLUMN_LIBRARYTABLE_PREVIEW:
@@ -674,9 +674,9 @@ QVariant BaseTrackTableModel::roleValue(
                 return QVariant();
             }
             double durationInSeconds;
-            if (rawValue.canConvert<mixxx::Duration>()) {
-                const auto duration = rawValue.value<mixxx::Duration>();
-                VERIFY_OR_DEBUG_ASSERT(duration >= mixxx::Duration::empty()) {
+            if (rawValue.canConvert<muxxx::Duration>()) {
+                const auto duration = rawValue.value<muxxx::Duration>();
+                VERIFY_OR_DEBUG_ASSERT(duration >= muxxx::Duration::empty()) {
                     return QVariant();
                 }
                 durationInSeconds = duration.toDoubleSeconds();
@@ -690,9 +690,9 @@ QVariant BaseTrackTableModel::roleValue(
                     return QVariant();
                 }
             }
-            return mixxx::Duration::formatTime(
+            return muxxx::Duration::formatTime(
                     durationInSeconds,
-                    mixxx::Duration::Precision::SECONDS);
+                    muxxx::Duration::Precision::SECONDS);
         }
         case ColumnCache::COLUMN_LIBRARYTABLE_RATING: {
             if (rawValue.isNull()) {
@@ -730,7 +730,7 @@ QVariant BaseTrackTableModel::roleValue(
             // TODO: This is a hot code path, executed very often while library scrolling,
             // and localDateTimeFromUtc is time consuming, probably because,
             // we pass around QDateTime with a wrong time zone set
-            QDateTime dt = mixxx::localDateTimeFromUtc(rawValue.toDateTime());
+            QDateTime dt = muxxx::localDateTimeFromUtc(rawValue.toDateTime());
             if (role == Qt::ToolTipRole || role == kDataExportRole) {
                 // localized text date: "Wednesday, May 20, 1998 03:40:13 AM CEST"
                 return dt;
@@ -738,16 +738,16 @@ QVariant BaseTrackTableModel::roleValue(
             if (field == ColumnCache::COLUMN_PLAYLISTTRACKSTABLE_DATETIMEADDED) {
                 // Timestamp column in history feature:
                 // Use localized date/time format without text: "5/20/98 03:40 AM"
-                return mixxx::displayLocalDateTime(dt, s_dateFormat);
+                return muxxx::displayLocalDateTime(dt, s_dateFormat);
             }
             // For Date Added, use just the date: "5/20/98"
-            return mixxx::formatDate(dt.date(), s_dateFormat);
+            return muxxx::formatDate(dt.date(), s_dateFormat);
         }
         case ColumnCache::COLUMN_LIBRARYTABLE_LAST_PLAYED_AT: {
             QDateTime lastPlayedAt;
             if (rawValue.metaType().id() == QMetaType::QString) {
                 // column value
-                lastPlayedAt = mixxx::sqlite::readGeneratedTimestamp(rawValue);
+                lastPlayedAt = muxxx::sqlite::readGeneratedTimestamp(rawValue);
             } else {
                 // cached in memory (local time)
                 lastPlayedAt = rawValue.toDateTime().toUTC();
@@ -759,17 +759,17 @@ QVariant BaseTrackTableModel::roleValue(
             // TODO: This is a hot code path, executed very often while library scrolling,
             // and localDateTimeFromUtc is time consuming, probably because,
             // we pass around QDateTime with a wrong time zone set
-            QDateTime dt = mixxx::localDateTimeFromUtc(lastPlayedAt);
+            QDateTime dt = muxxx::localDateTimeFromUtc(lastPlayedAt);
             if (role == Qt::ToolTipRole || role == kDataExportRole) {
                 return dt;
             }
-            return mixxx::formatDate(dt.date(), s_dateFormat);
+            return muxxx::formatDate(dt.date(), s_dateFormat);
         }
         case ColumnCache::COLUMN_LIBRARYTABLE_BPM: {
-            mixxx::Bpm bpm;
+            muxxx::Bpm bpm;
             if (!rawValue.isNull()) {
-                if (rawValue.canConvert<mixxx::Bpm>()) {
-                    bpm = rawValue.value<mixxx::Bpm>();
+                if (rawValue.canConvert<muxxx::Bpm>()) {
+                    bpm = rawValue.value<muxxx::Bpm>();
                 } else {
                     VERIFY_OR_DEBUG_ASSERT(rawValue.canConvert<double>()) {
                         return QVariant();
@@ -779,7 +779,7 @@ QVariant BaseTrackTableModel::roleValue(
                     VERIFY_OR_DEBUG_ASSERT(ok) {
                         return QVariant();
                     }
-                    bpm = mixxx::Bpm(bpmValue);
+                    bpm = muxxx::Bpm(bpmValue);
                 }
             }
             if (bpm.isValid()) {
@@ -798,7 +798,7 @@ QVariant BaseTrackTableModel::roleValue(
             if (rawValue.isNull()) {
                 return QVariant();
             }
-            if (rawValue.canConvert<mixxx::audio::Bitrate>()) {
+            if (rawValue.canConvert<muxxx::audio::Bitrate>()) {
                 // return value as is
                 return rawValue;
             } else {
@@ -810,7 +810,7 @@ QVariant BaseTrackTableModel::roleValue(
                 VERIFY_OR_DEBUG_ASSERT(ok) {
                     return QVariant();
                 }
-                if (mixxx::audio::Bitrate(bitrateValue).isValid()) {
+                if (muxxx::audio::Bitrate(bitrateValue).isValid()) {
                     // return value as is
                     return rawValue;
                 } else {
@@ -846,8 +846,8 @@ QVariant BaseTrackTableModel::roleValue(
                 return QVariant();
             }
             double rgRatio;
-            if (rawValue.canConvert<mixxx::ReplayGain>()) {
-                rgRatio = rawValue.value<mixxx::ReplayGain>().getRatio();
+            if (rawValue.canConvert<muxxx::ReplayGain>()) {
+                rgRatio = rawValue.value<muxxx::ReplayGain>().getRatio();
             } else {
                 VERIFY_OR_DEBUG_ASSERT(rawValue.canConvert<double>()) {
                     return QVariant();
@@ -859,9 +859,9 @@ QVariant BaseTrackTableModel::roleValue(
                 }
             }
             if (role == Qt::ToolTipRole || role == kDataExportRole) {
-                return mixxx::ReplayGain::ratioToString(rgRatio);
+                return muxxx::ReplayGain::ratioToString(rgRatio);
             } else {
-                return mixxx::ReplayGain::ratioToString(rgRatio, kReplayGainPrecision);
+                return muxxx::ReplayGain::ratioToString(rgRatio, kReplayGainPrecision);
             }
         }
         case ColumnCache::COLUMN_LIBRARYTABLE_CHANNELS:
@@ -887,9 +887,9 @@ QVariant BaseTrackTableModel::roleValue(
             bool ok;
             const auto bpmValue = rawValue.toDouble(&ok);
             if (!ok) {
-                return mixxx::Bpm::kValueUndefined;
+                return muxxx::Bpm::kValueUndefined;
             }
-            return mixxx::Bpm{bpmValue}.valueOr(mixxx::Bpm::kValueUndefined);
+            return muxxx::Bpm{bpmValue}.valueOr(muxxx::Bpm::kValueUndefined);
         }
         case ColumnCache::COLUMN_LIBRARYTABLE_TIMESPLAYED:
             return index.sibling(
@@ -980,7 +980,7 @@ QVariant BaseTrackTableModel::roleValue(
                 return QVariant();
             }
             const auto key = KeyUtils::keyFromNumericValue(keyCode);
-            if (key == mixxx::track::io::key::INVALID || !s_keyColorPalette.has_value()) {
+            if (key == muxxx::track::io::key::INVALID || !s_keyColorPalette.has_value()) {
                 return QVariant();
             }
 

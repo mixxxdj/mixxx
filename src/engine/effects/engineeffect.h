@@ -43,7 +43,7 @@ class EngineEffect final : public EffectsRequestHandler {
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
             const std::size_t numSamples,
-            const mixxx::audio::SampleRate sampleRate,
+            const muxxx::audio::SampleRate sampleRate,
             const EffectEnableState chainEnableState,
             const GroupFeatureState& groupFeatures);
 

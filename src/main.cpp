@@ -16,15 +16,15 @@
 #include "controllers/controllermanager.h"
 #include "coreservices.h"
 #include "errordialoghandler.h"
-#include "mixxxapplication.h"
-#ifdef MIXXX_USE_QML
+#include "muxxxapplication.h"
+#ifdef MUXXX_USE_QML
 #include "mixer/playermanager.h"
 #include "qml/qmlapplication.h"
 #include "waveform/guitick.h"
 #include "waveform/visualsmanager.h"
 #include "waveform/waveformwidgetfactory.h"
 #endif
-#include "mixxxmainwindow.h"
+#include "muxxxmainwindow.h"
 #if defined(__WINDOWS__)
 #include "nativeeventhandlerwin.h"
 #endif
@@ -58,18 +58,18 @@ const QString kNotifyMaxDbgTimeKey = QStringLiteral("notify_max_dbg_time");
 // An indicator that the QPixmapCache was too small.
 constexpr int kPixmapCacheLimitAt100PercentZoom = 32 * 1024; // 32 MByte
 
-int runMixxx(MixxxApplication* pApp, const CmdlineArgs& args) {
+int runMuxxx(MuxxxApplication* pApp, const CmdlineArgs& args) {
     CmdlineArgs::Instance().parseForUserFeedback();
 
     int exitCode;
-    auto pCoreServices = std::make_shared<mixxx::CoreServices>(args, pApp);
-#ifdef MIXXX_USE_QML
+    auto pCoreServices = std::make_shared<muxxx::CoreServices>(args, pApp);
+#ifdef MUXXX_USE_QML
     QString mainQmlFilePath;
     bool loadQml = args.isQml();
     if (!loadQml && args.getDeveloper()) {
-        mixxx::skin::SkinLoader skinLoader(pCoreServices->getSettings());
-        const mixxx::skin::SkinPointer pSkin = skinLoader.getConfiguredSkin();
-        if (pSkin && pSkin->type() == mixxx::skin::SkinType::QML) {
+        muxxx::skin::SkinLoader skinLoader(pCoreServices->getSettings());
+        const muxxx::skin::SkinPointer pSkin = skinLoader.getConfiguredSkin();
+        if (pSkin && pSkin->type() == muxxx::skin::SkinType::QML) {
             loadQml = true;
             mainQmlFilePath = pSkin->mainQmlFilePath();
         }
@@ -80,7 +80,7 @@ int runMixxx(MixxxApplication* pApp, const CmdlineArgs& args) {
         // https://github.com/mixxxdj/mixxx/pull/14514#issuecomment-2770811094
         // for further details
         qputenv("QT_QUICK_TABLEVIEW_COMPAT_VERSION", "6.4");
-        mixxx::qml::QmlApplication qmlApplication(pApp, pCoreServices, mainQmlFilePath);
+        muxxx::qml::QmlApplication qmlApplication(pApp, pCoreServices, mainQmlFilePath);
         if (!qmlApplication.isReady()) {
             exitCode = kFatalErrorOnStartupExitCode;
         } else {
@@ -89,10 +89,10 @@ int runMixxx(MixxxApplication* pApp, const CmdlineArgs& args) {
     } else
 #endif
     {
-        // This scope ensures that `MixxxMainWindow` is destroyed *before*
+        // This scope ensures that `MuxxxMainWindow` is destroyed *before*
         // CoreServices is shut down. Otherwise a debug assertion complaining about
         // leaked COs may be triggered.
-        MixxxMainWindow mainWindow(pCoreServices);
+        MuxxxMainWindow mainWindow(pCoreServices);
         pApp->processEvents();
         pApp->installEventFilter(&mainWindow);
 
@@ -102,12 +102,12 @@ int runMixxx(MixxxApplication* pApp, const CmdlineArgs& args) {
 #endif
 
         QObject::connect(pCoreServices.get(),
-                &mixxx::CoreServices::initializationProgressUpdate,
+                &muxxx::CoreServices::initializationProgressUpdate,
                 &mainWindow,
-                &MixxxMainWindow::initializationProgressUpdate);
+                &MuxxxMainWindow::initializationProgressUpdate);
 
         // The size of cached pixmaps increases with the square of devicePixelRatio
-        // (this covers both, operating system scaling and Mixxx preferences scaling)
+        // (this covers both, operating system scaling and Muxxx preferences scaling)
         QPixmapCache::setCacheLimit(static_cast<int>(kPixmapCacheLimitAt100PercentZoom *
                 pow(pApp->devicePixelRatio(), 2.0f)));
 
@@ -118,7 +118,7 @@ int runMixxx(MixxxApplication* pApp, const CmdlineArgs& args) {
             qInfo() << "User previously ran the unstable version on this profile";
         }
 
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
         // Will call initialize when the initial wglwidget's
         // qopenglwindow has been exposed
         mainWindow.initializeQOpenGL();
@@ -136,7 +136,7 @@ int runMixxx(MixxxApplication* pApp, const CmdlineArgs& args) {
             qDebug() << "Displaying main window";
             mainWindow.show();
 
-            qDebug() << "Running Mixxx";
+            qDebug() << "Running Muxxx";
             exitCode = pApp->exec();
         }
     }
@@ -154,14 +154,14 @@ void adjustScaleFactor(CmdlineArgs* pArgs) {
             return;
         }
     }
-    // We cannot use SettingsManager, because it depends on MixxxApplication
+    // We cannot use SettingsManager, because it depends on MuxxxApplication
     // but the scale factor is read during it's constructor.
     // QHighDpiScaling can not be used afterwards because it is private.
     // This means the following code may fail after down/upgrade ... a one time issue.
 
     // Read and parse the config file from the settings path
     auto config = ConfigObject<ConfigValue>(
-            QDir(pArgs->getSettingsPath()).filePath(MIXXX_SETTINGS_FILE),
+            QDir(pArgs->getSettingsPath()).filePath(MUXXX_SETTINGS_FILE),
             QString(),
             QString());
     QString strScaleFactor = config.getValue(
@@ -196,17 +196,6 @@ void applyStyleOverride(CmdlineArgs* pArgs) {
 
 } // anonymous namespace
 
-#ifdef Q_OS_ANDROID
-  // Currently, accessibility properties are not set, leading to a warning spam in
-  // the android logcat. Furthermore, there seems to be a few issues with the default setup,
-  // which leads to huge performance loss and occasional random crash.
-extern "C" {
-JNIEXPORT bool JNICALL
-Java_org_qtproject_qt_android_QtNativeAccessibility_accessibilitySupported(JNIEnv*, jobject) {
-    return false;
-}
-}
-#endif
 
 int main(int argc, char * argv[]) {
     Console console;
@@ -215,7 +204,7 @@ int main(int argc, char * argv[]) {
     // logic in the OS X appstore support patch from QTBUG-16549.
     QCoreApplication::setOrganizationDomain("mixxx.org");
 
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     QApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 #endif
 
@@ -226,13 +215,13 @@ int main(int argc, char * argv[]) {
 
 #ifdef __LINUX__
     // Needed by Wayland compositors to set proper app_id and window icon
-    QGuiApplication::setDesktopFileName(QStringLiteral("org.mixxx.Mixxx"));
+    QGuiApplication::setDesktopFileName(QStringLiteral("org.muxxx.Muxxx"));
 #endif
 
     // Setting the organization name results in a QDesktopStorage::DataLocation
-    // of "$HOME/Library/Application Support/Mixxx/Mixxx" on OS X. Leave the
+    // of "$HOME/Library/Application Support/Muxxx/Muxxx" on OS X. Leave the
     // organization name blank.
-    //QCoreApplication::setOrganizationName("Mixxx");
+    //QCoreApplication::setOrganizationName("Muxxx");
 
     QCoreApplication::setApplicationName(VersionStore::applicationName());
     QCoreApplication::setApplicationVersion(VersionStore::version());
@@ -260,10 +249,10 @@ int main(int argc, char * argv[]) {
 
     adjustScaleFactor(&args);
 
-    MixxxApplication app(argc, argv);
+    MuxxxApplication app(argc, argv);
 
 #if defined(Q_OS_WIN)
-    // The Mixxx style is based on Qt's WindowsVista style
+    // The Muxxx style is based on Qt's WindowsVista style
     QApplication::setStyle("windowsvista");
 #endif
 
@@ -278,7 +267,7 @@ int main(int argc, char * argv[]) {
 #endif
 
     auto config = ConfigObject<ConfigValue>(
-            QDir(args.getSettingsPath()).filePath(MIXXX_SETTINGS_FILE),
+            QDir(args.getSettingsPath()).filePath(MUXXX_SETTINGS_FILE),
             QString(),
             QString());
     int notifywarningThreshold = config.getValue<int>(
@@ -290,7 +279,7 @@ int main(int argc, char * argv[]) {
     // and too early to log errors and give users advises in their system language.
     // Calling this from main.cpp before the QApplication is initialized may cause a crash
     // due to potential QMessageBox invocations within migrateOldSettings().
-    // Solution: Start Mixxx with default settings, migrate the preferences, and then restart
+    // Solution: Start Muxxx with default settings, migrate the preferences, and then restart
     // immediately.
     if (!args.getSettingsPathSet()) {
         CmdlineArgs::Instance().setSettingsPath(Sandbox::migrateOldSettings());
@@ -300,10 +289,10 @@ int main(int argc, char * argv[]) {
 #ifdef __APPLE__
     QDir dir(QApplication::applicationDirPath());
     // Set the search path for Qt plugins to be in the bundle's PlugIns
-    // directory, but only if we think the mixxx binary is in a bundle.
+    // directory, but only if we think the muxxx binary is in a bundle.
     if (dir.path().contains(".app/")) {
         // If in a bundle, applicationDirPath() returns something formatted
-        // like: .../Mixxx.app/Contents/MacOS
+        // like: .../Muxxx.app/Contents/MacOS
         dir.cdUp();
         dir.cd("PlugIns");
         qDebug() << "Setting Qt plugin search path to:" << dir.absolutePath();
@@ -315,13 +304,13 @@ int main(int argc, char * argv[]) {
 #endif
 
     // When the last window is closed, terminate the Qt event loop.
-    QObject::connect(&app, &MixxxApplication::lastWindowClosed, &app, &MixxxApplication::quit);
+    QObject::connect(&app, &MuxxxApplication::lastWindowClosed, &app, &MuxxxApplication::quit);
 
-    int exitCode = runMixxx(&app, args);
+    int exitCode = runMuxxx(&app, args);
 
-    qDebug() << "Mixxx shutdown complete with code" << exitCode;
+    qDebug() << "Muxxx shutdown complete with code" << exitCode;
 
-    mixxx::Logging::shutdown();
+    muxxx::Logging::shutdown();
 
     return exitCode;
 }

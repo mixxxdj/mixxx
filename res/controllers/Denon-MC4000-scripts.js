@@ -1,5 +1,5 @@
 /**
- * Denon DJ MC4000 DJ controller script for Mixxx 2.1
+ * Denon DJ MC4000 DJ controller script for Muxxx 2.1
  *
  * Copyright (C) 2016 Tim Rae <perceptualchaos2@gmail.com>
  *

@@ -10,14 +10,14 @@
 
 namespace {
 
-mixxx::Logger kLogger("CachingReaderChunk");
+muxxx::Logger kLogger("CachingReaderChunk");
 
 constexpr SINT kInvalidChunkIndex = -1;
 
 } // anonymous namespace
 
 CachingReaderChunk::CachingReaderChunk(
-        mixxx::SampleBuffer::WritableSlice sampleBuffer)
+        muxxx::SampleBuffer::WritableSlice sampleBuffer)
         : m_index(kInvalidChunkIndex),
           m_sampleBuffer(std::move(sampleBuffer)) {
 }
@@ -25,62 +25,62 @@ CachingReaderChunk::CachingReaderChunk(
 void CachingReaderChunk::init(SINT index) {
     DEBUG_ASSERT(m_index == kInvalidChunkIndex || index == kInvalidChunkIndex);
     m_index = index;
-    m_bufferedSampleFrames.frameIndexRange() = mixxx::IndexRange();
+    m_bufferedSampleFrames.frameIndexRange() = muxxx::IndexRange();
 }
 
 // Frame index range of this chunk for the given audio source.
-mixxx::IndexRange CachingReaderChunk::frameIndexRange(
-        const mixxx::AudioSourcePointer& pAudioSource) const {
+muxxx::IndexRange CachingReaderChunk::frameIndexRange(
+        const muxxx::AudioSourcePointer& pAudioSource) const {
     DEBUG_ASSERT(m_index != kInvalidChunkIndex);
     if (!pAudioSource) {
-        return mixxx::IndexRange();
+        return muxxx::IndexRange();
     }
     const SINT minFrameIndex =
             pAudioSource->frameIndexMin() +
             frameIndexOffset();
     return intersect(
-            mixxx::IndexRange::forward(minFrameIndex, kFrames),
+            muxxx::IndexRange::forward(minFrameIndex, kFrames),
             pAudioSource->frameIndexRange());
 }
 
-mixxx::IndexRange CachingReaderChunk::bufferSampleFrames(
-        const mixxx::AudioSourcePointer& pAudioSource,
-        mixxx::SampleBuffer::WritableSlice tempOutputBuffer) {
+muxxx::IndexRange CachingReaderChunk::bufferSampleFrames(
+        const muxxx::AudioSourcePointer& pAudioSource,
+        muxxx::SampleBuffer::WritableSlice tempOutputBuffer) {
     DEBUG_ASSERT(m_index != kInvalidChunkIndex);
     const auto sourceFrameIndexRange = frameIndexRange(pAudioSource);
 
     if (pAudioSource->getSignalInfo().getChannelCount() %
-                    mixxx::audio::ChannelCount::stereo() !=
+                    muxxx::audio::ChannelCount::stereo() !=
             0) {
         // This happens if the audio source only contain a mono channel, or an
         // odd number of channel
-        mixxx::AudioSourceStereoProxy audioSourceProxy(
+        muxxx::AudioSourceStereoProxy audioSourceProxy(
                 pAudioSource,
                 tempOutputBuffer);
         DEBUG_ASSERT(
                 audioSourceProxy.getSignalInfo().getChannelCount() ==
-                mixxx::audio::ChannelCount::stereo());
+                muxxx::audio::ChannelCount::stereo());
         m_bufferedSampleFrames =
                 audioSourceProxy.readSampleFrames(
-                        mixxx::WritableSampleFrames(
+                        muxxx::WritableSampleFrames(
                                 sourceFrameIndexRange,
-                                mixxx::SampleBuffer::WritableSlice(m_sampleBuffer)));
+                                muxxx::SampleBuffer::WritableSlice(m_sampleBuffer)));
     } else {
         m_bufferedSampleFrames =
                 pAudioSource->readSampleFrames(
-                        mixxx::WritableSampleFrames(
+                        muxxx::WritableSampleFrames(
                                 sourceFrameIndexRange,
-                                mixxx::SampleBuffer::WritableSlice(m_sampleBuffer)));
+                                muxxx::SampleBuffer::WritableSlice(m_sampleBuffer)));
     }
     DEBUG_ASSERT(m_bufferedSampleFrames.frameIndexRange().empty() ||
             m_bufferedSampleFrames.frameIndexRange().isSubrangeOf(sourceFrameIndexRange));
     return m_bufferedSampleFrames.frameIndexRange();
 }
 
-mixxx::IndexRange CachingReaderChunk::readBufferedSampleFrames(
+muxxx::IndexRange CachingReaderChunk::readBufferedSampleFrames(
         CSAMPLE* sampleBuffer,
-        mixxx::audio::ChannelCount channelCount,
-        const mixxx::IndexRange& frameIndexRange) const {
+        muxxx::audio::ChannelCount channelCount,
+        const muxxx::IndexRange& frameIndexRange) const {
     DEBUG_ASSERT(m_index != kInvalidChunkIndex);
     const auto copyableFrameIndexRange =
             intersect(frameIndexRange, m_bufferedSampleFrames.frameIndexRange());
@@ -101,10 +101,10 @@ mixxx::IndexRange CachingReaderChunk::readBufferedSampleFrames(
     return copyableFrameIndexRange;
 }
 
-mixxx::IndexRange CachingReaderChunk::readBufferedSampleFramesReverse(
+muxxx::IndexRange CachingReaderChunk::readBufferedSampleFramesReverse(
         CSAMPLE* reverseSampleBuffer,
-        mixxx::audio::ChannelCount channelCount,
-        const mixxx::IndexRange& frameIndexRange) const {
+        muxxx::audio::ChannelCount channelCount,
+        const muxxx::IndexRange& frameIndexRange) const {
     DEBUG_ASSERT(m_index != kInvalidChunkIndex);
     const auto copyableFrameIndexRange =
             intersect(frameIndexRange, m_bufferedSampleFrames.frameIndexRange());
@@ -128,7 +128,7 @@ mixxx::IndexRange CachingReaderChunk::readBufferedSampleFramesReverse(
 }
 
 CachingReaderChunkForOwner::CachingReaderChunkForOwner(
-        mixxx::SampleBuffer::WritableSlice sampleBuffer)
+        muxxx::SampleBuffer::WritableSlice sampleBuffer)
         : CachingReaderChunk(std::move(sampleBuffer)),
           m_state(FREE),
           m_pPrev(nullptr),

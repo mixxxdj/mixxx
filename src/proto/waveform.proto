@@ -1,6 +1,6 @@
 syntax = "proto2";
 
-package mixxx.track.io;
+package muxxx.track.io;
 
 option optimize_for = LITE_RUNTIME;
 

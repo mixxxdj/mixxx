@@ -17,18 +17,18 @@ constexpr int excludeFirstChannelMask = 0x1;
 } // namespace
 
 // static
-QList<mixxx::AnalyzerPluginInfo> AnalyzerKey::availablePlugins() {
-    QList<mixxx::AnalyzerPluginInfo> analyzers;
+QList<muxxx::AnalyzerPluginInfo> AnalyzerKey::availablePlugins() {
+    QList<muxxx::AnalyzerPluginInfo> analyzers;
     // First one below is the default
-    analyzers.push_back(mixxx::AnalyzerQueenMaryKey::pluginInfo());
+    analyzers.push_back(muxxx::AnalyzerQueenMaryKey::pluginInfo());
 #if defined __KEYFINDER__
-    analyzers.push_back(mixxx::AnalyzerKeyFinder::pluginInfo());
+    analyzers.push_back(muxxx::AnalyzerKeyFinder::pluginInfo());
 #endif
     return analyzers;
 }
 
 // static
-mixxx::AnalyzerPluginInfo AnalyzerKey::defaultPlugin() {
+muxxx::AnalyzerPluginInfo AnalyzerKey::defaultPlugin() {
     const auto plugins = availablePlugins();
     DEBUG_ASSERT(!plugins.isEmpty());
     return plugins.at(0);
@@ -46,8 +46,8 @@ AnalyzerKey::AnalyzerKey(const KeyDetectionSettings& keySettings)
 }
 
 bool AnalyzerKey::initialize(const AnalyzerTrack& track,
-        mixxx::audio::SampleRate sampleRate,
-        mixxx::audio::ChannelCount channelCount,
+        muxxx::audio::SampleRate sampleRate,
+        muxxx::audio::ChannelCount channelCount,
         SINT frameLength) {
     if (frameLength <= 0) {
         return false;
@@ -85,7 +85,7 @@ bool AnalyzerKey::initialize(const AnalyzerTrack& track,
     // In fast analysis mode, skip processing after
     // kFastAnalysisSecondsToAnalyze seconds are analyzed.
     if (m_bPreferencesFastAnalysisEnabled) {
-        m_maxFramesToProcess = mixxx::kFastAnalysisSecondsToAnalyze * m_sampleRate;
+        m_maxFramesToProcess = muxxx::kFastAnalysisSecondsToAnalyze * m_sampleRate;
     } else {
         m_maxFramesToProcess = frameLength;
     }
@@ -96,11 +96,11 @@ bool AnalyzerKey::initialize(const AnalyzerTrack& track,
 
     DEBUG_ASSERT(!m_pPlugin);
     if (bShouldAnalyze) {
-        if (m_pluginId == mixxx::AnalyzerQueenMaryKey::pluginInfo().id()) {
-            m_pPlugin = std::make_unique<mixxx::AnalyzerQueenMaryKey>();
+        if (m_pluginId == muxxx::AnalyzerQueenMaryKey::pluginInfo().id()) {
+            m_pPlugin = std::make_unique<muxxx::AnalyzerQueenMaryKey>();
 #if defined __KEYFINDER__
-        } else if (m_pluginId == mixxx::AnalyzerKeyFinder::pluginInfo().id()) {
-            m_pPlugin = std::make_unique<mixxx::AnalyzerKeyFinder>();
+        } else if (m_pluginId == muxxx::AnalyzerKeyFinder::pluginInfo().id()) {
+            m_pPlugin = std::make_unique<muxxx::AnalyzerKeyFinder>();
 #endif
         } else {
             // This must not happen, because we have already verified above
@@ -109,7 +109,7 @@ bool AnalyzerKey::initialize(const AnalyzerTrack& track,
         }
 
         if (m_pPlugin) {
-            if (m_pPlugin->initialize(mixxx::audio::SampleRate(m_sampleRate))) {
+            if (m_pPlugin->initialize(muxxx::audio::SampleRate(m_sampleRate))) {
                 qDebug() << "Key calculation started with plugin" << m_pluginId;
             } else {
                 qDebug() << "Key calculation will not start.";
@@ -131,7 +131,7 @@ bool AnalyzerKey::shouldAnalyze(TrackPointer pTrack) const {
     }
 
     const Keys keys = pTrack->getKeys();
-    if (keys.getGlobalKey() != mixxx::track::io::key::INVALID) {
+    if (keys.getGlobalKey() != muxxx::track::io::key::INVALID) {
         QString version = keys.getVersion();
         QString subVersion = keys.getSubVersion();
 
@@ -171,14 +171,14 @@ bool AnalyzerKey::processSamples(const CSAMPLE* pIn, SINT count) {
     const CSAMPLE* pKeyInput = pIn;
     CSAMPLE* pHarmonicMixedChannel = nullptr;
 
-    if (m_channelCount == mixxx::audio::ChannelCount::stem()) {
+    if (m_channelCount == muxxx::audio::ChannelCount::stem()) {
         // We have an 8 channel soundsource. The only implemented soundsource with
         // 8ch is the NI STEM file format.
         // TODO: If we add other soundsources with 8ch, we need to rework this condition.
         //
         // For NI STEM we mix all the stems together except the first one,
         // which contains drums or beats by convention.
-        count = numFrames * mixxx::audio::ChannelCount::stereo();
+        count = numFrames * muxxx::audio::ChannelCount::stereo();
         pHarmonicMixedChannel = SampleUtil::alloc(count);
         VERIFY_OR_DEBUG_ASSERT(pHarmonicMixedChannel) {
             return false;
@@ -196,7 +196,7 @@ bool AnalyzerKey::processSamples(const CSAMPLE* pIn, SINT count) {
         }
 
         pKeyInput = pHarmonicMixedChannel;
-    } else if (m_channelCount > mixxx::audio::ChannelCount::stereo()) {
+    } else if (m_channelCount > muxxx::audio::ChannelCount::stereo()) {
         DEBUG_ASSERT(!"Unsupported channel count");
         return false;
     }

@@ -227,7 +227,7 @@ void WWaveformViewer::slotTrackLoaded(TrackPointer track) {
 }
 
 #ifdef __STEM__
-void WWaveformViewer::slotSelectStem(mixxx::StemChannelSelection stemMask) {
+void WWaveformViewer::slotSelectStem(muxxx::StemChannelSelection stemMask) {
     if (m_pWaveformWidget) {
         m_pWaveformWidget->selectStem(stemMask);
         update();
@@ -301,7 +301,7 @@ void WWaveformViewer::setWaveformWidget(WaveformWidgetAbstract* pWaveformWidget)
                     m_pWaveformWidget = nullptr;
                 });
         m_pWaveformWidget->getWidget()->setMouseTracking(true);
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
         if (m_pWaveformWidget->getGLWidget()) {
             // The OpenGLWindow used to display the waveform widget interferes with the
             // normal Qt tooltip mechanism and uses it's own mechanism. We set the tooltip
@@ -345,7 +345,7 @@ void WWaveformViewer::highlightMark(WaveformMarkPointer pMark) {
 void WWaveformViewer::unhighlightMark(WaveformMarkPointer pMark) {
     auto pCue = getCuePointerFromCueMark(pMark);
     if (pCue) {
-        QColor originalColor = mixxx::RgbColor::toQColor(pCue->getColor());
+        QColor originalColor = muxxx::RgbColor::toQColor(pCue->getColor());
         pMark->setBaseColor(originalColor, m_dimBrightThreshold);
     }
 }

@@ -6,7 +6,7 @@
 #include "engine/engine.h"
 #include "proto/waveform.pb.h"
 
-using namespace mixxx::track;
+using namespace muxxx::track;
 
 // Return the smallest power of 2 which is greater than the desired size when
 // squared.
@@ -55,9 +55,9 @@ Waveform::Waveform(
             }
         } else {
             // Waveform Summary (Overview)
-            if (frameLength > maxVisualSamples / mixxx::kAnalysisChannels) {
+            if (frameLength > maxVisualSamples / muxxx::kAnalysisChannels) {
                 m_visualSampleRate = static_cast<double>(audioSampleRate) *
-                        maxVisualSamples / mixxx::kAnalysisChannels / frameLength;
+                        maxVisualSamples / muxxx::kAnalysisChannels / frameLength;
             } else {
                 m_visualSampleRate = audioSampleRate;
             }
@@ -65,7 +65,7 @@ Waveform::Waveform(
         m_audioVisualRatio = (double)audioSampleRate / (double)m_visualSampleRate;
         numberOfVisualSamples =
                 static_cast<int>(frameLength / m_audioVisualRatio *
-                        mixxx::kAnalysisChannels) +
+                        muxxx::kAnalysisChannels) +
                 1;
         numberOfVisualSamples += numberOfVisualSamples%2;
     }
@@ -111,13 +111,13 @@ QByteArray Waveform::toByteArray() const {
 
     // TODO(vrince) set max/min for each signal
     all->set_units(io::Waveform::RMS);
-    all->set_channels(mixxx::kEngineChannelOutputCount);
+    all->set_channels(muxxx::kEngineChannelOutputCount);
     low->set_units(io::Waveform::RMS);
-    low->set_channels(mixxx::kEngineChannelOutputCount);
+    low->set_channels(muxxx::kEngineChannelOutputCount);
     mid->set_units(io::Waveform::RMS);
-    mid->set_channels(mixxx::kEngineChannelOutputCount);
+    mid->set_channels(muxxx::kEngineChannelOutputCount);
     high->set_units(io::Waveform::RMS);
-    high->set_channels(mixxx::kEngineChannelOutputCount);
+    high->set_channels(muxxx::kEngineChannelOutputCount);
 
     int dataSize = getDataSize();
     for (int i = 0; i < dataSize; ++i) {
@@ -131,7 +131,7 @@ QByteArray Waveform::toByteArray() const {
     int stemIdx = 0;
     for (auto& stem : stems) {
         stem->set_units(io::Waveform::RMS);
-        stem->set_channels(mixxx::kEngineChannelOutputCount);
+        stem->set_channels(muxxx::kEngineChannelOutputCount);
         for (int i = 0; i < dataSize; ++i) {
             const WaveformData& datum = m_data.at(i);
             stem->add_value(datum.stems[stemIdx]);

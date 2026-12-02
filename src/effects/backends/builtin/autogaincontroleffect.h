@@ -10,15 +10,15 @@
 
 class AutoGainControlGroupState : public EffectState {
   public:
-    AutoGainControlGroupState(const mixxx::EngineParameters& engineParameters)
+    AutoGainControlGroupState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters) {
         clear(engineParameters);
     }
 
-    void clear(const mixxx::EngineParameters& engineParameters);
+    void clear(const muxxx::EngineParameters& engineParameters);
 
     void calculateCoeffsIfChanged(
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             double attackParamMs,
             double releaseParamMs);
 
@@ -28,7 +28,7 @@ class AutoGainControlGroupState : public EffectState {
 
     double previousAttackParamMs;
     double previousReleaseParamMs;
-    mixxx::audio::SampleRate previousSampleRate;
+    muxxx::audio::SampleRate previousSampleRate;
 };
 
 class AutoGainControlEffect : public EffectProcessorImpl<AutoGainControlGroupState> {
@@ -45,7 +45,7 @@ class AutoGainControlEffect : public EffectProcessorImpl<AutoGainControlGroupSta
             AutoGainControlGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 
@@ -64,7 +64,7 @@ class AutoGainControlEffect : public EffectProcessorImpl<AutoGainControlGroupSta
     DISALLOW_COPY_AND_ASSIGN(AutoGainControlEffect);
 
     void applyAutoGainControl(AutoGainControlGroupState* pState,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput);
 };

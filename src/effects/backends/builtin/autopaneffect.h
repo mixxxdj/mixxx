@@ -58,7 +58,7 @@ static constexpr int panMaxDelay = 3300; // allows a 30 Hz filter at 97346;
 
 class AutoPanGroupState : public EffectState {
   public:
-    AutoPanGroupState(const mixxx::EngineParameters& engineParameters)
+    AutoPanGroupState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters),
               time(0),
               pDelay(std::make_unique<EngineFilterPanSingle<panMaxDelay>>()),
@@ -87,7 +87,7 @@ class AutoPanEffect : public EffectProcessorImpl<AutoPanGroupState> {
             AutoPanGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

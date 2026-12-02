@@ -122,7 +122,7 @@ void EngineBufferScaleRubberBand::onSignalChanged() {
         if (m_buffers[chIdx].size() == MAX_BUFFER_LEN) {
             continue;
         }
-        m_buffers[chIdx] = mixxx::SampleBuffer(MAX_BUFFER_LEN);
+        m_buffers[chIdx] = muxxx::SampleBuffer(MAX_BUFFER_LEN);
         m_bufferPtrs[chIdx] = m_buffers[chIdx].data();
     }
 
@@ -190,13 +190,13 @@ SINT EngineBufferScaleRubberBand::retrieveAndDeinterleave(
     DEBUG_ASSERT(received_frames <= frames);
 
     switch (getOutputSignal().getChannelCount()) {
-    case mixxx::audio::ChannelCount::stereo():
+    case muxxx::audio::ChannelCount::stereo():
         SampleUtil::interleaveBuffer(pBuffer,
                 m_buffers[0].data(frame_offset),
                 m_buffers[1].data(frame_offset),
                 received_frames);
         break;
-    case mixxx::audio::ChannelCount::stem():
+    case muxxx::audio::ChannelCount::stem():
         SampleUtil::interleaveBuffer(pBuffer,
                 m_buffers[0].data(frame_offset),
                 m_buffers[1].data(frame_offset),
@@ -241,14 +241,14 @@ void EngineBufferScaleRubberBand::deinterleaveAndProcess(
     DEBUG_ASSERT(frames <= static_cast<SINT>(m_buffers[0].size()));
 
     switch (getOutputSignal().getChannelCount()) {
-    case mixxx::audio::ChannelCount::stereo():
+    case muxxx::audio::ChannelCount::stereo():
         SampleUtil::deinterleaveBuffer(
                 m_buffers[0].data(),
                 m_buffers[1].data(),
                 pBuffer,
                 frames);
         break;
-    case mixxx::audio::ChannelCount::stem():
+    case muxxx::audio::ChannelCount::stem():
         SampleUtil::deinterleaveBuffer(
                 m_buffers[0].data(),
                 m_buffers[1].data(),

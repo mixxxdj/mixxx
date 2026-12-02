@@ -150,7 +150,7 @@ class WOverview : public WWidget, public TrackDropTarget {
     const QString m_group;
     UserSettingsPointer m_pConfig;
 
-    mixxx::OverviewType m_type;
+    muxxx::OverviewType m_type;
     bool m_stereo;
 
     // Hold the last visual sample processed to generate the pixmap

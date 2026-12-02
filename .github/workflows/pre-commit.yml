@@ -111,4 +111,4 @@ jobs:
       # AppStream metadata has been generated/updated by a pre-commit hook
       - name: "Validate AppStream metadata"
         if: runner.os == 'Linux' && !inputs.install_only
-        run: appstreamcli validate --no-net res/linux/org.mixxx.Mixxx.metainfo.xml
+        run: appstreamcli validate --no-net res/linux/org.muxxx.Muxxx.metainfo.xml

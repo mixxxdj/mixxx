@@ -9,9 +9,9 @@ on:
         type: string
         required: true
     secrets:
-      DOWNLOADS_HOSTGATOR_DOT_MIXXX_DOT_ORG_KEY:
+      DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY:
         required: false
-      DASCHUER_AT_MIXXX_DOT_ORG_GPG_PRIVATE_KEY:
+      DASCHUER_AT_MUXXX_DOT_ORG_GPG_PRIVATE_KEY:
         required: false
 
 jobs:
@@ -23,7 +23,7 @@ jobs:
         shell: bash
         env:
           SSH_AUTH_SOCK: /tmp/ssh_agent.sock
-          SSH_PRIVATE_KEY: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MIXXX_DOT_ORG_KEY }}
+          SSH_PRIVATE_KEY: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY }}
           SSH_HOST: downloads-hostgator.mixxx.org
         run: |
           ssh-agent -a $SSH_AUTH_SOCK > /dev/null
@@ -94,7 +94,7 @@ jobs:
       - name: "[Ubuntu] Import PPA GPG key"
         run: gpg --import <(echo "${GPG_PRIVATE_KEY}")
         env:
-          GPG_PRIVATE_KEY: ${{ secrets.DASCHUER_AT_MIXXX_DOT_ORG_GPG_PRIVATE_KEY }}
+          GPG_PRIVATE_KEY: ${{ secrets.DASCHUER_AT_MUXXX_DOT_ORG_GPG_PRIVATE_KEY }}
 
       - name: "Import bundle to repo"
         env:
@@ -134,9 +134,9 @@ jobs:
           ostree --repo=repo pull --depth=-1 --mirror "upstream"
 
           for arch in "x86_64" "aarch64"; do
-            import_to_repo "bundles/Mixxx-${VERSION}-${arch}.flatpak" org.mixxx.Mixxx ${arch} app
-            if [ -f "bundles/Mixxx-${VERSION}-${arch}.Debug.flatpak" ]; then
-              import_to_repo "bundles/Mixxx-${VERSION}-${arch}.Debug.flatpak" org.mixxx.Mixxx.Debug ${arch} runtime
+            import_to_repo "bundles/Muxxx-${VERSION}-${arch}.flatpak" org.muxxx.Muxxx ${arch} app
+            if [ -f "bundles/Muxxx-${VERSION}-${arch}.Debug.flatpak" ]; then
+              import_to_repo "bundles/Muxxx-${VERSION}-${arch}.Debug.flatpak" org.muxxx.Muxxx.Debug ${arch} runtime
             else
               echo "No debug extension for ${arch}"
             fi
@@ -164,8 +164,8 @@ jobs:
           }
 
           for arch in x86_64 aarch64; do
-              cleanup_repo org.mixxx.Mixxx       "$arch" app
-              cleanup_repo org.mixxx.Mixxx.Debug "$arch" runtime
+              cleanup_repo org.muxxx.Muxxx       "$arch" app
+              cleanup_repo org.muxxx.Muxxx.Debug "$arch" runtime
           done
 
           # Garbage-collect unreferenced objects.
@@ -174,7 +174,7 @@ jobs:
       - name: "Push the updated repo"
         env:
           SSH_HOST: downloads-hostgator.mixxx.org
-          SSH_USER: mixxx
+          SSH_USER: muxxx
           GPG_KEY_ID: daschuer@mixxx.org
         shell: bash
         run: |

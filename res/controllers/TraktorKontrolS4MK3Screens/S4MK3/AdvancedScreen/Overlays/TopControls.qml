@@ -3,7 +3,7 @@ import QtQuick 2.15
 import '../Defines' as Defines
 import '../Widgets' as Widgets
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 //--------------------------------------------------------------------------------------------------------------------
 //  FX CONTROLS
@@ -23,7 +23,7 @@ Item {
 
     readonly property color barBgColor: "black"
 
-    property var fxModel: Mixxx.EffectsManager.visibleEffectsModel
+    property var fxModel: Muxxx.EffectsManager.visibleEffectsModel
 
     Defines.Colors { id: colors }
     Defines.Durations { id: durations }
@@ -101,7 +101,7 @@ Item {
 
     // AppProperty { id: fxDryWet;      path: "app.traktor.fx." + (fxUnit + 1) + ".dry_wet"          }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: `[EffectRack1_EffectUnit${fxUnit + 1}]`
             key: `mix`
             id: fxDryWet
@@ -110,14 +110,14 @@ Item {
         }
 
     // AppProperty { id: fxParam1;      path: "app.traktor.fx." + (fxUnit + 1) + ".parameters.1"      }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: `[EffectRack1_EffectUnit${fxUnit + 1}_Effect1]`
             key: `meta`
             id: fxParam1
             property string description: ""
             property var valueRange: ({isDiscrete: false, steps: 0})
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: `[EffectRack1_EffectUnit${fxUnit + 1}_Effect1]`
             key: `enabled`
             id: fxEnabled1
@@ -125,12 +125,12 @@ Item {
         QtObject {
             id: fxKnob1name
 
-            property Mixxx.EffectSlotProxy slot: Mixxx.EffectsManager.getEffectSlot(1, 1)
+            property Muxxx.EffectSlotProxy slot: Muxxx.EffectsManager.getEffectSlot(1, 1)
             property string description: "Description"
             property var value: "---"
             property var valueRange: ({isDiscrete: true, steps: 1})
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: fxSelect1
             group: `[EffectRack1_EffectUnit${fxUnit + 1}_Effect1]`
             key: `loaded_effect`
@@ -139,14 +139,14 @@ Item {
             }
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: `[EffectRack1_EffectUnit${fxUnit + 1}_Effect2]`
             key: `meta`
             id: fxParam2
             property string description: ""
             property var valueRange: ({isDiscrete: false, steps: 0})
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: `[EffectRack1_EffectUnit${fxUnit + 1}_Effect2]`
             key: `enabled`
             id: fxEnabled2
@@ -154,12 +154,12 @@ Item {
         QtObject {
             id: fxKnob2name
 
-            property Mixxx.EffectSlotProxy slot: Mixxx.EffectsManager.getEffectSlot(1, 2)
+            property Muxxx.EffectSlotProxy slot: Muxxx.EffectsManager.getEffectSlot(1, 2)
             property string description: "Description"
             property var value: "---"
             property var valueRange: ({isDiscrete: true, steps: 1})
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: fxSelect2
             group: `[EffectRack1_EffectUnit${fxUnit + 1}_Effect2]`
             key: `loaded_effect`
@@ -169,14 +169,14 @@ Item {
         }
 
     // AppProperty { id: fxParam3;      path: "app.traktor.fx." + (fxUnit + 1) + ".parameters.3"      }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: `[EffectRack1_EffectUnit${fxUnit + 1}_Effect3]`
             key: `meta`
             id: fxParam3
             property string description: ""
             property var valueRange: ({isDiscrete: false, steps: 0})
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: `[EffectRack1_EffectUnit${fxUnit + 1}_Effect3]`
             key: `enabled`
             id: fxEnabled3
@@ -184,12 +184,12 @@ Item {
         QtObject {
             id: fxKnob3name
 
-            property Mixxx.EffectSlotProxy slot: Mixxx.EffectsManager.getEffectSlot(1, 3)
+            property Muxxx.EffectSlotProxy slot: Muxxx.EffectsManager.getEffectSlot(1, 3)
             property string description: "Description"
             property var value: "---"
             property var valueRange: ({isDiscrete: true, steps: 1})
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: fxSelect3
             group: `[EffectRack1_EffectUnit${fxUnit + 1}_Effect3]`
             key: `loaded_effect`
@@ -198,7 +198,7 @@ Item {
             }
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: `[EffectRack1_EffectUnit${fxUnit + 1}]`
             key: "enabled"
             id: fxOn

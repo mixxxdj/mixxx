@@ -17,7 +17,7 @@ const QRegularExpression kRangeListMatchingRegex(
 
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 
 QList<int> parseRangeList(const QString& input) {
     QList<int> intList;
@@ -94,4 +94,4 @@ QString stringifyRangeList(const QList<int>& rangeList) {
     return stringifiedRangeList;
 }
 
-} // namespace mixxx
+} // namespace muxxx

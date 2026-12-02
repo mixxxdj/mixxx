@@ -5,14 +5,14 @@
 #include <memory>
 
 #include "qml/qmlkeyutils.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "track/keyutils.h"
 
-using namespace mixxx::qml;
+using namespace muxxx::qml;
 
 namespace {
 
-class QmlKeyUtilsTest : public MixxxTest {
+class QmlKeyUtilsTest : public MuxxxTest {
   protected:
     void SetUp() override {
         m_qmlKeyUtils = std::make_unique<QmlKeyUtils>();
@@ -79,9 +79,9 @@ TEST_F(QmlKeyUtilsTest, KeyToStringWithExplicitNotation) {
 
 TEST_F(QmlKeyUtilsTest, KeyToStringUsesCustomNotation) {
     // Set up a custom notation map
-    QMap<mixxx::track::io::key::ChromaticKey, QString> customNotation;
+    QMap<muxxx::track::io::key::ChromaticKey, QString> customNotation;
     for (int i = 1; i <= 24; ++i) {
-        customNotation[static_cast<mixxx::track::io::key::ChromaticKey>(i)] =
+        customNotation[static_cast<muxxx::track::io::key::ChromaticKey>(i)] =
                 QStringLiteral("Custom%1").arg(i);
     }
     KeyUtils::setNotation(customNotation);

@@ -347,7 +347,7 @@ QString parseCrate(
         return QString();
     }
 
-    mixxx::FileInfo fileInfo(crateFilePath);
+    muxxx::FileInfo fileInfo(crateFilePath);
     QFile crateFile(crateFilePath);
     if (!Sandbox::askForAccess(&fileInfo) || !crateFile.open(QIODevice::ReadOnly)) {
         qWarning() << "Failed to open file "
@@ -430,7 +430,7 @@ QString parseCrate(
     return crateName;
 }
 
-QString parseDatabase(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* databaseItem) {
+QString parseDatabase(muxxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* databaseItem) {
     QString databaseName = databaseItem->getLabel();
     QString databaseFilePath = databaseItem->getData().toList().at(0).toString();
     QDir databaseDir = QFileInfo(databaseFilePath).dir();
@@ -472,8 +472,8 @@ QString parseDatabase(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dat
 
     // The pooler limits the lifetime all thread-local connections,
     // that should be closed immediately before exiting this function.
-    const mixxx::DbConnectionPooler dbConnectionPooler(dbConnectionPool);
-    QSqlDatabase database = mixxx::DbConnectionPooled(dbConnectionPool);
+    const muxxx::DbConnectionPooler dbConnectionPooler(dbConnectionPool);
+    QSqlDatabase database = muxxx::DbConnectionPooled(dbConnectionPool);
 
     //Open the database connection in this thread.
     VERIFY_OR_DEBUG_ASSERT(database.isOpen()) {
@@ -532,7 +532,7 @@ QString parseDatabase(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dat
             ":serato_db"
             ")");
 
-    mixxx::FileInfo fileInfo(databaseFilePath);
+    muxxx::FileInfo fileInfo(databaseFilePath);
     QFile databaseFile(databaseFilePath);
     if (!Sandbox::askForAccess(&fileInfo) || !databaseFile.open(QIODevice::ReadOnly)) {
         qWarning() << "Failed to open file "

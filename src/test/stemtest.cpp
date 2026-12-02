@@ -5,11 +5,11 @@
 
 #include "sources/soundsourceffmpeg.h"
 #include "sources/soundsourceproxy.cpp"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "track/track.h"
 #include "util/samplebuffer.h"
 
-using namespace mixxx;
+using namespace muxxx;
 
 namespace {
 
@@ -39,7 +39,7 @@ static const std::array<StemFileInfo, 2> kStemFileInfos = {
 // must be a std::tuple for std::combine in INSTANTIATE_TEST_SUITE_P
 using StemParam = std::tuple<std::string, StemFileInfo>;
 
-class StemFixture : public MixxxTest, public ::testing::WithParamInterface<StemParam> {
+class StemFixture : public MuxxxTest, public ::testing::WithParamInterface<StemParam> {
   protected:
     void SetUp() override {
         ASSERT_TRUE(SoundSourceProxy::isFileTypeSupported("stem.mp4") ||
@@ -56,7 +56,7 @@ class StemFixture : public MixxxTest, public ::testing::WithParamInterface<StemP
     }
 };
 
-using ShortStemTest = MixxxTest;
+using ShortStemTest = MuxxxTest;
 
 TEST_F(ShortStemTest, PadShortStemWithSilence) {
     constexpr SINT kShortStemEnd = 4410;
@@ -103,8 +103,8 @@ TEST_P(StemFixture, FetchStemInfo) {
     auto sourceStemPath = GetStemFilePath();
     TrackPointer pTrack(Track::newTemporary(sourceStemPath));
 
-    mixxx::AudioSource::OpenParams config;
-    config.setChannelCount(mixxx::audio::ChannelCount(2));
+    muxxx::AudioSource::OpenParams config;
+    config.setChannelCount(muxxx::audio::ChannelCount(2));
 
     ASSERT_NE(SoundSourceProxy(pTrack).openAudioSource(config), nullptr);
 
@@ -120,8 +120,8 @@ TEST_P(StemFixture, FetchStemEmptyInfo) {
     TrackPointer pTrack(Track::newTemporary(
             getTestDir().filePath("stems/stem01/test_missing_stem_details.stem.mp4")));
 
-    mixxx::AudioSource::OpenParams config;
-    config.setChannelCount(mixxx::audio::ChannelCount(2));
+    muxxx::AudioSource::OpenParams config;
+    config.setChannelCount(muxxx::audio::ChannelCount(2));
 
     ASSERT_NE(SoundSourceProxy(pTrack).openAudioSource(config), nullptr);
 
@@ -141,8 +141,8 @@ TEST_P(StemFixture, ReadMainMix) {
     auto sourceStemPath = GetStemFilePath();
     SoundSourceSTEM sourceStem(QUrl::fromLocalFile(sourceStemPath));
 
-    mixxx::AudioSource::OpenParams config;
-    config.setChannelCount(mixxx::audio::ChannelCount(2));
+    muxxx::AudioSource::OpenParams config;
+    config.setChannelCount(muxxx::audio::ChannelCount(2));
 
     ASSERT_EQ(sourceMainMix.open(AudioSource::OpenMode::Strict, config),
             AudioSource::OpenResult::Succeeded);
@@ -183,8 +183,8 @@ TEST_P(StemFixture, ReadEachStem) {
         auto sourceStemPath = GetStemFilePath();
         SoundSourceFFmpeg sourceStem(QUrl::fromLocalFile(sourceStemPath), stemIdx++);
 
-        mixxx::AudioSource::OpenParams config;
-        config.setChannelCount(mixxx::audio::ChannelCount(2));
+        muxxx::AudioSource::OpenParams config;
+        config.setChannelCount(muxxx::audio::ChannelCount(2));
 
         ASSERT_EQ(sourceStandaloneStem.open(AudioSource::OpenMode::Strict, config),
                 AudioSource::OpenResult::Succeeded);
@@ -220,13 +220,13 @@ TEST_P(StemFixture, OpenStem) {
     auto sourceStemPath = GetStemFilePath();
     SoundSourceSTEM sourceStem(QUrl::fromLocalFile(sourceStemPath));
 
-    mixxx::AudioSource::OpenParams config;
-    config.setChannelCount(mixxx::audio::ChannelCount(8));
+    muxxx::AudioSource::OpenParams config;
+    config.setChannelCount(muxxx::audio::ChannelCount(8));
     ASSERT_EQ(sourceStem.open(AudioSource::OpenMode::Strict, config),
             AudioSource::OpenResult::Succeeded);
 
-    ASSERT_EQ(mixxx::audio::SignalInfo(mixxx::audio::ChannelCount::stem(),
-                      mixxx::audio::SampleRate(44100)),
+    ASSERT_EQ(muxxx::audio::SignalInfo(muxxx::audio::ChannelCount::stem(),
+                      muxxx::audio::SampleRate(44100)),
             sourceStem.getSignalInfo());
 }
 

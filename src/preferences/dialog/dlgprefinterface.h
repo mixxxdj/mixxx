@@ -12,20 +12,20 @@
 class ControlObject;
 class QWidget;
 
-namespace mixxx {
+namespace muxxx {
 class ScreensaverManager;
 namespace skin {
 class SkinLoader;
 }
-} // namespace mixxx
+} // namespace muxxx
 
 class DlgPrefInterface : public DlgPreferencePage, public Ui::DlgPrefControlsDlg {
     Q_OBJECT
   public:
     DlgPrefInterface(
             QWidget* parent,
-            std::shared_ptr<mixxx::ScreensaverManager> pScreensaverManager,
-            std::shared_ptr<mixxx::skin::SkinLoader> pSkinLoader,
+            std::shared_ptr<muxxx::ScreensaverManager> pScreensaverManager,
+            std::shared_ptr<muxxx::skin::SkinLoader> pSkinLoader,
             UserSettingsPointer pConfig);
     ~DlgPrefInterface() override = default;
 
@@ -46,7 +46,7 @@ class DlgPrefInterface : public DlgPreferencePage, public Ui::DlgPrefControlsDlg
   signals:
     void reloadUserInterface();
     void menuBarAutoHideChanged();
-    void tooltipModeChanged(mixxx::preferences::Tooltips tooltipMode);
+    void tooltipModeChanged(muxxx::preferences::Tooltips tooltipMode);
 
   private:
     void notifyRebootNecessary();
@@ -63,20 +63,20 @@ class DlgPrefInterface : public DlgPreferencePage, public Ui::DlgPrefControlsDlg
 
     UserSettingsPointer m_pConfig;
     ControlObject* m_pControlTrackTimeDisplay;
-    std::shared_ptr<mixxx::ScreensaverManager> m_pScreensaverManager;
-    std::shared_ptr<mixxx::skin::SkinLoader> m_pSkinLoader;
+    std::shared_ptr<muxxx::ScreensaverManager> m_pScreensaverManager;
+    std::shared_ptr<muxxx::skin::SkinLoader> m_pSkinLoader;
 
-    QMap<QString, mixxx::skin::SkinPointer> m_skins;
-    mixxx::skin::SkinPointer m_pSkin;
+    QMap<QString, muxxx::skin::SkinPointer> m_skins;
+    muxxx::skin::SkinPointer m_pSkin;
     QString m_skinNameOnUpdate;
     QString m_colorScheme;
     QString m_colorSchemeOnUpdate;
     QString m_localeOnUpdate;
-    mixxx::preferences::MultiSamplingMode m_multiSampling;
+    muxxx::preferences::MultiSamplingMode m_multiSampling;
     bool m_forceHardwareAcceleration;
-    mixxx::preferences::Tooltips m_tooltipMode;
+    muxxx::preferences::Tooltips m_tooltipMode;
     double m_dScaleFactor;
     double m_minScaleFactor;
     double m_dDevicePixelRatio;
-    mixxx::preferences::ScreenSaver m_screensaverMode;
+    muxxx::preferences::ScreenSaver m_screensaverMode;
 };

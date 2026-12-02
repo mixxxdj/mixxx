@@ -1,5 +1,5 @@
-<!--Numark MixTrack Mixxx Mapping v1.0b 26/06/2011 Matteo matteo@magm3.com -->
-<MixxxMIDIPreset mixxxVersion="1.9.0+" schemaVersion="1">
+<!--Numark MixTrack Muxxx Mapping v1.0b 26/06/2011 Matteo matteo@magm3.com -->
+<MuxxxMIDIPreset muxxxVersion="1.9.0+" schemaVersion="1">
     <info>
       <name>Numark MIXTRACK</name>
       <author>Matteo (matteo@magm3.com), RAWRR, and uncleeugene</author>
@@ -781,4 +781,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

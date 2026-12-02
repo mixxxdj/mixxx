@@ -4,7 +4,7 @@
 
 #include "control/pollingcontrolproxy.h"
 #include "gtest/gtest.h"
-#include "mixxxtest.h"
+#include "muxxxtest.h"
 #include "test/signalpathtest.h"
 
 namespace {
@@ -121,7 +121,7 @@ class StemControlFixture : public BaseSignalPathTest,
         m_pStemCount = std::make_unique<PollingControlProxy>(m_sGroup1, "stem_count");
     }
 
-    void setCurrentPosition(mixxx::audio::FramePos position) {
+    void setCurrentPosition(muxxx::audio::FramePos position) {
         m_pChannel1->getEngineBuffer()->queueNewPlaypos(position, EngineBuffer::SEEK_STANDARD);
         ProcessBuffer();
     }
@@ -195,7 +195,7 @@ TEST_P(StemControlFixture, StemColor) {
 
 TEST_P(StemControlFixture, Volume) {
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
-            mixxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
+            muxxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
     m_pPlay->set(1.0);
     m_pStem1Volume->set(0.0);
     m_pStem2Volume->set(0.0);
@@ -209,7 +209,7 @@ TEST_P(StemControlFixture, Volume) {
             QStringLiteral("StemVolumeControlSilence"));
 
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
-            mixxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
+            muxxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
     m_pStem1Volume->set(1.0);
 
     // Proceed the buffer a first time to proceed the ramping gain
@@ -219,7 +219,7 @@ TEST_P(StemControlFixture, Volume) {
             QStringLiteral("StemVolumeControlDrumOnly"));
 
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
-            mixxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
+            muxxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
     m_pStem2Volume->set(0.8);
 
     // Proceed the buffer a first time to proceed the ramping gain
@@ -229,7 +229,7 @@ TEST_P(StemControlFixture, Volume) {
             QStringLiteral("StemVolumeControlDrumAndBass"));
 
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
-            mixxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
+            muxxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
     m_pStem1Volume->set(0.5);
     m_pStem3Volume->set(0.2);
     m_pStem4Volume->set(0.4);
@@ -282,7 +282,7 @@ TEST_P(StemControlFixture, VolumeResetOnLoad) {
 
 TEST_P(StemControlFixture, Mute) {
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
-            mixxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
+            muxxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
     m_pPlay->set(1.0);
     m_pStem1Mute->set(1.0);
     m_pStem2Mute->set(1.0);
@@ -296,7 +296,7 @@ TEST_P(StemControlFixture, Mute) {
             QStringLiteral("StemVolumeControlSilence")); // Same than volume test
 
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
-            mixxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
+            muxxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
     m_pStem1Mute->set(0.0);
 
     // Proceed the buffer a first time to proceed the ramping gain
@@ -306,7 +306,7 @@ TEST_P(StemControlFixture, Mute) {
             QStringLiteral("StemVolumeControlDrumOnly")); // Same than volume test
 
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
-            mixxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
+            muxxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
     m_pStem2Mute->set(0.0);
 
     // Proceed the buffer a first time to proceed the ramping gain
@@ -316,7 +316,7 @@ TEST_P(StemControlFixture, Mute) {
             QStringLiteral("StemMuteControlDrumAndBass"));
 
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
-            mixxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
+            muxxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
     m_pStem3Mute->set(0.0);
     m_pStem4Mute->set(0.0);
 
@@ -334,7 +334,7 @@ TEST_P(StemControlFixture, Mute) {
 
 TEST_P(StemControlFixture, VuMeter) {
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
-            mixxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
+            muxxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);
     m_pPlay->set(1.0);
 
     // Initial check: silence

@@ -4,7 +4,7 @@
 
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -262,4 +262,4 @@ long SoundSourceOggVorbis::TellCallback(void* datasource) {
     return pFile->pos();
 }
 
-} // namespace mixxx
+} // namespace muxxx

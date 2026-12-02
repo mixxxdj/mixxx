@@ -6,7 +6,7 @@
 #include "mixer/playerinfo.h"
 #include "track/track.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace hotcuedrag {
 
@@ -63,4 +63,4 @@ bool isValidHotcueDropEvent(QDropEvent* pEvent,
 
 } // namespace hotcuedrag
 
-} // namespace mixxx
+} // namespace muxxx

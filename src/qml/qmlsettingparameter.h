@@ -4,7 +4,7 @@
 #include <QStandardItemModel>
 #include <QtGlobal>
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlSettingGroup : public QQuickItem {
@@ -70,4 +70,4 @@ class QmlSettingParameterManager : public QQuickItem {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

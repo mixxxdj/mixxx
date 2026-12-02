@@ -12,4 +12,4 @@ Copy the **public** key to `$HOME/.ssh/authorized_keys`, replacing the old file 
 
 Encrypt the password using `travis encrypt` and update `.travis.yml`.
 
-    travis encrypt DOWNLOADS_HOSTGATOR_DOT_MIXXX_DOT_ORG_KEY_PASSWORD=hunter2 -r mixxxdj/mixxx
+    travis encrypt DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY_PASSWORD=hunter2 -r mixxxdj/mixxx

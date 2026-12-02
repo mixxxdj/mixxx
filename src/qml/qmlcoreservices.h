@@ -8,7 +8,7 @@
 
 #include "util/singleton.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlCoreServices : public QObject, public Singleton<QmlCoreServices> {
@@ -62,4 +62,4 @@ class QmlCoreServices : public QObject, public Singleton<QmlCoreServices> {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

@@ -30,7 +30,7 @@ void WSplitter::setup(const QDomNode& node, const SkinContext& context) {
         }
     }
 
-    // Try to load last values stored in mixxx.cfg
+    // Try to load last values stored in muxxx.cfg
     QString splitSizesConfigKey;
     if (context.hasNodeSelectString(node, "SplitSizesConfigKey", &splitSizesConfigKey)) {
         m_configKey = ConfigKey::parseCommaSeparated(splitSizesConfigKey);
@@ -45,7 +45,7 @@ void WSplitter::setup(const QDomNode& node, const SkinContext& context) {
         }
     }
 
-    // nothing in mixxx.cfg? Load default values
+    // nothing in muxxx.cfg? Load default values
     if (!ok && context.hasNodeSelectString(node, "SplitSizes", &sizesJoined)) {
         msg = "<SplitSizes> for <Splitter> (" + sizesJoined +
                 ") does not match the number of children nodes:" +

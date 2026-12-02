@@ -3,7 +3,7 @@
 #include "util/color/rgbcolor.h"
 #include "util/assert.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace control {
 
@@ -40,4 +40,4 @@ inline RgbColor::optional_t doubleToRgbColor(double value) {
 
 } // namespace control
 
-} // namespace mixxx
+} // namespace muxxx

@@ -26,7 +26,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("PlayerManager");
+const muxxx::Logger kLogger("PlayerManager");
 const QString kAppGroup = QStringLiteral("[App]");
 const QString kLegacyGroup = QStringLiteral("[Master]");
 
@@ -371,7 +371,7 @@ void PlayerManager::addDeckInner() {
     m_pSoundManager->registerOutput(
             AudioOutput(AudioPathType::Deck,
                     0,
-                    mixxx::audio::ChannelCount::stereo(),
+                    muxxx::audio::ChannelCount::stereo(),
                     deckIndex),
             m_pEngine);
 
@@ -379,7 +379,7 @@ void PlayerManager::addDeckInner() {
     EngineDeck* pEngineDeck = pDeck->getEngineDeck();
     m_pSoundManager->registerInput(AudioInput(AudioPathType::VinylControl,
                                            0,
-                                           mixxx::audio::ChannelCount::stereo(),
+                                           muxxx::audio::ChannelCount::stereo(),
                                            deckIndex),
             pEngineDeck);
 
@@ -610,7 +610,7 @@ void PlayerManager::slotCloneDeck(const QString& source_group, const QString& ta
 #ifdef __STEM__
 void PlayerManager::slotLoadTrackToPlayer(TrackPointer pTrack,
         const QString& group,
-        mixxx::StemChannelSelection stemMask,
+        muxxx::StemChannelSelection stemMask,
         bool play) {
 #else
 void PlayerManager::slotLoadTrackToPlayer(
@@ -627,7 +627,7 @@ void PlayerManager::slotLoadTrackToPlayer(
 
     bool clone = false;
     if (isDeckGroup(group)) {
-        mixxx::Duration elapsed = m_cloneTimer.restart();
+        muxxx::Duration elapsed = m_cloneTimer.restart();
         // If not present in the config, use & set the default value
         bool cloneOnDoubleTap = m_pConfig->getValue(
                 ConfigKey("[Controls]", "CloneDeckOnLoadDoubleTap"), kDefaultCloneDeckOnLoad);
@@ -645,7 +645,7 @@ void PlayerManager::slotLoadTrackToPlayer(
                 (pPlayer == m_decks.at(0) || pPlayer == m_decks.at(1));
 
         if (cloneOnDoubleTap && m_lastLoadedPlayer == group &&
-                elapsed < mixxx::Duration::fromSeconds(0.5) &&
+                elapsed < muxxx::Duration::fromSeconds(0.5) &&
                 !autoDjSkipClone) {
             // load was pressed twice quickly while [Controls],CloneDeckOnLoadDoubleTap is TRUE,
             // so clone another playing deck instead of loading the selected track
@@ -659,7 +659,7 @@ void PlayerManager::slotLoadTrackToPlayer(
             ChannelHandleAndGroup handleGroup =
                     m_pEngine->getChannelGroup(groupForDeck(m_decks.count()));
             // Setup stem QuickEffect chain for this deck
-            for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; stemIdx++) {
+            for (int stemIdx = 0; stemIdx < muxxx::kMaxSupportedStems; stemIdx++) {
                 ChannelHandleAndGroup stemHandleGroup =
                         m_pEngine->registerChannelGroup(groupForDeckStem(group, stemIdx));
                 m_pEffectsManager->resetStemQuickFxKnob(stemHandleGroup);
@@ -743,7 +743,7 @@ void PlayerManager::slotLoadTrackIntoNextAvailableDeck(TrackPointer pTrack) {
         ChannelHandleAndGroup handleGroup =
                 m_pEngine->getChannelGroup(groupForDeck(m_decks.count()));
         // Setup stem QuickEffect chain for this deck
-        for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; stemIdx++) {
+        for (int stemIdx = 0; stemIdx < muxxx::kMaxSupportedStems; stemIdx++) {
             ChannelHandleAndGroup stemHandleGroup =
                     m_pEngine->registerChannelGroup(groupForDeckStem(pDeck->getGroup(), stemIdx));
             m_pEffectsManager->resetStemQuickFxKnob(stemHandleGroup);
@@ -753,7 +753,7 @@ void PlayerManager::slotLoadTrackIntoNextAvailableDeck(TrackPointer pTrack) {
 
     pDeck->slotLoadTrack(pTrack,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
 }
@@ -779,7 +779,7 @@ void PlayerManager::slotLoadTrackIntoNextAvailableSampler(TrackPointer pTrack) {
     locker.unlock();
 
 #ifdef __STEM__
-    pSampler->slotLoadTrack(pTrack, mixxx::StemChannelSelection(), false);
+    pSampler->slotLoadTrack(pTrack, muxxx::StemChannelSelection(), false);
 #else
     pSampler->slotLoadTrack(pTrack, false);
 #endif

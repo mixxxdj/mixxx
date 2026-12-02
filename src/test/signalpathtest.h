@@ -22,7 +22,7 @@
 #include "mixer/previewdeck.h"
 #include "mixer/sampler.h"
 #include "preferences/usersettings.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "test/soundsourceproviderregistration.h"
 #include "track/track.h"
 #include "util/defs.h"
@@ -44,7 +44,7 @@ using ::testing::_;
 #define EXPECT_FRAMEPOS_EQ_CONTROL(position, control)                    \
     {                                                                    \
         const auto controlPos =                                          \
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid( \
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid( \
                         control->get());                                 \
         EXPECT_FRAMEPOS_EQ(position, controlPos);                        \
     }
@@ -67,11 +67,11 @@ class TestEngineMixer : public EngineMixer {
     }
 };
 
-class BaseSignalPathTest : public MixxxTest, SoundSourceProviderRegistration {
+class BaseSignalPathTest : public MuxxxTest, SoundSourceProviderRegistration {
   protected:
     BaseSignalPathTest()
             : m_playerInfoGuard{nullptr, nullptr} {
-        m_pControlIndicatorTimer = std::make_unique<mixxx::ControlIndicatorTimer>();
+        m_pControlIndicatorTimer = std::make_unique<muxxx::ControlIndicatorTimer>();
         m_pChannelHandleFactory = std::make_shared<ChannelHandleFactory>();
         m_pNumDecks = std::make_unique<ControlObject>(ConfigKey(
                 QStringLiteral("[App]"), QStringLiteral("num_decks")));
@@ -176,7 +176,7 @@ class BaseSignalPathTest : public MixxxTest, SoundSourceProviderRegistration {
         DEBUG_ASSERT(!pEngineBuffer->isTrackLoaded());
         pDeck->slotLoadTrack(pTrack,
 #ifdef __STEM__
-                mixxx::StemChannelSelection(),
+                muxxx::StemChannelSelection(),
 #endif
                 false);
 
@@ -267,7 +267,7 @@ class BaseSignalPathTest : public MixxxTest, SoundSourceProviderRegistration {
     }
 
     std::unique_ptr<PlayerInfo, void (*)(PlayerInfo*)> m_playerInfoGuard;
-    std::unique_ptr<mixxx::ControlIndicatorTimer> m_pControlIndicatorTimer;
+    std::unique_ptr<muxxx::ControlIndicatorTimer> m_pControlIndicatorTimer;
     ChannelHandleFactoryPointer m_pChannelHandleFactory;
     std::unique_ptr<ControlObject> m_pNumDecks;
     std::unique_ptr<ControlObject> m_pNumSamplers;

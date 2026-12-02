@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxMIDIPreset mixxxVersion="1.7.0+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.7.0+" schemaVersion="1">
   <info>
     <name>Mixman DM2 (Linux)</name>
     <author>Jan Jockusch</author>
@@ -503,4 +503,4 @@
       </output>
     </outputs>
   </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

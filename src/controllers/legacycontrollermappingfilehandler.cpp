@@ -13,7 +13,7 @@
 #include "controllers/hid/legacyhidcontrollermappingfilehandler.h"
 #endif
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 QMap<QString, QImage::Format> LegacyControllerMappingFileHandler::kSupportedPixelFormat = {
         {"RBG", QImage::Format_RGB888},
         {"RBGA", QImage::Format_RGBA8888},
@@ -29,11 +29,11 @@ QMap<QString, LegacyControllerMapping::ScreenInfo::ColorEndian>
 };
 #endif
 namespace {
-const mixxx::Logger kLogger("LegacyControllerMappingFileHandler");
+const muxxx::Logger kLogger("LegacyControllerMappingFileHandler");
 
 const QString kRequiredScriptFile = QStringLiteral("common-controller-scripts.js");
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 
 /// Find a module directory (QML) in the mapping or system path.
 ///
@@ -89,7 +89,7 @@ QFileInfo findScriptFile(std::shared_ptr<LegacyControllerMapping> mapping,
     return file;
 }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #define LOG_IF_NOT_OK(FIELD, TYPE)                                             \
     if (!ok) {                                                                 \
         kLogger.warning().nospace()                                            \
@@ -248,9 +248,9 @@ void LegacyControllerMappingFileHandler::parseMappingInfo(
         return;
     }
 
-    QString mixxxVersion = root.attribute("mixxxVersion", "");
-    if (!mixxxVersion.isEmpty()) {
-        mapping->setMixxxVersion(mixxxVersion);
+    QString muxxxVersion = root.attribute("muxxxVersion", "");
+    if (!muxxxVersion.isEmpty()) {
+        mapping->setMuxxxVersion(muxxxVersion);
     }
     QString schemaVersion = root.attribute("schemaVersion", "");
     mapping->setSchemaVersion(schemaVersion);
@@ -398,7 +398,7 @@ void LegacyControllerMappingFileHandler::addScriptFilesToMapping(
         QString filename = scriptFile.attribute("filename", "");
         QFileInfo file = findScriptFile(mapping, filename, systemMappingsPath);
         if (file.suffix() == "qml") {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
             QString identifier = scriptFile.attribute("identifier", "");
             mapping->addScriptFile(LegacyControllerMapping::ScriptFileInfo{
                     filename,
@@ -409,7 +409,7 @@ void LegacyControllerMappingFileHandler::addScriptFilesToMapping(
 #else
             kLogger.warning()
                     << "Unsupported render scene for file" << file.filePath()
-                    << ". Mixxx isn't built with QML support";
+                    << ". Muxxx isn't built with QML support";
             return;
 #endif
         } else {
@@ -423,7 +423,7 @@ void LegacyControllerMappingFileHandler::addScriptFilesToMapping(
         scriptFile = scriptFile.nextSiblingElement("file");
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     // Build a list of QML files to load
     QDomElement screen = controller.firstChildElement("screens")
                                  .firstChildElement("screen");
@@ -490,13 +490,13 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
     QDomDocument doc("Mapping");
     QString blank =
             "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
-            "<MixxxControllerPreset>\n"
-            "</MixxxControllerPreset>\n";
+            "<MuxxxControllerPreset>\n"
+            "</MuxxxControllerPreset>\n";
     doc.setContent(blank);
 
     QDomElement rootNode = doc.documentElement();
     rootNode.setAttribute("schemaVersion", XML_SCHEMA_VERSION);
-    rootNode.setAttribute("mixxxVersion", mapping.mixxxVersion());
+    rootNode.setAttribute("muxxxVersion", mapping.muxxxVersion());
 
     QDomElement info = doc.createElement("info");
     rootNode.appendChild(info);
@@ -545,7 +545,7 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
     }
     info.appendChild(devices);
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     QDomElement settings = doc.createElement("settings");
     auto* pSettingRoot = mapping.getSettingsLayout();
 
@@ -633,7 +633,7 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
     }
     controller.appendChild(scriptFiles);
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     QDomElement screens = doc.createElement("screens");
     for (const auto& screen : mapping.getInfoScreens()) {
         QDomElement screenElement = doc.createElement("screen");

@@ -1,5 +1,5 @@
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -243,7 +243,7 @@ Popup {
                         }
                     }
                 }
-                Mixxx.SettingParameterManager {
+                Muxxx.SettingParameterManager {
                     id: managerItem
 
                     Layout.fillHeight: true

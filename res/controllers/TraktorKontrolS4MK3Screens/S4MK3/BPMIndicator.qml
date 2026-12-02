@@ -5,8 +5,8 @@ Currently this section is dedicated to BPM and tempo fader information.
 import QtQuick 2.14
 import QtQuick.Controls 2.15
 
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 
 Rectangle {
     id: root
@@ -21,13 +21,13 @@ Rectangle {
     border.color: smallBoxBorder
     border.width: 2
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: bpm
         group: root.group
         key: "bpm"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: rateRange
         group: root.group
         key: "rateRange"

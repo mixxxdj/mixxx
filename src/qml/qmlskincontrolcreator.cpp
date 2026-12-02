@@ -10,7 +10,7 @@ namespace {
 const QString kSkinGroup = QStringLiteral("[Skin]");
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlSkinControlCreator::QmlSkinControlCreator(QObject* parent)
@@ -103,22 +103,22 @@ QmlSkinControlCreator::ButtonMode QmlSkinControlCreator::getButtonMode() const {
     return m_buttonMode;
 }
 
-mixxx::control::ButtonMode QmlSkinControlCreator::toControlButtonMode(
+muxxx::control::ButtonMode QmlSkinControlCreator::toControlButtonMode(
         ButtonMode buttonMode) {
     switch (buttonMode) {
     case ButtonMode::Push:
-        return mixxx::control::ButtonMode::Push;
+        return muxxx::control::ButtonMode::Push;
     case ButtonMode::Toggle:
-        return mixxx::control::ButtonMode::Toggle;
+        return muxxx::control::ButtonMode::Toggle;
     case ButtonMode::PowerWindow:
-        return mixxx::control::ButtonMode::PowerWindow;
+        return muxxx::control::ButtonMode::PowerWindow;
     case ButtonMode::LongPressLatching:
-        return mixxx::control::ButtonMode::LongPressLatching;
+        return muxxx::control::ButtonMode::LongPressLatching;
     case ButtonMode::Trigger:
-        return mixxx::control::ButtonMode::Trigger;
+        return muxxx::control::ButtonMode::Trigger;
     }
     DEBUG_ASSERT(false);
-    return mixxx::control::ButtonMode::Toggle;
+    return muxxx::control::ButtonMode::Toggle;
 }
 
 void QmlSkinControlCreator::createControl(bool allowBeforeComponentComplete) {
@@ -159,4 +159,4 @@ void QmlSkinControlCreator::createDefaultControlBeforeComponentComplete() {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

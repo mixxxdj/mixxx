@@ -8,7 +8,7 @@ namespace {
 const QString kCoverArtPrefix = QStringLiteral("coverart/");
 }
 
-namespace mixxx {
+namespace muxxx {
 
 namespace qml {
 
@@ -94,7 +94,7 @@ QQuickImageResponse* AsyncImageProvider::requestImageResponse(
 }
 
 // static
-const QString AsyncImageProvider::kProviderName = QStringLiteral("mixxx");
+const QString AsyncImageProvider::kProviderName = QStringLiteral("muxxx");
 
 // static
 QUrl AsyncImageProvider::trackLocationToCoverArtUrl(const QString& trackLocation) {
@@ -111,4 +111,4 @@ QString AsyncImageProvider::coverArtUrlIdToTrackLocation(const QString& coverArt
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

@@ -42,7 +42,7 @@
 #endif
 
 namespace {
-const mixxx::Logger kLogger("EngineBuffer");
+const muxxx::Logger kLogger("EngineBuffer");
 
 constexpr double kLinearScalerElipsis =
         1.00058; // 2^(0.01/12): changes < 1 cent allows a linear scaler
@@ -58,7 +58,7 @@ EngineBuffer::EngineBuffer(const QString& group,
         UserSettingsPointer pConfig,
         EngineChannel* pChannel,
         EngineMixer* pMixingEngine,
-        mixxx::audio::ChannelCount maxSupportedChannel)
+        muxxx::audio::ChannelCount maxSupportedChannel)
         : m_group(group),
           m_pConfig(pConfig),
           m_pLoopingControl(nullptr),
@@ -78,9 +78,9 @@ EngineBuffer::EngineBuffer(const QString& group,
           m_pitch_old(0),
           m_baserate_old(0),
           m_rate_old(0.),
-          m_trackEndPositionOld(mixxx::audio::kInvalidFramePos),
+          m_trackEndPositionOld(muxxx::audio::kInvalidFramePos),
           m_samplesSinceLastIndicatorUpdate(0),
-          m_slipPos(mixxx::audio::kStartFramePos),
+          m_slipPos(muxxx::audio::kStartFramePos),
           m_dSlipRate(1.0),
           m_bSlipEnabledProcessing(false),
           m_slipModeState(SlipModeState::Disabled),
@@ -94,9 +94,9 @@ EngineBuffer::EngineBuffer(const QString& group,
           m_iSyncModeQueued(static_cast<int>(SyncMode::Invalid)),
           m_slipQuitAndAdopt(0),
           m_bPlayAfterLoading(false),
-          m_channelCount(mixxx::kEngineChannelOutputCount),
+          m_channelCount(muxxx::kEngineChannelOutputCount),
           m_pCrossfadeBuffer(SampleUtil::alloc(
-                  kMaxEngineFrames * mixxx::kMaxEngineChannelInputCount)),
+                  kMaxEngineFrames * muxxx::kMaxEngineChannelInputCount)),
           m_bCrossfadeReady(false),
           m_lastBufferSize(0)
 #ifdef __STEM__
@@ -110,7 +110,7 @@ EngineBuffer::EngineBuffer(const QString& group,
     m_queuedSeek.setValue(kNoQueuedSeek);
 
     // zero out crossfade buffer
-    SampleUtil::clear(m_pCrossfadeBuffer, kMaxEngineFrames * mixxx::kMaxEngineChannelInputCount);
+    SampleUtil::clear(m_pCrossfadeBuffer, kMaxEngineFrames * muxxx::kMaxEngineChannelInputCount);
 
     m_pReader = new CachingReader(group, pConfig, maxSupportedChannel);
     connect(m_pReader, &CachingReader::trackLoading,
@@ -125,7 +125,7 @@ EngineBuffer::EngineBuffer(const QString& group,
 
     // Play button
     m_playButton = new ControlPushButton(ConfigKey(m_group, "play"));
-    m_playButton->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_playButton->setButtonMode(muxxx::control::ButtonMode::Toggle);
     m_playButton->connectValueChangeRequest(
             this, &EngineBuffer::slotControlPlayRequest,
             Qt::DirectConnection);
@@ -150,7 +150,7 @@ EngineBuffer::EngineBuffer(const QString& group,
 
     // Start button
     m_startButton = new ControlPushButton(ConfigKey(m_group, "start"));
-    m_startButton->setButtonMode(mixxx::control::ButtonMode::Trigger);
+    m_startButton->setButtonMode(muxxx::control::ButtonMode::Trigger);
     connect(m_startButton, &ControlObject::valueChanged,
             this, &EngineBuffer::slotControlStart,
             Qt::DirectConnection);
@@ -162,7 +162,7 @@ EngineBuffer::EngineBuffer(const QString& group,
             Qt::DirectConnection);
 
     m_pSlipButton = new ControlPushButton(ConfigKey(m_group, "slip_enabled"));
-    m_pSlipButton->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pSlipButton->setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     m_playposSlider = new ControlLinPotmeter(
         ConfigKey(m_group, "playposition"), 0.0, 1.0, 0, 0, true);
@@ -174,7 +174,7 @@ EngineBuffer::EngineBuffer(const QString& group,
     m_visualPlayPos = VisualPlayPosition::getVisualPlayPosition(m_group);
 
     m_pRepeat = new ControlPushButton(ConfigKey(m_group, "repeat"));
-    m_pRepeat->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pRepeat->setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     m_pSampleRate = new ControlProxy(kAppGroup, QStringLiteral("samplerate"), this);
 
@@ -182,7 +182,7 @@ EngineBuffer::EngineBuffer(const QString& group,
     m_pTrackSampleRate = new ControlObject(ConfigKey(m_group, "track_samplerate"));
 
     m_pKeylock = new ControlPushButton(ConfigKey(m_group, "keylock"), true);
-    m_pKeylock->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pKeylock->setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     m_pReplayGain = new ControlProxy(m_group, QStringLiteral("replaygain"), this);
 
@@ -291,7 +291,7 @@ EngineBuffer::EngineBuffer(const QString& group,
                                                Qt::DirectConnection);
 
 #ifdef __SCALER_DEBUG__
-    df.setFileName("mixxx-debug.csv");
+    df.setFileName("muxxx-debug.csv");
     if (!df.open(QIODevice::WriteOnly | QIODevice::Text)) {
         qWarning() << "Failed to open scaler debug file:" << df.errorString();
     } else {
@@ -385,20 +385,20 @@ void EngineBuffer::enableIndependentPitchTempoScaling(bool bEnable,
     }
 }
 
-mixxx::Bpm EngineBuffer::getBpm() const {
+muxxx::Bpm EngineBuffer::getBpm() const {
     return m_pBpmControl->getBpm();
 }
 
-mixxx::Bpm EngineBuffer::getLocalBpm() const {
+muxxx::Bpm EngineBuffer::getLocalBpm() const {
     return m_pBpmControl->getLocalBpm();
 }
 
-void EngineBuffer::setBeatLoop(mixxx::audio::FramePos startPosition, bool enabled) {
+void EngineBuffer::setBeatLoop(muxxx::audio::FramePos startPosition, bool enabled) {
     m_pLoopingControl->setBeatLoop(startPosition, enabled);
 }
 
-void EngineBuffer::setLoop(mixxx::audio::FramePos startPosition,
-        mixxx::audio::FramePos endPositon,
+void EngineBuffer::setLoop(muxxx::audio::FramePos startPosition,
+        muxxx::audio::FramePos endPositon,
         bool enabled) {
     m_pLoopingControl->setLoop(startPosition, endPositon, enabled);
 }
@@ -409,7 +409,7 @@ void EngineBuffer::setEngineMixer(EngineMixer* pEngineMixer) {
     }
 }
 
-void EngineBuffer::queueNewPlaypos(mixxx::audio::FramePos position, enum SeekRequest seekType) {
+void EngineBuffer::queueNewPlaypos(muxxx::audio::FramePos position, enum SeekRequest seekType) {
     // All seeks need to be done in the Engine thread so queue it up.
     // Write the position before the seek type, to reduce a possible race
     // condition effect
@@ -480,7 +480,7 @@ void EngineBuffer::readToCrossfadeBuffer(const std::size_t bufferSize) {
 
 // WARNING: This method is not thread safe and must not be called from outside
 // the engine callback!
-void EngineBuffer::setNewPlaypos(mixxx::audio::FramePos position) {
+void EngineBuffer::setNewPlaypos(muxxx::audio::FramePos position) {
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "setNewPlaypos" << m_group << position;
     }
@@ -534,7 +534,7 @@ void EngineBuffer::slotTrackLoading() {
 
     // Set play here, to signal the user that the play command is adopted
     m_playButton->set((double)m_bPlayAfterLoading);
-    setTrackEndPosition(mixxx::audio::kInvalidFramePos); // Stop renderer
+    setTrackEndPosition(muxxx::audio::kInvalidFramePos); // Stop renderer
 }
 
 void EngineBuffer::loadFakeTrack(TrackPointer pTrack, bool bPlay) {
@@ -544,15 +544,15 @@ void EngineBuffer::loadFakeTrack(TrackPointer pTrack, bool bPlay) {
     slotTrackLoaded(pTrack,
             pTrack->getSampleRate(),
             pTrack->getChannels(),
-            mixxx::audio::FramePos::fromEngineSamplePos(
+            muxxx::audio::FramePos::fromEngineSamplePos(
                     pTrack->getSampleRate() * pTrack->getDuration()));
 }
 
 // WARNING: Always called from the EngineWorker thread pool
 void EngineBuffer::slotTrackLoaded(TrackPointer pTrack,
-        mixxx::audio::SampleRate trackSampleRate,
-        mixxx::audio::ChannelCount trackChannelCount,
-        mixxx::audio::FramePos trackNumFrame) {
+        muxxx::audio::SampleRate trackSampleRate,
+        muxxx::audio::ChannelCount trackChannelCount,
+        muxxx::audio::FramePos trackNumFrame) {
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "slotTrackLoaded" << getGroup();
     }
@@ -564,11 +564,11 @@ void EngineBuffer::slotTrackLoaded(TrackPointer pTrack,
     m_pCurrentTrack = pTrack;
 
     m_channelCount = trackChannelCount;
-    if (m_channelCount > mixxx::audio::ChannelCount::stereo()) {
+    if (m_channelCount > muxxx::audio::ChannelCount::stereo()) {
         // The sample count is indicated downmix. This means that for stem
         // track, we only consider the track in stereo, as it is perceived by
         // the user on deck output
-        VERIFY_OR_DEBUG_ASSERT(m_channelCount % mixxx::audio::ChannelCount::stereo() == 0) {
+        VERIFY_OR_DEBUG_ASSERT(m_channelCount % muxxx::audio::ChannelCount::stereo() == 0) {
             // Make it stereo for the frame calculation
             kLogger.warning() << "Odd number of channel in the track is not supported";
         };
@@ -576,7 +576,7 @@ void EngineBuffer::slotTrackLoaded(TrackPointer pTrack,
         // The EngineBuffer only works with stereo channels. If the track is
         // mono, it will be passed through the AudioSourceStereoProxy. See
         // CachingReaderChunk::bufferSampleFrames
-        m_channelCount = mixxx::audio::ChannelCount::stereo();
+        m_channelCount = muxxx::audio::ChannelCount::stereo();
     }
 
     m_pTrackSamples->set(trackNumFrame.toEngineSamplePos());
@@ -586,7 +586,7 @@ void EngineBuffer::slotTrackLoaded(TrackPointer pTrack,
     // Reset slip mode
     m_pSlipButton->set(0);
     m_bSlipEnabledProcessing = false;
-    m_slipPos = mixxx::audio::kStartFramePos;
+    m_slipPos = muxxx::audio::kStartFramePos;
     m_dSlipRate = 0;
     m_slipModeState = SlipModeState::Disabled;
 
@@ -645,10 +645,10 @@ void EngineBuffer::ejectTrack() {
             0.0,
             0.0,
             0.0);
-    doSeekPlayPos(mixxx::audio::kStartFramePos, SEEK_EXACT);
+    doSeekPlayPos(muxxx::audio::kStartFramePos, SEEK_EXACT);
 
     m_pCurrentTrack.reset();
-    setTrackEndPosition(mixxx::audio::kInvalidFramePos);
+    setTrackEndPosition(muxxx::audio::kInvalidFramePos);
     m_pTrackSampleRate->set(0);
     m_pTrackLoaded->forceSet(0);
 
@@ -691,7 +691,7 @@ void EngineBuffer::notifyTrackLoaded(
     // First inform engineControls directly
     // Note: we are still in a worker thread.
     const auto trackEndPosition = getTrackEndPosition();
-    const auto sampleRate = mixxx::audio::SampleRate::fromDouble(m_pTrackSampleRate->get());
+    const auto sampleRate = muxxx::audio::SampleRate::fromDouble(m_pTrackSampleRate->get());
     for (const auto& pControl : std::as_const(m_engineControls)) {
         pControl->setFrameInfo(m_playPos, trackEndPosition, sampleRate);
         pControl->trackLoaded(pNewTrack);
@@ -735,23 +735,23 @@ void EngineBuffer::slotControlSeek(double fractionalPos) {
 }
 
 // WARNING: This method is called by EngineControl and runs in the engine thread
-void EngineBuffer::seekAbs(mixxx::audio::FramePos position) {
+void EngineBuffer::seekAbs(muxxx::audio::FramePos position) {
     DEBUG_ASSERT(position.isValid());
     doSeekPlayPos(position, SEEK_STANDARD);
 }
 
 // WARNING: This method is called by EngineControl and runs in the engine thread
-void EngineBuffer::seekExact(mixxx::audio::FramePos position) {
+void EngineBuffer::seekExact(muxxx::audio::FramePos position) {
     DEBUG_ASSERT(position.isValid());
     doSeekPlayPos(position, SEEK_EXACT);
 }
 
-double EngineBuffer::fractionalPlayposFromAbsolute(mixxx::audio::FramePos absolutePlaypos) {
+double EngineBuffer::fractionalPlayposFromAbsolute(muxxx::audio::FramePos absolutePlaypos) {
     if (!m_trackEndPositionOld.isValid()) {
         return 0.0;
     }
 
-    const auto position = std::min<mixxx::audio::FramePos>(absolutePlaypos, m_trackEndPositionOld);
+    const auto position = std::min<muxxx::audio::FramePos>(absolutePlaypos, m_trackEndPositionOld);
     return position.value() / m_trackEndPositionOld.value();
 }
 
@@ -760,7 +760,7 @@ void EngineBuffer::doSeekFractional(double fractionalPos, enum SeekRequest seekT
     VERIFY_OR_DEBUG_ASSERT(!util_isnan(fractionalPos)) {
         return;
     }
-    const mixxx::audio::FramePos trackEndPosition = getTrackEndPosition();
+    const muxxx::audio::FramePos trackEndPosition = getTrackEndPosition();
     if (!trackEndPosition.isValid()) {
         // happens if no track is loaded
         return;
@@ -769,7 +769,7 @@ void EngineBuffer::doSeekFractional(double fractionalPos, enum SeekRequest seekT
     doSeekPlayPos(seekPosition, seekType);
 }
 
-void EngineBuffer::doSeekPlayPos(mixxx::audio::FramePos position, enum SeekRequest seekType) {
+void EngineBuffer::doSeekPlayPos(muxxx::audio::FramePos position, enum SeekRequest seekType) {
 #ifdef __VINYLCONTROL__
     // Notify the vinyl control that a seek has taken place in case it is in
     // absolute mode and needs be switched to relative.
@@ -901,10 +901,10 @@ void EngineBuffer::slipQuitAndAdopt() {
 }
 
 void EngineBuffer::processTrackLocked(
-        CSAMPLE* pOutput, const std::size_t bufferSize, mixxx::audio::SampleRate sampleRate) {
+        CSAMPLE* pOutput, const std::size_t bufferSize, muxxx::audio::SampleRate sampleRate) {
     ScopedTimer t(QStringLiteral("EngineBuffer::process_pauselock"));
 
-    m_trackSampleRateOld = mixxx::audio::SampleRate::fromDouble(m_pTrackSampleRate->get());
+    m_trackSampleRateOld = muxxx::audio::SampleRate::fromDouble(m_pTrackSampleRate->get());
     m_trackEndPositionOld = getTrackEndPosition();
 
     double baseSampleRate = 0.0;
@@ -939,7 +939,7 @@ void EngineBuffer::processTrackLocked(
     // pass for every 1 real second). Depending on whether
     // keylock is enabled, this is applied to either the rate or the tempo.
     std::size_t outputBufferSize = bufferSize;
-    int stereoPairCount = m_channelCount / mixxx::audio::ChannelCount::stereo();
+    int stereoPairCount = m_channelCount / muxxx::audio::ChannelCount::stereo();
     // The speed is calculated out of the buffer size for the stereo channel
     // output, after mixing multi channel (stem) together
     if (stereoPairCount > 1) {
@@ -1106,11 +1106,11 @@ void EngineBuffer::processTrackLocked(
         rate = m_rate_old;
     }
 
-    const mixxx::audio::FramePos playpos_old = m_playPos;
+    const muxxx::audio::FramePos playpos_old = m_playPos;
     bool bCurBufferPaused = false;
     bool atEnd = false;
     bool backwards = rate < 0;
-    const mixxx::audio::FramePos trackEndPosition = getTrackEndPosition();
+    const muxxx::audio::FramePos trackEndPosition = getTrackEndPosition();
     if (trackEndPosition.isValid()) {
         atEnd = m_playPos >= trackEndPosition;
         if (atEnd && !backwards) {
@@ -1231,7 +1231,7 @@ void EngineBuffer::process(CSAMPLE* pOutput, const std::size_t bufferSize) {
     // - Set last sample value (m_fLastSampleValue) so that rampOut works? Other
     //   miscellaneous upkeep issues.
 
-    m_sampleRate = mixxx::audio::SampleRate::fromDouble(m_pSampleRate->get());
+    m_sampleRate = muxxx::audio::SampleRate::fromDouble(m_pSampleRate->get());
 
     // If the sample rate has changed, force Rubberband to reset so that
     // it doesn't reallocate when the user engages keylock during playback.
@@ -1298,7 +1298,7 @@ void EngineBuffer::processSlip(std::size_t bufferSize) {
                 // TODO(owen) assuming that looping will get canceled properly
                 seekExact(m_slipPos.toNearestFrameBoundary());
             }
-            m_slipPos = mixxx::audio::kStartFramePos;
+            m_slipPos = muxxx::audio::kStartFramePos;
         }
     }
 
@@ -1313,14 +1313,14 @@ void EngineBuffer::processSlip(std::size_t bufferSize) {
         // back and forth calculations.
         const std::size_t bufferFrameCount = bufferSize / m_channelCount;
         DEBUG_ASSERT(bufferFrameCount * m_channelCount == bufferSize);
-        const mixxx::audio::FrameDiff_t slipDelta =
-                static_cast<mixxx::audio::FrameDiff_t>(bufferFrameCount) * m_dSlipRate;
+        const muxxx::audio::FrameDiff_t slipDelta =
+                static_cast<muxxx::audio::FrameDiff_t>(bufferFrameCount) * m_dSlipRate;
         // Simulate looping if a regular loop is active or repeat is enabled
         bool looping = m_pLoopingControl->isLoopingEnabled();
         if ((looping || m_pRepeat->toBool()) &&
                 m_pLoopingControl->loopOrRepeatWasEnabledBeforeSlipEnable() &&
                 !m_pLoopingControl->isLoopRollActive()) {
-            const mixxx::audio::FramePos newPos = m_slipPos + slipDelta;
+            const muxxx::audio::FramePos newPos = m_slipPos + slipDelta;
             m_slipPos = m_pLoopingControl->adjustedPositionForCurrentLoopOrRepeat(
                     newPos,
                     m_dSlipRate < 0);
@@ -1371,7 +1371,7 @@ void EngineBuffer::processSeek(bool paused) {
     const QueuedSeek queuedSeek = m_queuedSeek.getValue();
 
     SeekRequests seekType = queuedSeek.seekType;
-    mixxx::audio::FramePos position = queuedSeek.position;
+    muxxx::audio::FramePos position = queuedSeek.position;
 
     // Add SEEK_PHASE bit, if any
     if (m_iSeekPhaseQueued.fetchAndStoreRelease(0)) {
@@ -1415,13 +1415,13 @@ void EngineBuffer::processSeek(bool paused) {
     }
 
     // Don't allow the playposition to go past the end.
-    position = std::min<mixxx::audio::FramePos>(position, m_trackEndPositionOld);
+    position = std::min<muxxx::audio::FramePos>(position, m_trackEndPositionOld);
 
     if (!paused && (seekType & SEEK_PHASE)) {
         if (kLogger.traceEnabled()) {
             kLogger.trace() << "processSeek" << getGroup() << "Seeking phase";
         }
-        const mixxx::audio::FramePos syncPosition =
+        const muxxx::audio::FramePos syncPosition =
                 m_pBpmControl->getBeatMatchPosition(position, true, true);
         position = m_pLoopingControl->getSyncPositionInsideLoop(position, syncPosition);
         if (kLogger.traceEnabled()) {
@@ -1456,7 +1456,7 @@ void EngineBuffer::postProcess(const std::size_t bufferSize) {
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "postProcess" << getGroup();
     }
-    const mixxx::Bpm localBpm = m_pBpmControl->getLocalBpm();
+    const muxxx::Bpm localBpm = m_pBpmControl->getLocalBpm();
     double beatDistance = m_pBpmControl->updateBeatDistance();
     const SyncMode mode = m_pSyncControl->getSyncMode();
     if (localBpm.isValid()) {
@@ -1477,11 +1477,11 @@ void EngineBuffer::postProcess(const std::size_t bufferSize) {
     }
 
     // Update all the indicators that EngineBuffer publishes to allow
-    // external parts of Mixxx to observe its status.
+    // external parts of Muxxx to observe its status.
     updateIndicators(m_speed_old, bufferSize);
 }
 
-mixxx::audio::FramePos EngineBuffer::queuedSeekPosition() const {
+muxxx::audio::FramePos EngineBuffer::queuedSeekPosition() const {
     const QueuedSeek queuedSeek = m_queuedSeek.getValue();
     if (queuedSeek.seekType == SEEK_NONE) {
         return {};
@@ -1536,7 +1536,7 @@ void EngineBuffer::updateIndicators(double speed, std::size_t bufferSize) {
     // Update indicators that are only updated after every
     // sampleRate/kiUpdateRate samples processed.  (e.g. playposSlider)
     if (m_samplesSinceLastIndicatorUpdate >
-            (mixxx::kEngineChannelOutputCount * m_pSampleRate->get() /
+            (muxxx::kEngineChannelOutputCount * m_pSampleRate->get() /
                     kPlaypositionUpdateRate)) {
         m_playposSlider->set(fFractionalPlaypos);
         m_pCueControl->updateIndicators();
@@ -1558,7 +1558,7 @@ void EngineBuffer::updateIndicators(double speed, std::size_t bufferSize) {
             fFractionalLoopStartPos,
             fFractionalLoopEndPos,
             tempoTrackSeconds,
-            bufferSize / mixxx::kEngineChannelOutputCount / m_sampleRate.toDouble() * 1000000.0);
+            bufferSize / muxxx::kEngineChannelOutputCount / m_sampleRate.toDouble() * 1000000.0);
 
     // TODO: Especially with long audio buffers, jitter is visible. This can be fixed by moving the
     // ClockControl::updateIndicators into the waveform update loop which is synced with the display refresh rate.
@@ -1593,7 +1593,7 @@ void EngineBuffer::hintReader(const double dRate) {
 // WARNING: This method runs in the GUI thread
 #ifdef __STEM__
 void EngineBuffer::loadTrack(TrackPointer pTrack,
-        mixxx::StemChannelSelection stemMask,
+        muxxx::StemChannelSelection stemMask,
         bool play,
         EngineChannel* pChannelToCloneFrom) {
 #else
@@ -1632,17 +1632,17 @@ TrackPointer EngineBuffer::getLoadedTrack() const {
     return m_pCurrentTrack;
 }
 
-mixxx::audio::FramePos EngineBuffer::getExactPlayPos() const {
+muxxx::audio::FramePos EngineBuffer::getExactPlayPos() const {
     // Is updated during postProcess(), after all decks already have been processed
     return getTrackEndPosition() * m_visualPlayPos->getEnginePlayPos();
 }
 
-mixxx::audio::FramePos EngineBuffer::getTrackEndPosition() const {
-    return mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+muxxx::audio::FramePos EngineBuffer::getTrackEndPosition() const {
+    return muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pTrackSamples->get());
 }
 
-void EngineBuffer::setTrackEndPosition(mixxx::audio::FramePos position) {
+void EngineBuffer::setTrackEndPosition(muxxx::audio::FramePos position) {
     m_pTrackSamples->set(position.toEngineSamplePosMaybeInvalid());
 }
 

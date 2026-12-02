@@ -44,7 +44,7 @@ const createStemPadConfig = function(deckInstance, padStateProperty, stemNumber,
             components.Button.prototype.connect.call(this);
             const stemGroup = `[Channel${deckInstance.number}_Stem${stemNumber}]`;
             const buttonInstance = this;
-            // This connection ensures the pad LED reflects the stem's mute state in Mixxx.
+            // This connection ensures the pad LED reflects the stem's mute state in Muxxx.
             this.mute_connection = engine.makeConnection(stemGroup, "mute", function(value) {
                 const isMuted = (value === 1);
                 const ledValue = isMuted ? buttonInstance.off : buttonInstance.on;
@@ -767,7 +767,7 @@ NS4FX.Deck = function(number, midi_chan) {
             NS4FX.sendScreenTimeMidi(number, time);
 
             // update the spinner (range 64-115, 52 values)
-            // // the visual spinner in the mixxx interface takes 1.8 seconds to loop
+            // // the visual spinner in the muxxx interface takes 1.8 seconds to loop
             // (60 seconds/min divided by 33 1/3 revolutions per min)
             const period = 60 / (33 + 1 / 3);
             const midiResolution = 52; // the controller expects a value range of 64-115
@@ -1197,7 +1197,7 @@ NS4FX.Deck = function(number, midi_chan) {
 
             if (this.inKey === "rateRange") {
                 const originalCalculatedValue = calculatedValue;
-                // Round to nearest integer percentage for the Mixxx GUI and controller display.
+                // Round to nearest integer percentage for the Muxxx GUI and controller display.
                 calculatedValue = Math.round(calculatedValue * 100) / 100;
                 NS4FX.dbg(
                     `Setting rateRange for ${this.group

@@ -2,11 +2,11 @@
 
 #include "shaders/shader.h"
 
-namespace mixxx {
+namespace muxxx {
 class PatternShader;
 }
 
-class mixxx::PatternShader final : public mixxx::Shader {
+class muxxx::PatternShader final : public muxxx::Shader {
   public:
     PatternShader() = default;
     ~PatternShader() = default;

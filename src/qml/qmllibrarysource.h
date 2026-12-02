@@ -54,7 +54,7 @@ class AllTrackLibraryFeature final : public LibraryFeature {
     parented_ptr<TreeItemModel> m_pSidebarModel;
 };
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlLibraryTrackListColumn;
@@ -63,7 +63,7 @@ class QmlLibraryAbstractSource : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString label MEMBER m_label)
     Q_PROPERTY(QString icon MEMBER m_icon)
-    Q_PROPERTY(QQmlListProperty<mixxx::qml::QmlLibraryTrackListColumn> columns READ columnsQml)
+    Q_PROPERTY(QQmlListProperty<muxxx::qml::QmlLibraryTrackListColumn> columns READ columnsQml)
     Q_CLASSINFO("DefaultProperty", "columns")
     QML_NAMED_ELEMENT(LibraryAbstractSource)
     QML_UNCREATABLE("Only accessible via its specialization")
@@ -71,7 +71,7 @@ class QmlLibraryAbstractSource : public QObject {
     explicit QmlLibraryAbstractSource(QObject* parent = nullptr,
             const QList<QmlLibraryTrackListColumn*>& columns = {});
 
-    QQmlListProperty<mixxx::qml::QmlLibraryTrackListColumn> columnsQml() {
+    QQmlListProperty<muxxx::qml::QmlLibraryTrackListColumn> columnsQml() {
         return {this, &m_columns};
     }
 
@@ -83,7 +83,7 @@ class QmlLibraryAbstractSource : public QObject {
     void slotShowTrackModel(QAbstractItemModel* pModel);
 
   signals:
-    void requestTrackModel(std::shared_ptr<mixxx::qml::QmlLibraryTrackListModel> pModel);
+    void requestTrackModel(std::shared_ptr<muxxx::qml::QmlLibraryTrackListModel> pModel);
 
   protected:
     QString m_label;
@@ -107,4 +107,4 @@ class QmlLibraryAllTrackSource : public QmlLibraryAbstractSource {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

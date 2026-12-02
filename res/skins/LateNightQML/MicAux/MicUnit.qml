@@ -4,7 +4,7 @@ import "../Controls" as Controls
 import "../Deck" as DeckControls
 import "../LateNightTheme"
 import "../Mixer" as MixerControls
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 
 Item {
@@ -24,7 +24,7 @@ Item {
         anchors.fill: parent
         sourceComponent: root.inputConfigured ? configuredUnit : unconfiguredUnit
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: inputConfiguredControl
 
         group: root.group

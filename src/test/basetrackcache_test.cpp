@@ -10,7 +10,7 @@ namespace {
 
 const QString kTrackLocationTest = QStringLiteral("id3-test-data/cover-test-øé~ł€˚-png.mp3");
 
-constexpr auto kTestColor = mixxx::RgbColor(0xFF0000);
+constexpr auto kTestColor = muxxx::RgbColor(0xFF0000);
 
 } // namespace
 
@@ -35,9 +35,9 @@ class BaseTrackCacheTest : public LibraryTest {
         internalCollection()->disconnectTrackSource();
     }
 
-    mixxx::RgbColor::optional_t colorFromCache(
+    muxxx::RgbColor::optional_t colorFromCache(
             TrackId trackId, ColumnCache::Column column) const {
-        return mixxx::RgbColor::fromQVariant(
+        return muxxx::RgbColor::fromQVariant(
                 m_pTrackCache->data(trackId, m_pTrackCache->fieldIndex(column)));
     }
 

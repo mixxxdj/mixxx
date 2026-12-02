@@ -73,7 +73,7 @@ void WTrackWidgetGroup::slotTrackChanged(TrackId trackId) {
 
 void WTrackWidgetGroup::updateColor() {
     if (m_pCurrentTrack) {
-        m_trackColor = mixxx::RgbColor::toQColor(m_pCurrentTrack->getColor());
+        m_trackColor = muxxx::RgbColor::toQColor(m_pCurrentTrack->getColor());
         if (m_trackColor.isValid()) {
             m_trackColor.setAlpha(m_trackColorAlpha);
         }

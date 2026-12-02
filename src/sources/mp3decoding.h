@@ -2,7 +2,7 @@
 
 #include "util/types.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // In the worst case up to 29 MP3 frames need to be prefetched
 // for accurate seeking:
@@ -10,4 +10,4 @@ namespace mixxx {
 // Used by both SoundSourceMp3 and SoundSourceCoreAudio.
 constexpr SINT kMp3SeekFramePrefetchCount = 29;
 
-} // namespace mixxx
+} // namespace muxxx

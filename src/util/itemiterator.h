@@ -9,7 +9,7 @@
 #include "util/assert.h"
 #include "util/optional.h"
 
-namespace mixxx {
+namespace muxxx {
 
 /// A generic iterator interface.
 ///
@@ -80,4 +80,4 @@ using ListItemIterator = IndexedCollectionIterator<QList<T>>;
 template<typename T>
 using VectorItemIterator = IndexedCollectionIterator<QVector<T>>;
 
-} // namespace mixxx
+} // namespace muxxx

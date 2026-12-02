@@ -9,7 +9,7 @@
 #include "util/assert.h"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -222,4 +222,4 @@ void AcoustIdLookupTask::emitSucceeded(
     emit succeeded(recordingIds);
 }
 
-} // namespace mixxx
+} // namespace muxxx

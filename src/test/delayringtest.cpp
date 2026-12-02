@@ -3,12 +3,12 @@
 #include <QtConcurrentRun>
 #include <QtDebug>
 
-#include "mixxxtest.h"
+#include "muxxxtest.h"
 #include "util/delayring.h"
 
 namespace {
 
-class DelayRingTest : public MixxxTest {
+class DelayRingTest : public MuxxxTest {
   protected:
     struct TestDataStuct {
         uint64_t sequence;

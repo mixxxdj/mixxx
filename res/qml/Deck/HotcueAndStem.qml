@@ -1,5 +1,5 @@
 import ".." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import Qt5Compat.GraphicalEffects
 import QtQuick 2.12
 import QtQuick.Layouts
@@ -13,13 +13,13 @@ Item {
     required property var currentTrack
     required property string group
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: stemCountControl
 
         group: root.group
         key: "stem_count"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedControl
 
         group: root.group
@@ -348,7 +348,7 @@ Item {
                                     }
                                 }
                             }
-                            Mixxx.ControlProxy {
+                            Muxxx.ControlProxy {
                                 id: stemMute
 
                                 group: stem.group
@@ -366,7 +366,7 @@ Item {
                             font.pixelSize: 10
                             height: Math.min(parent.width, parent.height) / 3
                             indicator.width: 0
-                            model: Mixxx.EffectsManager.quickChainPresetModel
+                            model: Muxxx.EffectsManager.quickChainPresetModel
                             popupMaxItem: 8
                             popupWidth: 100
                             spacing: 2
@@ -381,7 +381,7 @@ Item {
                                 bottom: parent.bottom
                                 left: parent.left
                             }
-                            Mixxx.ControlProxy {
+                            Muxxx.ControlProxy {
                                 id: fxSelect
 
                                 group: stem.fxGroup

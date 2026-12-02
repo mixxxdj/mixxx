@@ -2,7 +2,7 @@
 
 #include <QFlags>
 
-namespace mixxx {
+namespace muxxx {
 
 enum class LogLevel {
     Critical = 0,
@@ -26,21 +26,21 @@ constexpr qint64 kLogMaxFileSizeDefault = 100'000'000; // 100 MB
 
 /// Default log level for flushing the buffered log stream.
 /// This is required to ensure that all buffered messages have
-/// been written before Mixxx crashes.
+/// been written before Muxxx crashes.
 constexpr LogLevel kLogFlushLevelDefault = LogLevel::Critical;
 
 /// Utility class for accessing the logging settings that are
 /// configured at startup.
 class Logging {
   public:
-    // These are not thread safe. Only call them on Mixxx startup and shutdown.
+    // These are not thread safe. Only call them on Muxxx startup and shutdown.
     static void initialize(
             const QString& logDirPath,
             LogLevel logLevel,
             LogLevel logFlushLevel,
             LogFlags flags);
 
-    // Sets only the loglevel without the on-disk settings. Used by mixxx-test.
+    // Sets only the loglevel without the on-disk settings. Used by muxxx-test.
     static void setLogLevel(
             LogLevel logLevel) {
         s_logLevel = logLevel;
@@ -71,4 +71,4 @@ class Logging {
     Logging() = delete;
 };
 
-} // namespace mixxx
+} // namespace muxxx

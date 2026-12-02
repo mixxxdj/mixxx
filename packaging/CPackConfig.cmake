@@ -7,13 +7,13 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules")
 include(GitInfo)
 
 if(NOT GIT_DESCRIBE)
-  set(PACKAGE_VERSION "${CPACK_MIXXX_VERSION}-unknown")
+  set(PACKAGE_VERSION "${CPACK_MUXXX_VERSION}-unknown")
 else()
   set(PACKAGE_VERSION "${GIT_DESCRIBE}")
 endif()
 set(
   CPACK_PACKAGE_FILE_NAME
-  "mixxx-${PACKAGE_VERSION}-${CPACK_SYSTEM_PROCESSOR}"
+  "muxxx-${PACKAGE_VERSION}-${CPACK_SYSTEM_PROCESSOR}"
 )
 set(CPACK_SOURCE_PACKAGE_FILE_NAME "${CPACK_PACKAGE_FILE_NAME}-source")
 
@@ -35,7 +35,7 @@ if(PACKAGE_VERSION MATCHES "^[0-9]+\\.[0-9]+[A-Za-z0-9.+~-]*$")
     )
   endif()
 else()
-  string(REPLACE "-" "~" CPACK_DEBIAN_PACKAGE_VERSION "${CPACK_MIXXX_VERSION}")
+  string(REPLACE "-" "~" CPACK_DEBIAN_PACKAGE_VERSION "${CPACK_MUXXX_VERSION}")
 endif()
 
 if(CPACK_GENERATOR STREQUAL "DEB")
@@ -53,21 +53,21 @@ if(CPACK_GENERATOR STREQUAL "External")
 endif()
 
 if(CPACK_GENERATOR STREQUAL "AppImage")
-  # The AppImage desktop file regenerates Exec= to "mixxx" (it must refer to the
+  # The AppImage desktop file regenerates Exec= to "muxxx" (it must refer to the
   # binary by basename only, as CPack matches it against an installed file).
   # The reverse-DNS name keeps the AppImage's AppStream component self-consistent
   # (the appdata file name and id are derived from it), which appstreamcli
   # requires for the metadata to validate.
-  set(CPACK_APPIMAGE_DESKTOP_FILE "org.mixxx.Mixxx.desktop")
+  set(CPACK_APPIMAGE_DESKTOP_FILE "org.muxxx.Muxxx.desktop")
   # CPACK_PACKAGE_ICON must be the bare file name of an installed icon matching
-  # the Icon= key in the desktop file (which is "mixxx-512" for the AppImage).
-  set(CPACK_PACKAGE_ICON "mixxx-512.png")
+  # the Icon= key in the desktop file (which is "muxxx-512" for the AppImage).
+  set(CPACK_PACKAGE_ICON "muxxx-512.png")
 
   # Sign the AppImage with the release GPG key when CI provides it (release
   # builds only): the "[AppImage] Import signing GPG key" step in build.yml
-  # imports the key and sets MIXXX_APPIMAGE_SIGN.  The key is the same one the
+  # imports the key and sets MUXXX_APPIMAGE_SIGN.  The key is the same one the
   # Flatpak publishing uses (daschuer@mixxx.org).
-  if(DEFINED ENV{MIXXX_APPIMAGE_SIGN})
+  if(DEFINED ENV{MUXXX_APPIMAGE_SIGN})
     set(CPACK_APPIMAGE_SIGN ON)
     set(CPACK_APPIMAGE_SIGN_KEY "daschuer@mixxx.org")
   endif()

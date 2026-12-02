@@ -30,7 +30,7 @@ class EngineDeck;
 constexpr int kUnreplaceDelay = 500;
 
 /// Interface for not leaking implementation details of BaseTrackPlayer into the
-/// rest of Mixxx. Also makes testing a lot easier.
+/// rest of Muxxx. Also makes testing a lot easier.
 class BaseTrackPlayer : public BasePlayer {
     Q_OBJECT
   public:
@@ -54,7 +54,7 @@ class BaseTrackPlayer : public BasePlayer {
   public slots:
 #ifdef __STEM__
     virtual void slotLoadTrack(TrackPointer pTrack,
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
             bool bPlay = false) = 0;
 #else
     virtual void slotLoadTrack(TrackPointer pTrack,
@@ -71,7 +71,7 @@ class BaseTrackPlayer : public BasePlayer {
     void trackUnloaded(TrackPointer pUnloadedTrack);
     void loadingTrack(TrackPointer pNewTrack, TrackPointer pOldTrack);
 #ifdef __STEM__
-    void selectedStems(mixxx::StemChannelSelection stemMask);
+    void selectedStems(muxxx::StemChannelSelection stemMask);
 #endif
     void playerEmpty();
     void noVinylControlInputConfigured();
@@ -112,7 +112,7 @@ class BaseTrackPlayerImpl : public BaseTrackPlayer {
   public slots:
 #ifdef __STEM__
     void slotLoadTrack(TrackPointer track,
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
             bool bPlay) final;
 #else
     void slotLoadTrack(TrackPointer track,
@@ -123,11 +123,11 @@ class BaseTrackPlayerImpl : public BaseTrackPlayer {
     void slotCloneDeck() final;
     void slotTrackLoaded(TrackPointer pNewTrack, TrackPointer pOldTrack);
     void slotLoadFailed(TrackPointer pTrack, const QString& reason);
-    void slotSetReplayGain(mixxx::ReplayGain replayGain);
+    void slotSetReplayGain(muxxx::ReplayGain replayGain);
     /// When the replaygain is adjusted, we modify the track pregain
     /// to compensate so there is no audible change in volume.
-    void slotAdjustReplayGain(mixxx::ReplayGain replayGain, const QString& requestingPlayerGroup);
-    void slotSetTrackColor(const mixxx::RgbColor::optional_t& color);
+    void slotAdjustReplayGain(muxxx::ReplayGain replayGain, const QString& requestingPlayerGroup);
+    void slotSetTrackColor(const muxxx::RgbColor::optional_t& color);
     void slotTrackColorSelector(int steps);
 
     /// Called via signal from WTrackProperty. Just set and confirm as requested.

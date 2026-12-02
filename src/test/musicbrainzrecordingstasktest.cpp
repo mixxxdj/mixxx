@@ -7,10 +7,10 @@
 
 #include "moc_musicbrainzrecordingstasktest.cpp"
 #include "musicbrainz/web/musicbrainzrecordingstask.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "test/mock_networkaccessmanager.h"
 
-class MusicBrainzRecordingsTaskTest : public MixxxTest {
+class MusicBrainzRecordingsTaskTest : public MuxxxTest {
   protected:
     MusicBrainzRecordingsTaskTest() {
         m_pReceiver.reset(new MockMusicBrainzReceiver());
@@ -21,44 +21,44 @@ class MusicBrainzRecordingsTaskTest : public MixxxTest {
         m_expectedParams = {
                 {"inc", "artists+artist-credits+releases+release-groups+media"}};
 
-        m_pMusicBrainzTask.reset(new mixxx::MusicBrainzRecordingsTask(
+        m_pMusicBrainzTask.reset(new muxxx::MusicBrainzRecordingsTask(
                 &m_network,
                 m_recordingIds,
                 m_pReceiver.data()));
         QObject::connect(m_pMusicBrainzTask.data(),
-                &mixxx::MusicBrainzRecordingsTask::succeeded,
+                &muxxx::MusicBrainzRecordingsTask::succeeded,
                 m_pReceiver.data(),
                 &MockMusicBrainzReceiver::slotMusicBrainzTaskSucceeded);
         QObject::connect(m_pMusicBrainzTask.data(),
-                &mixxx::MusicBrainzRecordingsTask::failed,
+                &muxxx::MusicBrainzRecordingsTask::failed,
                 m_pReceiver.data(),
                 &MockMusicBrainzReceiver::slotMusicBrainzTaskFailed);
         QObject::connect(m_pMusicBrainzTask.data(),
-                &mixxx::MusicBrainzRecordingsTask::aborted,
+                &muxxx::MusicBrainzRecordingsTask::aborted,
                 m_pReceiver.data(),
                 &MockMusicBrainzReceiver::slotMusicBrainzTaskAborted);
         QObject::connect(m_pMusicBrainzTask.data(),
-                &mixxx::MusicBrainzRecordingsTask::networkError,
+                &muxxx::MusicBrainzRecordingsTask::networkError,
                 m_pReceiver.data(),
                 &MockMusicBrainzReceiver::slotMusicBrainzTaskNetworkError);
     };
 
     QScopedPointer<MockMusicBrainzReceiver> m_pReceiver;
-    QScopedPointer<mixxx::MusicBrainzRecordingsTask> m_pMusicBrainzTask;
+    QScopedPointer<muxxx::MusicBrainzRecordingsTask> m_pMusicBrainzTask;
     QList<QUuid> m_recordingIds;
     QMap<QString, QString> m_expectedParams;
     MockNetworkAccessManager m_network;
 };
 
 void MockMusicBrainzReceiver::slotMusicBrainzTaskSucceeded(
-        const QList<mixxx::musicbrainz::TrackRelease>& guessedTrackReleases) {
+        const QList<muxxx::musicbrainz::TrackRelease>& guessedTrackReleases) {
     Q_UNUSED(guessedTrackReleases);
     qDebug() << "MockMusicBrainzReceiver::slotMusicBrainzTaskSucceeded";
     MocSucceeded();
 }
 
 void MockMusicBrainzReceiver::slotMusicBrainzTaskFailed(
-        const mixxx::network::WebResponse& response,
+        const muxxx::network::WebResponse& response,
         int errorCode,
         const QString& errorMessage) {
     Q_UNUSED(response);
@@ -76,7 +76,7 @@ void MockMusicBrainzReceiver::slotMusicBrainzTaskAborted() {
 void MockMusicBrainzReceiver::slotMusicBrainzTaskNetworkError(
         QNetworkReply::NetworkError errorCode,
         const QString& errorString,
-        const mixxx::network::WebResponseWithContent& responseWithContent) {
+        const muxxx::network::WebResponseWithContent& responseWithContent) {
     Q_UNUSED(errorCode);
     Q_UNUSED(errorString);
     Q_UNUSED(responseWithContent);

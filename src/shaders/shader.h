@@ -1,6 +1,6 @@
 #pragma once
 
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
 #include <QOpenGLShaderProgram>
 #else
 #include <QGLShaderProgram>
@@ -8,12 +8,12 @@
 
 #include "util/class.h"
 
-namespace mixxx {
+namespace muxxx {
 class Shader;
 }
 
-class mixxx::Shader
-#ifdef MIXXX_USE_QOPENGL
+class muxxx::Shader
+#ifdef MUXXX_USE_QOPENGL
         : public QOpenGLShaderProgram {
 #else
         : public QGLShaderProgram {

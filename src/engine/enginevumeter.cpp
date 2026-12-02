@@ -45,7 +45,7 @@ EngineVuMeter::EngineVuMeter(const QString& group,
 void EngineVuMeter::process(CSAMPLE* pIn, const std::size_t bufferSize) {
     CSAMPLE fVolSumL, fVolSumR;
 
-    const auto sampleRate = mixxx::audio::SampleRate::fromDouble(m_sampleRate.get());
+    const auto sampleRate = muxxx::audio::SampleRate::fromDouble(m_sampleRate.get());
 
     SampleUtil::CLIP_STATUS clipped = SampleUtil::sumAbsPerChannel(&fVolSumL,
             &fVolSumR,

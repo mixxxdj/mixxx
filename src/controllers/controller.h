@@ -53,7 +53,7 @@ class Controller : public QObject {
 
     virtual QList<LegacyControllerMapping::ScriptFileInfo> getMappingScriptFiles() = 0;
     virtual QList<std::shared_ptr<AbstractLegacyControllerSetting>> getMappingSettings() = 0;
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     virtual QList<LegacyControllerMapping::QMLModuleInfo> getMappingModules() = 0;
     virtual QList<LegacyControllerMapping::ScreenInfo> getMappingInfoScreens() = 0;
 #endif
@@ -102,7 +102,7 @@ class Controller : public QObject {
     /// Emitted when the controller has stopped its engine.
     void engineStopped();
 
-    // Making these slots protected/private ensures that other parts of Mixxx can
+    // Making these slots protected/private ensures that other parts of Muxxx can
     // only signal them which allows us to use no locks.
   protected slots:
     // TODO(XXX) move this into the inherited classes since is not called here
@@ -111,7 +111,7 @@ class Controller : public QObject {
     // Handles packets of raw bytes and passes them to an ".incomingData" script
     // function that is assumed to exist. (Sub-classes may want to reimplement
     // this if they have an alternate way of handling such data.)
-    virtual void receive(const QByteArray& data, mixxx::Duration timestamp);
+    virtual void receive(const QByteArray& data, muxxx::Duration timestamp);
     virtual void slotBeforeEngineShutdown();
 
     // Puts the controller in and out of learning mode.
@@ -197,9 +197,9 @@ class Controller : public QObject {
     // Verbose and unique description of device type, defaults to empty
     QString m_sDeviceCategory;
     // Flag indicating if this device supports output (receiving data from
-    // Mixxx)
+    // Muxxx)
     bool m_bIsOutputDevice;
-    // Flag indicating if this device supports input (sending data to Mixxx)
+    // Flag indicating if this device supports input (sending data to Muxxx)
     bool m_bIsInputDevice;
     // Indicates whether or not the device has been opened for input/output.
     bool m_bIsOpen;

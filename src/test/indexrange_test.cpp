@@ -2,7 +2,7 @@
 
 #include "util/indexrange.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class IndexRangeTest : public testing::Test {
 };
@@ -223,4 +223,4 @@ TEST_F(IndexRangeTest, intersect2) {
                     IndexRange::between(0, -1), IndexRange::between(-1, -1)));
 }
 
-} // namespace mixxx
+} // namespace muxxx

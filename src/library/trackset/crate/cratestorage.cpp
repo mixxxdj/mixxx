@@ -12,7 +12,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("CrateStorage");
+const muxxx::Logger kLogger("CrateStorage");
 
 const QString CRATETABLE_LOCKED = "locked";
 
@@ -39,7 +39,7 @@ const QString kCrateSummaryViewSelect =
                         CRATE_TABLE,
                         LIBRARY_TABLE,
                         LIBRARYTABLE_DURATION,
-                        LIBRARYTABLE_MIXXXDELETED,
+                        LIBRARYTABLE_MUXXXDELETED,
                         CRATESUMMARY_TRACK_COUNT,
                         CRATESUMMARY_TRACK_DURATION);
 
@@ -293,7 +293,7 @@ bool CrateStorage::readCrateByName(const QString& name, Crate* pCrate) const {
 
 CrateSelectResult CrateStorage::selectCrates() const {
     FwdSqlQuery query(m_database,
-            mixxx::DbConnection::collateLexicographically(
+            muxxx::DbConnection::collateLexicographically(
                     QStringLiteral("SELECT * FROM %1 ORDER BY %2")
                             .arg(CRATE_TABLE, CRATETABLE_NAME)));
 
@@ -328,7 +328,7 @@ CrateSelectResult CrateStorage::selectCratesByIds(
     DEBUG_ASSERT(!subselectForCrateIds.isEmpty());
 
     FwdSqlQuery query(m_database,
-            mixxx::DbConnection::collateLexicographically(
+            muxxx::DbConnection::collateLexicographically(
                     QStringLiteral("SELECT * FROM %1 "
                                    "WHERE %2 %3 (%4) "
                                    "ORDER BY %5")
@@ -347,7 +347,7 @@ CrateSelectResult CrateStorage::selectCratesByIds(
 
 CrateSelectResult CrateStorage::selectAutoDjCrates(bool autoDjSource) const {
     FwdSqlQuery query(m_database,
-            mixxx::DbConnection::collateLexicographically(
+            muxxx::DbConnection::collateLexicographically(
                     QStringLiteral("SELECT * FROM %1 WHERE %2=:autoDjSource "
                                    "ORDER BY %3")
                             .arg(CRATE_TABLE,
@@ -363,7 +363,7 @@ CrateSelectResult CrateStorage::selectAutoDjCrates(bool autoDjSource) const {
 
 CrateSummarySelectResult CrateStorage::selectCrateSummaries() const {
     FwdSqlQuery query(m_database,
-            mixxx::DbConnection::collateLexicographically(
+            muxxx::DbConnection::collateLexicographically(
                     QStringLiteral("SELECT * FROM %1 ORDER BY %2")
                             .arg(CRATE_SUMMARY_VIEW, CRATETABLE_NAME)));
     if (query.execPrepared()) {
@@ -480,7 +480,7 @@ CrateTrackSelectResult CrateStorage::selectTrackCratesSorted(
 CrateSummarySelectResult CrateStorage::selectCratesWithTrackCount(
         const QList<TrackId>& trackIds) const {
     FwdSqlQuery query(m_database,
-            mixxx::DbConnection::collateLexicographically(
+            muxxx::DbConnection::collateLexicographically(
                     QStringLiteral("SELECT *, "
                                    "(SELECT COUNT(*) FROM %1 WHERE %2.%3 = %1.%4 and "
                                    "%1.%5 in (%9)) AS %6, "

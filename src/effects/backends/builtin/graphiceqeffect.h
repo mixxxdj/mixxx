@@ -12,10 +12,10 @@ class EngineFilterBiquad1HighShelving;
 
 class GraphicEQEffectGroupState : public EffectState {
   public:
-    GraphicEQEffectGroupState(const mixxx::EngineParameters& engineParameters);
+    GraphicEQEffectGroupState(const muxxx::EngineParameters& engineParameters);
     ~GraphicEQEffectGroupState() override;
 
-    void setFilters(mixxx::audio::SampleRate sampleRate);
+    void setFilters(muxxx::audio::SampleRate sampleRate);
 
     EngineFilterBiquad1LowShelving* m_low;
     QList<EngineFilterBiquad1Peaking*> m_bands;
@@ -42,7 +42,7 @@ class GraphicEQEffect : public EffectProcessorImpl<GraphicEQEffectGroupState> {
             GraphicEQEffectGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatureState) override;
 
@@ -55,7 +55,7 @@ class GraphicEQEffect : public EffectProcessorImpl<GraphicEQEffectGroupState> {
     QList<EngineEffectParameterPointer> m_pPotMid;
     EngineEffectParameterPointer m_pPotHigh;
 
-    mixxx::audio::SampleRate m_oldSampleRate;
+    muxxx::audio::SampleRate m_oldSampleRate;
 
     DISALLOW_COPY_AND_ASSIGN(GraphicEQEffect);
 };

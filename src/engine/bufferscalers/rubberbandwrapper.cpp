@@ -42,27 +42,27 @@ namespace {
 ///  | 7        | 1      | 2    |
 ///  | 8        | 1      | 1    |
 
-mixxx::audio::ChannelCount getChannelPerWorker(mixxx::audio::ChannelCount chCount) {
+muxxx::audio::ChannelCount getChannelPerWorker(muxxx::audio::ChannelCount chCount) {
     RubberBandWorkerPool* pPool = RubberBandWorkerPool::instance();
 
     // There should always be a pool set, even if multi threading isn't enabled.
     // This is because multi threading will always be used for stem when
     // possible.
     VERIFY_OR_DEBUG_ASSERT(pPool) {
-        return mixxx::kMaxEngineChannelInputCount;
+        return muxxx::kMaxEngineChannelInputCount;
     }
     auto channelPerWorker = pPool->channelPerWorker();
     // The task count includes all the thread in the pool + the engine thread
     auto maxThreadCount = pPool->maxThreadCount() + 1;
     VERIFY_OR_DEBUG_ASSERT(chCount % channelPerWorker == 0) {
-        return mixxx::kEngineChannelOutputCount;
+        return muxxx::kEngineChannelOutputCount;
     }
     auto numTasks = chCount / channelPerWorker;
     if (numTasks > maxThreadCount) {
         VERIFY_OR_DEBUG_ASSERT(numTasks % maxThreadCount == 0) {
-            return mixxx::kEngineChannelOutputCount;
+            return muxxx::kEngineChannelOutputCount;
         }
-        return mixxx::audio::ChannelCount(chCount / maxThreadCount);
+        return muxxx::audio::ChannelCount(chCount / maxThreadCount);
     }
     return channelPerWorker;
 }
@@ -207,8 +207,8 @@ void RubberBandWrapper::reset() {
 void RubberBandWrapper::clear() {
     m_pInstances.clear();
 }
-void RubberBandWrapper::setup(mixxx::audio::SampleRate sampleRate,
-        mixxx::audio::ChannelCount chCount,
+void RubberBandWrapper::setup(muxxx::audio::SampleRate sampleRate,
+        muxxx::audio::ChannelCount chCount,
         const RubberBandStretcher::Options& opt) {
     // The instance should have been cleared, or not set before
     VERIFY_OR_DEBUG_ASSERT(m_pInstances.size() == 0) {

@@ -30,7 +30,7 @@ VinylControlManager::VinylControlManager(QObject* pParent,
         pSoundManager->registerInput(
                 AudioInput(AudioPathType::VinylControl,
                         0,
-                        mixxx::audio::ChannelCount::stereo(),
+                        muxxx::audio::ChannelCount::stereo(),
                         i),
                 m_pProcessor);
     }
@@ -44,7 +44,7 @@ VinylControlManager::~VinylControlManager() {
     delete m_pProcessor;
 
     // save a bunch of stuff to config
-    // turn off vinyl control so it won't be enabled on load (this is redundant to mixxx.cpp)
+    // turn off vinyl control so it won't be enabled on load (this is redundant to muxxx.cpp)
     for (int i = 0; i < m_iNumConfiguredDecks; ++i) {
         QString group = PlayerManager::groupForDeck(i);
         m_pConfig->setValue(ConfigKey(group, "vinylcontrol_enabled"), false);
@@ -77,7 +77,7 @@ void VinylControlManager::slotNumDecksChanged(double dNumDecks) {
 
     // Complain if we try to create more decks than we can handle.
     if (num_decks > kMaxNumberOfDecks) {
-        qWarning() << "Number of decks increased to " << num_decks << ", but Mixxx only supports "
+        qWarning() << "Number of decks increased to " << num_decks << ", but Muxxx only supports "
                    << kMaxNumberOfDecks << " vinyl inputs.  Decks above the maximum will not have "
                    << " vinyl control";
         num_decks = kMaxNumberOfDecks;
@@ -103,7 +103,7 @@ void VinylControlManager::slotNumDecksChanged(double dNumDecks) {
         ControlObject::set(ConfigKey(group, "vinylcontrol_mode"),
                 m_pConfig->getValue(
                         ConfigKey(VINYL_PREF_KEY, QString("mode_ch%1").arg(i + 1)),
-                        MIXXX_VCMODE_RELATIVE));
+                        MUXXX_VCMODE_RELATIVE));
     }
     m_iNumConfiguredDecks = num_decks;
 }

@@ -5,7 +5,7 @@
 
 #include "util/color/rgbcolor.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class SeratoStoredColor {
   public:
@@ -49,4 +49,4 @@ class SeratoStoredHotcueColor final : public SeratoStoredColor {
     static SeratoStoredHotcueColor fromDisplayedColor(RgbColor::optional_t color);
 };
 
-} // namespace mixxx
+} // namespace muxxx

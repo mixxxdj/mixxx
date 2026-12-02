@@ -9,12 +9,12 @@
 #include "audio/types.h"
 #include "util/types.h"
 
-/// Describes a group of channels, typically a pair for stereo sound in Mixxx.
+/// Describes a group of channels, typically a pair for stereo sound in Muxxx.
 class ChannelGroup {
   public:
-    ChannelGroup(unsigned char channelBase, mixxx::audio::ChannelCount channels);
+    ChannelGroup(unsigned char channelBase, muxxx::audio::ChannelCount channels);
     unsigned char getChannelBase() const;
-    mixxx::audio::ChannelCount getChannelCount() const;
+    muxxx::audio::ChannelCount getChannelCount() const;
     bool clashesWith(const ChannelGroup& other) const;
 
     uint hashValue() const {
@@ -36,7 +36,7 @@ class ChannelGroup {
 
   private:
     unsigned char m_channelBase; // base (first) channel used on device
-    mixxx::audio::ChannelCount m_channels; // number of channels used (s/b 2 in most cases)
+    muxxx::audio::ChannelCount m_channels; // number of channels used (s/b 2 in most cases)
 };
 
 inline bool operator!=(
@@ -68,7 +68,7 @@ public:
       RecordBroadcast,
       Invalid, // if this isn't last bad things will happen -bkgood
   };
-  AudioPath(unsigned char channelBase, mixxx::audio::ChannelCount channels);
+  AudioPath(unsigned char channelBase, muxxx::audio::ChannelCount channels);
   virtual ~AudioPath() = default;
   AudioPathType getType() const;
   ChannelGroup getChannelGroup() const;
@@ -83,11 +83,11 @@ public:
 
   /// Returns the minimum number of channels needed on a sound device for an
   /// AudioPathType.
-  static mixxx::audio::ChannelCount minChannelsForType(AudioPathType type);
+  static muxxx::audio::ChannelCount minChannelsForType(AudioPathType type);
 
   // Returns the maximum number of channels needed on a sound device for an
   // AudioPathType.
-  static mixxx::audio::ChannelCount maxChannelsForType(AudioPathType type);
+  static muxxx::audio::ChannelCount maxChannelsForType(AudioPathType type);
 
   uint hashValue() const {
         // Exclude m_channelGroup from hash value!
@@ -135,13 +135,13 @@ constexpr bool operator==(const AudioPath& lhs,
             std::tie(rhs.m_type, rhs.m_index);
 }
 
-/// A source of audio in Mixxx that is to be output to a group of
+/// A source of audio in Muxxx that is to be output to a group of
 /// channels on an audio interface.
 class AudioOutput : public AudioPath {
   public:
     AudioOutput(AudioPathType type,
             unsigned char channelBase,
-            mixxx::audio::ChannelCount channels,
+            muxxx::audio::ChannelCount channels,
             unsigned char index = 0);
     ~AudioOutput() override = default;
     QDomElement toXML(QDomElement *element) const;
@@ -170,12 +170,12 @@ class AudioOutputBuffer : public AudioOutput {
 };
 
 /// A source of audio at a group of channels on an audio interface
-/// that is be processed in Mixxx.
+/// that is be processed in Muxxx.
 class AudioInput : public AudioPath {
   public:
     AudioInput(AudioPathType type = AudioPathType::Invalid,
             unsigned char channelBase = 0,
-            mixxx::audio::ChannelCount channels = mixxx::audio::ChannelCount(),
+            muxxx::audio::ChannelCount channels = muxxx::audio::ChannelCount(),
             unsigned char index = 0);
     ~AudioInput() override;
     QDomElement toXML(QDomElement *element) const;

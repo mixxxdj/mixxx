@@ -5,14 +5,14 @@ Currently this section is dedicated to display title and artist of the track loa
 import QtQuick 2.14
 import QtQuick.Controls 2.15
 
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 
 Item {
     id: root
 
     required property string group
-    property var deckPlayer: Mixxx.PlayerManager.getPlayer(root.group)
+    property var deckPlayer: Muxxx.PlayerManager.getPlayer(root.group)
     readonly property var currentTrack: deckPlayer.currentTrack
     property bool scrolling: true
 
@@ -50,7 +50,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedControl
 
         group: root.group

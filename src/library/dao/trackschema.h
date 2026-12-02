@@ -32,7 +32,7 @@ const QString LIBRARYTABLE_URL = QStringLiteral("url");
 const QString LIBRARYTABLE_SAMPLERATE = QStringLiteral("samplerate");
 const QString LIBRARYTABLE_WAVESUMMARYHEX = QStringLiteral("wavesummaryhex");
 const QString LIBRARYTABLE_CHANNELS = QStringLiteral("channels");
-const QString LIBRARYTABLE_MIXXXDELETED = QStringLiteral("mixxx_deleted");
+const QString LIBRARYTABLE_MUXXXDELETED = QStringLiteral("muxxx_deleted");
 const QString LIBRARYTABLE_DATETIMEADDED = QStringLiteral("datetime_added");
 const QString LIBRARYTABLE_HEADERPARSED = QStringLiteral("header_parsed");
 const QString LIBRARYTABLE_TIMESPLAYED = QStringLiteral("timesplayed");
@@ -80,9 +80,9 @@ const QString PLAYLISTTRACKSTABLE_DATETIMEADDED = QStringLiteral("pl_datetime_ad
 
 const QString REKORDBOX_ANALYZE_PATH = "analyze_path";
 
-namespace mixxx {
+namespace muxxx {
 namespace trackschema {
 // TableForColumn returns the name of the table that contains the named column.
 QString tableForColumn(const QString& columnName);
 } // namespace trackschema
-} // namespace mixxx
+} // namespace muxxx

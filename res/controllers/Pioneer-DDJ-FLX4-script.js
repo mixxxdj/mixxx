@@ -1,6 +1,6 @@
 // Pioneer-DDJ-FLX4-script.js
 // ****************************************************************************
-// * Mixxx mapping script file for the Pioneer DDJ-FLX4.
+// * Muxxx mapping script file for the Pioneer DDJ-FLX4.
 // * Mostly adapted from the DDJ-400 mapping script
 // * Authors: Warker, nschloe, dj3730, jusko, Robert904
 // ****************************************************************************
@@ -17,7 +17,7 @@
 //      * Sampler Mode
 //      * Keyshift mode
 //
-//  Custom (Mixxx specific mappings):
+//  Custom (Muxxx specific mappings):
 //      * BeatFX: Assigned Effect Unit 1
 //                v FX_SELECT Load next effect.
 //                SHIFT + v FX_SELECT Load previous effect.
@@ -655,7 +655,7 @@ PioneerDDJFLX4.shiftPressed = function(channel, _control, value, _status, _group
 //
 // Tempo sliders
 //
-// The tempo option in Mixxx's deck preferences determine whether down/up
+// The tempo option in Muxxx's deck preferences determine whether down/up
 // increases/decreases the rate. Therefore it must be inverted here so that the
 // UI and the control sliders always move in the same direction.
 //

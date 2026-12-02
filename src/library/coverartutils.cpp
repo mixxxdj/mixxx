@@ -12,7 +12,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("CoverArtUtils");
+muxxx::Logger kLogger("CoverArtUtils");
 
 // The concurrent guessing of cover art in background tasks
 // is enabled, unless it is explicitly disabled during tests!
@@ -44,7 +44,7 @@ QString CoverArtUtils::supportedCoverArtExtensionsRegex() {
 
 //static
 QImage CoverArtUtils::extractEmbeddedCover(
-        mixxx::FileAccess trackFileAccess) {
+        muxxx::FileAccess trackFileAccess) {
     QImage image;
     // Since pTrackMetadataBoth is null, resetMissingTagMetadata
     // has no effect
@@ -103,7 +103,7 @@ CoverInfoRelative CoverArtUtils::selectCoverArtForTrack(
 
 //static
 CoverInfoRelative CoverArtUtils::selectCoverArtForTrack(
-        const mixxx::FileInfo& trackFile,
+        const muxxx::FileInfo& trackFile,
         const QString& albumName,
         const QList<QFileInfo>& covers) {
     CoverInfoRelative coverInfoRelative;
@@ -184,7 +184,7 @@ CoverInfoRelative CoverArtUtils::selectCoverArtForTrack(
 }
 
 CoverInfoRelative CoverInfoGuesser::guessCoverInfo(
-        const mixxx::FileInfo& trackFile,
+        const muxxx::FileInfo& trackFile,
         const QString& albumName,
         const QImage& embeddedCover) {
     if (!embeddedCover.isNull()) {

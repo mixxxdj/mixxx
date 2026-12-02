@@ -54,53 +54,9 @@ if(POLICY CMP0135)
   cmake_policy(SET CMP0135 NEW)
 endif()
 
-if(CMAKE_SYSTEM_NAME STREQUAL Android)
-  if(NOT DEFINED ENV{JAVA_HOME})
-    message(FATAL_ERROR "JAVA_HOME is not set. Did you source the setup file?")
-  endif()
-  if((NOT CMAKE_ANDROID_NDK) AND DEFINED ENV{ANDROID_NDK_HOME})
-    set(CMAKE_ANDROID_NDK "$ENV{ANDROID_NDK_HOME}")
-  endif()
-  set(ANDROID ON)
-  if(DEFINED ENV{QT_ANDROID_KEYSTORE_PATH})
-    set(QT_ANDROID_SIGN_APK ON)
-  endif()
-
-  set(QT_ANDROID_APP_PATH "$<TARGET_FILE:${SOURCE_TARGET}>")
-  set(
-    QT_ANDROID_APP_PACKAGE_SOURCE_ROOT
-    "${CMAKE_SOURCE_DIR}/packaging/android"
-  )
-
-  if((NOT ANDROID_SDK_ROOT) AND DEFINED ENV{ANDROID_SDK})
-    set(ANDROID_SDK_ROOT "$ENV{ANDROID_SDK}")
-  endif()
-  set(ANDROID_ABI arm64-v8a)
-  set(ANDROID_NDK_HOST_SYSTEM_NAME linux-x86_64)
-  set(CMAKE_SYSTEM_VERSION 35) # API level
-  set(ANDROID_PLATFORM "android-${CMAKE_SYSTEM_VERSION}")
-  set(ANDROID_API_VERSION "android-${CMAKE_SYSTEM_VERSION}")
-  set(CMAKE_ANDROID_ARCH_ABI "${ANDROID_ABI}") # or x86_64, armeabi-v7a, etc.
-  set(CMAKE_ANDROID_NDK_TOOLCHAIN_VERSION clang)
-  set(CMAKE_ANDROID_STL_TYPE c++_shared)
-  set(
-    CMAKE_SYSROOT
-    "${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/sysroot"
-  )
-  include_directories(
-    BEFORE
-    SYSTEM
-    "${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/sysroot/usr/include/"
-  )
-  set(
-    CMAKE_LIBRARY_PATH
-    "${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/sysroot/usr/lib/aarch64-linux-android/${CMAKE_SYSTEM_VERSION}/;${CMAKE_LIBRARY_PATH}"
-  )
-endif()
-
 if(
-  (DEFINED ENV{BUILDENV_URL} OR (APPLE AND NOT IOS) OR WIN32 OR ANDROID)
-  AND NOT IS_DIRECTORY "${MIXXX_VCPKG_ROOT}"
+  (DEFINED ENV{BUILDENV_URL} OR (APPLE AND NOT IOS) OR WIN32)
+  AND NOT IS_DIRECTORY "${MUXXX_VCPKG_ROOT}"
 )
   if(NOT DEFINED BUILDENV_BASEPATH)
     if(DEFINED ENV{BUILDENV_BASEPATH})
@@ -248,40 +204,40 @@ function(fatal_error_missing_env)
     if(CMAKE_BUILD_TYPE MATCHES "Debug")
       message(
         FATAL_ERROR
-        "Did you download the Mixxx build environment using `${CMAKE_SOURCE_DIR}/tools/windows_buildenv.bat`?"
+        "Did you download the Muxxx build environment using `${CMAKE_SOURCE_DIR}/tools/windows_buildenv.bat`?"
       )
     else()
       message(
         FATAL_ERROR
-        "Did you download the Mixxx build environment using `${CMAKE_SOURCE_DIR}/tools/windows_release_buildenv.bat` or `${CMAKE_SOURCE_DIR}/tools/windows_buildenv.bat`(includes Debug)?"
+        "Did you download the Muxxx build environment using `${CMAKE_SOURCE_DIR}/tools/windows_release_buildenv.bat` or `${CMAKE_SOURCE_DIR}/tools/windows_buildenv.bat`(includes Debug)?"
       )
     endif()
   elseif(APPLE AND NOT IOS)
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64")
       message(
         FATAL_ERROR
-        "Did you build the Mixxx build environment as described here: https://github.com/mixxxdj/mixxx/wiki/Compiling-dependencies-for-macOS-arm64?"
+        "Did you build the Muxxx build environment as described here: https://github.com/mixxxdj/mixxx/wiki/Compiling-dependencies-for-macOS-arm64?"
       )
     elseif(CMAKE_BUILD_TYPE MATCHES "Debug")
       message(
         FATAL_ERROR
-        "Did you download the Mixxx build environment using `source ${CMAKE_SOURCE_DIR}/tools/macos_buildenv.sh setup`"
+        "Did you download the Muxxx build environment using `source ${CMAKE_SOURCE_DIR}/tools/macos_buildenv.sh setup`"
       )
     else()
       message(
         FATAL_ERROR
-        "Did you download the Mixxx build environment using `source ${CMAKE_SOURCE_DIR}/tools/macos_release_buildenv.sh setup` or `source ${CMAKE_SOURCE_DIR}/tools/macos_buildenv.sh setup` (includes Debug)?"
+        "Did you download the Muxxx build environment using `source ${CMAKE_SOURCE_DIR}/tools/macos_release_buildenv.sh setup` or `source ${CMAKE_SOURCE_DIR}/tools/macos_buildenv.sh setup` (includes Debug)?"
       )
     endif()
-  elseif(UNIX AND NOT APPLE AND NOT ANDROID)
+  elseif(UNIX AND NOT APPLE)
     # Linux, BSD, Solaris, Minix
-    if(DEFINED MIXXX_VCPKG_ROOT)
+    if(DEFINED MUXXX_VCPKG_ROOT)
       # On Linux a vcpkg build environment is currently only used for the
       # AppImage build.  Point the user at the right setup script instead of
       # the generic distro dev-package hint below.
       message(
         FATAL_ERROR
-        "The Mixxx vcpkg build environment is not set up correctly. Download and\n"
+        "The Muxxx vcpkg build environment is not set up correctly. Download and\n"
         "set it up via `source ${CMAKE_SOURCE_DIR}/tools/appimage_buildenv.sh setup`"
       )
     elseif(EXISTS "/etc/debian_version") # exists also on Ubuntu and Mint
@@ -303,12 +259,12 @@ function(fatal_error_missing_env)
   elseif(DEFINED VCPKG_TARGET_TRIPLET)
     message(
       FATAL_ERROR
-      "You are targeting ${VCPKG_TARGET_TRIPLET}, which does not have a prebuilt environment. Please make sure that -DMIXXX_VCPKG_ROOT points to a vcpkg environment containing installed dependencies for ${VCPKG_TARGET_TRIPLET}!"
+      "You are targeting ${VCPKG_TARGET_TRIPLET}, which does not have a prebuilt environment. Please make sure that -DMUXXX_VCPKG_ROOT points to a vcpkg environment containing installed dependencies for ${VCPKG_TARGET_TRIPLET}!"
     )
   else()
     message(
       FATAL_ERROR
-      "You are building for an unknown platform and are missing a build environment. Please set -DVCPKG_TARGET_TRIPLET and make sure that -DMIXXX_VCPKG_ROOT points to a vcpkg environment containing installed dependencies for your target platform!"
+      "You are building for an unknown platform and are missing a build environment. Please set -DVCPKG_TARGET_TRIPLET and make sure that -DMUXXX_VCPKG_ROOT points to a vcpkg environment containing installed dependencies for your target platform!"
     )
   endif()
 endfunction()
@@ -322,7 +278,7 @@ if(UNIX AND NOT APPLE)
   if(UNAME_R MATCHES ".*[Mm]icrosoft.*" OR UNAME_R MATCHES ".*WSL.*")
     message(
       FATAL_ERROR
-      "Building on Windows Subsystem for Linux (WSL) is not supported. If you want to build Mixxx from command line on Windows, you need to use the \"x64 Native Tools Command Prompt for VS 2022\"!"
+      "Building on Windows Subsystem for Linux (WSL) is not supported. If you want to build Muxxx from command line on Windows, you need to use the \"x64 Native Tools Command Prompt for VS 2022\"!"
     )
   endif()
 endif()
@@ -345,93 +301,93 @@ if(WIN32)
   endif()
 endif()
 
-# We use here ENV{MIXXX_VCPKG_ROOT} as a workaround to find the overlay folders
+# We use here ENV{MUXXX_VCPKG_ROOT} as a workaround to find the overlay folders
 # in manifest mode https://github.com/microsoft/vcpkg/issues/12289.
 # Note: VCPKG_ROOT, the default location for the vcpkg cli tool is later
 # adjusted by CMAKE_TOOLCHAIN_FILE.
-if(DEFINED ENV{MIXXX_VCPKG_ROOT} AND NOT DEFINED MIXXX_VCPKG_ROOT)
-  set(MIXXX_VCPKG_ROOT "$ENV{MIXXX_VCPKG_ROOT}")
+if(DEFINED ENV{MUXXX_VCPKG_ROOT} AND NOT DEFINED MUXXX_VCPKG_ROOT)
+  set(MUXXX_VCPKG_ROOT "$ENV{MUXXX_VCPKG_ROOT}")
 endif()
 
-if(DEFINED MIXXX_VCPKG_ROOT)
-  # Validate MIXXX_VCPKG_ROOT points to a vcpkg root to avoid confusing follow-up errors.
-  set(_vcpkg_toolchain "${MIXXX_VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
+if(DEFINED MUXXX_VCPKG_ROOT)
+  # Validate MUXXX_VCPKG_ROOT points to a vcpkg root to avoid confusing follow-up errors.
+  set(_vcpkg_toolchain "${MUXXX_VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
   if(NOT EXISTS "${_vcpkg_toolchain}")
     file(TO_NATIVE_PATH "${_vcpkg_toolchain}" _vcpkg_toolchain_native)
     message(
       STATUS
-      "MIXXX_VCPKG_ROOT was set to \"${MIXXX_VCPKG_ROOT}\", but this is not a valid vcpkg root.\n"
+      "MUXXX_VCPKG_ROOT was set to \"${MUXXX_VCPKG_ROOT}\", but this is not a valid vcpkg root.\n"
       "Expected to find: ${_vcpkg_toolchain_native}\n"
-      "Please set MIXXX_VCPKG_ROOT to the vcpkg root directory, the folder containing the vcpkg tool (vcpkg.exe on Windows)."
+      "Please set MUXXX_VCPKG_ROOT to the vcpkg root directory, the folder containing the vcpkg tool (vcpkg.exe on Windows)."
     )
     fatal_error_missing_env()
   endif()
 
   if(
-    EXISTS "${MIXXX_VCPKG_ROOT}/overlay/ports"
-    OR NOT EXISTS "${MIXXX_VCPKG_ROOT}/ports"
+    EXISTS "${MUXXX_VCPKG_ROOT}/overlay/ports"
+    OR NOT EXISTS "${MUXXX_VCPKG_ROOT}/ports"
   )
-    # MIXXX_VCPKG_ROOT points to our vcpkg environment
+    # MUXXX_VCPKG_ROOT points to our vcpkg environment
     # and we configure the CMAKE_TOOLCHAIN_FILE and overlays accordingly
-    message(STATUS "Using MIXXX_VCPKG_ROOT: ${MIXXX_VCPKG_ROOT}")
+    message(STATUS "Using MUXXX_VCPKG_ROOT: ${MUXXX_VCPKG_ROOT}")
   else()
     message(
       STATUS
-      "MIXXX_VCPKG_ROOT not correct (missing ${MIXXX_VCPKG_ROOT}/overlay/ports)"
+      "MUXXX_VCPKG_ROOT not correct (missing ${MUXXX_VCPKG_ROOT}/overlay/ports)"
     )
     fatal_error_missing_env()
   endif()
 
   if(NOT DEFINED VCPKG_OVERLAY_PORTS)
     # required for manifest mode
-    set(VCPKG_OVERLAY_PORTS "${MIXXX_VCPKG_ROOT}/overlay/ports")
+    set(VCPKG_OVERLAY_PORTS "${MUXXX_VCPKG_ROOT}/overlay/ports")
     if(APPLE)
-      list(APPEND VCPKG_OVERLAY_PORTS "${MIXXX_VCPKG_ROOT}/overlay/osx")
+      list(APPEND VCPKG_OVERLAY_PORTS "${MUXXX_VCPKG_ROOT}/overlay/osx")
     elseif(WIN32)
-      list(APPEND VCPKG_OVERLAY_PORTS "${MIXXX_VCPKG_ROOT}/overlay/windows")
+      list(APPEND VCPKG_OVERLAY_PORTS "${MUXXX_VCPKG_ROOT}/overlay/windows")
     endif()
   endif()
 
   if(NOT DEFINED VCPKG_OVERLAY_TRIPLETS)
     # required for manifest mode
-    set(VCPKG_OVERLAY_TRIPLETS "${MIXXX_VCPKG_ROOT}/overlay/triplets")
+    set(VCPKG_OVERLAY_TRIPLETS "${MUXXX_VCPKG_ROOT}/overlay/triplets")
   endif()
 
   if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
     set(
       CMAKE_TOOLCHAIN_FILE
-      "${MIXXX_VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+      "${MUXXX_VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
       CACHE STRING
       ""
     )
   endif()
 endif()
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND DEFINED MIXXX_VCPKG_ROOT)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND DEFINED MUXXX_VCPKG_ROOT)
   # The Linux buildenvs are built on the glibc-2.28 Rocky 8 floor.  A host with
   # an older glibc cannot run them, so fail at configure time with a clear
   # message instead of a confusing link or load error.  A newer host is fine:
   # the glibc __exp_finite shims below cover the known case of linking the
   # 2.28-built SoundTouch on a newer glibc.
-  set(MIXXX_BUILDENV_GLIBC_FLOOR 2.28)
+  set(MUXXX_BUILDENV_GLIBC_FLOOR 2.28)
   execute_process(
     COMMAND ldd --version
-    OUTPUT_VARIABLE MIXXX_LDD_VERSION
+    OUTPUT_VARIABLE MUXXX_LDD_VERSION
     OUTPUT_STRIP_TRAILING_WHITESPACE
   )
-  if(MIXXX_LDD_VERSION MATCHES "GLIBC ([0-9]+\\.[0-9]+)")
-    set(MIXXX_HOST_GLIBC "${CMAKE_MATCH_1}")
-    if(MIXXX_HOST_GLIBC VERSION_LESS MIXXX_BUILDENV_GLIBC_FLOOR)
+  if(MUXXX_LDD_VERSION MATCHES "GLIBC ([0-9]+\\.[0-9]+)")
+    set(MUXXX_HOST_GLIBC "${CMAKE_MATCH_1}")
+    if(MUXXX_HOST_GLIBC VERSION_LESS MUXXX_BUILDENV_GLIBC_FLOOR)
       message(
         FATAL_ERROR
-        "The vcpkg buildenv requires glibc ${MIXXX_BUILDENV_GLIBC_FLOOR}, "
-        "but the host provides ${MIXXX_HOST_GLIBC}. Build inside a container "
+        "The vcpkg buildenv requires glibc ${MUXXX_BUILDENV_GLIBC_FLOOR}, "
+        "but the host provides ${MUXXX_HOST_GLIBC}. Build inside a container "
         "matching the buildenv base (rockylinux:8) instead."
       )
     else()
       message(
         STATUS
-        "Host glibc ${MIXXX_HOST_GLIBC} >= buildenv floor ${MIXXX_BUILDENV_GLIBC_FLOOR}"
+        "Host glibc ${MUXXX_HOST_GLIBC} >= buildenv floor ${MUXXX_BUILDENV_GLIBC_FLOOR}"
       )
     endif()
   endif()
@@ -463,9 +419,9 @@ endif()
 # Set a default build type if none was specified
 # See https://blog.kitware.com/cmake-and-the-default-build-type/ for details.
 set(default_build_type "RelWithDebInfo")
-if(EXISTS "${CMAKE_SOURCE_DIR}/.git" AND NOT WIN32 AND NOT ANDROID)
-  # On Windows and Android, Debug builds are linked to unoptimized libs
-  # generating unusable slow Mixxx builds.
+if(EXISTS "${CMAKE_SOURCE_DIR}/.git" AND NOT WIN32)
+  # On Windows, Debug builds are linked to unoptimized libs
+  # generating unusable slow Muxxx builds.
   set(default_build_type "Debug")
 endif()
 
@@ -498,31 +454,31 @@ endif()
 include(CMakeDependentOption)
 
 option(
-  MIXXX_APPIMAGE
+  MUXXX_APPIMAGE
   "Build for AppImage distribution (install AppImage-specific desktop file)"
   OFF
 )
 # Auto-detect AppImage builds in both directions, so the two flags do not
 # need to be passed independently:
 #   cmake -DCPACK_GENERATOR=AppImage  -> enables the AppImage install rules
-#   cmake -DMIXXX_APPIMAGE=ON         -> cpack defaults to the AppImage generator
+#   cmake -DMUXXX_APPIMAGE=ON         -> cpack defaults to the AppImage generator
 if(CPACK_GENERATOR MATCHES "AppImage")
-  set(MIXXX_APPIMAGE ON CACHE BOOL "" FORCE)
+  set(MUXXX_APPIMAGE ON CACHE BOOL "" FORCE)
 endif()
-if(MIXXX_APPIMAGE AND NOT DEFINED CPACK_GENERATOR)
+if(MUXXX_APPIMAGE AND NOT DEFINED CPACK_GENERATOR)
   set(CPACK_GENERATOR "AppImage" CACHE STRING "Package generator")
 endif()
 # mold 1.0.3 emits a .rela.dyn layout the dynamic loader cannot process,
 # which made the AppImage fail to start (verified fixed in mold 2.42).
 # Use the default linker for AppImage builds; users can still opt in
 # explicitly with -DMOLD_SUPPORT=ON.
-if(MIXXX_APPIMAGE OR CPACK_GENERATOR MATCHES "AppImage")
+if(MUXXX_APPIMAGE OR CPACK_GENERATOR MATCHES "AppImage")
   set(MOLD_SUPPORT OFF CACHE BOOL "Use 'mold' for linking")
 endif()
 set(QOPENGL ON CACHE INTERNAL "Forced ON")
 
 if(QOPENGL)
-  add_compile_definitions(MIXXX_USE_QOPENGL)
+  add_compile_definitions(MUXXX_USE_QOPENGL)
 endif()
 
 if(VCPKG_TARGET_TRIPLET MATCHES "^wasm(32|64)-emscripten")
@@ -607,14 +563,14 @@ elseif(APPLE)
   endif()
 endif()
 
-project(mixxx VERSION 2.7.0 LANGUAGES C CXX)
+project(muxxx VERSION 2.7.0 LANGUAGES C CXX)
 # Work around missing version suffixes support https://gitlab.kitware.com/cmake/cmake/-/issues/16716
-set(MIXXX_VERSION_PRERELEASE "alpha") # set to "alpha" "beta" or ""
+set(MUXXX_VERSION_PRERELEASE "alpha") # set to "alpha" "beta" or ""
 
 set(CMAKE_PROJECT_HOMEPAGE_URL "https://www.mixxx.org")
 set(
   CMAKE_PROJECT_DESCRIPTION
-  "Mixxx is Free DJ software that gives you everything you need to perform live mixes."
+  "Muxxx is Free DJ software that gives you everything you need to perform live mixes."
 )
 
 # Used for force control of color output
@@ -684,7 +640,7 @@ if(MSVC)
     message(
       FATAL_ERROR
       "MSVC_TOOLSET_VERSION is ${MSVC_TOOLSET_VERSION}.\n"
-      "Mixxx requires the Microsoft Visual C++ Redistributable toolset of version 143 (VS2022) or greater, "
+      "Muxxx requires the Microsoft Visual C++ Redistributable toolset of version 143 (VS2022) or greater, "
       "as the VCPKG buildenv is built with this version.\n"
       "Please use the Visual Studio 2022 toolset therefore!"
     )
@@ -823,7 +779,7 @@ if(MSVC)
     # unless link time code generation (like CMAKE_INTERPROCEDURAL_OPTIMIZATION) is used, which is contrary to incremental linking.
 
     if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-      # Optimize Debug Builds as well, to have "normal" behavior of Mixxx during development
+      # Optimize Debug Builds as well, to have "normal" behavior of Muxxx during development
       string(REPLACE "/Od" "" CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
       string(REPLACE "/Od" "" CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS}")
       string(REPLACE "/Ob0" "" CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
@@ -1116,7 +1072,7 @@ else()
   default_option(
     CCACHE_SUPPORT
     "Enable ccache support"
-    "CCACHE_EXECUTABLE;NOT ANDROID"
+    "CCACHE_EXECUTABLE"
   )
 
   if(NOT DEFINED CMAKE_DISABLE_PRECOMPILE_HEADERS)
@@ -1188,7 +1144,7 @@ if(NOT MSVC)
     "Use 'mold' for linking"
     "MOLD_FUSE_FOUND OR MOLD_SYMLINK_FOUND"
   )
-  if(MOLD_SUPPORT AND NOT ANDROID)
+  if(MOLD_SUPPORT)
     if(MOLD_FUSE_FOUND)
       message(STATUS "Selecting mold as linker")
       add_link_options("-fuse-ld=mold")
@@ -1254,12 +1210,12 @@ set(
   CLANG_TIDY
   ""
   CACHE STRING
-  "CMAKE_CXX_CLANG_TIDY equivalent that only applies to mixxx sources, not bundled dependencies"
+  "CMAKE_CXX_CLANG_TIDY equivalent that only applies to muxxx sources, not bundled dependencies"
 )
 
-# Mixxx itself
+# Muxxx itself
 add_library(
-  mixxx-lib
+  muxxx-lib
   STATIC
   EXCLUDE_FROM_ALL
   src/analyzer/analyzerbeats.cpp
@@ -1341,7 +1297,7 @@ add_library(
   src/controllers/scripting/legacy/scriptconnectionjsproxy.cpp
   src/controllers/softtakeover.cpp
   src/coreservices.cpp
-  src/database/mixxxdb.cpp
+  src/database/muxxxdb.cpp
   src/database/schemamanager.cpp
   src/dialog/dlgabout.cpp
   src/dialog/dlgaboutdlg.ui
@@ -1537,7 +1493,7 @@ add_library(
   src/library/missing_hidden/dlgmissing.ui
   src/library/missing_hidden/hiddentablemodel.cpp
   src/library/missing_hidden/missingtablemodel.cpp
-  src/library/mixxxlibraryfeature.cpp
+  src/library/muxxxlibraryfeature.cpp
   src/library/overviewcache.cpp
   src/library/parser.cpp
   src/library/parsercsv.cpp
@@ -1601,8 +1557,8 @@ add_library(
   src/mixer/previewdeck.cpp
   src/mixer/sampler.cpp
   src/mixer/samplerbank.cpp
-  src/mixxxapplication.cpp
-  src/mixxxmainwindow.cpp
+  src/muxxxapplication.cpp
+  src/muxxxmainwindow.cpp
   src/musicbrainz/chromaprinter.cpp
   src/musicbrainz/crc.cpp
   src/musicbrainz/gzip.cpp
@@ -1919,9 +1875,9 @@ add_library(
   src/controllers/scripting/javascriptplayerproxy.cpp
   src/controllers/scripting/javascriptplayerproxy.h
 )
-set(MIXXX_COMMON_PRECOMPILED_HEADER src/util/assert.h)
+set(MUXXX_COMMON_PRECOMPILED_HEADER src/util/assert.h)
 set(
-  MIXXX_LIB_PRECOMPILED_HEADER
+  MUXXX_LIB_PRECOMPILED_HEADER
   src/audio/frame.h
   src/audio/signalinfo.h
   src/audio/streaminfo.h
@@ -2074,7 +2030,7 @@ set(
 )
 if(QOPENGL)
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/shaders/endoftrackshader.cpp
       src/shaders/slipmodeshader.cpp
@@ -2112,7 +2068,7 @@ if(QOPENGL)
   )
 else()
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/waveform/renderers/qtvsynctestrenderer.cpp
       src/waveform/renderers/qtwaveformrendererfilteredsignal.cpp
@@ -2134,16 +2090,16 @@ set_source_files_properties(
 )
 
 set_target_properties(
-  mixxx-lib
+  muxxx-lib
   PROPERTIES AUTOMOC ON AUTOUIC ON CXX_CLANG_TIDY "${CLANG_TIDY}"
 )
 target_include_directories(
-  mixxx-lib
+  muxxx-lib
   PUBLIC src "${CMAKE_CURRENT_BINARY_DIR}/src"
 )
 if(UNIX AND NOT APPLE)
-  target_sources(mixxx-lib PRIVATE src/util/rlimit.cpp)
-  set(MIXXX_SETTINGS_PATH ".mixxx/")
+  target_sources(muxxx-lib PRIVATE src/util/rlimit.cpp)
+  set(MUXXX_SETTINGS_PATH ".muxxx/")
 endif()
 
 if(APPLE)
@@ -2153,34 +2109,34 @@ if(APPLE)
   # This frees us from having to worry about memory management when interfacing
   # with Apple frameworks (e.g. as in itunesmacosimporter.mm) since the compiler
   # will automatically insert retain/release calls on Objective-C objects.
-  target_compile_options(mixxx-lib PUBLIC -fobjc-arc)
+  target_compile_options(muxxx-lib PUBLIC -fobjc-arc)
 
   # Disable deprecation warnings for OpenGL on macOS as we won't switch to
   # Apple's Metal API in the foreseeable future.
-  target_compile_definitions(mixxx-lib PUBLIC GL_SILENCE_DEPRECATION)
+  target_compile_definitions(muxxx-lib PUBLIC GL_SILENCE_DEPRECATION)
 
-  target_sources(mixxx-lib PRIVATE src/util/appleosversion.mm)
+  target_sources(muxxx-lib PRIVATE src/util/appleosversion.mm)
 
   if(IOS)
     target_sources(
-      mixxx-lib
+      muxxx-lib
       PRIVATE src/soundio/soundmanagerios.mm src/util/screensaverios.mm
     )
 
     option(IOS_ITUNES_LIBRARY "Native iOS music library integration" ON)
     if(IOS_ITUNES_LIBRARY)
       target_sources(
-        mixxx-lib
+        muxxx-lib
         PRIVATE
           src/library/itunes/itunesiosassetexporter.mm
           src/library/itunes/itunesiosimporter.mm
           src/library/itunes/itunesiostrackresolver.cpp
       )
-      target_link_libraries(mixxx-lib PRIVATE "-weak_framework MediaPlayer")
-      target_compile_definitions(mixxx-lib PUBLIC __IOS_ITUNES_LIBRARY__)
+      target_link_libraries(muxxx-lib PRIVATE "-weak_framework MediaPlayer")
+      target_compile_definitions(muxxx-lib PUBLIC __IOS_ITUNES_LIBRARY__)
     endif()
   else()
-    target_sources(mixxx-lib PRIVATE src/util/darkappearance.mm)
+    target_sources(muxxx-lib PRIVATE src/util/darkappearance.mm)
 
     option(
       MACOS_ITUNES_LIBRARY
@@ -2189,18 +2145,18 @@ if(APPLE)
     )
     if(MACOS_ITUNES_LIBRARY)
       target_sources(
-        mixxx-lib
+        muxxx-lib
         PRIVATE src/library/itunes/itunesmacosimporter.mm
       )
-      target_link_libraries(mixxx-lib PRIVATE "-weak_framework iTunesLibrary")
-      target_compile_definitions(mixxx-lib PUBLIC __MACOS_ITUNES_LIBRARY__)
+      target_link_libraries(muxxx-lib PRIVATE "-weak_framework iTunesLibrary")
+      target_compile_definitions(muxxx-lib PUBLIC __MACOS_ITUNES_LIBRARY__)
     endif()
   endif()
 
   option(AU_EFFECTS "Audio Unit (AU) effects integration" ON)
   if(AU_EFFECTS)
     target_sources(
-      mixxx-lib
+      muxxx-lib
       PRIVATE
         src/effects/backends/audiounit/audiounitbackend.mm
         src/effects/backends/audiounit/audiounitmanager.mm
@@ -2208,10 +2164,10 @@ if(APPLE)
         src/effects/backends/audiounit/audiounitmanifest.mm
     )
     target_link_libraries(
-      mixxx-lib
+      muxxx-lib
       PRIVATE "-weak_framework AudioToolbox" "-weak_framework AVFAudio"
     )
-    target_compile_definitions(mixxx-lib PUBLIC __AU_EFFECTS__)
+    target_compile_definitions(muxxx-lib PUBLIC __AU_EFFECTS__)
   endif()
 endif()
 
@@ -2219,32 +2175,32 @@ if(EMSCRIPTEN)
   # We need asyncify to support asynchronous calls (e.g. QDialog::exec)
   # when targeting Emscripten/WebAssembly.
   # See https://doc.qt.io/qt-6/wasm.html#asyncify
-  target_link_options(mixxx-lib PUBLIC -sASYNCIFY)
+  target_link_options(muxxx-lib PUBLIC -sASYNCIFY)
 endif()
 
 # QML Debugging
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-  target_compile_definitions(mixxx-lib PUBLIC QT_QML_DEBUG)
+  target_compile_definitions(muxxx-lib PUBLIC QT_QML_DEBUG)
   message(
     STATUS
-    "Enabling QML Debugging! This poses a security risk as Mixxx will open a TCP port for debugging"
+    "Enabling QML Debugging! This poses a security risk as Muxxx will open a TCP port for debugging"
   )
 endif()
 
 option(WARNINGS_PEDANTIC "Let the compiler show even more warnings" OFF)
 if(MSVC)
   if(WARNINGS_PEDANTIC)
-    target_compile_options(mixxx-lib PUBLIC /W4)
+    target_compile_options(muxxx-lib PUBLIC /W4)
   else()
     target_compile_options(
-      mixxx-lib
+      muxxx-lib
       PUBLIC
         /W3 # Warning Level 3 (production quality)
         /wd4200 # C4200: nonstandard extension used: zero-sized array in struct/union
       # Note: Even with CMAKE_C_STANDARD = 99 MSVC does not complain about C99 flexible array members
     )
     target_compile_definitions(
-      mixxx-lib
+      muxxx-lib
       PUBLIC
         _SILENCE_CXX17_ITERATOR_BASE_CLASS_DEPRECATION_WARNING
         _CRT_SECURE_NO_WARNINGS
@@ -2253,7 +2209,7 @@ if(MSVC)
 else()
   # TODO: Add -Wtrampolines, not yet supported by clazy
   target_compile_options(
-    mixxx-lib
+    muxxx-lib
     PUBLIC
       -Wall
       -Wextra
@@ -2266,18 +2222,18 @@ else()
       -Wundef
   )
   if(WARNINGS_PEDANTIC)
-    target_compile_options(mixxx-lib PUBLIC -pedantic)
+    target_compile_options(muxxx-lib PUBLIC -pedantic)
   endif()
 endif()
 
 option(INFO_VECTORIZE "Let the compiler show vectorized loops" OFF)
 if(INFO_VECTORIZE)
   if(MSVC)
-    target_compile_options(mixxx-lib PUBLIC /Qvec-report:1)
+    target_compile_options(muxxx-lib PUBLIC /Qvec-report:1)
   elseif(GNU_GCC)
-    target_compile_options(mixxx-lib PUBLIC -fopt-info-vec-optimized)
+    target_compile_options(muxxx-lib PUBLIC -fopt-info-vec-optimized)
   elseif(LLVM_CLANG)
-    target_compile_options(mixxx-lib PUBLIC -Rpass=loop-vectorize)
+    target_compile_options(muxxx-lib PUBLIC -Rpass=loop-vectorize)
   else()
     message(STATUS "INFO_VECTORIZE not implemented for this compiler.")
   endif()
@@ -2287,14 +2243,14 @@ option(RELATIVE_MACRO_PATHS "Relativize __FILE__ paths" ON)
 if(RELATIVE_MACRO_PATHS)
   if(NOT MSVC)
     target_compile_options(
-      mixxx-lib
+      muxxx-lib
       PUBLIC "-fmacro-prefix-map=${CMAKE_SOURCE_DIR}=."
     )
   endif()
 endif()
 
 option(WARNINGS_FATAL "Fail if compiler generates a warning" OFF)
-macro(mixxx_target_warnings_fatal target scope)
+macro(muxxx_target_warnings_fatal target scope)
   if(WARNINGS_FATAL)
     if(MSVC)
       target_compile_options(${target} ${scope} /WX)
@@ -2304,15 +2260,15 @@ macro(mixxx_target_warnings_fatal target scope)
   endif()
 endmacro()
 
-mixxx_target_warnings_fatal(mixxx-lib PUBLIC)
+muxxx_target_warnings_fatal(muxxx-lib PUBLIC)
 
 target_compile_definitions(
-  mixxx-lib
+  muxxx-lib
   PUBLIC
     "${CMAKE_SYSTEM_PROCESSOR}"
-    $<$<CONFIG:Debug>:MIXXX_BUILD_DEBUG>
-    $<$<CONFIG:Debug>:MIXXX_DEBUG_ASSERTIONS_ENABLED>
-    $<$<NOT:$<CONFIG:Debug>>:MIXXX_BUILD_RELEASE>
+    $<$<CONFIG:Debug>:MUXXX_BUILD_DEBUG>
+    $<$<CONFIG:Debug>:MUXXX_DEBUG_ASSERTIONS_ENABLED>
+    $<$<NOT:$<CONFIG:Debug>>:MUXXX_BUILD_RELEASE>
 )
 
 # Mac-specific options
@@ -2334,104 +2290,102 @@ cmake_dependent_option(
   OFF
 )
 if(MACAPPSTORE)
-  target_compile_definitions(mixxx-lib PUBLIC __MACAPPSTORE__)
+  target_compile_definitions(muxxx-lib PUBLIC __MACAPPSTORE__)
 endif()
 
 # Windows-specific options
 if(WIN32)
   # https://docs.microsoft.com/en-us/cpp/porting/modifying-winver-and-win32-winnt
   # _WIN32_WINNT_WIN7 = 0x0601
-  target_compile_definitions(mixxx-lib PUBLIC WINVER=0x0601)
-  target_compile_definitions(mixxx-lib PUBLIC _WIN32_WINNT=0x0601)
+  target_compile_definitions(muxxx-lib PUBLIC WINVER=0x0601)
+  target_compile_definitions(muxxx-lib PUBLIC _WIN32_WINNT=0x0601)
   if(MSVC)
-    target_compile_definitions(mixxx-lib PUBLIC _USE_MATH_DEFINES)
+    target_compile_definitions(muxxx-lib PUBLIC _USE_MATH_DEFINES)
   endif()
 endif()
 
 #
 # Installation directories
 #
-set(MIXXX_INSTALL_BINDIR ".")
-set(MIXXX_INSTALL_DATADIR ".")
-set(MIXXX_INSTALL_DOCDIR "./doc")
-set(MIXXX_INSTALL_LICENSEDIR "./doc")
+set(MUXXX_INSTALL_BINDIR ".")
+set(MUXXX_INSTALL_DATADIR ".")
+set(MUXXX_INSTALL_DOCDIR "./doc")
+set(MUXXX_INSTALL_LICENSEDIR "./doc")
 if(APPLE AND MACOS_BUNDLE)
-  set(MIXXX_INSTALL_BINDIR "${CMAKE_INSTALL_BINDIR}")
+  set(MUXXX_INSTALL_BINDIR "${CMAKE_INSTALL_BINDIR}")
   set(
     MACOS_BUNDLE_NAME
-    Mixxx
+    Muxxx
     CACHE STRING
     "The macOS app bundle and executable name"
   )
   set(
     MACOS_BUNDLE_IDENTIFIER
-    org.mixxx.mixxx
+    org.muxxx.muxxx
     CACHE STRING
     "The macOS app bundle identifier"
   )
-  set(MIXXX_INSTALL_PREFIX "${MACOS_BUNDLE_NAME}.app")
-  set(MIXXX_INSTALL_DATADIR "${MIXXX_INSTALL_PREFIX}/Contents/Resources")
-  set(MIXXX_INSTALL_DOCDIR "${MIXXX_INSTALL_DATADIR}")
-  set(MIXXX_INSTALL_LICENSEDIR "${MIXXX_INSTALL_DATADIR}/licenses")
+  set(MUXXX_INSTALL_PREFIX "${MACOS_BUNDLE_NAME}.app")
+  set(MUXXX_INSTALL_DATADIR "${MUXXX_INSTALL_PREFIX}/Contents/Resources")
+  set(MUXXX_INSTALL_DOCDIR "${MUXXX_INSTALL_DATADIR}")
+  set(MUXXX_INSTALL_LICENSEDIR "${MUXXX_INSTALL_DATADIR}/licenses")
 elseif(APPLE AND IOS)
-  set(MIXXX_INSTALL_BINDIR "${CMAKE_INSTALL_BINDIR}")
+  set(MUXXX_INSTALL_BINDIR "${CMAKE_INSTALL_BINDIR}")
   set(
     IOS_BUNDLE_NAME
-    Mixxx
+    Muxxx
     CACHE STRING
     "The iOS app bundle and executable name"
   )
   set(
     IOS_BUNDLE_IDENTIFIER
-    org.mixxx.mixxx
+    org.muxxx.muxxx
     CACHE STRING
     "The iOS app bundle identifier"
   )
 elseif(UNIX)
-  set(MIXXX_INSTALL_BINDIR "${CMAKE_INSTALL_BINDIR}")
-  set(MIXXX_INSTALL_DATADIR "${CMAKE_INSTALL_DATADIR}/${CMAKE_PROJECT_NAME}")
-  set(MIXXX_INSTALL_DOCDIR "${CMAKE_INSTALL_DOCDIR}")
-  set(MIXXX_INSTALL_LICENSEDIR "${CMAKE_INSTALL_DOCDIR}")
+  set(MUXXX_INSTALL_BINDIR "${CMAKE_INSTALL_BINDIR}")
+  set(MUXXX_INSTALL_DATADIR "${CMAKE_INSTALL_DATADIR}/${CMAKE_PROJECT_NAME}")
+  set(MUXXX_INSTALL_DOCDIR "${CMAKE_INSTALL_DOCDIR}")
+  set(MUXXX_INSTALL_LICENSEDIR "${CMAKE_INSTALL_DOCDIR}")
 endif()
 
 if(WIN32)
-  target_compile_definitions(mixxx-lib PUBLIC __WINDOWS__)
+  target_compile_definitions(muxxx-lib PUBLIC __WINDOWS__)
 
   # Helps prevent duplicate symbols
-  target_compile_definitions(mixxx-lib PUBLIC _ATL_MIN_CRT)
+  target_compile_definitions(muxxx-lib PUBLIC _ATL_MIN_CRT)
 
-  # Need this on Windows until we have UTF16 support in Mixxx use stl min max
+  # Need this on Windows until we have UTF16 support in Muxxx use stl min max
   # defines
   # http://connect.microsoft.com/VisualStudio/feedback/details/553420/std-cpp-
   # max-and-std-cpp-min-not-available-in-visual-c-2010
-  target_compile_definitions(mixxx-lib PUBLIC NOMINMAX UNICODE)
+  target_compile_definitions(muxxx-lib PUBLIC NOMINMAX UNICODE)
 
   # shoutidjc/shout.h checks for WIN32 to see if we are on Windows.
-  target_compile_definitions(mixxx-lib PUBLIC WIN32)
+  target_compile_definitions(muxxx-lib PUBLIC WIN32)
 
-  target_link_libraries(mixxx-lib PRIVATE comctl32 shell32)
+  target_link_libraries(muxxx-lib PRIVATE comctl32 shell32)
 
   if(MSVC)
-    target_link_options(mixxx-lib PUBLIC /entry:mainCRTStartup)
+    target_link_options(muxxx-lib PUBLIC /entry:mainCRTStartup)
     # Force MSVS to generate a manifest (MSVC2010)
-    target_link_options(mixxx-lib PUBLIC /manifest)
+    target_link_options(muxxx-lib PUBLIC /manifest)
   endif()
 elseif(UNIX)
   if(APPLE)
-    target_compile_definitions(mixxx-lib PUBLIC __APPLE__)
-  elseif(ANDROID)
-    target_compile_definitions(mixxx-lib PUBLIC __ANDROID__)
+    target_compile_definitions(muxxx-lib PUBLIC __APPLE__)
   else()
-    target_compile_definitions(mixxx-lib PUBLIC __UNIX__)
+    target_compile_definitions(muxxx-lib PUBLIC __UNIX__)
     if(CMAKE_SYSTEM_NAME STREQUAL Linux)
-      target_compile_definitions(mixxx-lib PUBLIC __LINUX__)
+      target_compile_definitions(muxxx-lib PUBLIC __LINUX__)
     elseif(CMAKE_SYSTEM_NAME MATCHES "^.*BSD$")
-      target_compile_definitions(mixxx-lib PUBLIC __BSD__)
+      target_compile_definitions(muxxx-lib PUBLIC __BSD__)
     endif()
   endif()
 endif()
 
-# The mixxx executable
+# The muxxx executable
 find_package(Qt6 COMPONENTS Core) # For Qt Core cmake functions
 # This is the first package form the environment, if this fails give hints how to install the environment
 if(NOT Qt6_FOUND)
@@ -2447,7 +2401,7 @@ cmake_dependent_option(
   OFF
 )
 if(QML)
-  add_compile_definitions(MIXXX_USE_QML)
+  add_compile_definitions(MUXXX_USE_QML)
 else()
   message(STATUS "Building without QML")
 endif()
@@ -2456,93 +2410,21 @@ endif()
 # below that takes care of the correct object order in the resulting binary
 # According to https://doc.qt.io/qt-6/qt-finalize-target.html it is importand for
 # builds with Qt < 3.21
-if(ANDROID)
-  target_compile_definitions(
-    mixxx-lib
-    PUBLIC __STDC_CONSTANT_MACROS __STDC_LIMIT_MACROS __STDC_FORMAT_MACROS
-  )
-  set_property(TARGET mixxx-lib PROPERTY ANDROID_ABIS "arm64-v8a")
-  target_compile_definitions(mixxx-lib PUBLIC ANDROID_PACKAGE_NAME="org.mixxx")
-  qt_add_executable(mixxx src/main.cpp MANUAL_FINALIZATION)
-  set_property(
-    TARGET mixxx
-    PROPERTY
-      QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/packaging/android"
-  )
-  set_target_properties(mixxx PROPERTIES QT_ANDROID_ABIS "${ANDROID_ABI}")
-  set_target_properties(mixxx PROPERTIES QT_ANDROID_PACKAGE_NAME "org.mixxx")
-  set_target_properties(
-    mixxx
-    PROPERTIES QT_ANDROID_VERSION_NAME "${MIXXX_VERSION}"
-  )
-  set_target_properties(
-    mixxx
-    PROPERTIES
-      QT_ANDROID_APPLICATION_ARGUMENTS "--qml --log-level debug --developer"
-  )
-  qt_add_android_permission(mixxx NAME android.permission.ACCESS_NETWORK_STATE)
-  qt_add_android_permission(mixxx NAME android.permission.INTERNET)
-  qt_add_android_permission(mixxx NAME android.permission.MODIFY_AUDIO_SETTINGS)
-  qt_add_android_permission(mixxx NAME android.permission.RECORD_AUDIO)
-  qt_add_android_permission(
-    mixxx
-    NAME android.permission.WRITE_EXTERNAL_STORAGE
-  )
-  qt_add_android_permission(
-    mixxx
-    NAME android.permission.MANAGE_EXTERNAL_STORAGE
-  )
-  qt_add_android_permission(mixxx NAME android.permission.WAKE_LOCK)
-  qt_add_android_permission(mixxx NAME android.permission.USB_PERMISSION)
-  set(
-    CMAKE_LINKER
-    "${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/bin/ld"
-  )
-  set(
-    CMAKE_C_COMPILER
-    "${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/bin/clang"
-  )
-  set(
-    CMAKE_CXX_COMPILER
-    "${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/bin/clang++"
-  )
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 -fPIC")
-  set_target_properties(
-    mixxx
-    PROPERTIES
-      QT_ANDROID_EXTRA_LIBS
-        ${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/lib/clang/18/lib/linux/aarch64/libomp.so
-  )
-  add_custom_target(
-    copy-resource-android
-    COMMENT "Copy resources folder to Android build asset directory"
-    COMMAND
-      ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/packaging/android
-      ${CMAKE_CURRENT_BINARY_DIR}/android
-    COMMAND
-      ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/res
-      ${CMAKE_CURRENT_BINARY_DIR}/android-build/assets
-    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-  )
-  add_dependencies(mixxx copy-resource-android)
-  target_link_libraries(mixxx PUBLIC omp)
-else()
-  qt_add_executable(mixxx WIN32 src/main.cpp MANUAL_FINALIZATION)
-endif()
+qt_add_executable(muxxx WIN32 src/main.cpp MANUAL_FINALIZATION)
 
 if(NOT QML)
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       # The following sources need to be in the QML target in order to get QML_ELEMENT properly interpreted.
-      # However, if we build Mixxx without QML support, these are still required, so it gets appended to the
+      # However, if we build Muxxx without QML support, these are still required, so it gets appended to the
       # main target
       src/control/controlmodel.cpp
       src/control/controlsortfiltermodel.cpp
   )
 else()
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       # The following source depends of QML being available but aren't part of the new QML UI
       src/controllers/rendering/controllerrenderingengine.cpp
@@ -2551,8 +2433,8 @@ else()
   )
 endif()
 
-set_target_properties(mixxx-lib PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY}")
-target_link_libraries(mixxx PRIVATE mixxx-lib mixxx-gitinfostore)
+set_target_properties(muxxx-lib PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY}")
+target_link_libraries(muxxx PRIVATE muxxx-lib muxxx-gitinfostore)
 
 #
 # Installation and Packaging
@@ -2566,7 +2448,7 @@ if(APPLE)
     # https://discourse.cmake.org/t/ios-resource-management/758/7
     file(GLOB IOS_RESOURCES res/**)
     list(APPEND IOS_RESOURCES packaging/ios/Assets.xcassets)
-    target_sources(mixxx PUBLIC ${IOS_RESOURCES})
+    target_sources(muxxx PUBLIC ${IOS_RESOURCES})
     set_source_files_properties(
       ${IOS_RESOURCES}
       PROPERTIES MACOSX_PACKAGE_LOCATION Resources
@@ -2579,7 +2461,7 @@ if(APPLE)
     )
 
     set_target_properties(
-      mixxx
+      muxxx
       PROPERTIES
         MACOSX_BUNDLE true
         OUTPUT_NAME "${IOS_BUNDLE_NAME}"
@@ -2592,14 +2474,14 @@ if(APPLE)
   elseif(MACOS_BUNDLE)
     install(
       FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/osx/application.icns"
-      DESTINATION ${MIXXX_INSTALL_DATADIR}
+      DESTINATION ${MUXXX_INSTALL_DATADIR}
     )
 
     set(MACOS_BUNDLE_VERSION "${CMAKE_PROJECT_VERSION}")
     set(MACOS_BUNDLE_SHORTVERSION "${CMAKE_PROJECT_VERSION}")
 
     set_target_properties(
-      mixxx
+      muxxx
       PROPERTIES
         MACOSX_BUNDLE true
         OUTPUT_NAME "${MACOS_BUNDLE_NAME}"
@@ -2611,17 +2493,17 @@ endif()
 
 if(EMSCRIPTEN)
   # Package resources for the web using preloading.
-  # This will generate a mixxx.data file containing all the resources.
+  # This will generate a muxxx.data file containing all the resources.
   # See https://emscripten.org/docs/porting/files/packaging_files.html
   # TODO: Strip this down by only including what we need (i.e. no macOS/Linux packaging, ...)
   target_link_options(
-    mixxx-lib
+    muxxx-lib
     PUBLIC "--preload-file=${CMAKE_CURRENT_SOURCE_DIR}/res@/res"
   )
 endif()
 
 if(WIN32)
-  set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION "${MIXXX_INSTALL_BINDIR}")
+  set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION "${MUXXX_INSTALL_BINDIR}")
   if(MSVC AND CMAKE_BUILD_TYPE STREQUAL "Debug")
     set(CMAKE_INSTALL_UCRT_LIBRARIES true)
     set(CMAKE_INSTALL_DEBUG_LIBRARIES true)
@@ -2631,61 +2513,59 @@ if(WIN32)
   include(InstallRequiredSystemLibraries)
 endif()
 
-if(NOT ANDROID)
-  install(
-    TARGETS mixxx
-    RUNTIME DESTINATION "${MIXXX_INSTALL_BINDIR}"
-    BUNDLE DESTINATION .
-  )
+install(
+  TARGETS muxxx
+  RUNTIME DESTINATION "${MUXXX_INSTALL_BINDIR}"
+  BUNDLE DESTINATION .
+)
 
-  # Skins
-  install(
-    DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/skins"
-    DESTINATION "${MIXXX_INSTALL_DATADIR}"
-  )
+# Skins
+install(
+  DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/skins"
+  DESTINATION "${MUXXX_INSTALL_DATADIR}"
+)
 
-  # Controller mappings
-  install(
-    DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/controllers"
-    DESTINATION "${MIXXX_INSTALL_DATADIR}"
-  )
+# Controller mappings
+install(
+  DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/controllers"
+  DESTINATION "${MUXXX_INSTALL_DATADIR}"
+)
 
-  # Effect presets
-  install(
-    DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/effects"
-    DESTINATION "${MIXXX_INSTALL_DATADIR}"
-  )
+# Effect presets
+install(
+  DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/effects"
+  DESTINATION "${MUXXX_INSTALL_DATADIR}"
+)
 
-  # Translation files
-  install(
-    DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/translations"
-    DESTINATION "${MIXXX_INSTALL_DATADIR}"
-    FILES_MATCHING
-    PATTERN "*.qm"
-  )
-  # else()
-  #   qt_finalize_target(mixxx-lib)
-endif()
+# Translation files
+install(
+  DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/translations"
+  DESTINATION "${MUXXX_INSTALL_DATADIR}"
+  FILES_MATCHING
+  PATTERN "*.qm"
+)
+# else()
+#   qt_finalize_target(muxxx-lib)
 
 # Font files
 #
 # Font installation is only enabled on Windows and macOS, because on Linux/BSD
 # fonts should be installed via the package manager. Whenever a new font is
-# added to Mixxx, its package name also needs to be added to
+# added to Muxxx, its package name also needs to be added to
 # tools/debian_buildenv.sh. If that font is not packaged on most distros, we
 # need to re-enable font installation on Linux/BSD and exclude the packaged
 # fonts here.
 if(APPLE OR WIN32)
   install(
     DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/fonts"
-    DESTINATION "${MIXXX_INSTALL_DATADIR}"
+    DESTINATION "${MUXXX_INSTALL_DATADIR}"
   )
 endif()
 
 # Keyboard mapping(s)
 install(
   DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/keyboard"
-  DESTINATION "${MIXXX_INSTALL_DATADIR}"
+  DESTINATION "${MUXXX_INSTALL_DATADIR}"
 )
 
 # Licenses
@@ -2693,28 +2573,28 @@ install(
   FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
     "${CMAKE_CURRENT_SOURCE_DIR}/COPYING"
-  DESTINATION "${MIXXX_INSTALL_LICENSEDIR}"
+  DESTINATION "${MUXXX_INSTALL_LICENSEDIR}"
 )
 
 # Documentation
 install(
   FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/README.md"
-    "${CMAKE_CURRENT_SOURCE_DIR}/res/Mixxx-Keyboard-Shortcuts.pdf"
-  DESTINATION "${MIXXX_INSTALL_DOCDIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/Muxxx-Keyboard-Shortcuts.pdf"
+  DESTINATION "${MUXXX_INSTALL_DOCDIR}"
 )
 # Ship the manual PDF.  Package builds enable DOWNLOAD_MANUAL to fetch the
 # manual for the release; local builds leave it off and ship none unless
-# res/Mixxx-Manual.pdf is present, which may be older.  Resolve the manual
+# res/Muxxx-Manual.pdf is present, which may be older.  Resolve the manual
 # before the install rule so a download is packaged, and keep it in the build
 # tree (renaming into the source tree fails across filesystems).
-option(DOWNLOAD_MANUAL "Download Manual PDF from Mixxx website" OFF)
-set(MIXXX_MANUAL_PDF "")
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/res/Mixxx-Manual.pdf")
-  set(MIXXX_MANUAL_PDF "${CMAKE_CURRENT_SOURCE_DIR}/res/Mixxx-Manual.pdf")
+option(DOWNLOAD_MANUAL "Download Manual PDF from Muxxx website" OFF)
+set(MUXXX_MANUAL_PDF "")
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/res/Muxxx-Manual.pdf")
+  set(MUXXX_MANUAL_PDF "${CMAKE_CURRENT_SOURCE_DIR}/res/Muxxx-Manual.pdf")
 elseif(DOWNLOAD_MANUAL)
-  set(MIXXX_MANUAL_PDF "${CMAKE_CURRENT_BINARY_DIR}/res/Mixxx-Manual.pdf")
-  if(NOT EXISTS "${MIXXX_MANUAL_PDF}")
+  set(MUXXX_MANUAL_PDF "${CMAKE_CURRENT_BINARY_DIR}/res/Muxxx-Manual.pdf")
+  if(NOT EXISTS "${MUXXX_MANUAL_PDF}")
     set(
       MANUAL_URL
       "https://downloads.mixxx.org/manual/${CMAKE_PROJECT_VERSION_MAJOR}.${CMAKE_PROJECT_VERSION_MINOR}/mixxx-manual-${CMAKE_PROJECT_VERSION_MAJOR}.${CMAKE_PROJECT_VERSION_MINOR}-en.pdf"
@@ -2722,7 +2602,7 @@ elseif(DOWNLOAD_MANUAL)
     message(STATUS "Downloading manual from ${MANUAL_URL}...")
     file(
       DOWNLOAD "${MANUAL_URL}"
-      "${MIXXX_MANUAL_PDF}.part"
+      "${MUXXX_MANUAL_PDF}.part"
       SHOW_PROGRESS
       STATUS MANUAL_PDF_DOWNLOAD
       TLS_VERIFY ON
@@ -2735,37 +2615,37 @@ elseif(DOWNLOAD_MANUAL)
         "Manual PDF download failed with: "
         "${MANUAL_PDF_DOWNLOAD_MESSAGE} Code: ${MANUAL_PDF_DOWNLOAD_ERROR}. "
         "Either download it yourself and move it to "
-        "'${CMAKE_CURRENT_SOURCE_DIR}/res/Mixxx-Manual.pdf' or "
+        "'${CMAKE_CURRENT_SOURCE_DIR}/res/Muxxx-Manual.pdf' or "
         "reconfigure with -DDOWNLOAD_MANUAL=OFF to build without included "
         "manual."
       )
     endif()
-    file(RENAME "${MIXXX_MANUAL_PDF}.part" "${MIXXX_MANUAL_PDF}")
+    file(RENAME "${MUXXX_MANUAL_PDF}.part" "${MUXXX_MANUAL_PDF}")
   endif()
 endif()
-if(MIXXX_MANUAL_PDF)
-  install(FILES "${MIXXX_MANUAL_PDF}" DESTINATION "${MIXXX_INSTALL_DOCDIR}")
+if(MUXXX_MANUAL_PDF)
+  install(FILES "${MUXXX_MANUAL_PDF}" DESTINATION "${MUXXX_INSTALL_DOCDIR}")
 endif()
 
 # Additional Linux-only files
 if(UNIX AND NOT APPLE)
   # .desktop file for KDE/GNOME menu.  The AppImage ships its own AppImage-
-  # adjusted desktop file (Exec=mixxx, Icon=mixxx-512), so skip this one there
+  # adjusted desktop file (Exec=muxxx, Icon=muxxx-512), so skip this one there
   # to avoid installing two desktop files with the same name.
-  if(NOT MIXXX_APPIMAGE)
+  if(NOT MUXXX_APPIMAGE)
     install(
-      FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.mixxx.Mixxx.desktop"
+      FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.muxxx.Muxxx.desktop"
       DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
     )
   endif()
 
   # AppImage-specific install rules (desktop file, shared libraries).
-  if(MIXXX_APPIMAGE)
+  if(MUXXX_APPIMAGE)
     include("${CMAKE_CURRENT_SOURCE_DIR}/packaging/appimage/appimage.cmake")
   endif()
 
   # AppImage-specific install rules (desktop file, shared libraries).
-  if(MIXXX_APPIMAGE)
+  if(MUXXX_APPIMAGE)
     include("${CMAKE_CURRENT_SOURCE_DIR}/packaging/appimage/appimage.cmake")
   endif()
 
@@ -2774,15 +2654,15 @@ if(UNIX AND NOT APPLE)
     DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/images/icons/"
     DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor"
     # This file is for Windows.
-    PATTERN ic_mixxx.ico EXCLUDE
+    PATTERN ic_muxxx.ico EXCLUDE
   )
 
   # .metainfo.xml file for KDE/GNOME AppStream initiative.  The AppImage ships
-  # the same metadata as org.mixxx.Mixxx.appdata.xml (see appimage.cmake), so
+  # the same metadata as org.muxxx.Muxxx.appdata.xml (see appimage.cmake), so
   # skip this copy there to avoid a duplicate install.
-  if(NOT MIXXX_APPIMAGE)
+  if(NOT MUXXX_APPIMAGE)
     install(
-      FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.mixxx.Mixxx.metainfo.xml"
+      FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.muxxx.Muxxx.metainfo.xml"
       DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo"
     )
   endif()
@@ -2793,7 +2673,7 @@ if(UNIX AND NOT APPLE)
     ON
   )
   if(INSTALL_USER_UDEV_RULES)
-    set(MIXXX_UDEVDIR "${MIXXX_INSTALL_DATADIR}/udev")
+    set(MUXXX_UDEVDIR "${MUXXX_INSTALL_DATADIR}/udev")
     if(
       CMAKE_INSTALL_PREFIX STREQUAL "/usr"
       OR CMAKE_INSTALL_PREFIX STREQUAL "/"
@@ -2812,15 +2692,15 @@ if(UNIX AND NOT APPLE)
             OUTPUT_STRIP_TRAILING_WHITESPACE
           )
           if(PKGCONFIG_UDEVDIR)
-            file(TO_CMAKE_PATH "${PKGCONFIG_UDEVDIR}" MIXXX_UDEVDIR)
+            file(TO_CMAKE_PATH "${PKGCONFIG_UDEVDIR}" MUXXX_UDEVDIR)
           endif()
         endif()
       endif()
     endif()
-    if(MIXXX_UDEVDIR STREQUAL "${MIXXX_INSTALL_DATADIR}/udev")
+    if(MUXXX_UDEVDIR STREQUAL "${MUXXX_INSTALL_DATADIR}/udev")
       install(
-        FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/mixxx-usb-uaccess.rules"
-        DESTINATION "${MIXXX_UDEVDIR}/rules.d"
+        FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/muxxx-usb-uaccess.rules"
+        DESTINATION "${MUXXX_UDEVDIR}/rules.d"
       )
       install(
         CODE
@@ -2828,9 +2708,9 @@ if(UNIX AND NOT APPLE)
       message(STATUS \"Important Note: Installation of udev rules\n\"
           \"The udev rule file for USB HID and Bulk controller permissions have been\n\"
           \"installed to:\n\"
-          \"    ${MIXXX_UDEVDIR}/rules.d.\n\"
-          \"If you are installing Mixxx from source for your own use, copy\n\"
-          \"mixxx-usb-uaccess.rules to /etc/udev/rules.d/ and run:\n\"
+          \"    ${MUXXX_UDEVDIR}/rules.d.\n\"
+          \"If you are installing Muxxx from source for your own use, copy\n\"
+          \"muxxx-usb-uaccess.rules to /etc/udev/rules.d/ and run:\n\"
           \"    udevadm control --reload-rules && udevadm trigger\n\"
           \"as root to load the rules.\n\"
           \"If you are building a package for a distribution, the correct directory for\n\"
@@ -2841,9 +2721,9 @@ if(UNIX AND NOT APPLE)
       )
     else()
       install(
-        FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/mixxx-usb-uaccess.rules"
-        DESTINATION "${MIXXX_UDEVDIR}/rules.d"
-        RENAME "69-mixxx-usb-uaccess.rules"
+        FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/muxxx-usb-uaccess.rules"
+        DESTINATION "${MUXXX_UDEVDIR}/rules.d"
+        RENAME "69-muxxx-usb-uaccess.rules"
       )
     endif()
   endif()
@@ -2852,9 +2732,9 @@ endif()
 if(MSVC)
   # install debug symbols if any were generated
   install(
-    FILES $<TARGET_PDB_FILE:mixxx>
+    FILES $<TARGET_PDB_FILE:muxxx>
     CONFIGURATIONS Debug RelWithDebInfo
-    DESTINATION "${MIXXX_INSTALL_BINDIR}"
+    DESTINATION "${MUXXX_INSTALL_BINDIR}"
     COMPONENT PDB # No spaces allowed
   )
 endif()
@@ -2875,10 +2755,10 @@ if(BUILD_TESTING)
 endif()
 
 find_package(benchmark)
-default_option(BUILD_BENCH "Build mixxx-benchmark" "benchmark_FOUND")
+default_option(BUILD_BENCH "Build muxxx-benchmark" "benchmark_FOUND")
 if(BUILD_BENCH AND BUILD_TESTING)
   if(benchmark_FOUND)
-    message(STATUS "Found google-benchmark: mixxx-benchmark enabled")
+    message(STATUS "Found google-benchmark: muxxx-benchmark enabled")
   else()
     message(FATAL_ERROR "google-benchmark: not found")
   endif()
@@ -2953,9 +2833,9 @@ if(FFMPEG)
     )
   endif()
 
-  target_sources(mixxx-lib PRIVATE src/sources/soundsourceffmpeg.cpp)
+  target_sources(muxxx-lib PRIVATE src/sources/soundsourceffmpeg.cpp)
   target_compile_definitions(
-    mixxx-lib
+    muxxx-lib
     PUBLIC
       __FFMPEG__
       # Needed to build new FFmpeg
@@ -2971,13 +2851,13 @@ if(FFMPEG)
   # is resolved via the Opus targets linked below.
   if(UNIX AND NOT APPLE AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
     target_link_libraries(
-      mixxx-lib
+      muxxx-lib
       PRIVATE "$<LINK_GROUP:RESCAN,${FFmpeg_LIBRARIES}>"
     )
   else()
-    target_link_libraries(mixxx-lib PRIVATE "${FFmpeg_LIBRARIES}")
+    target_link_libraries(muxxx-lib PRIVATE "${FFmpeg_LIBRARIES}")
   endif()
-  target_include_directories(mixxx-lib PUBLIC "${FFmpeg_INCLUDE_DIRS}")
+  target_include_directories(muxxx-lib PUBLIC "${FFmpeg_INCLUDE_DIRS}")
 endif()
 
 # STEM file support
@@ -2986,10 +2866,10 @@ if(STEM)
   if(NOT FFMPEG)
     message(FATAL_ERROR "STEM requires that also FFmpeg is enabled")
   endif()
-  target_compile_definitions(mixxx-lib PUBLIC __STEM__)
-  list(APPEND MIXXX_LIB_PRECOMPILED_HEADER src/track/steminfo.h)
+  target_compile_definitions(muxxx-lib PUBLIC __STEM__)
+  list(APPEND MUXXX_LIB_PRECOMPILED_HEADER src/track/steminfo.h)
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/sources/soundsourcestem.cpp
       src/track/steminfoimporter.cpp
@@ -2999,7 +2879,7 @@ if(STEM)
   )
   if(QOPENGL)
     target_sources(
-      mixxx-lib
+      muxxx-lib
       PRIVATE src/waveform/renderers/allshader/waveformrendererstem.cpp
     )
   endif()
@@ -3007,7 +2887,7 @@ endif()
 
 if(BUILD_TESTING)
   set(
-    src-mixxx-test
+    src-muxxx-test
     src/test/analyserwaveformtest.cpp
     src/test/analyzersilence_test.cpp
     src/test/audiotaperpot_test.cpp
@@ -3080,7 +2960,7 @@ if(BUILD_TESTING)
     #TODO: make this build again
     #src/test/metaknob_link_test.cpp
     src/test/midicontrollertest.cpp
-    src/test/mixxxtest.cpp
+    src/test/muxxxtest.cpp
     src/test/mock_networkaccessmanager.cpp
     src/test/musicbrainzrecordingstasktest.cpp
     src/test/performancetimer_test.cpp
@@ -3129,8 +3009,8 @@ if(BUILD_TESTING)
   )
   if(STEM)
     set(
-      src-mixxx-test
-      ${src-mixxx-test}
+      src-muxxx-test
+      ${src-muxxx-test}
       src/test/stemtest.cpp
       src/test/steminfotest.cpp
       src/test/stemcontrolobjecttest.cpp
@@ -3138,8 +3018,8 @@ if(BUILD_TESTING)
   endif()
   if(BUILD_BENCH)
     set(
-      src-mixxx-test
-      ${src-mixxx-test}
+      src-muxxx-test
+      ${src-muxxx-test}
       src/test/engineeffectsdelay_test.cpp
       src/test/movinginterquartilemean_test.cpp
       src/test/nativeeffects_test.cpp
@@ -3150,25 +3030,25 @@ if(BUILD_TESTING)
   endif()
 
   if(QML)
-    qt_add_executable(mixxx-test ${src-mixxx-test} MANUAL_FINALIZATION)
+    qt_add_executable(muxxx-test ${src-muxxx-test} MANUAL_FINALIZATION)
   else()
-    add_executable(mixxx-test ${src-mixxx-test})
+    add_executable(muxxx-test ${src-muxxx-test})
   endif()
   target_compile_definitions(
-    mixxx-test
+    muxxx-test
     PUBLIC RESOURCE_FOLDER="${CMAKE_CURRENT_SOURCE_DIR}/res"
   )
 
   if(HID)
     target_sources(
-      mixxx-test
+      muxxx-test
       PRIVATE src/test/controller_hid_reportdescriptor_test.cpp
     )
   endif()
 
   if(QML)
     target_sources(
-      mixxx-test
+      muxxx-test
       PRIVATE
         src/test/controller_mapping_file_handler_test.cpp
         src/test/controllerrenderingengine_test.cpp
@@ -3187,18 +3067,18 @@ if(BUILD_TESTING)
   endif()
 
   if(AU_EFFECTS)
-    target_sources(mixxx-test PRIVATE src/test/audiounitmanager_test.mm)
+    target_sources(muxxx-test PRIVATE src/test/audiounitmanager_test.mm)
   endif()
 
-  set_target_properties(mixxx-test PROPERTIES AUTOMOC ON)
+  set_target_properties(muxxx-test PROPERTIES AUTOMOC ON)
   target_link_libraries(
-    mixxx-test
-    PRIVATE mixxx-lib mixxx-gitinfostore GTest::gtest GTest::gmock
+    muxxx-test
+    PRIVATE muxxx-lib muxxx-gitinfostore GTest::gtest GTest::gmock
   )
 
   if(BUILD_BENCH)
     add_compile_definitions(USE_BENCH)
-    target_link_libraries(mixxx-test PRIVATE benchmark::benchmark)
+    target_link_libraries(muxxx-test PRIVATE benchmark::benchmark)
   endif()
 
   # Test Suite
@@ -3223,14 +3103,14 @@ if(BUILD_TESTING)
   list(JOIN CONTROLLER_MIDI_MAPPING_LIST "\",\"" CONTROLLER_MIDI_MAPPINGS)
 
   target_compile_definitions(
-    mixxx-test
+    muxxx-test
     PUBLIC CONTROLLER_BULK_MAPPINGS="${CONTROLLER_BULK_MAPPINGS}"
     PUBLIC CONTROLLER_HID_MAPPINGS="${CONTROLLER_HID_MAPPINGS}"
     PUBLIC CONTROLLER_MIDI_MAPPINGS="${CONTROLLER_MIDI_MAPPINGS}"
   )
 
   gtest_discover_tests(
-    mixxx-test
+    muxxx-test
     EXTRA_ARGS --logLevel info
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     TEST_LIST testsuite
@@ -3241,39 +3121,39 @@ if(BUILD_TESTING)
   if(BUILD_BENCH)
     # Benchmarking
     add_custom_target(
-      mixxx-benchmark
-      COMMAND $<TARGET_FILE:mixxx-test> --benchmark
+      muxxx-benchmark
+      COMMAND $<TARGET_FILE:muxxx-test> --benchmark
       WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-      COMMENT "Mixxx Benchmarks"
+      COMMENT "Muxxx Benchmarks"
       VERBATIM
     )
-    add_dependencies(mixxx-benchmark mixxx-test)
+    add_dependencies(muxxx-benchmark muxxx-test)
   endif()
 endif() # BUILD_TESTING
 
 #
 # Resources
 #
-# Add resources to mixxx and mixxx-test binaries, not the mixxx-lib static
+# Add resources to muxxx and muxxx-test binaries, not the muxxx-lib static
 # library. Doing this would require initialization using Q_INIT_RESOURCE()
 # calls that are not present at the moment. Further information can be found
 # at: https://doc.qt.io/qt5/resources.html#using-resources-in-a-library
-target_sources(mixxx PRIVATE res/mixxx.qrc)
-set_target_properties(mixxx PROPERTIES AUTORCC ON)
+target_sources(muxxx PRIVATE res/muxxx.qrc)
+set_target_properties(muxxx PROPERTIES AUTORCC ON)
 if(BUILD_TESTING)
-  target_sources(mixxx-test PRIVATE res/mixxx.qrc)
-  set_target_properties(mixxx-test PROPERTIES AUTORCC ON)
+  target_sources(muxxx-test PRIVATE res/muxxx.qrc)
+  set_target_properties(muxxx-test PROPERTIES AUTORCC ON)
 endif()
 
-if(MIXXX_VERSION_PRERELEASE STREQUAL "")
-  set(MIXXX_VERSION "${CMAKE_PROJECT_VERSION}")
+if(MUXXX_VERSION_PRERELEASE STREQUAL "")
+  set(MUXXX_VERSION "${CMAKE_PROJECT_VERSION}")
 else()
-  set(MIXXX_VERSION "${CMAKE_PROJECT_VERSION}-${MIXXX_VERSION_PRERELEASE}")
+  set(MUXXX_VERSION "${CMAKE_PROJECT_VERSION}-${MUXXX_VERSION_PRERELEASE}")
 endif()
 
-get_target_property(MIXXX_BUILD_FLAGS mixxx-lib COMPILE_OPTIONS)
+get_target_property(MUXXX_BUILD_FLAGS muxxx-lib COMPILE_OPTIONS)
 
-# uses CMAKE_PROJECT_VERSION MIXXX_VERSION_PRERELEASE MIXXX_BUILD_FLAGS
+# uses CMAKE_PROJECT_VERSION MUXXX_VERSION_PRERELEASE MUXXX_BUILD_FLAGS
 configure_file(src/version.h.in src/version.h @ONLY)
 
 if(
@@ -3291,7 +3171,7 @@ if(
 endif()
 
 add_custom_target(
-  mixxx-gitinfo
+  muxxx-gitinfo
   # Note: We don't quote the paths in the command since CMake already inserts
   # escapes (which, if quoted, lead to paths wrongly containing backslashes).
   # See https://stackoverflow.com/questions/8925396/why-does-cmake-prefixes-spaces-with-backslashes-when-executing-a-command
@@ -3308,38 +3188,38 @@ add_custom_target(
 
 # Windows-only resource file
 if(WIN32)
-  string(TIMESTAMP MIXXX_YEAR "%Y")
+  string(TIMESTAMP MUXXX_YEAR "%Y")
 
   set(
-    MIXXX_FILEVERSION
+    MUXXX_FILEVERSION
     "${CMAKE_PROJECT_VERSION_MAJOR},${CMAKE_PROJECT_VERSION_MINOR},${CMAKE_PROJECT_VERSION_PATCH}"
   )
-  set(MIXXX_PRODUCTVERSION "${MIXXX_FILEVERSION}")
+  set(MUXXX_PRODUCTVERSION "${MUXXX_FILEVERSION}")
 
   if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    set(MIXXX_DEBUG 1)
+    set(MUXXX_DEBUG 1)
   else()
-    set(MIXXX_DEBUG 0)
+    set(MUXXX_DEBUG 0)
   endif()
 
-  if(MIXXX_VERSION_PRERELEASE STREQUAL "")
-    set(MIXXX_PRERELEASE 0)
+  if(MUXXX_VERSION_PRERELEASE STREQUAL "")
+    set(MUXXX_PRERELEASE 0)
   else()
-    set(MIXXX_PRERELEASE 1)
+    set(MUXXX_PRERELEASE 1)
   endif()
 
-  # uses MIXXX_YEAR MIXXX_FILEVERSION MIXXX_PRODUCTVERSION MIXXX_VERSION MIXXX_DEBUG MIXXX_PRERELEASE
-  configure_file("src/mixxx.rc.include.in" "src/mixxx.rc.include" @ONLY)
-  add_dependencies(mixxx mixxx-gitinfo)
+  # uses MUXXX_YEAR MUXXX_FILEVERSION MUXXX_PRODUCTVERSION MUXXX_VERSION MUXXX_DEBUG MUXXX_PRERELEASE
+  configure_file("src/muxxx.rc.include.in" "src/muxxx.rc.include" @ONLY)
+  add_dependencies(muxxx muxxx-gitinfo)
 
   target_sources(
-    mixxx
+    muxxx
     PRIVATE
-      src/mixxx.rc
-      "${CMAKE_CURRENT_BINARY_DIR}/src/mixxx.rc.include"
+      src/muxxx.rc
+      "${CMAKE_CURRENT_BINARY_DIR}/src/muxxx.rc.include"
       "${CMAKE_CURRENT_BINARY_DIR}/src/gitinfo.h"
   )
-  target_include_directories(mixxx PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+  target_include_directories(muxxx PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 endif()
 
 # Chromaprint
@@ -3348,7 +3228,7 @@ if(NOT Chromaprint_FOUND)
   # Fail verbose, because with Qt Creator, the verbose error message for Qt is bypassed.
   fatal_error_missing_env()
 endif()
-target_link_libraries(mixxx-lib PRIVATE Chromaprint::Chromaprint)
+target_link_libraries(muxxx-lib PRIVATE Chromaprint::Chromaprint)
 
 # Locale Aware Compare for SQLite
 find_package(SQLite3)
@@ -3359,9 +3239,9 @@ if(NOT TARGET SQLite3::SQLite3) # CMake < 4.3
 endif()
 
 # For LOCALECOMPARE we call directly sqlite functions to the database opened by
-# Qt. It only works without crashing when Mixxx links to the same sqlite
+# Qt. It only works without crashing when Muxxx links to the same sqlite
 # library as Qt. On vcpkg builds, the custom FindSQLite3.cmake wrapper ensures
-# that both Qt and Mixxx resolve to the same vcpkg-provided SQLite library.
+# that both Qt and Muxxx resolve to the same vcpkg-provided SQLite library.
 cmake_dependent_option(
   LOCALECOMPARE
   "Locale Aware Compare support for SQLite"
@@ -3370,7 +3250,7 @@ cmake_dependent_option(
   OFF
 )
 if(LOCALECOMPARE)
-  target_compile_definitions(mixxx-lib PUBLIC __SQLITE3__)
+  target_compile_definitions(muxxx-lib PUBLIC __SQLITE3__)
   if(
     NOT VCPKG_TARGET_TRIPLET MATCHES "-release$"
     AND TARGET unofficial::sqlite3::sqlite3
@@ -3389,7 +3269,7 @@ if(LOCALECOMPARE)
     endif()
     if(_sqlite3_location)
       message(STATUS "Forcing link to SQLite3 library: ${_sqlite3_location}")
-      target_link_libraries(mixxx-lib PRIVATE "${_sqlite3_location}")
+      target_link_libraries(muxxx-lib PRIVATE "${_sqlite3_location}")
     else()
       # Fallback: try to find sqlite3.lib manually
       message(
@@ -3398,16 +3278,16 @@ if(LOCALECOMPARE)
       )
       find_library(SQLITE3_LIB sqlite3)
       if(SQLITE3_LIB)
-        target_link_libraries(mixxx-lib PRIVATE ${SQLITE3_LIB})
+        target_link_libraries(muxxx-lib PRIVATE ${SQLITE3_LIB})
       endif()
     endif()
   else()
-    target_link_libraries(mixxx-lib PRIVATE SQLite3::SQLite3)
+    target_link_libraries(muxxx-lib PRIVATE SQLite3::SQLite3)
   endif()
 elseif(SQLite3_FOUND)
   # When LOCALECOMPARE is OFF (manually set) but SQLite3 is found (static Qt builds),
   # we still need to link SQLite3 unconditionally
-  target_link_libraries(mixxx-lib PRIVATE SQLite3::SQLite3)
+  target_link_libraries(muxxx-lib PRIVATE SQLite3::SQLite3)
 endif()
 
 # Denon Engine Prime library export support (using libdjinterop)
@@ -3425,7 +3305,7 @@ if(ENGINEPRIME)
   if(DjInterop_FOUND)
     # An existing installation of djinterop is available.
     message(STATUS "STATIC link existing system installation of libdjinterop")
-    target_link_libraries(mixxx-lib PUBLIC DjInterop::DjInterop)
+    target_link_libraries(muxxx-lib PUBLIC DjInterop::DjInterop)
   else()
     if(NOT SQLite3_FOUND)
       message(
@@ -3517,14 +3397,14 @@ if(ENGINEPRIME)
     # Since we have built libdjinterop from sources as a static library, its
     # transitive dependencies are not automatically recognised.  libdjinterop
     # depends on zlib and optionally sqlite3.  If libdjinterop was configured
-    # to depend on system SQLite, Mixxx will already have the dependency.
+    # to depend on system SQLite, Muxxx will already have the dependency.
     # But it does not have zlib, so we explicitly add that here.
     find_package(ZLIB 1.2.8 REQUIRED)
     # The include folder needs to already exist, otherwise INTERFACE_INCLUDE_DIRECTORIES will not be propagated
     file(MAKE_DIRECTORY "${DJINTEROP_INSTALL_DIR}/include")
 
     if(NOT CMAKE_GENERATOR STREQUAL "Ninja")
-      # Required for 'CMakeFiles/mixxx-lib_autogen_timestamp_deps'
+      # Required for 'CMakeFiles/muxxx-lib_autogen_timestamp_deps'
       # This tells 'make" that the libdjinterop is required for the djinterop library
       # BUILD_BYPRODUCTS work for Ninja only, while this workaround does not work for Ninja on macOS
       add_custom_command(
@@ -3537,39 +3417,39 @@ if(ENGINEPRIME)
     endif()
 
     # Assemble a library based on the external project.
-    add_library(mixxx-libdjinterop STATIC IMPORTED)
+    add_library(muxxx-libdjinterop STATIC IMPORTED)
     set_target_properties(
-      mixxx-libdjinterop
+      muxxx-libdjinterop
       PROPERTIES
         INTERFACE_INCLUDE_DIRECTORIES "${DJINTEROP_INSTALL_DIR}/include"
         INTERFACE_LINK_LIBRARIES ZLIB::ZLIB
         IMPORTED_LOCATION "${DJINTEROP_INSTALL_DIR}/${DJINTEROP_LIBRARY}"
     )
-    add_dependencies(mixxx-libdjinterop libdjinterop)
+    add_dependencies(muxxx-libdjinterop libdjinterop)
     # Add the local include directory explicitly before linking the library
     # to make sure not the system provided headers are used
     target_include_directories(
-      mixxx-lib
+      muxxx-lib
       BEFORE
       PRIVATE "${DJINTEROP_INSTALL_DIR}/include"
     )
-    target_link_libraries(mixxx-lib PRIVATE mixxx-libdjinterop)
+    target_link_libraries(muxxx-lib PRIVATE muxxx-libdjinterop)
   endif()
 
   # Include conditional sources only required with Engine Prime export support.
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/library/export/dlglibraryexport.cpp
       src/library/export/engineprimeexportjob.cpp
       src/library/export/libraryexporter.cpp
   )
-  target_compile_definitions(mixxx-lib PUBLIC __ENGINEPRIME__)
+  target_compile_definitions(muxxx-lib PUBLIC __ENGINEPRIME__)
 endif()
 
 # Ebur128
 find_package(Ebur128 REQUIRED)
-target_link_libraries(mixxx-lib PRIVATE Ebur128::Ebur128)
+target_link_libraries(muxxx-lib PRIVATE Ebur128::Ebur128)
 
 # FidLib
 add_library(fidlib STATIC EXCLUDE_FROM_ALL lib/fidlib/fidlib.c)
@@ -3600,8 +3480,8 @@ else()
       -Werror=return-type
   )
 endif()
-target_include_directories(mixxx-lib SYSTEM PUBLIC lib/fidlib)
-target_link_libraries(mixxx-lib PRIVATE fidlib)
+target_include_directories(muxxx-lib SYSTEM PUBLIC lib/fidlib)
+target_link_libraries(muxxx-lib PRIVATE fidlib)
 
 # Create a list from CMAKE_PREFIX_PATH with an alternate separator
 # This is required to forward CMAKE_PREFIX_PATH in ExternalProject_Add()
@@ -3615,7 +3495,7 @@ if(KEYFINDER)
   set(FETCH_LIBKEYFINDER_VERSION 2.2.8)
   find_package(KeyFinder ${MIN_LIBKEYFINDER_VERSION})
   if(KeyFinder_FOUND)
-    target_link_libraries(mixxx-lib PRIVATE KeyFinder::KeyFinder)
+    target_link_libraries(muxxx-lib PRIVATE KeyFinder::KeyFinder)
   else()
     # If KeyFinder is built statically, we need FFTW
     find_package(FFTW3 REQUIRED)
@@ -3678,40 +3558,40 @@ if(KEYFINDER)
     file(MAKE_DIRECTORY "${KeyFinder_INSTALL_DIR}/include")
 
     if(NOT CMAKE_GENERATOR STREQUAL "Ninja")
-      # Required for 'CMakeFiles/mixxx-lib_autogen_timestamp_deps'
-      # This tells 'make" that the libkeyfinder is required for the mixxx-keyfinder library
+      # Required for 'CMakeFiles/muxxx-lib_autogen_timestamp_deps'
+      # This tells 'make" that the libkeyfinder is required for the muxxx-keyfinder library
       # BUILD_BYPRODUCTS work for Ninja only, while this workaround does not work for Ninja on macOS
       add_custom_command(
         OUTPUT "${KeyFinder_INSTALL_DIR}/${KeyFinder_LIBRARY}"
         DEPENDS libkeyfinder
         COMMAND echo libkeyfinder installed
         COMMENT
-          "Tell 'make' that libkeyfinder is required for the mixxx-keyfinder target"
+          "Tell 'make' that libkeyfinder is required for the muxxx-keyfinder target"
       )
     endif()
 
-    add_library(mixxx-keyfinder STATIC IMPORTED)
-    add_dependencies(mixxx-keyfinder libkeyfinder)
+    add_library(muxxx-keyfinder STATIC IMPORTED)
+    add_dependencies(muxxx-keyfinder libkeyfinder)
     set_target_properties(
-      mixxx-keyfinder
+      muxxx-keyfinder
       PROPERTIES
         IMPORTED_LOCATION "${KeyFinder_INSTALL_DIR}/${KeyFinder_LIBRARY}"
     )
-    target_link_libraries(mixxx-keyfinder INTERFACE FFTW3::fftw3)
+    target_link_libraries(muxxx-keyfinder INTERFACE FFTW3::fftw3)
     target_include_directories(
-      mixxx-keyfinder
+      muxxx-keyfinder
       INTERFACE "${KeyFinder_INSTALL_DIR}/include"
     )
-    target_link_libraries(mixxx-lib PRIVATE mixxx-keyfinder)
+    target_link_libraries(muxxx-lib PRIVATE muxxx-keyfinder)
   endif()
 
-  target_sources(mixxx-lib PRIVATE src/analyzer/plugins/analyzerkeyfinder.cpp)
-  target_compile_definitions(mixxx-lib PUBLIC __KEYFINDER__)
+  target_sources(muxxx-lib PRIVATE src/analyzer/plugins/analyzerkeyfinder.cpp)
+  target_compile_definitions(muxxx-lib PUBLIC __KEYFINDER__)
 endif()
 
 # FLAC
 find_package(FLAC REQUIRED)
-target_link_libraries(mixxx-lib PRIVATE FLAC::FLAC)
+target_link_libraries(muxxx-lib PRIVATE FLAC::FLAC)
 
 # FpClassify This is a wrapper around the fpclassify function that prevents
 # inlining It is compiled without optimization and allows to use these function
@@ -3736,11 +3616,11 @@ elseif(GNU_GCC OR LLVM_CLANG)
     PRIVATE -ffp-contract=on -fno-fast-math -fno-lto
   )
 endif()
-target_link_libraries(mixxx-lib PRIVATE FpClassify)
+target_link_libraries(muxxx-lib PRIVATE FpClassify)
 
 # LAME
 find_package(mp3lame REQUIRED)
-target_link_libraries(mixxx-lib PRIVATE mp3lame::mp3lame)
+target_link_libraries(muxxx-lib PRIVATE mp3lame::mp3lame)
 
 add_library(
   rekordbox_metadata
@@ -3754,7 +3634,7 @@ target_include_directories(
   SYSTEM
   PUBLIC lib/rekordbox-metadata
 )
-target_link_libraries(mixxx-lib PRIVATE rekordbox_metadata)
+target_link_libraries(muxxx-lib PRIVATE rekordbox_metadata)
 
 #silence "enumeration values not handled in switch" in generated code
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -3768,7 +3648,7 @@ add_library(Kaitai STATIC EXCLUDE_FROM_ALL lib/kaitai/kaitai/kaitaistream.cpp)
 target_include_directories(Kaitai SYSTEM PUBLIC lib/kaitai)
 target_compile_definitions(Kaitai PRIVATE KS_STR_ENCODING_NONE)
 target_link_libraries(rekordbox_metadata PRIVATE Kaitai)
-target_link_libraries(mixxx-lib PRIVATE Kaitai)
+target_link_libraries(muxxx-lib PRIVATE Kaitai)
 
 # For determining MP3 timing offset cases in Rekordbox library feature
 add_library(
@@ -3787,13 +3667,13 @@ if(WIN32)
   )
 endif()
 target_include_directories(MP3GuessEnc SYSTEM PUBLIC lib/mp3guessenc-0.27.4)
-target_link_libraries(mixxx-lib PRIVATE MP3GuessEnc)
+target_link_libraries(muxxx-lib PRIVATE MP3GuessEnc)
 
 # OpenGL
 option(QGLES2 "Use GLES 2.0 (or higher) instead of full OpenGL for UNIX" OFF)
 if(IOS)
-  target_link_libraries(mixxx-lib PRIVATE "-framework OpenGLES")
-  target_compile_definitions(mixxx-lib PUBLIC QT_OPENGL_ES_2)
+  target_link_libraries(muxxx-lib PRIVATE "-framework OpenGLES")
+  target_compile_definitions(muxxx-lib PUBLIC QT_OPENGL_ES_2)
 else()
   if(APPLE)
     # Prefer the system-provided OpenGL framework on macOS to avoid accidentally
@@ -3807,29 +3687,25 @@ else()
   if(EMSCRIPTEN)
     find_package(OpenGL REQUIRED)
     # Emscripten's FindOpenGL.cmake does not create OpenGL::GL
-    target_link_libraries(mixxx-lib PRIVATE ${OPENGL_gl_LIBRARY})
-    target_compile_definitions(mixxx-lib PUBLIC QT_OPENGL_ES_2)
+    target_link_libraries(muxxx-lib PRIVATE ${OPENGL_gl_LIBRARY})
+    target_compile_definitions(muxxx-lib PUBLIC QT_OPENGL_ES_2)
     # Require WebGL 2.0 (for a WebGL-friendly subset of OpenGL ES 3.0) and
     # enable full OpenGL ES 2.0 emulation as per
     # https://emscripten.org/docs/porting/multimedia_and_graphics/OpenGL-support.html
     target_link_options(
-      mixxx-lib
+      muxxx-lib
       PUBLIC -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sFULL_ES2=1
     )
-  elseif(ANDROID)
-    find_library(GLESv2_LIBRARY GLESv2)
-    target_link_libraries(mixxx-lib PRIVATE "${GLESv2_LIBRARY}")
-    target_compile_definitions(mixxx-lib PUBLIC QT_OPENGL_ES_2)
   else()
     find_package(WrapOpenGL REQUIRED)
     if(OPENGL_opengl_LIBRARY)
-      target_link_libraries(mixxx-lib PRIVATE OpenGL::OpenGL)
+      target_link_libraries(muxxx-lib PRIVATE OpenGL::OpenGL)
     else()
-      target_link_libraries(mixxx-lib PRIVATE OpenGL::GL)
+      target_link_libraries(muxxx-lib PRIVATE OpenGL::GL)
     endif()
   endif()
   if(UNIX AND QGLES2)
-    target_compile_definitions(mixxx-lib PUBLIC QT_OPENGL_ES_2)
+    target_compile_definitions(muxxx-lib PUBLIC QT_OPENGL_ES_2)
   endif()
   if(APPLE)
     # Restore the previous CMAKE_FIND_FRAMEWORK value
@@ -3839,23 +3715,18 @@ endif()
 
 # Ogg
 find_package(Ogg REQUIRED)
-target_link_libraries(mixxx-lib PRIVATE Ogg::ogg)
+target_link_libraries(muxxx-lib PRIVATE Ogg::ogg)
 
 # Vorbis
 find_package(Vorbis REQUIRED)
 target_link_libraries(
-  mixxx-lib
+  muxxx-lib
   PRIVATE Vorbis::vorbis Vorbis::vorbisenc Vorbis::vorbisfile
 )
 
 # PortAudio
 find_package(PortAudio REQUIRED)
-target_link_libraries(mixxx-lib PUBLIC PortAudio::PortAudio)
-
-if(ANDROID)
-  target_link_libraries(mixxx-lib PUBLIC OpenSLES android)
-  target_compile_definitions(mixxx-lib PUBLIC PA_USE_OBOE)
-endif()
+target_link_libraries(muxxx-lib PUBLIC PortAudio::PortAudio)
 
 # PortAudio Ring Buffer
 add_library(
@@ -3864,17 +3735,17 @@ add_library(
   EXCLUDE_FROM_ALL
   lib/portaudio/pa_ringbuffer.c
 )
-target_include_directories(mixxx-lib SYSTEM PUBLIC lib/portaudio)
-target_link_libraries(mixxx-lib PRIVATE PortAudioRingBuffer)
+target_include_directories(muxxx-lib SYSTEM PUBLIC lib/portaudio)
+target_link_libraries(muxxx-lib PRIVATE PortAudioRingBuffer)
 
 # PipeWire
 find_package(PipeWire)
 default_option(PIPEWIRE "Enable the PipeWire backend" "PipeWire_FOUND")
 if(PIPEWIRE)
-  target_link_libraries(mixxx-lib PUBLIC PipeWire::PipeWire)
-  target_compile_definitions(mixxx-lib PUBLIC __PIPEWIRE__)
+  target_link_libraries(muxxx-lib PUBLIC PipeWire::PipeWire)
+  target_compile_definitions(muxxx-lib PUBLIC __PIPEWIRE__)
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/soundio/pipewireenumerator.cpp
       src/soundio/sounddevicepipewire.cpp
@@ -3885,15 +3756,15 @@ endif()
 default_option(
   PORTMIDI
   "Enable the PortMidi backend for MIDI controllers"
-  "NOT ANDROID"
+  ON
 )
 if(PORTMIDI)
-  target_compile_definitions(mixxx-lib PUBLIC __PORTMIDI__)
+  target_compile_definitions(muxxx-lib PUBLIC __PORTMIDI__)
   find_package(PortMidi REQUIRED)
-  target_include_directories(mixxx-lib SYSTEM PUBLIC ${PortMidi_INCLUDE_DIRS})
-  target_link_libraries(mixxx-lib PRIVATE ${PortMidi_LIBRARIES})
+  target_include_directories(muxxx-lib SYSTEM PUBLIC ${PortMidi_INCLUDE_DIRS})
+  target_link_libraries(muxxx-lib PRIVATE ${PortMidi_LIBRARIES})
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/controllers/midi/portmidicontroller.cpp
       src/controllers/midi/portmidienumerator.cpp
@@ -3902,12 +3773,12 @@ endif()
 
 # Protobuf
 add_subdirectory(src/proto)
-target_link_libraries(mixxx-lib PUBLIC mixxx-proto)
+target_link_libraries(muxxx-lib PUBLIC muxxx-proto)
 
 # Rigtorp SPSC Queue
 # https://github.com/rigtorp/SPSCQueue
 target_include_directories(
-  mixxx-lib
+  muxxx-lib
   SYSTEM
   PUBLIC lib/rigtorp/SPSCQueue/include
 )
@@ -3973,16 +3844,12 @@ find_package(
 )
 # PUBLIC is required below to find included headers
 foreach(component ${QT_COMPONENTS})
-  target_link_libraries(mixxx-lib PUBLIC Qt${QT_VERSION_MAJOR}::${component})
+  target_link_libraries(muxxx-lib PUBLIC Qt${QT_VERSION_MAJOR}::${component})
 endforeach()
 if(QT_EXTRA_COMPONENTS)
   foreach(component ${QT_EXTRA_COMPONENTS})
-    target_link_libraries(mixxx-lib PUBLIC Qt${QT_VERSION_MAJOR}::${component})
+    target_link_libraries(muxxx-lib PUBLIC Qt${QT_VERSION_MAJOR}::${component})
   endforeach()
-endif()
-
-if(QT_KNOWN_POLICY_QTP0002 AND ANDROID)
-  qt6_policy(SET QTP0002 NEW)
 endif()
 
 # The QuickShapes module carries the static QML plugin registration used
@@ -3991,11 +3858,11 @@ endif()
 # plugin import does not depend on the Qt flavor; system Qts without the
 # module keep linking QuickShapesPrivate alone.
 if(TARGET Qt${QT_VERSION_MAJOR}::QuickShapes)
-  target_link_libraries(mixxx-lib PUBLIC Qt${QT_VERSION_MAJOR}::QuickShapes)
+  target_link_libraries(muxxx-lib PUBLIC Qt${QT_VERSION_MAJOR}::QuickShapes)
 endif()
 
 if(QML)
-  target_sources(mixxx-lib PRIVATE src/skin/qml/qmlskin.cpp)
+  target_sources(muxxx-lib PRIVATE src/skin/qml/qmlskin.cpp)
 
   if(QT_KNOWN_POLICY_QTP0004)
     # See: https://doc.qt.io/qt-6/qt-cmake-policy-qtp0004.html
@@ -4014,110 +3881,110 @@ if(QML)
   add_subdirectory(res/shaders)
 
   set(QT_QML_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml)
-  qt_add_library(mixxx-qml-lib STATIC)
-  mixxx_target_warnings_fatal(mixxx-qml-lib PUBLIC)
+  qt_add_library(muxxx-qml-lib STATIC)
+  muxxx_target_warnings_fatal(muxxx-qml-lib PUBLIC)
 
   if(WIN32)
-    target_compile_definitions(mixxx-qml-lib PUBLIC __WINDOWS__)
+    target_compile_definitions(muxxx-qml-lib PUBLIC __WINDOWS__)
   endif()
 
   if(ENGINEPRIME)
-    target_compile_definitions(mixxx-qml-lib PUBLIC __ENGINEPRIME__)
+    target_compile_definitions(muxxx-qml-lib PUBLIC __ENGINEPRIME__)
   endif()
 
   foreach(component ${QT_COMPONENTS})
     target_link_libraries(
-      mixxx-qml-lib
+      muxxx-qml-lib
       PUBLIC Qt${QT_VERSION_MAJOR}::${component}
     )
   endforeach()
   if(QT_EXTRA_COMPONENTS)
     foreach(component ${QT_EXTRA_COMPONENTS})
       target_link_libraries(
-        mixxx-qml-lib
+        muxxx-qml-lib
         PUBLIC Qt${QT_VERSION_MAJOR}::${component}
       )
     endforeach()
   endif()
   if(TARGET Qt${QT_VERSION_MAJOR}::QuickShapes)
     target_link_libraries(
-      mixxx-qml-lib
+      muxxx-qml-lib
       PUBLIC Qt${QT_VERSION_MAJOR}::QuickShapes
     )
   endif()
-  set_target_properties(mixxx-qml-lib PROPERTIES AUTOMOC ON)
+  set_target_properties(muxxx-qml-lib PROPERTIES AUTOMOC ON)
   set_source_files_properties(
-    res/qml/Mixxx/MathUtils.mjs
+    res/qml/Muxxx/MathUtils.mjs
     PROPERTIES QT_RESOURCE_ALIAS MathUtils.mjs
   )
   set_source_files_properties(
-    res/qml/Mixxx/DurationFormatter.qml
+    res/qml/Muxxx/DurationFormatter.qml
     PROPERTIES
       QT_QML_SINGLETON_TYPE TRUE
       QT_RESOURCE_ALIAS DurationFormatter.qml
   )
   set_source_files_properties(
-    res/qml/Mixxx/PlayerDropArea.qml
+    res/qml/Muxxx/PlayerDropArea.qml
     PROPERTIES QT_RESOURCE_ALIAS PlayerDropArea.qml
   )
   qt_add_qml_module(
-    mixxx-qml-lib
-    URI Mixxx
+    muxxx-qml-lib
+    URI Muxxx
     VERSION 1.0
     RESOURCE_PREFIX /mixxx.org/imports
     IMPORTS QtQuick
     QML_FILES
-      res/qml/Mixxx/DurationFormatter.qml
-      res/qml/Mixxx/MathUtils.mjs
-      res/qml/Mixxx/PlayerDropArea.qml
+      res/qml/Muxxx/DurationFormatter.qml
+      res/qml/Muxxx/MathUtils.mjs
+      res/qml/Muxxx/PlayerDropArea.qml
   )
-  target_link_libraries(mixxx-lib PRIVATE mixxx-qml-lib)
+  target_link_libraries(muxxx-lib PRIVATE muxxx-qml-lib)
 
   # FIXME: Currently we need to add these include directories due to
   # QTBUG-87221. We should figure out a better way to fix this.
   # See: https://bugreports.qt.io/browse/QTBUG-87221
-  target_include_directories(mixxx-qml-lib PRIVATE src/control src/qml)
-  target_include_directories(mixxx-qml-lib PUBLIC src/ ${CMAKE_BINARY_DIR}/src)
+  target_include_directories(muxxx-qml-lib PRIVATE src/control src/qml)
+  target_include_directories(muxxx-qml-lib PUBLIC src/ ${CMAKE_BINARY_DIR}/src)
   target_include_directories(
-    mixxx-qml-lib
+    muxxx-qml-lib
     SYSTEM
     PUBLIC lib/rigtorp/SPSCQueue/include lib/portaudio
   )
 
-  target_link_libraries(mixxx-qml-lib PUBLIC mixxx-proto)
-  target_link_libraries(mixxx-qml-libplugin PUBLIC mixxx-proto)
+  target_link_libraries(muxxx-qml-lib PUBLIC muxxx-proto)
+  target_link_libraries(muxxx-qml-libplugin PUBLIC muxxx-proto)
 
   target_precompile_headers(
-    mixxx-qml-lib
-    PUBLIC ${MIXXX_COMMON_PRECOMPILED_HEADER}
+    muxxx-qml-lib
+    PUBLIC ${MUXXX_COMMON_PRECOMPILED_HEADER}
   )
 
-  target_link_libraries(mixxx-qml-lib PRIVATE mixxx-qml-libplugin)
+  target_link_libraries(muxxx-qml-lib PRIVATE muxxx-qml-libplugin)
 
-  qt_add_library(mixxx-qml-mixxxcontrols STATIC)
-  set_target_properties(mixxx-qml-mixxxcontrols PROPERTIES AUTOMOC ON)
+  qt_add_library(muxxx-qml-muxxxcontrols STATIC)
+  set_target_properties(muxxx-qml-muxxxcontrols PROPERTIES AUTOMOC ON)
   qt_add_qml_module(
-    mixxx-qml-mixxxcontrols
-    URI Mixxx.Controls
+    muxxx-qml-muxxxcontrols
+    URI Muxxx.Controls
     VERSION 1.0
     RESOURCE_PREFIX /mixxx.org/imports
-    OPTIONAL_IMPORTS Mixxx
+    OPTIONAL_IMPORTS Muxxx
     QML_FILES
-      res/qml/Mixxx/Controls/Slider.qml
-      res/qml/Mixxx/Controls/Knob.qml
-      res/qml/Mixxx/Controls/Fader.qml
-      res/qml/Mixxx/Controls/Spinny.qml
-      res/qml/Mixxx/Controls/KeyColorIndicator.qml
-      res/qml/Mixxx/Controls/WaveformOverviewHotcueMarker.qml
-      res/qml/Mixxx/Controls/WaveformOverviewMarker.qml
-      res/qml/Mixxx/Controls/WaveformOverviewMarkerLayer.qml
-      res/qml/Mixxx/Controls/WaveformOverview.qml
-      res/qml/Mixxx/Controls/WaveformDisplay.qml
+      res/qml/Muxxx/Controls/Slider.qml
+      res/qml/Muxxx/Controls/Knob.qml
+      res/qml/Muxxx/Controls/Fader.qml
+      res/qml/Muxxx/Controls/Spinny.qml
+      res/qml/Muxxx/Controls/KeyColorIndicator.qml
+      res/qml/Muxxx/Controls/WaveformOverviewHotcueMarker.qml
+      res/qml/Muxxx/Controls/WaveformOverviewMarker.qml
+      res/qml/Muxxx/Controls/WaveformOverviewMarkerLayer.qml
+      res/qml/Muxxx/Controls/WaveformOverview.qml
+      res/qml/Muxxx/Controls/WaveformDisplay.qml
   )
-  target_link_libraries(mixxx-qml-lib PRIVATE mixxx-qml-mixxxcontrolsplugin)
+  target_link_libraries(muxxx-qml-lib PRIVATE muxxx-qml-muxxxcontrolsplugin)
 
   target_sources(
-    mixxx-qml-lib
+    muxxx-qml-lib
     PRIVATE
       src/qml/asyncimageprovider.cpp
       src/qml/qmlapplication.cpp
@@ -4142,7 +4009,7 @@ if(QML)
       src/qml/qmllibrarysource.cpp
       src/qml/qmllibrarysourcetree.cpp
       src/qml/qmllibrarytracklistmodel.cpp
-      src/qml/qmlmixxxcontrollerscreen.cpp
+      src/qml/qmlmuxxxcontrollerscreen.cpp
       src/qml/qmlplayermanagerproxy.cpp
       src/qml/qmlplayerproxy.cpp
       src/qml/qmlrecordingproxy.cpp
@@ -4181,35 +4048,35 @@ if(QML)
   )
 
   if(STEM)
-    target_compile_definitions(mixxx-qml-lib PUBLIC __STEM__)
+    target_compile_definitions(muxxx-qml-lib PUBLIC __STEM__)
     target_sources(
-      mixxx-qml-lib
+      muxxx-qml-lib
       PRIVATE
         src/waveform/renderers/allshader/waveformrendererstem.cpp
         src/qml/qmlstemsmodel.cpp
     )
   endif()
 
-  # qt_finalize_target takes care that the resources :/mixxx.org/imports/Mixxx/
-  # and :/mixxx.org/imports/Mixxx/Controls are placed into beginning of the binary
-  qt_finalize_target(mixxx)
+  # qt_finalize_target takes care that the resources :/mixxx.org/imports/Muxxx/
+  # and :/mixxx.org/imports/Muxxx/Controls are placed into beginning of the binary
+  qt_finalize_target(muxxx)
 
   install(
     DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/qml"
-    DESTINATION "${MIXXX_INSTALL_DATADIR}"
+    DESTINATION "${MUXXX_INSTALL_DATADIR}"
   )
 endif()
 
 option(DEBUG_ASSERTIONS_FATAL "Fail if debug become true assertions" OFF)
 if(DEBUG_ASSERTIONS_FATAL)
   target_compile_definitions(
-    mixxx-lib
-    PUBLIC MIXXX_DEBUG_ASSERTIONS_FATAL MIXXX_DEBUG_ASSERTIONS_ENABLED
+    muxxx-lib
+    PUBLIC MUXXX_DEBUG_ASSERTIONS_FATAL MUXXX_DEBUG_ASSERTIONS_ENABLED
   )
   if(QML)
     target_compile_definitions(
-      mixxx-qml-lib
-      PUBLIC MIXXX_DEBUG_ASSERTIONS_FATAL MIXXX_DEBUG_ASSERTIONS_ENABLED
+      muxxx-qml-lib
+      PUBLIC MUXXX_DEBUG_ASSERTIONS_FATAL MUXXX_DEBUG_ASSERTIONS_ENABLED
     )
   endif()
   if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
@@ -4227,25 +4094,25 @@ if(EMSCRIPTEN)
     OFF
   )
   if(WASM_ASSERTIONS)
-    target_link_options(mixxx-lib PUBLIC -sASSERTIONS)
+    target_link_options(muxxx-lib PUBLIC -sASSERTIONS)
   endif()
 endif()
 
 target_compile_definitions(
-  mixxx-lib
+  muxxx-lib
   PUBLIC QT_TABLET_SUPPORT QT_USE_QSTRINGBUILDER
 )
 is_static_library(Qt_IS_STATIC Qt${QT_VERSION_MAJOR}::Core)
 if(Qt_IS_STATIC)
   # NOTE(rryan): If you are adding a plugin here, you must also
-  # update src/mixxxapplication.cpp to define a Q_IMPORT_PLUGIN
+  # update src/muxxxapplication.cpp to define a Q_IMPORT_PLUGIN
   # for it. Not all imageformats plugins are built as .libs when
   # building Qt statically on Windows. Check the build environment
   # to see exactly what's available as a standalone .lib vs linked
   # into Qt .libs by default.
 
   target_link_libraries(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       # imageformats plugins
       Qt${QT_VERSION_MAJOR}::QGifPlugin
@@ -4258,7 +4125,7 @@ if(Qt_IS_STATIC)
 
   if(NOT IOS)
     target_link_libraries(
-      mixxx-lib
+      muxxx-lib
       PRIVATE
         # network plugins
         Qt${QT_VERSION_MAJOR}::QTlsBackendOpenSSLPlugin
@@ -4267,12 +4134,12 @@ if(Qt_IS_STATIC)
 
   if(EMSCRIPTEN)
     target_link_libraries(
-      mixxx-lib
+      muxxx-lib
       PRIVATE Qt${QT_VERSION_MAJOR}::QWasmIntegrationPlugin
     )
   else()
     target_link_libraries(
-      mixxx-lib
+      muxxx-lib
       PRIVATE
         # platform plugins
         Qt${QT_VERSION_MAJOR}::QOffscreenIntegrationPlugin
@@ -4282,17 +4149,17 @@ if(Qt_IS_STATIC)
 
   if(WIN32)
     target_link_libraries(
-      mixxx-lib
+      muxxx-lib
       PRIVATE Qt${QT_VERSION_MAJOR}::QWindowsIntegrationPlugin
     )
     if(QT_VERSION VERSION_LESS 6.7)
       target_link_libraries(
-        mixxx-lib
+        muxxx-lib
         PRIVATE Qt${QT_VERSION_MAJOR}::QWindowsVistaStylePlugin
       )
     else()
       target_link_libraries(
-        mixxx-lib
+        muxxx-lib
         PRIVATE Qt${QT_VERSION_MAJOR}::QModernWindowsStylePlugin
       )
     endif()
@@ -4301,12 +4168,12 @@ if(Qt_IS_STATIC)
   if(APPLE)
     if(IOS)
       target_link_libraries(
-        mixxx-lib
+        muxxx-lib
         PRIVATE Qt${QT_VERSION_MAJOR}::QIOSIntegrationPlugin
       )
     else()
       target_link_libraries(
-        mixxx-lib
+        muxxx-lib
         PRIVATE
           Qt${QT_VERSION_MAJOR}::QCocoaIntegrationPlugin
           Qt${QT_VERSION_MAJOR}::QMacStylePlugin
@@ -4323,7 +4190,7 @@ else()
         # QJpegPlugin dependency
         libjpeg-turbo::jpeg
         DESTINATION
-        "${MIXXX_INSTALL_DATADIR}"
+        "${MUXXX_INSTALL_DATADIR}"
         COMPONENT
         applocal
     )
@@ -4334,7 +4201,7 @@ else()
         Qt${QT_VERSION_MAJOR}::QOffscreenIntegrationPlugin
         Qt${QT_VERSION_MAJOR}::QMinimalIntegrationPlugin
         DESTINATION
-        "${MIXXX_INSTALL_DATADIR}/platforms"
+        "${MUXXX_INSTALL_DATADIR}/platforms"
         COMPONENT
         applocal
     )
@@ -4346,7 +4213,7 @@ else()
         Qt${QT_VERSION_MAJOR}::QJpegPlugin
         Qt${QT_VERSION_MAJOR}::QSvgPlugin
         DESTINATION
-        "${MIXXX_INSTALL_DATADIR}/imageformats"
+        "${MUXXX_INSTALL_DATADIR}/imageformats"
         COMPONENT
         applocal
     )
@@ -4356,7 +4223,7 @@ else()
       IMPORTED_RUNTIME_ARTIFACTS
         Qt${QT_VERSION_MAJOR}::QSvgIconPlugin
         DESTINATION
-        "${MIXXX_INSTALL_DATADIR}/iconengines"
+        "${MUXXX_INSTALL_DATADIR}/iconengines"
         COMPONENT
         applocal
     )
@@ -4365,7 +4232,7 @@ else()
       IMPORTED_RUNTIME_ARTIFACTS
         Qt${QT_VERSION_MAJOR}::QSQLiteDriverPlugin
         DESTINATION
-        "${MIXXX_INSTALL_DATADIR}/sqldrivers"
+        "${MUXXX_INSTALL_DATADIR}/sqldrivers"
         COMPONENT
         applocal
     )
@@ -4375,7 +4242,7 @@ else()
         IMPORTED_RUNTIME_ARTIFACTS
           Qt${QT_VERSION_MAJOR}::QTlsBackendOpenSSLPlugin
           DESTINATION
-          "${MIXXX_INSTALL_DATADIR}/tls"
+          "${MUXXX_INSTALL_DATADIR}/tls"
           COMPONENT
           applocal
       )
@@ -4386,7 +4253,7 @@ else()
         IMPORTED_RUNTIME_ARTIFACTS
           Qt${QT_VERSION_MAJOR}::LabsQmlModels
           DESTINATION
-          "${MIXXX_INSTALL_DATADIR}"
+          "${MUXXX_INSTALL_DATADIR}"
           COMPONENT
           applocal
       )
@@ -4395,7 +4262,7 @@ else()
         IMPORTED_RUNTIME_ARTIFACTS
           Qt${QT_VERSION_MAJOR}::QmlCore
           DESTINATION
-          "${MIXXX_INSTALL_DATADIR}"
+          "${MUXXX_INSTALL_DATADIR}"
           COMPONENT
           applocal
       )
@@ -4404,7 +4271,7 @@ else()
         IMPORTED_RUNTIME_ARTIFACTS
           Qt${QT_VERSION_MAJOR}::QuickControls2Impl
           DESTINATION
-          "${MIXXX_INSTALL_DATADIR}"
+          "${MUXXX_INSTALL_DATADIR}"
           COMPONENT
           applocal
       )
@@ -4417,7 +4284,7 @@ else()
             Qt${QT_VERSION_MAJOR}::QuickControls2Fusion
             Qt${QT_VERSION_MAJOR}::QuickControls2FusionStyleImpl
             DESTINATION
-            "${MIXXX_INSTALL_DATADIR}"
+            "${MUXXX_INSTALL_DATADIR}"
             COMPONENT
             applocal
         )
@@ -4426,7 +4293,7 @@ else()
           IMPORTED_RUNTIME_ARTIFACTS
             Qt${QT_VERSION_MAJOR}::QuickControls2
             DESTINATION
-            "${MIXXX_INSTALL_DATADIR}"
+            "${MUXXX_INSTALL_DATADIR}"
             COMPONENT
             applocal
         )
@@ -4438,7 +4305,7 @@ else()
           IMPORTED_RUNTIME_ARTIFACTS
             Qt${QT_VERSION_MAJOR}::QmlWorkerScript
             DESTINATION
-            "${MIXXX_INSTALL_DATADIR}"
+            "${MUXXX_INSTALL_DATADIR}"
             COMPONENT
             applocal
         )
@@ -4448,7 +4315,7 @@ else()
         IMPORTED_RUNTIME_ARTIFACTS
           Qt${QT_VERSION_MAJOR}::QuickLayouts
           DESTINATION
-          "${MIXXX_INSTALL_DATADIR}"
+          "${MUXXX_INSTALL_DATADIR}"
           COMPONENT
           applocal
       )
@@ -4458,7 +4325,7 @@ else()
           IMPORTED_RUNTIME_ARTIFACTS
             Qt${QT_VERSION_MAJOR}::QuickShapesPrivate
             DESTINATION
-            "${MIXXX_INSTALL_DATADIR}"
+            "${MUXXX_INSTALL_DATADIR}"
             COMPONENT
             applocal
         )
@@ -4467,7 +4334,7 @@ else()
           IMPORTED_RUNTIME_ARTIFACTS
             Qt${QT_VERSION_MAJOR}::QuickShapes
             DESTINATION
-            "${MIXXX_INSTALL_DATADIR}"
+            "${MUXXX_INSTALL_DATADIR}"
             COMPONENT
             applocal
         )
@@ -4479,7 +4346,7 @@ else()
           IMPORTED_RUNTIME_ARTIFACTS
             Qt${QT_VERSION_MAJOR}::QuickTemplates2
             DESTINATION
-            "${MIXXX_INSTALL_DATADIR}"
+            "${MUXXX_INSTALL_DATADIR}"
             COMPONENT
             applocal
         )
@@ -4489,7 +4356,7 @@ else()
         IMPORTED_RUNTIME_ARTIFACTS
           Qt${QT_VERSION_MAJOR}::ShaderTools
           DESTINATION
-          "${MIXXX_INSTALL_DATADIR}"
+          "${MUXXX_INSTALL_DATADIR}"
           COMPONENT
           applocal
       )
@@ -4497,7 +4364,7 @@ else()
       # FIXME: Install using IMPORTED_RUNTIME_ARTIFACTS seems to create plugins in the wrong place, leading to packaging issue and runtime problems.
       install(
         DIRECTORY "${Qt6_DIR}/../../Qt${QT_VERSION_MAJOR}/plugins/multimedia"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt${QT_VERSION_MAJOR}/plugins"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt${QT_VERSION_MAJOR}/plugins"
         COMPONENT applocal
       )
 
@@ -4505,7 +4372,7 @@ else()
         IMPORTED_RUNTIME_ARTIFACTS
           Qt${QT_VERSION_MAJOR}::QuickDialogs2
           DESTINATION
-          "${MIXXX_INSTALL_DATADIR}"
+          "${MUXXX_INSTALL_DATADIR}"
           COMPONENT
           applocal
       )
@@ -4514,7 +4381,7 @@ else()
         IMPORTED_RUNTIME_ARTIFACTS
           Qt${QT_VERSION_MAJOR}::QuickDialogs2QuickImpl
           DESTINATION
-          "${MIXXX_INSTALL_DATADIR}"
+          "${MUXXX_INSTALL_DATADIR}"
           COMPONENT
           applocal
       )
@@ -4523,7 +4390,7 @@ else()
         IMPORTED_RUNTIME_ARTIFACTS
           Qt${QT_VERSION_MAJOR}::QuickDialogs2Utils
           DESTINATION
-          "${MIXXX_INSTALL_DATADIR}"
+          "${MUXXX_INSTALL_DATADIR}"
           COMPONENT
           applocal
       )
@@ -4532,7 +4399,7 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/Qt5Compat/GraphicalEffects"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml/Qt5Compat"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml/Qt5Compat"
         COMPONENT applocal
       )
 
@@ -4540,14 +4407,14 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/QtMultimedia"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml"
         COMPONENT applocal
       )
       # Qt6MultimediaQuick doesn't seem to be included in any defined target but it is required.
       install(
         FILES
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/bin/Qt6MultimediaQuick$<$<CONFIG:Debug>:d>${CMAKE_SHARED_LIBRARY_SUFFIX}"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}"
         COMPONENT applocal
       )
 
@@ -4555,14 +4422,14 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/QtQml/WorkerScript"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml/QtQml"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml/QtQml"
         COMPONENT applocal
       )
 
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/QtCore"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml"
         COMPONENT applocal
       )
 
@@ -4570,7 +4437,7 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/QtQuick/Controls"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
         COMPONENT applocal
       )
 
@@ -4578,7 +4445,7 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/QtQuick/Dialogs"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
         COMPONENT applocal
       )
 
@@ -4586,7 +4453,7 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/QtQuick/Layouts"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
         COMPONENT applocal
       )
 
@@ -4594,7 +4461,7 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/QtQuick/NativeStyle"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
         COMPONENT applocal
       )
 
@@ -4602,7 +4469,7 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/QtQuick/Shapes"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
         COMPONENT applocal
       )
 
@@ -4610,7 +4477,7 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/QtQuick/Templates"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
         COMPONENT applocal
       )
 
@@ -4618,7 +4485,7 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/QtQuick/Window"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
         COMPONENT applocal
       )
 
@@ -4626,7 +4493,7 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/QtQuick/Effects"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml/Effects"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml/Effects"
         COMPONENT applocal
       )
 
@@ -4634,7 +4501,7 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/Qt/labs/qmlmodels"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml/Qt/labs"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml/Qt/labs"
         COMPONENT applocal
       )
 
@@ -4642,7 +4509,7 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/QtQuick/Dialogs"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml/QtQuick"
         COMPONENT applocal
       )
 
@@ -4650,7 +4517,7 @@ else()
       install(
         DIRECTORY
           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/Qt6/qml/Qt/labs/folderlistmodel"
-        DESTINATION "${MIXXX_INSTALL_DATADIR}/Qt6/qml/Qt/labs"
+        DESTINATION "${MUXXX_INSTALL_DATADIR}/Qt6/qml/Qt/labs"
         COMPONENT applocal
       )
     endif()
@@ -4660,7 +4527,7 @@ else()
         IMPORTED_RUNTIME_ARTIFACTS
           Qt${QT_VERSION_MAJOR}::QWindowsIntegrationPlugin
           DESTINATION
-          "${MIXXX_INSTALL_DATADIR}/platforms"
+          "${MUXXX_INSTALL_DATADIR}/platforms"
           COMPONENT
           applocal
       )
@@ -4669,7 +4536,7 @@ else()
           IMPORTED_RUNTIME_ARTIFACTS
             Qt${QT_VERSION_MAJOR}::QWindowsVistaStylePlugin
             DESTINATION
-            "${MIXXX_INSTALL_DATADIR}/styles"
+            "${MUXXX_INSTALL_DATADIR}/styles"
             COMPONENT
             applocal
         )
@@ -4678,7 +4545,7 @@ else()
           IMPORTED_RUNTIME_ARTIFACTS
             Qt${QT_VERSION_MAJOR}::QModernWindowsStylePlugin
             DESTINATION
-            "${MIXXX_INSTALL_DATADIR}/styles"
+            "${MUXXX_INSTALL_DATADIR}/styles"
             COMPONENT
             applocal
         )
@@ -4689,7 +4556,7 @@ else()
         IMPORTED_RUNTIME_ARTIFACTS
           Qt${QT_VERSION_MAJOR}::QCocoaIntegrationPlugin
           DESTINATION
-          "${MIXXX_INSTALL_DATADIR}/platforms"
+          "${MUXXX_INSTALL_DATADIR}/platforms"
           COMPONENT
           applocal
       )
@@ -4697,7 +4564,7 @@ else()
         IMPORTED_RUNTIME_ARTIFACTS
           Qt${QT_VERSION_MAJOR}::QMacStylePlugin
           DESTINATION
-          "${MIXXX_INSTALL_DATADIR}/styles"
+          "${MUXXX_INSTALL_DATADIR}/styles"
           COMPONENT
           applocal
       )
@@ -4709,7 +4576,7 @@ endif()
 
 if(APPLE)
   target_link_libraries(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       "-weak_framework Accelerate"
       "-weak_framework AudioToolbox"
@@ -4725,29 +4592,29 @@ if(APPLE)
       "-weak_framework VideoToolbox"
   )
   if(IOS)
-    target_link_libraries(mixxx-lib PRIVATE "-weak_framework UIKit")
+    target_link_libraries(muxxx-lib PRIVATE "-weak_framework UIKit")
   else()
     target_link_libraries(
-      mixxx-lib
+      muxxx-lib
       PRIVATE "-weak_framework AppKit" "-weak_framework AudioUnit"
     )
   endif()
-elseif(UNIX AND NOT APPLE AND NOT EMSCRIPTEN AND NOT ANDROID)
+elseif(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
   find_package(X11)
   if(${X11_FOUND})
-    target_include_directories(mixxx-lib SYSTEM PUBLIC "${X11_INCLUDE_DIR}")
-    target_link_libraries(mixxx-lib PRIVATE "${X11_LIBRARIES}")
-    target_compile_definitions(mixxx-lib PUBLIC __X11__)
+    target_include_directories(muxxx-lib SYSTEM PUBLIC "${X11_INCLUDE_DIR}")
+    target_link_libraries(muxxx-lib PRIVATE "${X11_LIBRARIES}")
+    target_compile_definitions(muxxx-lib PUBLIC __X11__)
   endif()
   find_package(Qt${QT_VERSION_MAJOR} COMPONENTS DBus REQUIRED)
-  target_link_libraries(mixxx-lib PUBLIC Qt${QT_VERSION_MAJOR}::DBus)
+  target_link_libraries(muxxx-lib PUBLIC Qt${QT_VERSION_MAJOR}::DBus)
   if(QML)
-    target_link_libraries(mixxx-qml-lib PRIVATE Qt${QT_VERSION_MAJOR}::DBus)
+    target_link_libraries(muxxx-qml-lib PRIVATE Qt${QT_VERSION_MAJOR}::DBus)
   endif()
 elseif(WIN32)
   if(Qt_IS_STATIC)
     target_link_libraries(
-      mixxx-lib
+      muxxx-lib
       PRIVATE
         # Pulled from qt-4.8.2-source\mkspecs\win32-msvc2010\qmake.conf
         # QtCore
@@ -4784,13 +4651,13 @@ elseif(WIN32)
       QTFONTDATABASESUPPORT_LIBRARY
       Qt${QT_VERSION_MAJOR}FontDatabaseSupport
     )
-    target_link_libraries(mixxx-lib PRIVATE "${QTFONTDATABASESUPPORT_LIBRARY}")
+    target_link_libraries(muxxx-lib PRIVATE "${QTFONTDATABASESUPPORT_LIBRARY}")
     find_library(
       QTWINDOWSUIAUTOMATIONSUPPORT_LIBRARY
       Qt${QT_VERSION_MAJOR}WindowsUIAutomationSupport
     )
     target_link_libraries(
-      mixxx-lib
+      muxxx-lib
       PRIVATE "${QTWINDOWSUIAUTOMATIONSUPPORT_LIBRARY}"
     )
     find_library(
@@ -4798,24 +4665,24 @@ elseif(WIN32)
       Qt${QT_VERSION_MAJOR}EventDispatcherSupport
     )
     target_link_libraries(
-      mixxx-lib
+      muxxx-lib
       PRIVATE "${QTEVENTDISPATCHERSUPPORT_LIBRARY}"
     )
     find_library(QTTHEMESUPPORT_LIBRARY Qt${QT_VERSION_MAJOR}ThemeSupport)
-    target_link_libraries(mixxx-lib PRIVATE "${QTTHEMESUPPORT_LIBRARY}")
+    target_link_libraries(muxxx-lib PRIVATE "${QTTHEMESUPPORT_LIBRARY}")
 
     find_library(QTFREETYPE_LIBRARY qtfreetype)
-    target_link_libraries(mixxx-lib PRIVATE "${QTFREETYPE_LIBRARY}")
+    target_link_libraries(muxxx-lib PRIVATE "${QTFREETYPE_LIBRARY}")
     find_library(QTHARFBUZZ_LIBRARY qtharfbuzz)
-    target_link_libraries(mixxx-lib PRIVATE "${QTHARFBUZZ_LIBRARY}")
+    target_link_libraries(muxxx-lib PRIVATE "${QTHARFBUZZ_LIBRARY}")
     find_library(QTLIBPNG_LIBRARY qtlibpng)
-    target_link_libraries(mixxx-lib PRIVATE "${QTLIBPNG_LIBRARY}")
+    target_link_libraries(muxxx-lib PRIVATE "${QTLIBPNG_LIBRARY}")
     find_library(QTPCRE2_LIBRARY qtpcre2)
-    target_link_libraries(mixxx-lib PRIVATE "${QTPCRE2_LIBRARY}")
+    target_link_libraries(muxxx-lib PRIVATE "${QTPCRE2_LIBRARY}")
   else()
     #libshout is always built statically
     target_link_libraries(
-      mixxx-lib
+      muxxx-lib
       PRIVATE
         ws2_32 # libshout
         gdi32 # libshout
@@ -4836,7 +4703,7 @@ if(APPLE OR WIN32)
   get_filename_component(QT_TRANSLATIONS ${QT_TRANSLATION_FILE} DIRECTORY)
   install(
     DIRECTORY "${QT_TRANSLATIONS}/"
-    DESTINATION "${MIXXX_INSTALL_DATADIR}/translations"
+    DESTINATION "${MUXXX_INSTALL_DATADIR}/translations"
     # QT 5 translations have been separated into several files, and most of the qt_xx.qm files
     # contain just shortcuts to load the qtbase, qtmultimedia etc files.
     FILES_MATCHING
@@ -4846,18 +4713,18 @@ if(APPLE OR WIN32)
 endif()
 
 add_library(
-  mixxx-gitinfostore
+  muxxx-gitinfostore
   STATIC
   EXCLUDE_FROM_ALL
   src/util/gitinfostore.cpp
 )
 # QtCore for QString
-target_link_libraries(mixxx-gitinfostore PUBLIC Qt${QT_VERSION_MAJOR}::Core)
+target_link_libraries(muxxx-gitinfostore PUBLIC Qt${QT_VERSION_MAJOR}::Core)
 target_include_directories(
-  mixxx-gitinfostore
+  muxxx-gitinfostore
   PUBLIC src ${CMAKE_BINARY_DIR}/src
 )
-add_dependencies(mixxx-gitinfostore mixxx-gitinfo)
+add_dependencies(muxxx-gitinfostore muxxx-gitinfo)
 
 # Queen Mary DSP
 add_library(
@@ -4920,12 +4787,12 @@ target_include_directories(
   SYSTEM
   PUBLIC lib/qm-dsp lib/qm-dsp/include
 )
-target_link_libraries(mixxx-lib PRIVATE QueenMaryDsp)
+target_link_libraries(muxxx-lib PRIVATE QueenMaryDsp)
 
 # ReplayGain
 add_library(ReplayGain STATIC EXCLUDE_FROM_ALL lib/replaygain/replaygain.cpp)
-target_include_directories(mixxx-lib SYSTEM PRIVATE lib/replaygain)
-target_link_libraries(mixxx-lib PRIVATE ReplayGain)
+target_include_directories(muxxx-lib SYSTEM PRIVATE lib/replaygain)
+target_link_libraries(muxxx-lib PRIVATE ReplayGain)
 
 # Reverb
 add_library(Reverb STATIC EXCLUDE_FROM_ALL lib/reverb/Reverb.cc)
@@ -4934,21 +4801,21 @@ if(MSVC)
 endif()
 target_include_directories(Reverb PRIVATE src)
 target_link_libraries(Reverb PRIVATE Qt${QT_VERSION_MAJOR}::Core)
-target_include_directories(mixxx-lib SYSTEM PRIVATE lib/reverb)
-target_link_libraries(mixxx-lib PRIVATE Reverb)
+target_include_directories(muxxx-lib SYSTEM PRIVATE lib/reverb)
+target_link_libraries(muxxx-lib PRIVATE Reverb)
 
 # Rubberband
 option(RUBBERBAND "Enable the rubberband engine for pitch-bending" ON)
 if(RUBBERBAND)
   find_package(rubberband REQUIRED)
-  target_link_libraries(mixxx-lib PUBLIC rubberband::rubberband)
-  target_compile_definitions(mixxx-lib PUBLIC __RUBBERBAND__)
+  target_link_libraries(muxxx-lib PUBLIC rubberband::rubberband)
+  target_compile_definitions(muxxx-lib PUBLIC __RUBBERBAND__)
   if(QML)
-    target_link_libraries(mixxx-qml-lib PRIVATE rubberband::rubberband)
-    target_compile_definitions(mixxx-qml-lib PUBLIC __RUBBERBAND__)
+    target_link_libraries(muxxx-qml-lib PRIVATE rubberband::rubberband)
+    target_compile_definitions(muxxx-qml-lib PUBLIC __RUBBERBAND__)
   endif()
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/effects/backends/builtin/pitchshifteffect.cpp
       src/engine/bufferscalers/enginebufferscalerubberband.cpp
@@ -4960,24 +4827,24 @@ endif()
 
 # SndFile
 find_package(SndFile REQUIRED)
-target_link_libraries(mixxx-lib PRIVATE SndFile::sndfile)
-target_compile_definitions(mixxx-lib PUBLIC __SNDFILE__)
+target_link_libraries(muxxx-lib PRIVATE SndFile::sndfile)
+target_compile_definitions(muxxx-lib PUBLIC __SNDFILE__)
 if(SndFile_SUPPORTS_SET_COMPRESSION_LEVEL)
   target_compile_definitions(
-    mixxx-lib
+    muxxx-lib
     PUBLIC SFC_SUPPORTS_SET_COMPRESSION_LEVEL
   )
 endif()
 
 # SoundTouch
 find_package(SoundTouch 2.1.2 REQUIRED)
-target_link_libraries(mixxx-lib PRIVATE SoundTouch::SoundTouch)
+target_link_libraries(muxxx-lib PRIVATE SoundTouch::SoundTouch)
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND DEFINED MIXXX_VCPKG_ROOT)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND DEFINED MUXXX_VCPKG_ROOT)
   # The Linux buildenv links SoundTouch built on the glibc-2.28 floor with
   # -ffast-math, whose __exp_finite/__exp2_finite symbols glibc >= 2.31 hides.
   # Provide them in the executables that pull SoundTouch in, as object files so
-  # they are always in the link regardless of static archive order (mixxx-lib.a
+  # they are always in the link regardless of static archive order (muxxx-lib.a
   # is scanned before libSoundTouch.a, so an archive member would be missed).
   # Skip the precompiled header, a C++ header that would break the C source's
   # build rule.  Gate on the buildenv so this can be removed once the buildenv
@@ -4986,23 +4853,23 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND DEFINED MIXXX_VCPKG_ROOT)
     src/util/compatibility/glibc_compat.c
     PROPERTIES SKIP_PRECOMPILE_HEADERS ON
   )
-  target_sources(mixxx PRIVATE src/util/compatibility/glibc_compat.c)
-  if(TARGET mixxx-test)
-    target_sources(mixxx-test PRIVATE src/util/compatibility/glibc_compat.c)
+  target_sources(muxxx PRIVATE src/util/compatibility/glibc_compat.c)
+  if(TARGET muxxx-test)
+    target_sources(muxxx-test PRIVATE src/util/compatibility/glibc_compat.c)
   endif()
 endif()
 
 # TagLib
 find_package(TagLib 1.11 REQUIRED)
-target_link_libraries(mixxx-lib PUBLIC TagLib::TagLib)
+target_link_libraries(muxxx-lib PUBLIC TagLib::TagLib)
 if(QML)
-  target_link_libraries(mixxx-qml-lib PUBLIC TagLib::TagLib)
+  target_link_libraries(muxxx-qml-lib PUBLIC TagLib::TagLib)
 endif()
 
 # Threads
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
-target_link_libraries(mixxx-lib PRIVATE Threads::Threads)
+target_link_libraries(muxxx-lib PRIVATE Threads::Threads)
 
 #
 # Features
@@ -5016,17 +4883,17 @@ cmake_dependent_option(
   BATTERY
   "Battery meter support"
   ON
-  "WIN32 OR (UNIX AND NOT ANDROID)"
+  "WIN32 OR UNIX"
   OFF
 )
 if(BATTERY)
   if(WIN32)
-    target_sources(mixxx-lib PRIVATE src/util/battery/batterywindows.cpp)
+    target_sources(muxxx-lib PRIVATE src/util/battery/batterywindows.cpp)
   elseif(APPLE)
     if(IOS)
       message(FATAL_ERROR "Battery support is not implemented for iOS")
     else()
-      target_sources(mixxx-lib PRIVATE src/util/battery/batterymac.cpp)
+      target_sources(muxxx-lib PRIVATE src/util/battery/batterymac.cpp)
     endif()
   elseif(UNIX)
     if(EMSCRIPTEN)
@@ -5037,19 +4904,19 @@ if(BATTERY)
     endif()
     find_package(Upower REQUIRED)
     find_package(GLIB COMPONENTS gobject REQUIRED)
-    target_include_directories(mixxx-lib SYSTEM PUBLIC ${GLIB_INCLUDE_DIRS})
+    target_include_directories(muxxx-lib SYSTEM PUBLIC ${GLIB_INCLUDE_DIRS})
     target_link_libraries(
-      mixxx-lib
+      muxxx-lib
       PRIVATE Upower::Upower ${GLIB_LIBRARIES} ${GLIB_GOBJECT_LIBRARIES}
     )
-    target_sources(mixxx-lib PRIVATE src/util/battery/batterylinux.cpp)
+    target_sources(muxxx-lib PRIVATE src/util/battery/batterylinux.cpp)
   else()
     message(
       FATAL_ERROR
       "Battery support is not implemented for the target platform."
     )
   endif()
-  target_compile_definitions(mixxx-lib PUBLIC __BATTERY__)
+  target_compile_definitions(muxxx-lib PUBLIC __BATTERY__)
 endif()
 
 # Build Time
@@ -5061,7 +4928,7 @@ if(NOT BUILDTIME)
   # If __DATE__ and __TIME__ are used the built binary differs always but
   # the tools cannot detect the root and publish a new package although
   # the only change is caused by __DATE__ and __TIME__.
-  target_compile_definitions(mixxx-lib PUBLIC DISABLE_BUILDTIME)
+  target_compile_definitions(muxxx-lib PUBLIC DISABLE_BUILDTIME)
 endif()
 
 # Clang Color Diagnostics
@@ -5073,7 +4940,7 @@ if(CLANG_COLORDIAG)
       "Color Diagnostics are only available when using Clang."
     )
   endif()
-  target_compile_options(mixxx-lib PUBLIC -fcolor-diagnostics)
+  target_compile_options(muxxx-lib PUBLIC -fcolor-diagnostics)
 endif()
 
 # Clang Sanitizers
@@ -5095,8 +4962,8 @@ if(NOT SANITIZERS STREQUAL "")
     message(FATAL_ERROR "Sanitizers are only available on Clang or GCC")
   endif()
   list(JOIN SANITIZERS "," SANITZERS_JOINED)
-  target_compile_options(mixxx-lib PUBLIC -fsanitize=${SANITZERS_JOINED})
-  target_link_options(mixxx-lib PUBLIC -fsanitize=${SANITZERS_JOINED})
+  target_compile_options(muxxx-lib PUBLIC -fsanitize=${SANITZERS_JOINED})
+  target_link_options(muxxx-lib PUBLIC -fsanitize=${SANITZERS_JOINED})
 endif()
 
 # CoreAudio MP3/AAC Decoder
@@ -5112,7 +4979,7 @@ cmake_dependent_option(
 )
 if(COREAUDIO)
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/sources/soundsourcecoreaudio.cpp
       src/sources/v1/legacyaudiosourceadapter.cpp
@@ -5123,8 +4990,8 @@ if(COREAUDIO)
     APPEND_STRING
     PROPERTY COMPILE_OPTIONS -Wno-deprecated-anon-enum-enum-conversion
   )
-  target_compile_definitions(mixxx-lib PUBLIC __COREAUDIO__)
-  target_include_directories(mixxx-lib SYSTEM PUBLIC lib/apple)
+  target_compile_definitions(muxxx-lib PUBLIC __COREAUDIO__)
+  target_include_directories(muxxx-lib SYSTEM PUBLIC lib/apple)
 endif()
 
 # FAAD AAC audio file decoder plugin
@@ -5145,15 +5012,15 @@ if(FAAD)
     )
   endif()
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE src/sources/soundsourcem4a.cpp src/sources/libfaadloader.cpp
   )
-  target_compile_definitions(mixxx-lib PUBLIC __FAAD__)
+  target_compile_definitions(muxxx-lib PUBLIC __FAAD__)
   if(MP4v2_FOUND)
-    target_compile_definitions(mixxx-lib PUBLIC __MP4V2__)
-    target_link_libraries(mixxx-lib PRIVATE MP4v2::MP4v2)
+    target_compile_definitions(muxxx-lib PUBLIC __MP4V2__)
+    target_link_libraries(muxxx-lib PRIVATE MP4v2::MP4v2)
   else()
-    target_link_libraries(mixxx-lib PRIVATE MP4::MP4)
+    target_link_libraries(muxxx-lib PRIVATE MP4::MP4)
   endif()
 endif()
 
@@ -5167,7 +5034,7 @@ if(FdkAac_FOUND)
         STATUS
         "Found fdk-aac DLL: ${FdkAac_DLL} (found version \"${FdkAac_VERSION}\")"
       )
-      install(FILES "${FdkAac_DLL}" DESTINATION "${MIXXX_INSTALL_BINDIR}")
+      install(FILES "${FdkAac_DLL}" DESTINATION "${MUXXX_INSTALL_BINDIR}")
     else()
       message(STATUS "Could NOT find fdk-aac.dll (FdkAac_DLL not set)")
     endif()
@@ -5184,7 +5051,7 @@ if(FdkAac_FOUND)
       )
       install(
         DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/lib/fdk-aac-install/"
-        DESTINATION "${MIXXX_INSTALL_PREFIX}/Contents/Frameworks"
+        DESTINATION "${MUXXX_INSTALL_PREFIX}/Contents/Frameworks"
       )
     endif()
   endif()
@@ -5198,10 +5065,10 @@ option(GPERFTOOLSPROFILER "Google PerfTools libprofiler linkage" OFF)
 if((BUILD_BENCH) AND (GPERFTOOLS OR GPERFTOOLSPROFILER))
   find_package(GPerfTools REQUIRED)
   if(GPERFTOOLS)
-    target_link_libraries(mixxx-lib PRIVATE GPerfTools::tcmalloc)
+    target_link_libraries(muxxx-lib PRIVATE GPerfTools::tcmalloc)
   endif()
   if(PERFTOOLSPROFILER)
-    target_link_libraries(mixxx-lib PRIVATE GPerfTools::profiler)
+    target_link_libraries(muxxx-lib PRIVATE GPerfTools::profiler)
   endif()
 endif()
 
@@ -5223,19 +5090,19 @@ cmake_dependent_option(
 )
 if(HSS1394)
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/controllers/midi/hss1394controller.cpp
       src/controllers/midi/hss1394enumerator.cpp
   )
-  target_compile_definitions(mixxx-lib PUBLIC __HSS1394__)
+  target_compile_definitions(muxxx-lib PUBLIC __HSS1394__)
   if(NOT HSS1394_FOUND)
     message(
       FATAL_ERROR
       "HSS1394 MIDI device support requires the libhss1394 and its development headers."
     )
   endif()
-  target_link_libraries(mixxx-lib PRIVATE HSS1394::HSS1394)
+  target_link_libraries(muxxx-lib PRIVATE HSS1394::HSS1394)
 endif()
 
 # Lilv (LV2)
@@ -5249,16 +5116,16 @@ if(LILV)
     )
   endif()
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/effects/backends/lv2/lv2backend.cpp
       src/effects/backends/lv2/lv2effectprocessor.cpp
       src/effects/backends/lv2/lv2manifest.cpp
   )
-  target_compile_definitions(mixxx-lib PUBLIC __LILV__)
-  target_link_libraries(mixxx-lib PRIVATE lilv::lilv)
+  target_compile_definitions(muxxx-lib PUBLIC __LILV__)
+  target_link_libraries(muxxx-lib PRIVATE lilv::lilv)
   if(BUILD_TESTING)
-    target_link_libraries(mixxx-test PRIVATE lilv::lilv)
+    target_link_libraries(muxxx-test PRIVATE lilv::lilv)
   endif()
 endif()
 
@@ -5291,7 +5158,7 @@ if(BROADCAST)
     message(STATUS "Using internal libshout-idjc")
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/lib/libshout-idjc")
     target_include_directories(
-      mixxx-lib
+      muxxx-lib
       SYSTEM
       PUBLIC lib/libshout-idjc/include
     )
@@ -5301,12 +5168,12 @@ if(BROADCAST)
         PRIVATE __WINDOWS__ _CRT_NONSTDC_NO_WARNINGS
       )
     endif()
-    target_link_libraries(mixxx-lib PRIVATE shout_mixxx)
+    target_link_libraries(muxxx-lib PRIVATE shout_mixxx)
   else()
-    target_link_libraries(mixxx-lib PRIVATE Shoutidjc::Shoutidjc)
+    target_link_libraries(muxxx-lib PRIVATE Shoutidjc::Shoutidjc)
   endif()
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/preferences/dialog/dlgprefbroadcastdlg.ui
       src/preferences/dialog/dlgprefbroadcast.cpp
@@ -5318,9 +5185,9 @@ if(BROADCAST)
       src/preferences/broadcastsettingsmodel.cpp
       src/encoder/encoderbroadcastsettings.cpp
   )
-  target_compile_definitions(mixxx-lib PUBLIC __BROADCAST__)
+  target_compile_definitions(muxxx-lib PUBLIC __BROADCAST__)
   if(QML)
-    target_compile_definitions(mixxx-qml-lib PUBLIC __BROADCAST__)
+    target_compile_definitions(muxxx-qml-lib PUBLIC __BROADCAST__)
   endif()
 endif()
 
@@ -5336,26 +5203,26 @@ if(OPUS)
     )
   endif()
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/sources/soundsourceopus.cpp
       src/encoder/encoderopus.cpp
       src/encoder/encoderopussettings.cpp
   )
-  target_compile_definitions(mixxx-lib PUBLIC __OPUS__)
-  target_link_libraries(mixxx-lib PRIVATE OpusFile::OpusFile Opus::Opus)
+  target_compile_definitions(muxxx-lib PUBLIC __OPUS__)
+  target_link_libraries(muxxx-lib PRIVATE OpusFile::OpusFile Opus::Opus)
   if(BUILD_TESTING)
     # The static buildenv links libsndfile (whose ogg_opus encoder pulls in
     # libopus), libopusfile and libopus; wrap them in a rescan group so the
     # single-pass link resolves the order dependency.
     if(UNIX AND NOT APPLE AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
       target_link_libraries(
-        mixxx-test
+        muxxx-test
         PRIVATE
           "$<LINK_GROUP:RESCAN,SndFile::sndfile;OpusFile::OpusFile;Opus::Opus>"
       )
     else()
-      target_link_libraries(mixxx-test PRIVATE OpusFile::OpusFile Opus::Opus)
+      target_link_libraries(muxxx-test PRIVATE OpusFile::OpusFile Opus::Opus)
     endif()
   endif()
 endif()
@@ -5377,9 +5244,9 @@ if(MAD)
       "ID3Tag support requires libid3tag and its development headers."
     )
   endif()
-  target_sources(mixxx-lib PRIVATE src/sources/soundsourcemp3.cpp)
-  target_compile_definitions(mixxx-lib PUBLIC __MAD__)
-  target_link_libraries(mixxx-lib PUBLIC MAD::MAD ID3Tag::ID3Tag)
+  target_sources(muxxx-lib PRIVATE src/sources/soundsourcemp3.cpp)
+  target_compile_definitions(muxxx-lib PUBLIC __MAD__)
+  target_link_libraries(muxxx-lib PUBLIC MAD::MAD ID3Tag::ID3Tag)
 endif()
 
 # Media Foundation AAC Decoder Plugin
@@ -5395,15 +5262,15 @@ cmake_dependent_option(
 )
 if(MEDIAFOUNDATION)
   find_package(MediaFoundation REQUIRED)
-  target_sources(mixxx-lib PRIVATE src/sources/soundsourcemediafoundation.cpp)
-  target_compile_definitions(mixxx-lib PUBLIC __MEDIAFOUNDATION__)
+  target_sources(muxxx-lib PRIVATE src/sources/soundsourcemediafoundation.cpp)
+  target_compile_definitions(muxxx-lib PUBLIC __MEDIAFOUNDATION__)
   target_include_directories(
-    mixxx-lib
+    muxxx-lib
     SYSTEM
     PRIVATE ${MediaFoundation_INCLUDE_DIRS}
   )
   target_link_libraries(
-    mixxx-lib
+    muxxx-lib
     PRIVATE ${MediaFoundation_LIBRARIES} Version.lib
   )
 endif()
@@ -5419,22 +5286,22 @@ if(MODPLUG)
     )
   endif()
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/preferences/dialog/dlgprefmodplugdlg.ui
       src/sources/soundsourcemodplug.cpp
       src/preferences/dialog/dlgprefmodplug.cpp
   )
-  target_compile_definitions(mixxx-lib PUBLIC __MODPLUG__)
-  target_link_libraries(mixxx-lib PRIVATE Modplug::Modplug)
+  target_compile_definitions(muxxx-lib PUBLIC __MODPLUG__)
+  target_link_libraries(muxxx-lib PRIVATE Modplug::Modplug)
 endif()
 
 find_package(Microsoft.GSL CONFIG)
 if(Microsoft.GSL_FOUND)
-  target_link_libraries(mixxx-lib PRIVATE Microsoft.GSL::GSL)
+  target_link_libraries(muxxx-lib PRIVATE Microsoft.GSL::GSL)
   if(QML)
-    target_link_libraries(mixxx-qml-lib PRIVATE Microsoft.GSL::GSL)
-    target_link_libraries(mixxx-qml-libplugin PRIVATE Microsoft.GSL::GSL)
+    target_link_libraries(muxxx-qml-lib PRIVATE Microsoft.GSL::GSL)
+    target_link_libraries(muxxx-qml-libplugin PRIVATE Microsoft.GSL::GSL)
   endif()
 else()
   # check if the headers have been installed without cmake config (< 3.1.0)
@@ -5453,9 +5320,9 @@ option(
 )
 if(QTKEYCHAIN)
   find_package(Qt${QT_VERSION_MAJOR}Keychain REQUIRED)
-  target_compile_definitions(mixxx-lib PUBLIC __QTKEYCHAIN__)
-  target_link_libraries(mixxx-lib PRIVATE ${QTKEYCHAIN_LIBRARIES})
-  target_include_directories(mixxx-lib SYSTEM PUBLIC ${QTKEYCHAIN_INCLUDE_DIRS})
+  target_compile_definitions(muxxx-lib PUBLIC __QTKEYCHAIN__)
+  target_link_libraries(muxxx-lib PRIVATE ${QTKEYCHAIN_LIBRARIES})
+  target_include_directories(muxxx-lib SYSTEM PUBLIC ${QTKEYCHAIN_INCLUDE_DIRS})
 endif()
 
 # USB HID or/and Bulk controller support
@@ -5473,13 +5340,13 @@ if(HID)
     # libusb obviously does not support Bluetooth HID devices, so use the hidraw backend. The
     # libusb backend is the default, so hidraw needs to be selected explicitly at link time.
     if(CMAKE_SYSTEM_NAME STREQUAL Linux)
-      target_link_libraries(mixxx-lib PRIVATE hidapi::hidraw)
+      target_link_libraries(muxxx-lib PRIVATE hidapi::hidraw)
     else()
-      target_link_libraries(mixxx-lib PRIVATE hidapi::hidapi)
+      target_link_libraries(muxxx-lib PRIVATE hidapi::hidapi)
     endif()
   endif()
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/controllers/hid/hidcontroller.cpp
       src/controllers/hid/hidiothread.cpp
@@ -5493,18 +5360,13 @@ if(HID)
       src/controllers/hid/legacyhidcontrollermappingfilehandler.cpp
   )
 
-  if(ANDROID)
-    target_sources(mixxx-lib PRIVATE src/controllers/android.cpp)
-  else()
-    # Android doesn't support QWidget and is not able to compile this manager due to compiler lacking support for structure binding (error: capturing a structured binding is not yet supported)
-    target_sources(
-      mixxx-lib
-      PRIVATE src/controllers/controllerhidreporttabsmanager.cpp
-    )
-  endif()
-  target_compile_definitions(mixxx-lib PUBLIC __HID__)
+  target_sources(
+    muxxx-lib
+    PRIVATE src/controllers/controllerhidreporttabsmanager.cpp
+  )
+  target_compile_definitions(muxxx-lib PUBLIC __HID__)
   if(QML)
-    target_compile_definitions(mixxx-qml-lib PUBLIC __HID__)
+    target_compile_definitions(muxxx-qml-lib PUBLIC __HID__)
   endif()
 endif()
 
@@ -5518,23 +5380,23 @@ if(BULK)
     )
   endif()
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/controllers/bulk/bulkcontroller.cpp
       src/controllers/bulk/bulkenumerator.cpp
   )
   if(NOT HID)
     target_sources(
-      mixxx-lib
+      muxxx-lib
       PRIVATE
         src/controllers/hid/legacyhidcontrollermapping.cpp
         src/controllers/hid/legacyhidcontrollermappingfilehandler.cpp
     )
   endif()
-  target_compile_definitions(mixxx-lib PUBLIC __BULK__)
-  target_link_libraries(mixxx-lib PRIVATE LibUSB::LibUSB)
+  target_compile_definitions(muxxx-lib PUBLIC __BULK__)
+  target_link_libraries(muxxx-lib PRIVATE LibUSB::LibUSB)
   if(QML)
-    target_compile_definitions(mixxx-qml-lib PUBLIC __BULK__)
+    target_compile_definitions(muxxx-qml-lib PUBLIC __BULK__)
   endif()
 endif()
 
@@ -5549,7 +5411,7 @@ if(VINYLCONTROL)
   endif()
 
   target_sources(
-    mixxx-lib
+    muxxx-lib
     PRIVATE
       src/vinylcontrol/vinylcontrol.cpp
       src/vinylcontrol/vinylcontrolxwax.cpp
@@ -5560,15 +5422,15 @@ if(VINYLCONTROL)
       src/vinylcontrol/steadypitch.cpp
       src/engine/controls/vinylcontrolcontrol.cpp
   )
-  target_compile_definitions(mixxx-lib PUBLIC __VINYLCONTROL__)
+  target_compile_definitions(muxxx-lib PUBLIC __VINYLCONTROL__)
   if(QML)
-    target_compile_definitions(mixxx-qml-lib PUBLIC __VINYLCONTROL__)
+    target_compile_definitions(muxxx-qml-lib PUBLIC __VINYLCONTROL__)
   endif()
 
   # Internal xwax library
-  add_library(mixxx-xwax STATIC EXCLUDE_FROM_ALL)
+  add_library(muxxx-xwax STATIC EXCLUDE_FROM_ALL)
   target_sources(
-    mixxx-xwax
+    muxxx-xwax
     PRIVATE
       lib/xwax/timecoder.c
       lib/xwax/timecoder_mk2.c
@@ -5579,42 +5441,42 @@ if(VINYLCONTROL)
       lib/xwax/pitch_kalman.c
       lib/xwax/fmatrix.c
   )
-  target_include_directories(mixxx-xwax SYSTEM PUBLIC lib/xwax)
+  target_include_directories(muxxx-xwax SYSTEM PUBLIC lib/xwax)
   if(BUILD_TESTING)
     target_sources(
-      mixxx-test
+      muxxx-test
       PRIVATE
         src/test/matrixapitest.cpp
         src/test/vinylcontrolxwaxsavitzkygolaytest.cpp
     )
-    target_link_libraries(mixxx-test PRIVATE mixxx-xwax)
+    target_link_libraries(muxxx-test PRIVATE muxxx-xwax)
   endif()
-  target_link_libraries(mixxx-lib PRIVATE mixxx-xwax)
+  target_link_libraries(muxxx-lib PRIVATE muxxx-xwax)
 endif()
 
 # rendergraph
 add_subdirectory(src/rendergraph)
 target_compile_definitions(
   rendergraph_gl
-  PUBLIC $<$<CONFIG:Debug>:MIXXX_DEBUG_ASSERTIONS_ENABLED>
+  PUBLIC $<$<CONFIG:Debug>:MUXXX_DEBUG_ASSERTIONS_ENABLED>
 )
-mixxx_target_warnings_fatal(rendergraph_gl PRIVATE)
-target_link_libraries(mixxx-lib PUBLIC rendergraph_gl)
-target_compile_definitions(mixxx-lib PUBLIC rendergraph=rendergraph_gl)
-target_compile_definitions(mixxx-lib PRIVATE allshader=allshader_gl)
+muxxx_target_warnings_fatal(rendergraph_gl PRIVATE)
+target_link_libraries(muxxx-lib PUBLIC rendergraph_gl)
+target_compile_definitions(muxxx-lib PUBLIC rendergraph=rendergraph_gl)
+target_compile_definitions(muxxx-lib PRIVATE allshader=allshader_gl)
 if(BUILD_TESTING)
-  target_compile_definitions(mixxx-test PRIVATE allshader=allshader_gl)
+  target_compile_definitions(muxxx-test PRIVATE allshader=allshader_gl)
 endif()
 if(QML)
   target_compile_definitions(
     rendergraph_sg
-    PUBLIC $<$<CONFIG:Debug>:MIXXX_DEBUG_ASSERTIONS_ENABLED>
+    PUBLIC $<$<CONFIG:Debug>:MUXXX_DEBUG_ASSERTIONS_ENABLED>
   )
-  mixxx_target_warnings_fatal(rendergraph_sg PRIVATE)
-  target_link_libraries(mixxx-qml-lib PRIVATE rendergraph_sg)
-  target_compile_definitions(mixxx-qml-lib PRIVATE rendergraph=rendergraph_sg)
-  target_compile_definitions(mixxx-qml-lib PRIVATE __SCENEGRAPH__)
-  target_compile_definitions(mixxx-qml-lib PRIVATE allshader=allshader_sg)
+  muxxx_target_warnings_fatal(rendergraph_sg PRIVATE)
+  target_link_libraries(muxxx-qml-lib PRIVATE rendergraph_sg)
+  target_compile_definitions(muxxx-qml-lib PRIVATE rendergraph=rendergraph_sg)
+  target_compile_definitions(muxxx-qml-lib PRIVATE __SCENEGRAPH__)
+  target_compile_definitions(muxxx-qml-lib PRIVATE allshader=allshader_sg)
 endif()
 
 # WavPack audio file support
@@ -5627,29 +5489,29 @@ if(WAVPACK)
       "WavPack audio file support requires libwv and its development headers."
     )
   endif()
-  target_sources(mixxx-lib PRIVATE src/sources/soundsourcewv.cpp)
-  target_compile_definitions(mixxx-lib PUBLIC __WV__)
-  target_link_libraries(mixxx-lib PRIVATE WavPack::wavpack)
+  target_sources(muxxx-lib PRIVATE src/sources/soundsourcewv.cpp)
+  target_compile_definitions(muxxx-lib PUBLIC __WV__)
+  target_link_libraries(muxxx-lib PRIVATE WavPack::wavpack)
 endif()
 
 target_precompile_headers(
-  mixxx-lib
-  PUBLIC ${MIXXX_LIB_PRECOMPILED_HEADER} ${MIXXX_COMMON_PRECOMPILED_HEADER}
+  muxxx-lib
+  PUBLIC ${MUXXX_LIB_PRECOMPILED_HEADER} ${MUXXX_COMMON_PRECOMPILED_HEADER}
 )
 if(BUILD_TESTING AND NOT CMAKE_DISABLE_PRECOMPILE_HEADERS)
-  target_precompile_headers(mixxx-test REUSE_FROM mixxx-lib)
+  target_precompile_headers(muxxx-test REUSE_FROM muxxx-lib)
 endif()
 
 if(BUILD_TESTING AND QML)
-  qt_finalize_target(mixxx-test)
+  qt_finalize_target(muxxx-test)
 endif()
 
 # Configure file with build options
 file(
   RELATIVE_PATH
-  MIXXX_INSTALL_DOCDIR_RELATIVE_TO_DATADIR
-  "${CMAKE_INSTALL_PREFIX}/${MIXXX_INSTALL_DATADIR}"
-  "${CMAKE_INSTALL_PREFIX}/${MIXXX_INSTALL_DOCDIR}"
+  MUXXX_INSTALL_DOCDIR_RELATIVE_TO_DATADIR
+  "${CMAKE_INSTALL_PREFIX}/${MUXXX_INSTALL_DATADIR}"
+  "${CMAKE_INSTALL_PREFIX}/${MUXXX_INSTALL_DOCDIR}"
 )
 configure_file(
   "${CMAKE_CURRENT_SOURCE_DIR}/src/config.h.in"
@@ -5658,8 +5520,8 @@ configure_file(
 )
 
 # Packaging
-set(CPACK_PACKAGE_NAME "Mixxx")
-set(CPACK_PACKAGE_VENDOR "Mixxx Project")
+set(CPACK_PACKAGE_NAME "Muxxx")
+set(CPACK_PACKAGE_VENDOR "Muxxx Project")
 # TODO: Split this into Maintainer field: core-team@mixxx.org for package issues
 # and Uploaders field for personal signing email per Debian Policy.
 # https://www.debian.org/doc/debian-policy/ch-binary.html#the-maintainer-of-a-package
@@ -5669,15 +5531,15 @@ set(
   CPACK_PACKAGE_DESCRIPTION_FILE
   "${CMAKE_CURRENT_SOURCE_DIR}/packaging/CPackPackageDescription.txt"
 )
-set(CPACK_PACKAGE_INSTALL_DIRECTORY "Mixxx")
-set(CPACK_PACKAGE_EXECUTABLES "mixxx;Mixxx")
-set(CPACK_PACKAGE_ICON "${CMAKE_SOURCE_DIR}/res/images/mixxx_install_logo.bmp")
+set(CPACK_PACKAGE_INSTALL_DIRECTORY "Muxxx")
+set(CPACK_PACKAGE_EXECUTABLES "muxxx;Muxxx")
+set(CPACK_PACKAGE_ICON "${CMAKE_SOURCE_DIR}/res/images/muxxx_install_logo.bmp")
 set(CPACK_PACKAGE_HOMEPAGE_URL "https://www.mixxx.org/")
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
 set(CPACK_RESOURCE_FILE_README "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
 set(CPACK_STRIP_FILES ON)
-set(CPACK_CREATE_DESKTOP_LINKS "mixxx")
-set(CPACK_MIXXX_VERSION "${MIXXX_VERSION}")
+set(CPACK_CREATE_DESKTOP_LINKS "muxxx")
+set(CPACK_MUXXX_VERSION "${MUXXX_VERSION}")
 # Save GIT values just in case they have been set manual via cmake
 set(CPACK_GIT_DESCRIBE "${GIT_DESCRIBE}")
 if(CMAKE_SYSTEM_PROCESSOR)
@@ -5701,7 +5563,7 @@ set(CPACK_DEBIAN_PACKAGE_SECTION "sound")
 set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qt6-translations-l10n")
 set(CPACK_DEBIAN_PACKAGE_SUGGESTS "pdf-viewer, pulseaudio-utils")
-set(CPACK_DEBIAN_PACKAGE_REPLACES "mixxx-data")
+set(CPACK_DEBIAN_PACKAGE_REPLACES "muxxx-data")
 
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "")
 list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "fonts-open-sans")
@@ -5783,7 +5645,7 @@ set(
   CPACK_WIX_LICENSE_RTF
   "${CMAKE_CURRENT_BINARY_DIR}/packaging/wix/LICENSE.rtf"
 )
-set(CPACK_WIX_PRODUCT_ICON "${CMAKE_SOURCE_DIR}/res/images/icons/ic_mixxx.ico")
+set(CPACK_WIX_PRODUCT_ICON "${CMAKE_SOURCE_DIR}/res/images/icons/ic_muxxx.ico")
 set(CPACK_WIX_PROPERTY_ARPHELPLINK "${CPACK_PACKAGE_HOMEPAGE_URL}")
 set(
   CPACK_WIX_UI_BANNER
@@ -5817,7 +5679,7 @@ if(WIN32)
   endif()
 
   # Build the custom action DLL for cross-scope upgrade detection.
-  # Old Mixxx (<=2.5) was installed per-user due to a CPack bug (CMP0172).
+  # Old Muxxx (<=2.5) was installed per-user due to a CPack bug (CMP0172).
   # The standard FindRelatedProducts skips per-user products when the
   # current install is per-machine.  The custom action calls scope-agnostic
   # MsiEnumRelatedProducts() to detect and mark the old installation for
@@ -5826,12 +5688,12 @@ if(WIN32)
   set(CPACK_WIX_INSTALL_SCOPE "perMachine")
   file(
     GENERATE OUTPUT
-      "${CMAKE_CURRENT_BINARY_DIR}/packaging/wix/MixxxUpgradePatch.xml"
-    INPUT "${CMAKE_CURRENT_SOURCE_DIR}/packaging/wix/MixxxUpgradePatch.xml.in"
+      "${CMAKE_CURRENT_BINARY_DIR}/packaging/wix/MuxxxUpgradePatch.xml"
+    INPUT "${CMAKE_CURRENT_SOURCE_DIR}/packaging/wix/MuxxxUpgradePatch.xml.in"
   )
   set(
     CPACK_WIX_PATCH_FILE
-    "${CMAKE_CURRENT_BINARY_DIR}/packaging/wix/MixxxUpgradePatch.xml"
+    "${CMAKE_CURRENT_BINARY_DIR}/packaging/wix/MuxxxUpgradePatch.xml"
   )
 
   # uses CMAKE_PROJECT_VERSION
@@ -5845,25 +5707,25 @@ if(APPLOCAL_COMPONENT_DEFINED)
 
   # In order to run Mixx from the build directory install applocal components
   add_custom_command(
-    TARGET mixxx
+    TARGET muxxx
     POST_BUILD
     COMMAND
       "${CMAKE_COMMAND}" -DCOMPONENT=applocal
       -DCMAKE_INSTALL_PREFIX="${CMAKE_CURRENT_BINARY_DIR}" -P
       cmake_install.cmake
     COMMENT
-      "Install applocal components to allow Mixxx to be run from the build directory."
+      "Install applocal components to allow Muxxx to be run from the build directory."
   )
 endif()
 
 if(APPLE AND MACOS_BUNDLE)
-  set(BUNDLE_NAME "${MIXXX_INSTALL_PREFIX}")
+  set(BUNDLE_NAME "${MUXXX_INSTALL_PREFIX}")
   foreach(PREFIX ${CMAKE_PREFIX_PATH})
     list(APPEND BUNDLE_DIRS "${PREFIX}/lib")
   endforeach()
   set(
     APPLE_CODESIGN_ENTITLEMENTS
-    "${CMAKE_CURRENT_SOURCE_DIR}/packaging/macos/Mixxx.entitlements"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packaging/macos/Muxxx.entitlements"
   )
 
   # Starting with arm64 macOS Apple will require ad-hoc code signatures,

@@ -14,7 +14,7 @@ class WColorPickerAction : public QWidgetAction {
             QWidget* parent = nullptr);
 
     void resetSelectedColor();
-    void setSelectedColor(const mixxx::RgbColor::optional_t& color);
+    void setSelectedColor(const muxxx::RgbColor::optional_t& color);
 
     /// Set a new color palette for the underlying color picker.
     ///
@@ -27,7 +27,7 @@ class WColorPickerAction : public QWidgetAction {
     void setColorPalette(const ColorPalette& palette);
 
   signals:
-    void colorPicked(const mixxx::RgbColor::optional_t& color);
+    void colorPicked(const muxxx::RgbColor::optional_t& color);
 
   private:
     parented_ptr<WColorPicker> m_pColorPicker;

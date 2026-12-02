@@ -3,10 +3,10 @@
 namespace EffectXml {
 const QString kFileHeader(QStringLiteral("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"));
 // Version history:
-// 0 (Mixxx 2.1.0): initial support for saving state of effects
+// 0 (Muxxx 2.1.0): initial support for saving state of effects
 constexpr int kXmlSchemaVersion = 0;
 
-const QString kRoot(QStringLiteral("MixxxEffects"));
+const QString kRoot(QStringLiteral("MuxxxEffects"));
 const QString kSchemaVersion(QStringLiteral("SchemaVersion"));
 
 const QString kRack(QStringLiteral("Rack"));

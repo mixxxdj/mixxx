@@ -1,7 +1,7 @@
 #pragma once
 
-namespace mixxx {
+namespace muxxx {
 
 void initializeAVAudioSession();
 
-}; // namespace mixxx
+}; // namespace muxxx

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxMIDIPreset schemaVersion="1" mixxxVersion="2.0.0+">
+<MuxxxMIDIPreset schemaVersion="1" muxxxVersion="2.0.0+">
   <info>
     <name>Hercules DJ Control MP3 e2 / MP3 LE / Glow</name>
     <author>Gianfe, Taucher and SBlaisot</author>
@@ -511,4 +511,4 @@
     <!-- LEDs CONFIGURATION -->
     <outputs/>
   </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

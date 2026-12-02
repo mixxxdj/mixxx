@@ -34,7 +34,7 @@ const ConfigKey kConfigKeyLastImportExportPlaylistDirectory(
 
 } // anonymous namespace
 
-using namespace mixxx::library::prefs;
+using namespace muxxx::library::prefs;
 
 BasePlaylistFeature::BasePlaylistFeature(
         Library* pLibrary,
@@ -503,7 +503,7 @@ void BasePlaylistFeature::slotImportPlaylistFile(const QString& playlistFile,
     std::unique_ptr<PlaylistTableModel> pPlaylistTableModel =
             std::make_unique<PlaylistTableModel>(this,
                     m_pLibrary->trackCollectionManager(),
-                    "mixxx.db.model.playlist_export");
+                    "muxxx.db.model.playlist_export");
     pPlaylistTableModel->selectPlaylist(playlistId);
     pPlaylistTableModel->setSort(
             pPlaylistTableModel->fieldIndex(
@@ -519,7 +519,7 @@ void BasePlaylistFeature::slotImportPlaylistFile(const QString& playlistFile,
         if (rawLocation.trimmed().isEmpty()) {
             continue;
         }
-        mixxx::FileInfo trackFile =
+        muxxx::FileInfo trackFile =
                 Parser::playlistEntryToFileInfo(rawLocation, basePath);
 
 #if defined(__APPLE__)
@@ -528,7 +528,7 @@ void BasePlaylistFeature::slotImportPlaylistFile(const QString& playlistFile,
             // The file may be inaccessible due to macOS App Sandbox rather
             // than genuinely missing. Request access to the containing
             // directory to obtain a security-scoped bookmark, then retry.
-            mixxx::FileInfo dirInfo(trackFile.locationPath());
+            muxxx::FileInfo dirInfo(trackFile.locationPath());
             if (Sandbox::askForAccess(&dirInfo)) {
                 trackFile.refresh();
             } else {
@@ -635,7 +635,7 @@ void BasePlaylistFeature::slotExportPlaylist() {
     std::unique_ptr<PlaylistTableModel> pPlaylistTableModel =
             std::make_unique<PlaylistTableModel>(this,
                     m_pLibrary->trackCollectionManager(),
-                    "mixxx.db.model.playlist_export",
+                    "muxxx.db.model.playlist_export",
                     m_keepHiddenTracks);
 
     emit saveModelState();
@@ -682,7 +682,7 @@ void BasePlaylistFeature::slotExportTrackFiles() {
     std::unique_ptr<PlaylistTableModel> pPlaylistTableModel =
             std::make_unique<PlaylistTableModel>(this,
                     m_pLibrary->trackCollectionManager(),
-                    "mixxx.db.model.playlist_export");
+                    "muxxx.db.model.playlist_export");
 
     emit saveModelState();
     pPlaylistTableModel->selectPlaylist(playlistId);
@@ -944,8 +944,8 @@ QString BasePlaylistFeature::createPlaylistLabel(const QString& name,
         return QStringLiteral("%1 (%2) %3")
                 .arg(name,
                         QString::number(count),
-                        mixxx::Duration::formatTime(
-                                duration, mixxx::Duration::Precision::SECONDS));
+                        muxxx::Duration::formatTime(
+                                duration, muxxx::Duration::Precision::SECONDS));
     } else {
         return QStringLiteral("%1 (%2)").arg(name,
                 QString::number(count));

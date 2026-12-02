@@ -18,7 +18,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: What version of Mixxx are you running?
+      description: What version of Muxxx are you running?
       placeholder: 2.3.4, 2.4.0, ...
   - type: input
     id: os

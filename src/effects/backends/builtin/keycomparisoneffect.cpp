@@ -90,7 +90,7 @@ std::span<T> subspanClamped(
 std::span<CSAMPLE> syncedNoteOutput(
         double beatFractionBufferEnd,
         std::optional<GroupFeatureBeatLength> beatLengthAndScratch,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         std::span<CSAMPLE> output) {
     if (!beatLengthAndScratch.has_value() ||
             beatLengthAndScratch->scratch_rate == 0.0) {
@@ -105,7 +105,7 @@ std::span<CSAMPLE> syncedNoteOutput(
                                : beatFractionBufferEnd);
     std::size_t beatToBufferEndSamples =
             static_cast<std::size_t>(beatToBufferEndFrames) *
-            mixxx::kEngineChannelOutputCount;
+            muxxx::kEngineChannelOutputCount;
 
     if (beatToBufferEndSamples <= output.size()) {
         return output.last(beatToBufferEndSamples);
@@ -116,7 +116,7 @@ std::span<CSAMPLE> syncedNoteOutput(
 // Returns where in the output buffer the next note starts using the internal
 // BPM counter. Mirrors metronomeeffect's unsyncedClickOutput.
 std::span<CSAMPLE> unsyncedNoteOutput(
-        mixxx::audio::SampleRate framesPerSecond,
+        muxxx::audio::SampleRate framesPerSecond,
         std::size_t m_framesSinceLastNote,
         double bpm,
         double periodMultiplier,
@@ -127,7 +127,7 @@ std::span<CSAMPLE> unsyncedNoteOutput(
         return {};
     }
     const std::size_t offset = m_framesSinceLastNote % period;
-    return subspanClamped(output, offset * mixxx::kEngineChannelOutputCount);
+    return subspanClamped(output, offset * muxxx::kEngineChannelOutputCount);
 }
 
 // Returns the number of beats between each note onset.
@@ -139,7 +139,7 @@ double periodMultiplierFromMeasure(int measure) {
 } // namespace
 
 void KeyComparisonGroupState::audioParametersChanged(
-        const mixxx::EngineParameters& engineParameters) {
+        const muxxx::EngineParameters& engineParameters) {
     m_sampleRate = engineParameters.sampleRate();
     m_pianoSample = generatePianoSample(m_sampleRate);
     m_tempMono.resize(engineParameters.framesPerBuffer());
@@ -147,7 +147,7 @@ void KeyComparisonGroupState::audioParametersChanged(
 
 // static
 QString KeyComparisonEffect::getId() {
-    return QStringLiteral("org.mixxx.effects.keycomparison");
+    return QStringLiteral("org.muxxx.effects.keycomparison");
 }
 
 // static
@@ -155,7 +155,7 @@ EffectManifestPointer KeyComparisonEffect::getManifest() {
     auto pManifest = EffectManifestPointer::create();
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Key Comparison"));
-    pManifest->setAuthor(QObject::tr("The Mixxx Team"));
+    pManifest->setAuthor(QObject::tr("The Muxxx Team"));
     pManifest->setVersion(QStringLiteral("1.0"));
     pManifest->setDescription(QObject::tr(
             "Plays a piano note at a configurable beat interval so you "
@@ -269,7 +269,7 @@ void KeyComparisonEffect::processChannel(
         KeyComparisonGroupState* pGroupState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     if (enableState == EffectEnableState::Disabled) {
@@ -348,7 +348,7 @@ void KeyComparisonEffect::processChannel(
     // m_srcFramePos tracks the source position in the root note's pitch space.
     // Chord notes share the same position and are mixed in at their own pitch ratios.
     {
-        const std::size_t tailFrames = output.size() / mixxx::kEngineChannelOutputCount;
+        const std::size_t tailFrames = output.size() / muxxx::kEngineChannelOutputCount;
         std::span<CSAMPLE> tailMono(pGroupState->m_tempMono.data(), tailFrames);
         for (std::size_t i = 0; i < static_cast<std::size_t>(intervals.size()); ++i) {
             const double notePitch = pitchRatio *
@@ -398,7 +398,7 @@ void KeyComparisonEffect::processChannel(
     }
 
     {
-        const std::size_t onsetFrames = noteStart.size() / mixxx::kEngineChannelOutputCount;
+        const std::size_t onsetFrames = noteStart.size() / muxxx::kEngineChannelOutputCount;
         std::span<CSAMPLE> onsetMono(pGroupState->m_tempMono.data(), onsetFrames);
         std::size_t rootConsumed = 0;
         for (std::size_t i = 0; i < static_cast<std::size_t>(intervals.size()); ++i) {

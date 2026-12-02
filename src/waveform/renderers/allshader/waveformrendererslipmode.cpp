@@ -113,16 +113,16 @@ bool WaveformRendererSlipMode::preprocessInner() {
     const float posx2 = m_pWaveformRenderer->getLength();
     const float breadth = m_pWaveformRenderer->getBreadth();
 
-    const int numBoxes = splitStemTracks ? mixxx::kMaxSupportedStems : 1;
+    const int numBoxes = splitStemTracks ? muxxx::kMaxSupportedStems : 1;
     const float boxBreadth = splitStemTracks
-            ? breadth / static_cast<float>(mixxx::kMaxSupportedStems)
+            ? breadth / static_cast<float>(muxxx::kMaxSupportedStems)
             : breadth;
 
     const float topOutlineSize = splitStemTracks
-            ? m_slipBorderTopOutlineSize / static_cast<float>(mixxx::kMaxSupportedStems)
+            ? m_slipBorderTopOutlineSize / static_cast<float>(muxxx::kMaxSupportedStems)
             : m_slipBorderTopOutlineSize;
     const float bottomOutlineSize = splitStemTracks
-            ? m_slipBorderBottomOutlineSize / static_cast<float>(mixxx::kMaxSupportedStems)
+            ? m_slipBorderBottomOutlineSize / static_cast<float>(muxxx::kMaxSupportedStems)
             : m_slipBorderBottomOutlineSize;
     const float sideBorderOutlineSide = topOutlineSize;
 

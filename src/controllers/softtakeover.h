@@ -12,7 +12,7 @@ class ControlPotmeter;
 
 class SoftTakeover {
   public:
-    using ClockT = mixxx::Time;
+    using ClockT = muxxx::Time;
     // 3/128 units away from the current is enough to catch fast non-sequential moves
     //  but not cause an audibly noticeable jump, determined experimentally with
     //  slow-refresh controllers.
@@ -32,7 +32,7 @@ class SoftTakeover {
     }
 
     // TODO (XXX): find a better testing solution than this TestAccess
-    // front-door coupled to `mixxx::Time`.
+    // front-door coupled to `muxxx::Time`.
     struct TestAccess {
         static constexpr ClockT::duration getTimeThreshold() {
             return kSubsequentValueOverrideTime;
@@ -42,7 +42,7 @@ class SoftTakeover {
         static void advanceTimePastThreshold(
                 std::chrono::duration<Rep, Period> offset =
                         std::chrono::nanoseconds(0)) {
-            mixxx::Time::addTestTime(getTimeThreshold() + offset);
+            muxxx::Time::addTestTime(getTimeThreshold() + offset);
         }
     };
 

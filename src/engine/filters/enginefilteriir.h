@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <cstring>
 
-#define MIXXX
+#define MUXXX
 #include <fidlib.h>
 
 #include "engine/engine.h"
@@ -74,7 +74,7 @@ class EngineFilterIIR : public EngineFilterIIRBase {
                     pOutput, // fade out filtered
                     pIn,     // fade in dry
                     bufferSize,
-                    mixxx::kEngineChannelOutputCount);
+                    muxxx::kEngineChannelOutputCount);
         } else {
             SampleUtil::applyRampingGain(
                     pOutput, 1.0, 0, // fade out filtered

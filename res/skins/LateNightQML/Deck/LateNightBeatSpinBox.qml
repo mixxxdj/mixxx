@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../LateNightTheme"
 
 Item {
@@ -187,21 +187,21 @@ Item {
         root.handlingEditResult = false;
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: valueProxy
 
         group: root.group
         key: root.key
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: decrementControl
 
         group: root.group
         key: root.decrementKey.length > 0 ? root.decrementKey : root.key
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: incrementControl
 
         group: root.group

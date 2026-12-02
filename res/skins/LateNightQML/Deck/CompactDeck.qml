@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../Controls" as Controls
 import "../LateNightTheme"
 
@@ -24,31 +24,31 @@ Controls.Panel {
     implicitHeight: LateNightTheme.compactDeckHeight
     implicitWidth: 620
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showVinylControlsProxy
 
         group: "[Skin]"
         key: "show_vinylcontrol"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showKeyControlsProxy
 
         group: "[Skin]"
         key: "show_key_controls_compact"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showLoopControlsProxy
 
         group: "[Skin]"
         key: "show_loop_controls_compact"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showBeatjumpControlsProxy
 
         group: "[Skin]"
         key: "show_beatjump_controls_compact"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showRateControlsProxy
 
         group: "[Skin]"

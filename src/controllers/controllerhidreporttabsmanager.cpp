@@ -483,12 +483,12 @@ void ControllerHidReportTabsManager::populateHidReportTable(
         pTable->setItem(row,
                 usagePageIdx,
                 createReadOnlyItem(
-                        mixxx::hid::HidUsageTables::getUsagePageDescription(
+                        muxxx::hid::HidUsageTables::getUsagePageDescription(
                                 usagePage)));
         pTable->setItem(row,
                 usageDescIdx,
                 createReadOnlyItem(
-                        mixxx::hid::HidUsageTables::getUsageDescription(
+                        muxxx::hid::HidUsageTables::getUsageDescription(
                                 usagePage, usage)));
 
         ++row;

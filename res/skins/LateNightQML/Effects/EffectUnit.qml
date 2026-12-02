@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Layouts
 import "../../../qml" as Skin
@@ -18,7 +18,7 @@ LateNightControls.Panel {
     readonly property int headerWidth: expanded ? masterWidth : (LateNightTheme.isClassic ? 57 : 52)
     readonly property int masterWidth: expanded ? (LateNightTheme.isClassic ? 63 : 60) : (showSuper.value > 0 ? (LateNightTheme.isClassic ? 159 : 160) : (LateNightTheme.isClassic ? 122 : 123))
     readonly property int mixerSeparatorWidth: expanded ? 0 : (LateNightTheme.isClassic ? 3 : 5)
-    readonly property Mixxx.EffectUnitProxy unit: Mixxx.EffectsManager.getEffectUnit(unitNumber)
+    readonly property Muxxx.EffectUnitProxy unit: Muxxx.EffectsManager.getEffectUnit(unitNumber)
     readonly property color unitColor: unitNumber < 3 ? LateNightTheme.effectsUnitColor12 : LateNightTheme.effectsUnitColor34
     required property int unitNumber
 
@@ -399,19 +399,19 @@ LateNightControls.Panel {
         x: masterControls.x + presetButton.x - 3
         y: masterControls.y + presetButton.y + presetButton.height + 2
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: expandedControl
 
         group: root.group
         key: "show_parameters"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: controllerActive
 
         group: root.group
         key: "controller_input_active"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showSuper
 
         group: "[Skin]"

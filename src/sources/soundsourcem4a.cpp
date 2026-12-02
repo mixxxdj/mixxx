@@ -15,7 +15,7 @@
 
 typedef unsigned long SAMPLERATE_TYPE;
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -416,7 +416,7 @@ bool SoundSourceM4A::replaceDecoder(
                 std::min(getSignalInfo().getChannelCount().isValid()
                                 ? getSignalInfo().getChannelCount()
                                 : m_openParams.getSignalInfo().getChannelCount(),
-                        mixxx::kMaxEngineChannelInputCount);
+                        muxxx::kMaxEngineChannelInputCount);
         if (desiredChannelCount == 1 || desiredChannelCount == 2) {
             pNewConfig->downMatrix = 1;
         } else {
@@ -471,7 +471,7 @@ bool SoundSourceM4A::replaceDecoder(
     if (!initSampleRateOnce(sampleRate)) {
         return false;
     }
-    if (!initFrameIndexRangeOnce(mixxx::IndexRange::forward(0,
+    if (!initFrameIndexRangeOnce(muxxx::IndexRange::forward(0,
                 ((m_maxSampleBlockId - kSampleBlockIdMin) + 1) *
                         m_framesPerSampleBlock))) {
         return false;
@@ -760,7 +760,7 @@ ReadableSampleFrames SoundSourceM4A::readSampleFramesClamped(
                     pDecodeBuffer); // verify the in/out parameter
 
             // Verify the decoded sample data for consistency
-            const auto channelCount = mixxx::audio::ChannelCount(decFrameInfo.channels);
+            const auto channelCount = muxxx::audio::ChannelCount(decFrameInfo.channels);
             VERIFY_OR_DEBUG_ASSERT(getSignalInfo().getChannelCount() == channelCount) {
                 kLogger.warning() << "Corrupt or unsupported AAC file:"
                                   << "Unexpected number of channels"
@@ -768,7 +768,7 @@ ReadableSampleFrames SoundSourceM4A::readSampleFramesClamped(
                                   << getSignalInfo().getChannelCount();
                 break; // abort
             }
-            const auto sampleRate = mixxx::audio::SampleRate(decFrameInfo.samplerate);
+            const auto sampleRate = muxxx::audio::SampleRate(decFrameInfo.samplerate);
             VERIFY_OR_DEBUG_ASSERT(getSignalInfo().getSampleRate() == sampleRate) {
                 kLogger.warning()
                         << "Corrupt or unsupported AAC file:"
@@ -840,4 +840,4 @@ ReadableSampleFrames SoundSourceM4A::readSampleFramesClamped(
     return {};
 }
 
-} // namespace mixxx
+} // namespace muxxx

@@ -32,18 +32,18 @@ var TraktorS3 = {};
 //     effect, plus another effect. Delays, reverbs, flangers, trance gates, and
 //     white noise are some examples of effects that would work well here.
 //
-// - Another mode that gives detailed control over Mixxx's individual effect
+// - Another mode that gives detailed control over Muxxx's individual effect
 //   sections instead of focusing on the quick effects. This mode is more
 //   complex to use as the result of the S3's limited number of buttons and
 //   knobs dedicated to effects.
 //
 // The first mode is dubbed 'quick effect mode' and it is enabled by default.
-// Disable this option to use the second, Mixxx-specific mode. See the readme at
+// Disable this option to use the second, Muxxx-specific mode. See the readme at
 // https://manual.mixxx.org/latest/en/hardware/controllers/native_instruments_traktor_kontrol_s3.html
 // for more information on how to use these modes.
 TraktorS3.QuickEffectMode = engine.getSetting("fxMode") === "QUICK_EFFECT";
 // When enabled, set all channels to the first FX chain on startup. Otherwise
-// the quick FX chain assignments from the last Mixxx run are preserved.
+// the quick FX chain assignments from the last Muxxx run are preserved.
 TraktorS3.QuickEffectModeDefaultToFilter = engine.getSetting("fxResetOnStart");
 // When enabled, the FX Enable buttons will use the colors set in
 // `TraktorS3.ChannelColors` when the filter effect is selected. Disabling this
@@ -53,12 +53,12 @@ TraktorS3.QuickEffectModeChannelColors = engine.getSetting("fxUseChannelColors")
 // The pitch slider can operate either in absolute or relative mode.
 // In absolute mode:
 // * Moving the pitch slider works like normal
-// * Mixxx will use soft-takeover
+// * Muxxx will use soft-takeover
 // * Pressing shift will adjust musical pitch instead of rate
 // * Keylock toggles on with down-press.
 //
 // In relative mode:
-// * The slider always moves, unless it has hit the end of the range inside Mixxx
+// * The slider always moves, unless it has hit the end of the range inside Muxxx
 // * No soft-takeover
 // * Hold shift to move the pitch slider without adjusting the rate
 // * Hold keylock and move the pitch slider to adjust musical pitch
@@ -386,7 +386,7 @@ TraktorS3.Controller = class {
 
     masterGainHandler(field) {
         // Only adjust if shift is held. This will still adjust the sound card
-        // volume but it at least allows for control of Mixxx's master gain.
+        // volume but it at least allows for control of Muxxx's master gain.
         if (this.anyShiftPressed()) {
             const value = TraktorS3.normalize12BitValue(field.value);
             engine.setParameter(field.group, field.name, value);
@@ -938,7 +938,7 @@ TraktorS3.Deck = class {
     }
 
     shiftHandler(field) {
-        // Mixxx only knows about one shift value, but this controller has two
+        // Muxxx only knows about one shift value, but this controller has two
         // shift buttons. This control object could get confused if both
         // physical buttons are pushed at the same time.
         engine.setValue("[Controls]", "touch_shift", field.value);
@@ -976,7 +976,7 @@ TraktorS3.Deck = class {
         // Unshifted
         if (field.value) {
             // We have to reimplement push-to-lock because it's only defined in
-            // the midi code in Mixxx.
+            // the midi code in Muxxx.
             if (engine.getValue(this.activeChannel, "sync_enabled") === 0) {
                 script.triggerControl(this.activeChannel, "beatsync");
                 // Start timer to measure how long button is pressed
@@ -1634,7 +1634,7 @@ TraktorS3.Channel = class {
         this.clipConnection = {};
         this.hotcueCallbacks = [];
 
-        // The visual order of the channels in Mixxx is 3, 1, 2, 4, but we want
+        // The visual order of the channels in Muxxx is 3, 1, 2, 4, but we want
         // the crossfader assignments array to match the visual layout
         const visualChannelIndex = {3: 0, 1: 1, 2: 2, 4: 3}[this.groupNumber];
         if (TraktorS3.DefaultCrossfaderAssignments[visualChannelIndex] !== null) {
@@ -2373,7 +2373,7 @@ TraktorS3.QuickFxControl = class {
         // The difference between the indices for the filter and FX buttons
         // (`[0..4]`) and the quick effect chain presets they should be mapped
         // to (`[2..6]`). These presets are 1-indexed, and the first entry is a
-        // blank entry automatically added by Mixxx for disabling the quick
+        // blank entry automatically added by Muxxx for disabling the quick
         // effects altogether. This is a constant.
         this.effectChainOffset = 2;
 

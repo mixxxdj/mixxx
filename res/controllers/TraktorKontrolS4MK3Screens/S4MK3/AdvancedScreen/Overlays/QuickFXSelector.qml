@@ -3,7 +3,7 @@ import QtQuick 2.15
 import '../Defines' as Defines
 import '../Widgets' as Widgets
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 //--------------------------------------------------------------------------------------------------------------------
 //  FX CONTROLS
@@ -23,7 +23,7 @@ Item {
 
     readonly property color barBgColor: "black"
 
-    property var fxModel: Mixxx.EffectsManager.quickChainPresetModel
+    property var fxModel: Muxxx.EffectsManager.quickChainPresetModel
 
     Defines.Colors { id: colors }
     Defines.Durations { id: durations }

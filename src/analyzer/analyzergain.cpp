@@ -18,8 +18,8 @@ AnalyzerGain::AnalyzerGain(UserSettingsPointer pConfig)
 AnalyzerGain::~AnalyzerGain() = default;
 
 bool AnalyzerGain::initialize(const AnalyzerTrack& track,
-        mixxx::audio::SampleRate sampleRate,
-        mixxx::audio::ChannelCount channelCount,
+        muxxx::audio::SampleRate sampleRate,
+        muxxx::audio::ChannelCount channelCount,
         SINT frameLength) {
     if (m_rgSettings.isAnalyzerDisabled(1, track.getTrack()) || frameLength <= 0) {
         qDebug() << "Skipping AnalyzerGain";
@@ -29,7 +29,7 @@ bool AnalyzerGain::initialize(const AnalyzerTrack& track,
 
     return m_pReplayGain->initialise(
             sampleRate,
-            mixxx::kAnalysisChannels);
+            muxxx::kAnalysisChannels);
 }
 
 void AnalyzerGain::cleanup() {
@@ -43,21 +43,21 @@ bool AnalyzerGain::processSamples(const CSAMPLE* pIn, SINT count) {
     const CSAMPLE* pGainInput = pIn;
     CSAMPLE* pMixedChannel = nullptr;
 
-    if (m_channelCount == mixxx::audio::ChannelCount::stem()) {
+    if (m_channelCount == muxxx::audio::ChannelCount::stem()) {
         // We have an 8 channel soundsource. The only implemented soundsource with
         // 8ch is the NI STEM file format.
         // TODO: If we add other soundsources with 8ch, we need to rework this condition.
         //
         // For NI STEM we mix all the stems together except the first one,
         // which contains drums or beats by convention.
-        count = numFrames * mixxx::audio::ChannelCount::stereo();
+        count = numFrames * muxxx::audio::ChannelCount::stereo();
         pMixedChannel = SampleUtil::alloc(count);
         VERIFY_OR_DEBUG_ASSERT(pMixedChannel) {
             return false;
         }
         SampleUtil::mixMultichannelToStereo(pMixedChannel, pIn, numFrames, m_channelCount);
         pGainInput = pMixedChannel;
-    } else if (m_channelCount > mixxx::audio::ChannelCount::stereo()) {
+    } else if (m_channelCount > muxxx::audio::ChannelCount::stereo()) {
         DEBUG_ASSERT(!"Unsupported channel count");
         return false;
     }
@@ -93,7 +93,7 @@ void AnalyzerGain::storeResults(TrackPointer pTrack) {
         return;
     }
 
-    mixxx::ReplayGain replayGain(pTrack->getReplayGain());
+    muxxx::ReplayGain replayGain(pTrack->getReplayGain());
     replayGain.setRatio(db2ratio(fReplayGainOutput));
     pTrack->setReplayGain(replayGain);
     qDebug() << "ReplayGain 1.0 result is" << fReplayGainOutput << "dB for"

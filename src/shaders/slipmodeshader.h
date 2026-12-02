@@ -2,11 +2,11 @@
 
 #include "shaders/shader.h"
 
-namespace mixxx {
+namespace muxxx {
 class SlipModeShader;
 }
 
-class mixxx::SlipModeShader : public mixxx::Shader {
+class muxxx::SlipModeShader : public muxxx::Shader {
   public:
     SlipModeShader() = default;
     ~SlipModeShader() = default;

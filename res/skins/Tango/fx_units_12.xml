@@ -20,7 +20,7 @@ Description:
           UPDATE: now using WidgetStacks, it appears they are even more stable when switching
 
           Normally the first widget in stack is shown. currentpage="[XYZ],blabla" makes the
-          WidgetStack remember which item was visible when stack was hidden or Mixxx restarted.
+          WidgetStack remember which item was visible when stack was hidden or Muxxx restarted.
           To make this persistent, I used the same CO that controls if the parameters are visible.
           For that to work index of item in stack must match ...,show_parameters
       -->

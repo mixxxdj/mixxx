@@ -14,7 +14,7 @@
 #include "qmllibrarytracklistmodel.h"
 #include "util/parented_ptr.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlLibraryAbstractSource;
@@ -45,11 +45,11 @@ class QmlSidebarModelProxy : public SidebarModel {
     void tracklistChanged();
 
   protected slots:
-    void slotShowTrackModel(std::shared_ptr<mixxx::qml::QmlLibraryTrackListModel> pModel);
+    void slotShowTrackModel(std::shared_ptr<muxxx::qml::QmlLibraryTrackListModel> pModel);
 
   private:
     std::shared_ptr<QmlLibraryTrackListModel> m_tracklist;
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

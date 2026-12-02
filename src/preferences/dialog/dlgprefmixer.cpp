@@ -71,7 +71,7 @@ DlgPrefMixer::DlgPrefMixer(
         UserSettingsPointer pConfig)
         : DlgPreferencePage(pParent),
           m_pConfig(pConfig),
-          m_xFaderMode(MIXXX_XFADER_ADDITIVE),
+          m_xFaderMode(MUXXX_XFADER_ADDITIVE),
           m_xFaderCurve(EngineXfader::kTransformDefault),
           m_xFaderCal(0.0),
           m_xfModeCO(make_parented<ControlProxy>(kXfaderModeKey, this)),
@@ -245,7 +245,7 @@ void DlgPrefMixer::slotNumDecksChanged(double numDecks) {
         setScrollSafeGuard(pEqComboBox);
         m_deckEqEffectSelectors.append(pEqComboBox);
 
-        // Migrate EQ from mixxx.cfg, add it to the combobox, remove keys
+        // Migrate EQ from muxxx.cfg, add it to the combobox, remove keys
         const ConfigKey groupKey =
                 ConfigKey(kMixerProfile, kEffectForGroupPrefix + deckGroup);
         const QString configuredEffect = m_pConfig->getValueString(groupKey);
@@ -488,7 +488,7 @@ void DlgPrefMixer::slotSingleEqToggled(bool checked) {
 }
 
 QUrl DlgPrefMixer::helpUrl() const {
-    return QUrl(MIXXX_MANUAL_EQ_URL);
+    return QUrl(MUXXX_MANUAL_EQ_URL);
 }
 
 void DlgPrefMixer::setDefaultShelves() {
@@ -510,7 +510,7 @@ void DlgPrefMixer::slotResetToDefaults() {
             SliderXFader->maximum());
     SliderXFader->setValue(static_cast<int>(std::round(sliderVal)));
 
-    m_xFaderMode = MIXXX_XFADER_ADDITIVE;
+    m_xFaderMode = MUXXX_XFADER_ADDITIVE;
     radioButtonAdditive->setChecked(true);
     checkBoxReverse->setChecked(false);
 
@@ -883,7 +883,7 @@ void DlgPrefMixer::updateXFaderWidgets() {
     SliderXFader->setValue(static_cast<int>(std::round(sliderVal)));
 
     // Same here
-    if (m_xFaderMode == MIXXX_XFADER_CONSTPWR) {
+    if (m_xFaderMode == MUXXX_XFADER_CONSTPWR) {
         radioButtonConstantPower->setChecked(true);
     } else {
         radioButtonAdditive->setChecked(true);
@@ -1009,8 +1009,8 @@ void DlgPrefMixer::slotXFaderSliderChanged() {
 
 void DlgPrefMixer::slotXFaderModeBoxToggled() {
     m_xFaderMode = radioButtonConstantPower->isChecked()
-            ? MIXXX_XFADER_CONSTPWR
-            : MIXXX_XFADER_ADDITIVE;
+            ? MUXXX_XFADER_CONSTPWR
+            : MUXXX_XFADER_ADDITIVE;
 
     drawXfaderDisplay();
 }
@@ -1108,7 +1108,7 @@ void DlgPrefMixer::setUpMainEQ() {
             &DlgPrefMixer::slotMainEqEffectChanged);
 
     // Since 2.4 the main EQ is stored in effects.xml, so try to load settings
-    // from mixxx.cfg and apply immediately.
+    // from muxxx.cfg and apply immediately.
     // If no settings were read, the state from EffectsManager is adopted when
     // slotUpdate() is called later during initialization.
     const QString configuredEffectId =

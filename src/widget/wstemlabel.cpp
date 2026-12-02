@@ -3,7 +3,7 @@
 #include "moc_wstemlabel.cpp"
 #include "util/logger.h"
 
-const mixxx::Logger kLogger("WStemLabel");
+const muxxx::Logger kLogger("WStemLabel");
 
 WStemLabel::WStemLabel(QWidget* pParent)
         : WLabel(pParent),
@@ -15,15 +15,15 @@ void WStemLabel::setup(const QDomNode& node, const SkinContext& context) {
     WLabel::setup(node, context);
     m_stemNo = context.selectInt(node, "StemNum");
 
-    VERIFY_OR_DEBUG_ASSERT(m_stemNo >= 1 && m_stemNo <= mixxx::kMaxSupportedStems) {
+    VERIFY_OR_DEBUG_ASSERT(m_stemNo >= 1 && m_stemNo <= muxxx::kMaxSupportedStems) {
         SKIN_WARNING(node,
                 context,
                 QStringLiteral("StemNum is out of range. It should be between "
                                "1 and %1")
-                        .arg(mixxx::kMaxSupportedStems));
+                        .arg(muxxx::kMaxSupportedStems));
         m_stemNo = qBound(1,
                 m_stemNo,
-                mixxx::kMaxSupportedStems); // Ensure m_stemNo is within the
+                muxxx::kMaxSupportedStems); // Ensure m_stemNo is within the
                                             // valid range
     }
 }

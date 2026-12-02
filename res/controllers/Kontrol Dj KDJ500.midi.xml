@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.10.0+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.10.0+" schemaVersion="1">
     <info>
       <name>Kontrol DJ KDJ500</name>
       <author>bonkhead and dnine</author>
@@ -283,4 +283,4 @@
         </controls>
         <outputs/>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

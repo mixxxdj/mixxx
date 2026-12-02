@@ -25,7 +25,7 @@ void CoverArtCopyWorker::run() {
     }
 
     // Create a security token for the file.
-    auto selectedCoverFileAccess = mixxx::FileAccess(mixxx::FileInfo(m_selectedCoverArtFilePath));
+    auto selectedCoverFileAccess = muxxx::FileAccess(muxxx::FileInfo(m_selectedCoverArtFilePath));
 
     ImageFileData imageFileData = ImageFileData::fromFilePath(m_selectedCoverArtFilePath);
     if (imageFileData.isNull()) {
@@ -66,8 +66,8 @@ void CoverArtCopyWorker::copyFile(
             break;
         }
 
-        mixxx::SafelyWritableFile safelyWritableFile(m_oldCoverArtFilePath,
-                mixxx::SafelyWritableFile::SafetyMode::Replace);
+        muxxx::SafelyWritableFile safelyWritableFile(m_oldCoverArtFilePath,
+                muxxx::SafelyWritableFile::SafetyMode::Replace);
 
         DEBUG_ASSERT(!safelyWritableFile.fileName().isEmpty());
         if (imageFileData.saveFile(safelyWritableFile.fileName())) {

@@ -10,7 +10,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("CachingReader");
+muxxx::Logger kLogger("CachingReader");
 
 // This is the default hint frameCount that is adopted in case of Hint::kFrameCountForward and
 // Hint::kFrameCountBackward count is provided. It matches 23 ms @ 44.1 kHz
@@ -31,14 +31,14 @@ constexpr SINT kDefaultHintFrames = 1024;
 // NOTE(uklotzde, 2019-09-05): Reduce this number to just few chunks
 // (kNumberOfCachedChunksInMemory = 1, 2, 3, ...) for testing purposes
 // to verify that the MRU/LRU cache works as expected. Even though
-// massive drop outs are expected to occur Mixxx should run reliably!
+// massive drop outs are expected to occur Muxxx should run reliably!
 constexpr SINT kNumberOfCachedChunksInMemory = 80;
 
 } // anonymous namespace
 
 CachingReader::CachingReader(const QString& group,
         UserSettingsPointer config,
-        mixxx::audio::ChannelCount maxSupportedChannel)
+        muxxx::audio::ChannelCount maxSupportedChannel)
         : m_pConfig(config),
           // Limit the number of in-flight requests to the worker. This should
           // prevent to overload the worker when it is not able to fetch those
@@ -70,7 +70,7 @@ CachingReader::CachingReader(const QString& group,
     for (SINT i = 0; i < kNumberOfCachedChunksInMemory; ++i) {
         CachingReaderChunkForOwner* c =
                 new CachingReaderChunkForOwner(
-                        mixxx::SampleBuffer::WritableSlice(
+                        muxxx::SampleBuffer::WritableSlice(
                                 m_sampleBuffer,
                                 CachingReaderChunk::kFrames * maxSupportedChannel * i,
                                 CachingReaderChunk::kFrames * maxSupportedChannel));
@@ -205,7 +205,7 @@ CachingReaderChunkForOwner* CachingReader::lookupChunkAndFreshen(SINT chunkIndex
 
 // Invoked from the UI thread!!
 #ifdef __STEM__
-void CachingReader::newTrack(TrackPointer pTrack, mixxx::StemChannelSelection stemMask) {
+void CachingReader::newTrack(TrackPointer pTrack, muxxx::StemChannelSelection stemMask) {
 #else
 void CachingReader::newTrack(TrackPointer pTrack) {
 #endif
@@ -217,7 +217,7 @@ void CachingReader::newTrack(TrackPointer pTrack) {
     // emit loadingTrack(pNewTrack, pOldTrack);
     // but the newTrack may change if we load a new track while the previous one
     // is still loading. This leads to inconsistent states for example a different
-    // track in the Mixxx Title and the Deck label.
+    // track in the Muxxx Title and the Deck label.
     if (oldState == STATE_TRACK_LOADING &&
             newState == STATE_TRACK_LOADING) {
         kLogger.warning()
@@ -303,7 +303,7 @@ CachingReader::ReadResult CachingReader::read(SINT startSample,
         SINT numSamples,
         bool reverse,
         CSAMPLE* buffer,
-        mixxx::audio::ChannelCount channelCount) {
+        muxxx::audio::ChannelCount channelCount) {
     // Check for bad inputs
     // Refuse to read from an invalid position
     VERIFY_OR_DEBUG_ASSERT(startSample % channelCount == 0) {
@@ -359,7 +359,7 @@ CachingReader::ReadResult CachingReader::read(SINT startSample,
     process();
 
     auto remainingFrameIndexRange =
-            mixxx::IndexRange::forward(
+            muxxx::IndexRange::forward(
                     CachingReaderChunk::samples2frames(sample, channelCount),
                     CachingReaderChunk::samples2frames(numSamples, channelCount));
     DEBUG_ASSERT(!remainingFrameIndexRange.empty());
@@ -372,7 +372,7 @@ CachingReader::ReadResult CachingReader::read(SINT startSample,
         // track sample.
         if (remainingFrameIndexRange.start() < m_readableFrameIndexRange.start()) {
             const auto prerollFrameIndexRange =
-                    mixxx::IndexRange::between(
+                    muxxx::IndexRange::between(
                             remainingFrameIndexRange.start(),
                             m_readableFrameIndexRange.start());
             DEBUG_ASSERT(prerollFrameIndexRange.length() <= remainingFrameIndexRange.length());
@@ -446,7 +446,7 @@ CachingReader::ReadResult CachingReader::read(SINT startSample,
                     break;
                 }
 
-                mixxx::IndexRange bufferedFrameIndexRange;
+                muxxx::IndexRange bufferedFrameIndexRange;
                 const CachingReaderChunkForOwner* const pChunk = lookupChunkAndFreshen(chunkIndex);
                 if (pChunk && (pChunk->getState() == CachingReaderChunkForOwner::READY)) {
                     if (reverse) {
@@ -494,7 +494,7 @@ CachingReader::ReadResult CachingReader::read(SINT startSample,
                 DEBUG_ASSERT(bufferedFrameIndexRange.isSubrangeOf(remainingFrameIndexRange));
                 if (remainingFrameIndexRange.start() < bufferedFrameIndexRange.start()) {
                     const auto paddingFrameIndexRange =
-                            mixxx::IndexRange::between(
+                            muxxx::IndexRange::between(
                                     remainingFrameIndexRange.start(),
                                     bufferedFrameIndexRange.start());
                     kLogger.warning()
@@ -571,7 +571,7 @@ void CachingReader::hintAndMaybeWake(const HintVector& hintList) {
 
         const auto readableFrameIndexRange = intersect(
                 m_readableFrameIndexRange,
-                mixxx::IndexRange::forward(hintFrame, hintFrameCount));
+                muxxx::IndexRange::forward(hintFrame, hintFrameCount));
         if (readableFrameIndexRange.empty()) {
             continue;
         }

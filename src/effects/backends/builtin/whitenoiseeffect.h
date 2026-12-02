@@ -8,7 +8,7 @@
 
 class WhiteNoiseGroupState final : public EffectState {
   public:
-    WhiteNoiseGroupState(const mixxx::EngineParameters& engineParameters)
+    WhiteNoiseGroupState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters),
               previous_drywet(0.0),
               gen(rs()) {
@@ -32,7 +32,7 @@ class WhiteNoiseEffect : public EffectProcessorImpl<WhiteNoiseGroupState> {
             WhiteNoiseGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

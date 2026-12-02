@@ -29,7 +29,7 @@ void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* /*event*/) {
         return;
     }
 
-    mixxx::BeatsPointer trackBeats = pTrackInfo->getBeats();
+    muxxx::BeatsPointer trackBeats = pTrackInfo->getBeats();
     if (!trackBeats) {
         return;
     }
@@ -38,7 +38,7 @@ void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* /*event*/) {
     if (alpha == 0) {
         return;
     }
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     // Using alpha transparency with drawLines causes a graphical issue when
     // drawing with QPainter on the QOpenGLWindow: instead of individual lines
     // a large rectangle encompassing all beatlines is drawn.
@@ -63,9 +63,9 @@ void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* /*event*/) {
     //          << "firstDisplayedPosition" << firstDisplayedPosition
     //          << "lastDisplayedPosition" << lastDisplayedPosition;
 
-    const auto startPosition = mixxx::audio::FramePos::fromEngineSamplePos(
+    const auto startPosition = muxxx::audio::FramePos::fromEngineSamplePos(
             firstDisplayedPosition * trackSamples);
-    const auto endPosition = mixxx::audio::FramePos::fromEngineSamplePos(
+    const auto endPosition = muxxx::audio::FramePos::fromEngineSamplePos(
             lastDisplayedPosition * trackSamples);
     auto it = trackBeats->iteratorFrom(startPosition);
 

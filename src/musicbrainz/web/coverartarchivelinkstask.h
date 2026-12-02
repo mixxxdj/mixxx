@@ -6,7 +6,7 @@
 
 #include "network/jsonwebtask.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class CoverArtArchiveLinksTask : public network::JsonWebTask {
     Q_OBJECT
@@ -40,4 +40,4 @@ class CoverArtArchiveLinksTask : public network::JsonWebTask {
     QList<QString> m_allThumbnailUrls;
 };
 
-} // namespace mixxx
+} // namespace muxxx

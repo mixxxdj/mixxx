@@ -2,7 +2,7 @@
 
 #include "util/math.h"
 
-namespace mixxx {
+namespace muxxx {
 
 /*static*/ constexpr double ReplayGain::kRatioUndefined;
 /*static*/ constexpr double ReplayGain::kRatioMin;
@@ -160,4 +160,4 @@ CSAMPLE ReplayGain::normalizePeak(CSAMPLE peak) {
     }
 }
 
-} // namespace mixxx
+} // namespace muxxx

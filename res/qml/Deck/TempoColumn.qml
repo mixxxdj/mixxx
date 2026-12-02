@@ -1,5 +1,5 @@
 import ".." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import Qt5Compat.GraphicalEffects
 import QtQuick 2.12
 import QtQuick.Controls 2.12
@@ -11,13 +11,13 @@ ColumnLayout {
     required property var currentTrack
     required property string group
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: keylockCO
 
         group: root.group
         key: pitchKey.key
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: keyCO
 
         group: root.group

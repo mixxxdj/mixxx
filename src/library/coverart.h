@@ -12,24 +12,24 @@
 
 class CoverImageUtils {
   public:
-    static mixxx::RgbColor::optional_t extractBackgroundColor(
+    static muxxx::RgbColor::optional_t extractBackgroundColor(
             const QImage& image) {
-        return mixxx::RgbColor::fromQColor(
-                mixxx::extractImageBackgroundColor(image));
+        return muxxx::RgbColor::fromQColor(
+                muxxx::extractImageBackgroundColor(image));
     }
 
     static QByteArray calculateDigest(
             const QImage& image) {
-        return mixxx::digestImage(image);
+        return muxxx::digestImage(image);
     }
 
-    static mixxx::cache_key_t cacheKeyFromDigest(
+    static muxxx::cache_key_t cacheKeyFromDigest(
             const QByteArray& digest) {
-        return mixxx::cacheKeyFromMessageDigest(digest);
+        return muxxx::cacheKeyFromMessageDigest(digest);
     }
 
-    static constexpr mixxx::cache_key_t defaultCacheKey() {
-        return mixxx::invalidCacheKey();
+    static constexpr muxxx::cache_key_t defaultCacheKey() {
+        return muxxx::invalidCacheKey();
     }
 };
 
@@ -39,7 +39,7 @@ class CoverInfoRelative {
     enum Source {
         // We don't know where we got this cover.
         UNKNOWN = 0,
-        // The cover was automatically detected by Mixxx.
+        // The cover was automatically detected by Muxxx.
         GUESSED = 1,
         // The cover was selected by the user (do not disturb).
         USER_SELECTED = 2
@@ -91,7 +91,7 @@ class CoverInfoRelative {
     const QByteArray& imageDigest() const {
         return m_imageDigest;
     }
-    mixxx::cache_key_t cacheKey() const {
+    muxxx::cache_key_t cacheKey() const {
         if (m_imageDigest.isEmpty()) {
             // Legacy fallback, required for incremental migration
             return m_legacyHash;
@@ -115,7 +115,7 @@ class CoverInfoRelative {
     /// image if available. Supposed to be used as a background
     /// color when displaying a placeholder for the actual
     /// image.
-    mixxx::RgbColor::optional_t color;
+    muxxx::RgbColor::optional_t color;
 
     QString coverLocation; // relative path, from track location
 

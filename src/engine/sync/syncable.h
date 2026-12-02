@@ -12,11 +12,11 @@ enum class SyncMode {
     Invalid = -1,
     None = 0,
     Follower = 1,
-    // LeaderSoft is a leader that Mixxx has chosen automatically.
+    // LeaderSoft is a leader that Muxxx has chosen automatically.
     // depending on how decks stop and start, it may reassign soft leader at will.
     LeaderSoft = 2,
     // LeaderExplicit represents an explicit request that the syncable be
-    // leader. Mixxx will only remove a LeaderSoft if the track is stopped or
+    // leader. Muxxx will only remove a LeaderSoft if the track is stopped or
     // ejected.
     LeaderExplicit = 3,
     NumModes
@@ -117,12 +117,12 @@ class Syncable {
 
     // Gets the current speed of the syncable in bpm (bpm * rate slider), doesn't
     // include scratch or FF/REW values.
-    virtual mixxx::Bpm getBpm() const = 0;
+    virtual muxxx::Bpm getBpm() const = 0;
 
     // Gets the beat distance as a fraction from 0 to 1
     virtual double getBeatDistance() const = 0;
     // Gets the speed of the syncable if it was playing at 1.0 rate.
-    virtual mixxx::Bpm getBaseBpm() const = 0;
+    virtual muxxx::Bpm getBaseBpm() const = 0;
 
     // The following functions are used to tell syncables about the state of the
     // current Sync Leader.
@@ -134,7 +134,7 @@ class Syncable {
     // of the current leader.
     // Must never result in a call to SyncableListener::notifyBpmChanged or
     // signal loops could occur.
-    virtual void updateLeaderBpm(mixxx::Bpm bpm) = 0;
+    virtual void updateLeaderBpm(muxxx::Bpm bpm) = 0;
 
     // Tells a Syncable that it's going to be used as a source for leader
     // params. This is a gross hack so that the SyncControl can undo its
@@ -143,13 +143,13 @@ class Syncable {
 
     // Perform a reset of Leader parameters. This function also triggers recalculation
     // of half-double multiplier.
-    virtual void reinitLeaderParams(double beatDistance, mixxx::Bpm baseBpm, mixxx::Bpm bpm) = 0;
+    virtual void reinitLeaderParams(double beatDistance, muxxx::Bpm baseBpm, muxxx::Bpm bpm) = 0;
 
     // Update the playback speed of the leader, including scratch values.
     // Must never result in a call to
     // SyncableListener::notifyInstantaneousBpmChanged or signal loops could
     // occur.
-    virtual void updateInstantaneousBpm(mixxx::Bpm bpm) = 0;
+    virtual void updateInstantaneousBpm(muxxx::Bpm bpm) = 0;
 };
 
 /// SyncableListener is an interface class used by EngineSync to receive
@@ -165,20 +165,20 @@ class SyncableListener {
 
     // A Syncable must never call notifyBpmChanged in response to a updateLeaderBpm()
     // call.
-    virtual void notifyBaseBpmChanged(Syncable* pSyncable, mixxx::Bpm bpm) = 0;
-    virtual void notifyRateChanged(Syncable* pSyncable, mixxx::Bpm bpm) = 0;
-    virtual void requestBpmUpdate(Syncable* pSyncable, mixxx::Bpm bpm) = 0;
+    virtual void notifyBaseBpmChanged(Syncable* pSyncable, muxxx::Bpm bpm) = 0;
+    virtual void notifyRateChanged(Syncable* pSyncable, muxxx::Bpm bpm) = 0;
+    virtual void requestBpmUpdate(Syncable* pSyncable, muxxx::Bpm bpm) = 0;
 
     // Syncables notify EngineSync directly about various events. EngineSync
     // does not have a say in whether these succeed or not, they are simply
     // notifications.
-    virtual void notifyInstantaneousBpmChanged(Syncable* pSyncable, mixxx::Bpm bpm) = 0;
+    virtual void notifyInstantaneousBpmChanged(Syncable* pSyncable, muxxx::Bpm bpm) = 0;
 
     // Notify Syncable that the Syncable's scratching state changed.
     virtual void notifyScratching(Syncable* pSyncable, bool scratching) = 0;
 
     // Notify that the Syncable has seeked.
-    virtual void notifySeek(Syncable* pSyncable, mixxx::audio::FramePos position) = 0;
+    virtual void notifySeek(Syncable* pSyncable, muxxx::audio::FramePos position) = 0;
 
     // A Syncable must never call notifyBeatDistanceChanged in response to a
     // setBeatDistance() call.

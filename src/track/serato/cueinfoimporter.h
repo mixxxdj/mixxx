@@ -2,7 +2,7 @@
 
 #include "track/cueinfoimporter.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class SeratoCueInfoImporter : public CueInfoImporter {
   public:
@@ -18,4 +18,4 @@ class SeratoCueInfoImporter : public CueInfoImporter {
             const audio::SignalInfo& signalInfo) const override;
 };
 
-} // namespace mixxx
+} // namespace muxxx

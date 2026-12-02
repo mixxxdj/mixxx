@@ -52,7 +52,7 @@ class DlgAutoDJ : public QWidget, public Ui::DlgAutoDJ, public LibraryView {
 #ifdef __STEM__
     void loadTrackToPlayer(TrackPointer tio,
             const QString& group,
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
             bool);
 #else
     void loadTrackToPlayer(TrackPointer tio, const QString& group, bool);

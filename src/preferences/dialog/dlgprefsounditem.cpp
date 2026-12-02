@@ -54,7 +54,7 @@ void DlgPrefSoundItem::refreshDevices(const QList<SoundDevicePointer>& devices) 
     SoundDeviceId oldDev = deviceComboBox->itemData(deviceComboBox->currentIndex()).value<SoundDeviceId>();
     deviceComboBox->setCurrentIndex(0);
     // not using combobox->clear means we can leave in "None" so it
-    // doesn't flicker when you switch APIs... cleaner Mixxx :) bkgood
+    // doesn't flicker when you switch APIs... cleaner Muxxx :) bkgood
     while (deviceComboBox->count() > 1) {
         deviceComboBox->removeItem(deviceComboBox->count() - 1);
     }
@@ -115,7 +115,7 @@ void DlgPrefSoundItem::updateDeviceChannels(SoundDevicePointer pDevice) {
 void DlgPrefSoundItem::deviceChanged(int index) {
     channelComboBox->clear();
     SoundDeviceId selection = deviceComboBox->itemData(index).value<SoundDeviceId>();
-    mixxx::audio::ChannelCount numChannels;
+    muxxx::audio::ChannelCount numChannels;
     SoundDevicePointer selectedDevice;
 
     if (selection == SoundDeviceId()) {
@@ -135,9 +135,9 @@ void DlgPrefSoundItem::deviceChanged(int index) {
     if (!numChannels.isValid()) {
         goto emitAndReturn;
     } else {
-        mixxx::audio::ChannelCount minChannelsForType =
+        muxxx::audio::ChannelCount minChannelsForType =
                 AudioPath::minChannelsForType(m_type);
-        mixxx::audio::ChannelCount maxChannelsForType =
+        muxxx::audio::ChannelCount maxChannelsForType =
                 AudioPath::maxChannelsForType(m_type);
 
         channelComboBox->blockSignals(true);
@@ -146,7 +146,7 @@ void DlgPrefSoundItem::deviceChanged(int index) {
                  channelsForType >= minChannelsForType; --channelsForType) {
             for (unsigned int i = 0; i + channelsForType <= numChannels;
                     i += channelsForType) {
-                ChannelGroup channels(i, mixxx::audio::ChannelCount(channelsForType));
+                ChannelGroup channels(i, muxxx::audio::ChannelCount(channelsForType));
                 QString channelString = selectedDevice->getChannelString(channels, m_isInput);
 
                 // Because QComboBox supports QPoint natively (via QVariant) we
@@ -232,7 +232,7 @@ void DlgPrefSoundItem::writePath(SoundManagerConfig* config) const {
     QPoint channelData = channelComboBox->itemData(
         channelComboBox->currentIndex()).toPoint();
     int channelBase = channelData.x();
-    const auto channelCount = mixxx::audio::ChannelCount(channelData.y());
+    const auto channelCount = muxxx::audio::ChannelCount(channelData.y());
 
     // check config for occupied channels of this device
     // auto-select next free channel (pair)

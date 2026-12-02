@@ -3,7 +3,7 @@
 // required for Qt-Macros
 #include <qobjectdefs.h>
 
-namespace mixxx {
+namespace muxxx {
 
 namespace preferences {
 
@@ -48,4 +48,4 @@ Q_ENUM_NS(SoundHardwareTab);
 
 } // namespace constants
 } // namespace preferences
-} // namespace mixxx
+} // namespace muxxx

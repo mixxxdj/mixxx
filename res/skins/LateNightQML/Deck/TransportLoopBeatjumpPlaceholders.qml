@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../LateNightTheme"
 
 Item {
@@ -18,13 +18,13 @@ Item {
     clip: true
     height: LateNightTheme.deckTransportHeight
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: beatloopSizeProxy
 
         group: root.group
         key: "beatloop_size"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: beatjumpSizeProxy
 
         group: root.group

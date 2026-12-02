@@ -32,7 +32,7 @@ class WVuMeterBase : public WGLWidget, public WBaseWidget {
     void swap();
 
   protected slots:
-    void updateState(mixxx::Duration elapsed);
+    void updateState(muxxx::Duration elapsed);
 
   private:
     virtual void draw() = 0;

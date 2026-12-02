@@ -23,7 +23,7 @@ public:
     explicit HeaderViewState(const WTrackTableViewHeader& headers);
 
     // Populate from an existing protobuf, mostly for testing.
-    explicit HeaderViewState(const mixxx::library::HeaderViewState& pb)
+    explicit HeaderViewState(const muxxx::library::HeaderViewState& pb)
             : m_view_state(pb) { }
 
     // Populate the object with the serialized protobuf data provided.
@@ -49,7 +49,7 @@ public:
     }
 
 private:
-    mixxx::library::HeaderViewState m_view_state;
+    muxxx::library::HeaderViewState m_view_state;
 };
 
 

@@ -1,7 +1,7 @@
 #pragma once
 
-namespace mixxx {
+namespace muxxx {
 
 void setIdleTimerDisabled(bool disabled);
 
-}; // namespace mixxx
+}; // namespace muxxx

@@ -11,7 +11,7 @@
 // can be distributed stretching job
 class RubberBandWorkerPool : public QThreadPool, public Singleton<RubberBandWorkerPool> {
   public:
-    const mixxx::audio::ChannelCount& channelPerWorker() const {
+    const muxxx::audio::ChannelCount& channelPerWorker() const {
         return m_channelPerWorker;
     }
 
@@ -20,7 +20,7 @@ class RubberBandWorkerPool : public QThreadPool, public Singleton<RubberBandWork
 
   private:
     ;
-    mixxx::audio::ChannelCount m_channelPerWorker;
+    muxxx::audio::ChannelCount m_channelPerWorker;
 
     friend class Singleton<RubberBandWorkerPool>;
 };

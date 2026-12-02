@@ -12,16 +12,16 @@ var PioneerDDJSX = function() {};
 /*
 	Author: 		DJMaxergy
 	Version: 		1.19, 05/01/2018
-	Description: 	Pioneer DDJ-SX Controller Mapping for Mixxx
+	Description: 	Pioneer DDJ-SX Controller Mapping for Muxxx
     Source: 		http://github.com/DJMaxergy/mixxx/tree/pioneerDDJSX_mapping
 
     Copyright (c) 2018 DJMaxergy, licensed under GPL version 2 or later
     Copyright (c) 2014-2015 various contributors, base for this mapping, licensed under MIT license
 
     Contributors:
-    - Michael Stahl (DG3NEC): original DDJ-SB2 mapping for Mixxx 2.0
+    - Michael Stahl (DG3NEC): original DDJ-SB2 mapping for Muxxx 2.0
     - Sophia Herzog: midiAutoDJ-scripts
-    - Joan Ardiaca Jové (joan.ardiaca@gmail.com): Pioneer DDJ-SB mapping for Mixxx 2.0
+    - Joan Ardiaca Jové (joan.ardiaca@gmail.com): Pioneer DDJ-SB mapping for Muxxx 2.0
     - wingcom (wwingcomm@gmail.com): start of Pioneer DDJ-SB mapping
       https://github.com/wingcom/Mixxx-Pioneer-DDJ-SB
     - Hilton Rudham: Pioneer DDJ-SR mapping
@@ -532,7 +532,7 @@ PioneerDDJSX.autoDJControl = function() {
     nextBpm = engine.getValue("[Channel" + next + "]", "visual_bpm");
     diffBpm = Math.abs(nextBpm - prevBpm);
     // diffBpm, with bpm of ONE track doubled
-    // Note: Where appropriate, Mixxx will automatically match two beats of one.
+    // Note: Where appropriate, Muxxx will automatically match two beats of one.
     if (nextBpm < prevBpm) {
         diffBpmDouble = Math.abs(2 * nextBpm - prevBpm);
     } else {
@@ -543,7 +543,7 @@ PioneerDDJSX.autoDJControl = function() {
     // Note: play_indicator is falsely true, when analysis is needed and similar
     if (nextPlaying && (nextPos > 0.0)) {
         // Bpm synced up --> disable sync before new track loaded
-        // Note: Sometimes, Mixxx does not sync close enough for === operator
+        // Note: Sometimes, Muxxx does not sync close enough for === operator
         if (diffBpm < 0.01 || diffBpmDouble < 0.01) {
             engine.setValue("[Channel" + prev + "]", "sync_mode", 0.0);
             engine.setValue("[Channel" + next + "]", "sync_mode", 0.0);
@@ -703,7 +703,7 @@ PioneerDDJSX.bindNonDeckControlConnections = function(bind) {
 PioneerDDJSX.initDeck = function(group) {
     var deck = PioneerDDJSX.channelGroups[group];
 
-    // save set up speed slider range from the Mixxx settings:
+    // save set up speed slider range from the Muxxx settings:
     PioneerDDJSX.setUpSpeedSliderRange[deck] = engine.getValue(group, "rateRange");
 
     PioneerDDJSX.bindDeckControlConnections(group, true);

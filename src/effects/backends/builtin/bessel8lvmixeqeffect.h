@@ -11,7 +11,7 @@
 
 class Bessel8LVMixEQEffectGroupState : public LVMixEQEffectGroupState<EngineFilterBessel8Low> {
   public:
-    Bessel8LVMixEQEffectGroupState(const mixxx::EngineParameters& engineParameters)
+    Bessel8LVMixEQEffectGroupState(const muxxx::EngineParameters& engineParameters)
             : LVMixEQEffectGroupState<EngineFilterBessel8Low>(engineParameters) {
     }
 };
@@ -31,7 +31,7 @@ class Bessel8LVMixEQEffect : public EffectProcessorImpl<Bessel8LVMixEQEffectGrou
             Bessel8LVMixEQEffectGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatureState) override;
 

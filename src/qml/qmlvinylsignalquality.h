@@ -8,7 +8,7 @@
 
 class VinylControlManager;
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlVinylSignalQuality : public QQuickPaintedItem,
@@ -52,4 +52,4 @@ class QmlVinylSignalQuality : public QQuickPaintedItem,
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

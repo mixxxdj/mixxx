@@ -44,7 +44,7 @@ const ConfigKey kConfigKeyLastImportExportCrateDirectoryKey(
 
 } // anonymous namespace
 
-using namespace mixxx::library::prefs;
+using namespace muxxx::library::prefs;
 
 CrateFeature::CrateFeature(Library* pLibrary,
         UserSettingsPointer pConfig)
@@ -245,9 +245,9 @@ bool CrateFeature::dropAcceptChild(
     // If a track is dropped onto a crate's name, but the track isn't in the
     // library, then add the track to the library before adding it to the
     // playlist.
-    // pSource != nullptr it is a drop from inside Mixxx and indicates all
+    // pSource != nullptr it is a drop from inside Muxxx and indicates all
     // tracks already in the DB
-    const QList<mixxx::FileInfo> fileInfos =
+    const QList<muxxx::FileInfo> fileInfos =
             // collect all tracks, accept playlist files
             DragAndDropHelper::supportedTracksFromUrls(urls, false, true);
     const QList<TrackId> trackIds =

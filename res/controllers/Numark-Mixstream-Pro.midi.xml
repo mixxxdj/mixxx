@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset mixxxVersion="2.4+" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.4+" schemaVersion="1">
     <info>
         <name>Numark Mixstream Pro</name>
         <author>danielkinahan and ptrex (aka audministrator)</author>
@@ -53,8 +53,8 @@
             <option
                 variable="backspin"
                 type="boolean"
-                label="Enable Backspin (Only in Mixxx 2.6+)"
-                description="Enable backspinning (or forward spinning) when you lift your finger off the platter. Not compatible with Mixxx versions below 2.6"
+                label="Enable Backspin (Only in Muxxx 2.6+)"
+                description="Enable backspinning (or forward spinning) when you lift your finger off the platter. Not compatible with Muxxx versions below 2.6"
                 default="false">
             </option>
             <option
@@ -919,4 +919,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

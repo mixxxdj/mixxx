@@ -7,7 +7,7 @@ constexpr double kMaxGainIncrement = 0.001;
 
 // static
 QString TremoloEffect::getId() {
-    return "org.mixxx.effects.tremolo";
+    return "org.muxxx.effects.tremolo";
 }
 
 // static
@@ -16,7 +16,7 @@ EffectManifestPointer TremoloEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Tremolo/Trans"));
     pManifest->setShortName(QObject::tr("Tremolo/Trans"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(
             QObject::tr("Cycles the volume up and down. Use sine wave for "
@@ -123,7 +123,7 @@ void TremoloEffect::processChannel(
         TremoloState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     const double width = m_pWidthParameter->value();

@@ -9,7 +9,7 @@
 #include "util/sample.h"
 #include "util/timer.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -228,4 +228,4 @@ ReadableSampleFrames SoundSourceModPlug::readSampleFramesClamped(
                     writableSampleFrames.writableLength()));
 }
 
-} // namespace mixxx
+} // namespace muxxx

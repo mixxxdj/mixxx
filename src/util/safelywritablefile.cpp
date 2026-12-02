@@ -11,7 +11,7 @@
 #include <QThread>
 #endif
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -140,7 +140,7 @@ bool SafelyWritableFile::commit() {
     QString origFilePath = QFileInfo(m_origFileName).canonicalFilePath();
     QString backupFileName = origFilePath + kSafelyWritableOrigFileSuffix;
 #ifdef __WINDOWS__
-    // After Mixxx has closed the track file, the indexer or virus scanner
+    // After Muxxx has closed the track file, the indexer or virus scanner
     // might kick in and fail ReplaceFileW() with a sharing violation when
     // replacing the original file with the one with the updated metadata.
     int i = 0;
@@ -307,4 +307,4 @@ void SafelyWritableFile::cancel() {
     m_tempFileName = QString();
 }
 
-} // namespace mixxx
+} // namespace muxxx

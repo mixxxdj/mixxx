@@ -1,7 +1,7 @@
 #pragma once
 
-namespace mixxx {
+namespace muxxx {
 namespace rekordboxconstants {
 const QString beatsSubversion = QStringLiteral("Rekordbox USB drive");
 }
-} // namespace mixxx
+} // namespace muxxx

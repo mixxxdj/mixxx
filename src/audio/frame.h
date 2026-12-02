@@ -7,7 +7,7 @@
 #include "engine/engine.h"
 #include "util/fpclassify.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace audio {
 /// FrameDiff_t can be used to store the difference in position between
 /// two frames and to store the length of a segment of track in terms of frames.
@@ -36,16 +36,16 @@ class FramePos final {
     /// "invalid" positions (e.g. when parsing values from control objects),
     /// use `FramePos::fromEngineSamplePosMaybeInvalid` instead.
     static constexpr FramePos fromEngineSamplePos(double engineSamplePos) {
-        return FramePos(engineSamplePos / mixxx::kEngineChannelOutputCount);
+        return FramePos(engineSamplePos / muxxx::kEngineChannelOutputCount);
     }
 
     static constexpr FramePos fromSamplePos(double samplePos,
-            mixxx::audio::ChannelCount channelCount) {
+            muxxx::audio::ChannelCount channelCount) {
         return FramePos(static_cast<double>(samplePos) / channelCount);
     }
 
     static constexpr FramePos fromSamplePos(double samplePos,
-            const mixxx::audio::SignalInfo& signalInfo) {
+            const muxxx::audio::SignalInfo& signalInfo) {
         return FramePos(static_cast<double>(samplePos) / signalInfo.getChannelCount());
     }
 
@@ -54,7 +54,7 @@ class FramePos final {
     /// values), use `FramePos::toEngineSamplePosMaybeInvalid` instead.
     double toEngineSamplePos() const {
         DEBUG_ASSERT(isValid());
-        double engineSamplePos = value() * mixxx::kEngineChannelOutputCount;
+        double engineSamplePos = value() * muxxx::kEngineChannelOutputCount;
         // In the rare but possible instance that the position is valid but
         // the engine sample position is exactly -1.0, we nudge the position
         // because otherwise fromEngineSamplePosMaybeInvalid() will think
@@ -65,7 +65,7 @@ class FramePos final {
         return engineSamplePos;
     }
 
-    double toSamplePos(mixxx::audio::ChannelCount channelCount) const {
+    double toSamplePos(muxxx::audio::ChannelCount channelCount) const {
         DEBUG_ASSERT(isValid());
         return value() * channelCount;
     }
@@ -85,7 +85,7 @@ class FramePos final {
     }
 
     static constexpr FramePos fromSamplePosMaybeInvalid(
-            double samplePos, mixxx::audio::ChannelCount channelCount) {
+            double samplePos, muxxx::audio::ChannelCount channelCount) {
         if (samplePos == kLegacyInvalidEnginePosition) {
             return {};
         }
@@ -106,7 +106,7 @@ class FramePos final {
         return toEngineSamplePos();
     }
 
-    double toSamplePosMaybeInvalid(mixxx::audio::ChannelCount channelCount) const {
+    double toSamplePosMaybeInvalid(muxxx::audio::ChannelCount channelCount) const {
         if (!isValid()) {
             return kLegacyInvalidEnginePosition;
         }
@@ -255,7 +255,7 @@ inline size_t qHash(FramePos pos, size_t seed = 0) {
 constexpr FramePos kInvalidFramePos = FramePos(FramePos::kInvalidValue);
 constexpr FramePos kStartFramePos = FramePos(FramePos::kStartValue);
 } // namespace audio
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_TYPEINFO(mixxx::audio::FramePos, Q_MOVABLE_TYPE);
-Q_DECLARE_METATYPE(mixxx::audio::FramePos);
+Q_DECLARE_TYPEINFO(muxxx::audio::FramePos, Q_MOVABLE_TYPE);
+Q_DECLARE_METATYPE(muxxx::audio::FramePos);

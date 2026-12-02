@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../LateNightTheme"
 
@@ -72,7 +72,7 @@ Row {
 
                 onTapped: assignControl.value = assignControl.value > 0 ? 0 : 1
             }
-            Mixxx.ControlProxy {
+            Muxxx.ControlProxy {
                 id: assignControl
 
                 group: "[EffectRack1_EffectUnit" + (cell.index + 1) + "]"
@@ -80,7 +80,7 @@ Row {
             }
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showFourEffectUnitsControl
 
         group: "[Skin]"

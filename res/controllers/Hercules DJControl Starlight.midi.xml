@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<MixxxMIDIPreset mixxxVersion="2.2" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="2.2" schemaVersion="1">
     <info>
         <name>Hercules DJControl Starlight</name>
         <author>DJ Phatso for Hercules Technical Support, contributions by Kerrick Staley</author>
@@ -9,7 +9,7 @@
     </info>
     <controller id="DJControl Starlight">
         <scriptfiles>
-            <file filename="lodash.mixxx.js"/>
+            <file filename="lodash.muxxx.js"/>
             <file filename="midi-components-0.0.js"/>
             <file functionprefix="DJCStarlight" filename="Hercules-DJControl-Starlight-scripts.js" />
         </scriptfiles>
@@ -1621,4 +1621,4 @@
 
         </outputs>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

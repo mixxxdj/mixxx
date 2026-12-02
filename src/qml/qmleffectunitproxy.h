@@ -6,7 +6,7 @@
 
 #include "effects/effectsmanager.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlEffectUnitProxy : public QObject {
@@ -20,7 +20,7 @@ class QmlEffectUnitProxy : public QObject {
     Q_PROPERTY(bool canUpdatePreset READ canUpdatePreset NOTIFY presetChanged)
     Q_PROPERTY(bool canRenamePreset READ canRenamePreset NOTIFY presetChanged)
     QML_NAMED_ELEMENT(EffectUnitProxy)
-    QML_UNCREATABLE("Only accessible via Mixxx.EffectsManager.getEffectUnit(unitNumber)")
+    QML_UNCREATABLE("Only accessible via Muxxx.EffectsManager.getEffectUnit(unitNumber)")
 
   public:
     explicit QmlEffectUnitProxy(std::shared_ptr<EffectsManager> pEffectsManager,
@@ -54,4 +54,4 @@ class QmlEffectUnitProxy : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

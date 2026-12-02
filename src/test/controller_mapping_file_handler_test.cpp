@@ -11,14 +11,14 @@
 #include "controllers/legacycontrollermappingfilehandler.h"
 #include "controllers/midi/legacymidicontrollermappingfilehandler.h"
 #include "helpers/log_test.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/time.h"
 
 using ::testing::_;
 using ::testing::FieldsAre;
 using namespace std::chrono_literals;
 
-#ifndef MIXXX_USE_QML
+#ifndef MUXXX_USE_QML
 namespace {
 const int numQMLMappings = 2;
 }
@@ -26,18 +26,18 @@ const int numQMLMappings = 2;
 
 class LegacyControllerMappingFileHandlerTest
         : public LegacyControllerMappingFileHandler,
-          public MixxxTest {
+          public MuxxxTest {
   public:
     void SetUp() override {
-        mixxx::Time::setTestMode(true);
-        mixxx::Time::addTestTime(10ms);
+        muxxx::Time::setTestMode(true);
+        muxxx::Time::addTestTime(10ms);
         m_mappingPath = getTestDir().filePath(QStringLiteral("../../res/controllers/"));
         m_pEnumerator.reset(new MappingInfoEnumerator(
                 QList<QString>{m_mappingPath.absolutePath()}));
     }
 
     void TearDown() override {
-        mixxx::Time::setTestMode(false);
+        muxxx::Time::setTestMode(false);
     }
     std::shared_ptr<LegacyControllerMapping> load(const QDomElement&,
             const QString&,
@@ -107,12 +107,12 @@ class LegacyControllerMappingFileHandlerTest
                         pOriginalMapping->m_wikilink.toStdString() +
                         ") and serialized (" +
                         pSerializedMapping->m_wikilink.toStdString() + ")";
-        EXPECT_EQ(pOriginalMapping->m_mixxxVersion,
+        EXPECT_EQ(pOriginalMapping->m_muxxxVersion,
                 pSerializedMapping
-                        ->m_mixxxVersion); // << "Mismatch between origin
-                                           // ("+pOriginalMapping->m_mixxxVersion.toStdString()+")
+                        ->m_muxxxVersion); // << "Mismatch between origin
+                                           // ("+pOriginalMapping->m_muxxxVersion.toStdString()+")
                                            // and serialized
-                                           // ("+pSerializedMapping->m_mixxxVersion.toStdString()+")";
+                                           // ("+pSerializedMapping->m_muxxxVersion.toStdString()+")";
         EXPECT_EQ(pOriginalMapping->m_settings.size(), pSerializedMapping->m_settings.size());
         if (!pOriginalMapping->m_settingsLayout) {
             EXPECT_EQ(pSerializedMapping->m_settingsLayout, nullptr)
@@ -131,7 +131,7 @@ class LegacyControllerMappingFileHandlerTest
                                             .size()) +
                             ")";
         }
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
         EXPECT_EQ(pOriginalMapping->m_modules, pSerializedMapping->m_modules);
         EXPECT_EQ(pOriginalMapping->m_screens, pSerializedMapping->m_screens);
 #endif
@@ -153,7 +153,7 @@ class MockLegacyControllerMapping : public LegacyControllerMapping {
             addScriptFile,
             (LegacyControllerMapping::ScriptFileInfo info),
             (override));
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     MOCK_METHOD(void,
             addScreenInfo,
             (LegacyControllerMapping::ScreenInfo info),
@@ -195,7 +195,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canParseSimpleMapping) {
                     _, // gmock seems unable to assert QFileInfo
                     LegacyControllerMapping::ScriptFileInfo::Type::Javascript,
                     false)));
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     EXPECT_CALL(*mapping, addScreenInfo(_)).Times(0);
     EXPECT_CALL(*mapping, addModule(_, _)).Times(0);
 #endif
@@ -206,7 +206,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canParseSimpleMapping) {
             QDir());
 }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 TEST_F(LegacyControllerMappingFileHandlerTest, canParseScreenMapping) {
     QDomDocument doc;
     doc.setContent(QByteArray(R"EOF(
@@ -1111,11 +1111,11 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canParseHybridMapping) {
 #endif
 
 TEST_F(LegacyControllerMappingFileHandlerTest, canSerializeMappingToFile) {
-#ifndef MIXXX_USE_QML
+#ifndef MUXXX_USE_QML
     for (int i = 0; i < numQMLMappings; i++) {
         EXPECT_LOG_MSG(QtWarningMsg,
                 QStringLiteral("LegacyControllerMappingFileHandler - Unsupported "
-                               "render scene for file \"[^\"]+\" . Mixxx isn't "
+                               "render scene for file \"[^\"]+\" . Muxxx isn't "
                                "built with QML support"));
     }
 #endif

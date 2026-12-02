@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxMIDIPreset mixxxVersion="2.1.0" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="2.1.0" schemaVersion="1">
   <info>
     <name>Reloop Terminal Mix 2/4</name>
     <author>Sean M. Pappalardo (1.11), ronso0 (2.1 update)</author>
@@ -8,7 +8,7 @@
   </info>
   <controller id="TerminalMix">
     <scriptfiles>
-      <file functionprefix="" filename="lodash.mixxx.js"/>
+      <file functionprefix="" filename="lodash.muxxx.js"/>
       <file functionprefix="" filename="midi-components-0.0.js"/>
       <file filename="Reloop Terminal Mix 2-4.js" functionprefix="TerminalMix"/>
     </scriptfiles>
@@ -3481,4 +3481,4 @@
       </output>
     </outputs>
   </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

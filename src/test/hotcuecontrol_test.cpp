@@ -2,7 +2,7 @@
 #include "test/signalpathtest.h"
 
 namespace {
-mixxx::audio::FrameDiff_t getBeatLengthFrames(TrackPointer pTrack) {
+muxxx::audio::FrameDiff_t getBeatLengthFrames(TrackPointer pTrack) {
     return (60.0 / pTrack->getBpm()) * pTrack->getSampleRate();
 }
 
@@ -46,12 +46,12 @@ class HotcueControlTest : public BaseSignalPathTest {
     TrackPointer createTestTrack() const {
         const QString kTrackLocationTest = getTestDir().filePath(QStringLiteral("sine-30.wav"));
         const auto pTrack = Track::newTemporary(
-                mixxx::FileAccess(mixxx::FileInfo(kTrackLocationTest)));
+                muxxx::FileAccess(muxxx::FileInfo(kTrackLocationTest)));
         pTrack->setAudioProperties(
-                mixxx::audio::ChannelCount(2),
-                mixxx::audio::SampleRate(44100),
-                mixxx::audio::Bitrate(),
-                mixxx::Duration::fromSeconds(180));
+                muxxx::audio::ChannelCount(2),
+                muxxx::audio::SampleRate(44100),
+                muxxx::audio::Bitrate(),
+                muxxx::Duration::fromSeconds(180));
         return pTrack;
     }
 
@@ -81,16 +81,16 @@ class HotcueControlTest : public BaseSignalPathTest {
     void unloadTrack() {
         m_pMixerDeck1->slotLoadTrack(TrackPointer(),
 #ifdef __STEM__
-                mixxx::StemChannelSelection(),
+                muxxx::StemChannelSelection(),
 #endif
                 false);
     }
 
-    mixxx::audio::FramePos currentFramePosition() {
+    muxxx::audio::FramePos currentFramePosition() {
         return m_pChannel1->getEngineBuffer()->m_pCueControl->frameInfo().currentPosition;
     }
 
-    void setCurrentFramePosition(mixxx::audio::FramePos position) {
+    void setCurrentFramePosition(muxxx::audio::FramePos position) {
         m_pChannel1->getEngineBuffer()->queueNewPlaypos(position, EngineBuffer::SEEK_STANDARD);
         ProcessBuffer();
     }
@@ -129,20 +129,20 @@ TEST_F(HotcueControlTest, DefautltControlValues) {
     TrackPointer pTrack = createTestTrack();
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
     loadTrack(pTrack);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 }
@@ -153,60 +153,60 @@ TEST_F(HotcueControlTest, NoTrackLoaded) {
     m_pHotcue1Set->set(1);
     m_pHotcue1Set->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
     m_pHotcue1SetCue->set(1);
     m_pHotcue1SetCue->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
     m_pHotcue1SetLoop->set(1);
     m_pHotcue1SetLoop->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
     m_pHotcue1Activate->set(1);
     m_pHotcue1Activate->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
     m_pHotcue1ActivateCue->set(1);
     m_pHotcue1ActivateCue->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
     m_pHotcue1ActivateLoop->set(1);
     m_pHotcue1ActivateLoop->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 }
@@ -214,13 +214,13 @@ TEST_F(HotcueControlTest, NoTrackLoaded) {
 TEST_F(HotcueControlTest, SetCueAuto) {
     createAndLoadFakeTrack();
 
-    constexpr mixxx::audio::FramePos cuePosition(100);
+    constexpr muxxx::audio::FramePos cuePosition(100);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -232,7 +232,7 @@ TEST_F(HotcueControlTest, SetCueAuto) {
     m_pHotcue1Set->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
     EXPECT_FRAMEPOS_EQ_CONTROL(cuePosition, m_pHotcue1Position);
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 }
@@ -241,14 +241,14 @@ TEST_F(HotcueControlTest, SetCueManual) {
     createAndLoadFakeTrack();
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
-    constexpr mixxx::audio::FramePos hotcuePosition(100);
+    constexpr muxxx::audio::FramePos hotcuePosition(100);
 
     m_pQuantizeEnabled->set(0);
     setCurrentFramePosition(hotcuePosition);
@@ -257,7 +257,7 @@ TEST_F(HotcueControlTest, SetCueManual) {
     m_pHotcue1SetCue->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
     EXPECT_FRAMEPOS_EQ_CONTROL(hotcuePosition, m_pHotcue1Position);
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 }
@@ -266,15 +266,15 @@ TEST_F(HotcueControlTest, SetLoopAutoNoRedundantLoopCue) {
     createAndLoadFakeTrack();
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
-    constexpr mixxx::audio::FramePos loopStartPosition(100);
-    constexpr mixxx::audio::FramePos loopEndPosition(200);
+    constexpr muxxx::audio::FramePos loopStartPosition(100);
+    constexpr muxxx::audio::FramePos loopEndPosition(200);
     m_pChannel1->getEngineBuffer()->setLoop(loopStartPosition, loopEndPosition, true);
 
     m_pHotcue1Set->set(1);
@@ -285,14 +285,14 @@ TEST_F(HotcueControlTest, SetLoopAutoNoRedundantLoopCue) {
 
     // Setting another hotcue inside the loop should create a regular hotcue
     // at the current position, not a redundant loop cue.
-    setCurrentFramePosition(mixxx::audio::FramePos(195));
+    setCurrentFramePosition(muxxx::audio::FramePos(195));
     ProcessBuffer();
 
     m_pHotcue2Activate->set(1);
     m_pHotcue2Activate->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue2Status->get());
     EXPECT_FRAMEPOS_EQ_CONTROL(currentFramePosition(), m_pHotcue2Position);
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue2EndPosition->get())
                          .isValid());
 }
@@ -301,15 +301,15 @@ TEST_F(HotcueControlTest, SetLoopManualWithLoop) {
     createAndLoadFakeTrack();
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
-    constexpr mixxx::audio::FramePos loopStartPosition(100);
-    constexpr mixxx::audio::FramePos loopEndPosition(200);
+    constexpr muxxx::audio::FramePos loopStartPosition(100);
+    constexpr muxxx::audio::FramePos loopEndPosition(200);
     m_pChannel1->getEngineBuffer()->setLoop(loopStartPosition, loopEndPosition, true);
 
     m_pHotcue1SetLoop->set(1);
@@ -323,20 +323,20 @@ TEST_F(HotcueControlTest, SetLoopManualWithoutLoop) {
     // Setup fake track with 120 bpm and calculate loop size
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
     m_pBeatloopSize->set(4);
     EXPECT_EQ(4, m_pBeatloopSize->get());
     const double beatloopLengthFrames = m_pBeatloopSize->get() * getBeatLengthFrames(pTrack);
 
-    const auto loopStartPosition = mixxx::audio::FramePos(8 * beatLengthFrames);
+    const auto loopStartPosition = muxxx::audio::FramePos(8 * beatLengthFrames);
     setCurrentFramePosition(loopStartPosition);
     ProcessBuffer();
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -353,20 +353,20 @@ TEST_F(HotcueControlTest, SetLoopManualWithoutLoopOrBeats) {
     createAndLoadFakeTrack();
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
     m_pHotcue1SetLoop->set(1);
     m_pHotcue1SetLoop->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 }
@@ -376,14 +376,14 @@ TEST_F(HotcueControlTest, CueGoto) {
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
-    const auto cuePosition = mixxx::audio::FramePos(8 * getBeatLengthFrames(pTrack));
+    const auto cuePosition = muxxx::audio::FramePos(8 * getBeatLengthFrames(pTrack));
 
     // Seek to cue Position (8th beat)
     setCurrentFramePosition(cuePosition);
@@ -394,14 +394,14 @@ TEST_F(HotcueControlTest, CueGoto) {
     m_pHotcue1SetCue->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
     EXPECT_FRAMEPOS_EQ_CONTROL(cuePosition, m_pHotcue1Position);
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
     // Seek to start of track
-    setCurrentFramePosition(mixxx::audio::kStartFramePos);
+    setCurrentFramePosition(muxxx::audio::kStartFramePos);
     ProcessBuffer();
-    EXPECT_FRAMEPOS_EQ(mixxx::audio::kStartFramePos, currentFramePosition());
+    EXPECT_FRAMEPOS_EQ(muxxx::audio::kStartFramePos, currentFramePosition());
 
     m_pHotcue1Goto->set(1);
     m_pHotcue1Goto->set(0);
@@ -410,7 +410,7 @@ TEST_F(HotcueControlTest, CueGoto) {
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
     EXPECT_FRAMEPOS_EQ_CONTROL(cuePosition, m_pHotcue1Position);
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
     EXPECT_DOUBLE_EQ(0.0, m_pLoopEnabled->get());
@@ -421,14 +421,14 @@ TEST_F(HotcueControlTest, CueGotoAndPlay) {
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
-    const auto cuePosition = mixxx::audio::FramePos(8 * getBeatLengthFrames(pTrack));
+    const auto cuePosition = muxxx::audio::FramePos(8 * getBeatLengthFrames(pTrack));
 
     // Seek to cue Position (8th beat)
     setCurrentFramePosition(cuePosition);
@@ -439,14 +439,14 @@ TEST_F(HotcueControlTest, CueGotoAndPlay) {
     m_pHotcue1SetCue->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
     EXPECT_FRAMEPOS_EQ_CONTROL(cuePosition, m_pHotcue1Position);
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
     // Seek to start of track
-    setCurrentFramePosition(mixxx::audio::kStartFramePos);
+    setCurrentFramePosition(muxxx::audio::kStartFramePos);
     ProcessBuffer();
-    EXPECT_FRAMEPOS_EQ(mixxx::audio::kStartFramePos, currentFramePosition());
+    EXPECT_FRAMEPOS_EQ(muxxx::audio::kStartFramePos, currentFramePosition());
 
     m_pHotcue1GotoAndPlay->set(1);
     m_pHotcue1GotoAndPlay->set(0);
@@ -455,7 +455,7 @@ TEST_F(HotcueControlTest, CueGotoAndPlay) {
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
     EXPECT_FRAMEPOS_EQ_CONTROL(cuePosition, m_pHotcue1Position);
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
     EXPECT_DOUBLE_EQ(0.0, m_pLoopEnabled->get());
@@ -466,15 +466,15 @@ TEST_F(HotcueControlTest, CueGotoAndLoop) {
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const auto cuePosition = mixxx::audio::FramePos(8 * beatLengthFrames);
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const auto cuePosition = muxxx::audio::FramePos(8 * beatLengthFrames);
     m_pBeatloopSize->set(4);
     const double beatloopLengthFrames = m_pBeatloopSize->get() * getBeatLengthFrames(pTrack);
 
@@ -487,14 +487,14 @@ TEST_F(HotcueControlTest, CueGotoAndLoop) {
     m_pHotcue1SetCue->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
     EXPECT_FRAMEPOS_EQ_CONTROL(cuePosition, m_pHotcue1Position);
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
     // Seek to start of track
-    setCurrentFramePosition(mixxx::audio::kStartFramePos);
+    setCurrentFramePosition(muxxx::audio::kStartFramePos);
     ProcessBuffer();
-    EXPECT_FRAMEPOS_EQ(mixxx::audio::kStartFramePos, currentFramePosition());
+    EXPECT_FRAMEPOS_EQ(muxxx::audio::kStartFramePos, currentFramePosition());
 
     m_pHotcue1GotoAndLoop->set(1);
     m_pHotcue1GotoAndLoop->set(0);
@@ -503,7 +503,7 @@ TEST_F(HotcueControlTest, CueGotoAndLoop) {
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
     EXPECT_FRAMEPOS_EQ_CONTROL(cuePosition, m_pHotcue1Position);
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -517,15 +517,15 @@ TEST_F(HotcueControlTest, SavedLoopGoto) {
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
     m_pBeatloopSize->set(4);
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const mixxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
-    const auto cuePosition = mixxx::audio::FramePos(8 * beatLengthFrames);
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
+    const auto cuePosition = muxxx::audio::FramePos(8 * beatLengthFrames);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -552,9 +552,9 @@ TEST_F(HotcueControlTest, SavedLoopGoto) {
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
 
     // Seek to start of track
-    setCurrentFramePosition(mixxx::audio::kStartFramePos);
+    setCurrentFramePosition(muxxx::audio::kStartFramePos);
     ProcessBuffer();
-    EXPECT_FRAMEPOS_EQ(mixxx::audio::kStartFramePos, currentFramePosition());
+    EXPECT_FRAMEPOS_EQ(muxxx::audio::kStartFramePos, currentFramePosition());
 
     m_pHotcue1Goto->set(1);
     m_pHotcue1Goto->set(0);
@@ -572,15 +572,15 @@ TEST_F(HotcueControlTest, SavedLoopGotoAndPlay) {
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
     m_pBeatloopSize->set(4);
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const mixxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
-    const auto cuePosition = mixxx::audio::FramePos(8 * beatLengthFrames);
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
+    const auto cuePosition = muxxx::audio::FramePos(8 * beatLengthFrames);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -607,9 +607,9 @@ TEST_F(HotcueControlTest, SavedLoopGotoAndPlay) {
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
 
     // Seek to start of track
-    setCurrentFramePosition(mixxx::audio::kStartFramePos);
+    setCurrentFramePosition(muxxx::audio::kStartFramePos);
     ProcessBuffer();
-    EXPECT_FRAMEPOS_EQ(mixxx::audio::kStartFramePos, currentFramePosition());
+    EXPECT_FRAMEPOS_EQ(muxxx::audio::kStartFramePos, currentFramePosition());
 
     m_pHotcue1GotoAndPlay->set(1);
     m_pHotcue1GotoAndPlay->set(0);
@@ -627,15 +627,15 @@ TEST_F(HotcueControlTest, SavedLoopGotoAndLoop) {
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
     m_pBeatloopSize->set(4);
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const mixxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
-    const auto cuePosition = mixxx::audio::FramePos(8 * beatLengthFrames);
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
+    const auto cuePosition = muxxx::audio::FramePos(8 * beatLengthFrames);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -662,9 +662,9 @@ TEST_F(HotcueControlTest, SavedLoopGotoAndLoop) {
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
 
     // Seek to start of track
-    setCurrentFramePosition(mixxx::audio::kStartFramePos);
+    setCurrentFramePosition(muxxx::audio::kStartFramePos);
     ProcessBuffer();
-    EXPECT_FRAMEPOS_EQ(mixxx::audio::kStartFramePos, currentFramePosition());
+    EXPECT_FRAMEPOS_EQ(muxxx::audio::kStartFramePos, currentFramePosition());
 
     m_pHotcue1GotoAndLoop->set(1);
     m_pHotcue1GotoAndLoop->set(0);
@@ -683,15 +683,15 @@ TEST_F(HotcueControlTest, SavedLoopStatus) {
     createAndLoadFakeTrack();
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
-    constexpr auto loopStartPositon = mixxx::audio::FramePos(100);
-    constexpr auto loopEndPosition = mixxx::audio::FramePos(200);
+    constexpr auto loopStartPositon = muxxx::audio::FramePos(100);
+    constexpr auto loopEndPosition = muxxx::audio::FramePos(200);
 
     m_pChannel1->getEngineBuffer()->setLoop(loopStartPositon, loopEndPosition, true);
 
@@ -723,10 +723,10 @@ TEST_F(HotcueControlTest, SavedLoopStatus) {
 
     EXPECT_DOUBLE_EQ(1.0, m_pLoopEnabled->get());
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 }
@@ -736,14 +736,14 @@ TEST_F(HotcueControlTest, SavedLoopScale) {
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
     m_pBeatloopSize->set(4);
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const mixxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -757,31 +757,31 @@ TEST_F(HotcueControlTest, SavedLoopScale) {
     m_pHotcue1SetLoop->set(1);
     m_pHotcue1SetLoop->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Double loop size (4 => 8 beats)
     m_pLoopDouble->set(1);
     m_pLoopDouble->set(0);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
     EXPECT_FRAMEPOS_EQ_CONTROL(
-            mixxx::audio::kStartFramePos + 2 * loopLengthFrames,
+            muxxx::audio::kStartFramePos + 2 * loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Halve loop size (8 => 4 beats)
     m_pLoopHalve->set(1);
     m_pLoopHalve->set(0);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Halve loop size (4 => 2 beats)
     m_pLoopHalve->set(1);
     m_pLoopHalve->set(0);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
     EXPECT_FRAMEPOS_EQ_CONTROL(
-            mixxx::audio::kStartFramePos + loopLengthFrames / 2,
+            muxxx::audio::kStartFramePos + loopLengthFrames / 2,
             m_pHotcue1EndPosition);
 
     m_pPlay->set(0);
@@ -793,14 +793,14 @@ TEST_F(HotcueControlTest, SavedLoopMove) {
 
     constexpr double loopSize = 4;
     m_pBeatloopSize->set(loopSize);
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const mixxx::audio::FrameDiff_t loopLengthFrames = loopSize * beatLengthFrames;
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t loopLengthFrames = loopSize * beatLengthFrames;
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -814,33 +814,33 @@ TEST_F(HotcueControlTest, SavedLoopMove) {
     m_pHotcue1SetLoop->set(0);
     ProcessBuffer();
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Move loop right (0 => 4 beats)
     m_pLoopMove->set(loopSize);
     ProcessBuffer();
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames, m_pHotcue1Position);
     EXPECT_FRAMEPOS_EQ_CONTROL(
-            mixxx::audio::kStartFramePos + 2 * loopLengthFrames,
+            muxxx::audio::kStartFramePos + 2 * loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Move loop left (4 => 0 beats)
     m_pLoopMove->set(-loopSize);
     ProcessBuffer();
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Move loop left (0 => -4 beats)
     m_pLoopMove->set(-loopSize);
     ProcessBuffer();
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos - loopLengthFrames, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1EndPosition);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos - loopLengthFrames, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1EndPosition);
 
     m_pPlay->set(0);
 }
@@ -850,14 +850,14 @@ TEST_F(HotcueControlTest, SavedLoopNoScaleIfDisabled) {
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
     m_pBeatloopSize->set(4);
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const mixxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -871,8 +871,8 @@ TEST_F(HotcueControlTest, SavedLoopNoScaleIfDisabled) {
     m_pHotcue1SetLoop->set(1);
     m_pHotcue1SetLoop->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Disable loop
@@ -882,22 +882,22 @@ TEST_F(HotcueControlTest, SavedLoopNoScaleIfDisabled) {
     // Double loop size (4 => 8 beats) while saved loop is disabled
     m_pLoopDouble->set(1);
     m_pLoopDouble->set(0);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Halve loop size (8 => 4 beats) while saved loop is disabled
     m_pLoopHalve->set(1);
     m_pLoopHalve->set(0);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Halve loop size (4 => 2 beats) while saved loop is disabled
     m_pLoopHalve->set(1);
     m_pLoopHalve->set(0);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     m_pPlay->set(0);
@@ -909,14 +909,14 @@ TEST_F(HotcueControlTest, SavedLoopNoMoveIfDisabled) {
 
     constexpr double loopSize = 4;
     m_pBeatloopSize->set(loopSize);
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const mixxx::audio::FrameDiff_t loopLengthFrames = loopSize * beatLengthFrames;
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t loopLengthFrames = loopSize * beatLengthFrames;
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -929,8 +929,8 @@ TEST_F(HotcueControlTest, SavedLoopNoMoveIfDisabled) {
     m_pHotcue1SetLoop->set(1);
     m_pHotcue1SetLoop->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Disable Loop
@@ -940,20 +940,20 @@ TEST_F(HotcueControlTest, SavedLoopNoMoveIfDisabled) {
 
     // Move loop right (0 => 4 beats) while saved loop is disabled
     m_pLoopMove->set(loopSize);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Move loop left (4 => 0 beats) while saved loop is disabled
     m_pLoopMove->set(-loopSize);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Move loop left (0 => -4 beats) while saved loop is disabled
     m_pLoopMove->set(-loopSize);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     m_pPlay->set(0);
@@ -964,14 +964,14 @@ TEST_F(HotcueControlTest, SavedLoopReset) {
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
     m_pBeatloopSize->set(4);
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const mixxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -984,11 +984,11 @@ TEST_F(HotcueControlTest, SavedLoopReset) {
     m_pHotcue1SetLoop->set(1);
     m_pHotcue1SetLoop->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
-    const auto loopEndPosition = mixxx::audio::kStartFramePos + loopLengthFrames;
+    const auto loopEndPosition = muxxx::audio::kStartFramePos + loopLengthFrames;
 
     // Set a new beatloop
     setCurrentFramePosition(loopEndPosition);
@@ -998,7 +998,7 @@ TEST_F(HotcueControlTest, SavedLoopReset) {
 
     // Check if setting the new beatloop disabled the current saved loop
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
     EXPECT_FRAMEPOS_EQ_CONTROL(loopEndPosition, m_pHotcue1EndPosition);
 }
 
@@ -1006,15 +1006,15 @@ TEST_F(HotcueControlTest, SavedLoopCueLoopWithExistingLoop) {
     createAndLoadFakeTrack();
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
-    constexpr auto loopStartPosition = mixxx::audio::FramePos(100);
-    constexpr auto loopEndPosition = mixxx::audio::FramePos(200);
+    constexpr auto loopStartPosition = muxxx::audio::FramePos(100);
+    constexpr auto loopEndPosition = muxxx::audio::FramePos(200);
 
     m_pChannel1->getEngineBuffer()->setLoop(loopStartPosition, loopEndPosition, true);
 
@@ -1049,10 +1049,10 @@ TEST_F(HotcueControlTest, CueLoopWithoutHotcueSetsHotcue) {
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -1060,8 +1060,8 @@ TEST_F(HotcueControlTest, CueLoopWithoutHotcueSetsHotcue) {
     m_pHotcue1CueLoop->set(0);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
     EXPECT_TRUE(m_pLoopEnabled->toBool());
@@ -1075,7 +1075,7 @@ TEST_F(HotcueControlTest, CueLoopWithSavedLoopToggles) {
     m_pHotcue1SetLoop->set(0);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
     EXPECT_NE(Cue::kNoPosition, m_pHotcue1EndPosition->get());
     EXPECT_TRUE(m_pLoopEnabled->toBool());
 
@@ -1083,7 +1083,7 @@ TEST_F(HotcueControlTest, CueLoopWithSavedLoopToggles) {
     m_pHotcue1CueLoop->set(0);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
     EXPECT_NE(Cue::kNoPosition, m_pHotcue1EndPosition->get());
     EXPECT_FALSE(m_pLoopEnabled->toBool());
 
@@ -1091,7 +1091,7 @@ TEST_F(HotcueControlTest, CueLoopWithSavedLoopToggles) {
     m_pHotcue1CueLoop->set(0);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
     EXPECT_NE(Cue::kNoPosition, m_pHotcue1EndPosition->get());
     EXPECT_TRUE(m_pLoopEnabled->toBool());
 }
@@ -1101,17 +1101,17 @@ TEST_F(HotcueControlTest, SavedLoopToggleDoesNotSeek) {
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
     constexpr double loopSize = 4;
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const mixxx::audio::FrameDiff_t loopLengthFrames = loopSize * beatLengthFrames;
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t loopLengthFrames = loopSize * beatLengthFrames;
 
-    const auto beforeLoopPosition = mixxx::audio::kStartFramePos;
-    const auto loopStartPosition = mixxx::audio::FramePos(8 * beatLengthFrames);
+    const auto beforeLoopPosition = muxxx::audio::kStartFramePos;
+    const auto loopStartPosition = muxxx::audio::FramePos(8 * beatLengthFrames);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -1167,18 +1167,18 @@ TEST_F(HotcueControlTest, SavedLoopActivate) {
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
     m_pBeatloopSize->set(4);
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const mixxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
 
-    const auto beforeLoopPosition = mixxx::audio::kStartFramePos;
-    const auto loopStartPosition = mixxx::audio::FramePos(8 * beatLengthFrames);
-    const auto afterLoopPosition = mixxx::audio::FramePos(16 * beatLengthFrames);
+    const auto beforeLoopPosition = muxxx::audio::kStartFramePos;
+    const auto loopStartPosition = muxxx::audio::FramePos(8 * beatLengthFrames);
+    const auto afterLoopPosition = muxxx::audio::FramePos(16 * beatLengthFrames);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -1245,16 +1245,16 @@ TEST_F(HotcueControlTest, SavedLoopActivateWhilePlayingTogglesLoop) {
     TrackPointer pTrack = loadTestTrackWithBpm(120.0);
 
     m_pBeatloopSize->set(4);
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const mixxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
-    const auto loopStartPosition = mixxx::audio::FramePos(8 * beatLengthFrames);
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
+    const auto loopStartPosition = muxxx::audio::FramePos(8 * beatLengthFrames);
     const auto loopEndPosition = loopStartPosition + loopLengthFrames;
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -1295,14 +1295,14 @@ TEST_F(HotcueControlTest, SavedLoopBeatLoopSizeRestore) {
 
     constexpr double savedLoopSize = 8;
     m_pBeatloopSize->set(savedLoopSize);
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const mixxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -1316,15 +1316,15 @@ TEST_F(HotcueControlTest, SavedLoopBeatLoopSizeRestore) {
     m_pHotcue1ActivateLoop->set(1);
     m_pHotcue1ActivateLoop->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Disable loop
     m_pLoopEnabled->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Set), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Set new beatloop size
@@ -1334,8 +1334,8 @@ TEST_F(HotcueControlTest, SavedLoopBeatLoopSizeRestore) {
     m_pHotcue1ActivateLoop->set(1);
     m_pHotcue1ActivateLoop->set(0);
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos + loopLengthFrames,
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos + loopLengthFrames,
             m_pHotcue1EndPosition);
 
     // Check that saved loop's beatloop size has been restored
@@ -1349,17 +1349,17 @@ TEST_F(HotcueControlTest, SavedLoopBeatLoopSizeRestoreDoesNotJump) {
 
     constexpr double savedLoopSize = 4;
     m_pBeatloopSize->set(savedLoopSize);
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
-    const mixxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
-    const auto cuePosition = mixxx::audio::FramePos(8 * beatLengthFrames);
-    const auto beforeLoopPosition = mixxx::audio::kStartFramePos;
-    const auto afterLoopPosition = mixxx::audio::FramePos(beatLengthFrames);
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(pTrack);
+    const muxxx::audio::FrameDiff_t loopLengthFrames = m_pBeatloopSize->get() * beatLengthFrames;
+    const auto cuePosition = muxxx::audio::FramePos(8 * beatLengthFrames);
+    const auto beforeLoopPosition = muxxx::audio::kStartFramePos;
+    const auto afterLoopPosition = muxxx::audio::FramePos(beatLengthFrames);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -1442,10 +1442,10 @@ TEST_F(HotcueControlTest, SavedLoopUnloadTrackWhileActive) {
     loadTestTrackWithBpm(120.0);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -1469,10 +1469,10 @@ TEST_F(HotcueControlTest, SavedLoopUnloadTrackWhileActive) {
     ProcessBuffer();
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 }
@@ -1486,10 +1486,10 @@ TEST_F(HotcueControlTest, SavedLoopUseLoopInOutWhileActive) {
     loadTestTrackWithBpm(120.0);
 
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Empty), m_pHotcue1Status->get());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                          .isValid());
-    EXPECT_FALSE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_FALSE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                          .isValid());
 
@@ -1503,16 +1503,16 @@ TEST_F(HotcueControlTest, SavedLoopUseLoopInOutWhileActive) {
     m_pHotcue1SetLoop->set(0);
     ProcessBuffer();
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_TRUE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_TRUE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1Position->get())
                         .isValid());
-    EXPECT_TRUE(mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    EXPECT_TRUE(muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
             m_pHotcue1EndPosition->get())
                         .isValid());
 
-    constexpr auto loopEndPosition = mixxx::audio::FramePos(1000);
+    constexpr auto loopEndPosition = muxxx::audio::FramePos(1000);
 
-    setCurrentFramePosition(mixxx::audio::kStartFramePos);
+    setCurrentFramePosition(muxxx::audio::kStartFramePos);
 
     pLoopIn->set(1);
     pLoopIn->set(0);
@@ -1525,6 +1525,6 @@ TEST_F(HotcueControlTest, SavedLoopUseLoopInOutWhileActive) {
 
     ProcessBuffer();
     EXPECT_DOUBLE_EQ(static_cast<double>(HotcueControl::Status::Active), m_pHotcue1Status->get());
-    EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::kStartFramePos, m_pHotcue1Position);
+    EXPECT_FRAMEPOS_EQ_CONTROL(muxxx::audio::kStartFramePos, m_pHotcue1Position);
     EXPECT_FRAMEPOS_EQ_CONTROL(loopEndPosition, m_pHotcue1EndPosition);
 }

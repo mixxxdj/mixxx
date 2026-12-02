@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset schemaVersion="1" mixxxVersion="2.5.0+">
+<MuxxxControllerPreset schemaVersion="1" muxxxVersion="2.5.0+">
     <info>
         <name>Numark NS6II</name>
         <author>Swiftb0y</author>
-        <description>Mapping for the Numark NS6II controller. It is able to fully communicate with the integrated screens. You can manipulate the Beatgrid of the track via the slicer pad page (since mixxx doesn't have slicer capabilities)</description>
-        <wiki>Encoded URL to Mixxx wiki page documenting this controller mapping</wiki>
+        <description>Mapping for the Numark NS6II controller. It is able to fully communicate with the integrated screens. You can manipulate the Beatgrid of the track via the slicer pad page (since muxxx doesn't have slicer capabilities)</description>
+        <wiki>Encoded URL to Muxxx wiki page documenting this controller mapping</wiki>
     </info>
     <settings>
         <option
@@ -46,7 +46,7 @@
     </settings>
     <controller id="NS6">
         <scriptfiles>
-            <file functionprefix="" filename="lodash.mixxx.js"/>
+            <file functionprefix="" filename="lodash.muxxx.js"/>
             <file functionprefix="" filename="midi-components-0.0.js"/>
             <file functionprefix="" filename="common-controller-scripts.js"/>
             <file functionprefix="NS6II" filename="Numark-NS6II-scripts.js"/>
@@ -4987,4 +4987,4 @@
         </controls>
         <outputs/>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

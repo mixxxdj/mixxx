@@ -116,7 +116,7 @@ void WDisplay::setPixmap(
 
 int WDisplay::getPixmapForParameter(double dParameter) const {
     // When there are an even number of pixmaps by convention we want a value of
-    // 0.5 to align to the lower of the two middle pixmaps. In Mixxx < 1.12.0 we
+    // 0.5 to align to the lower of the two middle pixmaps. In Muxxx < 1.12.0 we
     // accomplished this by the below formula:
     // index = (m_value - 64.0/127.0) * (numPixmaps() - 1) + numPixmaps() / 2.0;
 

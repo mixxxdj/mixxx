@@ -16,9 +16,9 @@ class BeatFactory {
     static QString getPreferredSubVersion(
             const QHash<QString, QString>& extraVersionInfo);
 
-    static mixxx::BeatsPointer makePreferredBeats(
-            const QVector<mixxx::audio::FramePos>& beats,
+    static muxxx::BeatsPointer makePreferredBeats(
+            const QVector<muxxx::audio::FramePos>& beats,
             const QHash<QString, QString>& extraVersionInfo,
             bool fixedTempo,
-            mixxx::audio::SampleRate sampleRate);
+            muxxx::audio::SampleRate sampleRate);
 };

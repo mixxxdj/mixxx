@@ -10,13 +10,13 @@
 #include "util/parented_ptr.h"
 
 class TrackCollectionManager;
-namespace mixxx {
+namespace muxxx {
 struct EnginePrimeExportRequest;
-} // Namespace mixxx
+} // Namespace muxxx
 
-namespace mixxx {
+namespace muxxx {
 
-/// The LibraryExporter class allows an export of the Mixxx library to be
+/// The LibraryExporter class allows an export of the Muxxx library to be
 /// initiated.  It can present a dialog that gathers information from the user
 /// about the nature of the export, and schedules a job to perform the export.
 class LibraryExporter : public QWidget {
@@ -45,7 +45,7 @@ class LibraryExporter : public QWidget {
     }
 
   private slots:
-    void beginEnginePrimeExport(QSharedPointer<mixxx::EnginePrimeExportRequest> pRequest);
+    void beginEnginePrimeExport(QSharedPointer<muxxx::EnginePrimeExportRequest> pRequest);
 
   private:
     void requestExportWithOptionalInitialSelection(
@@ -57,4 +57,4 @@ class LibraryExporter : public QWidget {
     parented_ptr<DlgLibraryExport> m_pDialog;
 };
 
-} // namespace mixxx
+} // namespace muxxx

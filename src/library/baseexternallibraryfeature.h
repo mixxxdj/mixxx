@@ -27,10 +27,10 @@ class BaseExternalLibraryFeature : public LibraryFeature {
     void onRightClickChild(const QPoint& globalPos, const QModelIndex& index) override;
 
   protected:
-    // Must be re-implemented by external Libraries copied to Mixxx DB
+    // Must be re-implemented by external Libraries copied to Muxxx DB
     virtual std::unique_ptr<BaseSqlTableModel> createPlaylistModelForPlaylist(
             const QVariant& data);
-    // Must be implemented by external Libraries not copied to Mixxx DB
+    // Must be implemented by external Libraries not copied to Muxxx DB
     virtual void appendTrackIdsFromRightClickIndex(QList<TrackId>* trackIds,
             QString* pPlaylist);
 
@@ -38,8 +38,8 @@ class BaseExternalLibraryFeature : public LibraryFeature {
     void slotAddToAutoDJ();
     void slotAddToAutoDJTop();
     void slotAddToAutoDJReplace();
-    void slotImportAsMixxxPlaylist();
-    void slotImportAsMixxxCrate();
+    void slotImportAsMuxxxPlaylist();
+    void slotImportAsMuxxxCrate();
 
   protected:
     QModelIndex lastRightClickedIndex() const {
@@ -61,8 +61,8 @@ class BaseExternalLibraryFeature : public LibraryFeature {
     parented_ptr<QAction> m_pAddToAutoDJAction;
     parented_ptr<QAction> m_pAddToAutoDJTopAction;
     parented_ptr<QAction> m_pAddToAutoDJReplaceAction;
-    parented_ptr<QAction> m_pImportAsMixxxPlaylistAction;
-    parented_ptr<QAction> m_pImportAsMixxxCrateAction;
+    parented_ptr<QAction> m_pImportAsMuxxxPlaylistAction;
+    parented_ptr<QAction> m_pImportAsMuxxxCrateAction;
 
     QPointer<WLibrarySidebar> m_pSidebarWidget;
 };

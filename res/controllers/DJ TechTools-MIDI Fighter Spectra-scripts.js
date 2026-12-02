@@ -52,7 +52,7 @@ var MidiFighterSpectra;
                 // NI Stem Colors
                 // These are sometimes close enough to the wrong color to be
                 // mapped to it using the closest match algorithm since we use
-                // common Mixxx hotcue colors above.
+                // common Muxxx hotcue colors above.
                 0xFD4a4a: COLORS.DIM_RED,    // mapped to orange otherwise
                 0xFA8d29: COLORS.DIM_YELLOW, // mapped to orange otherwise
                 0xFF652E: COLORS.DIM_ORANGE, // mapped to red otherwise

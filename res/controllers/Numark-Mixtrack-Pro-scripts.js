@@ -4,8 +4,8 @@
 // 5/18/2011 - Changed by James Ralston
 //
 // Known Bugs:
-//	Mixxx complains about an undefined variable on 1st load of the mapping (ignore it, then restart Mixxx)
-//	Each slide/knob needs to be moved on Mixxx startup to match levels with the Mixxx UI
+//	Muxxx complains about an undefined variable on 1st load of the mapping (ignore it, then restart Muxxx)
+//	Each slide/knob needs to be moved on Muxxx startup to match levels with the Muxxx UI
 //
 // 05/26/2012 to 06/27/2012 - Changed by Darío José Freije <dario2004@gmail.com>
 //
@@ -389,7 +389,7 @@ NumarkMixTrackPro.loopIn = function(channel, control, value, status, group) {
 
 	if (NumarkMixTrackPro.manualLoop[deck-1]){
 		if (!value) return;
-		// Act like the Mixxx UI
+		// Act like the Muxxx UI
 		engine.setValue(group, "loop_in", status?1:0);
 		return;
 	}
@@ -419,7 +419,7 @@ NumarkMixTrackPro.loopOut = function(channel, control, value, status, group) {
 	if (!value) return;
 
 	if (NumarkMixTrackPro.manualLoop[deck-1]){
-		// Act like the Mixxx UI
+		// Act like the Muxxx UI
 		engine.setValue(group, "loop_out", status?1:0);
 		return;
 	}
@@ -456,7 +456,7 @@ NumarkMixTrackPro.reLoop = function(channel, control, value, status, group) {
 	var deck = NumarkMixTrackPro.groupToDeck(group);
 
 	if (NumarkMixTrackPro.manualLoop[deck-1]){
-		// Act like the Mixxx UI (except for working delete)
+		// Act like the Muxxx UI (except for working delete)
 		if (!value) return;
 		if (NumarkMixTrackPro.deleteKey[deck-1]){
 			engine.setValue(group, "reloop_exit", 0);

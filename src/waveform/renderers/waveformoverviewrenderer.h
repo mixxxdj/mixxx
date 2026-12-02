@@ -12,7 +12,7 @@ namespace waveformOverviewRenderer {
 /// This returns the normalized fullsize image
 /// for the library's overview column.
 QImage render(ConstWaveformPointer pWaveform,
-        mixxx::OverviewType type,
+        muxxx::OverviewType type,
         const WaveformSignalColors& signalColors,
         bool mono = false);
 

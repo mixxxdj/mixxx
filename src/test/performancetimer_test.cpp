@@ -17,13 +17,13 @@ TEST(PerformanceTimerTest, DifferenceCanBeNegative) {
 
         PerformanceTimer late;
         late.start();
-        mixxx::Duration difference = early.difference(late);
+        muxxx::Duration difference = early.difference(late);
 
         // If the high-res clock hasn't ticked yet, the difference should be 0.
         // If it has ticked, then the difference better be negative.
         ASSERT_LE(difference.toIntegerNanos(), 0);
 
-        if (difference < mixxx::Duration::fromNanos(0)) {
+        if (difference < muxxx::Duration::fromNanos(0)) {
             break; // test passed
         }
 

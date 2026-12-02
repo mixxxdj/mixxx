@@ -26,7 +26,7 @@ class PipewireEnumerator : public SoundDeviceEnumerator {
             SoundManager* pManager);
     ~PipewireEnumerator() override;
 
-    QList<mixxx::audio::SampleRate> getSampleRates(
+    QList<muxxx::audio::SampleRate> getSampleRates(
             [[maybe_unused]] bool jackSampleRates) const override {
         return {};
     }
@@ -41,7 +41,7 @@ class PipewireEnumerator : public SoundDeviceEnumerator {
     std::string openDeviceOutput(uint32_t id, const AudioOutput& output);
     void closeDevices();
 
-    mixxx::audio::SampleRate getDefaultSampleRate() const {
+    muxxx::audio::SampleRate getDefaultSampleRate() const {
         return m_defaultSampleRate;
     }
 
@@ -206,7 +206,7 @@ class PipewireEnumerator : public SoundDeviceEnumerator {
     std::unordered_map<uint32_t, Node> m_nodes;
     std::unordered_map<uint32_t, Port> m_ports;
     std::unordered_map<uint32_t, Link> m_links;
-    QList<mixxx::audio::SampleRate> m_samplerates;
+    QList<muxxx::audio::SampleRate> m_samplerates;
 
     SoundManager* m_pSoundManager;
     UserSettingsPointer m_pConfig;
@@ -228,7 +228,7 @@ class PipewireEnumerator : public SoundDeviceEnumerator {
     int m_invalidTimeInfoCount;
     double m_lastCallbackEntrytoDacSecs;
     PerformanceTimer m_clkRefTimer;
-    mixxx::audio::SampleRate m_defaultSampleRate;
+    muxxx::audio::SampleRate m_defaultSampleRate;
 
     std::unordered_map<AudioInput, PortPair> m_inputs;
     std::unordered_map<AudioOutput, PortPair> m_outputs;
@@ -239,13 +239,13 @@ class PipewireEnumerator : public SoundDeviceEnumerator {
     ControlObject m_coLatencyParamsMismatch;
     ControlProxy m_coOutputLatencyMs;
     ControlProxy m_coSamplerate;
-    mixxx::Duration m_timeInAudioCallback;
+    muxxx::Duration m_timeInAudioCallback;
     int m_framesSinceAudioLatencyUsageUpdate;
     uint32_t m_filterId;
-    // Handle all connections made to/from Mixxx node
+    // Handle all connections made to/from Muxxx node
     // If we do not, then we only track connections made in the
     // preference page, and leave the external patchbay connections
-    // If we do, then all connections to Mixxx will be affected, even
+    // If we do, then all connections to Muxxx will be affected, even
     // the ones made with external patchbay
     int m_coreSyncSeq;
     bool m_forceQuantum;

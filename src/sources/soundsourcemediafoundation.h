@@ -6,7 +6,7 @@
 #include "sources/soundsourceprovider.h"
 #include "util/readaheadsamplebuffer.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class StreamUnitConverter final {
     const static SINT kStreamUnitsPerSecond = 1000 * 1000 * 10; // frame length = 100 ns
@@ -109,4 +109,4 @@ class SoundSourceProviderMediaFoundation : public SoundSourceProvider {
     QString getVersionString() const;
 };
 
-} // namespace mixxx
+} // namespace muxxx

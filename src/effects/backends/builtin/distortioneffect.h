@@ -7,7 +7,7 @@
 
 class DistortionGroupState : public EffectState {
   public:
-    DistortionGroupState(const mixxx::EngineParameters& engineParameters);
+    DistortionGroupState(const muxxx::EngineParameters& engineParameters);
     ~DistortionGroupState() override = default;
 
     CSAMPLE_GAIN m_driveGain;
@@ -33,7 +33,7 @@ class DistortionEffect : public EffectProcessorImpl<DistortionGroupState> {
             DistortionGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 
@@ -51,7 +51,7 @@ class DistortionEffect : public EffectProcessorImpl<DistortionGroupState> {
             DistortionGroupState* pState,
             CSAMPLE* pOutput,
             const CSAMPLE* pInput,
-            const mixxx::EngineParameters& engineParameters) {
+            const muxxx::EngineParameters& engineParameters) {
         SINT numSamples = engineParameters.samplesPerBuffer();
 
         // Normalize input

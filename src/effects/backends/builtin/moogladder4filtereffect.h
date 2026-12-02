@@ -8,10 +8,10 @@ class EngineFilterMoogLadder4High;
 
 class MoogLadder4FilterGroupState : public EffectState {
   public:
-    MoogLadder4FilterGroupState(const mixxx::EngineParameters& engineParameters);
+    MoogLadder4FilterGroupState(const muxxx::EngineParameters& engineParameters);
     ~MoogLadder4FilterGroupState() override;
 
-    void setFilters(mixxx::audio::SampleRate sampleRate, double lowFreq, double highFreq);
+    void setFilters(muxxx::audio::SampleRate sampleRate, double lowFreq, double highFreq);
 
     CSAMPLE* m_pBuf;
     EngineFilterMoogLadder4Low* m_pLowFilter;
@@ -38,7 +38,7 @@ class MoogLadder4FilterEffect : public EffectProcessorImpl<MoogLadder4FilterGrou
             MoogLadder4FilterGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

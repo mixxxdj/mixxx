@@ -1,6 +1,6 @@
 #include "library/dao/trackschema.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace trackschema {
 QString tableForColumn(const QString& columnName) {
     if (columnName == TRACKLOCATIONSTABLE_FSDELETED ||
@@ -12,4 +12,4 @@ QString tableForColumn(const QString& columnName) {
     return QStringLiteral(LIBRARY_TABLE);
 }
 } // namespace trackschema
-} // namespace mixxx
+} // namespace muxxx

@@ -9,7 +9,7 @@
 #include "controllers/midi/midimessage.h"
 #include "controllers/midi/midiutils.h"
 #include "controllers/scripting/legacy/controllerscriptenginelegacy.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/time.h"
 
 class MockMidiController : public MidiController {
@@ -62,7 +62,7 @@ class MockMidiController : public MidiController {
     }
 };
 
-class MidiControllerTest : public MixxxTest {
+class MidiControllerTest : public MuxxxTest {
   protected:
     void SetUp() override {
         m_pController.reset(new MockMidiController());
@@ -77,7 +77,7 @@ class MidiControllerTest : public MixxxTest {
 
     void receivedShortMessage(unsigned char status, unsigned char control, unsigned char value) {
         // TODO(rryan): This test doesn't care about timestamps.
-        m_pController->receivedShortMessage(status, control, value, mixxx::Time::elapsed());
+        m_pController->receivedShortMessage(status, control, value, muxxx::Time::elapsed());
     }
 
     void receivedShortMessage(MidiOpCode opcode, uint8_t channel, uint8_t control, uint8_t value) {
@@ -294,7 +294,7 @@ TEST_F(MidiControllerTest, ReceiveMessage_ToggleCO_PushOnOff) {
     // (NOTE_OFF, 0x00) for release.
     ConfigKey key("[Channel1]", "keylock");
     ControlPushButton cpb(key);
-    cpb.setButtonMode(mixxx::control::ButtonMode::Toggle);
+    cpb.setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     unsigned char channel = 0x01;
     unsigned char control = 0x10;
@@ -329,7 +329,7 @@ TEST_F(MidiControllerTest, ReceiveMessage_ToggleCO_PushOnOn) {
     // (NOTE_ON, 0x00) for release.
     ConfigKey key("[Channel1]", "keylock");
     ControlPushButton cpb(key);
-    cpb.setButtonMode(mixxx::control::ButtonMode::Toggle);
+    cpb.setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     unsigned char channel = 0x01;
     unsigned char control = 0x10;
@@ -359,7 +359,7 @@ TEST_F(MidiControllerTest, ReceiveMessage_ToggleCO_ToggleOnOff_ButtonMidiOption)
     // push button.
     ConfigKey key("[Channel1]", "keylock");
     ControlPushButton cpb(key);
-    cpb.setButtonMode(mixxx::control::ButtonMode::Toggle);
+    cpb.setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     unsigned char channel = 0x01;
     unsigned char control = 0x10;
@@ -399,7 +399,7 @@ TEST_F(MidiControllerTest, ReceiveMessage_ToggleCO_ToggleOnOff_SwitchMidiOption)
     // button rather than a momentary push button.
     ConfigKey key("[Channel1]", "keylock");
     ControlPushButton cpb(key);
-    cpb.setButtonMode(mixxx::control::ButtonMode::Toggle);
+    cpb.setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     unsigned char channel = 0x01;
     unsigned char control = 0x10;
@@ -455,7 +455,7 @@ TEST_F(MidiControllerTest, ReceiveMessage_ToggleCO_PushCC) {
     // as (CC, 0x7f) for press and (CC, 0x00) for release.
     ConfigKey key("[Channel1]", "keylock");
     ControlPushButton cpb(key);
-    cpb.setButtonMode(mixxx::control::ButtonMode::Toggle);
+    cpb.setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     unsigned char channel = 0x01;
     unsigned char control = 0x10;

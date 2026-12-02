@@ -6,7 +6,7 @@
 #include <QPointer>
 #include <QString>
 
-namespace mixxx {
+namespace muxxx {
 
 /// Allow to emit non-const signals from a const member function.
 ///
@@ -94,4 +94,4 @@ class ScopedDeleteLater final {
     QObject* const m_pObject;
 };
 
-} // namespace mixxx
+} // namespace muxxx

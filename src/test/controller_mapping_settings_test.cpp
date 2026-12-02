@@ -12,9 +12,9 @@
 #include "controllers/legacycontrollermapping.h"
 #include "controllers/legacycontrollermappingfilehandler.h"
 #include "controllers/legacycontrollersettings.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
-class LegacyControllerMappingSettingsTest : public MixxxTest {
+class LegacyControllerMappingSettingsTest : public MuxxxTest {
 };
 
 const char* const kValidBoolean =
@@ -428,8 +428,8 @@ TEST_F(LegacyControllerMappingSettingsTest, parseSimpleSettingBlock) {
                                        .join(""));
     doc.setContent(
             QString("<?xml version=\"1.0\" "
-                    "encoding=\"utf-8\"?><MixxxControllerPreset><settings>%1</"
-                    "settings></MixxxControllerPreset>")
+                    "encoding=\"utf-8\"?><MuxxxControllerPreset><settings>%1</"
+                    "settings></MuxxxControllerPreset>")
                     .arg(dom));
 
     auto pMapping = LegacyDummyMappingFileHandler::loadDummyMapping(
@@ -468,8 +468,8 @@ TEST_F(LegacyControllerMappingSettingsTest, discardDuplicateSettings) {
                                        .join(""));
     doc.setContent(
             QString("<?xml version=\"1.0\" "
-                    "encoding=\"utf-8\"?><MixxxControllerPreset><settings>%1</"
-                    "settings></MixxxControllerPreset>")
+                    "encoding=\"utf-8\"?><MuxxxControllerPreset><settings>%1</"
+                    "settings></MuxxxControllerPreset>")
                     .arg(dom));
 
     auto pMapping = LegacyDummyMappingFileHandler::loadDummyMapping(
@@ -494,8 +494,8 @@ TEST_F(LegacyControllerMappingSettingsTest, handleNumberWithNegativeRange) {
             << QString(kValidInteger).arg("0", "-500", "0", "1");
     doc.setContent(
             QString("<?xml version=\"1.0\" "
-                    "encoding=\"utf-8\"?><MixxxControllerPreset><settings>%1</"
-                    "settings></MixxxControllerPreset>")
+                    "encoding=\"utf-8\"?><MuxxxControllerPreset><settings>%1</"
+                    "settings></MuxxxControllerPreset>")
                     .arg(dom));
 
     auto pMapping = LegacyDummyMappingFileHandler::loadDummyMapping(
@@ -510,8 +510,8 @@ TEST_F(LegacyControllerMappingSettingsTest, handleNumberWithNegativeRange) {
             << QString(kValidInteger).arg("20", "-100", "100", "50");
     doc.setContent(
             QString("<?xml version=\"1.0\" "
-                    "encoding=\"utf-8\"?><MixxxControllerPreset><settings>%1</"
-                    "settings></MixxxControllerPreset>")
+                    "encoding=\"utf-8\"?><MuxxxControllerPreset><settings>%1</"
+                    "settings></MuxxxControllerPreset>")
                     .arg(dom));
 
     pMapping = LegacyDummyMappingFileHandler::loadDummyMapping(
@@ -522,7 +522,7 @@ TEST_F(LegacyControllerMappingSettingsTest, handleNumberWithNegativeRange) {
     ASSERT_EQ(pMapping->getSettings().at(0)->value().toNumber(), 20);
 }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 TEST_F(LegacyControllerMappingSettingsTest, colorSettingsHandleQMLValue) {
     QDomDocument doc;
     QString dom;
@@ -532,8 +532,8 @@ TEST_F(LegacyControllerMappingSettingsTest, colorSettingsHandleQMLValue) {
                        "</option>");
     doc.setContent(
             QString("<?xml version=\"1.0\" "
-                    "encoding=\"utf-8\"?><MixxxControllerPreset><settings>%1</"
-                    "settings></MixxxControllerPreset>")
+                    "encoding=\"utf-8\"?><MuxxxControllerPreset><settings>%1</"
+                    "settings></MuxxxControllerPreset>")
                     .arg(dom));
     LegacyControllerColorSetting setting(doc.documentElement());
 
@@ -574,8 +574,8 @@ TEST_F(LegacyControllerMappingSettingsTest, fileSettingsHandleQMLValue) {
                        "</option>");
     doc.setContent(
             QString("<?xml version=\"1.0\" "
-                    "encoding=\"utf-8\"?><MixxxControllerPreset><settings>%1</"
-                    "settings></MixxxControllerPreset>")
+                    "encoding=\"utf-8\"?><MuxxxControllerPreset><settings>%1</"
+                    "settings></MuxxxControllerPreset>")
                     .arg(dom));
     LegacyControllerFileSetting setting(doc.documentElement());
 

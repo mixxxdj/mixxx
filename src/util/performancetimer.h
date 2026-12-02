@@ -16,18 +16,18 @@ class PerformanceTimer {
         m_startTime = ClockT::now();
     };
 
-    mixxx::Duration elapsed() const {
-        return mixxx::Duration::fromStdDuration(ClockT::now() - m_startTime);
+    muxxx::Duration elapsed() const {
+        return muxxx::Duration::fromStdDuration(ClockT::now() - m_startTime);
     };
-    mixxx::Duration restart() {
+    muxxx::Duration restart() {
         const ClockT::time_point now = ClockT::now();
-        const auto dur = mixxx::Duration::fromStdDuration(now - m_startTime);
+        const auto dur = muxxx::Duration::fromStdDuration(now - m_startTime);
         m_startTime = now;
         return dur;
     };
 
-    mixxx::Duration difference(const PerformanceTimer& timer) const {
-        return mixxx::Duration::fromStdDuration(m_startTime - timer.m_startTime);
+    muxxx::Duration difference(const PerformanceTimer& timer) const {
+        return muxxx::Duration::fromStdDuration(m_startTime - timer.m_startTime);
     };
     bool running() const {
         return m_startTime != kStoppedTimerValue;

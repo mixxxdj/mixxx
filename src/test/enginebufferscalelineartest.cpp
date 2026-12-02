@@ -6,7 +6,7 @@
 
 #include "engine/bufferscalers/enginebufferscalelinear.h"
 #include "engine/readaheadmanager.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/math.h"
 #include "util/sample.h"
 #include "util/types.h"
@@ -31,7 +31,7 @@ class ReadAheadManagerMock : public ReadAheadManager {
     SINT getNextSamplesFake(double dRate,
             CSAMPLE* buffer,
             SINT requested_samples,
-            mixxx::audio::ChannelCount channelCount) {
+            muxxx::audio::ChannelCount channelCount) {
         Q_UNUSED(dRate);
         Q_UNUSED(channelCount);
         bool hasBuffer = m_pBuffer != NULL;
@@ -59,7 +59,7 @@ class ReadAheadManagerMock : public ReadAheadManager {
             SINT(double dRate,
                     CSAMPLE* buffer,
                     SINT requested_samples,
-                    mixxx::audio::ChannelCount channelCount));
+                    muxxx::audio::ChannelCount channelCount));
 
     CSAMPLE* m_pBuffer;
     SINT m_iBufferSize;
@@ -67,7 +67,7 @@ class ReadAheadManagerMock : public ReadAheadManager {
     SINT m_iSamplesRead;
 };
 
-class EngineBufferScaleLinearTest : public MixxxTest {
+class EngineBufferScaleLinearTest : public MuxxxTest {
   protected:
     void SetUp() override {
         m_pReadAheadMock = new StrictMock<ReadAheadManagerMock>();
@@ -82,8 +82,8 @@ class EngineBufferScaleLinearTest : public MixxxTest {
     void SetRate(double rate) {
         double tempoRatio = rate;
         double pitchRatio = rate;
-        m_pScaler->setSignal(mixxx::audio::SampleRate(44100),
-                mixxx::audio::ChannelCount::stereo());
+        m_pScaler->setSignal(muxxx::audio::SampleRate(44100),
+                muxxx::audio::ChannelCount::stereo());
         m_pScaler->setScaleParameters(
                 1.0, &tempoRatio, &pitchRatio);
     }

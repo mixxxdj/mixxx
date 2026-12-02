@@ -33,7 +33,7 @@ void AllTrackLibraryFeature::activate() {
     emit showTrackModel(m_pLibraryTableModel);
 }
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlLibraryAbstractSource::QmlLibraryAbstractSource(
@@ -58,4 +58,4 @@ QmlLibraryAllTrackSource::QmlLibraryAllTrackSource(
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

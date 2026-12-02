@@ -166,7 +166,7 @@ void ErrorDialogHandler::errorDialog(ErrorDialogProperties* pProps) {
             // Therefore we must consider the expanded size for positioning the dialog initially.
             auto* pScreen = pMsgBox->screen();
             if (!pScreen) {
-                // Fallback to obtain the primary screen when mixxx::widgethelper::getScreen can't
+                // Fallback to obtain the primary screen when muxxx::widgethelper::getScreen can't
                 // determine the screen. This happens always with Qt <5.14
                 pScreen = qGuiApp->primaryScreen();
             }
@@ -203,7 +203,7 @@ void ErrorDialogHandler::errorDialog(ErrorDialogProperties* pProps) {
 
     // This deletes the msgBox automatically, avoiding a memory leak
     pMsgBox->setAttribute(Qt::WA_DeleteOnClose, true);
-    // Without this, QApplication would close Mixxx when closing this
+    // Without this, QApplication would close Muxxx when closing this
     // dialog and using the QML GUI because QApplication only takes
     // into account QWidget windows.
     pMsgBox->setAttribute(Qt::WA_QuitOnClose, false);

@@ -26,13 +26,13 @@ class ColorDelegate : public TableItemDelegate {
     /// Catch left-click to show the color picker if our column was clicked
     void cellClicked(const QModelIndex& index);
     /// Apply the picked color to the track of the clicked cell and close the menu
-    void slotColorPicked(mixxx::RgbColor::optional_t color);
+    void slotColorPicked(muxxx::RgbColor::optional_t color);
 
   private:
     /// Lazily create the color picker menu and show it below the cell
     void showColorPickerMenu(
             const QModelIndex& index,
-            const mixxx::RgbColor::optional_t& color);
+            const muxxx::RgbColor::optional_t& color);
 
     const int m_column;
 

@@ -187,15 +187,15 @@ void ITunesIOSImporter::requestAuthorization() {
             qInfo() << "Successfully authorized iOS media library access";
             break;
         case MPMediaLibraryAuthorizationStatusRestricted:
-            qWarning() << "iOS media library access is restricted, Mixxx may "
+            qWarning() << "iOS media library access is restricted, Muxxx may "
                           "not be able to access all tracks";
             break;
         case MPMediaLibraryAuthorizationStatusDenied:
-            qWarning() << "iOS media library access is denied, Mixxx will not "
+            qWarning() << "iOS media library access is denied, Muxxx will not "
                           "be able to access any tracks";
             break;
         case MPMediaLibraryAuthorizationStatusNotDetermined:
-            qWarning() << "iOS media library access is not determined, Mixxx "
+            qWarning() << "iOS media library access is not determined, Muxxx "
                           "may not be able to access any tracks";
             break;
         default:

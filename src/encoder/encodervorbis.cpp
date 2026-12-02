@@ -188,7 +188,7 @@ void EncoderVorbis::initStream() {
 
     // add comment
     vorbis_comment_init(&m_vcomment);
-    vorbis_comment_add_tag(&m_vcomment, "ENCODER", "mixxx/libvorbis");
+    vorbis_comment_add_tag(&m_vcomment, "ENCODER", "muxxx/libvorbis");
     if (!m_metaDataArtist.isEmpty()) {
         vorbis_comment_add_tag(&m_vcomment, "ARTIST", m_metaDataArtist.toUtf8().constData());
     }
@@ -214,7 +214,7 @@ void EncoderVorbis::initStream() {
     m_bStreamInitialized = true;
 }
 
-int EncoderVorbis::initEncoder(mixxx::audio::SampleRate sampleRate,
+int EncoderVorbis::initEncoder(muxxx::audio::SampleRate sampleRate,
         QString* pUserErrorMessage) {
     vorbis_info_init(&m_vinfo);
 

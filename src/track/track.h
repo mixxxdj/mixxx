@@ -28,7 +28,7 @@ class Track : public QObject {
     Q_OBJECT
 
   public:
-    Track(mixxx::FileAccess fileAccess,
+    Track(muxxx::FileAccess fileAccess,
             TrackId trackId = TrackId());
     Track(const Track&) = delete;
     ~Track() override;
@@ -38,15 +38,15 @@ class Track : public QObject {
     // in the database nor will the metadata of the corresponding file
     // be updated.
     static TrackPointer newTemporary(
-            mixxx::FileAccess fileAccess = mixxx::FileAccess());
+            muxxx::FileAccess fileAccess = muxxx::FileAccess());
     static TrackPointer newTemporary(
             const QString& filePath) {
-        return newTemporary(mixxx::FileAccess(mixxx::FileInfo(filePath)));
+        return newTemporary(muxxx::FileAccess(muxxx::FileInfo(filePath)));
     }
     static TrackPointer newTemporary(
             const QDir& dir,
             const QString& file) {
-        return newTemporary(mixxx::FileAccess(mixxx::FileInfo(dir, file)));
+        return newTemporary(muxxx::FileAccess(muxxx::FileInfo(dir, file)));
     }
 
     // Creates a dummy instance only for testing purposes.
@@ -85,10 +85,10 @@ class Track : public QObject {
     Q_PROPERTY(QString titleInfo READ getTitleInfo STORED false NOTIFY infoChanged)
     Q_PROPERTY(QDateTime sourceSynchronizedAt READ getSourceSynchronizedAt STORED false)
 
-    mixxx::FileInfo getFileInfo() const {
-        // Copying mixxx::FileInfo based on QFileInfo is thread-safe due to implicit sharing,
+    muxxx::FileInfo getFileInfo() const {
+        // Copying muxxx::FileInfo based on QFileInfo is thread-safe due to implicit sharing,
         // i.e. no locking needed.
-        static_assert(mixxx::FileInfo::isQFileInfo());
+        static_assert(muxxx::FileInfo::isQFileInfo());
         return m_fileAccess.info();
     }
 
@@ -121,42 +121,42 @@ class Track : public QObject {
     QString getType() const;
 
     // Get number of channels
-    mixxx::audio::ChannelCount getChannels() const;
+    muxxx::audio::ChannelCount getChannels() const;
 
-    mixxx::audio::SampleRate getSampleRate() const;
+    muxxx::audio::SampleRate getSampleRate() const;
 
     void setBitrate(int);
     int getBitrate() const;
     QString getBitrateText() const;
 
-    void setDuration(mixxx::Duration duration);
+    void setDuration(muxxx::Duration duration);
     void setDuration(double duration);
     double getDuration() const;
     // Returns the duration rounded to seconds
     int getDurationSecondsInt() const;
     // Returns the duration formatted as a string (H:MM:SS or H:MM:SS.cc or H:MM:SS.mmm)
-    QString getDurationText(mixxx::Duration::Precision precision) const;
+    QString getDurationText(muxxx::Duration::Precision precision) const;
 
     // Helper functions for Q_PROPERTYs
     QString getDurationTextSeconds() const {
-        return getDurationText(mixxx::Duration::Precision::SECONDS);
+        return getDurationText(muxxx::Duration::Precision::SECONDS);
     }
     QString getDurationTextCentiseconds() const {
-        return getDurationText(mixxx::Duration::Precision::CENTISECONDS);
+        return getDurationText(muxxx::Duration::Precision::CENTISECONDS);
     }
     QString getDurationTextMilliseconds() const {
-        return getDurationText(mixxx::Duration::Precision::MILLISECONDS);
+        return getDurationText(muxxx::Duration::Precision::MILLISECONDS);
     }
 
     // Sets the BPM if not locked.
     bool trySetBpm(double bpmValue) {
-        return trySetBpm(mixxx::Bpm(bpmValue));
+        return trySetBpm(muxxx::Bpm(bpmValue));
     }
-    bool trySetBpm(mixxx::Bpm bpm);
+    bool trySetBpm(muxxx::Bpm bpm);
 
     double getBpm() const;
     QString getBpmText() const {
-        return mixxx::Bpm::displayValueText(getBpm());
+        return muxxx::Bpm::displayValueText(getBpm());
     }
 
     // A track with a locked BPM will not be re-analyzed by the beats or bpm
@@ -164,11 +164,11 @@ class Track : public QObject {
     void setBpmLocked(bool bpmLocked);
     bool isBpmLocked() const;
 
-    void setReplayGain(const mixxx::ReplayGain&);
+    void setReplayGain(const muxxx::ReplayGain&);
     // Adjust ReplayGain by multiplying the given gain amount.
     void adjustReplayGainFromPregain(double gain, const QString& requestingPlayerGroup);
     // Returns ReplayGain
-    mixxx::ReplayGain getReplayGain() const;
+    muxxx::ReplayGain getReplayGain() const;
 
     /// Checks if the internal metadata is in-sync with the
     /// metadata stored in file tags.
@@ -201,8 +201,8 @@ class Track : public QObject {
     QString getYear() const;
     void setYear(const QString&);
     // Returns the track color
-    mixxx::RgbColor::optional_t getColor() const;
-    void setColor(const mixxx::RgbColor::optional_t&);
+    muxxx::RgbColor::optional_t getColor() const;
+    void setColor(const muxxx::RgbColor::optional_t&);
     QString getComment() const;
     void setComment(const QString&);
     void clearComment() {
@@ -233,7 +233,7 @@ class Track : public QObject {
     /// All existing custom genre tags with their associated score
     /// will be replaced.
     bool updateGenre(
-            /*TODO: const mixxx::TaggingConfig& config,*/
+            /*TODO: const muxxx::TaggingConfig& config,*/
             const QString& genre);
 
 #if defined(__EXTRA_METADATA__)
@@ -250,7 +250,7 @@ class Track : public QObject {
     /// All existing custom mood tags with their associated score
     /// will be replaced.
     bool updateMood(
-            /*TODO: const mixxx::TaggingConfig& config,*/
+            /*TODO: const muxxx::TaggingConfig& config,*/
             const QString& mood);
 #endif // __EXTRA_METADATA__
 
@@ -276,7 +276,7 @@ class Track : public QObject {
     int getRating() const;
     void setRating(int);
     void resetRating() {
-        setRating(mixxx::TrackRecord::kNoRating);
+        setRating(muxxx::TrackRecord::kNoRating);
     }
 
     QString getURL() const;
@@ -301,11 +301,11 @@ class Track : public QObject {
     void setWaveformSummary(ConstWaveformPointer pWaveform);
 
     /// Get the track's main cue point
-    mixxx::audio::FramePos getMainCuePosition() const;
+    muxxx::audio::FramePos getMainCuePosition() const;
     // Set the track's main cue point
-    void setMainCuePosition(mixxx::audio::FramePos position);
+    void setMainCuePosition(muxxx::audio::FramePos position);
     /// Shift all cues by a constant offset
-    void shiftCuePositionsMillis(mixxx::audio::FrameDiff_t milliseconds);
+    void shiftCuePositionsMillis(muxxx::audio::FrameDiff_t milliseconds);
     /// Set hotcues' indices sorted by their frame position.
     /// If compress is true, indices are consecutive and start at 0.
     /// Set false to sort only, ie. keep empty hotcues before and in between.
@@ -316,30 +316,30 @@ class Track : public QObject {
 
     // Calls for managing the track's cue points
     CuePointer createAndAddCue(
-            mixxx::CueType type,
+            muxxx::CueType type,
             int hotCueIndex,
-            mixxx::audio::FramePos startPosition,
-            mixxx::audio::FramePos endPosition,
-            mixxx::RgbColor color = mixxx::PredefinedColorPalettes::kDefaultCueColor);
+            muxxx::audio::FramePos startPosition,
+            muxxx::audio::FramePos endPosition,
+            muxxx::RgbColor color = muxxx::PredefinedColorPalettes::kDefaultCueColor);
     CuePointer createAndAddCue(
-            mixxx::CueType type,
+            muxxx::CueType type,
             int hotCueIndex,
             double startPositionSamples,
             double endPositionSamples,
-            mixxx::RgbColor color = mixxx::PredefinedColorPalettes::kDefaultCueColor) {
+            muxxx::RgbColor color = muxxx::PredefinedColorPalettes::kDefaultCueColor) {
         return createAndAddCue(type,
                 hotCueIndex,
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         startPositionSamples),
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         endPositionSamples),
                 color);
     }
-    CuePointer findCueByType(mixxx::CueType type) const; // NOTE: Cannot be used for hotcues.
+    CuePointer findCueByType(muxxx::CueType type) const; // NOTE: Cannot be used for hotcues.
     CuePointer findCueById(DbId id) const;
     CuePointer findHotcueByIndex(int idx) const;
     void removeCue(const CuePointer& pCue);
-    void removeCuesOfType(mixxx::CueType);
+    void removeCuesOfType(muxxx::CueType);
     void removeTempLoopCue();
     QList<CuePointer> getCuePoints() const {
         const QMutexLocker lock(&m_qMutex);
@@ -374,16 +374,16 @@ class Track : public QObject {
     /// If the list is empty it tries to complete any pending
     /// import and returns the corresponding status.
     ImportStatus importCueInfos(
-            std::unique_ptr<mixxx::CueInfoImporter> pCueInfoImporter);
+            std::unique_ptr<muxxx::CueInfoImporter> pCueInfoImporter);
     ImportStatus getCueImportStatus() const;
 
     bool isDirty() const;
 
     // Get the track's Beats list
-    mixxx::BeatsPointer getBeats() const;
+    muxxx::BeatsPointer getBeats() const;
 
     // Set the track's Beats if not locked
-    bool trySetBeats(mixxx::BeatsPointer pBeats);
+    bool trySetBeats(muxxx::BeatsPointer pBeats);
 
     void undoBeatsChange();
     bool canUndoBeatsChange() const {
@@ -396,18 +396,18 @@ class Track : public QObject {
     /// If the list is empty it tries to complete any pending
     /// import and returns the corresponding status.
     ImportStatus tryImportBeats(
-            mixxx::BeatsImporterPointer pBeatsImporter,
+            muxxx::BeatsImporterPointer pBeatsImporter,
             bool lockBpmAfterSet);
     ImportStatus getBeatsImportStatus() const;
 
     void resetKeys();
     void setKeys(const Keys& keys);
     Keys getKeys() const;
-    void setKey(mixxx::track::io::key::ChromaticKey key,
-            mixxx::track::io::key::Source keySource);
+    void setKey(muxxx::track::io::key::ChromaticKey key,
+            muxxx::track::io::key::Source keySource);
     void setKeyText(const QString& keyText,
-            mixxx::track::io::key::Source keySource = mixxx::track::io::key::USER);
-    mixxx::track::io::key::ChromaticKey getKey() const;
+            muxxx::track::io::key::Source keySource = muxxx::track::io::key::USER);
+    muxxx::track::io::key::ChromaticKey getKey() const;
     QString getKeyText() const;
     void setTuningFrequencyHz(double tuningFrequencyHz);
     double getTuningFrequencyHz() const;
@@ -421,18 +421,18 @@ class Track : public QObject {
     /// The timestamp tracks when metadata has last been synchronized
     /// with file tags, either by importing or exporting the metadata.
     void replaceMetadataFromSource(
-            mixxx::TrackMetadata importedMetadata,
+            muxxx::TrackMetadata importedMetadata,
             const QDateTime& sourceSynchronizedAt);
 
-    mixxx::TrackMetadata getMetadata(
-            mixxx::TrackRecord::SourceSyncStatus*
+    muxxx::TrackMetadata getMetadata(
+            muxxx::TrackRecord::SourceSyncStatus*
                     pSourceSyncStatus = nullptr) const;
 
-    mixxx::TrackRecord getRecord(
+    muxxx::TrackRecord getRecord(
             bool* pDirty = nullptr) const;
     bool replaceRecord(
-            mixxx::TrackRecord newRecord,
-            mixxx::BeatsPointer pOptionalBeats = nullptr);
+            muxxx::TrackRecord newRecord,
+            muxxx::BeatsPointer pOptionalBeats = nullptr);
 
     // Mark the track dirty if it isn't already.
     void markDirty();
@@ -446,12 +446,12 @@ class Track : public QObject {
     bool isMarkedForMetadataExport() const;
 
     void setAudioProperties(
-            mixxx::audio::ChannelCount channelCount,
-            mixxx::audio::SampleRate sampleRate,
-            mixxx::audio::Bitrate bitrate,
-            mixxx::Duration duration);
+            muxxx::audio::ChannelCount channelCount,
+            muxxx::audio::SampleRate sampleRate,
+            muxxx::audio::Bitrate bitrate,
+            muxxx::Duration duration);
     void setAudioProperties(
-            const mixxx::audio::StreamInfo& streamInfo);
+            const muxxx::audio::StreamInfo& streamInfo);
 
     // Information about the actual properties of the
     // audio stream is only available after opening the
@@ -489,11 +489,11 @@ class Track : public QObject {
     void waveformSummaryUpdated();
     void coverArtUpdated();
     void beatsUpdated();
-    void replayGainUpdated(mixxx::ReplayGain replayGain);
+    void replayGainUpdated(muxxx::ReplayGain replayGain);
     // This signal indicates that ReplayGain is being adjusted, and pregains should be
     // adjusted in the opposite direction to compensate (no audible change).
-    void replayGainAdjusted(const mixxx::ReplayGain&, const QString& requestingPlayerGroup);
-    void colorUpdated(const mixxx::RgbColor::optional_t& color);
+    void replayGainAdjusted(const muxxx::ReplayGain&, const QString& requestingPlayerGroup);
+    void colorUpdated(const muxxx::RgbColor::optional_t& color);
     void ratingUpdated(int rating);
     void cuesUpdated();
 #ifdef __STEM__
@@ -517,7 +517,7 @@ class Track : public QObject {
     /// Only used by GlobalTrackCacheResolver when the track is purged from the library
     void resetId();
 
-    void relocate(mixxx::FileAccess fileAccess);
+    void relocate(muxxx::FileAccess fileAccess);
 
     // Set whether the TIO is dirty or not and unlock before emitting
     // any signals. This must only be called from member functions
@@ -537,7 +537,7 @@ class Track : public QObject {
 
     /// Sets beats and returns a boolean to indicate if BPM/Beats were updated.
     /// Only supposed to be called while the caller guards this a lock.
-    bool setBeatsWhileLocked(mixxx::BeatsPointer pBeats);
+    bool setBeatsWhileLocked(muxxx::BeatsPointer pBeats);
 
     /// Imports pending beats from a BeatImporter and returns a boolean to
     /// indicate if BPM/beats were updated. Only supposed to be called while
@@ -564,15 +564,15 @@ class Track : public QObject {
     bool importPendingStemInfosWhileLocked();
 #endif
 
-    mixxx::Bpm getBpmWhileLocked() const;
-    bool trySetBpmWhileLocked(mixxx::Bpm bpm);
+    muxxx::Bpm getBpmWhileLocked() const;
+    bool trySetBpmWhileLocked(muxxx::Bpm bpm);
     bool trySetBeatsWhileLocked(
-            mixxx::BeatsPointer pBeats,
+            muxxx::BeatsPointer pBeats,
             bool lockBpmAfterSet = false);
 
     bool trySetBeatsMarkDirtyAndUnlock(
             QMutexLocker<QRecursiveMutex>* pLock,
-            mixxx::BeatsPointer pBeats,
+            muxxx::BeatsPointer pBeats,
             bool lockBpmAfterSet);
     bool tryImportPendingBeatsMarkDirtyAndUnlock(
             QMutexLocker<QRecursiveMutex>* pLock,
@@ -589,23 +589,23 @@ class Track : public QObject {
     ///
     /// Returns true if the track has been modified and false otherwise.
     bool mergeExtraMetadataFromSource(
-            const mixxx::TrackMetadata& importedMetadata);
+            const muxxx::TrackMetadata& importedMetadata);
 
     bool exportSeratoMetadata();
 
     ExportTrackMetadataResult exportMetadata(
-            const mixxx::MetadataSource& metadataSource,
+            const muxxx::MetadataSource& metadataSource,
             const SyncTrackMetadataParams& syncParams);
     void updateStreamInfoFromSource(
-            mixxx::audio::StreamInfo&& streamInfo);
+            muxxx::audio::StreamInfo&& streamInfo);
 
     // Mutex protecting access to object
     mutable QRecursiveMutex m_qMutex;
 
     // The file
-    mixxx::FileAccess m_fileAccess;
+    muxxx::FileAccess m_fileAccess;
 
-    mixxx::TrackRecord m_record;
+    muxxx::TrackRecord m_record;
 
     // Flag that indicates whether or not the TIO has changed. This is used by
     // TrackDAO to determine whether or not to write the Track back.
@@ -624,8 +624,8 @@ class Track : public QObject {
 #endif
 
     // Storage for the track's beats
-    mixxx::BeatsPointer m_pBeats;
-    QStack<mixxx::BeatsPointer> m_pBeatsUndoStack;
+    muxxx::BeatsPointer m_pBeats;
+    QStack<muxxx::BeatsPointer> m_pBeatsUndoStack;
     bool m_undoingBeatsChange;
     PerformanceTimer m_beatChangeTimer;
 
@@ -633,8 +633,8 @@ class Track : public QObject {
     ConstWaveformPointer m_waveform;
     ConstWaveformPointer m_waveformSummary;
 
-    mixxx::BeatsImporterPointer m_pBeatsImporterPending;
-    std::unique_ptr<mixxx::CueInfoImporter> m_pCueInfoImporterPending;
+    muxxx::BeatsImporterPointer m_pBeatsImporterPending;
+    std::unique_ptr<muxxx::CueInfoImporter> m_pCueInfoImporterPending;
 
     friend class TrackDAO;
     void setHeaderParsedFromTrackDAO(bool headerParsed) {

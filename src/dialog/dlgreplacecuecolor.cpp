@@ -37,14 +37,14 @@ void setButtonColor(QPushButton* button, const QColor& color) {
 typedef struct {
     DbId id;
     TrackId trackId;
-    mixxx::RgbColor color;
+    muxxx::RgbColor color;
 } CueDatabaseRow;
 
 } // namespace
 
 DlgReplaceCueColor::DlgReplaceCueColor(
         UserSettingsPointer pConfig,
-        mixxx::DbConnectionPoolPtr dbConnectionPool,
+        muxxx::DbConnectionPoolPtr dbConnectionPool,
         TrackCollectionManager* pTrackCollectionManager,
         QWidget* pParent)
         : QDialog(pParent),
@@ -86,12 +86,12 @@ DlgReplaceCueColor::DlgReplaceCueColor(
     // Set up new color button
     ColorPaletteSettings colorPaletteSettings(pConfig);
     ColorPalette hotcuePalette = colorPaletteSettings.getHotcueColorPalette();
-    mixxx::RgbColor firstColor = mixxx::PredefinedColorPalettes::kDefaultCueColor;
+    muxxx::RgbColor firstColor = muxxx::PredefinedColorPalettes::kDefaultCueColor;
     DEBUG_ASSERT(hotcuePalette.size() > 0);
     if (hotcuePalette.size() > 0) { // Should always be true
         firstColor = hotcuePalette.at(0);
     }
-    setButtonColor(pushButtonNewColor, mixxx::RgbColor::toQColor(firstColor));
+    setButtonColor(pushButtonNewColor, muxxx::RgbColor::toQColor(firstColor));
 
     // Add menu for 'New color' button
     m_pNewColorPickerAction = make_parented<WColorPickerAction>(
@@ -105,9 +105,9 @@ DlgReplaceCueColor::DlgReplaceCueColor(
     connect(m_pNewColorPickerAction,
             &WColorPickerAction::colorPicked,
             this,
-            [this](mixxx::RgbColor::optional_t color) {
+            [this](muxxx::RgbColor::optional_t color) {
                 if (color) {
-                    setButtonColor(pushButtonNewColor, mixxx::RgbColor::toQColor(*color));
+                    setButtonColor(pushButtonNewColor, muxxx::RgbColor::toQColor(*color));
                     slotUpdateWidgets();
                 }
                 m_pNewColorMenu->hide();
@@ -117,8 +117,8 @@ DlgReplaceCueColor::DlgReplaceCueColor(
 
     // Set up 'Current color' button
     setButtonColor(pushButtonCurrentColor,
-            mixxx::RgbColor::toQColor(
-                    mixxx::PredefinedColorPalettes::kDefaultCueColor));
+            muxxx::RgbColor::toQColor(
+                    muxxx::PredefinedColorPalettes::kDefaultCueColor));
 
     // Update apply button when the current color comparison combobox is
     // modified
@@ -136,14 +136,14 @@ DlgReplaceCueColor::DlgReplaceCueColor(
             this);
     m_pCurrentColorPickerAction->setObjectName("HotcueColorPickerAction");
     m_pCurrentColorPickerAction->setSelectedColor(
-            mixxx::PredefinedColorPalettes::kDefaultCueColor);
+            muxxx::PredefinedColorPalettes::kDefaultCueColor);
     connect(m_pCurrentColorPickerAction,
             &WColorPickerAction::colorPicked,
             this,
-            [this](mixxx::RgbColor::optional_t color) {
+            [this](muxxx::RgbColor::optional_t color) {
                 if (color) {
                     setButtonColor(pushButtonCurrentColor,
-                            mixxx::RgbColor::toQColor(*color));
+                            muxxx::RgbColor::toQColor(*color));
                     slotUpdateWidgets();
                 }
                 m_pCurrentColorMenu->hide();
@@ -197,13 +197,13 @@ void DlgReplaceCueColor::setColorPalette(const ColorPalette& palette) {
     qApp->sendEvent(m_pCurrentColorMenu, &resizeCurrentColorMenuEvent);
 }
 
-void DlgReplaceCueColor::setNewColor(mixxx::RgbColor color) {
-    mixxx::RgbColor::optional_t buttonColor = mixxx::RgbColor::fromQString(
+void DlgReplaceCueColor::setNewColor(muxxx::RgbColor color) {
+    muxxx::RgbColor::optional_t buttonColor = muxxx::RgbColor::fromQString(
             pushButtonNewColor->text());
 
     // Make sure we don't overwrite colors selected by the user
     if (!m_lastAutoSetNewColor || m_lastAutoSetNewColor == buttonColor) {
-        setButtonColor(pushButtonNewColor, mixxx::RgbColor::toQColor(color));
+        setButtonColor(pushButtonNewColor, muxxx::RgbColor::toQColor(color));
         m_pNewColorPickerAction->setSelectedColor(color);
         slotUpdateWidgets();
     }
@@ -211,13 +211,13 @@ void DlgReplaceCueColor::setNewColor(mixxx::RgbColor color) {
     m_lastAutoSetNewColor = color;
 }
 
-void DlgReplaceCueColor::setCurrentColor(mixxx::RgbColor color) {
-    mixxx::RgbColor::optional_t buttonColor = mixxx::RgbColor::fromQString(
+void DlgReplaceCueColor::setCurrentColor(muxxx::RgbColor color) {
+    muxxx::RgbColor::optional_t buttonColor = muxxx::RgbColor::fromQString(
             pushButtonCurrentColor->text());
 
     // Make sure we don't overwrite colors selected by the user
     if (!m_lastAutoSetCurrentColor || m_lastAutoSetCurrentColor == buttonColor) {
-        setButtonColor(pushButtonCurrentColor, mixxx::RgbColor::toQColor(color));
+        setButtonColor(pushButtonCurrentColor, muxxx::RgbColor::toQColor(color));
         m_pCurrentColorPickerAction->setSelectedColor(color);
         slotUpdateWidgets();
     }
@@ -252,16 +252,16 @@ void DlgReplaceCueColor::slotApply() {
         conditions |= ConditionFlag::HotcueIndexNotEqual;
     }
 
-    mixxx::RgbColor::optional_t currentColor =
-            mixxx::RgbColor::fromQString(pushButtonCurrentColor->text());
+    muxxx::RgbColor::optional_t currentColor =
+            muxxx::RgbColor::fromQString(pushButtonCurrentColor->text());
     VERIFY_OR_DEBUG_ASSERT(currentColor) {
         m_bDatabaseChangeInProgress = false;
         slotUpdateWidgets();
         return;
     }
 
-    mixxx::RgbColor::optional_t newColor =
-            mixxx::RgbColor::fromQString(pushButtonNewColor->text());
+    muxxx::RgbColor::optional_t newColor =
+            muxxx::RgbColor::fromQString(pushButtonNewColor->text());
     VERIFY_OR_DEBUG_ASSERT(newColor) {
         m_bDatabaseChangeInProgress = false;
         slotUpdateWidgets();
@@ -270,7 +270,7 @@ void DlgReplaceCueColor::slotApply() {
 
     int hotcueIndex = spinBoxHotcueIndex->value() - 1;
 
-    QSqlDatabase database = mixxx::DbConnectionPooled(m_pDbConnectionPool);
+    QSqlDatabase database = muxxx::DbConnectionPooled(m_pDbConnectionPool);
 
     // Open the database connection in this thread.
     VERIFY_OR_DEBUG_ASSERT(database.isOpen()) {
@@ -291,7 +291,7 @@ void DlgReplaceCueColor::slotApply() {
                                 : QStringLiteral("=")) +
                 QStringLiteral(":current_color"));
         queryValues.insert(QStringLiteral(":current_color"),
-                mixxx::RgbColor::toQVariant(currentColor));
+                muxxx::RgbColor::toQVariant(currentColor));
     }
     if (conditions.testFlag(ConditionFlag::HotcueIndexCheck)) {
         queryStringConditions << QString(QStringLiteral("hotcue") +
@@ -306,7 +306,7 @@ void DlgReplaceCueColor::slotApply() {
             QStringLiteral("SELECT id, track_id, color FROM " CUE_TABLE
                            " WHERE color != :new_color");
     queryValues.insert(QStringLiteral(":new_color"),
-            mixxx::RgbColor::toQVariant(newColor));
+            muxxx::RgbColor::toQVariant(newColor));
     if (!queryStringConditions.isEmpty()) {
         queryString += QStringLiteral(" AND ") +
                 queryStringConditions.join(QStringLiteral(" AND "));
@@ -347,8 +347,8 @@ void DlgReplaceCueColor::slotApply() {
             slotUpdateWidgets();
             return;
         }
-        mixxx::RgbColor::optional_t color =
-                mixxx::RgbColor::fromQVariant(selectQuery.value(colorColumn));
+        muxxx::RgbColor::optional_t color =
+                muxxx::RgbColor::fromQVariant(selectQuery.value(colorColumn));
         VERIFY_OR_DEBUG_ASSERT(color) {
             continue;
         }
@@ -392,7 +392,7 @@ void DlgReplaceCueColor::slotApply() {
     query.prepare("UPDATE " CUE_TABLE
                   " SET color=:new_color WHERE id=:id AND track_id=:track_id "
                   "AND color=:current_color");
-    query.bindValue(":new_color", mixxx::RgbColor::toQVariant(newColor));
+    query.bindValue(":new_color", muxxx::RgbColor::toQVariant(newColor));
 
     bool canceled = false;
 
@@ -405,7 +405,7 @@ void DlgReplaceCueColor::slotApply() {
         }
         query.bindValue(":id", row.id.toVariant());
         query.bindValue(":track_id", row.trackId.toVariant());
-        query.bindValue(":current_color", mixxx::RgbColor::toQVariant(row.color));
+        query.bindValue(":current_color", muxxx::RgbColor::toQVariant(row.color));
         if (!query.exec()) {
             LOG_FAILED_QUERY(query);
             canceled = true;
@@ -455,9 +455,9 @@ void DlgReplaceCueColor::slotUpdateWidgets() {
     if (bEnabled &&
             checkBoxCurrentColorCondition->isChecked() &&
             comboBoxCurrentColorCompare->currentText() == "is") {
-        mixxx::RgbColor::optional_t currentColor = mixxx::RgbColor::fromQString(
+        muxxx::RgbColor::optional_t currentColor = muxxx::RgbColor::fromQString(
                 pushButtonCurrentColor->text());
-        mixxx::RgbColor::optional_t newColor = mixxx::RgbColor::fromQString(
+        muxxx::RgbColor::optional_t newColor = muxxx::RgbColor::fromQString(
                 pushButtonNewColor->text());
         if (currentColor == newColor) {
             bEnabled = false;

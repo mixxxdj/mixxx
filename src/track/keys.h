@@ -8,7 +8,7 @@
 
 #define KEY_MAP_VERSION "KeyMap-1.0"
 
-typedef QList<QPair<mixxx::track::io::key::ChromaticKey, double>> KeyChangeList;
+typedef QList<QPair<muxxx::track::io::key::ChromaticKey, double>> KeyChangeList;
 
 class Keys final {
   public:
@@ -29,9 +29,9 @@ class Keys final {
     const QString& getSubVersion() const;
     void setSubVersion(const QString& subVersion);
 
-    // Return the average key over the entire track if analyzed by Mixxx
+    // Return the average key over the entire track if analyzed by Muxxx
     // or the Key found in the track metadata
-    mixxx::track::io::key::ChromaticKey getGlobalKey() const;
+    muxxx::track::io::key::ChromaticKey getGlobalKey() const;
 
     // Return key text form the track metadata literally (not normalized)
     QString getGlobalKeyText() const;
@@ -45,12 +45,12 @@ class Keys final {
     void setGlobalTuningFrequencyHz(double tuningFrequencyHz);
 
   private:
-    explicit Keys(const mixxx::track::io::key::KeyMap& m_keyMap);
+    explicit Keys(const muxxx::track::io::key::KeyMap& m_keyMap);
 
     bool readByteArray(const QByteArray& byteArray);
 
     QString m_subVersion;
-    mixxx::track::io::key::KeyMap m_keyMap;
+    muxxx::track::io::key::KeyMap m_keyMap;
 
     // For private constructor access.
     friend class KeyFactory;

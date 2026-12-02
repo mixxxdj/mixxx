@@ -11,13 +11,13 @@
 #include "util/color/predefinedcolorpalettes.h"
 #include "util/color/rgbcolor.h"
 
-using mixxx::track::io::key::ChromaticKey;
-using mixxx::track::io::key::ChromaticKey_IsValid;
+using muxxx::track::io::key::ChromaticKey;
+using muxxx::track::io::key::ChromaticKey_IsValid;
 
 namespace {
 
 // All of these regular expressions need exact matching.
-// QRegularExpression::anchoredPattern cannot be used because Mixxx supports Qt < 5.15, so
+// QRegularExpression::anchoredPattern cannot be used because Muxxx supports Qt < 5.15, so
 // instead do what QRegularExpression::anchoredPattern by wrapping each regex in \\A(?: ... )\\z
 
 // OpenKey notation, the numbers 1-12 followed by d (dur, major) or m (moll, minor).
@@ -107,32 +107,32 @@ const std::array s_IDv3KeyNames = {
 // Maps an OpenKey number to its major and minor key.
 constexpr ChromaticKey s_openKeyToKeys[][2] = {
         // 0 is not a valid OpenKey number.
-        {mixxx::track::io::key::INVALID, mixxx::track::io::key::INVALID},
-        {mixxx::track::io::key::C_MAJOR, mixxx::track::io::key::A_MINOR},            // 1
-        {mixxx::track::io::key::G_MAJOR, mixxx::track::io::key::E_MINOR},            // 2
-        {mixxx::track::io::key::D_MAJOR, mixxx::track::io::key::B_MINOR},            // 3
-        {mixxx::track::io::key::A_MAJOR, mixxx::track::io::key::F_SHARP_MINOR},      // 4
-        {mixxx::track::io::key::E_MAJOR, mixxx::track::io::key::C_SHARP_MINOR},      // 5
-        {mixxx::track::io::key::B_MAJOR, mixxx::track::io::key::G_SHARP_MINOR},      // 6
-        {mixxx::track::io::key::F_SHARP_MAJOR, mixxx::track::io::key::E_FLAT_MINOR}, // 7
-        {mixxx::track::io::key::D_FLAT_MAJOR, mixxx::track::io::key::B_FLAT_MINOR},  // 8
-        {mixxx::track::io::key::A_FLAT_MAJOR, mixxx::track::io::key::F_MINOR},       // 9
-        {mixxx::track::io::key::E_FLAT_MAJOR, mixxx::track::io::key::C_MINOR},       // 10
-        {mixxx::track::io::key::B_FLAT_MAJOR, mixxx::track::io::key::G_MINOR},       // 11
-        {mixxx::track::io::key::F_MAJOR, mixxx::track::io::key::D_MINOR}             // 12
+        {muxxx::track::io::key::INVALID, muxxx::track::io::key::INVALID},
+        {muxxx::track::io::key::C_MAJOR, muxxx::track::io::key::A_MINOR},            // 1
+        {muxxx::track::io::key::G_MAJOR, muxxx::track::io::key::E_MINOR},            // 2
+        {muxxx::track::io::key::D_MAJOR, muxxx::track::io::key::B_MINOR},            // 3
+        {muxxx::track::io::key::A_MAJOR, muxxx::track::io::key::F_SHARP_MINOR},      // 4
+        {muxxx::track::io::key::E_MAJOR, muxxx::track::io::key::C_SHARP_MINOR},      // 5
+        {muxxx::track::io::key::B_MAJOR, muxxx::track::io::key::G_SHARP_MINOR},      // 6
+        {muxxx::track::io::key::F_SHARP_MAJOR, muxxx::track::io::key::E_FLAT_MINOR}, // 7
+        {muxxx::track::io::key::D_FLAT_MAJOR, muxxx::track::io::key::B_FLAT_MINOR},  // 8
+        {muxxx::track::io::key::A_FLAT_MAJOR, muxxx::track::io::key::F_MINOR},       // 9
+        {muxxx::track::io::key::E_FLAT_MAJOR, muxxx::track::io::key::C_MINOR},       // 10
+        {muxxx::track::io::key::B_FLAT_MAJOR, muxxx::track::io::key::G_MINOR},       // 11
+        {muxxx::track::io::key::F_MAJOR, muxxx::track::io::key::D_MINOR}             // 12
 };
 
 // This is a quick hack to convert an ASCII letter into a key. Lookup the key
 // using (letter.toLower() - 'a') as the index. Make sure the letter matches
 // [a-gA-G] first.
 constexpr ChromaticKey s_letterToMajorKey[] = {
-        mixxx::track::io::key::A_MAJOR,
-        mixxx::track::io::key::B_MAJOR,
-        mixxx::track::io::key::C_MAJOR,
-        mixxx::track::io::key::D_MAJOR,
-        mixxx::track::io::key::E_MAJOR,
-        mixxx::track::io::key::F_MAJOR,
-        mixxx::track::io::key::G_MAJOR};
+        muxxx::track::io::key::A_MAJOR,
+        muxxx::track::io::key::B_MAJOR,
+        muxxx::track::io::key::C_MAJOR,
+        muxxx::track::io::key::D_MAJOR,
+        muxxx::track::io::key::E_MAJOR,
+        muxxx::track::io::key::F_MAJOR,
+        muxxx::track::io::key::G_MAJOR};
 
 constexpr int s_sortKeysCircleOfFifths[] = {
         0,  // INVALID
@@ -292,7 +292,7 @@ ChromaticKey KeyUtils::openKeyNumberToKey(int openKeyNumber, bool major) {
 // static
 QString KeyUtils::keyDebugName(ChromaticKey key) {
     if (!ChromaticKey_IsValid(key)) {
-        key = mixxx::track::io::key::INVALID;
+        key = muxxx::track::io::key::INVALID;
     }
     return s_traditionalKeyNames[static_cast<int>(key)];
 }
@@ -312,43 +312,43 @@ void KeyUtils::setNotation(const QMap<ChromaticKey, QString>& notation) {
 }
 
 // static
-int KeyUtils::keyToOpenKeyNumber(mixxx::track::io::key::ChromaticKey key) {
+int KeyUtils::keyToOpenKeyNumber(muxxx::track::io::key::ChromaticKey key) {
     switch (key) {
-    case mixxx::track::io::key::C_MAJOR:
-    case mixxx::track::io::key::A_MINOR:
+    case muxxx::track::io::key::C_MAJOR:
+    case muxxx::track::io::key::A_MINOR:
         return 1;
-    case mixxx::track::io::key::G_MAJOR:
-    case mixxx::track::io::key::E_MINOR:
+    case muxxx::track::io::key::G_MAJOR:
+    case muxxx::track::io::key::E_MINOR:
         return 2;
-    case mixxx::track::io::key::D_MAJOR:
-    case mixxx::track::io::key::B_MINOR:
+    case muxxx::track::io::key::D_MAJOR:
+    case muxxx::track::io::key::B_MINOR:
         return 3;
-    case mixxx::track::io::key::A_MAJOR:
-    case mixxx::track::io::key::F_SHARP_MINOR:
+    case muxxx::track::io::key::A_MAJOR:
+    case muxxx::track::io::key::F_SHARP_MINOR:
         return 4;
-    case mixxx::track::io::key::E_MAJOR:
-    case mixxx::track::io::key::C_SHARP_MINOR:
+    case muxxx::track::io::key::E_MAJOR:
+    case muxxx::track::io::key::C_SHARP_MINOR:
         return 5;
-    case mixxx::track::io::key::B_MAJOR:
-    case mixxx::track::io::key::G_SHARP_MINOR:
+    case muxxx::track::io::key::B_MAJOR:
+    case muxxx::track::io::key::G_SHARP_MINOR:
         return 6;
-    case mixxx::track::io::key::F_SHARP_MAJOR:
-    case mixxx::track::io::key::E_FLAT_MINOR:
+    case muxxx::track::io::key::F_SHARP_MAJOR:
+    case muxxx::track::io::key::E_FLAT_MINOR:
         return 7;
-    case mixxx::track::io::key::D_FLAT_MAJOR:
-    case mixxx::track::io::key::B_FLAT_MINOR:
+    case muxxx::track::io::key::D_FLAT_MAJOR:
+    case muxxx::track::io::key::B_FLAT_MINOR:
         return 8;
-    case mixxx::track::io::key::A_FLAT_MAJOR:
-    case mixxx::track::io::key::F_MINOR:
+    case muxxx::track::io::key::A_FLAT_MAJOR:
+    case muxxx::track::io::key::F_MINOR:
         return 9;
-    case mixxx::track::io::key::E_FLAT_MAJOR:
-    case mixxx::track::io::key::C_MINOR:
+    case muxxx::track::io::key::E_FLAT_MAJOR:
+    case muxxx::track::io::key::C_MINOR:
         return 10;
-    case mixxx::track::io::key::B_FLAT_MAJOR:
-    case mixxx::track::io::key::G_MINOR:
+    case muxxx::track::io::key::B_FLAT_MAJOR:
+    case muxxx::track::io::key::G_MINOR:
         return 11;
-    case mixxx::track::io::key::F_MAJOR:
-    case mixxx::track::io::key::D_MINOR:
+    case muxxx::track::io::key::F_MAJOR:
+    case muxxx::track::io::key::D_MINOR:
         return 12;
     default:
         return 0;
@@ -359,7 +359,7 @@ int KeyUtils::keyToOpenKeyNumber(mixxx::track::io::key::ChromaticKey key) {
 QString KeyUtils::keyToString(ChromaticKey key,
                               KeyNotation notation) {
     if (!ChromaticKey_IsValid(key) ||
-        key == mixxx::track::io::key::INVALID) {
+        key == muxxx::track::io::key::INVALID) {
         return {};
     }
 
@@ -400,8 +400,8 @@ QString KeyUtils::keyToString(ChromaticKey key,
 
 // static
 QString KeyUtils::formatGlobalKey(const Keys& keys, KeyNotation notation) {
-    const mixxx::track::io::key::ChromaticKey globalKey = keys.getGlobalKey();
-    if (globalKey != mixxx::track::io::key::INVALID) {
+    const muxxx::track::io::key::ChromaticKey globalKey = keys.getGlobalKey();
+    if (globalKey != muxxx::track::io::key::INVALID) {
         return keyToString(globalKey, notation);
     } else {
         // Fall back on text global name
@@ -420,7 +420,7 @@ ChromaticKey KeyUtils::guessKeyFromText(const QString& text) {
             shiftStart >= 0 ? text.left(shiftStart).trimmed() : text.trimmed();
 
     if (trimmed.isEmpty()) {
-        return mixxx::track::io::key::INVALID;
+        return muxxx::track::io::key::INVALID;
     }
 
     // Try using the user's custom notation.
@@ -439,7 +439,7 @@ ChromaticKey KeyUtils::guessKeyFromText(const QString& text) {
 
         // Regex should mean this never happens.
         if (!ok || openKeyNumber < 1 || openKeyNumber > 12) {
-            return mixxx::track::io::key::INVALID;
+            return muxxx::track::io::key::INVALID;
         }
 
         bool major = openKeyMatch.captured(2)
@@ -455,7 +455,7 @@ ChromaticKey KeyUtils::guessKeyFromText(const QString& text) {
 
         // Regex should mean this never happens.
         if (!ok || lancelotNumber < 1 || lancelotNumber > 12) {
-            return mixxx::track::io::key::INVALID;
+            return muxxx::track::io::key::INVALID;
         }
 
         int openKeyNumber = lancelotNumberToOpenKeyNumber(lancelotNumber);
@@ -510,7 +510,7 @@ ChromaticKey KeyUtils::guessKeyFromText(const QString& text) {
                     }
                 }
                 if (scaleMode == ScaleMode::Unknown) {
-                    return mixxx::track::io::key::INVALID;
+                    return muxxx::track::io::key::INVALID;
                 }
             }
         }
@@ -520,7 +520,7 @@ ChromaticKey KeyUtils::guessKeyFromText(const QString& text) {
     }
 
     // We didn't figure out the key. Womp womp.
-    return mixxx::track::io::key::INVALID;
+    return muxxx::track::io::key::INVALID;
 }
 
 // static
@@ -532,7 +532,7 @@ ChromaticKey KeyUtils::keyFromNumericValue(double value) {
 // static
 ChromaticKey KeyUtils::keyFromNumericValue(int value) {
     if (!ChromaticKey_IsValid(value)) {
-        return mixxx::track::io::key::INVALID;
+        return muxxx::track::io::key::INVALID;
     }
 
     return static_cast<ChromaticKey>(value);
@@ -577,7 +577,7 @@ QColor KeyUtils::keyToColor(ChromaticKey key, const ColorPalette& palette) {
     if (openKeyNumber != 0) {
         DEBUG_ASSERT(openKeyNumber <= palette.size() && openKeyNumber >= 1);
         const auto rgbColor = palette.at(openKeyNumber - 1); // Open Key numbers start from 1
-        return mixxx::RgbColor::toQColor(rgbColor);
+        return muxxx::RgbColor::toQColor(rgbColor);
     } else {
         return {}; // return invalid color
     }
@@ -600,8 +600,8 @@ QPair<ChromaticKey, double> KeyUtils::scaleKeyOctaves(ChromaticKey key, double o
 ChromaticKey KeyUtils::scaleKeySteps(ChromaticKey key, int key_changes) {
     // Invalid scales to invalid.
     if (!ChromaticKey_IsValid(key) ||
-        key == mixxx::track::io::key::INVALID) {
-        return mixxx::track::io::key::INVALID;
+        key == muxxx::track::io::key::INVALID) {
+        return muxxx::track::io::key::INVALID;
     }
 
     if (key_changes == 0) {
@@ -628,16 +628,16 @@ ChromaticKey KeyUtils::scaleKeySteps(ChromaticKey key, int key_changes) {
 }
 
 // static
-mixxx::track::io::key::ChromaticKey KeyUtils::calculateGlobalKey(
-        const KeyChangeList& key_changes, SINT totalFrames, mixxx::audio::SampleRate sampleRate) {
+muxxx::track::io::key::ChromaticKey KeyUtils::calculateGlobalKey(
+        const KeyChangeList& key_changes, SINT totalFrames, muxxx::audio::SampleRate sampleRate) {
     if (key_changes.size() == 1) {
         qDebug() << keyDebugName(key_changes[0].first);
         return key_changes[0].first;
     }
-    QMap<mixxx::track::io::key::ChromaticKey, double> key_histogram;
+    QMap<muxxx::track::io::key::ChromaticKey, double> key_histogram;
 
     for (int i = 0; i < key_changes.size(); ++i) {
-        mixxx::track::io::key::ChromaticKey key = key_changes[i].first;
+        muxxx::track::io::key::ChromaticKey key = key_changes[i].first;
         const double start_frame = key_changes[i].second;
         const double next_frame = (i == key_changes.size() - 1)
                 ? totalFrames
@@ -647,7 +647,7 @@ mixxx::track::io::key::ChromaticKey KeyUtils::calculateGlobalKey(
 
 
     double max_delta = 0;
-    mixxx::track::io::key::ChromaticKey max_key = mixxx::track::io::key::INVALID;
+    muxxx::track::io::key::ChromaticKey max_key = muxxx::track::io::key::INVALID;
     qDebug() << "Key Histogram";
     for (auto it = key_histogram.constBegin();
          it != key_histogram.constEnd(); ++it) {
@@ -662,13 +662,13 @@ mixxx::track::io::key::ChromaticKey KeyUtils::calculateGlobalKey(
 
 // static
 int KeyUtils::shortestStepsToKey(
-    mixxx::track::io::key::ChromaticKey key,
-    mixxx::track::io::key::ChromaticKey target_key) {
+    muxxx::track::io::key::ChromaticKey key,
+    muxxx::track::io::key::ChromaticKey target_key) {
     // For invalid keys just return zero steps.
     if (!ChromaticKey_IsValid(key) ||
-            key == mixxx::track::io::key::INVALID ||
+            key == muxxx::track::io::key::INVALID ||
             !ChromaticKey_IsValid(target_key) ||
-            target_key == mixxx::track::io::key::INVALID) {
+            target_key == muxxx::track::io::key::INVALID) {
         return 0;
     }
 
@@ -691,13 +691,13 @@ int KeyUtils::shortestStepsToKey(
 
 // static
 int KeyUtils::shortestStepsToCompatibleKey(
-        mixxx::track::io::key::ChromaticKey key,
-        mixxx::track::io::key::ChromaticKey target_key) {
+        muxxx::track::io::key::ChromaticKey key,
+        muxxx::track::io::key::ChromaticKey target_key) {
 
     if (!ChromaticKey_IsValid(key) ||
-            key == mixxx::track::io::key::INVALID ||
+            key == muxxx::track::io::key::INVALID ||
             !ChromaticKey_IsValid(target_key) ||
-            target_key == mixxx::track::io::key::INVALID ||
+            target_key == muxxx::track::io::key::INVALID ||
             key == target_key) {
         // For invalid keys just return zero steps.
         return 0;
@@ -745,10 +745,10 @@ int KeyUtils::shortestStepsToCompatibleKey(
     return shortestDistance; // in the range of -2 .. +2
 }
 
-QList<mixxx::track::io::key::ChromaticKey> KeyUtils::getCompatibleKeys(
-        mixxx::track::io::key::ChromaticKey key) {
-    QList<mixxx::track::io::key::ChromaticKey> compatible;
-    if (!ChromaticKey_IsValid(key) || key == mixxx::track::io::key::INVALID) {
+QList<muxxx::track::io::key::ChromaticKey> KeyUtils::getCompatibleKeys(
+        muxxx::track::io::key::ChromaticKey key) {
+    QList<muxxx::track::io::key::ChromaticKey> compatible;
+    if (!ChromaticKey_IsValid(key) || key == muxxx::track::io::key::INVALID) {
         return compatible;
     }
 
@@ -791,10 +791,10 @@ QList<mixxx::track::io::key::ChromaticKey> KeyUtils::getCompatibleKeys(
     return compatible;
 }
 
-int KeyUtils::keyToCircleOfFifthsOrder(mixxx::track::io::key::ChromaticKey key,
+int KeyUtils::keyToCircleOfFifthsOrder(muxxx::track::io::key::ChromaticKey key,
                                        KeyNotation notation) {
     if (!ChromaticKey_IsValid(key)) {
-        key = mixxx::track::io::key::INVALID;
+        key = muxxx::track::io::key::INVALID;
     }
 
     if (notation != KeyNotation::Lancelot && notation != KeyNotation::LancelotAndTraditional) {
@@ -829,7 +829,7 @@ QVariant KeyUtils::keyFromKeyTextAndIdFields(
         return keyTextField;
     }
     const auto key = KeyUtils::keyFromNumericValue(keyId);
-    if (key == mixxx::track::io::key::INVALID) {
+    if (key == muxxx::track::io::key::INVALID) {
         return keyTextField;
     }
     // Render the key with the user-provided notation
@@ -838,5 +838,5 @@ QVariant KeyUtils::keyFromKeyTextAndIdFields(
 
 // static
 QString KeyUtils::keyFromKeyTextAndIdValues(const QString& keyText, const ChromaticKey& keyId) {
-    return keyId == mixxx::track::io::key::INVALID ? keyText : KeyUtils::keyToString(keyId);
+    return keyId == muxxx::track::io::key::INVALID ? keyText : KeyUtils::keyToString(keyId);
 }

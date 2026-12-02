@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset mixxxVersion="2.1.0+" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.1.0+" schemaVersion="1">
     <info>
         <name>Numark Mixtrack Platinum</name>
         <author>Matthew Nicholson</author>
@@ -17,7 +17,7 @@
             </group>
         </settings>
         <scriptfiles>
-            <file filename="lodash.mixxx.js"/>
+            <file filename="lodash.muxxx.js"/>
             <file filename="midi-components-0.0.js"/>
             <file functionprefix="MixtrackPlatinum" filename="Numark-Mixtrack-Platinum-scripts.js"/>
         </scriptfiles>
@@ -2303,4 +2303,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

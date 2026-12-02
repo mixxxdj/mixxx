@@ -47,7 +47,7 @@ double knobValueToBiquadGainDb(double value, bool kill) {
 
 // static
 QString ThreeBandBiquadEQEffect::getId() {
-    return "org.mixxx.effects.threebandbiquadeq";
+    return "org.muxxx.effects.threebandbiquadeq";
 }
 
 // static
@@ -56,7 +56,7 @@ EffectManifestPointer ThreeBandBiquadEQEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Biquad Equalizer"));
     pManifest->setShortName(QObject::tr("BQ EQ"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(
             QObject::tr("A 3-band Equalizer with two biquad bell filters, a "
@@ -70,7 +70,7 @@ EffectManifestPointer ThreeBandBiquadEQEffect::getManifest() {
 }
 
 ThreeBandBiquadEQEffectGroupState::ThreeBandBiquadEQEffectGroupState(
-        const mixxx::EngineParameters& engineParameters)
+        const muxxx::EngineParameters& engineParameters)
         : EffectState(engineParameters),
           m_tempBuf(engineParameters.samplesPerBuffer()),
           m_oldLowBoost(0),
@@ -99,7 +99,7 @@ ThreeBandBiquadEQEffectGroupState::ThreeBandBiquadEQEffectGroupState(
 }
 
 void ThreeBandBiquadEQEffectGroupState::setFilters(
-        mixxx::audio::SampleRate sampleRate, double lowFreqCorner, double highFreqCorner) {
+        muxxx::audio::SampleRate sampleRate, double lowFreqCorner, double highFreqCorner) {
     double lowCenter = getCenterFrequency(kMinimumFrequency, lowFreqCorner);
     double midCenter = getCenterFrequency(lowFreqCorner, highFreqCorner);
     double highCenter = getCenterFrequency(highFreqCorner, kMaximumFrequency);
@@ -137,7 +137,7 @@ void ThreeBandBiquadEQEffect::processChannel(
         ThreeBandBiquadEQEffectGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

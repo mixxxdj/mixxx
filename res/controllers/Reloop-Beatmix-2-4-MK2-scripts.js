@@ -29,17 +29,17 @@ const JogFlashCriticalTime = 15; // number of seconds to quickly blink at the en
  *
  * Revision history
  * ----------------
- * 2016-07-28 - v1.0 - Initial revision for Mixxx 2.1.0
+ * 2016-07-28 - v1.0 - Initial revision for Muxxx 2.1.0
  * 2016-07-31 - v1.1 - fix some bugs, Improved pad mapping, and lots of small improvements
  * 2016-08-13 - v1.2 - Improved jog leds
  * 2016-08-15 - v1.2.1 - fix small typos and bugs
- * 2016-08-17 - v1.3 - sync each item on the controller with Mixxx at launch
+ * 2016-08-17 - v1.3 - sync each item on the controller with Muxxx at launch
  * 2016-08-19 - v1.3.1 - fix nex/prev effect button release and superknob responsiveness
- * 2024-08-25 - v2.0.0 - Fixes & rewrites for Mixxx 2.4
+ * 2024-08-25 - v2.0.0 - Fixes & rewrites for Muxxx 2.4
  ***********************************************************************
  *                           GPL v2 licence
  *                           --------------
- * Reloop Beatmix 2/4 MK2 controller script 2.0.0 for Mixxx 2.4+
+ * Reloop Beatmix 2/4 MK2 controller script 2.0.0 for Muxxx 2.4+
  * Copyright (C) 2016 Sébastien Blaisot
  *
  * This program is free software; you can redistribute it and/or
@@ -210,7 +210,7 @@ ReloopBeatmix24.init = function(id, _debug) {
 
             // After midi controller receive this Outbound Message request SysEx Message,
             // midi controller will send the status of every item on the
-            // control surface. (Mixxx will be initialized with current values)
+            // control surface. (Muxxx will be initialized with current values)
             midi.sendSysexMsg(ControllerStatusSysex, ControllerStatusSysex.length);
 
         }, true);

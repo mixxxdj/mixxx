@@ -1,6 +1,6 @@
 // Name: Reloop Mixage
 // Author: HorstBaerbel / gqzomer
-// Version: 1.1.4 requires Mixxx 2.4 or higher
+// Version: 1.1.4 requires Muxxx 2.4 or higher
 
 var Mixage = {};
 
@@ -140,7 +140,7 @@ Mixage.ledMap = {
     }
 };
 
-// Maps mixxx controls to a function that toggles their LEDs
+// Maps muxxx controls to a function that toggles their LEDs
 Mixage.connectionMap = {
     "cue_indicator": {"function": function(v, g, c) { Mixage.toggleLED(v, g, c); }},
     "cue_play": {"function": function(v, g, c) { Mixage.toggleLED(v, g, c); }},
@@ -154,7 +154,7 @@ Mixage.connectionMap = {
 
 // ----- Internal variables functions -----
 
-// Set or remove functions to call when the state of a mixxx control changes
+// Set or remove functions to call when the state of a muxxx control changes
 Mixage.connectControlsToFunctions = function(group, remove) {
     for (const control in Mixage.connectionMap) {
         if (remove !== undefined) {
@@ -344,7 +344,7 @@ Mixage.blinkLED = function(control, group, time) {
     }
 };
 
-// Runs every time the focused_effect for a channel is changed either by controller or mixxx
+// Runs every time the focused_effect for a channel is changed either by controller or muxxx
 Mixage.handleFxSelect = function(value, group) {
     const unitNr = script.deckFromGroup(group);
     const effectUnit = `[EffectRack1_EffectUnit${unitNr}]`;

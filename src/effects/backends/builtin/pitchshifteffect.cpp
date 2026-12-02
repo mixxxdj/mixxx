@@ -23,7 +23,7 @@ PitchShiftEffect::PitchShiftEffect()
 }
 
 PitchShiftGroupState::PitchShiftGroupState(
-        const mixxx::EngineParameters& engineParameters)
+        const muxxx::EngineParameters& engineParameters)
         : EffectState(engineParameters) {
     initializeBuffer(engineParameters);
     audioParametersChanged(engineParameters);
@@ -33,15 +33,15 @@ PitchShiftGroupState::~PitchShiftGroupState() {
 }
 
 void PitchShiftGroupState::initializeBuffer(
-        const mixxx::EngineParameters& engineParameters) {
-    m_retrieveBuffer[0] = mixxx::SampleBuffer(
+        const muxxx::EngineParameters& engineParameters) {
+    m_retrieveBuffer[0] = muxxx::SampleBuffer(
             engineParameters.framesPerBuffer());
-    m_retrieveBuffer[1] = mixxx::SampleBuffer(
+    m_retrieveBuffer[1] = muxxx::SampleBuffer(
             engineParameters.framesPerBuffer());
 }
 
 void PitchShiftGroupState::audioParametersChanged(
-        const mixxx::EngineParameters& engineParameters) {
+        const muxxx::EngineParameters& engineParameters) {
     m_pRubberBand = std::make_unique<RubberBand::RubberBandStretcher>(
             engineParameters.sampleRate(),
             engineParameters.channelCount(),
@@ -55,7 +55,7 @@ void PitchShiftGroupState::audioParametersChanged(
 
 // static
 QString PitchShiftEffect::getId() {
-    return QStringLiteral("org.mixxx.effects.pitchshift");
+    return QStringLiteral("org.muxxx.effects.pitchshift");
 }
 
 //static
@@ -65,7 +65,7 @@ EffectManifestPointer PitchShiftEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Pitch Shift"));
     pManifest->setShortName(QObject::tr("Pitch Shift"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("2.0");
     pManifest->setDescription(QObject::tr(
             "Raises or lowers the original pitch of a sound."));
@@ -130,7 +130,7 @@ void PitchShiftEffect::processChannel(
         PitchShiftGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

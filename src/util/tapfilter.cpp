@@ -4,7 +4,7 @@
 
 #include "moc_tapfilter.cpp"
 
-TapFilter::TapFilter(QObject* pParent, int filterLength, mixxx::Duration maxInterval)
+TapFilter::TapFilter(QObject* pParent, int filterLength, muxxx::Duration maxInterval)
         : QObject(pParent),
           m_mean(MovingInterquartileMean(filterLength)),
           m_maxInterval(maxInterval) {
@@ -16,7 +16,7 @@ TapFilter::~TapFilter() {
 
 void TapFilter::tap() {
     auto locker = QMutexLocker(&m_mutex);
-    mixxx::Duration elapsed = m_timer.restart();
+    muxxx::Duration elapsed = m_timer.restart();
     if (elapsed <= m_maxInterval) {
         double averageLength = m_mean.insert(elapsed.toDoubleMillis());
         int numSamples = m_mean.size();

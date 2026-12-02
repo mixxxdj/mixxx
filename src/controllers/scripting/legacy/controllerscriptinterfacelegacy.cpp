@@ -279,7 +279,7 @@ QJSValue ControllerScriptInterfaceLegacy::makeConnectionInternal(
 
     ControlObjectScript* coScript = getControlObjectScript(group, name);
     if (coScript == nullptr) {
-        // The test setups do not run all of Mixxx, so ControlObjects not
+        // The test setups do not run all of Muxxx, so ControlObjects not
         // existing during tests is okay.
         if (!m_pScriptEngineLegacy->isTesting()) {
             m_pScriptEngineLegacy->logOrThrowError(
@@ -380,7 +380,7 @@ QJSValue ControllerScriptInterfaceLegacy::connectControl(const QString& group,
     // This check is redundant with makeConnection, but the
     // ControlObjectScript is also needed here to check for duplicate connections.
     if (coScript == nullptr) {
-        // The test setups do not run all of Mixxx, so ControlObjects not
+        // The test setups do not run all of Muxxx, so ControlObjects not
         // existing during tests is okay.
         if (!m_pScriptEngineLegacy->isTesting()) {
             if (disconnect) {
@@ -757,7 +757,7 @@ void ControllerScriptInterfaceLegacy::scratchEnable(int deck,
 }
 
 void ControllerScriptInterfaceLegacy::scratchTick(int deck, int interval) {
-    m_lastMovement[deck] = mixxx::Time::elapsed();
+    m_lastMovement[deck] = muxxx::Time::elapsed();
     m_intervalAccumulator[deck] += interval;
 }
 
@@ -785,14 +785,14 @@ void ControllerScriptInterfaceLegacy::scratchProcess(int timerId) {
     // If we're ramping to end scratching and the wheel hasn't been turned very
     // recently (spinback after lift-off,) feed fixed data
     if (m_ramp[deck] && !m_softStartActive[deck] &&
-            ((mixxx::Time::elapsed() - m_lastMovement[deck]) >=
-                    mixxx::Duration::fromMillis(1))) {
+            ((muxxx::Time::elapsed() - m_lastMovement[deck]) >=
+                    muxxx::Duration::fromMillis(1))) {
 #if SCRATCH_DEBUG_OUTPUT
         qDebug() << "     ramp && !softStart";
 #endif
         filter->observation(m_rampTo[deck] * m_rampFactor[deck]);
         // Once this code path is run, latch so it always runs until reset
-        //m_lastMovement[deck] += mixxx::Duration::fromSeconds(1);
+        //m_lastMovement[deck] += muxxx::Duration::fromSeconds(1);
     } else if (m_softStartActive[deck]) {
 #if SCRATCH_DEBUG_OUTPUT
         qDebug() << "     softStart";
@@ -891,7 +891,7 @@ void ControllerScriptInterfaceLegacy::scratchDisable(int deck, bool ramp) {
         m_rampTo[deck] = getDeckRate(group);
     }
 
-    m_lastMovement[deck] = mixxx::Time::elapsed();
+    m_lastMovement[deck] = muxxx::Time::elapsed();
     m_ramp[deck] = true; // Activate the ramping in scratchProcess()
 }
 

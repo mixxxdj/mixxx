@@ -108,7 +108,7 @@ class EngineDeck : public EngineChannel, public AudioDestination {
 
 #ifdef __STEM__
     // Stem buffer used to retrieve all the channel to mix together
-    mixxx::SampleBuffer m_stemBuffer;
+    muxxx::SampleBuffer m_stemBuffer;
     std::unique_ptr<ControlObject> m_pStemCount;
     std::vector<std::unique_ptr<ControlPotmeter>> m_stemGain;
     std::vector<std::unique_ptr<ControlPushButton>> m_stemMute;

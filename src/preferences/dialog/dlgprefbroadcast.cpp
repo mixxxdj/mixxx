@@ -19,7 +19,7 @@
 namespace {
 constexpr int kColumnEnabled = 0;
 constexpr int kColumnName = 1;
-const mixxx::Logger kLogger("DlgPrefBroadcast");
+const muxxx::Logger kLogger("DlgPrefBroadcast");
 } // namespace
 
 DlgPrefBroadcast::DlgPrefBroadcast(QWidget* parent,
@@ -200,7 +200,7 @@ void DlgPrefBroadcast::slotUpdate() {
 }
 
 QUrl DlgPrefBroadcast::helpUrl() const {
-    return QUrl(MIXXX_MANUAL_BROADCAST_URL);
+    return QUrl(MUXXX_MANUAL_BROADCAST_URL);
 }
 
 void DlgPrefBroadcast::applyModel() {
@@ -599,7 +599,7 @@ void DlgPrefBroadcast::setValuesToProfile(BroadcastProfilePtr profile) {
 
     // Only allow setting the config value if the current value is either empty
     // or "UTF-8". This way users can customize the charset to something else by
-    // setting the value in their mixxx.cfg. Not sure if this will be useful but
+    // setting the value in their muxxx.cfg. Not sure if this will be useful but
     // it's good to leave the option open.
     if (current_charset.length() == 0 || current_charset == "UTF-8") {
         profile->setMetadataCharset(charset);

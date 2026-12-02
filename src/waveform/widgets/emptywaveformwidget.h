@@ -29,7 +29,7 @@ class EmptyWaveformWidget : public NonGLWaveformWidgetAbstract {
   protected:
     virtual void castToQWidget();
     virtual void paintEvent(QPaintEvent* event);
-    virtual mixxx::Duration render();
+    virtual muxxx::Duration render();
 
   private:
     EmptyWaveformWidget(const QString& group, QWidget* parent);

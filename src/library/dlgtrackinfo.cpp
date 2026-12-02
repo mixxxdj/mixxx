@@ -34,7 +34,7 @@ constexpr double kBpmTabRounding = 1 / 12.0;
 constexpr int kFilterLength = 80;
 constexpr int kMinBpm = 30;
 // Maximum allowed interval between beats (calculated from kMinBpm).
-const mixxx::Duration kMaxInterval = mixxx::Duration::fromMillis(
+const muxxx::Duration kMaxInterval = muxxx::Duration::fromMillis(
         static_cast<qint64>(1000.0 * (60.0 / kMinBpm)));
 const QString kBpmPropertyName = QStringLiteral("bpm");
 
@@ -67,7 +67,7 @@ DlgTrackInfo::DlgTrackInfo(
 
 void DlgTrackInfo::init() {
     setupUi(this);
-    setWindowIcon(QIcon(MIXXX_ICON_PATH));
+    setWindowIcon(QIcon(MUXXX_ICON_PATH));
 
     // Store tag edit widget pointers to allow focusing a specific widgets when
     // this is opened by double-clicking a WTrackProperty label.
@@ -128,28 +128,28 @@ void DlgTrackInfo::init() {
 
     // BPM edit buttons
     connect(bpmHalve, &QPushButton::clicked, this, [this] {
-        slotBpmScale(mixxx::Beats::BpmScale::Halve);
+        slotBpmScale(muxxx::Beats::BpmScale::Halve);
     });
     connect(bpmTwoThirds, &QPushButton::clicked, this, [this] {
-        slotBpmScale(mixxx::Beats::BpmScale::TwoThirds);
+        slotBpmScale(muxxx::Beats::BpmScale::TwoThirds);
     });
     connect(bpmThreeFourths, &QPushButton::clicked, this, [this] {
-        slotBpmScale(mixxx::Beats::BpmScale::ThreeFourths);
+        slotBpmScale(muxxx::Beats::BpmScale::ThreeFourths);
     });
     connect(bpmFourFifths, &QPushButton::clicked, this, [this] {
-        slotBpmScale(mixxx::Beats::BpmScale::FourFifths);
+        slotBpmScale(muxxx::Beats::BpmScale::FourFifths);
     });
     connect(bpmFiveFourths, &QPushButton::clicked, this, [this] {
-        slotBpmScale(mixxx::Beats::BpmScale::FiveFourths);
+        slotBpmScale(muxxx::Beats::BpmScale::FiveFourths);
     });
     connect(bpmFourThirds, &QPushButton::clicked, this, [this] {
-        slotBpmScale(mixxx::Beats::BpmScale::FourThirds);
+        slotBpmScale(muxxx::Beats::BpmScale::FourThirds);
     });
     connect(bpmThreeHalves, &QPushButton::clicked, this, [this] {
-        slotBpmScale(mixxx::Beats::BpmScale::ThreeHalves);
+        slotBpmScale(muxxx::Beats::BpmScale::ThreeHalves);
     });
     connect(bpmDouble, &QPushButton::clicked, this, [this] {
-        slotBpmScale(mixxx::Beats::BpmScale::Double);
+        slotBpmScale(muxxx::Beats::BpmScale::Double);
     });
     connect(bpmClear,
             &QPushButton::clicked,
@@ -320,7 +320,7 @@ void DlgTrackInfo::init() {
     connect(m_pColorPicker.get(),
             &WColorPickerAction::colorPicked,
             this,
-            [this](const mixxx::RgbColor::optional_t& newColor) {
+            [this](const muxxx::RgbColor::optional_t& newColor) {
                 trackColorDialogSetColor(newColor);
                 m_trackRecord.setColor(newColor);
             });
@@ -396,7 +396,7 @@ void DlgTrackInfo::updateFromTrack(const Track& track) {
 }
 
 void DlgTrackInfo::replaceTrackRecord(
-        mixxx::TrackRecord trackRecord,
+        muxxx::TrackRecord trackRecord,
         const QString& trackLocation) {
     // Signals are already blocked
     m_trackRecord = std::move(trackRecord);
@@ -412,8 +412,8 @@ void DlgTrackInfo::replaceTrackRecord(
     txtType->setText(
             m_trackRecord.getFileType());
     txtDateAdded->setText(
-            mixxx::displayLocalDateTime(
-                    mixxx::localDateTimeFromUtc(
+            muxxx::displayLocalDateTime(
+                    muxxx::localDateTimeFromUtc(
                             m_trackRecord.getDateAdded())));
 
     QFileInfo info(trackLocation);
@@ -449,15 +449,15 @@ void DlgTrackInfo::updateTrackMetadataFields() {
 
     // Non-editable fields
     txtDuration->setText(
-            metadata.getDurationText(mixxx::Duration::Precision::SECONDS));
+            metadata.getDurationText(muxxx::Duration::Precision::SECONDS));
     QString bitrate = metadata.getBitrateText();
     if (bitrate.isEmpty()) {
         txtBitrate->clear();
     } else {
-        txtBitrate->setText(bitrate + QChar(' ') + mixxx::audio::Bitrate::unit());
+        txtBitrate->setText(bitrate + QChar(' ') + muxxx::audio::Bitrate::unit());
     }
     txtReplayGain->setText(
-            mixxx::ReplayGain::ratioToString(
+            muxxx::ReplayGain::ratioToString(
                     trackInfo.getReplayGain().getRatio()));
 
     auto samplerate = signalInfo.getSampleRate();
@@ -469,14 +469,14 @@ void DlgTrackInfo::updateTrackMetadataFields() {
 }
 
 void DlgTrackInfo::updateSpinBpmFromBeats() {
-    auto bpmValue = mixxx::Bpm::kValueUndefined;
+    auto bpmValue = muxxx::Bpm::kValueUndefined;
     if (m_pLoadedTrack && m_pBeatsClone) {
-        const auto trackEndPosition = mixxx::audio::FramePos{
+        const auto trackEndPosition = muxxx::audio::FramePos{
                 m_pLoadedTrack->getDuration() * m_pBeatsClone->getSampleRate()};
         bpmValue = m_pBeatsClone
-                           ->getBpmInRange(mixxx::audio::kStartFramePos,
+                           ->getBpmInRange(muxxx::audio::kStartFramePos,
                                    trackEndPosition)
-                           .valueOr(mixxx::Bpm::kValueUndefined);
+                           .valueOr(muxxx::Bpm::kValueUndefined);
     }
     spinBpm->setValue(bpmValue);
 }
@@ -606,7 +606,7 @@ void DlgTrackInfo::slotOpenInFileBrowser() {
     if (!m_pLoadedTrack) {
         return;
     }
-    mixxx::DesktopHelper::openInFileBrowser(QStringList(m_pLoadedTrack->getLocation()));
+    muxxx::DesktopHelper::openInFileBrowser(QStringList(m_pLoadedTrack->getLocation()));
 }
 
 void DlgTrackInfo::slotColorButtonClicked() {
@@ -616,13 +616,13 @@ void DlgTrackInfo::slotColorButtonClicked() {
     btnColorPicker->showMenu();
 }
 
-void DlgTrackInfo::trackColorDialogSetColor(const mixxx::RgbColor::optional_t& newColor) {
+void DlgTrackInfo::trackColorDialogSetColor(const muxxx::RgbColor::optional_t& newColor) {
     m_pColorPicker->setSelectedColor(newColor);
     btnColorPicker->menu()->close();
 
     if (newColor) {
         btnColorPicker->setText("");
-        const QColor ccolor = mixxx::RgbColor::toQColor(newColor);
+        const QColor ccolor = muxxx::RgbColor::toQColor(newColor);
         const QString styleSheet =
                 QStringLiteral(
                         "QPushButton { background-color: %1; color: %2; }")
@@ -707,7 +707,7 @@ void DlgTrackInfo::clear() {
     m_pWStarRating->slotSetRating(0);
 }
 
-void DlgTrackInfo::slotBpmScale(mixxx::Beats::BpmScale bpmScale) {
+void DlgTrackInfo::slotBpmScale(muxxx::Beats::BpmScale bpmScale) {
     if (!m_pBeatsClone) {
         return;
     }
@@ -788,18 +788,18 @@ void DlgTrackInfo::slotBpmTap(double averageLength, int numSamples) {
     if (averageLength == 0) {
         return;
     }
-    auto averageBpm = mixxx::Bpm(60.0 * 1000.0 / averageLength);
+    auto averageBpm = muxxx::Bpm(60.0 * 1000.0 / averageLength);
     averageBpm = BeatUtils::roundBpmWithinRange(averageBpm - kBpmTabRounding,
             averageBpm,
             averageBpm + kBpmTabRounding);
     if (averageBpm != m_lastTapedBpm) {
         m_lastTapedBpm = averageBpm;
-        spinBpm->setValue(averageBpm.valueOr(mixxx::Bpm::kValueUndefined));
+        spinBpm->setValue(averageBpm.valueOr(muxxx::Bpm::kValueUndefined));
     }
 }
 
 void DlgTrackInfo::slotSpinBpmValueChanged(double value) {
-    const auto bpm = mixxx::Bpm(value);
+    const auto bpm = muxxx::Bpm(value);
     if (!bpm.isValid()) {
         m_pBeatsClone.reset();
         return;
@@ -807,21 +807,21 @@ void DlgTrackInfo::slotSpinBpmValueChanged(double value) {
 
     if (m_pLoadedTrack) {
         if (m_pBeatsClone) {
-            const auto trackEndPosition = mixxx::audio::FramePos{
+            const auto trackEndPosition = muxxx::audio::FramePos{
                     m_pLoadedTrack->getDuration() * m_pBeatsClone->getSampleRate()};
-            const mixxx::Bpm oldBpm = m_pBeatsClone->getBpmInRange(
-                    mixxx::audio::kStartFramePos, trackEndPosition);
+            const muxxx::Bpm oldBpm = m_pBeatsClone->getBpmInRange(
+                    muxxx::audio::kStartFramePos, trackEndPosition);
             if (oldBpm == bpm) {
                 return;
             }
             m_pBeatsClone = m_pBeatsClone->trySetBpm(bpm).value_or(m_pBeatsClone);
         } else {
-            mixxx::audio::FramePos cuePosition = m_pLoadedTrack->getMainCuePosition();
+            muxxx::audio::FramePos cuePosition = m_pLoadedTrack->getMainCuePosition();
             // This should never happen, but we cannot be sure
             VERIFY_OR_DEBUG_ASSERT(cuePosition.isValid()) {
-                cuePosition = mixxx::audio::kStartFramePos;
+                cuePosition = muxxx::audio::kStartFramePos;
             }
-            m_pBeatsClone = mixxx::Beats::fromConstTempo(
+            m_pBeatsClone = muxxx::Beats::fromConstTempo(
                     m_pLoadedTrack->getSampleRate(),
                     // Cue positions might be fractional, i.e. not on frame boundaries!
                     cuePosition.toNearestFrameBoundary(),
@@ -837,7 +837,7 @@ void DlgTrackInfo::updateKeyText() {
     const auto keyText = txtKey->text();
     m_trackRecord.updateGlobalKeyNormalizeText(
             keyText,
-            mixxx::track::io::key::USER);
+            muxxx::track::io::key::USER);
     displayKeyText();
 }
 
@@ -920,17 +920,17 @@ void DlgTrackInfo::slotImportMetadataFromFile() {
     // In addition we need to preserve all other track properties
     // that are stored in TrackRecord, which serves as the underlying
     // model for this dialog.
-    mixxx::TrackRecord trackRecord = m_pLoadedTrack->getRecord();
-    mixxx::TrackMetadata trackMetadata = trackRecord.getMetadata();
+    muxxx::TrackRecord trackRecord = m_pLoadedTrack->getRecord();
+    muxxx::TrackMetadata trackMetadata = trackRecord.getMetadata();
 
     const auto resetMissingTagMetadata =
             m_pUserSettings->getValue<bool>(
-                    mixxx::library::prefs::
+                    muxxx::library::prefs::
                             kResetMissingTagMetadataOnImportConfigKey);
 
     constexpr QImage* pNoCoverImport = nullptr;
 
-    const auto importTrackMetadata = [&](mixxx::TrackMetadata* metadata) {
+    const auto importTrackMetadata = [&](muxxx::TrackMetadata* metadata) {
         return SoundSourceProxy(m_pLoadedTrack)
                 .importTrackMetadataAndCoverImage(
                         metadata,
@@ -941,11 +941,11 @@ void DlgTrackInfo::slotImportMetadataFromFile() {
     const auto [importResult, sourceSynchronizedAt] =
             importTrackMetadata(&trackMetadata);
 
-    if (importResult != mixxx::MetadataSource::ImportResult::Succeeded) {
+    if (importResult != muxxx::MetadataSource::ImportResult::Succeeded) {
         return;
     }
 
-    const mixxx::FileInfo fileInfo = m_pLoadedTrack->getFileInfo();
+    const muxxx::FileInfo fileInfo = m_pLoadedTrack->getFileInfo();
 
     trackRecord.replaceMetadataFromSource(
             std::move(trackMetadata),
@@ -957,9 +957,9 @@ void DlgTrackInfo::slotImportMetadataFromFile() {
     {
         Keys newKeys = KeyFactory::makeBasicKeysKeepText(
                 importedKeyText,
-                mixxx::track::io::key::FILE_METADATA);
+                muxxx::track::io::key::FILE_METADATA);
 
-        if (newKeys.getGlobalKey() != mixxx::track::io::key::INVALID &&
+        if (newKeys.getGlobalKey() != muxxx::track::io::key::INVALID &&
                 trackRecord.getKeys().getGlobalKeyText() !=
                         importedKeyText) {
             // Only replace the keys with a single new key if valid and different.

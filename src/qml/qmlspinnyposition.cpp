@@ -7,7 +7,7 @@
 #include "moc_qmlspinnyposition.cpp"
 #include "waveform/visualplayposition.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 namespace {
@@ -163,4 +163,4 @@ QSGNode* QmlSpinnyPosition::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeDat
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

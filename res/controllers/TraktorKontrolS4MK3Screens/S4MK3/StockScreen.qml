@@ -2,8 +2,8 @@ import QtQuick 2.15
 import QtQuick.Layouts 1.3
 
 import "../../../qml" as Skin
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 
 import S4MK3 as S4MK3
 
@@ -22,8 +22,8 @@ Rectangle {
         console.log(`Received data on screen#${root.screenId} while currently bind to ${root.group}: ${JSON.stringify(data)}`);
         if (typeof data === "object" && typeof data.group[root.screenId] === "string" && root.group !== data.group[root.screenId]) {
             root.group = data.group[root.screenId]
-            waveformOverview.player = Mixxx.PlayerManager.getPlayer(root.group)
-            artwork.player = Mixxx.PlayerManager.getPlayer(root.group)
+            waveformOverview.player = Muxxx.PlayerManager.getPlayer(root.group)
+            artwork.player = Muxxx.PlayerManager.getPlayer(root.group)
             console.log(`Changed group for screen ${root.screenId} to ${root.group}`);
         }
         var shouldBeCompacted = false;
@@ -43,7 +43,7 @@ Rectangle {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedControl
 
         group: root.group
@@ -133,7 +133,7 @@ Rectangle {
             id: artwork
             anchors.fill: parent
 
-            property var player: Mixxx.PlayerManager.getPlayer(root.group)
+            property var player: Muxxx.PlayerManager.getPlayer(root.group)
 
             source: player.currentTrack?.coverArtUrl
             height: 100
@@ -265,14 +265,14 @@ Rectangle {
 
             visible: false
 
-            Mixxx.ControlProxy {
+            Muxxx.ControlProxy {
                 id: zoomControl
 
                 group: root.group
                 key: "waveform_zoom"
             }
 
-            MixxxControls.WaveformDisplay {
+            MuxxxControls.WaveformDisplay {
                 id: singleWaveform
                 group: root.group
                 x: 0
@@ -284,18 +284,18 @@ Rectangle {
                 zoom: zoomControl.value
                 backgroundColor: "#36000000"
 
-                Mixxx.WaveformRendererEndOfTrack {
+                Muxxx.WaveformRendererEndOfTrack {
                     color: 'blue'
                     endOfTrackWarningTime: 30
                 }
 
-                Mixxx.WaveformRendererPreroll {
+                Muxxx.WaveformRendererPreroll {
                     color: '#998977'
                 }
 
-                Mixxx.WaveformRendererMarkRange {
+                Muxxx.WaveformRendererMarkRange {
                     // <!-- Loop -->
-                    Mixxx.WaveformMarkRange {
+                    Muxxx.WaveformMarkRange {
                         startControl: "loop_start_position"
                         endControl: "loop_end_position"
                         enabledControl: "loop_enabled"
@@ -305,7 +305,7 @@ Rectangle {
                         disabledOpacity: 0.6
                     }
                     // <!-- Intro -->
-                    Mixxx.WaveformMarkRange {
+                    Muxxx.WaveformMarkRange {
                         startControl: "intro_start_position"
                         endControl: "intro_end_position"
                         color: '#2c5c9a'
@@ -314,7 +314,7 @@ Rectangle {
                         durationTextLocation: 'after'
                     }
                     // <!-- Outro -->
-                    Mixxx.WaveformMarkRange {
+                    Muxxx.WaveformMarkRange {
                         startControl: "outro_start_position"
                         endControl: "outro_end_position"
                         color: '#2c5c9a'
@@ -324,7 +324,7 @@ Rectangle {
                     }
                 }
 
-                Mixxx.WaveformRendererRGB {
+                Muxxx.WaveformRendererRGB {
                     axesColor: '#00ffffff'
                     lowColor: 'red'
                     midColor: 'green'
@@ -336,18 +336,18 @@ Rectangle {
                     gainHigh: 1.0
                 }
 
-                Mixxx.WaveformRendererStem {
+                Muxxx.WaveformRendererStem {
                     gainAll: 1.0
                 }
 
-                Mixxx.WaveformRendererBeat {
+                Muxxx.WaveformRendererBeat {
                     color: '#cfcfcf'
                 }
 
-                Mixxx.WaveformRendererMark {
+                Muxxx.WaveformRendererMark {
                     playMarkerColor: 'cyan'
                     playMarkerBackground: 'transparent'
-                    defaultMark: Mixxx.WaveformMark {
+                    defaultMark: Muxxx.WaveformMark {
                         align: "bottom|right"
                         color: "#FF0000"
                         textColor: "#FFFFFF"
@@ -359,47 +359,47 @@ Rectangle {
                     untilMark.align: Qt.AlignCenter
                     untilMark.textSize: 14
 
-                    Mixxx.WaveformMark {
+                    Muxxx.WaveformMark {
                         control: "cue_point"
                         text: 'C'
                         align: 'top|right'
                         color: 'red'
                         textColor: '#FFFFFF'
                     }
-                    Mixxx.WaveformMark {
+                    Muxxx.WaveformMark {
                         control: "loop_start_position"
                         text: '↻'
                         align: 'top|left'
                         color: 'green'
                         textColor: '#FFFFFF'
                     }
-                    Mixxx.WaveformMark {
+                    Muxxx.WaveformMark {
                         control: "loop_end_position"
                         align: 'bottom|right'
                         color: 'green'
                         textColor: '#FFFFFF'
                     }
-                    Mixxx.WaveformMark {
+                    Muxxx.WaveformMark {
                         control: "intro_start_position"
                         align: 'top|right'
                         color: 'blue'
                         textColor: '#FFFFFF'
                     }
-                    Mixxx.WaveformMark {
+                    Muxxx.WaveformMark {
                         control: "intro_end_position"
                         text: '◢'
                         align: 'top|left'
                         color: 'blue'
                         textColor: '#FFFFFF'
                     }
-                    Mixxx.WaveformMark {
+                    Muxxx.WaveformMark {
                         control: "outro_start_position"
                         text: '◣'
                         align: 'top|right'
                         color: 'blue'
                         textColor: '#FFFFFF'
                     }
-                    Mixxx.WaveformMark {
+                    Muxxx.WaveformMark {
                         control: "outro_end_position"
                         align: 'top|left'
                         color: 'blue'
@@ -409,7 +409,7 @@ Rectangle {
             }
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: deckScratching
 
             group: root.group
@@ -483,15 +483,15 @@ Rectangle {
                 anchors.bottom: parent.bottom
             }
 
-            Mixxx.WaveformOverview {
-                readonly property var player: Mixxx.PlayerManager.getPlayer(root.group)
+            Muxxx.WaveformOverview {
+                readonly property var player: Muxxx.PlayerManager.getPlayer(root.group)
                 id: waveformOverview
                 anchors.fill: parent
 
                 track: player.currentTrack
             }
 
-            Mixxx.ControlProxy {
+            Muxxx.ControlProxy {
                 id: samplesControl
 
                 group: root.group
@@ -505,26 +505,26 @@ Rectangle {
                 S4MK3.HotcuePoint {
                     required property int index
 
-                    Mixxx.ControlProxy {
+                    Muxxx.ControlProxy {
                         id: samplesControl
 
                         group: root.group
                         key: "track_samples"
                     }
 
-                    Mixxx.ControlProxy {
+                    Muxxx.ControlProxy {
                         id: hotcueEnabled
                         group: root.group
                         key: `hotcue_${index + 1}_status`
                     }
 
-                    Mixxx.ControlProxy {
+                    Muxxx.ControlProxy {
                         id: hotcuePosition
                         group: root.group
                         key: `hotcue_${index + 1}_position`
                     }
 
-                    Mixxx.ControlProxy {
+                    Muxxx.ControlProxy {
                         id: hotcueColor
                         group: root.group
                         key: `hotcue_${number}_color`
@@ -545,13 +545,13 @@ Rectangle {
             // Intro
             S4MK3.HotcuePoint {
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: introStartEnabled
                     group: root.group
                     key: `intro_start_enabled`
                 }
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: introStartPosition
                     group: root.group
                     key: `intro_start_position`
@@ -568,13 +568,13 @@ Rectangle {
             // Extro
             S4MK3.HotcuePoint {
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: introEndEnabled
                     group: root.group
                     key: `intro_end_enabled`
                 }
 
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: introEndPosition
                     group: root.group
                     key: `intro_end_position`
@@ -590,7 +590,7 @@ Rectangle {
 
             // Loop in
             S4MK3.HotcuePoint {
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: loopStartPosition
                     group: root.group
                     key: `loop_start_position`
@@ -606,7 +606,7 @@ Rectangle {
 
             // Loop out
             S4MK3.HotcuePoint {
-                Mixxx.ControlProxy {
+                Muxxx.ControlProxy {
                     id: loopEndPosition
                     group: root.group
                     key: `loop_end_position`

@@ -2,7 +2,7 @@
 /*      Stanton SCS.1d MIDI controller script v1.10             */
 /*          Copyright (C) 2009-2012, Sean M. Pappalardo         */
 /*      but feel free to tweak this to your heart's content!    */
-/*      For Mixxx version 1.11.x, controller firmware v1.25     */
+/*      For Muxxx version 1.11.x, controller firmware v1.25     */
 /****************************************************************/
 
 function StantonSCS1d() {}
@@ -23,7 +23,7 @@ StantonSCS1d.looseLoops = true;         // Re-define loop points while set (for 
 StantonSCS1d.debug = false;  // Enable/disable debugging messages to the console
 StantonSCS1d.id = "";   // The ID for the particular device being controlled for use in debugging, set at init time
 StantonSCS1d.channel = 0;   // MIDI channel the device is on
-StantonSCS1d.swVersion = "1.11";   // Mixxx version for display
+StantonSCS1d.swVersion = "1.11";   // Muxxx version for display
 StantonSCS1d.platterMode = { "default":"vinyl" };   // Set vinyl mode on all decks
 StantonSCS1d.padBank = { "deck":1, "default":1 };
 StantonSCS1d.triggerBank = { "default":1 };    // Default trigger button bank
@@ -91,7 +91,7 @@ StantonSCS1d.deckSignals = [    ["CurrentChannel", "rateRange", "StantonSCS1d.pi
                                 ["CurrentChannel", "playposition", "StantonSCS1d.circleBars"],
                                 ["CurrentChannel", "duration","StantonSCS1d.durationChange"]
                             ];
-// When Mixxx gets multiple loop capability, just change the key values here for the respective buttons
+// When Muxxx gets multiple loop capability, just change the key values here for the respective buttons
 StantonSCS1d.trigSignals = [ [],    // Bank 0 (non-existent)
                              [  ["CurrentChannel", "loop_start_position", "StantonSCS1d.Trig1ILED"],
                                 ["CurrentChannel", "loop_end_position", "StantonSCS1d.Trig1OLED"],
@@ -170,7 +170,7 @@ StantonSCS1d.init = function (id,debug) {
     midi.sendSysexMsg(StantonSCS1d.sysex.concat([StantonSCS1d.channel, 7],message.toInt(), 0xF7),7+message.length);
     //midi.sendShortMsg(No,49+1,127); // to orange
 
-    message = "Mixxx  v";
+    message = "Muxxx  v";
     midi.sendSysexMsg(StantonSCS1d.sysex.concat([StantonSCS1d.channel, 3],message.toInt(), 0xF7),7+message.length);
     midi.sendSysexMsg(StantonSCS1d.sysex.concat([StantonSCS1d.channel, 8],message.toInt(), 0xF7),7+message.length);
     //midi.sendShortMsg(No,49+2,127); // to orange
@@ -220,7 +220,7 @@ StantonSCS1d.shutdown = function () {   // called when the MIDI device is closed
     midi.sendShortMsg(CC,1,'x'.toInt());   // Stop the platter
 
     // Graffiti :)
-    var message = "Mixxx";
+    var message = "Muxxx";
     midi.sendSysexMsg(StantonSCS1d.sysex.concat([StantonSCS1d.channel, 1],message.toInt(), 0xF7),7+message.length);
     midi.sendSysexMsg(StantonSCS1d.sysex.concat([StantonSCS1d.channel, 6],message.toInt(), 0xF7),7+message.length);
 
@@ -365,7 +365,7 @@ StantonSCS1d.vinylButton = function (channel, control, value, status) {
             StantonSCS1d.scratch["beta"]);
 }
 
-// (Dis)connects the appropriate Mixxx control signals to/from functions based on
+// (Dis)connects the appropriate Muxxx control signals to/from functions based on
 //      the currently controlled deck and what mode the encoder knobs are in
 StantonSCS1d.connectKnobSignals = function (channel, disconnect) {
     if (StantonSCS1d.debug) print("     StantonSCS1d: "+(disconnect?"DISCONNECT":"connect")+"KnobSignals:");
@@ -411,7 +411,7 @@ StantonSCS1d.connectKnobSignals = function (channel, disconnect) {
     }
 }
 
-// (Dis)connects the appropriate Mixxx control signals to/from functions based on the currently controlled deck
+// (Dis)connects the appropriate Muxxx control signals to/from functions based on the currently controlled deck
 StantonSCS1d.connectPadSignals = function (channel, disconnect) {
     if (StantonSCS1d.debug) print("     StantonSCS1d: "+(disconnect?"DISCONNECT":"connect")+"PadSignals:");
     var deck = StantonSCS1d.padBank["deck"];
@@ -453,7 +453,7 @@ StantonSCS1d.connectPadSignals = function (channel, disconnect) {
     }
 }
 
-// (Dis)connects the appropriate Mixxx control signals to/from functions based on the currently controlled deck
+// (Dis)connects the appropriate Muxxx control signals to/from functions based on the currently controlled deck
 StantonSCS1d.connectTrigSignals = function (channel, disconnect) {
     if (StantonSCS1d.debug) print("     StantonSCS1d: "+(disconnect?"DISCONNECT":"connect")+"TrigSignals:");
     var bank = StantonSCS1d.triggerBank[StantonSCS1d.deck];
@@ -490,7 +490,7 @@ StantonSCS1d.connectTrigSignals = function (channel, disconnect) {
     }
 }
 
-// (Dis)connects the mode-independent Mixxx control signals to/from functions based on the currently controlled virtual deck
+// (Dis)connects the mode-independent Muxxx control signals to/from functions based on the currently controlled virtual deck
 StantonSCS1d.connectDeckSignals = function (channel, disconnect) {
     if (StantonSCS1d.debug) print("     StantonSCS1d: "+(disconnect?"DISCONNECT":"connect")+"DeckSignals:");
     var signalList = StantonSCS1d.deckSignals;
@@ -1469,7 +1469,7 @@ StantonSCS1d.pad = function (channel, control, value, status) {
         StantonSCS1d.modifier["pad"]=1;
 
         // Multiple cue points
-        // Mixxx has 31 hot cues. Skip any above that.
+        // Muxxx has 31 hot cues. Skip any above that.
 
         if (hotCue == -1) return;
 

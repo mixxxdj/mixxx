@@ -8,7 +8,7 @@
 #include "track/keys.h"
 #include "track/keyutils.h"
 
-using mixxx::track::io::key::KeyMap;
+using muxxx::track::io::key::KeyMap;
 
 namespace {
 constexpr double kCentsPerOctave = 1200.0;
@@ -35,8 +35,8 @@ Keys KeyFactory::loadKeysFromByteArray(const QString& keysVersion,
 
 // static
 Keys KeyFactory::makeBasicKeys(
-        mixxx::track::io::key::ChromaticKey global_key,
-        mixxx::track::io::key::Source source) {
+        muxxx::track::io::key::ChromaticKey global_key,
+        muxxx::track::io::key::Source source) {
     KeyMap key_map;
     key_map.set_global_key(global_key);
     QString global_key_text = KeyUtils::keyToString(
@@ -49,19 +49,19 @@ Keys KeyFactory::makeBasicKeys(
 // static
 Keys KeyFactory::makeBasicKeysNormalized(
         const QString& global_key_text,
-        mixxx::track::io::key::Source source) {
-    mixxx::track::io::key::ChromaticKey global_key = KeyUtils::guessKeyFromText(global_key_text);
+        muxxx::track::io::key::Source source) {
+    muxxx::track::io::key::ChromaticKey global_key = KeyUtils::guessKeyFromText(global_key_text);
     return KeyFactory::makeBasicKeys(global_key, source);
 }
 
 // static
 Keys KeyFactory::makeBasicKeysKeepText(
         const QString& global_key_text,
-        mixxx::track::io::key::Source source) {
+        muxxx::track::io::key::Source source) {
     KeyMap key_map;
     key_map.set_source(source);
     key_map.set_global_key_text(global_key_text.toStdString());
-    mixxx::track::io::key::ChromaticKey global_key = KeyUtils::guessKeyFromText(global_key_text);
+    muxxx::track::io::key::ChromaticKey global_key = KeyUtils::guessKeyFromText(global_key_text);
 
     // RapidEvolution writes tuning offset in cents after the key text, e.g. "A#m +50".
     // Preserve that as tuning_frequency_hz if present.
@@ -75,7 +75,7 @@ Keys KeyFactory::makeBasicKeysKeepText(
             const int keyShift = static_cast<int>(std::round(cents / 100.0));
             cents -= keyShift * 100;
 
-            if (keyShift != 0 && global_key != mixxx::track::io::key::INVALID) {
+            if (keyShift != 0 && global_key != muxxx::track::io::key::INVALID) {
                 global_key = KeyUtils::scaleKeySteps(global_key, keyShift);
             }
 
@@ -124,7 +124,7 @@ QString KeyFactory::getPreferredSubVersion(
 Keys KeyFactory::makePreferredKeys(
         const KeyChangeList& key_changes,
         const QHash<QString, QString>& extraVersionInfo,
-        const mixxx::audio::SampleRate sampleRate,
+        const muxxx::audio::SampleRate sampleRate,
         SINT totalFrames,
         double tuningFrequencyHz) {
     const QString version = getPreferredVersion();
@@ -143,14 +143,14 @@ Keys KeyFactory::makePreferredKeys(
             pChange->set_frame_position(static_cast<int>(frame));
         }
 
-        mixxx::track::io::key::ChromaticKey global_key =
+        muxxx::track::io::key::ChromaticKey global_key =
                 KeyUtils::calculateGlobalKey(
                         key_changes, totalFrames, sampleRate);
         key_map.set_global_key(global_key);
         QString global_key_text = KeyUtils::keyToString(
                 global_key, KeyUtils::KeyNotation::ID3v2);
         key_map.set_global_key_text(global_key_text.toStdString());
-        key_map.set_source(mixxx::track::io::key::ANALYZER);
+        key_map.set_source(muxxx::track::io::key::ANALYZER);
         key_map.set_global_tuning_frequency_hz(tuningFrequencyHz);
         Keys keys(key_map);
         keys.setSubVersion(subVersion);

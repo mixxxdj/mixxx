@@ -76,7 +76,7 @@ class EngineRecord : public QObject, public EncoderCallback, public SideChainWor
     PollingControlProxy m_sampleRateControl;
     ControlProxy* m_pRecReady;
     quint64 m_frames;
-    mixxx::audio::SampleRate m_sampleRate;
+    muxxx::audio::SampleRate m_sampleRate;
     quint64 m_recordedDuration;
     QString getRecordedDurationStr();
 

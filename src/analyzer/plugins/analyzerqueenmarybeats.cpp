@@ -7,7 +7,7 @@
 
 #include "analyzer/constants.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace {
 
 // This determines the resolution of the resulting BeatMap.
@@ -23,7 +23,7 @@ constexpr float kStepSecs = 0.01161f;
 constexpr int kMaximumBinSizeHz = 50; // Hz
 
 DFConfig makeDetectionFunctionConfig(int stepSizeFrames, int windowSize) {
-    // These are the defaults for the VAMP beat tracker plugin we used in Mixxx
+    // These are the defaults for the VAMP beat tracker plugin we used in Muxxx
     // 2.0.
     DFConfig config;
     config.DFType = DF_COMPLEXSD;
@@ -46,7 +46,7 @@ AnalyzerQueenMaryBeats::AnalyzerQueenMaryBeats()
 AnalyzerQueenMaryBeats::~AnalyzerQueenMaryBeats() {
 }
 
-bool AnalyzerQueenMaryBeats::initialize(mixxx::audio::SampleRate sampleRate) {
+bool AnalyzerQueenMaryBeats::initialize(muxxx::audio::SampleRate sampleRate) {
     m_detectionResults.clear();
     m_sampleRate = sampleRate;
     m_stepSizeFrames = static_cast<int>(m_sampleRate * kStepSecs);
@@ -104,7 +104,7 @@ bool AnalyzerQueenMaryBeats::finalize() {
     for (std::size_t i = 0; i < beats.size(); ++i) {
         // we add the halve m_stepSizeFrames here, because the beat
         // is detected between the two samples.
-        const auto result = mixxx::audio::FramePos(
+        const auto result = muxxx::audio::FramePos(
                 (beats.at(i) * m_stepSizeFrames) + m_stepSizeFrames / 2);
         m_resultBeats.push_back(result);
     }
@@ -113,4 +113,4 @@ bool AnalyzerQueenMaryBeats::finalize() {
     return true;
 }
 
-} // namespace mixxx
+} // namespace muxxx

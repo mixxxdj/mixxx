@@ -285,7 +285,7 @@ void WTrackMenu::createMenus() {
                     m_pFindOnWebMenu->clear();
                     const auto pTrack = getFirstTrackPointer();
                     if (pTrack) {
-                        mixxx::library::createFindOnWebSubmenus(
+                        muxxx::library::createFindOnWebSubmenus(
                                 m_pFindOnWebMenu.toWeakRef(),
                                 m_pFindOnWebLastAct.toWeakRef(),
                                 *pTrack);
@@ -515,28 +515,28 @@ void WTrackMenu::createActions() {
         storeActionTextAndScaleInProperties(m_pBpmDoubleAction, 2.0);
 
         connect(m_pBpmHalveAction, &QAction::triggered, this, [this] {
-            slotScaleBpm(mixxx::Beats::BpmScale::Halve);
+            slotScaleBpm(muxxx::Beats::BpmScale::Halve);
         });
         connect(m_pBpmTwoThirdsAction, &QAction::triggered, this, [this] {
-            slotScaleBpm(mixxx::Beats::BpmScale::TwoThirds);
+            slotScaleBpm(muxxx::Beats::BpmScale::TwoThirds);
         });
         connect(m_pBpmThreeFourthsAction, &QAction::triggered, this, [this] {
-            slotScaleBpm(mixxx::Beats::BpmScale::ThreeFourths);
+            slotScaleBpm(muxxx::Beats::BpmScale::ThreeFourths);
         });
         connect(m_pBpmFourFifthsAction, &QAction::triggered, this, [this] {
-            slotScaleBpm(mixxx::Beats::BpmScale::FourFifths);
+            slotScaleBpm(muxxx::Beats::BpmScale::FourFifths);
         });
         connect(m_pBpmFiveFourthsAction, &QAction::triggered, this, [this] {
-            slotScaleBpm(mixxx::Beats::BpmScale::FiveFourths);
+            slotScaleBpm(muxxx::Beats::BpmScale::FiveFourths);
         });
         connect(m_pBpmFourThirdsAction, &QAction::triggered, this, [this] {
-            slotScaleBpm(mixxx::Beats::BpmScale::FourThirds);
+            slotScaleBpm(muxxx::Beats::BpmScale::FourThirds);
         });
         connect(m_pBpmThreeHalvesAction, &QAction::triggered, this, [this] {
-            slotScaleBpm(mixxx::Beats::BpmScale::ThreeHalves);
+            slotScaleBpm(muxxx::Beats::BpmScale::ThreeHalves);
         });
         connect(m_pBpmDoubleAction, &QAction::triggered, this, [this] {
-            slotScaleBpm(mixxx::Beats::BpmScale::Double);
+            slotScaleBpm(muxxx::Beats::BpmScale::Double);
         });
 
         m_pBpmResetAction = make_parented<QAction>(tr("Clear BPM and Beatgrid"), m_pBPMMenu);
@@ -847,18 +847,18 @@ int WTrackMenu::getCommonTrackRating() const {
     return commonRating;
 }
 
-std::optional<std::optional<mixxx::RgbColor>> WTrackMenu::getCommonTrackColor() const {
+std::optional<std::optional<muxxx::RgbColor>> WTrackMenu::getCommonTrackColor() const {
     VERIFY_OR_DEBUG_ASSERT(!isEmpty()) {
         return std::nullopt;
     }
-    std::optional<mixxx::RgbColor> commonColor;
+    std::optional<muxxx::RgbColor> commonColor;
     if (m_pTrackModel) {
         const int column =
                 m_pTrackModel->fieldIndex(LIBRARYTABLE_COLOR);
-        commonColor = mixxx::RgbColor::fromQVariant(
+        commonColor = muxxx::RgbColor::fromQVariant(
                 m_trackIndexList.first().sibling(m_trackIndexList.first().row(), column).data());
         for (const auto& trackIndex : m_trackIndexList) {
-            const auto otherColor = mixxx::RgbColor::fromQVariant(
+            const auto otherColor = muxxx::RgbColor::fromQVariant(
                     trackIndex.sibling(trackIndex.row(), column).data());
             if (commonColor != otherColor) {
                 // Multiple, different colors
@@ -895,7 +895,7 @@ CoverInfo WTrackMenu::getCoverInfoOfLastTrack() const {
                                 m_pTrackModel->fieldIndex(LIBRARYTABLE_COVERART_TYPE))
                         .data()
                         .toInt());
-        coverInfo.color = mixxx::RgbColor::fromQVariant(
+        coverInfo.color = muxxx::RgbColor::fromQVariant(
                 lastIndex
                         .sibling(
                                 lastIndex.row(),
@@ -951,8 +951,8 @@ void WTrackMenu::generateTrackLoadMenu(const QString& group,
         // when the file gets loaded for the time in the session. If there is no
         // stream info from source, when open the file, which lead to loading
         // the stem manifest.
-        mixxx::AudioSource::OpenParams config;
-        config.setChannelCount(mixxx::kMaxEngineChannelInputCount);
+        muxxx::AudioSource::OpenParams config;
+        config.setChannelCount(muxxx::kMaxEngineChannelInputCount);
         SoundSourceProxy(pTrack).openAudioSource(config);
     }
     if (enabled && pTrack && pTrack->hasStem()) {
@@ -961,7 +961,7 @@ void WTrackMenu::generateTrackLoadMenu(const QString& group,
         connect(pStemMenu,
                 &WTrackStemMenu::selectedStem,
                 this,
-                [this](const QString& group, mixxx::StemChannelSelection stemMask) {
+                [this](const QString& group, muxxx::StemChannelSelection stemMask) {
                     loadSelectionToGroup(group, stemMask);
                     close();
                 });
@@ -1242,7 +1242,7 @@ void WTrackMenu::updateMenus() {
         m_pFindOnWebLastAct->setVisible(false);
         const bool enableMenu = WFindOnWebMenu::hasEntriesForTrack(*pTrack);
         if (enableMenu) {
-            mixxx::library::createFindOnWebSubmenus(
+            muxxx::library::createFindOnWebSubmenus(
                     m_pFindOnWebMenu.toWeakRef(),
                     m_pFindOnWebLastAct.toWeakRef(),
                     *pTrack);
@@ -1359,18 +1359,18 @@ TrackPointerList WTrackMenu::getTrackPointers() const {
     return tracks;
 }
 
-std::unique_ptr<mixxx::TrackPointerIterator> WTrackMenu::newTrackPointerIterator() const {
+std::unique_ptr<muxxx::TrackPointerIterator> WTrackMenu::newTrackPointerIterator() const {
     if (m_pTrackModel) {
         if (m_trackIndexList.isEmpty()) {
             return nullptr;
         }
         // m_pTrackModel must not be modified during the iteration,
         // neither directly nor indirectly through signals!!!
-        return std::make_unique<mixxx::TrackPointerModelIterator>(
+        return std::make_unique<muxxx::TrackPointerModelIterator>(
                 m_pTrackModel,
                 m_trackIndexList);
     } else if (m_pTrack) {
-        return std::make_unique<mixxx::TrackPointerListIterator>(
+        return std::make_unique<muxxx::TrackPointerListIterator>(
                 TrackPointerList{m_pTrack});
     }
     return nullptr;
@@ -1378,14 +1378,14 @@ std::unique_ptr<mixxx::TrackPointerIterator> WTrackMenu::newTrackPointerIterator
 
 int WTrackMenu::applyTrackPointerOperation(
         const QString& progressLabelText,
-        const mixxx::TrackPointerOperation* pTrackPointerOperation,
-        mixxx::ModalTrackBatchOperationProcessor::Mode operationMode) const {
+        const muxxx::TrackPointerOperation* pTrackPointerOperation,
+        muxxx::ModalTrackBatchOperationProcessor::Mode operationMode) const {
     const auto pTrackPointerIter = newTrackPointerIterator();
     if (!pTrackPointerIter) {
         // Empty, i.e. nothing to do
         return 0;
     }
-    mixxx::ModalTrackBatchOperationProcessor modalOperation(
+    muxxx::ModalTrackBatchOperationProcessor modalOperation(
             pTrackPointerOperation,
             operationMode);
     return modalOperation.processTracks(
@@ -1427,7 +1427,7 @@ void WTrackMenu::slotOpenInFileBrowser() {
     for (const auto& trackRef : trackRefs) {
         locations << trackRef.getLocation();
     }
-    mixxx::DesktopHelper::openInFileBrowser(locations);
+    muxxx::DesktopHelper::openInFileBrowser(locations);
 }
 
 void WTrackMenu::slotSelectInLibrary() {
@@ -1438,7 +1438,7 @@ void WTrackMenu::slotSelectInLibrary() {
 
 namespace {
 
-class ImportMetadataFromFileTagsTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ImportMetadataFromFileTagsTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
     explicit ImportMetadataFromFileTagsTrackPointerOperation(
             const UserSettings& userSettings)
@@ -1449,7 +1449,7 @@ class ImportMetadataFromFileTagsTrackPointerOperation : public mixxx::TrackPoint
     void doApply(
             const TrackPointer& pTrack) const override {
         // The user has explicitly requested to reload metadata from the file
-        // to override the information within Mixxx! Custom cover art must be
+        // to override the information within Muxxx! Custom cover art must be
         // reloaded separately.
         SoundSourceProxy(pTrack).updateTrackFromSource(
                 SoundSourceProxy::UpdateTrackFromSourceMode::Always,
@@ -1481,7 +1481,7 @@ void WTrackMenu::slotTranslateBeatsHalf() {
     VERIFY_OR_DEBUG_ASSERT(m_pTrack) {
         return;
     }
-    const mixxx::BeatsPointer pBeats = m_pTrack->getBeats();
+    const muxxx::BeatsPointer pBeats = m_pTrack->getBeats();
     if (!pBeats) {
         return;
     }
@@ -1503,12 +1503,12 @@ void WTrackMenu::slotImportMetadataFromFileTags() {
             // Update the database to reflect the recent changes. This is
             // crucial for additional metadata like custom tags that are
             // directly fetched from the database for certain use cases!
-            mixxx::ModalTrackBatchOperationProcessor::Mode::ApplyAndSave);
+            muxxx::ModalTrackBatchOperationProcessor::Mode::ApplyAndSave);
 }
 
 namespace {
 
-class ExportMetadataIntoFileTagsTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ExportMetadataIntoFileTagsTrackPointerOperation : public muxxx::TrackPointerOperation {
   private:
     void doApply(
             const TrackPointer& pTrack) const override {
@@ -1523,7 +1523,7 @@ void WTrackMenu::slotExportMetadataIntoFileTags() {
     // corresponding track object have been dropped. Otherwise
     // writing to files that are still used for playback might
     // cause crashes or at least audible glitches!
-    mixxx::DlgTrackMetadataExport::showMessageBoxOncePerSession();
+    muxxx::DlgTrackMetadataExport::showMessageBoxOncePerSession();
 
     const auto progressLabelText =
             tr("Marking metadata of %n track(s) to be exported into file tags",
@@ -1564,7 +1564,7 @@ void WTrackMenu::slotPopulatePlaylistMenu() {
         // auto-deleted
         int plId = id;
         auto pAction = make_parented<QAction>(
-                mixxx::escapeTextPropertyWithoutShortcuts(name),
+                muxxx::escapeTextPropertyWithoutShortcuts(name),
                 m_pPlaylistMenu);
         bool locked = playlistDao.isPlaylistLocked(plId);
         pAction->setEnabled(!locked);
@@ -1658,7 +1658,7 @@ void WTrackMenu::slotPopulateCrateMenu() {
                 m_pCrateMenu);
         // Use a custom QCheckBox with fixed hover behavior.
         auto pCheckBox = make_parented<WMenuCheckBox>(
-                mixxx::escapeTextPropertyWithoutShortcuts(crate.getName()),
+                muxxx::escapeTextPropertyWithoutShortcuts(crate.getName()),
                 m_pCrateMenu);
         pCheckBox->setProperty(kCrateIdProp, QVariant::fromValue(crate.getId()));
         pCheckBox->setEnabled(!crate.isLocked());
@@ -1819,9 +1819,9 @@ void WTrackMenu::slotUnlockBpm() {
 
 namespace {
 
-class ScaleBpmTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ScaleBpmTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
-    explicit ScaleBpmTrackPointerOperation(mixxx::Beats::BpmScale bpmScale)
+    explicit ScaleBpmTrackPointerOperation(muxxx::Beats::BpmScale bpmScale)
             : m_bpmScale(bpmScale) {
     }
 
@@ -1831,7 +1831,7 @@ class ScaleBpmTrackPointerOperation : public mixxx::TrackPointerOperation {
         if (pTrack->isBpmLocked()) {
             return;
         }
-        const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+        const muxxx::BeatsPointer pBeats = pTrack->getBeats();
         if (!pBeats) {
             return;
         }
@@ -1842,12 +1842,12 @@ class ScaleBpmTrackPointerOperation : public mixxx::TrackPointerOperation {
         pTrack->trySetBeats(*scaledBeats);
     }
 
-    const mixxx::Beats::BpmScale m_bpmScale;
+    const muxxx::Beats::BpmScale m_bpmScale;
 };
 
 } // anonymous namespace
 
-void WTrackMenu::slotScaleBpm(mixxx::Beats::BpmScale scale) {
+void WTrackMenu::slotScaleBpm(muxxx::Beats::BpmScale scale) {
     const auto progressLabelText =
             tr("Scaling BPM of %n track(s)", "", getTrackCount());
     const auto trackOperator =
@@ -1859,7 +1859,7 @@ void WTrackMenu::slotScaleBpm(mixxx::Beats::BpmScale scale) {
 
 namespace {
 
-class UndoBeatsChangeTrackPointerOperation : public mixxx::TrackPointerOperation {
+class UndoBeatsChangeTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
     explicit UndoBeatsChangeTrackPointerOperation() {
     }
@@ -1903,7 +1903,7 @@ bool WTrackMenu::canUndoBeatsChange() const {
 
 namespace {
 
-class LockBpmTrackPointerOperation : public mixxx::TrackPointerOperation {
+class LockBpmTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
     explicit LockBpmTrackPointerOperation(bool lock)
             : m_lock(lock) {
@@ -1933,7 +1933,7 @@ void WTrackMenu::lockBpm(bool lock) {
 
 namespace {
 
-class SetRatingTrackPointerOperation : public mixxx::TrackPointerOperation {
+class SetRatingTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
     explicit SetRatingTrackPointerOperation(const int rating)
             : m_rating(rating) {
@@ -1951,7 +1951,7 @@ class SetRatingTrackPointerOperation : public mixxx::TrackPointerOperation {
 } // anonymous namespace
 
 void WTrackMenu::slotSetRating(int rating) {
-    if (!mixxx::TrackRecord::isValidRating(rating)) {
+    if (!muxxx::TrackRecord::isValidRating(rating)) {
         return;
     }
 
@@ -1968,9 +1968,9 @@ void WTrackMenu::slotSetRating(int rating) {
 
 namespace {
 
-class SetColorTrackPointerOperation : public mixxx::TrackPointerOperation {
+class SetColorTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
-    explicit SetColorTrackPointerOperation(const mixxx::RgbColor::optional_t& color)
+    explicit SetColorTrackPointerOperation(const muxxx::RgbColor::optional_t& color)
             : m_color(color) {
     }
 
@@ -1980,12 +1980,12 @@ class SetColorTrackPointerOperation : public mixxx::TrackPointerOperation {
         pTrack->setColor(m_color);
     }
 
-    const mixxx::RgbColor::optional_t m_color;
+    const muxxx::RgbColor::optional_t m_color;
 };
 
 } // anonymous namespace
 
-void WTrackMenu::slotColorPicked(const mixxx::RgbColor::optional_t& color) {
+void WTrackMenu::slotColorPicked(const muxxx::RgbColor::optional_t& color) {
     const auto progressLabelText =
             tr("Setting color of %n track(s)", "", getTrackCount());
     const auto trackOperator =
@@ -1999,7 +1999,7 @@ void WTrackMenu::slotColorPicked(const mixxx::RgbColor::optional_t& color) {
 
 #ifdef __STEM__
 void WTrackMenu::loadSelectionToGroup(const QString& group,
-        mixxx::StemChannelSelection stemMask,
+        muxxx::StemChannelSelection stemMask,
         bool play) {
 #else
 void WTrackMenu::loadSelectionToGroup(const QString& group,
@@ -2033,7 +2033,7 @@ void WTrackMenu::loadSelectionToGroup(const QString& group,
 
 namespace {
 
-class ResetPlayCounterTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ResetPlayCounterTrackPointerOperation : public muxxx::TrackPointerOperation {
   private:
     void doApply(
             const TrackPointer& pTrack) const override {
@@ -2056,11 +2056,11 @@ void WTrackMenu::slotClearPlayCount() {
 
 namespace {
 
-class ResetBeatsTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ResetBeatsTrackPointerOperation : public muxxx::TrackPointerOperation {
   private:
     void doApply(
             const TrackPointer& pTrack) const override {
-        pTrack->trySetBeats(mixxx::BeatsPointer());
+        pTrack->trySetBeats(muxxx::BeatsPointer());
     }
 };
 
@@ -2082,7 +2082,7 @@ void WTrackMenu::slotClearBeats() {
 
 namespace {
 
-class ResetRatingTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ResetRatingTrackPointerOperation : public muxxx::TrackPointerOperation {
   private:
     void doApply(
             const TrackPointer& pTrack) const override {
@@ -2105,7 +2105,7 @@ void WTrackMenu::slotClearRating() {
 
 namespace {
 
-class ClearCommentTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ClearCommentTrackPointerOperation : public muxxx::TrackPointerOperation {
   private:
     void doApply(
             const TrackPointer& pTrack) const override {
@@ -2128,9 +2128,9 @@ void WTrackMenu::slotClearComment() {
 
 namespace {
 
-class RemoveCuesOfTypeTrackPointerOperation : public mixxx::TrackPointerOperation {
+class RemoveCuesOfTypeTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
-    explicit RemoveCuesOfTypeTrackPointerOperation(mixxx::CueType cueType)
+    explicit RemoveCuesOfTypeTrackPointerOperation(muxxx::CueType cueType)
             : m_cueType(cueType) {
     }
 
@@ -2140,10 +2140,10 @@ class RemoveCuesOfTypeTrackPointerOperation : public mixxx::TrackPointerOperatio
         pTrack->removeCuesOfType(m_cueType);
     }
 
-    const mixxx::CueType m_cueType;
+    const muxxx::CueType m_cueType;
 };
 
-class ResetMainCueTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ResetMainCueTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
     explicit ResetMainCueTrackPointerOperation(UserSettingsPointer pConfig)
             : m_pConfig(pConfig) {
@@ -2152,10 +2152,10 @@ class ResetMainCueTrackPointerOperation : public mixxx::TrackPointerOperation {
   private:
     void doApply(
             const TrackPointer& pTrack) const override {
-        pTrack->removeCuesOfType(mixxx::CueType::MainCue);
-        CuePointer pN60dBSound = pTrack->findCueByType(mixxx::CueType::N60dBSound);
+        pTrack->removeCuesOfType(muxxx::CueType::MainCue);
+        CuePointer pN60dBSound = pTrack->findCueByType(muxxx::CueType::N60dBSound);
         if (pN60dBSound) {
-            mixxx::audio::FramePos firstSound = pN60dBSound->getPosition();
+            muxxx::audio::FramePos firstSound = pN60dBSound->getPosition();
             if (firstSound.isValid()) {
                 AnalyzerSilence::setupMainAndIntroCue(pTrack.get(), firstSound, m_pConfig.data());
             }
@@ -2165,7 +2165,7 @@ class ResetMainCueTrackPointerOperation : public mixxx::TrackPointerOperation {
     UserSettingsPointer m_pConfig;
 };
 
-class ResetIntroTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ResetIntroTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
     explicit ResetIntroTrackPointerOperation(UserSettingsPointer pConfig)
             : m_pConfig(pConfig) {
@@ -2174,10 +2174,10 @@ class ResetIntroTrackPointerOperation : public mixxx::TrackPointerOperation {
   private:
     void doApply(
             const TrackPointer& pTrack) const override {
-        pTrack->removeCuesOfType(mixxx::CueType::Intro);
-        CuePointer pN60dBSound = pTrack->findCueByType(mixxx::CueType::N60dBSound);
+        pTrack->removeCuesOfType(muxxx::CueType::Intro);
+        CuePointer pN60dBSound = pTrack->findCueByType(muxxx::CueType::N60dBSound);
         if (pN60dBSound) {
-            mixxx::audio::FramePos firstSound = pN60dBSound->getPosition();
+            muxxx::audio::FramePos firstSound = pN60dBSound->getPosition();
             if (firstSound.isValid()) {
                 AnalyzerSilence::setupMainAndIntroCue(pTrack.get(), firstSound, m_pConfig.data());
             }
@@ -2187,7 +2187,7 @@ class ResetIntroTrackPointerOperation : public mixxx::TrackPointerOperation {
     UserSettingsPointer m_pConfig;
 };
 
-class ResetOutroTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ResetOutroTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
     explicit ResetOutroTrackPointerOperation() {
     }
@@ -2195,10 +2195,10 @@ class ResetOutroTrackPointerOperation : public mixxx::TrackPointerOperation {
   private:
     void doApply(
             const TrackPointer& pTrack) const override {
-        pTrack->removeCuesOfType(mixxx::CueType::Outro);
-        CuePointer pN60dBSound = pTrack->findCueByType(mixxx::CueType::N60dBSound);
+        pTrack->removeCuesOfType(muxxx::CueType::Outro);
+        CuePointer pN60dBSound = pTrack->findCueByType(muxxx::CueType::N60dBSound);
         if (pN60dBSound) {
-            mixxx::audio::FramePos lastSound = pN60dBSound->getEndPosition();
+            muxxx::audio::FramePos lastSound = pN60dBSound->getEndPosition();
             if (lastSound.isValid()) {
                 AnalyzerSilence::setupOutroCue(pTrack.get(), lastSound);
             }
@@ -2206,7 +2206,7 @@ class ResetOutroTrackPointerOperation : public mixxx::TrackPointerOperation {
     }
 };
 
-class SortHotcuesByPositionTrackPointerOperation : public mixxx::TrackPointerOperation {
+class SortHotcuesByPositionTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
     explicit SortHotcuesByPositionTrackPointerOperation(HotcueSortMode sortMode)
             : m_sortMode(sortMode) {
@@ -2255,7 +2255,7 @@ void WTrackMenu::slotClearLoops() {
     const auto progressLabelText =
             tr("Removing loop cues from %n track(s)", "", getTrackCount());
     const auto trackOperator =
-            RemoveCuesOfTypeTrackPointerOperation(mixxx::CueType::Loop);
+            RemoveCuesOfTypeTrackPointerOperation(muxxx::CueType::Loop);
     applyTrackPointerOperation(
             progressLabelText,
             &trackOperator);
@@ -2265,7 +2265,7 @@ void WTrackMenu::slotClearHotCues() {
     const auto progressLabelText =
             tr("Removing hot cues from %n track(s)", "", getTrackCount());
     const auto trackOperator =
-            RemoveCuesOfTypeTrackPointerOperation(mixxx::CueType::HotCue);
+            RemoveCuesOfTypeTrackPointerOperation(muxxx::CueType::HotCue);
     applyTrackPointerOperation(
             progressLabelText,
             &trackOperator);
@@ -2294,7 +2294,7 @@ void WTrackMenu::slotSortHotcuesByPosition(HotcueSortMode sortMode) {
 
 namespace {
 
-class ResetKeysTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ResetKeysTrackPointerOperation : public muxxx::TrackPointerOperation {
   private:
     void doApply(
             const TrackPointer& pTrack) const override {
@@ -2316,11 +2316,11 @@ void WTrackMenu::slotClearKey() {
 
 namespace {
 
-class ResetReplayGainTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ResetReplayGainTrackPointerOperation : public muxxx::TrackPointerOperation {
   private:
     void doApply(
             const TrackPointer& pTrack) const override {
-        pTrack->setReplayGain(mixxx::ReplayGain());
+        pTrack->setReplayGain(muxxx::ReplayGain());
     }
 };
 
@@ -2338,7 +2338,7 @@ void WTrackMenu::slotClearReplayGain() {
 
 namespace {
 
-class ResetWaveformTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ResetWaveformTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
     explicit ResetWaveformTrackPointerOperation(AnalysisDao& analysisDao)
             : m_analysisDao(analysisDao) {
@@ -2353,7 +2353,7 @@ class ResetWaveformTrackPointerOperation : public mixxx::TrackPointerOperation {
         // We Remove the invisible AudibleSound cue here as well, because the
         // same reasons that apply for reanalyze of the waveforms applies also
         // for the AudibleSound cue.
-        pTrack->removeCuesOfType(mixxx::CueType::N60dBSound);
+        pTrack->removeCuesOfType(muxxx::CueType::N60dBSound);
     }
 
     AnalysisDao& m_analysisDao;
@@ -2375,14 +2375,14 @@ void WTrackMenu::slotClearWaveform() {
 
 namespace {
 
-class ClearAllPerformanceMetadataTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ClearAllPerformanceMetadataTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
     explicit ClearAllPerformanceMetadataTrackPointerOperation(AnalysisDao& analysisDao)
-            : m_removeMainCue(mixxx::CueType::MainCue),
-              m_removeIntroCue(mixxx::CueType::Intro),
-              m_removeOutroCue(mixxx::CueType::Outro),
-              m_removeHotCues(mixxx::CueType::HotCue),
-              m_removeLoopCues(mixxx::CueType::Loop),
+            : m_removeMainCue(muxxx::CueType::MainCue),
+              m_removeIntroCue(muxxx::CueType::Intro),
+              m_removeOutroCue(muxxx::CueType::Outro),
+              m_removeHotCues(muxxx::CueType::HotCue),
+              m_removeLoopCues(muxxx::CueType::Loop),
               m_resetWaveform(analysisDao) {
     }
 
@@ -2431,7 +2431,7 @@ void WTrackMenu::slotClearAllMetadata() {
 
 namespace {
 
-class RemoveTrackFilesFromDiskTrackPointerOperation : public mixxx::TrackPointerOperation {
+class RemoveTrackFilesFromDiskTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
     const QList<TrackRef>& getTracksToPurge() const {
         return mTracksToPurge;
@@ -2504,7 +2504,7 @@ void WTrackMenu::slotRemoveFromDisk() {
                 QSizePolicy::MinimumExpanding));
         pDelListWidget->setFocusPolicy(Qt::ClickFocus);
         pDelListWidget->addItems(locations);
-        mixxx::widgethelper::growListWidget(*pDelListWidget, *this);
+        muxxx::widgethelper::growListWidget(*pDelListWidget, *this);
 
         QString delWarningText;
         if (m_pTrackModel) {
@@ -2601,7 +2601,7 @@ void WTrackMenu::slotRemoveFromDisk() {
                 msgTitle = tr("Track Files Moved To Trash");
                 msgText =
                         tr("%1 track files were moved to trash and purged "
-                           "from the Mixxx database.")
+                           "from the Muxxx database.")
                                 .arg(QString::number(tracksToPurge.length())) +
                         QStringLiteral("<br><br>") +
                         tr("Note: if you are in the Computer or Recording view you "
@@ -2610,7 +2610,7 @@ void WTrackMenu::slotRemoveFromDisk() {
                 msgTitle = tr("Track File Moved To Trash");
                 msgText = tr(
                         "Track file was moved to trash and purged "
-                        "from the Mixxx database.");
+                        "from the Muxxx database.");
             }
             QCheckBox notAgainCB(tr("Don't show again during this session"));
             notAgainCB.setCheckState(Qt::Unchecked);
@@ -2655,7 +2655,7 @@ void WTrackMenu::slotRemoveFromDisk() {
     auto pNotDeletedListWidget = make_parented<QListWidget>(&dlgNotDeleted);
     pNotDeletedListWidget->setFocusPolicy(Qt::ClickFocus);
     pNotDeletedListWidget->addItems(tracksToKeep);
-    mixxx::widgethelper::growListWidget(*pNotDeletedListWidget, *this);
+    muxxx::widgethelper::growListWidget(*pNotDeletedListWidget, *this);
 
     auto pNotDeletedButtons = make_parented<QDialogButtonBox>(&dlgNotDeleted);
     QPushButton* closeBtn = pNotDeletedButtons->addButton(
@@ -2820,7 +2820,7 @@ void WTrackMenu::addToAutoDJ(PlaylistDAO::AutoDJSendLoc loc) {
 
 namespace {
 
-class SetCoverInfoTrackPointerOperation : public mixxx::TrackPointerOperation {
+class SetCoverInfoTrackPointerOperation : public muxxx::TrackPointerOperation {
   public:
     explicit SetCoverInfoTrackPointerOperation(CoverInfoRelative&& coverInfo)
             : m_coverInfo(std::move(coverInfo)) {
@@ -2849,7 +2849,7 @@ void WTrackMenu::slotCoverInfoSelected(CoverInfoRelative coverInfo) {
 
 namespace {
 
-class ReloadCoverInfoTrackPointerOperation : public mixxx::TrackPointerOperation {
+class ReloadCoverInfoTrackPointerOperation : public muxxx::TrackPointerOperation {
   private:
     void doApply(
             const TrackPointer& pTrack) const override {

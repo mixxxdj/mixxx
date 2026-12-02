@@ -14,7 +14,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("BaseExternalLibraryFeature");
+const muxxx::Logger kLogger("BaseExternalLibraryFeature");
 
 } // namespace
 
@@ -42,17 +42,17 @@ BaseExternalLibraryFeature::BaseExternalLibraryFeature(
             this,
             &BaseExternalLibraryFeature::slotAddToAutoDJReplace);
 
-    m_pImportAsMixxxPlaylistAction = make_parented<QAction>(tr("Import as Playlist"), this);
-    connect(m_pImportAsMixxxPlaylistAction,
+    m_pImportAsMuxxxPlaylistAction = make_parented<QAction>(tr("Import as Playlist"), this);
+    connect(m_pImportAsMuxxxPlaylistAction,
             &QAction::triggered,
             this,
-            &BaseExternalLibraryFeature::slotImportAsMixxxPlaylist);
+            &BaseExternalLibraryFeature::slotImportAsMuxxxPlaylist);
 
-    m_pImportAsMixxxCrateAction = make_parented<QAction>(tr("Import as Crate"), this);
-    connect(m_pImportAsMixxxCrateAction,
+    m_pImportAsMuxxxCrateAction = make_parented<QAction>(tr("Import as Crate"), this);
+    connect(m_pImportAsMuxxxCrateAction,
             &QAction::triggered,
             this,
-            &BaseExternalLibraryFeature::slotImportAsMixxxCrate);
+            &BaseExternalLibraryFeature::slotImportAsMuxxxCrate);
 }
 
 void BaseExternalLibraryFeature::bindSidebarWidget(WLibrarySidebar* pSidebarWidget) {
@@ -75,8 +75,8 @@ void BaseExternalLibraryFeature::onRightClickChild(
     menu.addAction(m_pAddToAutoDJTopAction);
     menu.addAction(m_pAddToAutoDJReplaceAction);
     menu.addSeparator();
-    menu.addAction(m_pImportAsMixxxPlaylistAction);
-    menu.addAction(m_pImportAsMixxxCrateAction);
+    menu.addAction(m_pImportAsMuxxxPlaylistAction);
+    menu.addAction(m_pImportAsMuxxxCrateAction);
     menu.exec(globalPos);
 }
 
@@ -109,8 +109,8 @@ void BaseExternalLibraryFeature::addToAutoDJ(PlaylistDAO::AutoDJSendLoc loc) {
     playlistDao.addTracksToAutoDJQueue(trackIds, loc);
 }
 
-void BaseExternalLibraryFeature::slotImportAsMixxxPlaylist() {
-    // qDebug() << "slotImportAsMixxxPlaylist() row:" << m_lastRightClickedIndex.data();
+void BaseExternalLibraryFeature::slotImportAsMuxxxPlaylist() {
+    // qDebug() << "slotImportAsMuxxxPlaylist() row:" << m_lastRightClickedIndex.data();
 
     QList<TrackId> trackIds;
     QString playlist;
@@ -134,8 +134,8 @@ void BaseExternalLibraryFeature::slotImportAsMixxxPlaylist() {
     }
 }
 
-void BaseExternalLibraryFeature::slotImportAsMixxxCrate() {
-    // qDebug() << "slotImportAsMixxxCrate() row:" << m_lastRightClickedIndex.data();
+void BaseExternalLibraryFeature::slotImportAsMuxxxCrate() {
+    // qDebug() << "slotImportAsMuxxxCrate() row:" << m_lastRightClickedIndex.data();
 
     QList<TrackId> trackIds;
     QString playlist;
@@ -158,7 +158,7 @@ void BaseExternalLibraryFeature::slotImportAsMixxxCrate() {
     }
 }
 
-// This is a common function for all external libraries copied to Mixxx DB
+// This is a common function for all external libraries copied to Muxxx DB
 void BaseExternalLibraryFeature::appendTrackIdsFromRightClickIndex(
         QList<TrackId>* trackIds, QString* pPlaylist) {
     if (!m_lastRightClickedIndex.isValid()) {

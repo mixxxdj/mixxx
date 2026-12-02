@@ -54,8 +54,8 @@
 #include "util/widgethelper.h"
 
 DlgPreferences::DlgPreferences(
-        std::shared_ptr<mixxx::ScreensaverManager> pScreensaverManager,
-        std::shared_ptr<mixxx::skin::SkinLoader> pSkinLoader,
+        std::shared_ptr<muxxx::ScreensaverManager> pScreensaverManager,
+        std::shared_ptr<muxxx::skin::SkinLoader> pSkinLoader,
         std::shared_ptr<SoundManager> pSoundManager,
         std::shared_ptr<ControllerManager> pControllerManager,
         std::shared_ptr<VinylControlManager> pVCManager,
@@ -142,7 +142,7 @@ DlgPreferences::DlgPreferences(
             "ic_preferences_vinyl.svg");
 #endif // __VINYLCONTROL__
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -279,7 +279,7 @@ DlgPreferences::DlgPreferences(
 }
 
 DlgPreferences::~DlgPreferences() {
-    // store last geometry in mixxx.cfg
+    // store last geometry in muxxx.cfg
     if (m_geometry.size() == 4) {
         m_pConfig->set(ConfigKey("[Preferences]", "geometry"),
                 m_geometry.join(","));
@@ -316,7 +316,7 @@ void DlgPreferences::changePage(QTreeWidgetItem* pCurrent, QTreeWidgetItem* pPre
 }
 
 void DlgPreferences::showSoundHardwarePage(
-        std::optional<mixxx::preferences::SoundHardwareTab> tab) {
+        std::optional<muxxx::preferences::SoundHardwareTab> tab) {
     switchToPage(m_soundPage.pTreeItem->text(0), m_soundPage.pDlg);
     contentsTreeWidget->setCurrentItem(m_soundPage.pTreeItem);
     if (tab.has_value()) {
@@ -325,7 +325,7 @@ void DlgPreferences::showSoundHardwarePage(
 }
 
 void DlgPreferences::showSoundHardwareInputPage() {
-    showSoundHardwarePage(mixxx::preferences::SoundHardwareTab::Input);
+    showSoundHardwarePage(muxxx::preferences::SoundHardwareTab::Input);
 }
 
 bool DlgPreferences::eventFilter(QObject* o, QEvent* e) {
@@ -425,7 +425,7 @@ void DlgPreferences::onShow() {
     int newHeight = m_geometry[3].toInt();
 
     const QScreen* const pScreen =
-            mixxx::widgethelper::getScreenForWidgetOrApplication(*this);
+            muxxx::widgethelper::getScreenForWidgetOrApplication(*this);
     QRect screenAvailableGeometry;
     VERIFY_OR_DEBUG_ASSERT(pScreen) {
         qWarning() << "Assuming screen size of 800x600px.";
@@ -517,7 +517,7 @@ void DlgPreferences::slotButtonPressed(QAbstractButton* pButton) {
         if (pCurrentPage) {
             QUrl helpUrl = pCurrentPage->helpUrl();
             DEBUG_ASSERT(helpUrl.isValid());
-            mixxx::DesktopHelper::openUrl(helpUrl);
+            muxxx::DesktopHelper::openUrl(helpUrl);
         }
         break;
     default:
@@ -668,7 +668,7 @@ void DlgPreferences::resizeEvent(QResizeEvent* e) {
 QRect DlgPreferences::getDefaultGeometry() {
     adjustSize();
     const auto* const pScreen =
-            mixxx::widgethelper::getScreenForWidgetOrApplication(*this);
+            muxxx::widgethelper::getScreenForWidgetOrApplication(*this);
     VERIFY_OR_DEBUG_ASSERT(pScreen) {
         return QRect();
     }

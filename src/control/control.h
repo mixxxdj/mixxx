@@ -209,7 +209,7 @@ class ControlDoublePrivate : public QObject {
 
     bool m_confirmRequired;
 
-    // Whether the control should persist in the Mixxx user configuration. The
+    // Whether the control should persist in the Muxxx user configuration. The
     // value is loaded from configuration when the control is created and
     // written to the configuration when the control is deleted.
     bool m_bPersistInConfiguration;

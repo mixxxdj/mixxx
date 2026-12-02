@@ -62,7 +62,7 @@ void ITunesDAO::initialize(const QSqlDatabase& database) {
 
     m_applyPathMappingQuery.prepare(
             "UPDATE itunes_library SET location = replace( location, "
-            ":itunes_path, :mixxx_path )");
+            ":itunes_path, :muxxx_path )");
 
     m_isDatabaseInitialized = true;
 }
@@ -145,7 +145,7 @@ bool ITunesDAO::applyPathMapping(const ITunesPathMapping& pathMapping) {
 
         query.bindValue(":itunes_path",
                 QString(pathMapping.dbITunesRoot).replace(kiTunesLocalhostToken, ""));
-        query.bindValue(":mixxx_path", pathMapping.mixxxITunesRoot);
+        query.bindValue(":muxxx_path", pathMapping.muxxxITunesRoot);
 
         if (!query.exec()) {
             LOG_FAILED_QUERY(query);

@@ -11,7 +11,7 @@ constexpr auto kDoublePi = static_cast<CSAMPLE>(2.0 * M_PI);
 
 // static
 QString PhaserEffect::getId() {
-    return "org.mixxx.effects.phaser";
+    return "org.muxxx.effects.phaser";
 }
 
 // static
@@ -20,7 +20,7 @@ EffectManifestPointer PhaserEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Phaser"));
     pManifest->setShortName(QObject::tr("Phaser"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr(
             "Mixes the input signal with a copy passed through a series of "
@@ -119,7 +119,7 @@ void PhaserEffect::processChannel(
         PhaserGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     if (enableState == EffectEnableState::Enabling) {

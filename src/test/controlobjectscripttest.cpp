@@ -5,7 +5,7 @@
 
 #include "control/controlobject.h"
 #include "control/controlobjectscript.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 using ::testing::_;
 using ::testing::DoubleEq;
@@ -29,7 +29,7 @@ class MockControlObjectScript : public ControlObjectScript {
     MOCK_METHOD2(slotValueChanged, void(double value, QObject*));
 };
 
-class ControlObjectScriptTest : public MixxxTest {
+class ControlObjectScriptTest : public MuxxxTest {
   protected:
     void SetUp() override {
         ck1 = ConfigKey("[Channel1]", "co1");

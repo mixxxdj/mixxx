@@ -23,7 +23,7 @@
 //              Added super button control via shift + fx1 knob.
 //              Low frequency filter now doubles as filter effect control via shift key.
 // 03/02/2018 - Changed by ninomp
-//              Adapt the mapping for Mixxx 2.1
+//              Adapt the mapping for Muxxx 2.1
 
 
 function NumarkMixTrackII() {}

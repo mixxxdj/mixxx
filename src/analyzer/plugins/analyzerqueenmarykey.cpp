@@ -7,10 +7,10 @@
 #include "analyzer/constants.h"
 #include "util/assert.h"
 
-using mixxx::track::io::key::ChromaticKey;
-using mixxx::track::io::key::ChromaticKey_IsValid;
+using muxxx::track::io::key::ChromaticKey;
+using muxxx::track::io::key::ChromaticKey_IsValid;
 
-namespace mixxx {
+namespace muxxx {
 namespace {
 
 // Tuning frequency of concert A in Hertz. Default value from VAMP plugin.
@@ -20,14 +20,14 @@ constexpr int kTuningFrequencyHertz = 440;
 
 AnalyzerQueenMaryKey::AnalyzerQueenMaryKey()
         : m_currentFrame(0),
-          m_prevKey(mixxx::track::io::key::INVALID) {
+          m_prevKey(muxxx::track::io::key::INVALID) {
 }
 
 AnalyzerQueenMaryKey::~AnalyzerQueenMaryKey() {
 }
 
-bool AnalyzerQueenMaryKey::initialize(mixxx::audio::SampleRate sampleRate) {
-    m_prevKey = mixxx::track::io::key::INVALID;
+bool AnalyzerQueenMaryKey::initialize(muxxx::audio::SampleRate sampleRate) {
+    m_prevKey = muxxx::track::io::key::INVALID;
     m_resultKeys.clear();
     m_currentFrame = 0;
 
@@ -41,7 +41,7 @@ bool AnalyzerQueenMaryKey::initialize(mixxx::audio::SampleRate sampleRate) {
                                 // 8 = normal chroma overlap
         int decimationFactor;
 
-        Config(mixxx::audio::SampleRate _sampleRate, float _tuningFrequency)
+        Config(muxxx::audio::SampleRate _sampleRate, float _tuningFrequency)
                 : sampleRate(_sampleRate.toDouble()),
                   tuningFrequency(_tuningFrequency),
                   hpcpAverage(10),
@@ -93,4 +93,4 @@ bool AnalyzerQueenMaryKey::finalize() {
     return true;
 }
 
-} // namespace mixxx
+} // namespace muxxx

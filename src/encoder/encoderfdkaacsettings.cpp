@@ -6,7 +6,7 @@
 namespace {
 constexpr int kDefaultQualityIndex = 6;
 const char* kQualityKey = "FdkAac_Quality";
-const mixxx::Logger kLogger("EncoderFdkAacSettings");
+const muxxx::Logger kLogger("EncoderFdkAacSettings");
 } // namespace
 
 EncoderFdkAacSettings::EncoderFdkAacSettings(

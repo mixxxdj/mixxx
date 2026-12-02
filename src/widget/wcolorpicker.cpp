@@ -137,7 +137,7 @@ void WColorPicker::addColorButtons() {
     adjustSize();
 }
 
-void WColorPicker::addColorButton(mixxx::RgbColor color, QGridLayout* pLayout, int row, int column) {
+void WColorPicker::addColorButton(muxxx::RgbColor color, QGridLayout* pLayout, int row, int column) {
     parented_ptr<QPushButton> pButton = make_parented<QPushButton>("", this);
     if (m_pStyle) {
         pButton->setStyle(m_pStyle);
@@ -145,8 +145,8 @@ void WColorPicker::addColorButton(mixxx::RgbColor color, QGridLayout* pLayout, i
 
     // Set the background color of the button. This can't be overridden in skin stylesheets.
     pButton->setStyleSheet(
-            QString("QPushButton { background-color: %1; }").arg(mixxx::RgbColor::toQString(color)));
-    pButton->setToolTip(mixxx::RgbColor::toQString(color));
+            QString("QPushButton { background-color: %1; }").arg(muxxx::RgbColor::toQString(color)));
+    pButton->setToolTip(muxxx::RgbColor::toQString(color));
     pButton->setCheckable(true);
     // Without this the button might shrink when setting the checkmark icon,
     // both here or via external stylesheets.
@@ -157,7 +157,7 @@ void WColorPicker::addColorButton(mixxx::RgbColor color, QGridLayout* pLayout, i
             &QPushButton::clicked,
             this,
             [this, color]() {
-                emit colorPicked(mixxx::RgbColor::optional(color));
+                emit colorPicked(muxxx::RgbColor::optional(color));
             });
     pLayout->addWidget(pButton, row, column);
 }
@@ -202,7 +202,7 @@ void WColorPicker::addCustomColorButton(QGridLayout* pLayout, int row, int colum
                 [this]() {
                     QColor color = QColorDialog::getColor();
                     if (color.isValid()) {
-                        emit colorPicked(mixxx::RgbColor::fromQColor(color));
+                        emit colorPicked(muxxx::RgbColor::fromQColor(color));
                     }
                 });
         m_pCustomColorButton = pButton;
@@ -210,7 +210,7 @@ void WColorPicker::addCustomColorButton(QGridLayout* pLayout, int row, int colum
     pLayout->addWidget(pButton, row, column);
 }
 
-void WColorPicker::setColorButtonChecked(const mixxx::RgbColor::optional_t& color, bool checked) {
+void WColorPicker::setColorButtonChecked(const muxxx::RgbColor::optional_t& color, bool checked) {
     // Unset currently selected color
     QPushButton* pButton = nullptr;
     if (color) {
@@ -238,7 +238,7 @@ void WColorPicker::resetSelectedColor() {
     setColorButtonChecked(m_selectedColor, false);
 }
 
-void WColorPicker::setSelectedColor(const mixxx::RgbColor::optional_t& color) {
+void WColorPicker::setSelectedColor(const muxxx::RgbColor::optional_t& color) {
     resetSelectedColor();
 
     m_selectedColor = color;
@@ -256,6 +256,6 @@ void WColorPicker::setColorPalette(const ColorPalette& palette) {
     addColorButtons();
 }
 
-void WColorPicker::slotColorPicked(const mixxx::RgbColor::optional_t& color) {
+void WColorPicker::slotColorPicked(const muxxx::RgbColor::optional_t& color) {
     setSelectedColor(color);
 }

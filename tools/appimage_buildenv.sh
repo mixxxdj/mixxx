@@ -12,9 +12,9 @@ fi
 # is invalid outside of a function; use this helper so failures actually
 # fail the run instead of letting it succeed silently.
 if $(return 0 2>/dev/null); then
-  _mixxx_fail() { return 1; }
+  _muxxx_fail() { return 1; }
 else
-  _mixxx_fail() { exit 1; }
+  _muxxx_fail() { exit 1; }
 fi
 
 # GitHub Actions containers (e.g. rockylinux:8) run as root and have no
@@ -25,7 +25,7 @@ else
   SUDO="sudo"
 fi
 
-mixxx_realpath() {
+muxxx_realpath() {
     # Local helper; a plain "realpath" would shadow the system command for
     # the sourced shell session.  return instead of exit so a failure does
     # not terminate the caller's shell.
@@ -47,7 +47,7 @@ fi
 
 HOST_ARCH=$(uname -m)  # One of x86_64, aarch64, etc.
 
-# Buildenv defaults for the current Mixxx release.  Override any of these
+# Buildenv defaults for the current Muxxx release.  Override any of these
 # via environment variables when building a different version so the script
 # does not need to be edited per release:
 #   BUILDENV_BRANCH  — release series, also the download path segment ("2.7")
@@ -72,11 +72,11 @@ case "$HOST_ARCH" in
     aarch64)
         VCPKG_TARGET_TRIPLET="arm64-linux"
         : "${BUILDENV_BRANCH:=2.7}"
-        # The arm64-linux buildenv is not yet published by Mixxx, but an
+        # The arm64-linux buildenv is not yet published by Muxxx, but an
         # explicit BUILDENV_NAME / BUILDENV_URL override (e.g. a CI artifact)
         # is still honoured.
         if [ -z "${BUILDENV_NAME+x}" ] && [ -z "${BUILDENV_URL+x}" ]; then
-            echo "ERROR: arm64-linux buildenv is not yet published by Mixxx."
+            echo "ERROR: arm64-linux buildenv is not yet published by Muxxx."
             echo "Once a mixxx-deps-<version>-arm64-linux-XXXXXXXX.zip appears on"
             echo "https://downloads.mixxx.org/dependencies/<version>/Linux/,"
             echo "set BUILDENV_NAME via the environment or in this script and re-run."
@@ -93,9 +93,9 @@ esac
 # Allow overriding the buildenv download URL (e.g. to point at a CI artifact
 # while testing a not-yet-published buildenv).
 : "${BUILDENV_URL:=https://downloads.mixxx.org/dependencies/${BUILDENV_BRANCH}/Linux/${BUILDENV_NAME}.zip}"
-MIXXX_ROOT="$(mixxx_realpath "$(dirname "$THIS_SCRIPT_NAME")/..")"
+MUXXX_ROOT="$(muxxx_realpath "$(dirname "$THIS_SCRIPT_NAME")/..")"
 
-[ -z "$BUILDENV_BASEPATH" ] && BUILDENV_BASEPATH="${MIXXX_ROOT}/buildenv"
+[ -z "$BUILDENV_BASEPATH" ] && BUILDENV_BASEPATH="${MUXXX_ROOT}/buildenv"
 
 case "$1" in
     name)
@@ -109,10 +109,10 @@ case "$1" in
         BUILDENV_PATH="${BUILDENV_BASEPATH}/${BUILDENV_NAME}"
 
         # vcpkg.cmake is at BUILDENV_PATH/scripts/buildsystems/, matching the
-        # macos/android buildenv pattern.  Export the full variable set so a
+        # macos buildenv pattern.  Export the full variable set so a
         # child cmake process sees BUILDENV_URL too — it gates the buildenv
         # download in CMakeLists.txt — and VCPKG_TARGET_TRIPLET.
-        export MIXXX_VCPKG_ROOT="${BUILDENV_PATH}"
+        export MUXXX_VCPKG_ROOT="${BUILDENV_PATH}"
         export BUILDENV_NAME="${BUILDENV_NAME}"
         export BUILDENV_BASEPATH="${BUILDENV_BASEPATH}"
         export BUILDENV_URL="${BUILDENV_URL}"
@@ -215,9 +215,9 @@ case "$1" in
                 freetype \
                 alsa-lib \
                 jack-audio-connection-kit \
-                || { echo "ERROR: Failed to install AppImage system packages"; _mixxx_fail; return $?; }
+                || { echo "ERROR: Failed to install AppImage system packages"; _muxxx_fail; return $?; }
             # The gcc-toolset-12 toolchain provides the compiler used for the
-            # buildenv; enable it so mixxx is compiled with the same one.  In
+            # buildenv; enable it so muxxx is compiled with the same one.  In
             # CI the script runs as a child process, so persist the toolchain
             # PATH/LD_LIBRARY_PATH into GITHUB_ENV for the later build steps.
             # shellcheck disable=SC1091
@@ -334,7 +334,7 @@ case "$1" in
                 ;;
             *)
                 echo "ERROR: Unsupported architecture for appimagetool: ${HOST_ARCH}"
-                _mixxx_fail
+                _muxxx_fail
                 return $?
                 ;;
         esac
@@ -342,18 +342,18 @@ case "$1" in
         $SUDO curl -fsSL --connect-timeout 15 --max-time 120 \
             -o /usr/local/bin/appimagetool \
             "${APPIMAGETOOL_URL}" \
-            || { echo "ERROR: Failed to download appimagetool"; _mixxx_fail; return $?; }
+            || { echo "ERROR: Failed to download appimagetool"; _muxxx_fail; return $?; }
         echo "${APPIMAGETOOL_SHA256}  /usr/local/bin/appimagetool" | sha256sum -c - \
-            || { echo "ERROR: appimagetool SHA-256 mismatch"; _mixxx_fail; return $?; }
+            || { echo "ERROR: appimagetool SHA-256 mismatch"; _muxxx_fail; return $?; }
         $SUDO chmod +x /usr/local/bin/appimagetool \
-            || { echo "ERROR: Failed to make appimagetool executable"; _mixxx_fail; return $?; }
+            || { echo "ERROR: Failed to make appimagetool executable"; _muxxx_fail; return $?; }
 
         echo_exported_variables() {
             echo "BUILDENV_NAME=${BUILDENV_NAME}"
             echo "BUILDENV_BASEPATH=${BUILDENV_BASEPATH}"
             echo "BUILDENV_URL=${BUILDENV_URL}"
             echo "BUILDENV_SHA256=${BUILDENV_SHA256}"
-            echo "MIXXX_VCPKG_ROOT=${MIXXX_VCPKG_ROOT}"
+            echo "MUXXX_VCPKG_ROOT=${MUXXX_VCPKG_ROOT}"
             echo "VCPKG_TARGET_TRIPLET=${VCPKG_TARGET_TRIPLET}"
             echo "CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}"
             # The CPack AppImage generator runs appimagetool (itself an
@@ -368,8 +368,8 @@ case "$1" in
             echo ""
             echo "Exported environment variables:"
             echo_exported_variables
-            echo "You can now configure, build and package the Mixxx AppImage in an EMPTY build directory via:"
-            echo "cmake -DCMAKE_TOOLCHAIN_FILE=${MIXXX_VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake -DCPACK_GENERATOR=AppImage ${MIXXX_ROOT}"
+            echo "You can now configure, build and package the Muxxx AppImage in an EMPTY build directory via:"
+            echo "cmake -DCMAKE_TOOLCHAIN_FILE=${MUXXX_VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake -DCPACK_GENERATOR=AppImage ${MUXXX_ROOT}"
             echo "cmake --build ."
             echo "cpack"
         fi

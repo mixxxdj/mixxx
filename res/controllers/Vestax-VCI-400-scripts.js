@@ -2,7 +2,7 @@
 /*      Vestax VCI-400 MIDI controller script v2.00             */
 /*   Copyright (C) 2011-2014, Owen Williams, Tobias Rafreider   */
 /*      but feel free to tweak this to your heart's content!    */
-/*      For Mixxx version 1.12                                  */
+/*      For Muxxx version 1.12                                  */
 /****************************************************************/
 
 
@@ -296,7 +296,7 @@ VestaxVCI400.Deck.prototype.onVuMeterChanged = function(value, group, key) {
 };
 
 /*
- * This is called when Mixxx notifies us that a button state has changed
+ * This is called when Muxxx notifies us that a button state has changed
  * via engine.connect.
  */
 VestaxVCI400.Deck.prototype.onHotCue1Changed = function(value, group, key) {
@@ -415,7 +415,7 @@ VestaxVCI400.Deck.prototype.onToggleLightsChanged = function(value, group, key) 
 };
 
 /*
- * This is called when Mixxx notifies us that a button state has changed
+ * This is called when Muxxx notifies us that a button state has changed
  * via engine.connect.
  */
 VestaxVCI400.Deck.prototype.onHotCueChanged = function(button, value) {
@@ -480,7 +480,7 @@ VestaxVCI400.Deck.prototype.init = function() {
     engine.connectControl(this.group, "keylock", "VestaxVCI400.Decks."+this.deckIdentifier+".onToggleLightsChanged");
 };
 
-// Add buttons to individual decks.  The handlers here are not connected to the Mixxx engine.
+// Add buttons to individual decks.  The handlers here are not connected to the Muxxx engine.
 // Another function that takes a standard channel/control/value/status/group argument needs to be
 // created and then hand off to these handlers.
 
@@ -563,7 +563,7 @@ VestaxVCI400.otherSoundcard = function (channel, control, value, status, group) 
         }
         // I think there is a bug in the VCI400 that causes the master vu meters to always be
         // linked to the 400's sound card, so if we try to drive the meters ourselves we get strobing.
-        // Therefore we can't drive the VU Meters with Mixxx in a way that looks good.
+        // Therefore we can't drive the VU Meters with Muxxx in a way that looks good.
         // See: http://help.vestax.co.jp/en/detail.php?id=459&id_page_url=396
         //VestaxVCI400.enableMasterVu = !VestaxVCI400.enableMasterVu;
     }

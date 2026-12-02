@@ -36,14 +36,14 @@ class TrackAnalysisScheduler : public QObject {
     static Pointer createInstance(
             std::unique_ptr<const TrackAnalysisSchedulerEnvironment> pEnvironment,
             int numWorkerThreads,
-            const mixxx::DbConnectionPoolPtr& pDbConnectionPool,
+            const muxxx::DbConnectionPoolPtr& pDbConnectionPool,
             const UserSettingsPointer& pConfig,
             AnalyzerModeFlags modeFlags);
 
     /*private*/ TrackAnalysisScheduler(
             std::unique_ptr<const TrackAnalysisSchedulerEnvironment> pEnvironment,
             int numWorkerThreads,
-            const mixxx::DbConnectionPoolPtr& pDbConnectionPool,
+            const muxxx::DbConnectionPoolPtr& pDbConnectionPool,
             const UserSettingsPointer& pUserSettings,
             AnalyzerModeFlags modeFlags);
     ~TrackAnalysisScheduler() override;

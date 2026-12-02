@@ -7,7 +7,7 @@
 
 #include "util/battery/battery.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlBatteryProxy : public QObject {
@@ -44,4 +44,4 @@ class QmlBatteryProxy : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

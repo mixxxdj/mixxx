@@ -27,7 +27,7 @@
 #include "util/assert.h"
 #include "util/db/dbconnectionpooled.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 namespace {
@@ -35,7 +35,7 @@ const ConfigKey kHotcueDefaultColorIndexConfigKey("[Controls]", "HotcueDefaultCo
 const ConfigKey kLoopDefaultColorIndexConfigKey("[Controls]", "LoopDefaultColorIndex");
 const ConfigKey kJumpDefaultColorIndexConfigKey("[Controls]", "jump_default_color_index");
 
-constexpr mixxx::audio::FrameDiff_t kMinimumAudibleLoopSizeFrames = 150;
+constexpr muxxx::audio::FrameDiff_t kMinimumAudibleLoopSizeFrames = 150;
 
 CuePointer findDeckHotcue(QmlTrackProxy* track, int hotcueNumber) {
     if (!track || !track->internal() || hotcueNumber <= 0) {
@@ -44,21 +44,21 @@ CuePointer findDeckHotcue(QmlTrackProxy* track, int hotcueNumber) {
     return track->internal()->findHotcueByIndex(hotcueNumber - 1);
 }
 
-int defaultColorIndexForType(UserSettingsPointer pConfig, mixxx::CueType cueType) {
+int defaultColorIndexForType(UserSettingsPointer pConfig, muxxx::CueType cueType) {
     switch (cueType) {
-    case mixxx::CueType::Loop:
+    case muxxx::CueType::Loop:
         return pConfig->getValue(kLoopDefaultColorIndexConfigKey, -1);
-    case mixxx::CueType::Jump:
+    case muxxx::CueType::Jump:
         return pConfig->getValue(kJumpDefaultColorIndexConfigKey, -1);
     default:
         return pConfig->getValue(kHotcueDefaultColorIndexConfigKey, -1);
     }
 }
 
-mixxx::RgbColor defaultColorForType(
+muxxx::RgbColor defaultColorForType(
         UserSettingsPointer pConfig,
         const ColorPalette& palette,
-        mixxx::CueType cueType) {
+        muxxx::CueType cueType) {
     const int colorIndex = defaultColorIndexForType(pConfig, cueType);
     return (colorIndex < 0 || colorIndex >= palette.size())
             ? palette.defaultColor()
@@ -68,14 +68,14 @@ mixxx::RgbColor defaultColorForType(
 void updateCueTypeAndColorIfDefault(
         UserSettingsPointer pConfig,
         const CuePointer& pCue,
-        mixxx::CueType newType) {
+        muxxx::CueType newType) {
     VERIFY_OR_DEBUG_ASSERT(pConfig && pCue) {
         return;
     }
 
     ColorPaletteSettings colorPaletteSettings(pConfig);
     const ColorPalette palette = colorPaletteSettings.getHotcueColorPalette();
-    const mixxx::RgbColor oldDefaultColor =
+    const muxxx::RgbColor oldDefaultColor =
             defaultColorForType(pConfig, palette, pCue->getType());
     const bool cueUsesOldDefaultColor = pCue->getColor() == oldDefaultColor;
 
@@ -85,22 +85,22 @@ void updateCueTypeAndColorIfDefault(
     }
 }
 
-mixxx::audio::FramePos getCurrentPlayPositionWithQuantize(
+muxxx::audio::FramePos getCurrentPlayPositionWithQuantize(
         const TrackPointer& pTrack,
         const QString& group) {
     VERIFY_OR_DEBUG_ASSERT(pTrack) {
-        return mixxx::audio::kInvalidFramePos;
+        return muxxx::audio::kInvalidFramePos;
     }
 
     const double trackSamples = ControlObject::get(
             ConfigKey(group, QStringLiteral("track_samples")));
-    auto position = mixxx::audio::FramePos::fromEngineSamplePos(
+    auto position = muxxx::audio::FramePos::fromEngineSamplePos(
             ControlObject::get(ConfigKey(group, QStringLiteral("playposition"))) *
             trackSamples);
-    const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+    const muxxx::BeatsPointer pBeats = pTrack->getBeats();
     if (ControlObject::get(ConfigKey(group, QStringLiteral("quantize"))) > 0 && pBeats) {
-        mixxx::audio::FramePos nextBeatPosition;
-        mixxx::audio::FramePos prevBeatPosition;
+        muxxx::audio::FramePos nextBeatPosition;
+        muxxx::audio::FramePos prevBeatPosition;
         pBeats->findPrevNextBeats(position, &prevBeatPosition, &nextBeatPosition, false);
         return (nextBeatPosition - position > position - prevBeatPosition)
                 ? prevBeatPosition
@@ -183,15 +183,15 @@ QmlLibraryProxy::QmlLibraryProxy(QObject* parent)
     connect(s_pLibrary.get(),
             &Library::exportLibrary,
             m_pLibraryExporter.get(),
-            &mixxx::LibraryExporter::slotRequestExport);
+            &muxxx::LibraryExporter::slotRequestExport);
     connect(s_pLibrary.get(),
             &Library::exportCrate,
             m_pLibraryExporter.get(),
-            &mixxx::LibraryExporter::slotRequestExportWithInitialCrate);
+            &muxxx::LibraryExporter::slotRequestExportWithInitialCrate);
     connect(s_pLibrary.get(),
             &Library::exportPlaylist,
             m_pLibraryExporter.get(),
-            &mixxx::LibraryExporter::slotRequestExportWithInitialPlaylist);
+            &muxxx::LibraryExporter::slotRequestExportWithInitialPlaylist);
 #endif
 }
 
@@ -204,7 +204,7 @@ void QmlLibraryProxy::refreshWaveformCacheDiskUsage() {
 
     AnalysisDao analysisDao(QmlConfigProxy::get());
     const QSqlDatabase dbConnection =
-            mixxx::DbConnectionPooled(s_pLibrary->dbConnectionPool());
+            muxxx::DbConnectionPooled(s_pLibrary->dbConnectionPool());
     const size_t byteCount =
             analysisDao.getDiskUsageInBytes(
                     dbConnection, AnalysisDao::TYPE_WAVEFORM) +
@@ -226,7 +226,7 @@ bool QmlLibraryProxy::clearCachedWaveforms() {
 
     AnalysisDao analysisDao(QmlConfigProxy::get());
     const QSqlDatabase dbConnection =
-            mixxx::DbConnectionPooled(s_pLibrary->dbConnectionPool());
+            muxxx::DbConnectionPooled(s_pLibrary->dbConnectionPool());
     const bool waveformDeleted = analysisDao.deleteAnalysesByType(
             dbConnection, AnalysisDao::TYPE_WAVEFORM);
     const bool summaryDeleted = analysisDao.deleteAnalysesByType(
@@ -244,7 +244,7 @@ void QmlLibraryProxy::deliverPendingLibraryScanSummary() {
     const UserSettingsPointer pConfig = QmlConfigProxy::get();
     if (!pConfig ||
             !pConfig->getValue<bool>(
-                    mixxx::library::prefs::kShowScanSummaryConfigKey, true)) {
+                    muxxx::library::prefs::kShowScanSummaryConfigKey, true)) {
         return;
     }
     if (result.autoscan &&
@@ -408,15 +408,15 @@ bool QmlLibraryProxy::setDeckHotcueType(
 
     const TrackPointer pTrack = track->internal();
     if (action == QStringLiteral("standard")) {
-        if (pCue->getType() != mixxx::CueType::HotCue) {
-            updateCueTypeAndColorIfDefault(pConfig, pCue, mixxx::CueType::HotCue);
+        if (pCue->getType() != muxxx::CueType::HotCue) {
+            updateCueTypeAndColorIfDefault(pConfig, pCue, muxxx::CueType::HotCue);
         }
         return true;
     }
 
     if (action == QStringLiteral("loop-auto")) {
         Cue::StartAndEndPositions cueStartEnd = pCue->getStartAndEndPosition();
-        if (pCue->getType() == mixxx::CueType::Jump) {
+        if (pCue->getType() == muxxx::CueType::Jump) {
             const auto endPosition = cueStartEnd.endPosition;
             if (cueStartEnd.endPosition < cueStartEnd.startPosition) {
                 cueStartEnd.endPosition = cueStartEnd.startPosition;
@@ -428,7 +428,7 @@ bool QmlLibraryProxy::setDeckHotcueType(
                 cueStartEnd.endPosition <= cueStartEnd.startPosition) {
             const double beatloopSize = ControlObject::get(
                     ConfigKey(group, QStringLiteral("beatloop_size")));
-            const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+            const muxxx::BeatsPointer pBeats = pTrack->getBeats();
             if (beatloopSize <= 0 || !pBeats) {
                 return false;
             }
@@ -439,12 +439,12 @@ bool QmlLibraryProxy::setDeckHotcueType(
             }
             pCue->setEndPosition(position);
         }
-        updateCueTypeAndColorIfDefault(pConfig, pCue, mixxx::CueType::Loop);
+        updateCueTypeAndColorIfDefault(pConfig, pCue, muxxx::CueType::Loop);
         return true;
     }
 
     if (action == QStringLiteral("loop-manual")) {
-        if (pCue->getType() == mixxx::CueType::Jump &&
+        if (pCue->getType() == muxxx::CueType::Jump &&
                 pCue->getPosition() > pCue->getEndPosition()) {
             Cue::StartAndEndPositions cueStartEnd = pCue->getStartAndEndPosition();
             const auto endPosition = cueStartEnd.endPosition;
@@ -457,14 +457,14 @@ bool QmlLibraryProxy::setDeckHotcueType(
             return false;
         }
         pCue->setEndPosition(newPosition);
-        updateCueTypeAndColorIfDefault(pConfig, pCue, mixxx::CueType::Loop);
+        updateCueTypeAndColorIfDefault(pConfig, pCue, muxxx::CueType::Loop);
         return true;
     }
 
     if (action == QStringLiteral("jump-auto")) {
         Cue::StartAndEndPositions cueStartEnd = pCue->getStartAndEndPosition();
-        if (pCue->getType() == mixxx::CueType::Loop ||
-                pCue->getType() == mixxx::CueType::Jump) {
+        if (pCue->getType() == muxxx::CueType::Loop ||
+                pCue->getType() == muxxx::CueType::Jump) {
             const auto endPosition = cueStartEnd.endPosition;
             cueStartEnd.endPosition = cueStartEnd.startPosition;
             cueStartEnd.startPosition = endPosition;
@@ -478,7 +478,7 @@ bool QmlLibraryProxy::setDeckHotcueType(
             cueStartEnd.endPosition = newPosition;
         }
         pCue->setStartAndEndPosition(cueStartEnd.startPosition, cueStartEnd.endPosition);
-        updateCueTypeAndColorIfDefault(pConfig, pCue, mixxx::CueType::Jump);
+        updateCueTypeAndColorIfDefault(pConfig, pCue, muxxx::CueType::Jump);
         return true;
     }
 
@@ -490,7 +490,7 @@ bool QmlLibraryProxy::setDeckHotcueType(
         }
         cueStartEnd.endPosition = newPosition;
         pCue->setStartAndEndPosition(cueStartEnd.startPosition, cueStartEnd.endPosition);
-        updateCueTypeAndColorIfDefault(pConfig, pCue, mixxx::CueType::Jump);
+        updateCueTypeAndColorIfDefault(pConfig, pCue, muxxx::CueType::Jump);
         return true;
     }
 
@@ -506,7 +506,7 @@ QmlLibraryProxy::JumpDirection QmlLibraryProxy::deckHotcueJumpDirection(
         return JumpDirection::Impossible;
     }
 
-    if (pCue->getType() == mixxx::CueType::HotCue) {
+    if (pCue->getType() == muxxx::CueType::HotCue) {
         const Cue::StartAndEndPositions cueStartEnd = pCue->getStartAndEndPosition();
         auto newPosition = cueStartEnd.endPosition;
         if (!newPosition.isValid()) {
@@ -522,7 +522,7 @@ QmlLibraryProxy::JumpDirection QmlLibraryProxy::deckHotcueJumpDirection(
                 : JumpDirection::Backward;
     }
 
-    const bool isForward = pCue->getType() != mixxx::CueType::Jump ||
+    const bool isForward = pCue->getType() != muxxx::CueType::Jump ||
             pCue->getPosition() > pCue->getEndPosition();
     return isForward ? JumpDirection::Forward : JumpDirection::Backward;
 }
@@ -532,9 +532,9 @@ void QmlLibraryProxy::cleanupDeckHotcuePopup(
         int hotcueNumber) {
     const CuePointer pCue = findDeckHotcue(track, hotcueNumber);
     if (pCue &&
-            pCue->getType() == mixxx::CueType::HotCue &&
+            pCue->getType() == muxxx::CueType::HotCue &&
             pCue->getEndPosition().isValid()) {
-        pCue->setEndPosition(mixxx::audio::FramePos());
+        pCue->setEndPosition(muxxx::audio::FramePos());
     }
 }
 
@@ -563,7 +563,7 @@ QmlLibraryProxy::AddResult QmlLibraryProxy::addSource(
     Sandbox::createSecurityTokenForDir(directory);
     return static_cast<QmlLibraryProxy::AddResult>(
             s_pLibrary->trackCollectionManager()->addDirectory(
-                    mixxx::FileInfo(newPath.toLocalFile())));
+                    muxxx::FileInfo(newPath.toLocalFile())));
 }
 
 QmlLibraryProxy::RemoveResult QmlLibraryProxy::removeSource(
@@ -575,7 +575,7 @@ QmlLibraryProxy::RemoveResult QmlLibraryProxy::removeSource(
 
     DirectoryDAO::RemoveResult result =
             s_pLibrary->trackCollectionManager()->removeDirectory(
-                    mixxx::FileInfo(oldPath.toLocalFile()));
+                    muxxx::FileInfo(oldPath.toLocalFile()));
     if (result != DirectoryDAO::RemoveResult::Ok) {
         return static_cast<QmlLibraryProxy::RemoveResult>(result);
     }
@@ -642,4 +642,4 @@ void QmlLibraryProxy::sources_clear(QQmlListProperty<QmlLibrarySource>*) {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

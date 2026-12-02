@@ -3,7 +3,7 @@
 #include "util/assert.h"
 #include "util/math.h"
 
-namespace mixxx {
+namespace muxxx {
 
 cache_key_t cacheKeyFromMessageDigest(const QByteArray& messageDigest) {
     cache_key_t key = invalidCacheKey();
@@ -35,4 +35,4 @@ cache_key_t cacheKeyFromMessageDigest(const QByteArray& messageDigest) {
     return key;
 }
 
-} // namespace mixxx
+} // namespace muxxx

@@ -66,7 +66,7 @@ class WLibraryTableView : public QTableView, public virtual LibraryView {
     void loadTrackToPlayer(TrackPointer pTrack,
             const QString& group,
 #ifdef __STEM__
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
 #endif
             bool play = false);
     void trackSelected(TrackPointer pTrack);

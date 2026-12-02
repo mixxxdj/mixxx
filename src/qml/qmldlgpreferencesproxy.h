@@ -5,7 +5,7 @@
 #include <QQmlEngine>
 #include <memory>
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlDlgPreferencesProxy : public QObject {
@@ -28,4 +28,4 @@ class QmlDlgPreferencesProxy : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

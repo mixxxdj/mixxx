@@ -49,7 +49,7 @@ BrowseFeature::BrowseFeature(
           m_browseModel(this,
                   pLibrary->trackCollectionManager(),
                   pRecordingManager,
-                  "mixxx.db.model.browse"),
+                  "muxxx.db.model.browse"),
           m_proxyModel(&m_browseModel, true),
           m_pSidebarModel(new FolderTreeModel(this)) {
     connect(&m_browseModel,
@@ -313,12 +313,12 @@ void BrowseFeature::activateChild(const QModelIndex& index) {
     } else {
         // Open a security token for this path and if we do not have access, ask
         // for it.
-        auto dirInfo = mixxx::FileInfo(path);
-        auto dirAccess = mixxx::FileAccess(dirInfo);
+        auto dirInfo = muxxx::FileInfo(path);
+        auto dirAccess = muxxx::FileAccess(dirInfo);
         if (!dirAccess.isReadable()) {
             if (Sandbox::askForAccess(&dirInfo)) {
                 // Re-create to get a new token.
-                dirAccess = mixxx::FileAccess(dirInfo);
+                dirAccess = muxxx::FileAccess(dirInfo);
             } else {
                 // TODO(rryan): Activate an info page about sandboxing?
                 return;
@@ -490,7 +490,7 @@ std::vector<std::unique_ptr<TreeItem>> BrowseFeature::getChildDirectoryItems(
     }
     // we assume that the path refers to a folder in the file system
     // populate children
-    const auto dirAccess = mixxx::FileAccess(mixxx::FileInfo(path));
+    const auto dirAccess = muxxx::FileAccess(muxxx::FileInfo(path));
 
     QFileInfoList all = dirAccess.info().toQDir().entryInfoList(
             QDir::Dirs | QDir::NoDotAndDotDot);
@@ -520,7 +520,7 @@ QString BrowseFeature::getRootViewHtml() const {
             " from folders on your hard disk and external devices.");
     const QString browseDetails = tr(
                                           "It shows the data from the file tags, not track data"
-                                          " from your Mixxx library like other track views.") +
+                                          " from your Muxxx library like other track views.") +
             "<br><br>" +
             tr("If you load a track file from here, it will be added to your library.");
 
@@ -577,7 +577,7 @@ QStringList BrowseFeature::getDefaultQuickLinks() const {
     const auto rootDirs = m_pLibrary->trackCollectionManager()
                                   ->internalCollection()
                                   ->loadRootDirs();
-    for (mixxx::FileInfo fileInfo : rootDirs) {
+    for (muxxx::FileInfo fileInfo : rootDirs) {
         // Skip directories we don't have permission to.
         if (!Sandbox::canAccess(&fileInfo)) {
             continue;

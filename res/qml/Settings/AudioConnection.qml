@@ -147,7 +147,7 @@ Item {
         antialiasing: true
         layer.enabled: true
 
-        // FIXME: This is causing GL glitched in Android
+        // FIXME: This is causing GL glitches on some platforms
         // layer.samples: 16
         // layer.textureMirroring: ShaderEffectSource.MirrorHorizontally
         ShapePath {

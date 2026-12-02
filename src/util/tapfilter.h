@@ -11,7 +11,7 @@
 class TapFilter : public QObject {
     Q_OBJECT
   public:
-    TapFilter(QObject *pParent, int filterLength, mixxx::Duration maxInterval);
+    TapFilter(QObject *pParent, int filterLength, muxxx::Duration maxInterval);
     virtual ~TapFilter();
 
   public slots:
@@ -23,6 +23,6 @@ class TapFilter : public QObject {
   private:
     PerformanceTimer m_timer;
     MovingInterquartileMean m_mean;
-    mixxx::Duration m_maxInterval;
+    muxxx::Duration m_maxInterval;
     QMutex m_mutex;
 };

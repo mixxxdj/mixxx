@@ -5,7 +5,7 @@
 
 #include "controllers/midi/portmidicontroller.h"
 #include "controllers/midi/portmididevice.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 using ::testing::_;
 using ::testing::DoAll;
@@ -37,8 +37,8 @@ class MockPortMidiController : public PortMidiController {
     }
 
     MOCK_METHOD4(receivedShortMessage,
-            void(unsigned char, unsigned char, unsigned char, mixxx::Duration));
-    MOCK_METHOD2(receive, void(const QByteArray&, mixxx::Duration));
+            void(unsigned char, unsigned char, unsigned char, muxxx::Duration));
+    MOCK_METHOD2(receive, void(const QByteArray&, muxxx::Duration));
 
     // These tests are unrelated to scripting.
     MOCK_METHOD0(startEngine, void());
@@ -61,7 +61,7 @@ class MockPortMidiDevice : public PortMidiDevice {
     MOCK_METHOD1(writeSysEx, PmError(unsigned char*));
 };
 
-class PortMidiControllerTest : public MixxxTest {
+class PortMidiControllerTest : public MuxxxTest {
   protected:
     PortMidiControllerTest()
             : m_mockInput(new MockPortMidiDevice(&m_inputDeviceInfo, 0)),
@@ -129,7 +129,7 @@ TEST_F(PortMidiControllerTest, OpenClose) {
     Sequence input;
     ON_CALL(*m_mockInput, isOpen())
             .WillByDefault(Return(false));
-    EXPECT_CALL(*m_mockInput, openInput(MIXXX_PORTMIDI_BUFFER_LEN))
+    EXPECT_CALL(*m_mockInput, openInput(MUXXX_PORTMIDI_BUFFER_LEN))
             .InSequence(input)
             .WillOnce(Return(pmNoError));
     EXPECT_CALL(*m_mockInput, isOpen())

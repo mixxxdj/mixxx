@@ -139,7 +139,7 @@ void WVuMeterBase::setPeak(double parameter) {
     }
 }
 
-void WVuMeterBase::updateState(mixxx::Duration elapsed) {
+void WVuMeterBase::updateState(muxxx::Duration elapsed) {
     double msecsElapsed = elapsed.toDoubleMillis();
     // If we're holding at a peak then don't update anything
     m_dPeakHoldCountdownMs -= msecsElapsed;
@@ -170,7 +170,7 @@ void WVuMeterBase::showEvent(QShowEvent* e) {
     Q_UNUSED(e);
     WGLWidget::showEvent(e);
     // Find the base color recursively in parent widget.
-    m_qBgColor = mixxx::widgethelper::findBaseColor(this);
+    m_qBgColor = muxxx::widgethelper::findBaseColor(this);
     // Force a rerender when exposed (needed when using QOpenGL)
     // 2 pendings renders, in case we have triple buffering
     m_iPendingRenders = 2;

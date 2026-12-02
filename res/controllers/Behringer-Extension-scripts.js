@@ -1,5 +1,5 @@
 /**
- * Additional JS components for Mixxx
+ * Additional JS components for Muxxx
  */
 (function(global) {
 
@@ -122,8 +122,8 @@
         /*
          * Math.round() is important to keep input and output in sync.
          * Example:
-         * - Mixxx receives input value 35 and calculates input parameter (35 / 127) == 0.27559
-         * - Mixxx sends output value of 0.27559
+         * - Muxxx receives input value 35 and calculates input parameter (35 / 127) == 0.27559
+         * - Muxxx sends output value of 0.27559
          * - Component.outScaleValue(0.27559) = 0.27559 * 127 = 34.99
          * - Without round, 34 is sent to the controller.
          */
@@ -218,7 +218,7 @@
     });
 
     /**
-     * A button with configurable Mixxx control values for `on` and `off`.
+     * A button with configurable Muxxx control values for `on` and `off`.
      *
      * @constructor
      * @extends {components.Button}
@@ -426,9 +426,9 @@
      * This component supports an optional relative mode as an alternative to
      * dealing with soft takeover. To use it, set the `relative` property to
      * `true` in the options object for the constructor. In this mode, moving
-     * the Pot will adjust the Mixxx Control relative to its current value.
-     * Holding shift and moving the encoder will not affect the Mixxx Control.
-     * This allows the user to continue adjusting the Mixxx Control after
+     * the Pot will adjust the Muxxx Control relative to its current value.
+     * Holding shift and moving the encoder will not affect the Muxxx Control.
+     * This allows the user to continue adjusting the Muxxx Control after
      * the encoder has reached the end of its physical range.
      *
      * @constructor
@@ -1209,8 +1209,8 @@
      *
      *     configuration
      *     |
-     *     +- init: (optional) A function that is called when Mixxx is started
-     *     +- shutdown: (optional) A function that is called when Mixxx is shutting down
+     *     +- init: (optional) A function that is called when Muxxx is started
+     *     +- shutdown: (optional) A function that is called when Muxxx is shutting down
      *     |
      *     +- throttleDelay (optional): A positive number (in ms) that is used to slow down the
      *     |                            initialization of the controller; this option is useful if
@@ -1305,7 +1305,7 @@
 
         /**
          * Initialize the controller mapping.
-         * This function is called by Mixxx on startup.
+         * This function is called by Muxxx on startup.
          *
          * @param {string} controllerId Controller-ID
          * @param {boolean} debug Is the application in debug mode?
@@ -1342,7 +1342,7 @@
 
         /**
          * Shutdown the controller mapping.
-         * This function is called by Mixxx on shutdown.
+         * This function is called by Muxxx on shutdown.
          *
          * @public
          */

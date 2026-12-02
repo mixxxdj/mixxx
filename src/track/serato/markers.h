@@ -11,7 +11,7 @@
 #include "track/taglib/trackmetadata_file.h"
 #include "util/types.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class SeratoMarkersEntry;
 typedef std::shared_ptr<SeratoMarkersEntry> SeratoMarkersEntryPointer;
@@ -202,7 +202,7 @@ inline QDebug operator<<(QDebug dbg, const SeratoMarkers& arg) {
     return dbg << "entries =" << arg.getEntries().length();
 }
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_TYPEINFO(mixxx::SeratoMarkers, Q_MOVABLE_TYPE);
-Q_DECLARE_METATYPE(mixxx::SeratoMarkers)
+Q_DECLARE_TYPEINFO(muxxx::SeratoMarkers, Q_MOVABLE_TYPE);
+Q_DECLARE_METATYPE(muxxx::SeratoMarkers)

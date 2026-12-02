@@ -83,7 +83,7 @@ DlgPrefBeats::~DlgPrefBeats() {
 }
 
 QUrl DlgPrefBeats::helpUrl() const {
-    return QUrl(MIXXX_MANUAL_BEATS_URL);
+    return QUrl(MUXXX_MANUAL_BEATS_URL);
 }
 
 void DlgPrefBeats::slotResetToDefaults() {

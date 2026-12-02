@@ -3,7 +3,7 @@
 #include "audio/signalinfo.h"
 #include "util/duration.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace audio {
 
@@ -13,9 +13,9 @@ namespace audio {
 // that is known upfront!
 class StreamInfo final {
     // Properties
-    MIXXX_DECL_PROPERTY(SignalInfo, signalInfo, SignalInfo)
-    MIXXX_DECL_PROPERTY(Bitrate, bitrate, Bitrate)
-    MIXXX_DECL_PROPERTY(Duration, duration, Duration)
+    MUXXX_DECL_PROPERTY(SignalInfo, signalInfo, SignalInfo)
+    MUXXX_DECL_PROPERTY(Bitrate, bitrate, Bitrate)
+    MUXXX_DECL_PROPERTY(Duration, duration, Duration)
 
   public:
     constexpr StreamInfo() = default;
@@ -59,6 +59,6 @@ QDebug operator<<(QDebug dbg, const StreamInfo& arg);
 
 } // namespace audio
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_METATYPE(mixxx::audio::StreamInfo)
+Q_DECLARE_METATYPE(muxxx::audio::StreamInfo)

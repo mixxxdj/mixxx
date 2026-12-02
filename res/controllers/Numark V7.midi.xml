@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-    <MixxxMIDIPreset schemaVersion="1" mixxxVersion="1.10.0+">
+    <MuxxxMIDIPreset schemaVersion="1" muxxxVersion="1.10.0+">
 	<info>
 		<name>Numark V7</name>
 		<author>Mike Bucceroni</author>
@@ -829,4 +829,4 @@
             </control>
         </controls>
 	</controller>
-h</MixxxMIDIPreset>
+h</MuxxxMIDIPreset>

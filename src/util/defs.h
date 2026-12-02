@@ -12,8 +12,8 @@
 // Max frames at 44.1kHz:     4096
 // Max frames at  192kHz: 4 * 4096
 //
-// TODO: Replace this with mixxx::AudioParameters::bufferSize()
-// Mixxx engine uses audio buffers up to ~80 ms. This is 8192 Frames @ 96 kHz
+// TODO: Replace this with muxxx::AudioParameters::bufferSize()
+// Muxxx engine uses audio buffers up to ~80 ms. This is 8192 Frames @ 96 kHz
 // see class SoundManagerConfig::AudioBufferSizeIndex
 // 96 kHz * 80 ms = 7680 -> 8192 (2^13)
 constexpr unsigned int kMaxEngineFrames = 8192;

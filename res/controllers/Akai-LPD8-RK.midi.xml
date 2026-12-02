@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxMIDIPreset mixxxVersion="1.10.1+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.10.1+" schemaVersion="1">
     <info>
         <name>Akai LPD8</name>
         <author>Rob K</author>
@@ -1296,4 +1296,4 @@
         </controls>
         <outputs/>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

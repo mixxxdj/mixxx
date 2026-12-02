@@ -13,8 +13,8 @@ class TrackRef;
 class RelocatedTrack;
 
 // This interface and base class enable to synchronize external
-// track collections with Mixxx. It provides methods that will
-// be invoked by Mixxx after tracks have been added, modified or
+// track collections with Muxxx. It provides methods that will
+// be invoked by Muxxx after tracks have been added, modified or
 // deleted in the internal track collection. It also notifies
 // external track collections if the metadata of a single track
 // has been saved. A track in the internal track collection always
@@ -25,7 +25,7 @@ class RelocatedTrack;
 // operation has been executed on the internal track collection.
 //
 // WARNING: External track collections MUST NOT modify the track
-// files while Mixxx is running to avoid file corruption caused by
+// files while Muxxx is running to avoid file corruption caused by
 // concurrent write access!
 class ExternalTrackCollection : public QObject {
 Q_OBJECT
@@ -49,7 +49,7 @@ Q_OBJECT
     // the external collection. Disconnecting might be performed
     // asynchronously as long as no new synchronization tasks
     // are accepted and if aborting this operation prematurely
-    // is safe, e.g. when shutting down Mixxx.
+    // is safe, e.g. when shutting down Muxxx.
     virtual void finishPendingTasksAndDisconnect() = 0;
 
     enum class ConnectionState {
@@ -109,7 +109,7 @@ Q_OBJECT
             ChangeHint changeHint) = 0;
 
     // Create the corresponding library feature (if desired) that will
-    // be hooked into the side pane in Mixxx.
+    // be hooked into the side pane in Muxxx.
     virtual LibraryFeature* newLibraryFeature(
             Library* /*library*/,
             UserSettingsPointer /*userSettings*/) {

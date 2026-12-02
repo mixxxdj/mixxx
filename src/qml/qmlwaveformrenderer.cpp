@@ -61,7 +61,7 @@ QString waveformMarkerErrorToString(
 }
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlWaveformRendererMark::QmlWaveformRendererMark()
@@ -72,7 +72,7 @@ QmlWaveformRendererMark::QmlWaveformRendererMark()
 
 QmlWaveformRendererFactory::Renderer QmlWaveformRendererEndOfTrack::create(
         WaveformWidgetRenderer* waveformWidget,
-        mixxx::qml::WaveformRendererSignalBaseOptions) const {
+        muxxx::qml::WaveformRendererSignalBaseOptions) const {
     auto pRenderer = std::make_unique<allshader::WaveformRendererEndOfTrack>(waveformWidget);
 
     pRenderer->setColor(m_color);
@@ -90,7 +90,7 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererEndOfTrack::create(
 
 QmlWaveformRendererFactory::Renderer QmlWaveformRendererPreroll::create(
         WaveformWidgetRenderer* waveformWidget,
-        mixxx::qml::WaveformRendererSignalBaseOptions options) const {
+        muxxx::qml::WaveformRendererSignalBaseOptions options) const {
     auto pRenderer = std::make_unique<allshader::WaveformRendererPreroll>(
             waveformWidget, m_position);
     pRenderer->setColor(m_color);
@@ -153,7 +153,7 @@ void QmlWaveformRendererSignal::setup(
 
 QmlWaveformRendererFactory::Renderer QmlWaveformRendererRGB::create(
         WaveformWidgetRenderer* waveformWidget,
-        mixxx::qml::WaveformRendererSignalBaseOptions options) const {
+        muxxx::qml::WaveformRendererSignalBaseOptions options) const {
     std::unique_ptr<rendergraph::BaseNode> pRenderer;
 
     if (options & allshader::WaveformRendererSignalBase::Option::HighDetail) {
@@ -175,7 +175,7 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererRGB::create(
 
 QmlWaveformRendererFactory::Renderer QmlWaveformRendererFiltered::create(
         WaveformWidgetRenderer* waveformWidget,
-        mixxx::qml::WaveformRendererSignalBaseOptions options) const {
+        muxxx::qml::WaveformRendererSignalBaseOptions options) const {
     std::unique_ptr<rendergraph::BaseNode> pRenderer;
 
     if (options & allshader::WaveformRendererSignalBase::Option::HighDetail) {
@@ -198,7 +198,7 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererFiltered::create(
 
 QmlWaveformRendererFactory::Renderer QmlWaveformRendererHSV::create(
         WaveformWidgetRenderer* waveformWidget,
-        mixxx::qml::WaveformRendererSignalBaseOptions options) const {
+        muxxx::qml::WaveformRendererSignalBaseOptions options) const {
     auto pRenderer = std::make_unique<allshader::WaveformRendererHSV>(
             waveformWidget, options);
 
@@ -242,7 +242,7 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererHSV::create(
 
 QmlWaveformRendererFactory::Renderer QmlWaveformRendererSimple::create(
         WaveformWidgetRenderer* waveformWidget,
-        mixxx::qml::WaveformRendererSignalBaseOptions options) const {
+        muxxx::qml::WaveformRendererSignalBaseOptions options) const {
     auto pRenderer = std::make_unique<allshader::WaveformRendererSimple>(
             waveformWidget, options);
 
@@ -271,7 +271,7 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererSimple::create(
 
 QmlWaveformRendererFactory::Renderer QmlWaveformRendererBeat::create(
         WaveformWidgetRenderer* waveformWidget,
-        mixxx::qml::WaveformRendererSignalBaseOptions options) const {
+        muxxx::qml::WaveformRendererSignalBaseOptions options) const {
     auto pRenderer = std::make_unique<allshader::WaveformRenderBeat>(
             waveformWidget, m_position);
     waveformWidget->setDisplayBeatGridAlpha(m_color.alphaF() * 100);
@@ -288,7 +288,7 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererBeat::create(
 
 QmlWaveformRendererFactory::Renderer QmlWaveformRendererMarkRange::create(
         WaveformWidgetRenderer* waveformWidget,
-        mixxx::qml::WaveformRendererSignalBaseOptions options) const {
+        muxxx::qml::WaveformRendererSignalBaseOptions options) const {
     auto pRenderer = std::make_unique<allshader::WaveformRenderMarkRange>(
             waveformWidget);
 
@@ -312,7 +312,7 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererMarkRange::create(
 #ifdef __STEM__
 QmlWaveformRendererFactory::Renderer QmlWaveformRendererStem::create(
         WaveformWidgetRenderer* waveformWidget,
-        mixxx::qml::WaveformRendererSignalBaseOptions options) const {
+        muxxx::qml::WaveformRendererSignalBaseOptions options) const {
     auto pRenderer = std::make_unique<allshader::WaveformRendererStem>(
             waveformWidget, m_position);
 
@@ -353,7 +353,7 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererStem::create(
 
 QmlWaveformRendererFactory::Renderer QmlWaveformRendererMark::create(
         WaveformWidgetRenderer* waveformWidget,
-        mixxx::qml::WaveformRendererSignalBaseOptions options) const {
+        muxxx::qml::WaveformRendererSignalBaseOptions options) const {
     VERIFY_OR_DEBUG_ASSERT(!!m_untilMark) {
         return QmlWaveformRendererFactory::Renderer{};
     }
@@ -480,4 +480,4 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererMark::create(
     return QmlWaveformRendererFactory::Renderer{pRenderer.get(), std::move(pRenderer)};
 }
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

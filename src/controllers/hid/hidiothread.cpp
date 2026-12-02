@@ -2,12 +2,7 @@
 
 #include <QMutexLocker>
 
-#ifdef __ANDROID__
-#include <android/log.h>
-#include <hidapi_libusb.h>
-#else
 #include <hidapi.h>
-#endif
 #include "moc_hidiothread.cpp"
 #include "util/assert.h"
 #include "util/runtimeloggingcategory.h"
@@ -35,7 +30,7 @@ QString loggingCategoryPrefix(const QString& deviceName) {
 } // namespace
 
 HidIoThread::HidIoThread(hid_device* pHidDevice,
-        const mixxx::hid::DeviceInfo& deviceInfo,
+        const muxxx::hid::DeviceInfo& deviceInfo,
         std::optional<bool> deviceUsesReportIds)
         : QThread(),
           m_deviceInfo(deviceInfo),
@@ -63,11 +58,6 @@ HidIoThread::HidIoThread(hid_device* pHidDevice,
 
 HidIoThread::~HidIoThread() {
     hid_close(m_pHidDevice);
-#ifdef Q_OS_ANDROID
-    if (m_androidConnection.isValid()) {
-        m_androidConnection.callMethod<void>("close");
-    }
-#endif
 }
 
 void HidIoThread::run() {
@@ -120,7 +110,7 @@ void HidIoThread::pollBufferedInputReports() {
                 qCWarning(m_logOutput)
                         << "Unable to read buffered HID InputReports from"
                         << m_deviceInfo.formatName() << ":"
-                        << mixxx::convertWCStringToQString(
+                        << muxxx::convertWCStringToQString(
                                    hid_error(m_pHidDevice),
                                    kMaxHidErrorMessageSize)
                         << "Note that, this message is only logged once and "
@@ -165,7 +155,7 @@ void HidIoThread::processInputReport(int bytesRead) {
     // This eexecute callback function in JavaScript mapping and print to stdout in case of --controllerDebug
     emit receive(QByteArray(reinterpret_cast<const char*>(pCurrentBuffer),
                          bytesRead),
-            mixxx::Time::elapsed());
+            muxxx::Time::elapsed());
 
     if (m_deviceUsesReportIds.has_value() && bytesRead > 0) {
         if (m_deviceUsesReportIds.value()) {
@@ -185,7 +175,7 @@ void HidIoThread::processInputReport(int bytesRead) {
 }
 
 QByteArray HidIoThread::getInputReport(quint8 reportID) {
-    auto startOfHidGetInputReport = mixxx::Time::elapsed();
+    auto startOfHidGetInputReport = muxxx::Time::elapsed();
     auto hidDeviceLock = QMutexLocker(&m_hidDeviceAndPollMutex);
 
     m_pPollData[m_pollingBufferIndex][0] = reportID;
@@ -199,7 +189,7 @@ QByteArray HidIoThread::getInputReport(quint8 reportID) {
                 << "getInputReport is unable to get data from"
                 << m_deviceInfo.formatName() << "serial #"
                 << m_deviceInfo.getSerialNumber() << ":"
-                << mixxx::convertWCStringToQString(
+                << muxxx::convertWCStringToQString(
                            hid_error(m_pHidDevice), kMaxHidErrorMessageSize);
         // Note, that the GetInputReport request is optional, according to the HID specification,
         // not all devices implement it.
@@ -221,7 +211,7 @@ QByteArray HidIoThread::getInputReport(quint8 reportID) {
                                    .toUpper()
                                    .rightJustified(2, QChar('0'))
                         << ") - Needed: "
-                        << (mixxx::Time::elapsed() - startOfHidGetInputReport)
+                        << (muxxx::Time::elapsed() - startOfHidGetInputReport)
                                    .formatMicrosWithUnit();
 
     return returnArray;
@@ -301,7 +291,7 @@ bool HidIoThread::sendNextCachedOutputReport() {
 
 void HidIoThread::sendFeatureReport(
         quint8 reportID, const QByteArray& reportData) {
-    auto startOfHidSendFeatureReport = mixxx::Time::elapsed();
+    auto startOfHidSendFeatureReport = muxxx::Time::elapsed();
     QByteArray dataArray;
     dataArray.reserve(kReportIdSize + reportData.size());
 
@@ -318,7 +308,7 @@ void HidIoThread::sendFeatureReport(
                 << "sendFeatureReport is unable to send data to"
                 << m_deviceInfo.formatName() << "serial #"
                 << m_deviceInfo.getSerialNumber() << ":"
-                << mixxx::convertWCStringToQString(
+                << muxxx::convertWCStringToQString(
                            hid_error(m_pHidDevice), kMaxHidErrorMessageSize);
         return;
     }
@@ -330,13 +320,13 @@ void HidIoThread::sendFeatureReport(
             << m_deviceInfo.formatName() << "serial #"
             << m_deviceInfo.getSerialNumber() << "(including report ID of"
             << reportID << ") - Needed: "
-            << (mixxx::Time::elapsed() - startOfHidSendFeatureReport)
+            << (muxxx::Time::elapsed() - startOfHidSendFeatureReport)
                        .formatMicrosWithUnit();
 }
 
 QByteArray HidIoThread::getFeatureReport(
         quint8 reportID) {
-    auto startOfHidGetFeatureReport = mixxx::Time::elapsed();
+    auto startOfHidGetFeatureReport = muxxx::Time::elapsed();
     unsigned char dataRead[kReportIdSize + kBufferSize];
     dataRead[0] = reportID;
 
@@ -352,7 +342,7 @@ QByteArray HidIoThread::getFeatureReport(
                 << "getFeatureReport is unable to get data from"
                 << m_deviceInfo.formatName() << "serial #"
                 << m_deviceInfo.getSerialNumber() << ":"
-                << mixxx::convertWCStringToQString(
+                << muxxx::convertWCStringToQString(
                            hid_error(m_pHidDevice), kMaxHidErrorMessageSize);
         return {};
     }
@@ -368,7 +358,7 @@ QByteArray HidIoThread::getFeatureReport(
                        .toUpper()
                        .rightJustified(2, QChar('0'))
             << ") - Needed: "
-            << (mixxx::Time::elapsed() - startOfHidGetFeatureReport)
+            << (muxxx::Time::elapsed() - startOfHidGetFeatureReport)
                        .formatMicrosWithUnit();
 
     // Convert array of bytes read in a JavaScript compatible return type.

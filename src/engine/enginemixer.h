@@ -121,7 +121,7 @@ class EngineMixer : public QObject, public AudioSource {
         }
         ChannelHandle m_handle;
         std::unique_ptr<EngineChannel> m_pChannel;
-        mixxx::SampleBuffer m_pBuffer;
+        muxxx::SampleBuffer m_pBuffer;
         std::unique_ptr<ControlObject> m_pVolumeControl;
         std::unique_ptr<ControlPushButton> m_pMuteControl;
         GroupFeatureState m_features;
@@ -192,7 +192,7 @@ class EngineMixer : public QObject, public AudioSource {
 
     enum class MicMonitorMode {
         // These are out of order with how they are listed in DlgPrefSound for backwards
-        // compatibility with Mixxx 2.0 user settings. In Mixxx 2.0, before the
+        // compatibility with Muxxx 2.0 user settings. In Muxxx 2.0, before the
         // booth output was added, this was a binary option without
         // the MainAndBooth mode.
         Main = 0,
@@ -245,7 +245,7 @@ class EngineMixer : public QObject, public AudioSource {
 
   protected:
     // The main buffer is protected so it can be accessed by test subclasses.
-    mixxx::SampleBuffer m_main;
+    muxxx::SampleBuffer m_main;
 
     // ControlObjects for switching off unnecessary processing
     // These are protected so tests can set them
@@ -283,20 +283,20 @@ class EngineMixer : public QObject, public AudioSource {
     QVarLengthArray<ChannelInfo*, kPreallocatedChannels> m_activeHeadphoneChannels;
     QVarLengthArray<ChannelInfo*, kPreallocatedChannels> m_activeTalkoverChannels;
 
-    mixxx::audio::SampleRate m_sampleRate;
+    muxxx::audio::SampleRate m_sampleRate;
 
     // Mixing buffers for each output.
-    std::array<mixxx::SampleBuffer, 3> m_outputBusBuffers;
-    mixxx::SampleBuffer m_booth;
-    mixxx::SampleBuffer m_head;
-    mixxx::SampleBuffer m_talkover;
-    mixxx::SampleBuffer m_talkoverHeadphones;
-    mixxx::SampleBuffer m_sidechainMix;
+    std::array<muxxx::SampleBuffer, 3> m_outputBusBuffers;
+    muxxx::SampleBuffer m_booth;
+    muxxx::SampleBuffer m_head;
+    muxxx::SampleBuffer m_talkover;
+    muxxx::SampleBuffer m_talkoverHeadphones;
+    muxxx::SampleBuffer m_sidechainMix;
     // Temporary buffers for ChannelMixer, used to rebuild the
     // post-fader mix of channels with sub-channels (stem decks): two areas of
     // kMaxEngineSamples samples, the first as a per-sub-channel work buffer
     // and the second as the mix buffer of the headphone pass.
-    mixxx::SampleBuffer m_channelMixerTempBuffer;
+    muxxx::SampleBuffer m_channelMixerTempBuffer;
 
     parented_ptr<EngineWorkerScheduler> m_pWorkerScheduler;
     std::unique_ptr<EngineSync> m_pEngineSync;

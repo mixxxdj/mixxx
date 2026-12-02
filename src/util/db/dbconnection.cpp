@@ -15,11 +15,11 @@
 // Originally from public domain code:
 // http://www.archivum.info/qt-interest@trolltech.com/2008-12/00584/Re-%28Qt-interest%29-Qt-Sqlite-UserDefinedFunction.html
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
-const mixxx::Logger kLogger("DbConnection");
+const muxxx::Logger kLogger("DbConnection");
 
 QSqlDatabase createDatabase(
         const DbConnection::Params& params,
@@ -179,7 +179,7 @@ const QChar kSqlLikeEscapeDefault = '\0';
 int sqliteStringCompareUTF16(void* pArg,
                              int len1, const void* data1,
                              int len2, const void* data2) {
-    const auto* pCollator = static_cast<mixxx::StringCollator*>(pArg);
+    const auto* pCollator = static_cast<muxxx::StringCollator*>(pArg);
     // Construct a QString without copy
     QString string1 = QString::fromRawData(static_cast<const QChar*>(data1),
                                            len1 / sizeof(QChar));
@@ -188,7 +188,7 @@ int sqliteStringCompareUTF16(void* pArg,
     return pCollator->compare(string1, string2);
 }
 
-const char kLexicographicalCollationFunc[] = "mixxxLexicographicalCollationFunc";
+const char kLexicographicalCollationFunc[] = "muxxxLexicographicalCollationFunc";
 
 // This implements the like() SQL function. This is used by the LIKE operator.
 // The SQL statement 'A LIKE B' is implemented as 'like(B, A)', and if there is
@@ -232,7 +232,7 @@ void sqliteLikeUtf8(sqlite3_context* context,
 
 #endif // __SQLITE3__
 
-bool initDatabase(const QSqlDatabase& database, mixxx::StringCollator* pCollator) {
+bool initDatabase(const QSqlDatabase& database, muxxx::StringCollator* pCollator) {
     DEBUG_ASSERT(database.isOpen());
 #ifdef __SQLITE3__
     QVariant v = database.driver()->handle();
@@ -405,4 +405,4 @@ QDebug operator<<(QDebug debug, const DbConnection& connection) {
             << connection.m_sqlDatabase;
 }
 
-} // namespace mixxx
+} // namespace muxxx

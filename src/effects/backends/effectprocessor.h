@@ -53,7 +53,7 @@
 /// relatively small compared to the additional code complexity.)
 class EffectState {
   public:
-    EffectState(const mixxx::EngineParameters& engineParameters) {
+    EffectState(const muxxx::EngineParameters& engineParameters) {
         // Subclasses should call engineParametersChanged here.
         Q_UNUSED(engineParameters);
     };
@@ -72,10 +72,10 @@ class EffectProcessor {
     virtual void initialize(
             const QSet<ChannelHandleAndGroup>& activeInputChannels,
             const QSet<ChannelHandleAndGroup>& registeredOutputChannels,
-            const mixxx::EngineParameters& engineParameters) = 0;
+            const muxxx::EngineParameters& engineParameters) = 0;
     virtual void initializeInputChannel(
             ChannelHandle inputChannel,
-            const mixxx::EngineParameters& engineParameters) = 0;
+            const muxxx::EngineParameters& engineParameters) = 0;
     virtual void loadEngineEffectParameters(
             const QMap<QString, EngineEffectParameterPointer>& parameters) = 0;
     virtual bool hasStatesForInputChannel(ChannelHandle inputChannel) const = 0;
@@ -87,7 +87,7 @@ class EffectProcessor {
     /// but effects should not be written assuming this will remain true. The properties
     /// of the buffer necessary for determining how to process it (frames per
     /// buffer, number of channels, and sample rate) are available on the
-    /// mixxx::EngineParameters argument. The provided channel handles allow
+    /// muxxx::EngineParameters argument. The provided channel handles allow
     /// EffectProcessorImpl::process to fetch the appropriate EffectState and
     /// pass it on to EffectProcessorImpl::processChannel, allowing one
     /// EffectProcessor instance to process multiple signals simultaneously.
@@ -95,7 +95,7 @@ class EffectProcessor {
             const ChannelHandle& outputHandle,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) = 0;
 
@@ -138,7 +138,7 @@ class EffectProcessorImpl : public EffectProcessor {
     virtual void processChannel(EffectSpecificState* channelState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) = 0;
 
@@ -152,7 +152,7 @@ class EffectProcessorImpl : public EffectProcessor {
             const ChannelHandle& outputHandle,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) final {
         EffectSpecificState* pState = nullptr;
@@ -179,7 +179,7 @@ class EffectProcessorImpl : public EffectProcessor {
 
     void initialize(const QSet<ChannelHandleAndGroup>& activeInputChannels,
             const QSet<ChannelHandleAndGroup>& registeredOutputChannels,
-            const mixxx::EngineParameters& engineParameters) final {
+            const muxxx::EngineParameters& engineParameters) final {
         m_registeredOutputChannels = registeredOutputChannels;
 
         for (const ChannelHandleAndGroup& inputChannel : activeInputChannels) {
@@ -188,7 +188,7 @@ class EffectProcessorImpl : public EffectProcessor {
     };
 
     void initializeInputChannel(ChannelHandle inputChannel,
-            const mixxx::EngineParameters& engineParameters) final {
+            const muxxx::EngineParameters& engineParameters) final {
         if (kEffectDebugOutput) {
             qDebug() << this << "EffectProcessorImpl::initialize allocating "
                                 "EffectStates for input"
@@ -243,7 +243,7 @@ class EffectProcessorImpl : public EffectProcessor {
     /// Subclasses for external effects plugins may reimplement this, but
     /// subclasses for built-in effects should not.
     virtual EffectSpecificState* createSpecificState(
-            const mixxx::EngineParameters& engineParameters) {
+            const muxxx::EngineParameters& engineParameters) {
         EffectSpecificState* pState = new EffectSpecificState(engineParameters);
         if (kEffectDebugOutput) {
             qDebug() << this << "EffectProcessorImpl creating EffectState" << pState;

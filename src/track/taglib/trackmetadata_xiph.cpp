@@ -17,7 +17,7 @@
 #include "track/tracknumbers.h"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -272,7 +272,7 @@ void importTrackMetadataFromTag(
             ReadTagFlag::OmitComment);
 
     // The original specification only defines a "DESCRIPTION" field,
-    // while MusicBrainz recommends to use "COMMENT". Mixxx follows
+    // while MusicBrainz recommends to use "COMMENT". Muxxx follows
     // MusicBrainz.
     // http://www.xiph.org/vorbis/doc/v-comment.html
     // https://picard.musicbrainz.org/docs/mappings
@@ -359,7 +359,7 @@ void importTrackMetadataFromTag(
     }
 
     // MusicBrainz recommends "BPM": https://picard.musicbrainz.org/docs/mappings
-    // Mixxx (<= 2.0) favored "TEMPO": https://www.mixxx.org/wiki/doku.php/library_metadata_rewrite_using_taglib
+    // Muxxx (<= 2.0) favored "TEMPO": https://www.mixxx.org/wiki/doku.php/library_metadata_rewrite_using_taglib
     QString bpm;
     if (readCommentField(tag, "BPM", &bpm) ||
             readCommentField(tag, "TEMPO", &bpm) ||
@@ -525,7 +525,7 @@ bool exportTrackMetadataIntoTag(
             WriteTagFlag::OmitTrackNumber | WriteTagFlag::OmitYear | WriteTagFlag::OmitComment);
 
     // The original specification only defines a "DESCRIPTION" field,
-    // while MusicBrainz recommends to use "COMMENT". Mixxx follows
+    // while MusicBrainz recommends to use "COMMENT". Muxxx follows
     // MusicBrainz.
     // http://www.xiph.org/vorbis/doc/v-comment.html
     // https://picard.musicbrainz.org/docs/mappings
@@ -561,7 +561,7 @@ bool exportTrackMetadataIntoTag(
     const TagLib::String bpm(
             toTString(formatBpm(trackMetadata)));
     // MusicBrainz recommends "BPM": https://picard.musicbrainz.org/docs/mappings
-    // Mixxx (<= 2.0) favored "TEMPO": https://www.mixxx.org/wiki/doku.php/library_metadata_rewrite_using_taglib
+    // Muxxx (<= 2.0) favored "TEMPO": https://www.mixxx.org/wiki/doku.php/library_metadata_rewrite_using_taglib
     if (hasCommentField(*pTag, "BPM") || !hasCommentField(*pTag, "TEMPO")) {
         // Update or add the recommended field for BPM values
         writeCommentField(pTag, "BPM", bpm);
@@ -643,7 +643,7 @@ bool exportTrackMetadataIntoTag(
 
 } // namespace taglib
 
-} // namespace mixxx
+} // namespace muxxx
 
 #if defined(_MSC_VER)
 #pragma warning(pop)

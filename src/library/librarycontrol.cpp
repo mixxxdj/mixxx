@@ -47,9 +47,9 @@ LoadToGroupController::LoadToGroupController(LibraryControl* pParent, const QStr
             &ControlObject::valueChanged,
             this,
             [this](double value) {
-                if (value >= 0 && value <= 2 << mixxx::kMaxSupportedStems) {
+                if (value >= 0 && value <= 2 << muxxx::kMaxSupportedStems) {
                     emit loadToGroup(m_group,
-                            mixxx::StemChannelSelection::fromInt(
+                            muxxx::StemChannelSelection::fromInt(
                                     static_cast<int>(value)),
                             false);
                 }
@@ -68,7 +68,7 @@ void LoadToGroupController::slotLoadToGroup(double v) {
     if (v > 0) {
         emit loadToGroup(m_group,
 #ifdef __STEM__
-                mixxx::StemChannelSelection(),
+                muxxx::StemChannelSelection(),
 #endif
                 false);
     }
@@ -78,7 +78,7 @@ void LoadToGroupController::slotLoadToGroupAndPlay(double v) {
     if (v > 0) {
 #ifdef __STEM__
         emit loadToGroup(m_group,
-                mixxx::StemChannelSelection(),
+                muxxx::StemChannelSelection(),
                 true);
 #else
         emit loadToGroup(m_group,
@@ -111,7 +111,7 @@ LibraryControl::LibraryControl(Library* pLibrary)
     m_pMoveUp = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "MoveUp"));
     m_pMoveDown = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "MoveDown"));
     m_pMoveVertical = std::make_unique<ControlEncoder>(ConfigKey("[Library]", "MoveVertical"), false);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -133,7 +133,7 @@ LibraryControl::LibraryControl(Library* pLibrary)
     m_pScrollUp = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "ScrollUp"));
     m_pScrollDown = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "ScrollDown"));
     m_pScrollVertical = std::make_unique<ControlEncoder>(ConfigKey("[Library]", "ScrollVertical"), false);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -155,7 +155,7 @@ LibraryControl::LibraryControl(Library* pLibrary)
     m_pMoveLeft = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "MoveLeft"));
     m_pMoveRight = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "MoveRight"));
     m_pMoveHorizontal = std::make_unique<ControlEncoder>(ConfigKey("[Library]", "MoveHorizontal"), false);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -178,7 +178,7 @@ LibraryControl::LibraryControl(Library* pLibrary)
     m_pMoveFocusForward = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "MoveFocusForward"));
     m_pMoveFocusBackward = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "MoveFocusBackward"));
     m_pMoveFocus = std::make_unique<ControlEncoder>(ConfigKey("[Library]", "MoveFocus"), false);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -202,7 +202,7 @@ LibraryControl::LibraryControl(Library* pLibrary)
     m_pMoveTrackDown = std::make_unique<ControlPushButton>(
             ConfigKey("[Library]", "MoveTrackDown"));
     m_pMoveTrack = std::make_unique<ControlEncoder>(ConfigKey("[Library]", "MoveTrack"), false);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -224,7 +224,7 @@ LibraryControl::LibraryControl(Library* pLibrary)
     m_pFocusedWidgetCO = std::make_unique<ControlPushButton>(
             ConfigKey("[Library]", "focused_widget"));
     m_pFocusedWidgetCO->setStates(static_cast<int>(FocusWidget::Count));
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -250,8 +250,8 @@ LibraryControl::LibraryControl(Library* pLibrary)
     // This CO is never actually set or read so the value just needs to be not 0
     m_pRefocusPrevWidgetCO = std::make_unique<ControlPushButton>(
             ConfigKey("[Library]", "refocus_prev_widget"));
-    m_pRefocusPrevWidgetCO->setButtonMode(mixxx::control::ButtonMode::Trigger);
-#ifdef MIXXX_USE_QML
+    m_pRefocusPrevWidgetCO->setButtonMode(muxxx::control::ButtonMode::Trigger);
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -261,7 +261,7 @@ LibraryControl::LibraryControl(Library* pLibrary)
 
     // Control to "edit" the currently selected item/field in focused widget (context dependent)
     m_pEditItem = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "EditItem"));
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -273,7 +273,7 @@ LibraryControl::LibraryControl(Library* pLibrary)
 
     // Control to "goto" the currently selected item in focused widget (context dependent)
     m_pGoToItem = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "GoToItem"));
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -287,7 +287,7 @@ LibraryControl::LibraryControl(Library* pLibrary)
     m_pAutoDjAddTop = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "AutoDjAddTop"));
     m_pAutoDjAddTop->addAlias(ConfigKey(
             QStringLiteral("[Playlist]"), QStringLiteral("AutoDjAddTop")));
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -301,7 +301,7 @@ LibraryControl::LibraryControl(Library* pLibrary)
             ConfigKey("[Library]", "AutoDjAddBottom"));
     m_pAutoDjAddBottom->addAlias(ConfigKey(
             QStringLiteral("[Playlist]"), QStringLiteral("AutoDjAddBottom")));
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -313,7 +313,7 @@ LibraryControl::LibraryControl(Library* pLibrary)
 
     m_pAutoDjAddReplace = std::make_unique<ControlPushButton>(
             ConfigKey("[Library]", "AutoDjAddReplace"));
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -326,11 +326,11 @@ LibraryControl::LibraryControl(Library* pLibrary)
     // Sort controls
     m_pSortColumn = std::make_unique<ControlEncoder>(ConfigKey("[Library]", "sort_column"));
     m_pSortOrder = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "sort_order"));
-    m_pSortOrder->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pSortOrder->setButtonMode(muxxx::control::ButtonMode::Toggle);
     m_pSortColumnToggle = std::make_unique<ControlEncoder>(ConfigKey("[Library]", "sort_column_toggle"), false);
     m_pSortFocusedColumn = std::make_unique<ControlPushButton>(
             ConfigKey("[Library]", "sort_focused_column"));
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -551,12 +551,12 @@ LibraryControl::LibraryControl(Library* pLibrary)
             this,
             &LibraryControl::slotLoadSelectedIntoFirstStopped);
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
         QApplication* app = qApp;
-        // Update controls if any widget in any Mixxx window gets or loses focus
+        // Update controls if any widget in any Muxxx window gets or loses focus
         connect(app,
                 &QApplication::focusChanged,
                 this,
@@ -566,7 +566,7 @@ LibraryControl::LibraryControl(Library* pLibrary)
         // it does NOT have a focused widget before the first click or keypress.
         // Thus a QMenu popping up is not reported by focusChanged(oldWidget, newWidget).
         // QApplication::focusWidget() is still that in the previously focused
-        // window (MixxxMainWindow for example).
+        // window (MuxxxMainWindow for example).
         connect(app,
                 &QGuiApplication::focusWindowChanged,
                 this,
@@ -670,7 +670,7 @@ void LibraryControl::slotUpdateTrackMenuControl(bool visible) {
 
 #ifdef __STEM__
 void LibraryControl::slotLoadSelectedTrackToGroup(
-        const QString& group, mixxx::StemChannelSelection stemMask, bool play) {
+        const QString& group, muxxx::StemChannelSelection stemMask, bool play) {
 #else
 void LibraryControl::slotLoadSelectedTrackToGroup(const QString& group, bool play) {
 #endif
@@ -919,7 +919,7 @@ void LibraryControl::slotMoveTrack(double v) {
 
 void LibraryControl::emitKeyEvent(QKeyEvent&& event) {
     if (!QApplication::focusWindow()) {
-        qInfo() << "No Mixxx window, popup or menu has focus."
+        qInfo() << "No Muxxx window, popup or menu has focus."
                 << "Don't send key events.";
         return;
     }
@@ -969,14 +969,14 @@ FocusWidget LibraryControl::getFocusedWidget() {
         // DlgAboutDlgWindow
         // DlgKeywheelWindow
         // QInputDialogClassWindow (file dialogs, rename/create dialogs)
-        // error messages and Close Mixxx confirmation dialog
+        // error messages and Close Muxxx confirmation dialog
         // ToDo(ronso0) handle CoverArt:
         // - refocus tracks view?
         // DlgCoverArtFullSizeWindow
         return FocusWidget::Dialog;
     }
 
-    // Now we assume MixxxMainWindow is focused
+    // Now we assume MuxxxMainWindow is focused
     if (!QApplication::focusWidget()) {
         return FocusWidget::None;
     }

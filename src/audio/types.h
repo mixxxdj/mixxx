@@ -19,7 +19,7 @@
 // The sample layout defines how subsequent samples from
 // different channels are represented and stored in memory.
 
-namespace mixxx {
+namespace muxxx {
 
 namespace audio {
 
@@ -246,19 +246,19 @@ QDebug operator<<(QDebug dbg, Bitrate arg);
 
 } // namespace audio
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_TYPEINFO(mixxx::audio::ChannelCount, Q_PRIMITIVE_TYPE);
-Q_DECLARE_METATYPE(mixxx::audio::ChannelCount)
+Q_DECLARE_TYPEINFO(muxxx::audio::ChannelCount, Q_PRIMITIVE_TYPE);
+Q_DECLARE_METATYPE(muxxx::audio::ChannelCount)
 
-Q_DECLARE_TYPEINFO(mixxx::audio::ChannelLayout, Q_PRIMITIVE_TYPE);
-Q_DECLARE_METATYPE(mixxx::audio::ChannelLayout)
+Q_DECLARE_TYPEINFO(muxxx::audio::ChannelLayout, Q_PRIMITIVE_TYPE);
+Q_DECLARE_METATYPE(muxxx::audio::ChannelLayout)
 
-Q_DECLARE_TYPEINFO(mixxx::audio::OptionalChannelLayout, Q_MOVABLE_TYPE);
-Q_DECLARE_METATYPE(mixxx::audio::OptionalChannelLayout)
+Q_DECLARE_TYPEINFO(muxxx::audio::OptionalChannelLayout, Q_MOVABLE_TYPE);
+Q_DECLARE_METATYPE(muxxx::audio::OptionalChannelLayout)
 
-Q_DECLARE_TYPEINFO(mixxx::audio::SampleRate, Q_PRIMITIVE_TYPE);
-Q_DECLARE_METATYPE(mixxx::audio::SampleRate)
+Q_DECLARE_TYPEINFO(muxxx::audio::SampleRate, Q_PRIMITIVE_TYPE);
+Q_DECLARE_METATYPE(muxxx::audio::SampleRate)
 
-Q_DECLARE_TYPEINFO(mixxx::audio::Bitrate, Q_PRIMITIVE_TYPE);
-Q_DECLARE_METATYPE(mixxx::audio::Bitrate)
+Q_DECLARE_TYPEINFO(muxxx::audio::Bitrate, Q_PRIMITIVE_TYPE);
+Q_DECLARE_METATYPE(muxxx::audio::Bitrate)

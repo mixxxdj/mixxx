@@ -28,7 +28,7 @@ struct WaveformFilteredData {
 
 struct WaveformData {
     WaveformFilteredData filtered;
-    unsigned char stems[mixxx::kMaxSupportedStems];
+    unsigned char stems[muxxx::kMaxSupportedStems];
 };
 
 class Waveform {

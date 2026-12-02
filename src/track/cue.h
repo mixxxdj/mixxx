@@ -22,57 +22,57 @@ class Cue : public QObject {
     /// Invalid hot cue index
     static constexpr int kNoHotCue = -1;
 
-    static_assert(kNoHotCue != mixxx::kFirstHotCueIndex,
+    static_assert(kNoHotCue != muxxx::kFirstHotCueIndex,
             "Conflicting definitions of invalid and first hot cue index");
 
     struct StartAndEndPositions {
-        mixxx::audio::FramePos startPosition;
-        mixxx::audio::FramePos endPosition;
+        muxxx::audio::FramePos startPosition;
+        muxxx::audio::FramePos endPosition;
     };
 
     Cue() = delete;
 
     /// For roundtrips during tests
     Cue(
-            const mixxx::CueInfo& cueInfo,
-            mixxx::audio::SampleRate sampleRate,
+            const muxxx::CueInfo& cueInfo,
+            muxxx::audio::SampleRate sampleRate,
             bool setDirty);
 
     /// Load entity from database.
     Cue(
             DbId id,
-            mixxx::CueType type,
-            mixxx::audio::FramePos position,
-            mixxx::audio::FrameDiff_t length,
+            muxxx::CueType type,
+            muxxx::audio::FramePos position,
+            muxxx::audio::FrameDiff_t length,
             int hotCue,
             const QString& label,
-            mixxx::RgbColor color);
+            muxxx::RgbColor color);
 
     /// Initialize new cue points
     Cue(
-            mixxx::CueType type,
+            muxxx::CueType type,
             int hotCueIndex,
-            mixxx::audio::FramePos startPosition,
-            mixxx::audio::FramePos endPosition,
-            mixxx::RgbColor color);
+            muxxx::audio::FramePos startPosition,
+            muxxx::audio::FramePos endPosition,
+            muxxx::RgbColor color);
 
     ~Cue() override = default;
 
     bool isDirty() const;
     DbId getId() const;
 
-    mixxx::CueType getType() const;
-    void setType(mixxx::CueType type);
+    muxxx::CueType getType() const;
+    void setType(muxxx::CueType type);
 
-    mixxx::audio::FramePos getPosition() const;
-    void setStartPosition(mixxx::audio::FramePos position);
-    void setEndPosition(mixxx::audio::FramePos position);
+    muxxx::audio::FramePos getPosition() const;
+    void setStartPosition(muxxx::audio::FramePos position);
+    void setEndPosition(muxxx::audio::FramePos position);
     void setStartAndEndPosition(
-            mixxx::audio::FramePos startPosition,
-            mixxx::audio::FramePos endPosition);
-    void shiftPositionFrames(mixxx::audio::FrameDiff_t frameOffset);
+            muxxx::audio::FramePos startPosition,
+            muxxx::audio::FramePos endPosition);
+    void shiftPositionFrames(muxxx::audio::FrameDiff_t frameOffset);
 
-    mixxx::audio::FrameDiff_t getLengthFrames() const;
+    muxxx::audio::FrameDiff_t getLengthFrames() const;
 
     void setHotCue(int n);
     int getHotCue() const;
@@ -80,15 +80,15 @@ class Cue : public QObject {
     QString getLabel() const;
     void setLabel(const QString& label);
 
-    mixxx::RgbColor getColor() const;
-    void setColor(mixxx::RgbColor color);
+    muxxx::RgbColor getColor() const;
+    void setColor(muxxx::RgbColor color);
 
-    mixxx::audio::FramePos getEndPosition() const;
+    muxxx::audio::FramePos getEndPosition() const;
 
     StartAndEndPositions getStartAndEndPosition() const;
 
-    mixxx::CueInfo getCueInfo(
-            mixxx::audio::SampleRate sampleRate) const;
+    muxxx::CueInfo getCueInfo(
+            muxxx::audio::SampleRate sampleRate) const;
 
   signals:
     void updated();
@@ -102,18 +102,18 @@ class Cue : public QObject {
 
     bool m_bDirty;
     DbId m_dbId;
-    mixxx::CueType m_type;
-    mixxx::audio::FramePos m_startPosition;
-    mixxx::audio::FramePos m_endPosition;
+    muxxx::CueType m_type;
+    muxxx::audio::FramePos m_startPosition;
+    muxxx::audio::FramePos m_endPosition;
     int m_iHotCue;
     QString m_label;
-    mixxx::RgbColor m_color;
+    muxxx::RgbColor m_color;
 
     friend class Track;
     friend class CueDAO;
 };
 
-static_assert(mixxx::audio::FramePos::kLegacyInvalidEnginePosition ==
+static_assert(muxxx::audio::FramePos::kLegacyInvalidEnginePosition ==
                 Cue::kNoPosition,
         "Invalid engine position value mismatch");
 

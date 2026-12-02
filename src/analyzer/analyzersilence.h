@@ -7,14 +7,14 @@
 class AnalyzerTrack;
 class Track;
 
-namespace mixxx {
+namespace muxxx {
 namespace audio {
 
 class FramePos;
 class SampleRate;
 
 } // namespace audio
-} // namespace mixxx
+} // namespace muxxx
 
 class AnalyzerSilence : public Analyzer {
   public:
@@ -22,17 +22,17 @@ class AnalyzerSilence : public Analyzer {
     ~AnalyzerSilence() override = default;
 
     bool initialize(const AnalyzerTrack& track,
-            mixxx::audio::SampleRate sampleRate,
-            mixxx::audio::ChannelCount channelCount,
+            muxxx::audio::SampleRate sampleRate,
+            muxxx::audio::ChannelCount channelCount,
             SINT frameLength) override;
     bool processSamples(const CSAMPLE* pIn, SINT count) override;
     void storeResults(TrackPointer pTrack) override;
     void cleanup() override;
 
     static void setupMainAndIntroCue(Track* pTrack,
-            mixxx::audio::FramePos firstSoundPosition,
+            muxxx::audio::FramePos firstSoundPosition,
             UserSettings* pConfig);
-    static void setupOutroCue(Track* pTrack, mixxx::audio::FramePos lastSoundPosition);
+    static void setupOutroCue(Track* pTrack, muxxx::audio::FramePos lastSoundPosition);
 
     /// returns the index of the first sample in the buffer that is above -60 dB
     /// or samples.size() if no sample is found
@@ -47,12 +47,12 @@ class AnalyzerSilence : public Analyzer {
     /// last analysis run and is an indicator for file edits or decoder
     /// changes/issues
     static bool verifyFirstSound(std::span<const CSAMPLE> samples,
-            mixxx::audio::FramePos firstSoundFrame,
-            mixxx::audio::ChannelCount channelCount);
+            muxxx::audio::FramePos firstSoundFrame,
+            muxxx::audio::ChannelCount channelCount);
 
   private:
     UserSettingsPointer m_pConfig;
-    mixxx::audio::ChannelCount m_channelCount;
+    muxxx::audio::ChannelCount m_channelCount;
     SINT m_framesProcessed;
     SINT m_signalStart;
     SINT m_signalEnd;

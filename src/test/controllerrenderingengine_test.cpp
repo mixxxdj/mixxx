@@ -9,16 +9,16 @@
 #include "controllers/controllerenginethreadcontrol.h"
 #include "controllers/legacycontrollermappingfilehandler.h"
 #include "helpers/log_test.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 using ::testing::_;
 using namespace std::chrono_literals;
 
-class ControllerRenderingEngineTest : public MixxxTest {
+class ControllerRenderingEngineTest : public MuxxxTest {
   public:
     void SetUp() override {
-        mixxx::Time::setTestMode(true);
-        mixxx::Time::addTestTime(10ms);
+        muxxx::Time::setTestMode(true);
+        muxxx::Time::addTestTime(10ms);
     }
 
     QList<QImage::Format> supportedPixelFormat() const {

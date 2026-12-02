@@ -120,7 +120,7 @@ class WTrackMenu : public QMenu {
 #ifdef __STEM__
     void loadTrackToPlayer(TrackPointer pTrack,
             const QString& group,
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
             bool play = false);
 #else
     void loadTrackToPlayer(TrackPointer pTrack,
@@ -140,7 +140,7 @@ class WTrackMenu : public QMenu {
     void slotSetRating(int rating);
 
     // Row color
-    void slotColorPicked(const mixxx::RgbColor::optional_t& color);
+    void slotColorPicked(const muxxx::RgbColor::optional_t& color);
 
     // Reset
     void slotClearBeats();
@@ -166,7 +166,7 @@ class WTrackMenu : public QMenu {
     // BPM
     void slotLockBpm();
     void slotUnlockBpm();
-    void slotScaleBpm(mixxx::Beats::BpmScale scale);
+    void slotScaleBpm(muxxx::Beats::BpmScale scale);
     void slotUndoBeatsChange();
     void slotTranslateBeatsHalf();
 
@@ -212,7 +212,7 @@ class WTrackMenu : public QMenu {
     TrackPointer getFirstTrackPointer() const;
     TrackPointerList getTrackPointers() const;
 
-    std::unique_ptr<mixxx::TrackPointerIterator> newTrackPointerIterator() const;
+    std::unique_ptr<muxxx::TrackPointerIterator> newTrackPointerIterator() const;
 
     /// WARNING: The provided pTrackPointerOperation must ensure NOT
     /// TO MODIFY the underlying m_pTrackModel during the iteration!!!
@@ -220,9 +220,9 @@ class WTrackMenu : public QMenu {
     /// handling signals, e.g. TrackDAO::enforceModelUpdate().
     int applyTrackPointerOperation(
             const QString& progressLabelText,
-            const mixxx::TrackPointerOperation* pTrackPointerOperation,
-            mixxx::ModalTrackBatchOperationProcessor::Mode operationMode =
-                    mixxx::ModalTrackBatchOperationProcessor::Mode::Apply) const;
+            const muxxx::TrackPointerOperation* pTrackPointerOperation,
+            muxxx::ModalTrackBatchOperationProcessor::Mode operationMode =
+                    muxxx::ModalTrackBatchOperationProcessor::Mode::Apply) const;
 
     bool isEmpty() const {
         return getTrackCount() == 0;
@@ -253,7 +253,7 @@ class WTrackMenu : public QMenu {
 
 #ifdef __STEM__
     void loadSelectionToGroup(const QString& group,
-            mixxx::StemChannelSelection stemMask = mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection stemMask = muxxx::StemChannelSelection(),
             bool play = false);
 #else
     void loadSelectionToGroup(const QString& group,
@@ -271,7 +271,7 @@ class WTrackMenu : public QMenu {
     /// Get the common track color of all tracks this menu is shown for, or
     /// return `nullopt` if there is no common color. Tracks may have no color
     /// assigned to them. In that case the inner optional is set to `nullopt`.
-    std::optional<std::optional<mixxx::RgbColor>> getCommonTrackColor() const;
+    std::optional<std::optional<muxxx::RgbColor>> getCommonTrackColor() const;
     CoverInfo getCoverInfoOfLastTrack() const;
 
     TrackModel* const m_pTrackModel;

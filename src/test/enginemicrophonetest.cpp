@@ -86,7 +86,7 @@ TEST_F(EngineMicrophoneTest, TestInputMatchesOutput) {
 
     AudioInput micInput = AudioInput(AudioPathType::Microphone,
             0,
-            mixxx::audio::ChannelCount::mono(),
+            muxxx::audio::ChannelCount::mono(),
             0);
     m_pTalkover->set(1.0);
 
@@ -101,7 +101,7 @@ TEST_F(EngineMicrophoneTest, TestRepeatedInputMatchesOutput) {
     ClearBuffer(output, outputLength);
     AudioInput micInput = AudioInput(AudioPathType::Microphone,
             0,
-            mixxx::audio::ChannelCount::mono(),
+            muxxx::audio::ChannelCount::mono(),
             0);
     m_pTalkover->set(1.0);
 

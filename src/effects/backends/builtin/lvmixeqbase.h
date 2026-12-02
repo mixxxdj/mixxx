@@ -20,7 +20,7 @@ class LVMixEQEffectGroupStateConstants {
 template<class LPF>
 class LVMixEQEffectGroupState : public EffectState {
   public:
-    explicit LVMixEQEffectGroupState(const mixxx::EngineParameters& engineParameters)
+    explicit LVMixEQEffectGroupState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters),
               m_oldLow(0.0),
               m_oldMid(0.0),
@@ -55,7 +55,7 @@ class LVMixEQEffectGroupState : public EffectState {
     }
 
     void setFilters(
-            mixxx::audio::SampleRate sampleRate,
+            muxxx::audio::SampleRate sampleRate,
             double lowFreq,
             double highFreq) {
         SINT delayLow1 = m_low1->setFrequencyCornersForIntDelay(
@@ -72,7 +72,7 @@ class LVMixEQEffectGroupState : public EffectState {
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
             SINT numSamples,
-            mixxx::audio::SampleRate sampleRate,
+            muxxx::audio::SampleRate sampleRate,
             double dLow,
             double dMid,
             double dHigh,
@@ -287,7 +287,7 @@ class LVMixEQEffectGroupState : public EffectState {
     SINT m_rampHoldOff;
     SINT m_groupDelay;
 
-    mixxx::audio::SampleRate m_oldSampleRate;
+    muxxx::audio::SampleRate m_oldSampleRate;
     double m_loFreq;
     double m_hiFreq;
 

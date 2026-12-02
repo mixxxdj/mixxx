@@ -55,8 +55,8 @@ class NetworkOutputStreamWorker {
     virtual void setOutputFifo(QSharedPointer<FIFO<CSAMPLE>> pOutputFifo);
     virtual QSharedPointer<FIFO<CSAMPLE>> getOutputFifo();
 
-    void startStream(mixxx::audio::SampleRate sampleRate,
-            mixxx::audio::ChannelCount numOutputChannels);
+    void startStream(muxxx::audio::SampleRate sampleRate,
+            muxxx::audio::ChannelCount numOutputChannels);
     void stopStream();
 
     virtual bool threadWaiting();
@@ -87,8 +87,8 @@ protected:
     void incRunCount();
 
 private:
-  mixxx::audio::SampleRate m_sampleRate;
-  mixxx::audio::ChannelCount m_numOutputChannels;
+  muxxx::audio::SampleRate m_sampleRate;
+  muxxx::audio::ChannelCount m_numOutputChannels;
 
   int m_workerState;
   int m_functionCode;

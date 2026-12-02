@@ -13,7 +13,7 @@ const QString kSkinManifestFileName(QStringLiteral("skin.xml"));
 
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 namespace skin {
 namespace legacy {
 
@@ -128,7 +128,7 @@ LaunchImage* LegacySkin::loadLaunchImage(QWidget* pParent, UserSettingsPointer p
 QWidget* LegacySkin::loadSkin(QWidget* pParent,
         UserSettingsPointer pConfig,
         QSet<ControlObject*>* pSkinCreatedControls,
-        mixxx::CoreServices* pCoreServices) const {
+        muxxx::CoreServices* pCoreServices) const {
     VERIFY_OR_DEBUG_ASSERT(isValid()) {
         return nullptr;
     }
@@ -146,4 +146,4 @@ QWidget* LegacySkin::loadSkin(QWidget* pParent,
 
 } // namespace legacy
 } // namespace skin
-} // namespace mixxx
+} // namespace muxxx

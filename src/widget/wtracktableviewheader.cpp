@@ -21,7 +21,7 @@ HeaderViewState::HeaderViewState(const WTrackTableViewHeader& headers) {
     QAbstractItemModel* model = headers.model();
     for (int vi = 0; vi < headers.count(); ++vi) {
         int li = headers.logicalIndex(vi);
-        mixxx::library::HeaderViewState::HeaderState* header_state =
+        muxxx::library::HeaderViewState::HeaderState* header_state =
                 m_view_state.add_header_state();
         header_state->set_hidden(headers.isSectionHidden(li));
         // Unfortunately sectionSize() is always 0 for hidden columns. Though,
@@ -94,7 +94,7 @@ void HeaderViewState::restoreState(WTrackTableViewHeader* pHeaders) {
     const int max_columns =
             math_min(pHeaders->count(), m_view_state.header_state_size());
 
-    typedef QMap<QString, mixxx::library::HeaderViewState::HeaderState*> state_map;
+    typedef QMap<QString, muxxx::library::HeaderViewState::HeaderState*> state_map;
     state_map map;
     for (int i = 0; i < m_view_state.header_state_size(); ++i) {
         map[QString::fromStdString(m_view_state.header_state(i).column_name())] =
@@ -127,7 +127,7 @@ void HeaderViewState::restoreState(WTrackTableViewHeader* pHeaders) {
 
     // Now restore
     for (int vi = 0; vi < max_columns; ++vi) {
-        const mixxx::library::HeaderViewState::HeaderState& header =
+        const muxxx::library::HeaderViewState::HeaderState& header =
                 m_view_state.header_state(vi);
         const int li = header.logical_index();
 
@@ -238,7 +238,7 @@ void WTrackTableViewHeader::setModel(QAbstractItemModel* pModel) {
                 [this, i] {
                     showOrHideColumn(i);
                 });
-        // If Mixxx starts the first time or the header states have been cleared
+        // If Muxxx starts the first time or the header states have been cleared
         // due to database schema evolution we gonna hide all columns that may
         // contain a potential large number of NULL values.  Here we uncheck
         // the items that are hidden by default (e.g., key column).
@@ -504,7 +504,7 @@ void WTrackTableViewHeader::paintSection(
     //
     // Probably this one:
     // https://bugreports.qt.io/browse/QTBUG-27038
-    // Previous Mixxx workaround which is not applicable anymore since we are now
+    // Previous Muxxx workaround which is not applicable anymore since we are now
     // applying the library font to the header at runtime:
     // https://github.com/mixxxdj/mixxx/pull/13535
     //

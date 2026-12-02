@@ -168,7 +168,7 @@ bool Stat::track(QString tag,
     report.tag = std::move(tag);
     report.type = type;
     report.compute = compute;
-    report.time = mixxx::Time::elapsed().toIntegerNanos();
+    report.time = muxxx::Time::elapsed().toIntegerNanos();
     report.value = value;
     StatsManager* pManager = StatsManager::instance();
     return pManager && pManager->maybeWriteReport(std::move(report));

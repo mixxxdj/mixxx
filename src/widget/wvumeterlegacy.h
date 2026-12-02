@@ -28,7 +28,7 @@ class WVuMeterLegacy : public WWidget {
     void maybeUpdate();
 
   protected slots:
-    void updateState(mixxx::Duration elapsed);
+    void updateState(muxxx::Duration elapsed);
 
   private:
     void paintEvent(QPaintEvent* /*unused*/) override;

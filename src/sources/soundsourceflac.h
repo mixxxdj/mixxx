@@ -7,7 +7,7 @@
 #include "sources/soundsourceprovider.h"
 #include "util/readaheadsamplebuffer.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class SoundSourceFLAC final : public SoundSource {
   public:
@@ -77,4 +77,4 @@ class SoundSourceProviderFLAC : public SoundSourceProvider {
     }
 };
 
-} // namespace mixxx
+} // namespace muxxx

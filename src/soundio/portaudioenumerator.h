@@ -21,7 +21,7 @@ class PortAudioEnumerator : public SoundDeviceEnumerator {
         return m_apis;
     }
 
-    QList<mixxx::audio::SampleRate> getSampleRates(bool jackSampleRate) const override;
+    QList<muxxx::audio::SampleRate> getSampleRates(bool jackSampleRate) const override;
 
     void initialize() override;
     void deinitialize() override;
@@ -30,7 +30,7 @@ class PortAudioEnumerator : public SoundDeviceEnumerator {
     void setJACKName() const;
 
     std::vector<QSharedPointer<SoundDevicePortAudio>> m_devices;
-    mixxx::audio::SampleRate m_jackSampleRate;
+    muxxx::audio::SampleRate m_jackSampleRate;
 
     UserSettingsPointer m_pConfig;
     SoundManager* m_pSoundManager;

@@ -7,7 +7,7 @@
  * set this variable just below to "false" instead of "true"
  * in order to disable this behaviour by default.
  * This can be toggled from the controller also (see the Wiki)
- * (idea by be.ing, member of the Mixxx team)
+ * (idea by be.ing, member of the Muxxx team)
  **************************/
 var TrackEndWarning = true;
 /****************
@@ -64,13 +64,13 @@ var bendConst = 1/4; // Adjust to suit.
  *
  * Revision history
  * ----------------
- * 2015-10-22 - Initial revision for Mixxx 1.12.0
+ * 2015-10-22 - Initial revision for Muxxx 1.12.0
  * 2015-10-22 - GPL v2 licence, rework of this header, JSHint.com quality check,
  *              a few comments, minor changes, typos
  * 2015-11-24 - Make some code reusable (lights : LED object; Special Buttons, iCUT)
  *            - pfl hidden bug fixed
  *            - removed line duplicate in JumpBtn : deck.controls.jump.onOff(true);
- *              (Mixxx bug was fixed : https://github.com/mixxxdj/mixxx/issues/8249)
+ *              (Muxxx bug was fixed : https://github.com/mixxxdj/mixxx/issues/8249)
  *            - More comment in code
  *            - Moved scratching constants with the global constants
  *            - Fixed Jog Bending and fast search
@@ -89,7 +89,7 @@ var bendConst = 1/4; // Adjust to suit.
  ***********************************************************************
  *                           GPL v2 licence
  *                           --------------
- * Reloop Beatpad controller script script 1.3 for Mixxx 2.0+
+ * Reloop Beatpad controller script script 1.3 for Muxxx 2.0+
  * Copyright (C) 2015-2016 Chloé AVRILLON
  *
  * This program is free software; you can redistribute it and/or
@@ -152,7 +152,7 @@ var ON = 0x7F,
     // Sysex messages :
     // This Sysex message permits to ask the Reloop Beatpad for a complete
     // status of it's buttons, knobs and faders.
-    // It is not used in the script anymore, Mixxx does it automatically.
+    // It is not used in the script anymore, Muxxx does it automatically.
     // just after the call to the init() function.
     // I leave it as a reference, commented.
     // ControllerStatusSysex = [0xF0, 0x26, 0x2D, 0x65, 0x22, 0xF7],
@@ -1742,7 +1742,7 @@ ReloopBeatpad.init = function(id, debug) {
 
     // After midi controller receive this Outbound Message request SysEx Message,
     // midi controller will send the status of every item on the
-    // control surface. (Mixxx will be initialized with current values)
+    // control surface. (Muxxx will be initialized with current values)
 
 
     // check if there is already something loaded on each deck (when script reinitialize)
@@ -2438,7 +2438,7 @@ ReloopBeatpad.FXSelectKnob = function(channel, control, value, status, group) {
     engine.setValue("[EffectRack1_EffectUnit" + n + "]", "chain_selector", value);
 };
 
-// Does not work for the moment, not implemented in Mixxx
+// Does not work for the moment, not implemented in Muxxx
 ReloopBeatpad.sFXSelectKnob = function(channel, control, value, status, group) {
     value = value - 0x40;
     if (value > 0) {
@@ -2727,10 +2727,10 @@ ReloopBeatpad.InboundSysex = function(data, length) {
     print();
     print(ReloopBeatpad.id + " initialized.");
     print();
-    print("3/3 : Mixxx initialization");
+    print("3/3 : Muxxx initialization");
     print("==========================");
-    print("Request Beatpad Status by Mixxx.. (controller is ready) :");
-    // Automatically done by Mixxx :
+    print("Request Beatpad Status by Muxxx.. (controller is ready) :");
+    // Automatically done by Muxxx :
     // midi.sendSysexMsg(ControllerStatusSysex, ControllerStatusSysex.length);
 };
 ReloopBeatpad.incomingData = ReloopBeatpad.InboundSysex;

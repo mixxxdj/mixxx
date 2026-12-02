@@ -106,8 +106,8 @@ RateControl::RateControl(const QString& group, UserSettingsPointer pConfig)
           m_syncMode(group, QStringLiteral("sync_mode")),
           m_slipEnabled(group, QStringLiteral("slip_enabled")),
           m_wrapAroundCount(0),
-          m_jumpPos(mixxx::audio::FramePos()),
-          m_targetPos(mixxx::audio::FramePos()),
+          m_jumpPos(muxxx::audio::FramePos()),
+          m_targetPos(muxxx::audio::FramePos()),
           m_bTempStarted(false),
           m_tempRateRatio(0.0),
           m_dRateTempRampChange(0.0) {
@@ -501,12 +501,12 @@ double RateControl::calculateSpeed(double baserate,
             }
             // If we are reversing (and not scratching,) flip the rate.  This is ok even when syncing.
             // Reverse with vinyl is only ok if absolute mode isn't on.
-            int vcmode = m_pVCMode ? static_cast<int>(m_pVCMode->get()) : MIXXX_VCMODE_ABSOLUTE;
+            int vcmode = m_pVCMode ? static_cast<int>(m_pVCMode->get()) : MUXXX_VCMODE_ABSOLUTE;
             // TODO(owen): Instead of just ignoring reverse mode, should we
             // disable absolute mode instead?
             if (m_pReverseButton->toBool() && !m_pScratch2Enable->toBool() &&
                     (!bVinylControlEnabled ||
-                            vcmode != MIXXX_VCMODE_ABSOLUTE)) {
+                            vcmode != MUXXX_VCMODE_ABSOLUTE)) {
                 rate = -rate;
                 *pReportReverse = true;
             }
@@ -622,8 +622,8 @@ bool RateControl::isReverseButtonPressed() {
     return false;
 }
 
-void RateControl::notifyWrapAround(mixxx::audio::FramePos triggerPos,
-        mixxx::audio::FramePos targetPos) {
+void RateControl::notifyWrapAround(muxxx::audio::FramePos triggerPos,
+        muxxx::audio::FramePos targetPos) {
     VERIFY_OR_DEBUG_ASSERT(triggerPos.isValid() && targetPos.isValid()) {
         m_wrapAroundCount = 0;
         // no need to reset the position, they're not used if count is 0.
@@ -634,7 +634,7 @@ void RateControl::notifyWrapAround(mixxx::audio::FramePos triggerPos,
     m_targetPos = targetPos;
 }
 
-void RateControl::notifySeek(mixxx::audio::FramePos position) {
+void RateControl::notifySeek(muxxx::audio::FramePos position) {
     m_pScratchController->notifySeek(position);
 }
 

@@ -182,7 +182,7 @@ bool EngineEffectChain::process(const ChannelHandle& inputHandle,
         CSAMPLE* pIn,
         CSAMPLE* pOut,
         const std::size_t numSamples,
-        const mixxx::audio::SampleRate sampleRate,
+        const muxxx::audio::SampleRate sampleRate,
         const GroupFeatureState& groupFeatures,
         bool fadeout) {
     DEBUG_ASSERT(numSamples <= kMaxEngineSamples);

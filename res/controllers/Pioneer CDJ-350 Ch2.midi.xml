@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.10.1+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.10.1+" schemaVersion="1">
     <info>
         <name>Pioneer CDJ-350 CH2</name>
         <author>Kazuaki and DJ Tiger</author>
@@ -334,4 +334,4 @@
         </controls>
         <outputs/>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

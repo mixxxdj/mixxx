@@ -18,7 +18,7 @@
 #include "engine/defs_keylock.h"
 #include "mixer/basetrackplayer.h"
 #include "preferences/usersettings.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "test/mockedenginebackendtest.h"
 #include "test/signalpathtest.h"
 
@@ -331,7 +331,7 @@ TEST_F(EngineBufferE2ETest, ScratchTest) {
     ControlObject::set(ConfigKey(m_sGroup1, "scratch2_enable"), 1.0);
     ControlObject::set(ConfigKey(m_sGroup1, "scratch2"), 1.1);
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
-            mixxx::audio::FramePos(225), EngineBuffer::SEEK_EXACT);
+            muxxx::audio::FramePos(225), EngineBuffer::SEEK_EXACT);
     ProcessBuffer();
     ControlObject::set(ConfigKey(m_sGroup1, "scratch2"), -1.1);
     ProcessBuffer();
@@ -446,7 +446,7 @@ TEST_F(EngineBufferE2ETest, SeekTest) {
     ControlObject::set(ConfigKey(m_sGroup1, "play"), 1.0);
     ProcessBuffer();
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
-            mixxx::audio::FramePos(500), EngineBuffer::SEEK_EXACT);
+            muxxx::audio::FramePos(500), EngineBuffer::SEEK_EXACT);
     ProcessBuffer();
     assertBufferMatchesReference(m_pEngineMixer->getMainBuffer(),
             QStringLiteral("SeekTest"));
@@ -499,7 +499,7 @@ TEST_F(EngineBufferE2ETest, CueGotoAndPlayTest) {
     ControlObject::set(ConfigKey(m_sGroup1, "quantize"), 1.0);
     ControlObject::set(ConfigKey(m_sGroup1, "cue_point"), 0.0);
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
-            mixxx::audio::FramePos(500), EngineBuffer::SEEK_EXACT);
+            muxxx::audio::FramePos(500), EngineBuffer::SEEK_EXACT);
     ProcessBuffer();
     ControlObject::set(ConfigKey(m_sGroup1, "cue_gotoandplay"), 1.0);
     ProcessBuffer();
@@ -523,7 +523,7 @@ TEST_F(EngineBufferE2ETest, CueGotoAndPlayDenon) {
     // enable Denon mode issue #8254
     ControlObject::set(ConfigKey(m_sGroup1, "cue_mode"), 2.0); // CUE_MODE_DENON
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
-            mixxx::audio::FramePos(500), EngineBuffer::SEEK_EXACT);
+            muxxx::audio::FramePos(500), EngineBuffer::SEEK_EXACT);
     ProcessBuffer();
     double cueBefore = ControlObject::get(ConfigKey(m_sGroup1, "cue_point"));
     ControlObject::set(ConfigKey(m_sGroup1, "cue_gotoandplay"), 1.0);

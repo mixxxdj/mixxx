@@ -1,6 +1,6 @@
 #include "util/fileinfo.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // static
 bool FileInfo::isRootSubCanonicalLocation(
@@ -37,4 +37,4 @@ QString FileInfo::resolveCanonicalLocation() {
     return canonicalLocation();
 }
 
-} // namespace mixxx
+} // namespace muxxx

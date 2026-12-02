@@ -33,7 +33,7 @@ class allshader::WaveformWidget final : public ::WGLWidget,
     void resizeRenderer(int width, int height, qreal devicePixelRatio) override;
 
     // override for WaveformWidgetAbstract
-    mixxx::Duration render() override;
+    muxxx::Duration render() override;
 
     // overrides for WGLWidget
     void paintGL() override;

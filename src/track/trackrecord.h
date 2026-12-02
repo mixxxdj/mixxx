@@ -13,7 +13,7 @@
 // Forward declaration for accessing m_headerParsed
 class TrackDAO;
 
-namespace mixxx {
+namespace muxxx {
 
 /// Effect of updating a property with a new value.
 enum class UpdateResult {
@@ -33,11 +33,11 @@ enum class UpdateResult {
 class TrackRecord final {
     // Properties that parsed from and (optionally) written back to their
     // source, i.e. the corresponding file
-    MIXXX_DECL_PROPERTY(TrackMetadata, metadata, Metadata)
+    MUXXX_DECL_PROPERTY(TrackMetadata, metadata, Metadata)
 
     // The unique ID of track. This value is only set once after the track
     // has been inserted or is loaded from the library DB.
-    MIXXX_DECL_PROPERTY(TrackId, id, Id)
+    MUXXX_DECL_PROPERTY(TrackId, id, Id)
 
     // Both import and export of metadata can be tracked by a single time
     // stamp, the direction doesn't matter. The value should be set to the
@@ -45,18 +45,18 @@ class TrackRecord final {
     // enable us to update the metadata of all tracks in the database after
     // the external metadata has been modified, i.e. if the corresponding
     // files have been modified.
-    MIXXX_DECL_PROPERTY(QDateTime, sourceSynchronizedAt, SourceSynchronizedAt)
+    MUXXX_DECL_PROPERTY(QDateTime, sourceSynchronizedAt, SourceSynchronizedAt)
 
-    MIXXX_DECL_PROPERTY(CoverInfoRelative, coverInfo, CoverInfo)
+    MUXXX_DECL_PROPERTY(CoverInfoRelative, coverInfo, CoverInfo)
 
-    MIXXX_DECL_PROPERTY(QDateTime, dateAdded, DateAdded)
-    MIXXX_DECL_PROPERTY(QString, fileType, FileType)
-    MIXXX_DECL_PROPERTY(QString, url, Url)
-    MIXXX_DECL_PROPERTY(PlayCounter, playCounter, PlayCounter)
-    MIXXX_DECL_PROPERTY(RgbColor::optional_t, color, Color)
-    MIXXX_DECL_PROPERTY(mixxx::audio::FramePos, mainCuePosition, MainCuePosition)
-    MIXXX_DECL_PROPERTY(int, rating, Rating)
-    MIXXX_DECL_PROPERTY(bool, bpmLocked, BpmLocked)
+    MUXXX_DECL_PROPERTY(QDateTime, dateAdded, DateAdded)
+    MUXXX_DECL_PROPERTY(QString, fileType, FileType)
+    MUXXX_DECL_PROPERTY(QString, url, Url)
+    MUXXX_DECL_PROPERTY(PlayCounter, playCounter, PlayCounter)
+    MUXXX_DECL_PROPERTY(RgbColor::optional_t, color, Color)
+    MUXXX_DECL_PROPERTY(muxxx::audio::FramePos, mainCuePosition, MainCuePosition)
+    MUXXX_DECL_PROPERTY(int, rating, Rating)
+    MUXXX_DECL_PROPERTY(bool, bpmLocked, BpmLocked)
 
   public:
     // Data migration: Reload track total from file tags if not initialized
@@ -103,16 +103,16 @@ class TrackRecord final {
         /// The metadata has not been imported yet.
         Void,
 
-        /// The metadata has been imported once, but until Mixxx 2.4 no
+        /// The metadata has been imported once, but until Muxxx 2.4 no
         /// synchronization time stamps have been stored in the database
         /// that allow to monitor the modification time of the file.
         Unknown,
 
-        /// The metadata in Mixxx is up-to-date, i.e. not older than the
+        /// The metadata in Muxxx is up-to-date, i.e. not older than the
         /// last modification time stamp of the underlying file.
         Synchronized,
 
-        /// The metadata in Mixxx is older than the metadata stored in file tags
+        /// The metadata in Muxxx is older than the metadata stored in file tags
         /// and should be re-imported.
         Outdated,
 
@@ -142,7 +142,7 @@ class TrackRecord final {
     /// Returns true if the corresponding metadata properties have been
     /// updated and false otherwise.
     bool updateStreamInfoFromSource(
-            mixxx::audio::StreamInfo streamInfoFromSource);
+            muxxx::audio::StreamInfo streamInfoFromSource);
     /// Check if the stream info is supposed to be reliable and accurate.
     /// TODO: Also flag the stream info as "accurate" in the database and
     /// invoke updateStreamInfoFromSource() accordingly when loading tracks
@@ -200,4 +200,4 @@ inline bool operator!=(const TrackRecord& lhs, const TrackRecord& rhs) {
     return !(lhs == rhs);
 }
 
-} // namespace mixxx
+} // namespace muxxx

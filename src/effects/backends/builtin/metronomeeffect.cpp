@@ -21,7 +21,7 @@ namespace {
 std::size_t playMonoSamplesWithGain(std::span<const CSAMPLE> monoSource,
         std::span<CSAMPLE> output,
         CSAMPLE_GAIN gain) {
-    const std::size_t outputBufferFrames = output.size() / mixxx::kEngineChannelOutputCount;
+    const std::size_t outputBufferFrames = output.size() / muxxx::kEngineChannelOutputCount;
     std::size_t framesPlayed = std::min(monoSource.size(), outputBufferFrames);
     SampleUtil::addMonoToStereoWithGain(gain, output.data(), monoSource.data(), framesPlayed);
     return framesPlayed;
@@ -35,7 +35,7 @@ std::span<T> subspan_clamped(std::span<T> in, typename std::span<T>::size_type o
 }
 
 constexpr std::size_t framesPerBeat(
-        mixxx::audio::SampleRate framesPerSecond, double beatsPerMinute) {
+        muxxx::audio::SampleRate framesPerSecond, double beatsPerMinute) {
     double framesPerMinute = framesPerSecond * 60;
     return static_cast<std::size_t>(framesPerMinute / beatsPerMinute);
 }
@@ -43,7 +43,7 @@ constexpr std::size_t framesPerBeat(
 // If there the span is empty, no click should be played yet.
 std::span<CSAMPLE> syncedClickOutput(double beatFractionBufferEnd,
         std::optional<GroupFeatureBeatLength> beatLengthAndScratch,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         std::span<CSAMPLE> output) {
     if (!beatLengthAndScratch.has_value() || beatLengthAndScratch->scratch_rate == 0.0) {
         return {};
@@ -57,7 +57,7 @@ std::span<CSAMPLE> syncedClickOutput(double beatFractionBufferEnd,
                                : beatFractionBufferEnd);
     std::size_t beatToBufferEndSamples =
             static_cast<std::size_t>(beatToBufferEndFrames) *
-            mixxx::kEngineChannelOutputCount;
+            muxxx::kEngineChannelOutputCount;
 
     if (beatToBufferEndSamples <= output.size()) {
         return output.last(beatToBufferEndSamples);
@@ -65,20 +65,20 @@ std::span<CSAMPLE> syncedClickOutput(double beatFractionBufferEnd,
     return {};
 }
 
-std::span<CSAMPLE> unsyncedClickOutput(mixxx::audio::SampleRate framesPerSecond,
+std::span<CSAMPLE> unsyncedClickOutput(muxxx::audio::SampleRate framesPerSecond,
         std::size_t framesSinceLastClick,
         double bpm,
         std::span<CSAMPLE> output) {
     std::size_t offset = framesSinceLastClick %
             framesPerBeat(framesPerSecond, bpm);
-    return subspan_clamped(output, offset * mixxx::kEngineChannelOutputCount);
+    return subspan_clamped(output, offset * muxxx::kEngineChannelOutputCount);
 }
 
 } // namespace
 
 // static
 QString MetronomeEffect::getId() {
-    return QStringLiteral("org.mixxx.effects.metronome");
+    return QStringLiteral("org.muxxx.effects.metronome");
 }
 
 // static
@@ -86,7 +86,7 @@ EffectManifestPointer MetronomeEffect::getManifest() {
     auto pManifest = EffectManifestPointer::create();
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Metronome"));
-    pManifest->setAuthor(QObject::tr("The Mixxx Team"));
+    pManifest->setAuthor(QObject::tr("The Muxxx Team"));
     pManifest->setVersion(QStringLiteral("1.0"));
     pManifest->setDescription(QObject::tr("Adds a metronome click sound to the stream"));
     pManifest->setEffectRampsFromDry(true);
@@ -139,7 +139,7 @@ void MetronomeEffect::processChannel(
         MetronomeGroupState* pGroupState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     if (enableState == EffectEnableState::Disabled) {

@@ -7,7 +7,7 @@
 namespace {
 bool mappingInfoNameComparator(const MappingInfo& a, const MappingInfo& b) {
     if (a.getDirPath() == b.getDirPath()) {
-        // FIXME: Mixxx copies every loaded mapping into the user mapping folder
+        // FIXME: Muxxx copies every loaded mapping into the user mapping folder
         // with a different file name. This is confusing, especially when developing
         // a mapping and working on it in the user mapping folder. Sorting
         // by file path here is a quick hack to keep the identically named mappings

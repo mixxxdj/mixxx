@@ -6,12 +6,12 @@
 
 #include "control/controlobject.h"
 #include "library/dao/trackschema.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "track/keyutils.h"
 
 namespace {
 
-class ColumnCacheTest : public MixxxTest {
+class ColumnCacheTest : public MuxxxTest {
   protected:
     ColumnCacheTest()
             // ColumnCache reads the key notation through a ControlProxy, so

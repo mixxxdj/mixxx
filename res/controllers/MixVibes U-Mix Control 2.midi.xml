@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.10.1+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.10.1+" schemaVersion="1">
     <info>
       <name>MixVibes U-Mix Control 2</name>
       <author>peper</author>
@@ -792,4 +792,4 @@
         </controls>
         <outputs/>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

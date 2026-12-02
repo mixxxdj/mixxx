@@ -147,20 +147,20 @@ declare namespace engine {
      *
      * @param group Group of the control e.g. "[Channel1]"
      * @param name Name of the control e.g. "play_indicator"
-     * @returns Value of the control (within it's range according Mixxx Controls manual page:
+     * @returns Value of the control (within it's range according Muxxx Controls manual page:
      *          https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
      */
-    function getValue<TGroup extends MixxxControls.Group>(group: TGroup, name: MixxxControls.Ctrl<TGroup>): number;
+    function getValue<TGroup extends MuxxxControls.Group>(group: TGroup, name: MuxxxControls.Ctrl<TGroup>): number;
 
     /**
      * Sets a control value
      *
      * @param group Group of the control e.g. "[Channel1]"
      * @param name Name of the control e.g. "play_indicator"
-     * @param newValue Value to be set (within it's range according Mixxx Controls manual page:
+     * @param newValue Value to be set (within it's range according Muxxx Controls manual page:
      *                 https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
      */
-    function setValue<TGroup extends MixxxControls.Group>(group: TGroup, name: MixxxControls.CtrlRW<TGroup>, newValue: number): void;
+    function setValue<TGroup extends MuxxxControls.Group>(group: TGroup, name: MuxxxControls.CtrlRW<TGroup>, newValue: number): void;
 
     /**
      * Gets the control value normalized to a range of 0..1
@@ -169,7 +169,7 @@ declare namespace engine {
      * @param name Name of the control e.g. "play_indicator"
      * @returns Value of the control normalized to range of 0..1
      */
-    function getParameter<TGroup extends MixxxControls.Group>(group: TGroup, name: MixxxControls.Ctrl<TGroup>): number;
+    function getParameter<TGroup extends MuxxxControls.Group>(group: TGroup, name: MuxxxControls.Ctrl<TGroup>): number;
 
     /**
      * Sets the control value specified with normalized range of 0..1
@@ -178,7 +178,7 @@ declare namespace engine {
      * @param name Name of the control e.g. "play_indicator"
      * @param newValue Value to be set, normalized to a range of 0..1
      */
-    function setParameter<TGroup extends MixxxControls.Group>(group: TGroup, name: MixxxControls.CtrlRW<TGroup>, newValue: number): void;
+    function setParameter<TGroup extends MuxxxControls.Group>(group: TGroup, name: MuxxxControls.CtrlRW<TGroup>, newValue: number): void;
 
     /**
      * Normalizes a specified value using the range of the given control,
@@ -186,11 +186,11 @@ declare namespace engine {
      *
      * @param group Group of the control e.g. "[Channel1]"
      * @param name Name of the control e.g. "play_indicator"
-     * @param value Value with the controls range according Mixxx Controls manual page:
+     * @param value Value with the controls range according Muxxx Controls manual page:
      *              https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html
      * @returns Value normalized to range of 0..1
      */
-    function getParameterForValue<TGroup extends MixxxControls.Group>(group: TGroup, name: MixxxControls.Ctrl<TGroup>, value: number): number;
+    function getParameterForValue<TGroup extends MuxxxControls.Group>(group: TGroup, name: MuxxxControls.Ctrl<TGroup>, value: number): number;
 
     /**
      * Resets the control to its default value
@@ -198,17 +198,17 @@ declare namespace engine {
      * @param group Group of the control e.g. "[Channel1]"
      * @param name Name of the control e.g. "play_indicator"
      */
-    function reset<TGroup extends MixxxControls.Group>(group: TGroup, name: MixxxControls.CtrlRW<TGroup>): void;
+    function reset<TGroup extends MuxxxControls.Group>(group: TGroup, name: MuxxxControls.CtrlRW<TGroup>): void;
 
     /**
      * Returns the default value of a control
      *
      * @param group Group of the control e.g. "[Channel1]"
      * @param name Name of the control e.g. "play_indicator"
-     * @returns Default value with the controls range according Mixxx Controls manual page:
+     * @returns Default value with the controls range according Muxxx Controls manual page:
      *          https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html
      */
-    function getDefaultValue<TGroup extends MixxxControls.Group>(group: TGroup, name: MixxxControls.Ctrl<TGroup>): number;
+    function getDefaultValue<TGroup extends MuxxxControls.Group>(group: TGroup, name: MuxxxControls.Ctrl<TGroup>): number;
 
     /**
      * Returns the default value of a control, normalized to a range of 0..1
@@ -217,12 +217,12 @@ declare namespace engine {
      * @param name Name of the control e.g. "play_indicator"
      * @returns Default value of the specified control normalized to range of 0..1
      */
-    function getDefaultParameter<TGroup extends MixxxControls.Group>(group: TGroup, name: MixxxControls.Ctrl<TGroup>): number;
+    function getDefaultParameter<TGroup extends MuxxxControls.Group>(group: TGroup, name: MuxxxControls.Ctrl<TGroup>): number;
 
-    type CoCallback<TGroup extends MixxxControls.Group> = (value: number, group: TGroup, name: MixxxControls.Ctrl<TGroup>) => void;
+    type CoCallback<TGroup extends MuxxxControls.Group> = (value: number, group: TGroup, name: MuxxxControls.Ctrl<TGroup>) => void;
 
     /**
-     * Connects a specified Mixxx Control with a callback function, which is executed if the value of the control changes
+     * Connects a specified Muxxx Control with a callback function, which is executed if the value of the control changes
      *
      * This connection has a FIFO buffer - all value change events are processed in serial order.
      *
@@ -231,10 +231,10 @@ declare namespace engine {
      * @param callback JS function, which will be called every time, the value of the connected control changes.
      * @returns Returns script connection object on success, otherwise 'undefined''
      */
-    function makeConnection<TGroup extends MixxxControls.Group>(group: TGroup, name: MixxxControls.Ctrl<TGroup>, callback: CoCallback<TGroup>): ScriptConnection | undefined;
+    function makeConnection<TGroup extends MuxxxControls.Group>(group: TGroup, name: MuxxxControls.Ctrl<TGroup>, callback: CoCallback<TGroup>): ScriptConnection | undefined;
 
     /**
-     * Connects a specified Mixxx Control with a callback function, which is executed if the value of the control changes
+     * Connects a specified Muxxx Control with a callback function, which is executed if the value of the control changes
      *
      * This connection is unbuffered - when value change events occur faster, than the mapping can process them,
      * only the last value set for the control is processed.
@@ -244,9 +244,9 @@ declare namespace engine {
      * @param callback JS function, which will be called every time, the value of the connected control changes.
      * @returns Returns script connection object on success, otherwise 'undefined''
      */
-    function makeUnbufferedConnection<TGroup extends MixxxControls.Group>(
+    function makeUnbufferedConnection<TGroup extends MuxxxControls.Group>(
         group: TGroup,
-        name: MixxxControls.Ctrl<TGroup>,
+        name: MuxxxControls.Ctrl<TGroup>,
         callback: CoCallback<TGroup>,
     ): ScriptConnection | undefined;
 
@@ -262,9 +262,9 @@ declare namespace engine {
      * @returns Returns script connection object on success, otherwise 'undefined' or 'false' depending on the error cause.
      * @deprecated Use {@link engine.makeConnection} instead
      */
-    function connectControl<TGroup extends MixxxControls.Group>(
-        group: MixxxControls.Group,
-        name: MixxxControls.Ctrl<TGroup>,
+    function connectControl<TGroup extends MuxxxControls.Group>(
+        group: MuxxxControls.Group,
+        name: MuxxxControls.Ctrl<TGroup>,
         callback: CoCallback<TGroup>,
         disconnect?: boolean,
     ): ScriptConnection | boolean | undefined;
@@ -276,7 +276,7 @@ declare namespace engine {
      * @param group Group of the control e.g. "[Channel1]"
      * @param name Name of the control e.g. "play_indicator"
      */
-    function trigger<TGroup extends MixxxControls.Group>(group: TGroup, name: MixxxControls.CtrlRW<TGroup>): void;
+    function trigger<TGroup extends MuxxxControls.Group>(group: TGroup, name: MuxxxControls.CtrlRW<TGroup>): void;
 
     /**
      * @param message string to be logged
@@ -356,7 +356,7 @@ declare namespace engine {
      * @param name Name of the control e.g. "pregain"
      * @param enable Set true to enable soft-takeover for the specified control
      */
-    function softTakeover<TGroup extends MixxxControls.Group>(group: TGroup, name: MixxxControls.CtrlRW<TGroup>, enable: boolean): void;
+    function softTakeover<TGroup extends MuxxxControls.Group>(group: TGroup, name: MuxxxControls.CtrlRW<TGroup>, enable: boolean): void;
 
     /**
      * Inhibits a sudden value change from the hardware control.
@@ -366,7 +366,7 @@ declare namespace engine {
      * @param group Group of the control e.g. "[Channel1]"
      * @param name Name of the control e.g. "pregain"
      */
-    function softTakeoverIgnoreNextValue<TGroup extends MixxxControls.Group>(group: TGroup, name: MixxxControls.CtrlRW<TGroup>): void;
+    function softTakeoverIgnoreNextValue<TGroup extends MuxxxControls.Group>(group: TGroup, name: MuxxxControls.CtrlRW<TGroup>): void;
 
     /**
      * To achieve a brake effect of the playback speed.

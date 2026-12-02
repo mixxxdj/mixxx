@@ -2,7 +2,7 @@
 #include <QtDebug>
 
 #include "engine/channelhandle.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 namespace {
 

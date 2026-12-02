@@ -5,13 +5,13 @@
 
 #include "effects/effectsmanager.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlVisibleEffectsModel : public QAbstractListModel {
     Q_OBJECT
     QML_NAMED_ELEMENT(VisibleEffectsModel)
-    QML_UNCREATABLE("Only accessible via Mixxx.EffectsManager.visibleEffectsModel")
+    QML_UNCREATABLE("Only accessible via Muxxx.EffectsManager.visibleEffectsModel")
   public:
     enum Roles {
         EffectIdRole = Qt::UserRole + 1,
@@ -36,4 +36,4 @@ class QmlVisibleEffectsModel : public QAbstractListModel {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

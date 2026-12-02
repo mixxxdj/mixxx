@@ -36,14 +36,14 @@ jobs:
       #   if: steps.check-maintainer.outputs.result == 'true'
       #   uses: actions/create-github-app-token@v1
       #   with:
-      #     private-key: ${{ secrets.MIXXX_BOT_APP_PRIVATE_KEY }}
-      #     app-id: ${{ vars.MIXXX_BOT_APP_ID }}
+      #     private-key: ${{ secrets.MUXXX_BOT_APP_PRIVATE_KEY }}
+      #     app-id: ${{ vars.MUXXX_BOT_APP_ID }}
       - name: Softfix
         if: steps.check-maintainer.outputs.result == 'true'
         uses: daschuer/softfix@v4
         env:
           # PAT setup with content:write and pull_request:write
-          GITHUB_TOKEN: ${{ secrets.MIXXX_SOFTFIX_PAT }}
+          GITHUB_TOKEN: ${{ secrets.MUXXX_SOFTFIX_PAT }}
   benchmark:
     name: Benchmark run
     if: github.event.issue.pull_request != '' && startsWith(github.event.comment.body, '/benchmark')

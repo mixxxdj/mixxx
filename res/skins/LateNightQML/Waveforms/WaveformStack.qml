@@ -4,7 +4,7 @@ import ".." as LateNight
 import "../LateNightTheme"
 import "../../../qml" as Shared
 import QtQuick
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../Deck"
 
 Item {

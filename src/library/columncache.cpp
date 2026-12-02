@@ -12,7 +12,7 @@ namespace {
 
 const QString kSortInt = QStringLiteral("cast(%1 as integer)");
 const QString kSortNoCase = QStringLiteral("lower(%1)");
-const QString kSortNoCaseLex = mixxx::DbConnection::collateLexicographically(
+const QString kSortNoCaseLex = muxxx::DbConnection::collateLexicographically(
         QStringLiteral("lower(%1)"));
 
 struct ColumnProperties {
@@ -100,7 +100,7 @@ constexpr ColumnProperties kColumnPropertiesByEnum[] = {
         DI(ColumnCache::COLUMN_LIBRARYTABLE_CHANNELS){&LIBRARYTABLE_CHANNELS,
                 QT_TRANSLATE_NOOP("BaseTrackTableModel", "Channels"),
                 kDefaultColumnWidth / 2},
-        DI(ColumnCache::COLUMN_LIBRARYTABLE_MIXXXDELETED){&LIBRARYTABLE_MIXXXDELETED,
+        DI(ColumnCache::COLUMN_LIBRARYTABLE_MUXXXDELETED){&LIBRARYTABLE_MUXXXDELETED,
                 nullptr,
                 0},
         DI(ColumnCache::COLUMN_LIBRARYTABLE_DATETIMEADDED){&LIBRARYTABLE_DATETIMEADDED,
@@ -196,13 +196,13 @@ static_assert(std::size(kColumnPropertiesByEnum) == ColumnCache::NUM_COLUMNS);
 } // namespace
 
 ColumnCache::ColumnCache() {
-    m_pKeyNotationCP = new ControlProxy(mixxx::library::prefs::kKeyNotationConfigKey, this);
+    m_pKeyNotationCP = new ControlProxy(muxxx::library::prefs::kKeyNotationConfigKey, this);
     m_pKeyNotationCP->connectValueChanged(this, &ColumnCache::slotSetKeySortOrder);
 
     // Used in BaseTrackTableModel() along with a later setColumns() call.
     // ColumnCache is initialized before the preferences, so slotSetKeySortOrder is called
     // again if DlgPrefKey sets the [Library]. key_notation CO to a value other than
-    // KeyUtils::CUSTOM as Mixxx is starting.
+    // KeyUtils::CUSTOM as Muxxx is starting.
 }
 
 ColumnCache::ColumnCache(QStringList columns)
@@ -278,7 +278,7 @@ void ColumnCache::slotSetKeySortOrder(double notationValue) {
     QString keySortSQL = QStringLiteral("CASE %1_id WHEN NULL THEN 0");
     for (int i = 0; i <= 24; ++i) {
         const auto sortOrder = KeyUtils::keyToCircleOfFifthsOrder(
-                static_cast<mixxx::track::io::key::ChromaticKey>(i),
+                static_cast<muxxx::track::io::key::ChromaticKey>(i),
                 notation);
         keySortSQL +=
                 QStringLiteral(" WHEN ") +

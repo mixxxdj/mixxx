@@ -45,7 +45,7 @@ VinylControlXwax::VinylControlXwax(UserSettingsPointer pConfig, const QString& g
           m_bAtRecordEnd(false),
           m_bForceResync(false),
           m_iVCMode(static_cast<int>(mode->get())),
-          m_iOldVCMode(MIXXX_VCMODE_ABSOLUTE),
+          m_iOldVCMode(MUXXX_VCMODE_ABSOLUTE),
           m_dOldFilePos(0.0),
           m_deltaFilePos(0.0),
           m_dOldDuration(0.0),
@@ -79,41 +79,41 @@ VinylControlXwax::VinylControlXwax(UserSettingsPointer pConfig, const QString& g
     // don't have to deal with freeing the strings later
     const char* timecode = nullptr;
 
-    if (strVinylType == MIXXX_VINYL_SERATOCV02VINYLSIDEA) {
-        timecode = MIXXX_VINYL_SERATOCV02VINYLSIDEA_XWAX_NAME;
-    } else if (strVinylType == MIXXX_VINYL_SERATOCV02VINYLSIDEB) {
-        timecode = MIXXX_VINYL_SERATOCV02VINYLSIDEB_XWAX_NAME;
-    } else if (strVinylType == MIXXX_VINYL_SERATOCD) {
-        timecode = MIXXX_VINYL_SERATOCD_XWAX_NAME;
+    if (strVinylType == MUXXX_VINYL_SERATOCV02VINYLSIDEA) {
+        timecode = MUXXX_VINYL_SERATOCV02VINYLSIDEA_XWAX_NAME;
+    } else if (strVinylType == MUXXX_VINYL_SERATOCV02VINYLSIDEB) {
+        timecode = MUXXX_VINYL_SERATOCV02VINYLSIDEB_XWAX_NAME;
+    } else if (strVinylType == MUXXX_VINYL_SERATOCD) {
+        timecode = MUXXX_VINYL_SERATOCD_XWAX_NAME;
         m_bCDControl = true;
         // Set up very sensitive steady monitors for CDJs.
         m_pSteadySubtle = new SteadyPitch(0.06, true);
         m_pSteadyGross = new SteadyPitch(0.25, true);
-    } else if (strVinylType == MIXXX_VINYL_TRAKTORSCRATCHMK1SIDEA) {
-        timecode = MIXXX_VINYL_TRAKTORSCRATCHMK1SIDEA_XWAX_NAME;
-    } else if (strVinylType == MIXXX_VINYL_TRAKTORSCRATCHMK1SIDEB) {
-        timecode = MIXXX_VINYL_TRAKTORSCRATCHMK1SIDEB_XWAX_NAME;
-    } else if (strVinylType == MIXXX_VINYL_TRAKTORSCRATCHMK2SIDEA) {
-        timecode = MIXXX_VINYL_TRAKTORSCRATCHMK2SIDEA_XWAX_NAME;
-    } else if (strVinylType == MIXXX_VINYL_TRAKTORSCRATCHMK2SIDEB) {
-        timecode = MIXXX_VINYL_TRAKTORSCRATCHMK2SIDEB_XWAX_NAME;
-    } else if (strVinylType == MIXXX_VINYL_TRAKTORSCRATCHMK2CD) {
-        timecode = MIXXX_VINYL_TRAKTORSCRATCHMK2CD_XWAX_NAME;
-    } else if (strVinylType == MIXXX_VINYL_MIXVIBESDVS) {
-        timecode = MIXXX_VINYL_MIXVIBESDVS_XWAX_NAME;
-    } else if (strVinylType == MIXXX_VINYL_MIXVIBES7INCH) {
-        timecode = MIXXX_VINYL_MIXVIBES7INCH_XWAX_NAME;
-    } else if (strVinylType == MIXXX_VINYL_PIONEERA) {
-        timecode = MIXXX_VINYL_PIONEERA_XWAX_NAME;
-    } else if (strVinylType == MIXXX_VINYL_PIONEERB) {
-        timecode = MIXXX_VINYL_PIONEERB_XWAX_NAME;
-    } else if (strVinylType == MIXXX_VINYL_ALGORIDDIMA) {
-        timecode = MIXXX_VINYL_ALGORIDDIMA_XWAX_NAME;
-    } else if (strVinylType == MIXXX_VINYL_ALGORIDDIMB) {
-        timecode = MIXXX_VINYL_ALGORIDDIMB_XWAX_NAME;
+    } else if (strVinylType == MUXXX_VINYL_TRAKTORSCRATCHMK1SIDEA) {
+        timecode = MUXXX_VINYL_TRAKTORSCRATCHMK1SIDEA_XWAX_NAME;
+    } else if (strVinylType == MUXXX_VINYL_TRAKTORSCRATCHMK1SIDEB) {
+        timecode = MUXXX_VINYL_TRAKTORSCRATCHMK1SIDEB_XWAX_NAME;
+    } else if (strVinylType == MUXXX_VINYL_TRAKTORSCRATCHMK2SIDEA) {
+        timecode = MUXXX_VINYL_TRAKTORSCRATCHMK2SIDEA_XWAX_NAME;
+    } else if (strVinylType == MUXXX_VINYL_TRAKTORSCRATCHMK2SIDEB) {
+        timecode = MUXXX_VINYL_TRAKTORSCRATCHMK2SIDEB_XWAX_NAME;
+    } else if (strVinylType == MUXXX_VINYL_TRAKTORSCRATCHMK2CD) {
+        timecode = MUXXX_VINYL_TRAKTORSCRATCHMK2CD_XWAX_NAME;
+    } else if (strVinylType == MUXXX_VINYL_MIXVIBESDVS) {
+        timecode = MUXXX_VINYL_MIXVIBESDVS_XWAX_NAME;
+    } else if (strVinylType == MUXXX_VINYL_MIXVIBES7INCH) {
+        timecode = MUXXX_VINYL_MIXVIBES7INCH_XWAX_NAME;
+    } else if (strVinylType == MUXXX_VINYL_PIONEERA) {
+        timecode = MUXXX_VINYL_PIONEERA_XWAX_NAME;
+    } else if (strVinylType == MUXXX_VINYL_PIONEERB) {
+        timecode = MUXXX_VINYL_PIONEERB_XWAX_NAME;
+    } else if (strVinylType == MUXXX_VINYL_ALGORIDDIMA) {
+        timecode = MUXXX_VINYL_ALGORIDDIMA_XWAX_NAME;
+    } else if (strVinylType == MUXXX_VINYL_ALGORIDDIMB) {
+        timecode = MUXXX_VINYL_ALGORIDDIMB_XWAX_NAME;
     } else {
-        qDebug() << "Unknown vinyl type, defaulting to" << MIXXX_VINYL_DEFAULT_XWAX_NAME;
-        timecode = MIXXX_VINYL_DEFAULT_XWAX_NAME;
+        qDebug() << "Unknown vinyl type, defaulting to" << MUXXX_VINYL_DEFAULT_XWAX_NAME;
+        timecode = MUXXX_VINYL_DEFAULT_XWAX_NAME;
     }
 
     // If we didn't set up the steady monitors already (not CDJ), do it now.
@@ -137,14 +137,14 @@ VinylControlXwax::VinylControlXwax(UserSettingsPointer pConfig, const QString& g
     timecode_def* tc_def = timecoder_find_definition(timecode, lut_dir_path);
     if (tc_def == nullptr) {
         qDebug() << "Error finding timecode definition for " << timecode
-                 << ", defaulting to" << MIXXX_VINYL_DEFAULT_XWAX_NAME;
-        timecode = MIXXX_VINYL_DEFAULT_XWAX_NAME;
+                 << ", defaulting to" << MUXXX_VINYL_DEFAULT_XWAX_NAME;
+        timecode = MUXXX_VINYL_DEFAULT_XWAX_NAME;
         tc_def = timecoder_find_definition(timecode, lut_dir_path);
     }
 
     double speed = 1.0;
     double rpm = 100.0 / 3.0;
-    if (strVinylSpeed == MIXXX_VINYL_SPEED_45) {
+    if (strVinylSpeed == MUXXX_VINYL_SPEED_45) {
         rpm = 45.0;
         speed = 1.35;
     }
@@ -171,7 +171,7 @@ VinylControlXwax::VinylControlXwax(UserSettingsPointer pConfig, const QString& g
     // do this once across the VinylControlXwax instances.
     s_xwaxLUTMutex.lock();
 
-    const bool use_legacy_pitch_filter = strPitchEstimator == MIXXX_VINYL_PITCH_FILTER_LEGACY;
+    const bool use_legacy_pitch_filter = strPitchEstimator == MUXXX_VINYL_PITCH_FILTER_LEGACY;
 
     timecoder_init(&timecoder,
             tc_def,
@@ -179,7 +179,7 @@ VinylControlXwax::VinylControlXwax(UserSettingsPointer pConfig, const QString& g
             sampleRate,
             /* phono */ false,
             use_legacy_pitch_filter);
-    timecoder_monitor_init(&timecoder, MIXXX_VINYL_SCOPE_SIZE);
+    timecoder_monitor_init(&timecoder, MUXXX_VINYL_SCOPE_SIZE);
     //Note that timecoder_init will not double-malloc the LUTs, and after this we are guaranteed
     //that the LUT has been generated unless we ran out of memory.
     s_bLUTInitialized = true;
@@ -312,8 +312,8 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
         // we were at record end, so turn it off and restore mode
         if(m_bAtRecordEnd) {
             disableRecordEndMode();
-            if (m_iOldVCMode == MIXXX_VCMODE_CONSTANT) {
-                m_iVCMode = MIXXX_VCMODE_RELATIVE;
+            if (m_iOldVCMode == MUXXX_VCMODE_CONSTANT) {
+                m_iVCMode = MUXXX_VCMODE_RELATIVE;
             } else {
                 m_iVCMode = m_iOldVCMode;
             }
@@ -335,34 +335,34 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
     if (m_iVCMode != reportedMode) {
         //if we are playing, don't allow change
         //to absolute mode (would cause sudden track skip)
-        if (reportedPlayButton && reportedMode == MIXXX_VCMODE_ABSOLUTE) {
-            m_iVCMode = MIXXX_VCMODE_RELATIVE;
+        if (reportedPlayButton && reportedMode == MUXXX_VCMODE_ABSOLUTE) {
+            m_iVCMode = MUXXX_VCMODE_RELATIVE;
             mode->set((double)m_iVCMode);
         } else {
             // go ahead and switch
             m_iVCMode = reportedMode;
-            if (reportedMode == MIXXX_VCMODE_ABSOLUTE) {
+            if (reportedMode == MUXXX_VCMODE_ABSOLUTE) {
                 m_bForceResync = true;
             }
         }
 
         //if we are out of error mode...
         if (vinylStatus->get() == VINYL_STATUS_ERROR &&
-                m_iVCMode == MIXXX_VCMODE_RELATIVE) {
+                m_iVCMode == MUXXX_VCMODE_RELATIVE) {
             vinylStatus->set(VINYL_STATUS_OK);
         }
     }
 
     //if looping has been enabled, don't allow absolute mode
-    if (loopEnabled->toBool() && m_iVCMode == MIXXX_VCMODE_ABSOLUTE) {
-        m_iVCMode = MIXXX_VCMODE_RELATIVE;
+    if (loopEnabled->toBool() && m_iVCMode == MUXXX_VCMODE_ABSOLUTE) {
+        m_iVCMode = MUXXX_VCMODE_RELATIVE;
         mode->set((double)m_iVCMode);
     }
 
     // Don't allow cueing mode to be enabled in absolute mode.
-    if (m_iVCMode == MIXXX_VCMODE_ABSOLUTE &&
-            cueing->get() != MIXXX_RELATIVE_CUE_OFF) {
-        cueing->set(MIXXX_RELATIVE_CUE_OFF);
+    if (m_iVCMode == MUXXX_VCMODE_ABSOLUTE &&
+            cueing->get() != MUXXX_RELATIVE_CUE_OFF) {
+        cueing->set(MUXXX_RELATIVE_CUE_OFF);
     }
 
     //are we newly playing near the end of the record?  (in absolute mode, this happens
@@ -371,12 +371,12 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
     //If so, change to constant mode so DJ can move the needle safely
 
     if (!m_bAtRecordEnd && reportedPlayButton) {
-        if (m_iVCMode == MIXXX_VCMODE_ABSOLUTE &&
+        if (m_iVCMode == MUXXX_VCMODE_ABSOLUTE &&
                 (filePosition + m_iLeadInTime) * 1000.0 > m_uiSafeZone &&
                 !m_bForceResync) {
             // corner case: we are waiting for resync so don't enable just yet
             enableRecordEndMode();
-        } else if (m_iVCMode != MIXXX_VCMODE_ABSOLUTE &&
+        } else if (m_iVCMode != MUXXX_VCMODE_ABSOLUTE &&
                        m_iPosition != -1 &&
                        m_iPosition > static_cast<int>(m_uiSafeZone)) {
             enableRecordEndMode();
@@ -409,7 +409,7 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
         }
     }
 
-    if (m_iVCMode == MIXXX_VCMODE_CONSTANT) {
+    if (m_iVCMode == MUXXX_VCMODE_CONSTANT) {
         // when we enabled constant mode we set the rate slider
         // now we just either set scratch val to 0 (stops playback)
         // or 1 (plays back at that rate)
@@ -440,7 +440,7 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
             //save the absolute amount of drift for when we need to estimate vinyl position
             m_dDriftAmt = m_dVinylPosition - filePosition;
 
-            if (m_iVCMode == MIXXX_VCMODE_RELATIVE) {
+            if (m_iVCMode == MUXXX_VCMODE_RELATIVE) {
                 m_deltaFilePos = filePosition - m_dOldFilePos;
                 m_deltaRelativeDriftAmount = calcDeltaRelativeDriftAmount(m_deltaFilePos);
             }
@@ -452,8 +452,8 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
                 //it no longer applies
                 //if we're in relative mode then we'll do a sync
                 //because it might select a cue
-                if (m_iVCMode == MIXXX_VCMODE_ABSOLUTE ||
-                        (m_iVCMode == MIXXX_VCMODE_RELATIVE && cueing->toBool())) {
+                if (m_iVCMode == MUXXX_VCMODE_ABSOLUTE ||
+                        (m_iVCMode == MUXXX_VCMODE_RELATIVE && cueing->toBool())) {
                     syncPosition();
                     resetSteadyPitch(dVinylPitch, m_dVinylPosition);
                 }
@@ -468,14 +468,14 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
                 if (uiUpdateTime(filePosition)) {
                     m_pRateRatio->set(fabs(dVinylPitch));
                 }
-            } else if (m_iVCMode == MIXXX_VCMODE_ABSOLUTE &&
+            } else if (m_iVCMode == MUXXX_VCMODE_ABSOLUTE &&
                     (fabs(m_dVinylPosition - m_dVinylPositionOld) >= 5.0)) {
                 //If the position from the timecode is more than a few seconds off, resync the position.
                 //qDebug() << "resync position (>15.0 sec)";
                 //qDebug() << m_dVinylPosition << m_dVinylPositionOld << m_dVinylPosition - m_dVinylPositionOld;
                 syncPosition();
                 resetSteadyPitch(dVinylPitch, m_dVinylPosition);
-            } else if (m_iVCMode == MIXXX_VCMODE_ABSOLUTE && m_bCDControl &&
+            } else if (m_iVCMode == MUXXX_VCMODE_ABSOLUTE && m_bCDControl &&
                     fabs(m_dVinylPosition - m_dVinylPositionOld) >= 0.1) {
                 //qDebug() << "CDJ resync position (>0.1 sec)";
                 syncPosition();
@@ -508,7 +508,7 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
                 return;
             }
 
-            if (m_iVCMode == MIXXX_VCMODE_ABSOLUTE &&
+            if (m_iVCMode == MUXXX_VCMODE_ABSOLUTE &&
                     fabs(dVinylPitch) < 0.05 &&
                     fabs(m_dDriftAmt) >= 1.0) {
                 //qDebug() << "slow, out of sync, syncing position";
@@ -620,7 +620,7 @@ void VinylControlXwax::enableRecordEndMode() {
 
 void VinylControlXwax::enableConstantMode() {
     m_iOldVCMode = m_iVCMode;
-    m_iVCMode = MIXXX_VCMODE_CONSTANT;
+    m_iVCMode = MUXXX_VCMODE_CONSTANT;
     mode->set((double)m_iVCMode);
     togglePlayButton(true);
     double rate = m_pVCRate->get();
@@ -630,7 +630,7 @@ void VinylControlXwax::enableConstantMode() {
 
 void VinylControlXwax::enableConstantMode(double rate) {
     m_iOldVCMode = m_iVCMode;
-    m_iVCMode = MIXXX_VCMODE_CONSTANT;
+    m_iVCMode = MUXXX_VCMODE_CONSTANT;
     mode->set((double)m_iVCMode);
     togglePlayButton(true);
     m_pRateRatio->set(fabs(rate));
@@ -640,7 +640,7 @@ void VinylControlXwax::enableConstantMode(double rate) {
 void VinylControlXwax::disableRecordEndMode() {
     vinylStatus->set(VINYL_STATUS_OK);
     m_bAtRecordEnd = false;
-    m_iVCMode = MIXXX_VCMODE_RELATIVE;
+    m_iVCMode = MUXXX_VCMODE_RELATIVE;
     mode->set((double)m_iVCMode);
 }
 
@@ -668,7 +668,7 @@ double VinylControlXwax::checkSteadyPitch(double pitch, double time) {
     return m_pSteadySubtle->check(pitch, time);
 }
 
-//Synchronize Mixxx's position to the position of the timecoded vinyl.
+//Synchronize Muxxx's position to the position of the timecoded vinyl.
 void VinylControlXwax::syncPosition() {
     //qDebug() << "sync position" << m_dVinylPosition / m_dOldDuration;
     // VinylPos in seconds / total length of song.

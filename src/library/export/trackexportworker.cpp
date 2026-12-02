@@ -9,9 +9,9 @@
 
 namespace {
 
-const mixxx::Logger kLogger("TrackExportWorker");
+const muxxx::Logger kLogger("TrackExportWorker");
 
-QString rewriteFilename(const mixxx::FileInfo& fileinfo, int index) {
+QString rewriteFilename(const muxxx::FileInfo& fileinfo, int index) {
     // We don't have total control over the inputs, so definitely
     // don't use .arg().arg().arg().
     const QString index_str = QString("%1").arg(index, 4, 10, QChar('0'));
@@ -23,11 +23,11 @@ QString rewriteFilename(const mixxx::FileInfo& fileinfo, int index) {
 // and skips if they refer to the same disk location.  Returns a map from
 // QString (the destination possibly-munged filenames) to QFileInfo (the source
 // file information).
-QMap<QString, mixxx::FileInfo> createCopylist(const TrackPointerList& tracks) {
+QMap<QString, muxxx::FileInfo> createCopylist(const TrackPointerList& tracks) {
     // QMap is a non-obvious return value, but it's easy for callers to use
     // in practice and is the best object for producing the final list
     // efficiently.
-    QMap<QString, mixxx::FileInfo> copylist;
+    QMap<QString, muxxx::FileInfo> copylist;
     for (const auto& pTrack : tracks) {
         VERIFY_OR_DEBUG_ASSERT(pTrack != nullptr) {
             continue;
@@ -75,7 +75,7 @@ QMap<QString, mixxx::FileInfo> createCopylist(const TrackPointerList& tracks) {
 
 void TrackExportWorker::run() {
     int i = 0;
-    QMap<QString, mixxx::FileInfo> copy_list = createCopylist(m_tracks);
+    QMap<QString, muxxx::FileInfo> copy_list = createCopylist(m_tracks);
     for (auto it = copy_list.constBegin(); it != copy_list.constEnd(); ++it) {
         // We emit progress twice per loop, which may seem excessive, but it
         // guarantees that we emit a sane progress before we start and after
@@ -93,7 +93,7 @@ void TrackExportWorker::run() {
 }
 
 void TrackExportWorker::copyFile(
-        const mixxx::FileInfo& source_fileinfo,
+        const muxxx::FileInfo& source_fileinfo,
         const QString& dest_filename) {
     QString sourceFilename = source_fileinfo.canonicalLocation();
     const QString dest_path = QDir(m_destDir).filePath(dest_filename);

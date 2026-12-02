@@ -23,7 +23,7 @@ class EngineDelay : public EngineObject {
   private:
     ControlPotmeter* m_pDelayPot;
     ControlProxy* m_pSampleRate;
-    mixxx::SampleBuffer m_delayBuffer;
+    muxxx::SampleBuffer m_delayBuffer;
     int m_iDelayPos;
     int m_iDelay;
 };

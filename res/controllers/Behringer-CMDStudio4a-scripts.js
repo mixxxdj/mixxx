@@ -1,5 +1,5 @@
 // ****************************************************************************
-// * Mixxx mapping script file for the Behringer CMD Studio 4a.
+// * Muxxx mapping script file for the Behringer CMD Studio 4a.
 // * Author: Craig Easton
 // * Version 1.4 (Jan 2016)
 // * Forum: http://www.mixxx.org/forums/viewtopic.php?f=7&amp;t=7868
@@ -83,9 +83,9 @@ BehringerCMDStudio4a.shutdown = function() {
 
 // *************************** Control Stuff. *********************************
 // The code below is primarily "shift/mode" key functionality as there is no
-// native support for this in Mixxx at the moment.
+// native support for this in Muxxx at the moment.
 // I suspect that the vast majority of controller mappings could be completed
-// with little or no scripting if Mixxx supported shift/mode buttons in the
+// with little or no scripting if Muxxx supported shift/mode buttons in the
 // XML (together with standard wheel/scratching functionality).
 
 // Function to deal with the DEL "shift/mode" buttons.
@@ -246,7 +246,7 @@ BehringerCMDStudio4a.pitch = function (channel, control, value, status, group) {
 }
 
 // Functions to deal with the wheel (i.e. scratcing and jog).
-// Why is there no (XML) support in Mixxx for this most basic of functions?
+// Why is there no (XML) support in Muxxx for this most basic of functions?
 // I suspect the vast majority of controller mappings use the same code
 // (provided in the Wiki).
 BehringerCMDStudio4a.wheelTouch = function (channel, control, value, status, group) {

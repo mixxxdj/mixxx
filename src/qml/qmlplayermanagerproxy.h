@@ -7,7 +7,7 @@
 #include "mixer/playermanager.h"
 #include "qml/qmlplayerproxy.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlPlayerManagerProxy : public QObject {
@@ -22,7 +22,7 @@ class QmlPlayerManagerProxy : public QObject {
             std::shared_ptr<PlayerManager> pPlayerManager,
             QObject* parent = nullptr);
 
-    Q_INVOKABLE mixxx::qml::QmlPlayerProxy* getPlayer(const QString& deck);
+    Q_INVOKABLE muxxx::qml::QmlPlayerProxy* getPlayer(const QString& deck);
     Q_INVOKABLE void loadLocationIntoNextAvailableDeck(const QString& location, bool play = false);
     Q_INVOKABLE void loadLocationUrlIntoNextAvailableDeck(
             const QUrl& locationUrl, bool play = false);
@@ -32,7 +32,7 @@ class QmlPlayerManagerProxy : public QObject {
     Q_INVOKABLE void loadTrackToPlayer(TrackPointer track,
             const QString& group,
 #ifdef __STEM__
-            mixxx::StemChannelSelection stemSelection,
+            muxxx::StemChannelSelection stemSelection,
 #endif
             bool play);
     Q_INVOKABLE void showNoDeckPassthroughInputConfiguredWarning();
@@ -53,4 +53,4 @@ class QmlPlayerManagerProxy : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

@@ -140,7 +140,7 @@ WaveformWidget::addWaveformSignalRenderer(WaveformWidgetType::Type type,
     return nullptr;
 }
 
-mixxx::Duration WaveformWidget::render() {
+muxxx::Duration WaveformWidget::render() {
     makeCurrentIfNeeded();
     paintGL();
     doneCurrent();
@@ -148,7 +148,7 @@ mixxx::Duration WaveformWidget::render() {
     // which is not relevant here. Also note that the return value is not used
     // at all, so it might be better to remove it everywhere. In the meantime.
     // we need to return something for API compatibility.
-    return mixxx::Duration();
+    return muxxx::Duration();
 }
 
 void WaveformWidget::paintGL() {

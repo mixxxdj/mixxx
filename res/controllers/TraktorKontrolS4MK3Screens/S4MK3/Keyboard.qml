@@ -5,8 +5,8 @@ import QtQuick 2.15
 import QtQuick.Shapes 1.4
 import QtQuick.Layouts 1.3
 
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 
 import "." as S4MK3
 
@@ -15,7 +15,7 @@ Item {
 
     required property string group
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: keyProxy
         group: root.group
         key: "key"

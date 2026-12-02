@@ -10,7 +10,7 @@
 #include "util/thread_affinity.h"
 
 namespace {
-const mixxx::Logger kLogger("ControllerEngineThreadControl");
+const muxxx::Logger kLogger("ControllerEngineThreadControl");
 constexpr int kMaxPauseDurationMilliseconds = 1000;
 } // namespace
 

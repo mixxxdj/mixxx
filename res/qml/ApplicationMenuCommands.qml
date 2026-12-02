@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
@@ -25,7 +25,7 @@ Item {
     }
     function openTrackFileDialog() {
         trackFileDialog.title = qsTr("Load track to Deck %1").arg(pendingDeck);
-        trackFileDialog.currentFolder = Mixxx.PlayerManager.initialTrackDirectoryUrl;
+        trackFileDialog.currentFolder = Muxxx.PlayerManager.initialTrackDirectoryUrl;
         Qt.callLater(function() {
             trackFileDialog.open();
         });
@@ -44,15 +44,15 @@ Item {
         id: trackFileDialog
 
         fileMode: FileDialog.OpenFile
-        nameFilters: Mixxx.PlayerManager.supportedAudioFileNameFilters
+        nameFilters: Muxxx.PlayerManager.supportedAudioFileNameFilters
 
-        onAccepted: Mixxx.PlayerManager.loadLocationUrlToDeck(selectedFile, root.pendingDeck)
+        onAccepted: Muxxx.PlayerManager.loadLocationUrlToDeck(selectedFile, root.pendingDeck)
     }
     MessageDialog {
         id: confirmLoadDialog
 
         buttons: MessageDialog.Yes | MessageDialog.No
-        title: Mixxx.Application.applicationName
+        title: Muxxx.Application.applicationName
 
         onAccepted: root.openTrackFileDialog()
     }
@@ -75,25 +75,25 @@ Item {
             source: "../images/keywheel/keywheel.svg"
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: deck1PlayControl
 
         group: "[Channel1]"
         key: "play"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: deck2PlayControl
 
         group: "[Channel2]"
         key: "play"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: deck3PlayControl
 
         group: "[Channel3]"
         key: "play"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: deck4PlayControl
 
         group: "[Channel4]"

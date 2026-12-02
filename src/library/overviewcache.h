@@ -17,12 +17,12 @@ class OverviewCache : public QObject, public Singleton<OverviewCache> {
     void onTrackSummaryChanged(TrackId);
 
     QPixmap requestCachedOverview(
-            mixxx::OverviewType type,
+            muxxx::OverviewType type,
             TrackId trackId,
             const QObject* pRequester,
             QSize desiredSize);
     QPixmap requestUncachedOverview(
-            mixxx::OverviewType type,
+            muxxx::OverviewType type,
             const WaveformSignalColors& signalColors,
             TrackId trackId,
             const QObject* pRequester,
@@ -34,7 +34,7 @@ class OverviewCache : public QObject, public Singleton<OverviewCache> {
         }
 
         TrackId trackId;
-        mixxx::OverviewType type;
+        muxxx::OverviewType type;
         QImage image;
         QSize resizedToSize;
         const QObject* requester;
@@ -54,14 +54,14 @@ class OverviewCache : public QObject, public Singleton<OverviewCache> {
 
   protected:
     OverviewCache(UserSettingsPointer pConfig,
-            mixxx::DbConnectionPoolPtr m_pDbConnectionPool);
+            muxxx::DbConnectionPoolPtr m_pDbConnectionPool);
     virtual ~OverviewCache() override = default;
     friend class Singleton<OverviewCache>;
 
     static FutureResult prepareOverview(
             UserSettingsPointer pConfig,
-            mixxx::DbConnectionPoolPtr pDbConnectionPool,
-            mixxx::OverviewType type,
+            muxxx::DbConnectionPoolPtr pDbConnectionPool,
+            muxxx::OverviewType type,
             const WaveformSignalColors& signalColors,
             TrackId trackId,
             const QObject* pRequester,
@@ -69,7 +69,7 @@ class OverviewCache : public QObject, public Singleton<OverviewCache> {
 
   private:
     UserSettingsPointer m_pConfig;
-    mixxx::DbConnectionPoolPtr m_pDbConnectionPool;
+    muxxx::DbConnectionPoolPtr m_pDbConnectionPool;
 
     QSet<TrackId> m_currentlyLoading;
     QSet<TrackId> m_tracksWithoutOverview;

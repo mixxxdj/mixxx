@@ -8,7 +8,7 @@
 
 #include "util/math.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace widgethelper {
 
@@ -156,4 +156,4 @@ QColor findBaseColor(QWidget* pWidget) {
 
 } // namespace widgethelper
 
-} // namespace mixxx
+} // namespace muxxx

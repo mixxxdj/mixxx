@@ -1,66 +1,66 @@
 # AppImage-specific install rules, included from the main CMakeLists.txt
-# when MIXXX_APPIMAGE is enabled.
+# when MUXXX_APPIMAGE is enabled.
 
-# AppImage desktop file (simplified Exec=mixxx).
+# AppImage desktop file (simplified Exec=muxxx).
 # The Exec= key must refer to the binary by basename only, as CPack matches it
 # against an installed file.  The Icon= key references the uniquely named
 # high-resolution icon installed below, which is also what appimagetool looks
 # up at the AppDir root (it uses the desktop file's Icon= name).
 set(
-  MIXXX_APPIMAGE_DESKTOP_FILE
-  "${CMAKE_CURRENT_BINARY_DIR}/mixxx-appimage.desktop"
+  MUXXX_APPIMAGE_DESKTOP_FILE
+  "${CMAKE_CURRENT_BINARY_DIR}/muxxx-appimage.desktop"
 )
 file(
-  READ "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.mixxx.Mixxx.desktop"
-  MIXXX_APPIMAGE_DESKTOP_CONTENT
+  READ "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.muxxx.Muxxx.desktop"
+  MUXXX_APPIMAGE_DESKTOP_CONTENT
 )
 string(
   REGEX REPLACE "\nExec=[^\n]*"
-  "\nExec=mixxx"
-  MIXXX_APPIMAGE_DESKTOP_CONTENT
-  "${MIXXX_APPIMAGE_DESKTOP_CONTENT}"
+  "\nExec=muxxx"
+  MUXXX_APPIMAGE_DESKTOP_CONTENT
+  "${MUXXX_APPIMAGE_DESKTOP_CONTENT}"
 )
 string(
   REGEX REPLACE "\nIcon=[^\n]*"
-  "\nIcon=mixxx-512"
-  MIXXX_APPIMAGE_DESKTOP_CONTENT
-  "${MIXXX_APPIMAGE_DESKTOP_CONTENT}"
+  "\nIcon=muxxx-512"
+  MUXXX_APPIMAGE_DESKTOP_CONTENT
+  "${MUXXX_APPIMAGE_DESKTOP_CONTENT}"
 )
-file(WRITE "${MIXXX_APPIMAGE_DESKTOP_FILE}" "${MIXXX_APPIMAGE_DESKTOP_CONTENT}")
+file(WRITE "${MUXXX_APPIMAGE_DESKTOP_FILE}" "${MUXXX_APPIMAGE_DESKTOP_CONTENT}")
 
 # The 512x512 icon under a unique name, referenced by the AppImage desktop
 # file above and by CPACK_PACKAGE_ICON.  The hicolor install provides all
-# sizes as mixxx.png for the desktop environments, but a distinct name makes
+# sizes as muxxx.png for the desktop environments, but a distinct name makes
 # the AppImage's top-level icon deterministically the high-resolution one.
 install(
-  FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/images/icons/512x512/apps/mixxx.png"
+  FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/images/icons/512x512/apps/muxxx.png"
   DESTINATION "${CMAKE_INSTALL_DATADIR}/pixmaps"
-  RENAME "mixxx-512.png"
+  RENAME "muxxx-512.png"
 )
 install(
-  FILES "${MIXXX_APPIMAGE_DESKTOP_FILE}"
+  FILES "${MUXXX_APPIMAGE_DESKTOP_FILE}"
   # usr/share/applications, not ${CMAKE_INSTALL_DATADIR}/applications: the
   # AppImage AppDir is not a usr-prefixed tree, and appstreamcli's tree
   # validation resolves the appdata's launchable against usr/share/applications.
   DESTINATION "usr/share/applications"
-  RENAME "org.mixxx.Mixxx.desktop"
+  RENAME "org.muxxx.Muxxx.desktop"
 )
 # AppStream metadata, so appimagetool's validation and AppStream-aware
 # launchers find upstream metadata in the AppImage.  appimagetool derives the
-# expected file name from the AppImage desktop file (org.mixxx.Mixxx.desktop ->
-# org.mixxx.Mixxx.appdata.xml) and, with appstreamcli installed, validates the
+# expected file name from the AppImage desktop file (org.muxxx.Muxxx.desktop ->
+# org.muxxx.Muxxx.appdata.xml) and, with appstreamcli installed, validates the
 # tree, so the metadata must live under usr/share/metainfo under that name
 # with a matching component id and launchable (the reverse-DNS id matches the
 # AppDir's desktop file).  It is the unmodified upstream metadata.
 install(
-  FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.mixxx.Mixxx.metainfo.xml"
+  FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.muxxx.Muxxx.metainfo.xml"
   DESTINATION "usr/share/metainfo"
-  RENAME "org.mixxx.Mixxx.appdata.xml"
+  RENAME "org.muxxx.Muxxx.appdata.xml"
 )
 
 # Custom AppRun: the CPack AppImage generator uses an AppRun installed in
 # the AppDir root if present, falling back to a generated one otherwise.
-# The desktop file must use Exec=mixxx (a plain basename), so the
+# The desktop file must use Exec=muxxx (a plain basename), so the
 # pasuspender convenience of the original Exec line is reproduced in AppRun
 # instead.
 install(
@@ -68,12 +68,12 @@ install(
   DESTINATION .
 )
 
-# Install the runtime dependencies of the mixxx binary into AppDir/lib
+# Install the runtime dependencies of the muxxx binary into AppDir/lib
 # (the binary's RUNPATH is $ORIGIN/../lib, set by CPack, so bundled
 # libraries must end up in the top-level lib/).
 #
 # The library set is determined dynamically from the actual dependencies of
-# the mixxx binary at install time, so newly introduced dependencies are
+# the muxxx binary at install time, so newly introduced dependencies are
 # bundled automatically without maintaining a per-library list.  Libraries
 # that must be provided by the host system are excluded, based on the
 # official AppImage excludelist (see linuxdeploy, which maintains it):
@@ -82,24 +82,24 @@ install(
 # core X11 client libraries (which must match the running X server), and
 # sound server client libraries (which must match the local server).
 
-# Collect the runtime dependency set from the mixxx binary.  A target's
-# dependency set can only be populated by an install(TARGETS) call, so mixxx
+# Collect the runtime dependency set from the muxxx binary.  A target's
+# dependency set can only be populated by an install(TARGETS) call, so muxxx
 # is installed a second time here (to the same destination as the generic
 # rule above, which is a harmless idempotent copy).
 install(
-  TARGETS mixxx
+  TARGETS muxxx
   # The RUNTIME_DEPENDENCY_SET keyword must precede the artifact options
   # (RUNTIME/BUNDLE DESTINATION), or native install() rejects it.
-  RUNTIME_DEPENDENCY_SET mixxx_runtime_deps
-  RUNTIME DESTINATION "${MIXXX_INSTALL_BINDIR}"
+  RUNTIME_DEPENDENCY_SET muxxx_runtime_deps
+  RUNTIME DESTINATION "${MUXXX_INSTALL_BINDIR}"
   BUNDLE DESTINATION .
 )
 install(
-  RUNTIME_DEPENDENCY_SET mixxx_runtime_deps
+  RUNTIME_DEPENDENCY_SET muxxx_runtime_deps
   # The resolution options (DIRECTORIES, PRE_EXCLUDE_REGEXES, ...) must
   # precede the artifact group (LIBRARY DESTINATION), or install() rejects
   # them as unknown arguments.
-  DIRECTORIES "${MIXXX_VCPKG_ROOT}/installed/${VCPKG_TARGET_TRIPLET}/lib"
+  DIRECTORIES "${MUXXX_VCPKG_ROOT}/installed/${VCPKG_TARGET_TRIPLET}/lib"
   PRE_EXCLUDE_REGEXES
     # glibc and the compiler runtime
     "^ld-linux.*"

@@ -20,7 +20,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("AnalyzerThread");
+muxxx::Logger kLogger("AnalyzerThread");
 
 // NOTE(uklotzde, 2018-11-23): The parameterization for the analyzers
 // has not been touched while transforming the code from single- to
@@ -32,7 +32,7 @@ mixxx::Logger kLogger("AnalyzerThread");
 // Maximum frequency of progress updates while busy. A value of 60 ms
 // results in ~17 progress updates per second which is sufficient for
 // continuous feedback.
-const mixxx::Duration kBusyProgressInhibitDuration = mixxx::Duration::fromMillis(60);
+const muxxx::Duration kBusyProgressInhibitDuration = muxxx::Duration::fromMillis(60);
 
 void deleteAnalyzerThread(AnalyzerThread* plainPtr) {
     if (plainPtr) {
@@ -58,7 +58,7 @@ AnalyzerThread::NullPointer::NullPointer()
 //static
 AnalyzerThread::Pointer AnalyzerThread::createInstance(
         int id,
-        mixxx::DbConnectionPoolPtr dbConnectionPool,
+        muxxx::DbConnectionPoolPtr dbConnectionPool,
         UserSettingsPointer pConfig,
         AnalyzerModeFlags modeFlags) {
     return Pointer(new AnalyzerThread(
@@ -71,7 +71,7 @@ AnalyzerThread::Pointer AnalyzerThread::createInstance(
 
 AnalyzerThread::AnalyzerThread(
         int id,
-        mixxx::DbConnectionPoolPtr dbConnectionPool,
+        muxxx::DbConnectionPoolPtr dbConnectionPool,
         UserSettingsPointer pConfig,
         AnalyzerModeFlags modeFlags)
         : WorkerThread(
@@ -82,7 +82,7 @@ AnalyzerThread::AnalyzerThread(
           m_pConfig(pConfig),
           m_modeFlags(modeFlags),
           m_nextTrack(2), // minimum capacity
-          m_sampleBuffer(mixxx::kAnalysisSamplesPerChunk),
+          m_sampleBuffer(muxxx::kAnalysisSamplesPerChunk),
           m_emittedState(AnalyzerThreadState::Void) {
     std::call_once(registerMetaTypesOnceFlag, registerMetaTypesOnce);
 }
@@ -91,16 +91,16 @@ void AnalyzerThread::doRun() {
     std::unique_ptr<AnalysisDao> pAnalysisDao;
     // The thread-local database connection  must not be closed
     // before returning from this function.
-    mixxx::DbConnectionPooler dbConnectionPooler;
+    muxxx::DbConnectionPooler dbConnectionPooler;
 
     if (m_modeFlags & AnalyzerModeFlags::WithWaveform) {
-        dbConnectionPooler = mixxx::DbConnectionPooler(m_dbConnectionPool); // move assignment
+        dbConnectionPooler = muxxx::DbConnectionPooler(m_dbConnectionPool); // move assignment
         if (!dbConnectionPooler.isPooling()) {
             kLogger.warning()
                     << "Failed to obtain database connection for analyzer thread";
             return;
         }
-        QSqlDatabase dbConnection = mixxx::DbConnectionPooled(m_dbConnectionPool);
+        QSqlDatabase dbConnection = muxxx::DbConnectionPooled(m_dbConnectionPool);
         m_analyzers.push_back(AnalyzerWithState(std::make_unique<AnalyzerWaveform>(m_pConfig, dbConnection)));
     }
     if (AnalyzerGain::isEnabled(ReplayGainSettings(m_pConfig))) {
@@ -120,15 +120,15 @@ void AnalyzerThread::doRun() {
 
     m_lastBusyProgressEmittedTimer.start();
 
-    mixxx::AudioSource::OpenParams openParams;
-    openParams.setChannelCount(mixxx::kAnalysisMaxChannels);
+    muxxx::AudioSource::OpenParams openParams;
+    openParams.setChannelCount(muxxx::kAnalysisMaxChannels);
 
     while (awaitWorkItemsFetched()) {
         DEBUG_ASSERT(m_currentTrack.has_value());
         kLogger.debug() << "Analyzing" << m_currentTrack->getTrack()->getLocation();
 
         // Get the audio
-        mixxx::AudioSourcePointer audioSource =
+        muxxx::AudioSourcePointer audioSource =
                 SoundSourceProxy(m_currentTrack->getTrack()).openAudioSource(openParams);
         if (!audioSource) {
             kLogger.warning()
@@ -139,10 +139,10 @@ void AnalyzerThread::doRun() {
         }
 
         // If we have a non-even multi channel audio source (mono or )
-        if (audioSource->getSignalInfo().getChannelCount() % mixxx::kAnalysisChannels) {
-            audioSource = std::make_shared<mixxx::AudioSourceStereoProxy>(
+        if (audioSource->getSignalInfo().getChannelCount() % muxxx::kAnalysisChannels) {
+            audioSource = std::make_shared<muxxx::AudioSourceStereoProxy>(
                     audioSource,
-                    mixxx::kAnalysisFramesPerChunk);
+                    muxxx::kAnalysisFramesPerChunk);
         }
 
         bool processTrack = false;
@@ -225,16 +225,16 @@ WorkerThread::TryFetchWorkItemsResult AnalyzerThread::tryFetchWorkItems() {
 }
 
 AnalyzerThread::AnalysisResult AnalyzerThread::analyzeAudioSource(
-        const mixxx::AudioSourcePointer& audioSource) {
+        const muxxx::AudioSourcePointer& audioSource) {
     DEBUG_ASSERT(m_currentTrack.has_value());
 
     DEBUG_ASSERT(
-            0 == audioSource->getSignalInfo().getChannelCount() % mixxx::kAnalysisChannels);
+            0 == audioSource->getSignalInfo().getChannelCount() % muxxx::kAnalysisChannels);
 
     // Analysis starts now
     emitBusyProgress(kAnalyzerProgressNone);
 
-    mixxx::IndexRange remainingFrameRange = audioSource->frameIndexRange();
+    muxxx::IndexRange remainingFrameRange = audioSource->frameIndexRange();
     while (!remainingFrameRange.empty()) {
         sleepWhileSuspended();
         if (isStopping()) {
@@ -246,15 +246,15 @@ AnalyzerThread::AnalysisResult AnalyzerThread::analyzeAudioSource(
         // Split the range for the next chunk from the remaining (= to-be-analyzed) frames
         auto chunkFrameRange =
                 remainingFrameRange.splitAndShrinkFront(
-                        math_min(mixxx::kAnalysisFramesPerChunk, remainingFrameRange.length()));
+                        math_min(muxxx::kAnalysisFramesPerChunk, remainingFrameRange.length()));
         DEBUG_ASSERT(!chunkFrameRange.empty());
 
         // Request the next chunk of audio data
         const auto readableSampleFrames =
                 audioSource->readSampleFrames(
-                        mixxx::WritableSampleFrames(
+                        muxxx::WritableSampleFrames(
                                 chunkFrameRange,
-                                mixxx::SampleBuffer::WritableSlice(m_sampleBuffer)));
+                                muxxx::SampleBuffer::WritableSlice(m_sampleBuffer)));
         // The returned range fits into the requested range
         DEBUG_ASSERT(readableSampleFrames.frameIndexRange().isSubrangeOf(chunkFrameRange));
 
@@ -275,7 +275,7 @@ AnalyzerThread::AnalysisResult AnalyzerThread::analyzeAudioSource(
         // that might become relevant in the future.
         VERIFY_OR_DEBUG_ASSERT(remainingFrameRange.empty() ||
                 remainingFrameRange.end() == audioSource->frameIndexRange().end()) {
-            if (chunkFrameRange.length() < mixxx::kAnalysisFramesPerChunk) {
+            if (chunkFrameRange.length() < muxxx::kAnalysisFramesPerChunk) {
                 // If we have read an incomplete chunk while the range has grown
                 // we need to discard the read results and re-read the current
                 // chunk!
@@ -286,7 +286,7 @@ AnalyzerThread::AnalysisResult AnalyzerThread::analyzeAudioSource(
             DEBUG_ASSERT(remainingFrameRange.end() < audioSource->frameIndexRange().end());
             kLogger.warning()
                     << "Unexpected growth of the audio source while reading"
-                    << mixxx::IndexRange::forward(
+                    << muxxx::IndexRange::forward(
                                remainingFrameRange.end(), audioSource->frameIndexRange().end());
             remainingFrameRange.growBack(
                     audioSource->frameIndexRange().end() - remainingFrameRange.end());

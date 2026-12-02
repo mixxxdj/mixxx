@@ -1,5 +1,5 @@
 /**
- * American Audio VMS4 controller script v2.1 for Mixxx v2.1.x
+ * American Audio VMS4 controller script v2.1 for Muxxx v2.1.x
  * Copyright (C) 2010  Anders Gunnarsson
  * Copyright (C) 2011-2018  Sean M. Pappalardo
  *

@@ -2,7 +2,7 @@
 
 #include "util/math.h"
 
-namespace mixxx {
+namespace muxxx {
 
 bool DownmixAndOverlapHelper::initialize(size_t windowSize,
         size_t stepSize,
@@ -81,4 +81,4 @@ bool DownmixAndOverlapHelper::processInner(
     return true;
 }
 
-} // namespace mixxx
+} // namespace muxxx

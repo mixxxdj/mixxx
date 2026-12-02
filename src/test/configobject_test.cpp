@@ -2,11 +2,11 @@
 
 #include <QString>
 
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 namespace {
 
-class ConfigObjectTest : public MixxxTest {};
+class ConfigObjectTest : public MuxxxTest {};
 
 TEST_F(ConfigObjectTest, SetValue_Overwrite) {
     auto ck = ConfigKey("[Test]", "test");

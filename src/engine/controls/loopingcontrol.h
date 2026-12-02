@@ -29,33 +29,33 @@ class LoopingControl : public EngineControl {
     // correct current sample. If a loop should be taken LoopingControl returns
     // the sample that should be seeked to. Otherwise it returns currentPosition.
     void process(const double rate,
-            mixxx::audio::FramePos currentPosition,
+            muxxx::audio::FramePos currentPosition,
             const std::size_t bufferSize) override;
 
     // nextTrigger returns the sample at which the engine will be triggered to
     // take a loop, given the value of currentPosition and the playback direction.
-    virtual mixxx::audio::FramePos nextTrigger(bool reverse,
-            mixxx::audio::FramePos currentPosition,
-            mixxx::audio::FramePos* pTargetPosition);
+    virtual muxxx::audio::FramePos nextTrigger(bool reverse,
+            muxxx::audio::FramePos currentPosition,
+            muxxx::audio::FramePos* pTargetPosition);
 
     // hintReader will add to hintList hints both the loop in and loop out
     // sample, if set.
     void hintReader(gsl::not_null<HintVector*> pHintList) override;
-    mixxx::audio::FramePos getSyncPositionInsideLoop(
-            mixxx::audio::FramePos requestedPlayPosition,
-            mixxx::audio::FramePos syncedPlayPosition);
+    muxxx::audio::FramePos getSyncPositionInsideLoop(
+            muxxx::audio::FramePos requestedPlayPosition,
+            muxxx::audio::FramePos syncedPlayPosition);
 
-    void notifySeek(mixxx::audio::FramePos position) override;
+    void notifySeek(muxxx::audio::FramePos position) override;
 
     // Wrapper to use adjustedPositionInsideAdjustedLoop() with the current loop.
     // Called from EngineBuffer while slip mode is enabled
-    mixxx::audio::FramePos adjustedPositionForCurrentLoopOrRepeat(
-            mixxx::audio::FramePos newPosition,
+    muxxx::audio::FramePos adjustedPositionForCurrentLoopOrRepeat(
+            muxxx::audio::FramePos newPosition,
             bool reverse);
 
-    void setBeatLoop(mixxx::audio::FramePos startPosition, bool enabled);
-    void setLoop(mixxx::audio::FramePos startPosition,
-            mixxx::audio::FramePos endPosition,
+    void setBeatLoop(muxxx::audio::FramePos startPosition, bool enabled);
+    void setLoop(muxxx::audio::FramePos startPosition,
+            muxxx::audio::FramePos endPosition,
             bool enabled);
 
     enum class LoopSeekMode {
@@ -73,8 +73,8 @@ class LoopingControl : public EngineControl {
     };
 
     struct LoopInfo {
-        mixxx::audio::FramePos startPosition = mixxx::audio::kInvalidFramePos;
-        mixxx::audio::FramePos endPosition = mixxx::audio::kInvalidFramePos;
+        muxxx::audio::FramePos startPosition = muxxx::audio::kInvalidFramePos;
+        muxxx::audio::FramePos endPosition = muxxx::audio::kInvalidFramePos;
         LoopSeekMode seekMode = LoopSeekMode::None;
     };
 
@@ -101,14 +101,14 @@ class LoopingControl : public EngineControl {
     }
 
     void trackLoaded(TrackPointer pNewTrack) override;
-    void trackBeatsUpdated(mixxx::BeatsPointer pBeats) override;
+    void trackBeatsUpdated(muxxx::BeatsPointer pBeats) override;
 
-    mixxx::audio::FramePos getTrackFrame() const;
+    muxxx::audio::FramePos getTrackFrame() const;
 
   signals:
     void loopReset();
     void loopEnabledChanged(bool enabled);
-    void loopUpdated(mixxx::audio::FramePos startPosition, mixxx::audio::FramePos endPosition);
+    void loopUpdated(muxxx::audio::FramePos startPosition, muxxx::audio::FramePos endPosition);
 
   public slots:
     void slotLoopIn(double pressed);
@@ -177,31 +177,31 @@ class LoopingControl : public EngineControl {
 
     // Fake beats that allow using looping/beatjump controls with no beats:
     // one 'beat' = one second
-    mixxx::BeatsPointer getFake60BpmBeats() {
-        auto fakeBeats = mixxx::Beats::fromConstTempo(
+    muxxx::BeatsPointer getFake60BpmBeats() {
+        auto fakeBeats = muxxx::Beats::fromConstTempo(
                 frameInfo().sampleRate,
-                mixxx::audio::kStartFramePos,
-                mixxx::Bpm(60.0));
+                muxxx::audio::kStartFramePos,
+                muxxx::Bpm(60.0));
         return fakeBeats;
     }
 
     // Given loop in and out points, determine if this is a beatloop of a particular
     // size.
-    double findBeatloopSizeForLoop(mixxx::audio::FramePos startPosition,
-            mixxx::audio::FramePos endPosition) const;
+    double findBeatloopSizeForLoop(muxxx::audio::FramePos startPosition,
+            muxxx::audio::FramePos endPosition) const;
     // When a loop changes size such that the playposition is outside of the loop,
     // we can figure out the best place in the new loop to seek to maintain
     // the beat. It will even keep multi-bar phrasing correct with 4/4 tracks.
-    mixxx::audio::FramePos adjustedPositionInsideAdjustedLoop(
-            mixxx::audio::FramePos currentPosition,
+    muxxx::audio::FramePos adjustedPositionInsideAdjustedLoop(
+            muxxx::audio::FramePos currentPosition,
             bool reverse,
-            mixxx::audio::FramePos oldLoopInPosition,
-            mixxx::audio::FramePos oldLoopOutPosition,
-            mixxx::audio::FramePos newLoopInPosition,
-            mixxx::audio::FramePos newLoopOutPosition);
-    mixxx::audio::FramePos findQuantizedBeatloopStart(
-            const mixxx::BeatsPointer& pBeats,
-            mixxx::audio::FramePos currentPosition,
+            muxxx::audio::FramePos oldLoopInPosition,
+            muxxx::audio::FramePos oldLoopOutPosition,
+            muxxx::audio::FramePos newLoopInPosition,
+            muxxx::audio::FramePos newLoopOutPosition);
+    muxxx::audio::FramePos findQuantizedBeatloopStart(
+            const muxxx::BeatsPointer& pBeats,
+            muxxx::audio::FramePos currentPosition,
             double beats) const;
 
     ControlPushButton* m_pCOBeatLoopActivate;
@@ -239,7 +239,7 @@ class LoopingControl : public EngineControl {
     ControlValueAtomic<LoopInfo> m_prevLoopInfo;
     double m_prevLoopSize;
     LoopInfo m_oldLoopInfo;
-    ControlValueAtomic<mixxx::audio::FramePos> m_currentPosition;
+    ControlValueAtomic<muxxx::audio::FramePos> m_currentPosition;
     ControlObject* m_pQuantizeEnabled;
     QAtomicPointer<BeatLoopingControl> m_pActiveBeatLoop;
 
@@ -264,7 +264,7 @@ class LoopingControl : public EngineControl {
 
     // objects below are written from an engine worker thread
     TrackPointer m_pTrack;
-    mixxx::BeatsPointer m_pBeats;
+    muxxx::BeatsPointer m_pBeats;
     // Flag that allows to act quantized only if we have true track beats.
     // See quantizeEnabledAndHasTrueTrackBeats()
     bool m_trueTrackBeats;

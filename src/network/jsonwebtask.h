@@ -6,7 +6,7 @@
 #include "network/httprequestmethod.h"
 #include "network/webtask.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace network {
 
@@ -78,7 +78,7 @@ class JsonWebTask : public WebTask {
 
   signals:
     void failed(
-            const mixxx::network::JsonWebResponse& response);
+            const muxxx::network::JsonWebResponse& response);
 
   protected:
     // Customizable in derived classes
@@ -117,6 +117,6 @@ class JsonWebTask : public WebTask {
 
 } // namespace network
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_METATYPE(mixxx::network::JsonWebResponse);
+Q_DECLARE_METATYPE(muxxx::network::JsonWebResponse);

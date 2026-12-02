@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset mixxxVersion="2.0.0+" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.0.0+" schemaVersion="1">
     <info>
         <name>Reloop Jockey 3 ME</name>
         <author>Chris2000SP</author>
@@ -3860,4 +3860,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

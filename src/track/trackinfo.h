@@ -10,50 +10,50 @@
 #include "util/duration.h"
 #include "util/macros.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class TrackInfo final {
     // Properties in alphabetical order
-    MIXXX_DECL_PROPERTY(QString, artist, Artist)
-    MIXXX_DECL_PROPERTY(Bpm, bpm, Bpm)
-    MIXXX_DECL_PROPERTY(QString, comment, Comment)
-    MIXXX_DECL_PROPERTY(QString, composer, Composer)
+    MUXXX_DECL_PROPERTY(QString, artist, Artist)
+    MUXXX_DECL_PROPERTY(Bpm, bpm, Bpm)
+    MUXXX_DECL_PROPERTY(QString, comment, Comment)
+    MUXXX_DECL_PROPERTY(QString, composer, Composer)
 #if defined(__EXTRA_METADATA__)
-    MIXXX_DECL_PROPERTY(QString, conductor, Conductor)
-    MIXXX_DECL_PROPERTY(QString, discNumber, DiscNumber)
-    MIXXX_DECL_PROPERTY(QString, discTotal, DiscTotal)
-    MIXXX_DECL_PROPERTY(QString, encoder, Encoder)
-    MIXXX_DECL_PROPERTY(QString, encoderSettings, EncoderSettings)
+    MUXXX_DECL_PROPERTY(QString, conductor, Conductor)
+    MUXXX_DECL_PROPERTY(QString, discNumber, DiscNumber)
+    MUXXX_DECL_PROPERTY(QString, discTotal, DiscTotal)
+    MUXXX_DECL_PROPERTY(QString, encoder, Encoder)
+    MUXXX_DECL_PROPERTY(QString, encoderSettings, EncoderSettings)
 #endif // __EXTRA_METADATA__
-    MIXXX_DECL_PROPERTY(QString, genre, Genre)
-    MIXXX_DECL_PROPERTY(QString, grouping, Grouping)
+    MUXXX_DECL_PROPERTY(QString, genre, Genre)
+    MUXXX_DECL_PROPERTY(QString, grouping, Grouping)
 #if defined(__EXTRA_METADATA__)
-    MIXXX_DECL_PROPERTY(QString, isrc, ISRC)
+    MUXXX_DECL_PROPERTY(QString, isrc, ISRC)
 #endif // __EXTRA_METADATA__
-    MIXXX_DECL_PROPERTY(QString, keyText, KeyText)
+    MUXXX_DECL_PROPERTY(QString, keyText, KeyText)
 #if defined(__EXTRA_METADATA__)
-    MIXXX_DECL_PROPERTY(QString, language, Language)
-    MIXXX_DECL_PROPERTY(QString, lyricist, Lyricist)
-    MIXXX_DECL_PROPERTY(QString, mood, Mood)
-    MIXXX_DECL_PROPERTY(QString, movement, Movement)
-    MIXXX_DECL_PROPERTY(QUuid, musicBrainzArtistId, MusicBrainzArtistId)
-    MIXXX_DECL_PROPERTY(QUuid, musicBrainzRecordingId, MusicBrainzRecordingId)
-    MIXXX_DECL_PROPERTY(QUuid, musicBrainzReleaseId, MusicBrainzReleaseId)
-    MIXXX_DECL_PROPERTY(QUuid, musicBrainzWorkId, MusicBrainzWorkId)
-    MIXXX_DECL_PROPERTY(QString, remixer, Remixer)
+    MUXXX_DECL_PROPERTY(QString, language, Language)
+    MUXXX_DECL_PROPERTY(QString, lyricist, Lyricist)
+    MUXXX_DECL_PROPERTY(QString, mood, Mood)
+    MUXXX_DECL_PROPERTY(QString, movement, Movement)
+    MUXXX_DECL_PROPERTY(QUuid, musicBrainzArtistId, MusicBrainzArtistId)
+    MUXXX_DECL_PROPERTY(QUuid, musicBrainzRecordingId, MusicBrainzRecordingId)
+    MUXXX_DECL_PROPERTY(QUuid, musicBrainzReleaseId, MusicBrainzReleaseId)
+    MUXXX_DECL_PROPERTY(QUuid, musicBrainzWorkId, MusicBrainzWorkId)
+    MUXXX_DECL_PROPERTY(QString, remixer, Remixer)
 #endif // __EXTRA_METADATA__
-    MIXXX_DECL_PROPERTY(ReplayGain, replayGain, ReplayGain)
-    MIXXX_DECL_PROPERTY(SeratoTags, seratoTags, SeratoTags)
+    MUXXX_DECL_PROPERTY(ReplayGain, replayGain, ReplayGain)
+    MUXXX_DECL_PROPERTY(SeratoTags, seratoTags, SeratoTags)
 #if defined(__EXTRA_METADATA__)
-    MIXXX_DECL_PROPERTY(QString, subtitle, Subtitle)
+    MUXXX_DECL_PROPERTY(QString, subtitle, Subtitle)
 #endif // __EXTRA_METADATA__
-    MIXXX_DECL_PROPERTY(QString, title, Title)
-    MIXXX_DECL_PROPERTY(QString, trackNumber, TrackNumber)
-    MIXXX_DECL_PROPERTY(QString, trackTotal, TrackTotal)
+    MUXXX_DECL_PROPERTY(QString, title, Title)
+    MUXXX_DECL_PROPERTY(QString, trackNumber, TrackNumber)
+    MUXXX_DECL_PROPERTY(QString, trackTotal, TrackTotal)
 #if defined(__EXTRA_METADATA__)
-    MIXXX_DECL_PROPERTY(QString, work, Work)
+    MUXXX_DECL_PROPERTY(QString, work, Work)
 #endif // __EXTRA_METADATA__
-    MIXXX_DECL_PROPERTY(QString, year, Year) // = release date
+    MUXXX_DECL_PROPERTY(QString, year, Year) // = release date
 
   public:
     TrackInfo() = default;
@@ -97,6 +97,6 @@ bool operator!=(const TrackInfo& lhs, const TrackInfo& rhs) {
 
 QDebug operator<<(QDebug dbg, const TrackInfo& arg);
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_METATYPE(mixxx::TrackInfo)
+Q_DECLARE_METATYPE(muxxx::TrackInfo)

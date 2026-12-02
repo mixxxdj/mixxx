@@ -2,10 +2,10 @@
 
 #include <gtest/gtest.h>
 
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "control/convert.h"
 
-namespace mixxx {
+namespace muxxx {
 
 TEST(RgbColorTest, fromInvalidQColor) {
     EXPECT_FALSE(RgbColor::fromQColor(QColor()));
@@ -106,4 +106,4 @@ TEST(RgbColorTest, toControlValue) {
             control::doubleFromRgbColor(RgbColor::optional(0xFEDCBA)));
 }
 
-} // namespace mixxx
+} // namespace muxxx

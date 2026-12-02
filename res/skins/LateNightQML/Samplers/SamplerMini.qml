@@ -1,7 +1,7 @@
 import "../Controls" as Controls
 import "../Deck" as DeckControls
 import "../LateNightTheme"
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Layouts
 
@@ -11,7 +11,7 @@ Controls.Panel {
     property var currentTrack: player?.currentTrack ?? null
     required property string group
     readonly property bool loaded: trackLoadedControl.value > 0
-    property var player: Mixxx.PlayerManager.getPlayer(group)
+    property var player: Muxxx.PlayerManager.getPlayer(group)
 
     bottomBorderColor: LateNightTheme.mixerPanelBorderBottom
     color: LateNightTheme.samplerPanelColor
@@ -106,19 +106,19 @@ Controls.Panel {
             }
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedControl
 
         group: root.group
         key: "track_loaded"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: visualBpmControl
 
         group: root.group
         key: "visual_bpm"
     }
-    Mixxx.PlayerDropArea {
+    Muxxx.PlayerDropArea {
         anchors.fill: parent
         group: root.group
     }

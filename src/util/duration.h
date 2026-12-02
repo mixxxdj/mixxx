@@ -9,7 +9,7 @@
 
 #include "util/assert.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class DurationBase {
 
@@ -279,7 +279,7 @@ class Duration : public DurationBase {
     }
 };
 
-}  // namespace mixxx
+}  // namespace muxxx
 
-Q_DECLARE_TYPEINFO(mixxx::Duration, Q_MOVABLE_TYPE);
-Q_DECLARE_METATYPE(mixxx::Duration)
+Q_DECLARE_TYPEINFO(muxxx::Duration, Q_MOVABLE_TYPE);
+Q_DECLARE_METATYPE(muxxx::Duration)

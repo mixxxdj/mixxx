@@ -16,12 +16,12 @@ class AnalyzerBeats : public Analyzer {
             bool enforceBpmDetection = false);
     ~AnalyzerBeats() override = default;
 
-    static QList<mixxx::AnalyzerPluginInfo> availablePlugins();
-    static mixxx::AnalyzerPluginInfo defaultPlugin();
+    static QList<muxxx::AnalyzerPluginInfo> availablePlugins();
+    static muxxx::AnalyzerPluginInfo defaultPlugin();
 
     bool initialize(const AnalyzerTrack& track,
-            mixxx::audio::SampleRate sampleRate,
-            mixxx::audio::ChannelCount channelCount,
+            muxxx::audio::SampleRate sampleRate,
+            muxxx::audio::ChannelCount channelCount,
             SINT frameLength) override;
     bool processSamples(const CSAMPLE* pIn, SINT count) override;
     void storeResults(TrackPointer tio) override;
@@ -33,7 +33,7 @@ class AnalyzerBeats : public Analyzer {
             const QString& pluginId, bool bPreferencesFastAnalysis);
 
     BeatDetectionSettings m_bpmSettings;
-    std::unique_ptr<mixxx::AnalyzerBeatsPlugin> m_pPlugin;
+    std::unique_ptr<muxxx::AnalyzerBeatsPlugin> m_pPlugin;
     const bool m_enforceBpmDetection;
     QString m_pluginId;
     bool m_bPreferencesReanalyzeOldBpm;
@@ -41,8 +41,8 @@ class AnalyzerBeats : public Analyzer {
     bool m_bPreferencesFixedTempo;
     bool m_bPreferencesFastAnalysis;
 
-    mixxx::audio::SampleRate m_sampleRate;
-    mixxx::audio::ChannelCount m_channelCount;
+    muxxx::audio::SampleRate m_sampleRate;
+    muxxx::audio::ChannelCount m_channelCount;
     SINT m_maxFramesToProcess;
     SINT m_currentFrame;
 };

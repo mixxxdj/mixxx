@@ -15,14 +15,14 @@
 class KeyComparisonGroupState final : public EffectState {
   public:
     explicit KeyComparisonGroupState(
-            const mixxx::EngineParameters& engineParameters)
+            const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters) {
         audioParametersChanged(engineParameters);
     }
     ~KeyComparisonGroupState() override = default;
 
     void audioParametersChanged(
-            const mixxx::EngineParameters& engineParameters);
+            const muxxx::EngineParameters& engineParameters);
 
     std::vector<CSAMPLE> m_pianoSample;
     // Temporary mono buffer for the resampling step. Sized to framesPerBuffer
@@ -33,7 +33,7 @@ class KeyComparisonGroupState final : public EffectState {
     // a position jump and crack. Index 0 = root, 1 = third, 2 = fifth.
     std::array<double, 3> m_srcFramePos = {0.0, 0.0, 0.0};
     std::size_t m_framesSinceLastNote = 0;
-    mixxx::audio::SampleRate m_sampleRate;
+    muxxx::audio::SampleRate m_sampleRate;
     // Counts beats since last note fired, used to implement the Measure knob
     // in sync mode.
     int m_beatCount = 0;
@@ -65,7 +65,7 @@ class KeyComparisonEffect
             KeyComparisonGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

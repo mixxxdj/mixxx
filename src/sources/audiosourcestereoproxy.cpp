@@ -3,7 +3,7 @@
 #include "util/logger.h"
 #include "util/sample.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -132,4 +132,4 @@ ReadableSampleFrames AudioSourceStereoProxy::readSampleFramesClamped(
                     writableSlice.length()));
 }
 
-} // namespace mixxx
+} // namespace muxxx

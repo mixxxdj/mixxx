@@ -6,16 +6,16 @@
 
 #include "analyzer/analyzertrack.h"
 #include "engine/engine.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "track/track.h"
 
 namespace {
 
-constexpr mixxx::audio::ChannelCount kChannelCount = mixxx::kEngineChannelOutputCount;
+constexpr muxxx::audio::ChannelCount kChannelCount = muxxx::kEngineChannelOutputCount;
 constexpr int kTrackLengthFrames = 100000;
 constexpr double kTonePitchHz = 1000.0; // 1kHz
 
-class AnalyzerSilenceTest : public MixxxTest {
+class AnalyzerSilenceTest : public MuxxxTest {
   protected:
     AnalyzerSilenceTest()
             : analyzerSilence(config()),
@@ -25,10 +25,10 @@ class AnalyzerSilenceTest : public MixxxTest {
     void SetUp() override {
         pTrack = Track::newTemporary();
         pTrack->setAudioProperties(
-                mixxx::audio::ChannelCount(kChannelCount),
-                mixxx::audio::SampleRate(44100),
-                mixxx::audio::Bitrate(),
-                mixxx::Duration::fromSeconds(kTrackLengthFrames / 44100.0));
+                muxxx::audio::ChannelCount(kChannelCount),
+                muxxx::audio::SampleRate(44100),
+                muxxx::audio::Bitrate(),
+                muxxx::Duration::fromSeconds(kTrackLengthFrames / 44100.0));
 
         nTrackSampleDataLength = kChannelCount * kTrackLengthFrames;
         pTrackSampleData.resize(nTrackSampleDataLength);
@@ -40,7 +40,7 @@ class AnalyzerSilenceTest : public MixxxTest {
     void analyzeTrack() {
         analyzerSilence.initialize(AnalyzerTrack(pTrack),
                 pTrack->getSampleRate(),
-                mixxx::audio::ChannelCount(kChannelCount),
+                muxxx::audio::ChannelCount(kChannelCount),
                 kTrackLengthFrames);
         analyzerSilence.processSamples(pTrackSampleData.data(), nTrackSampleDataLength);
         analyzerSilence.storeResults(pTrack);
@@ -62,15 +62,15 @@ TEST_F(AnalyzerSilenceTest, SilenceTrack) {
 
     analyzeTrack();
 
-    const mixxx::audio::FramePos cuePosition = pTrack->getMainCuePosition();
-    EXPECT_EQ(mixxx::audio::kStartFramePos, cuePosition);
+    const muxxx::audio::FramePos cuePosition = pTrack->getMainCuePosition();
+    EXPECT_EQ(muxxx::audio::kStartFramePos, cuePosition);
 
-    CuePointer pIntroCue = pTrack->findCueByType(mixxx::CueType::Intro);
-    EXPECT_EQ(mixxx::audio::kStartFramePos, pIntroCue->getPosition());
+    CuePointer pIntroCue = pTrack->findCueByType(muxxx::CueType::Intro);
+    EXPECT_EQ(muxxx::audio::kStartFramePos, pIntroCue->getPosition());
     EXPECT_DOUBLE_EQ(0.0, pIntroCue->getLengthFrames() * kChannelCount);
 
-    CuePointer pOutroCue = pTrack->findCueByType(mixxx::CueType::Outro);
-    EXPECT_EQ(mixxx::audio::kInvalidFramePos, pOutroCue->getPosition());
+    CuePointer pOutroCue = pTrack->findCueByType(muxxx::CueType::Outro);
+    EXPECT_EQ(muxxx::audio::kInvalidFramePos, pOutroCue->getPosition());
     EXPECT_DOUBLE_EQ(nTrackSampleDataLength, pOutroCue->getLengthFrames() * kChannelCount);
 }
 
@@ -83,15 +83,15 @@ TEST_F(AnalyzerSilenceTest, EndToEndToneTrack) {
 
     analyzeTrack();
 
-    const mixxx::audio::FramePos cuePosition = pTrack->getMainCuePosition();
-    EXPECT_EQ(mixxx::audio::kStartFramePos, cuePosition);
+    const muxxx::audio::FramePos cuePosition = pTrack->getMainCuePosition();
+    EXPECT_EQ(muxxx::audio::kStartFramePos, cuePosition);
 
-    CuePointer pIntroCue = pTrack->findCueByType(mixxx::CueType::Intro);
-    EXPECT_EQ(mixxx::audio::kStartFramePos, pIntroCue->getPosition());
+    CuePointer pIntroCue = pTrack->findCueByType(muxxx::CueType::Intro);
+    EXPECT_EQ(muxxx::audio::kStartFramePos, pIntroCue->getPosition());
     EXPECT_DOUBLE_EQ(0.0 / kChannelCount, pIntroCue->getLengthFrames());
 
-    CuePointer pOutroCue = pTrack->findCueByType(mixxx::CueType::Outro);
-    EXPECT_EQ(mixxx::audio::kInvalidFramePos, pOutroCue->getPosition());
+    CuePointer pOutroCue = pTrack->findCueByType(muxxx::CueType::Outro);
+    EXPECT_EQ(muxxx::audio::kInvalidFramePos, pOutroCue->getPosition());
     EXPECT_DOUBLE_EQ(nTrackSampleDataLength / kChannelCount, pOutroCue->getLengthFrames());
 }
 
@@ -114,15 +114,15 @@ TEST_F(AnalyzerSilenceTest, ToneTrackWithSilence) {
 
     analyzeTrack();
 
-    const mixxx::audio::FramePos cuePosition = pTrack->getMainCuePosition();
+    const muxxx::audio::FramePos cuePosition = pTrack->getMainCuePosition();
     EXPECT_DOUBLE_EQ(nTrackSampleDataLength / 4, cuePosition.toEngineSamplePos());
 
-    CuePointer pIntroCue = pTrack->findCueByType(mixxx::CueType::Intro);
+    CuePointer pIntroCue = pTrack->findCueByType(muxxx::CueType::Intro);
     EXPECT_DOUBLE_EQ(nTrackSampleDataLength / 4, pIntroCue->getPosition().toEngineSamplePos());
     EXPECT_DOUBLE_EQ(0.0, pIntroCue->getLengthFrames());
 
-    CuePointer pOutroCue = pTrack->findCueByType(mixxx::CueType::Outro);
-    EXPECT_EQ(mixxx::audio::kInvalidFramePos, pOutroCue->getPosition());
+    CuePointer pOutroCue = pTrack->findCueByType(muxxx::CueType::Outro);
+    EXPECT_EQ(muxxx::audio::kInvalidFramePos, pOutroCue->getPosition());
     EXPECT_DOUBLE_EQ(3 * nTrackSampleDataLength / 4 / kChannelCount, pOutroCue->getLengthFrames());
 }
 
@@ -157,41 +157,41 @@ TEST_F(AnalyzerSilenceTest, ToneTrackWithSilenceInTheMiddle) {
 
     analyzeTrack();
 
-    const mixxx::audio::FramePos cuePosition = pTrack->getMainCuePosition();
+    const muxxx::audio::FramePos cuePosition = pTrack->getMainCuePosition();
     EXPECT_DOUBLE_EQ(oneFifthOfTrackLength / kChannelCount, cuePosition.value());
 
-    CuePointer pIntroCue = pTrack->findCueByType(mixxx::CueType::Intro);
+    CuePointer pIntroCue = pTrack->findCueByType(muxxx::CueType::Intro);
     EXPECT_DOUBLE_EQ(oneFifthOfTrackLength, pIntroCue->getPosition().toEngineSamplePos());
     EXPECT_DOUBLE_EQ(0.0, pIntroCue->getLengthFrames());
 
-    CuePointer pOutroCue = pTrack->findCueByType(mixxx::CueType::Outro);
-    EXPECT_EQ(mixxx::audio::kInvalidFramePos, pOutroCue->getPosition());
+    CuePointer pOutroCue = pTrack->findCueByType(muxxx::CueType::Outro);
+    EXPECT_EQ(muxxx::audio::kInvalidFramePos, pOutroCue->getPosition());
     EXPECT_DOUBLE_EQ(4 * oneFifthOfTrackLength, pOutroCue->getLengthFrames() * kChannelCount);
 }
 
 TEST_F(AnalyzerSilenceTest, RespectUserEdits) {
     // Arbitrary values
-    const auto kManualCuePosition = mixxx::audio::FramePos::fromEngineSamplePos(
+    const auto kManualCuePosition = muxxx::audio::FramePos::fromEngineSamplePos(
             0.2 * nTrackSampleDataLength);
     const auto kManualIntroPosition =
-            mixxx::audio::FramePos::fromEngineSamplePos(
+            muxxx::audio::FramePos::fromEngineSamplePos(
                     0.1 * nTrackSampleDataLength);
     const auto kManualOutroPosition =
-            mixxx::audio::FramePos::fromEngineSamplePos(
+            muxxx::audio::FramePos::fromEngineSamplePos(
                     0.9 * nTrackSampleDataLength);
 
     pTrack->setMainCuePosition(kManualCuePosition);
 
     CuePointer pIntroCue = pTrack->createAndAddCue(
-            mixxx::CueType::Intro,
+            muxxx::CueType::Intro,
             Cue::kNoHotCue,
             kManualIntroPosition,
-            mixxx::audio::kInvalidFramePos);
+            muxxx::audio::kInvalidFramePos);
 
     CuePointer pOutroCue = pTrack->createAndAddCue(
-            mixxx::CueType::Outro,
+            muxxx::CueType::Outro,
             Cue::kNoHotCue,
-            mixxx::audio::kInvalidFramePos,
+            muxxx::audio::kInvalidFramePos,
             kManualOutroPosition);
 
     // Fill the first half with silence
@@ -207,13 +207,13 @@ TEST_F(AnalyzerSilenceTest, RespectUserEdits) {
 
     analyzeTrack();
 
-    mixxx::audio::FramePos cuePosition = pTrack->getMainCuePosition();
+    muxxx::audio::FramePos cuePosition = pTrack->getMainCuePosition();
     EXPECT_EQ(kManualCuePosition, cuePosition);
 
     EXPECT_EQ(kManualIntroPosition, pIntroCue->getPosition());
     EXPECT_DOUBLE_EQ(0.0, pIntroCue->getLengthFrames());
 
-    EXPECT_EQ(mixxx::audio::kInvalidFramePos, pOutroCue->getPosition());
+    EXPECT_EQ(muxxx::audio::kInvalidFramePos, pOutroCue->getPosition());
     EXPECT_DOUBLE_EQ(kManualOutroPosition.value(), pOutroCue->getLengthFrames());
 }
 
@@ -237,12 +237,12 @@ TEST_F(AnalyzerSilenceTest, verifyFirstSound) {
 
     EXPECT_EQ(false,
             AnalyzerSilence::verifyFirstSound(samples,
-                    mixxx::audio::FramePos(5),
-                    mixxx::audio::ChannelCount::stereo()));
+                    muxxx::audio::FramePos(5),
+                    muxxx::audio::ChannelCount::stereo()));
     EXPECT_EQ(true,
             AnalyzerSilence::verifyFirstSound(samples,
-                    mixxx::audio::FramePos(4),
-                    mixxx::audio::ChannelCount::stereo()));
+                    muxxx::audio::FramePos(4),
+                    muxxx::audio::ChannelCount::stereo()));
 }
 
 } // namespace

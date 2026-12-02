@@ -6,13 +6,13 @@
 #include "control/controlpushbutton.h"
 #include "qml/qmlskincontrolcreator.h"
 #include "test/helpers/log_test.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
-using namespace mixxx::qml;
+using namespace muxxx::qml;
 
 namespace {
 
-class QmlSkinControlCreatorTest : public MixxxTest {
+class QmlSkinControlCreatorTest : public MuxxxTest {
   protected:
     std::unique_ptr<QmlSkinControlCreator> createControl(
             const QString& group,

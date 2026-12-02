@@ -51,12 +51,12 @@ class Sandbox {
     }
 
     // Prompt the user to give us access to the path with an open-file dialog.
-    static bool askForAccess(mixxx::FileInfo* pFileInfo);
+    static bool askForAccess(muxxx::FileInfo* pFileInfo);
 
-    static bool canAccess(mixxx::FileInfo* pFileInfo);
+    static bool canAccess(muxxx::FileInfo* pFileInfo);
     static bool canAccessDir(const QDir& dir);
 
-    static bool createSecurityToken(mixxx::FileInfo* pFileInfo);
+    static bool createSecurityToken(muxxx::FileInfo* pFileInfo);
     static bool createSecurityTokenForDir(const QDir& dir) {
         return createSecurityToken(dir.canonicalPath(), true);
     }
@@ -66,7 +66,7 @@ class Sandbox {
      "variable, otherwise it will be invalidated immediately.")
 
     [[nodiscard SECURITY_TOKEN_NODISCARD_RATIONALE]] static SecurityTokenPointer
-    openSecurityToken(mixxx::FileInfo* pFileInfo, bool create);
+    openSecurityToken(muxxx::FileInfo* pFileInfo, bool create);
     [[nodiscard SECURITY_TOKEN_NODISCARD_RATIONALE]] static SecurityTokenPointer
     openSecurityTokenForDir(const QDir& dir, bool create);
 

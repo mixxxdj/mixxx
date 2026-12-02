@@ -116,7 +116,7 @@ class BaseTrackCache : public QObject {
 
     const std::unique_ptr<SearchQueryParser> m_pQueryParser;
 
-    const mixxx::StringCollator m_collator;
+    const muxxx::StringCollator m_collator;
 
     // Temporary storage for filterAndSort()
 

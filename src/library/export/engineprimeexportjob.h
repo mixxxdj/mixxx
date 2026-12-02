@@ -16,11 +16,11 @@
 class TrackCollectionManager;
 class Waveform;
 
-namespace mixxx {
+namespace muxxx {
 
 struct EnginePrimeExportRequest;
 
-/// The Engine DJ export job performs the work of exporting the Mixxx
+/// The Engine DJ export job performs the work of exporting the Muxxx
 /// library to an external Engine DJ (also known as "Engine Library")
 /// database, using the libdjinterop library, in accordance with the export
 /// request with which it is constructed.
@@ -55,7 +55,7 @@ class EnginePrimeExportJob : public QThread {
     void slotCancel();
 
   private slots:
-    // These slots are used to load data from the Mixxx database on the main
+    // These slots are used to load data from the Muxxx database on the main
     // thread of the application, which will be different to the worker thread
     // used by an instance of this class.
     void loadIds(const QSet<CrateId>& crateIds, const QSet<int>& playlistIds);
@@ -84,4 +84,4 @@ class EnginePrimeExportJob : public QThread {
     QString m_lastErrorMessage;
 };
 
-} // namespace mixxx
+} // namespace muxxx

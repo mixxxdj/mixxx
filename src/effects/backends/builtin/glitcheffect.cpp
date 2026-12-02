@@ -6,7 +6,7 @@
 #include "util/sample.h"
 
 QString GlitchEffect::getId() {
-    return QStringLiteral("org.mixxx.effects.glitch");
+    return QStringLiteral("org.muxxx.effects.glitch");
 }
 
 EffectManifestPointer GlitchEffect::getManifest() {
@@ -18,7 +18,7 @@ EffectManifestPointer GlitchEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Glitch"));
     pManifest->setShortName(QObject::tr("Glitch"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(
             QObject::tr("Periodically samples and repeats a small portion of "
@@ -71,7 +71,7 @@ void GlitchEffect::processChannel(
         GlitchGroupState* pGroupState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(enableState);

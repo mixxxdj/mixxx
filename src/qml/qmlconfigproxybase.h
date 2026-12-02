@@ -3,7 +3,7 @@
 #include <QObject>
 #include <QString>
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlConfigProxyBase : public QObject {
@@ -23,4 +23,4 @@ class QmlConfigProxyBase : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

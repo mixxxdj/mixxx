@@ -8,7 +8,7 @@
 
 class MetronomeGroupState final : public EffectState {
   public:
-    MetronomeGroupState(const mixxx::EngineParameters& engineParameters)
+    MetronomeGroupState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters) {};
     ~MetronomeGroupState() override = default;
 
@@ -30,7 +30,7 @@ class MetronomeEffect : public EffectProcessorImpl<MetronomeGroupState> {
             MetronomeGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

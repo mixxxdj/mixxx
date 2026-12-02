@@ -23,11 +23,11 @@
 //        Brake effect (power unplug) with shift+stop, backward playing moved to shift+play and forward and rewind by beats.
 //        Keylock, quantize and master sync (shift pitch scale up, shift pitch scale down and sync pressed for 400ms respectively).
 //        Improvements and fixes on sync button and navigation.
-//        Corrections in soft takeover, and initialization of control values from their physical positions on Mixxx startup.
+//        Corrections in soft takeover, and initialization of control values from their physical positions on Muxxx startup.
 //        Audio vu meters on the kill/source buttons that switches between master and decks on pfl. Can be switched
 //          off on userSettings. If kill or source buttons are activated, the vu on that channel is deactivated.
 //        Reimplemented the actions for Fx buttons. It now allows to have personalized mappings, and comes already with three:
-//          Manual/VirtualDJ setup, Mixxx 2.0 setup and a new setup that adds more functionality, like playing 4 samplers.
+//          Manual/VirtualDJ setup, Muxxx 2.0 setup and a new setup that adds more functionality, like playing 4 samplers.
 //        New loop edit mode. It allows for a random length loop as well as more beatloop sizes. It is also possible to modify
 //          a loop size with the fx knob. See the updated wiki for a detailed explanation.
 //        The FX "super" knob can be controlled from the controller now. Maintain the fx button pressed and move the knob.
@@ -44,7 +44,7 @@
 //        Added permanent rate change action to pitch buttons when used with shift. (For those cases where
 //          the defined range of the slider is not enough)
 // Version 2017-12-16
-//        Some changes for Mixxx 2.1
+//        Some changes for Muxxx 2.1
 //        Single JogWheel mode hack (One of my jog wheels got broken.. this is a workaround).
 // Usage:
 // ------
@@ -83,19 +83,19 @@ Hercules4Mx.userSettings = {
     // _Scratching_ Playback speed of the virtual vinyl that is being scratched. 45.00 and 33.33 are the common speeds. (Lower number equals faster scratch)
     'vinylSpeed': 45,
     // _Scratching_ You should configure this setting to the same value than in the DJHercules tray icon configuration. (Normal means 1/1).
-    // If crossfaderScratchCurve is true, or the setting is changed while Mixxx is active, this value will be detected automatically.
+    // If crossfaderScratchCurve is true, or the setting is changed while Muxxx is active, this value will be detected automatically.
     'sensitivity': 1 / 1,
     // _Scratching_ alpha value for the filter (start with 1/8 (0.125) and tune from there)
     'alpha': 1 / 8,
     // _Scratching_ beta value for the filter (start with alpha/32 and tune from there)
     'beta': (1 / 8) / 32,
-    // This indicates which mapping for the FX buttons should Mixxx use.
+    // This indicates which mapping for the FX buttons should Muxxx use.
     // The possible values are:
     // original : As they are in the Hercules Manual and the default setup in Virtual DJ 7 LE.
-    // mixxx20 : As they were initially defined with the release of Mixxx 2.0
-    // mixxx21 : AS they were defined with the release of Mixxx 2.1
+    // muxxx20 : As they were initially defined with the release of Muxxx 2.0
+    // muxxx21 : AS they were defined with the release of Muxxx 2.1
     // With a little caution, you can modify them at the bottom of this file
-    'FXbuttonsSetup': 'mixxx21',
+    'FXbuttonsSetup': 'muxxx21',
     // This allows to use the left jog wheel in place of the right jog wheel when pressing the right jog wheel.
     // I implemented this to overcome the failure of the right jog wheel on my controller.
     'useSingleJogWheelHack': false
@@ -280,7 +280,7 @@ Hercules4Mx.init = function(id, debugging) {
         midi.sendShortMsg(Hercules4Mx.CC, 0x7E, 0x00);
     }
 
-    // Tell the controller to report all current values to Mixxx (update_all_controls message)
+    // Tell the controller to report all current values to Muxxx (update_all_controls message)
     // Concretely it reports crossfader, master volume, master headmix, and EQ knobs, gain, pitch slider and vol fader of each channel.
     midi.sendShortMsg(Hercules4Mx.CC, 0x7F, 0x7F);
 
@@ -337,9 +337,9 @@ Hercules4Mx.init = function(id, debugging) {
     }
     if (Hercules4Mx.userSettings.FXbuttonsSetup === "original") {
         Hercules4Mx.setupFXButtonsLikeManual();
-    } else if (Hercules4Mx.userSettings.FXbuttonsSetup === "mixxx20") {
+    } else if (Hercules4Mx.userSettings.FXbuttonsSetup === "muxxx20") {
         Hercules4Mx.setupFXButtonsCustomMixx20();
-    } else /* if (Hercules4Mx.userSettings.FXbuttonsSetup === "mixxx21" ) */ {
+    } else /* if (Hercules4Mx.userSettings.FXbuttonsSetup === "muxxx21" ) */ {
         Hercules4Mx.setupFXButtonsCustomMixx21();
     }
 
@@ -556,7 +556,7 @@ Hercules4Mx.onAutoDJ = function(value, group, control) {
 };
 
 // AutoDJ fade to next is pressed. (seems it isn't called when the fading is triggered
-// automatically by AutoDJ compared to pressing the button in Mixxx/controller)
+// automatically by AutoDJ compared to pressing the button in Muxxx/controller)
 Hercules4Mx.onAutoDJFade = function(value, group, control) {
     //Flashing led to indicate fading
     midi.sendShortMsg(Hercules4Mx.NOnC1, 0x7C, 0x7F);
@@ -720,7 +720,7 @@ Hercules4Mx.stateEffectShift = function(midichan, control, value, status, group)
 };
 
 //Auto DJ button is pressed. Two functions: enable autoDJ, and Fade to next track.
-//The virtualDJ function is to do a fade to next in interactive mode (Mixxx fade to next requires autoDJ)
+//The virtualDJ function is to do a fade to next in interactive mode (Muxxx fade to next requires autoDJ)
 //The would then be determined by the beats per minute.
 Hercules4Mx.autoDJButton = function(midichan, control, value, status, group) {
     if (value) {
@@ -1597,7 +1597,7 @@ Hercules4Mx.updateVumeterSourceAction = function(vumeter, deck) {
         midi.sendShortMsg(vumeter.midichan, vumeter.vu2, returnarray[4] > 0 ? 0x7F : 0x00);
         midi.sendShortMsg(vumeter.midichan, vumeter.vu1, returnarray[5] > 0 ? 0x7F : 0x00);
     } else {
-        //Forcing a refresh, because if the vumeter is at 0, Mixxx doesn't send the event.
+        //Forcing a refresh, because if the vumeter is at 0, Muxxx doesn't send the event.
         vumeter.lastvalue = 0xFF;
         Hercules4Mx.updateVumeterEvent(vumeter, 0);
     }
@@ -1694,7 +1694,7 @@ Hercules4Mx.setupFXButtonsLikeManual = function() {
     Hercules4Mx.mapNewButton(Hercules4Mx.buttonPush, Hercules4Mx.buttonPush, "hotcue_2_activate", "hotcue_2_enabled");
     Hercules4Mx.mapNewButton(Hercules4Mx.buttonPush, Hercules4Mx.buttonPush, "hotcue_3_activate", "hotcue_3_enabled");
     Hercules4Mx.mapNewButton(Hercules4Mx.buttonPush, Hercules4Mx.buttonPush, "hotcue_4_activate", "hotcue_4_enabled");
-    //In VirtualDJ there is a recorder, which is not an option in Mixxx. So we simply play the samplers.
+    //In VirtualDJ there is a recorder, which is not an option in Muxxx. So we simply play the samplers.
     //Note: the implementation doubles the number of samples: Buttons on left deck use the value here, and buttons on right deck use "2 + value".
     Hercules4Mx.mapNewButton(Hercules4Mx.FxSamplerPush, null, "1", null);
     Hercules4Mx.mapNewButton(Hercules4Mx.FxSamplerPush, null, "2", null);
@@ -1712,14 +1712,14 @@ Hercules4Mx.setupFXButtonsLikeManual = function() {
 
     Hercules4Mx.completeButtonsMap();
     // It is possible to configure the loop sizes of the buttons 3 to 6 when the loop editing mode has been activated.
-    // (activated by the "LoopEditPress" action, which is button 1 on original and mixxx21 mappings).
+    // (activated by the "LoopEditPress" action, which is button 1 on original and muxxx21 mappings).
     Hercules4Mx.beatLoopEditButtons.push("beatloop_1_toggle"); // loop edit mode, button 3
     Hercules4Mx.beatLoopEditButtons.push("beatloop_4_toggle"); // loop edit mode, button 4
     Hercules4Mx.beatLoopEditButtons.push("beatloop_8_toggle"); // loop edit mode, button 5
     Hercules4Mx.beatLoopEditButtons.push("beatloop_16_toggle"); // loop edit mode, button 6
 };
 
-//Custom mapping adapted to the features of Mixxx. Version 2015-12-19 as published in 2.0.
+//Custom mapping adapted to the features of Muxxx. Version 2015-12-19 as published in 2.0.
 Hercules4Mx.setupFXButtonsCustomMixx20 = function() {
     var beatloop1 = "beatloop_0.5";
     var beatloop2 = "beatloop_1";
@@ -1753,7 +1753,7 @@ Hercules4Mx.setupFXButtonsCustomMixx20 = function() {
     Hercules4Mx.completeButtonsMap();
 };
 
-//Custom mapping adapted to the features of Mixxx. Version 2016-08-xx for publishing in 2.1.
+//Custom mapping adapted to the features of Muxxx. Version 2016-08-xx for publishing in 2.1.
 Hercules4Mx.setupFXButtonsCustomMixx21 = function() {
     var beatloop1 = "4";
     var beatloop2 = "16";
@@ -1785,7 +1785,7 @@ Hercules4Mx.setupFXButtonsCustomMixx21 = function() {
     Hercules4Mx.mapNewButton(Hercules4Mx.buttonPush, null, "hotcue_4_clear", null);
     Hercules4Mx.completeButtonsMap();
     // It is possible to configure the loop sizes of the buttons 3 to 6 when the loop editing mode has been activated.
-    // (activated by the "LoopEditPress" action, which is button 1 on original and mixxx21 mappings).
+    // (activated by the "LoopEditPress" action, which is button 1 on original and muxxx21 mappings).
     Hercules4Mx.beatLoopEditButtons.push("beatloop_1_toggle"); // loop edit mode, button 3
     Hercules4Mx.beatLoopEditButtons.push("beatloop_2_toggle"); // loop edit mode, button 4
     Hercules4Mx.beatLoopEditButtons.push("beatloop_8_toggle"); // loop edit mode, button 5

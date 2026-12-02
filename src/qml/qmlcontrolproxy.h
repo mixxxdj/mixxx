@@ -7,7 +7,7 @@
 
 #include "control/controlproxy.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlControlProxy : public QObject, public QQmlParserStatus {
@@ -88,4 +88,4 @@ class QmlControlProxy : public QObject, public QQmlParserStatus {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

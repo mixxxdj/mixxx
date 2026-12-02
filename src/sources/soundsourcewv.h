@@ -5,7 +5,7 @@
 
 QT_FORWARD_DECLARE_CLASS(QFile);
 
-namespace mixxx {
+namespace muxxx {
 
 class SoundSourceWV : public SoundSource {
   public:
@@ -65,4 +65,4 @@ class SoundSourceProviderWV : public SoundSourceProvider {
     SoundSourcePointer newSoundSource(const QUrl& url) override;
 };
 
-} // namespace mixxx
+} // namespace muxxx

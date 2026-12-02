@@ -6,7 +6,7 @@
 #include "track/beats.h"
 #include "track/track.h"
 
-using namespace mixxx;
+using namespace muxxx;
 
 namespace {
 
@@ -14,23 +14,23 @@ class BeatMapTest : public testing::Test {
   protected:
     BeatMapTest()
             : m_pTrack(Track::newTemporary()),
-              m_sampleRate(mixxx::audio::SampleRate(10000)),
+              m_sampleRate(muxxx::audio::SampleRate(10000)),
               m_iFrameSize(2) {
         m_pTrack->setAudioProperties(
-                mixxx::audio::ChannelCount(2),
+                muxxx::audio::ChannelCount(2),
                 m_sampleRate,
-                mixxx::audio::Bitrate(),
-                mixxx::Duration::fromSeconds(180));
+                muxxx::audio::Bitrate(),
+                muxxx::Duration::fromSeconds(180));
     }
 
-    mixxx::audio::FrameDiff_t getBeatLengthFrames(mixxx::Bpm bpm) {
+    muxxx::audio::FrameDiff_t getBeatLengthFrames(muxxx::Bpm bpm) {
         return (60.0 * m_sampleRate.value() / bpm.value());
     }
 
-    QVector<mixxx::audio::FramePos> createBeatVector(mixxx::audio::FramePos first_beat,
+    QVector<muxxx::audio::FramePos> createBeatVector(muxxx::audio::FramePos first_beat,
             unsigned int num_beats,
-            mixxx::audio::FrameDiff_t beat_length) {
-        QVector<mixxx::audio::FramePos> beats;
+            muxxx::audio::FrameDiff_t beat_length) {
+        QVector<muxxx::audio::FramePos> beats;
         for (unsigned int i = 0; i < num_beats; ++i) {
             beats.append(first_beat + i * beat_length);
         }
@@ -38,18 +38,18 @@ class BeatMapTest : public testing::Test {
     }
 
     TrackPointer m_pTrack;
-    mixxx::audio::SampleRate m_sampleRate;
+    muxxx::audio::SampleRate m_sampleRate;
     int m_iFrameSize;
 };
 
 TEST_F(BeatMapTest, Scale) {
-    constexpr mixxx::Bpm bpm(60.0);
+    constexpr muxxx::Bpm bpm(60.0);
     m_pTrack->trySetBpm(bpm.value());
-    mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(bpm);
-    const auto startOffsetFrames = mixxx::audio::FramePos(7);
+    muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(bpm);
+    const auto startOffsetFrames = muxxx::audio::FramePos(7);
     constexpr int numBeats = 120;
     // Note beats must be in frames, not samples.
-    QVector<mixxx::audio::FramePos> beats =
+    QVector<muxxx::audio::FramePos> beats =
             createBeatVector(startOffsetFrames, numBeats + 1, beatLengthFrames);
     auto pMap = Beats::fromBeatPositions(m_pTrack->getSampleRate(), beats);
     const auto trackEndPosition = audio::FramePos{60.0 * pMap->getSampleRate()};
@@ -107,19 +107,19 @@ TEST_F(BeatMapTest, Scale) {
 }
 
 TEST_F(BeatMapTest, TestNthBeat) {
-    constexpr mixxx::Bpm bpm(60.0);
+    constexpr muxxx::Bpm bpm(60.0);
     m_pTrack->trySetBpm(bpm.value());
-    mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(bpm);
-    const auto startOffsetFrames = mixxx::audio::FramePos(7);
+    muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(bpm);
+    const auto startOffsetFrames = muxxx::audio::FramePos(7);
     constexpr int numBeats = 100;
     // Note beats must be in frames, not samples.
-    QVector<mixxx::audio::FramePos> beats =
+    QVector<muxxx::audio::FramePos> beats =
             createBeatVector(startOffsetFrames, numBeats, beatLengthFrames);
     auto pMap = Beats::fromBeatPositions(m_pTrack->getSampleRate(), beats);
 
     // Check edge cases
-    const mixxx::audio::FramePos firstBeat = startOffsetFrames + beatLengthFrames * 0;
-    const mixxx::audio::FramePos lastBeat = startOffsetFrames + beatLengthFrames * (numBeats - 1);
+    const muxxx::audio::FramePos firstBeat = startOffsetFrames + beatLengthFrames * 0;
+    const muxxx::audio::FramePos lastBeat = startOffsetFrames + beatLengthFrames * (numBeats - 1);
     EXPECT_EQ(lastBeat, pMap->findNthBeat(lastBeat, -1));
     EXPECT_EQ(lastBeat, pMap->findNthBeat(lastBeat + (beatLengthFrames / 2), -1));
     EXPECT_EQ(lastBeat - beatLengthFrames, pMap->findNthBeat(lastBeat, -2));
@@ -144,7 +144,7 @@ TEST_F(BeatMapTest, TestNthBeat) {
     EXPECT_TRUE(pMap->findNthBeat(firstBeat, -2).isValid());
     EXPECT_TRUE(pMap->findNthBeat(firstBeat - beatLengthFrames, -1).isValid());
 
-    mixxx::audio::FramePos prevBeat, nextBeat;
+    muxxx::audio::FramePos prevBeat, nextBeat;
     pMap->findPrevNextBeats(lastBeat, &prevBeat, &nextBeat, true);
     EXPECT_EQ(lastBeat, prevBeat);
     EXPECT_TRUE(nextBeat.isValid());
@@ -155,19 +155,19 @@ TEST_F(BeatMapTest, TestNthBeat) {
 }
 
 TEST_F(BeatMapTest, TestNthBeatWhenOnBeat) {
-    constexpr mixxx::Bpm bpm(60.0);
+    constexpr muxxx::Bpm bpm(60.0);
     m_pTrack->trySetBpm(bpm.value());
-    mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(bpm);
-    const auto startOffsetFrames = mixxx::audio::FramePos(7);
+    muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(bpm);
+    const auto startOffsetFrames = muxxx::audio::FramePos(7);
     constexpr int numBeats = 100;
     // Note beats must be in frames, not samples.
-    QVector<mixxx::audio::FramePos> beats =
+    QVector<muxxx::audio::FramePos> beats =
             createBeatVector(startOffsetFrames, numBeats, beatLengthFrames);
     auto pMap = Beats::fromBeatPositions(m_pTrack->getSampleRate(), beats);
 
     // Pretend we're on the 20th beat;
     constexpr int curBeat = 20;
-    const mixxx::audio::FramePos position = startOffsetFrames + beatLengthFrames * curBeat;
+    const muxxx::audio::FramePos position = startOffsetFrames + beatLengthFrames * curBeat;
 
     // The spec dictates that a value of 0 is always invalid and returns an invalid position
     EXPECT_FALSE(pMap->findNthBeat(position, 0).isValid());
@@ -182,7 +182,7 @@ TEST_F(BeatMapTest, TestNthBeatWhenOnBeat) {
     }
 
     // Also test prev/next beat calculation.
-    mixxx::audio::FramePos prevBeat, nextBeat;
+    muxxx::audio::FramePos prevBeat, nextBeat;
     pMap->findPrevNextBeats(position, &prevBeat, &nextBeat, true);
     EXPECT_EQ(position, prevBeat);
     EXPECT_EQ(position + beatLengthFrames, nextBeat);
@@ -198,20 +198,20 @@ TEST_F(BeatMapTest, TestNthBeatWhenOnBeat) {
 }
 
 TEST_F(BeatMapTest, TestNthBeatWhenNotOnBeat) {
-    constexpr mixxx::Bpm bpm(60.0);
+    constexpr muxxx::Bpm bpm(60.0);
     m_pTrack->trySetBpm(bpm.value());
-    mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(bpm);
-    const auto startOffsetFrames = mixxx::audio::FramePos(7);
+    muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(bpm);
+    const auto startOffsetFrames = muxxx::audio::FramePos(7);
     constexpr int numBeats = 100;
     // Note beats must be in frames, not samples.
-    QVector<mixxx::audio::FramePos> beats =
+    QVector<muxxx::audio::FramePos> beats =
             createBeatVector(startOffsetFrames, numBeats, beatLengthFrames);
     auto pMap = Beats::fromBeatPositions(m_pTrack->getSampleRate(), beats);
 
     // Pretend we're half way between the 20th and 21st beat
-    const mixxx::audio::FramePos previousBeat = startOffsetFrames + beatLengthFrames * 20.0;
-    const mixxx::audio::FramePos nextBeat = startOffsetFrames + beatLengthFrames * 21.0;
-    const mixxx::audio::FramePos position = previousBeat + (nextBeat - previousBeat) / 2.0;
+    const muxxx::audio::FramePos previousBeat = startOffsetFrames + beatLengthFrames * 20.0;
+    const muxxx::audio::FramePos nextBeat = startOffsetFrames + beatLengthFrames * 21.0;
+    const muxxx::audio::FramePos position = previousBeat + (nextBeat - previousBeat) / 2.0;
 
     // The spec dictates that a value of 0 is always invalid and returns -1
     EXPECT_FALSE(pMap->findNthBeat(position, 0).isValid());
@@ -226,7 +226,7 @@ TEST_F(BeatMapTest, TestNthBeatWhenNotOnBeat) {
     }
 
     // Also test prev/next beat calculation
-    mixxx::audio::FramePos foundPrevBeat, foundNextBeat;
+    muxxx::audio::FramePos foundPrevBeat, foundNextBeat;
     pMap->findPrevNextBeats(position, &foundPrevBeat, &foundNextBeat, true);
     EXPECT_EQ(previousBeat, foundPrevBeat);
     EXPECT_EQ(nextBeat, foundNextBeat);
@@ -238,35 +238,35 @@ TEST_F(BeatMapTest, TestNthBeatWhenNotOnBeat) {
 }
 
 TEST_F(BeatMapTest, HasBeatInRangeWithFractionalPos) {
-    constexpr mixxx::Bpm bpm(60.0);
+    constexpr muxxx::Bpm bpm(60.0);
     constexpr int numBeats = 120;
-    const mixxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(bpm);
+    const muxxx::audio::FrameDiff_t beatLengthFrames = getBeatLengthFrames(bpm);
     ASSERT_EQ(beatLengthFrames, std::round(beatLengthFrames));
 
-    mixxx::audio::FramePos beatPos = mixxx::audio::kStartFramePos;
-    const mixxx::audio::FramePos lastBeatPos = beatPos + beatLengthFrames * (numBeats - 1);
-    QVector<mixxx::audio::FramePos> beats;
+    muxxx::audio::FramePos beatPos = muxxx::audio::kStartFramePos;
+    const muxxx::audio::FramePos lastBeatPos = beatPos + beatLengthFrames * (numBeats - 1);
+    QVector<muxxx::audio::FramePos> beats;
     for (; beatPos <= lastBeatPos; beatPos += beatLengthFrames) {
         beats.append(beatPos);
     }
     const auto pMap = Beats::fromBeatPositions(m_pTrack->getSampleRate(), beats);
 
-    const mixxx::audio::FrameDiff_t halfBeatLengthFrames = beatLengthFrames / 2;
-    EXPECT_TRUE(pMap->hasBeatInRange(mixxx::audio::kStartFramePos,
-            mixxx::audio::kStartFramePos + halfBeatLengthFrames));
-    EXPECT_TRUE(pMap->hasBeatInRange(mixxx::audio::kStartFramePos - 0.2,
-            mixxx::audio::kStartFramePos + halfBeatLengthFrames));
+    const muxxx::audio::FrameDiff_t halfBeatLengthFrames = beatLengthFrames / 2;
+    EXPECT_TRUE(pMap->hasBeatInRange(muxxx::audio::kStartFramePos,
+            muxxx::audio::kStartFramePos + halfBeatLengthFrames));
+    EXPECT_TRUE(pMap->hasBeatInRange(muxxx::audio::kStartFramePos - 0.2,
+            muxxx::audio::kStartFramePos + halfBeatLengthFrames));
     // FIXME: The next comparison is broken due to fuzzy matching in BeatMap::findNthBeat()
-    //EXPECT_FALSE(pMap->hasBeatInRange(mixxx::audio::kStartFramePos + 0.2, mixxx::audio::kStartFramePos + halfBeatLengthFrames));
+    //EXPECT_FALSE(pMap->hasBeatInRange(muxxx::audio::kStartFramePos + 0.2, muxxx::audio::kStartFramePos + halfBeatLengthFrames));
     EXPECT_TRUE(pMap->hasBeatInRange(
-            mixxx::audio::kStartFramePos - halfBeatLengthFrames,
-            mixxx::audio::kStartFramePos));
+            muxxx::audio::kStartFramePos - halfBeatLengthFrames,
+            muxxx::audio::kStartFramePos));
     EXPECT_FALSE(pMap->hasBeatInRange(
-            mixxx::audio::kStartFramePos - halfBeatLengthFrames,
-            mixxx::audio::kStartFramePos - 0.2));
+            muxxx::audio::kStartFramePos - halfBeatLengthFrames,
+            muxxx::audio::kStartFramePos - 0.2));
     EXPECT_TRUE(pMap->hasBeatInRange(
-            mixxx::audio::kStartFramePos - halfBeatLengthFrames,
-            mixxx::audio::kStartFramePos + 0.2));
+            muxxx::audio::kStartFramePos - halfBeatLengthFrames,
+            muxxx::audio::kStartFramePos + 0.2));
 }
 
 }  // namespace

@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 import "Theme"
 
@@ -21,28 +21,28 @@ Item {
         hotcueColorControl.value = (parseInt(newColor.r * 255) << 16) | (parseInt(newColor.g * 255) << 8) | parseInt(newColor.b * 255);
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: hotcueColorControl
 
         group: root.group
         key: "hotcue_" + root.hotcueNumber + "_color"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: hotcueActivateControl
 
         group: root.group
         key: "hotcue_" + root.hotcueNumber + "_activate"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: hotcueStatusControl
 
         group: root.group
         key: "hotcue_" + root.hotcueNumber + "_status"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: hotcueClearControl
 
         group: root.group

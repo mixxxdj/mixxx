@@ -6,7 +6,7 @@
 #include "musicbrainz/musicbrainz.h"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace musicbrainz {
 
@@ -502,4 +502,4 @@ QPair<QList<TrackRelease>, bool> parseRecordings(QXmlStreamReader& reader) {
 
 } // namespace musicbrainz
 
-} // namespace mixxx
+} // namespace muxxx

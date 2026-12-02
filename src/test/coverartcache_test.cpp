@@ -7,7 +7,7 @@
 #include "test/librarytest.h"
 #include "sources/soundsourceproxy.h"
 
-// first inherit from MixxxTest to construct a QApplication to be able to
+// first inherit from MuxxxTest to construct a QApplication to be able to
 // construct the default QPixmap in CoverArtCache
 class CoverArtCacheTest : public LibraryTest, public CoverArtCache {
   protected:
@@ -16,7 +16,7 @@ class CoverArtCacheTest : public LibraryTest, public CoverArtCache {
         // Both resetMissingTagMetadata = false/true have the same effect
         constexpr auto resetMissingTagMetadata = false;
         SoundSourceProxy::importTrackMetadataAndCoverImageFromFile(
-                mixxx::FileAccess(mixxx::FileInfo(trackLocation)),
+                muxxx::FileAccess(muxxx::FileInfo(trackLocation)),
                 nullptr,
                 &img,
                 resetMissingTagMetadata);

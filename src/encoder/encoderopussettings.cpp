@@ -7,7 +7,7 @@
 namespace {
 constexpr int kDefaultQualityIndex = 6;
 const char* kQualityKey = "Opus_Quality";
-const mixxx::Logger kLogger("EncoderOpusSettings");
+const muxxx::Logger kLogger("EncoderOpusSettings");
 } // namespace
 
 const QString EncoderOpusSettings::BITRATE_MODE_GROUP = "Opus_BitrateMode";

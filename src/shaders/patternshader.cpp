@@ -1,6 +1,6 @@
 #include "shaders/patternshader.h"
 
-using namespace mixxx;
+using namespace muxxx;
 
 void PatternShader::init() {
     QString vertexShaderCode = QStringLiteral(R"--(

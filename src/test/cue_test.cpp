@@ -3,19 +3,19 @@
 #include <gtest/gtest.h>
 
 #include "engine/engine.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/color/color.h"
 #include "util/color/predefinedcolorpalettes.h"
 
-namespace mixxx {
+namespace muxxx {
 
 TEST(CueTest, NewCueIsDirty) {
     const auto cue = Cue(
-            mixxx::CueType::HotCue,
+            muxxx::CueType::HotCue,
             1,
-            mixxx::audio::kStartFramePos,
-            mixxx::audio::kInvalidFramePos,
-            mixxx::PredefinedColorPalettes::kDefaultCueColor);
+            muxxx::audio::kStartFramePos,
+            muxxx::audio::kInvalidFramePos,
+            muxxx::PredefinedColorPalettes::kDefaultCueColor);
     EXPECT_TRUE(cue.isDirty());
 }
 
@@ -37,7 +37,7 @@ TEST(CueTest, ConvertCueInfoToCueRoundtrip) {
     // in integer numbers.
     const auto cueInfo1 = CueInfo(
             CueType::HotCue,
-            std::make_optional(1.0 * 44100 * mixxx::kEngineChannelOutputCount),
+            std::make_optional(1.0 * 44100 * muxxx::kEngineChannelOutputCount),
             std::nullopt,
             std::make_optional(3),
             QStringLiteral("label"),
@@ -52,4 +52,4 @@ TEST(CueTest, ConvertCueInfoToCueRoundtrip) {
     EXPECT_EQ(cueInfo1, cueInfo2);
 }
 
-} // namespace mixxx
+} // namespace muxxx

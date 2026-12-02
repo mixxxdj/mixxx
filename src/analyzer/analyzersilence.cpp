@@ -13,9 +13,9 @@ constexpr CSAMPLE kSilenceThreshold = 0.001f; // -60 dB
 //constexpr CSAMPLE kSilenceThreshold = db2ratio(-60.0f);
 
 bool shouldAnalyze(TrackPointer pTrack) {
-    CuePointer pIntroCue = pTrack->findCueByType(mixxx::CueType::Intro);
-    CuePointer pOutroCue = pTrack->findCueByType(mixxx::CueType::Outro);
-    CuePointer pN60dBSound = pTrack->findCueByType(mixxx::CueType::N60dBSound);
+    CuePointer pIntroCue = pTrack->findCueByType(muxxx::CueType::Intro);
+    CuePointer pOutroCue = pTrack->findCueByType(muxxx::CueType::Outro);
+    CuePointer pN60dBSound = pTrack->findCueByType(muxxx::CueType::N60dBSound);
 
     if (!pIntroCue || !pOutroCue || !pN60dBSound || pN60dBSound->getLengthFrames() <= 0) {
         return true;
@@ -40,8 +40,8 @@ AnalyzerSilence::AnalyzerSilence(UserSettingsPointer pConfig)
 }
 
 bool AnalyzerSilence::initialize(const AnalyzerTrack& track,
-        mixxx::audio::SampleRate sampleRate,
-        mixxx::audio::ChannelCount channelCount,
+        muxxx::audio::SampleRate sampleRate,
+        muxxx::audio::ChannelCount channelCount,
         SINT frameLength) {
     Q_UNUSED(sampleRate);
     Q_UNUSED(frameLength);
@@ -73,11 +73,11 @@ SINT AnalyzerSilence::findLastSoundInChunk(std::span<const CSAMPLE> samples) {
 // static
 bool AnalyzerSilence::verifyFirstSound(
         std::span<const CSAMPLE> samples,
-        mixxx::audio::FramePos firstSoundFrame,
-        mixxx::audio::ChannelCount channelCount) {
+        muxxx::audio::FramePos firstSoundFrame,
+        muxxx::audio::ChannelCount channelCount) {
     const SINT firstSoundSample = findFirstSoundInChunk(samples);
     if (firstSoundSample < static_cast<SINT>(samples.size())) {
-        return mixxx::audio::FramePos::fromSamplePos(firstSoundSample, channelCount)
+        return muxxx::audio::FramePos::fromSamplePos(firstSoundSample, channelCount)
                        .toLowerFrameBoundary() == firstSoundFrame.toLowerFrameBoundary();
     }
     return false;
@@ -86,7 +86,7 @@ bool AnalyzerSilence::verifyFirstSound(
 bool AnalyzerSilence::processSamples(const CSAMPLE* pIn, SINT count) {
     SINT numFrames = count / m_channelCount;
 
-    std::span<const CSAMPLE> samples = mixxx::spanutil::spanFromPtrLen(pIn, count);
+    std::span<const CSAMPLE> samples = muxxx::spanutil::spanFromPtrLen(pIn, count);
     if (m_signalStart < 0) {
         const SINT firstSoundSample = findFirstSoundInChunk(samples);
         if (firstSoundSample < count) {
@@ -115,13 +115,13 @@ void AnalyzerSilence::storeResults(TrackPointer pTrack) {
         m_signalEnd = m_framesProcessed;
     }
 
-    const auto firstSoundPosition = mixxx::audio::FramePos(m_signalStart);
-    const auto lastSoundPosition = mixxx::audio::FramePos(m_signalEnd);
+    const auto firstSoundPosition = muxxx::audio::FramePos(m_signalStart);
+    const auto lastSoundPosition = muxxx::audio::FramePos(m_signalEnd);
 
-    CuePointer pN60dBSound = pTrack->findCueByType(mixxx::CueType::N60dBSound);
+    CuePointer pN60dBSound = pTrack->findCueByType(muxxx::CueType::N60dBSound);
     if (pN60dBSound == nullptr) {
         pN60dBSound = pTrack->createAndAddCue(
-                mixxx::CueType::N60dBSound,
+                muxxx::CueType::N60dBSound,
                 Cue::kNoHotCue,
                 firstSoundPosition,
                 lastSoundPosition);
@@ -140,18 +140,18 @@ void AnalyzerSilence::storeResults(TrackPointer pTrack) {
 
 // static
 void AnalyzerSilence::setupMainAndIntroCue(
-        Track* pTrack, mixxx::audio::FramePos firstSoundPosition, UserSettings* pConfig) {
-    CuePointer pIntroCue = pTrack->findCueByType(mixxx::CueType::Intro);
+        Track* pTrack, muxxx::audio::FramePos firstSoundPosition, UserSettings* pConfig) {
+    CuePointer pIntroCue = pTrack->findCueByType(muxxx::CueType::Intro);
 
-    mixxx::audio::FramePos mainCuePosition = pTrack->getMainCuePosition();
-    mixxx::audio::FramePos introStartPosition = firstSoundPosition;
-    // Before Mixxx 2.3, the default position for the main cue was 0.0. In this
+    muxxx::audio::FramePos mainCuePosition = pTrack->getMainCuePosition();
+    muxxx::audio::FramePos introStartPosition = firstSoundPosition;
+    // Before Muxxx 2.3, the default position for the main cue was 0.0. In this
     // case, move the main cue point to the first sound. This case can be
     // distinguished from a user intentionally setting the main cue position
     // to 0.0 at a later time after analysis because in that case the intro cue
     // would have already been created by this analyzer.
     bool upgradingWithMainCueAtDefault =
-            (mainCuePosition == mixxx::audio::kStartFramePos &&
+            (mainCuePosition == muxxx::audio::kStartFramePos &&
                     pIntroCue == nullptr);
     if (!mainCuePosition.isValid() || upgradingWithMainCueAtDefault) {
         pTrack->setMainCuePosition(firstSoundPosition);
@@ -163,21 +163,21 @@ void AnalyzerSilence::setupMainAndIntroCue(
 
     if (pIntroCue == nullptr) {
         pIntroCue = pTrack->createAndAddCue(
-                mixxx::CueType::Intro,
+                muxxx::CueType::Intro,
                 Cue::kNoHotCue,
                 introStartPosition,
-                mixxx::audio::kInvalidFramePos);
+                muxxx::audio::kInvalidFramePos);
     }
 }
 
 // static
-void AnalyzerSilence::setupOutroCue(Track* pTrack, mixxx::audio::FramePos lastSoundPosition) {
-    CuePointer pOutroCue = pTrack->findCueByType(mixxx::CueType::Outro);
+void AnalyzerSilence::setupOutroCue(Track* pTrack, muxxx::audio::FramePos lastSoundPosition) {
+    CuePointer pOutroCue = pTrack->findCueByType(muxxx::CueType::Outro);
     if (pOutroCue == nullptr) {
         pOutroCue = pTrack->createAndAddCue(
-                mixxx::CueType::Outro,
+                muxxx::CueType::Outro,
                 Cue::kNoHotCue,
-                mixxx::audio::kInvalidFramePos,
+                muxxx::audio::kInvalidFramePos,
                 lastSoundPosition);
     }
 }

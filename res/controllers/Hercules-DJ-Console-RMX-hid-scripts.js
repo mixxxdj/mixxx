@@ -1,6 +1,6 @@
 /****************************************************************/
 /*      Hercules DJ Console RMX HID controller script           */
-/*      For Mixxx version 1.11                                  */
+/*      For Muxxx version 1.11                                  */
 /*      Author: RichterSkala                                    */
 /*      Contributors: Markus Kohlhase                           */
 /*      Based on zestoi's script                                */
@@ -78,7 +78,7 @@ RMX.init = function() {
     engine.setValue(g, e, v / 256);
   });
 
-  // gain & filters go from 0..1..4 in mixxx, scale in fct.
+  // gain & filters go from 0..1..4 in muxxx, scale in fct.
   c.capture("pregain", "all", c.filter_scale);
 
   // TODO: Think about adapting to effects branch, or at least flanger.
@@ -310,7 +310,7 @@ RMX.stopScratching = function(g) {
 /**
  * define the hid packet to event mapping, could be defined via xml so can be
  * used in multiple mappings
- * naming the controls as much as possible inline with the mixxx engine names
+ * naming the controls as much as possible inline with the muxxx engine names
  * makes most mappings trivial
  */
 
@@ -451,7 +451,7 @@ RMX.capture = function(name, values, func) {
   }
 };
 
-// bind a function to feedback from mixxx, callbacks accept args in same order
+// bind a function to feedback from muxxx, callbacks accept args in same order
 // as from capture()
 
 RMX.feedback = function(g, e, f) {
@@ -481,7 +481,7 @@ RMX.send = function(g, e, v) {
   }
 };
 
-// process incoming data from mixxx and call any callbacks
+// process incoming data from muxxx and call any callbacks
 
 RMX.feedbackData = function(v, g, e) {
   if (RMX.feedbacks[g + e] !== undefined) {

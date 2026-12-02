@@ -1,7 +1,7 @@
 #include "track/trackinfo.h"
 
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -133,4 +133,4 @@ QDebug operator<<(QDebug dbg, const TrackInfo& arg) {
     return dbg;
 }
 
-} // namespace mixxx
+} // namespace muxxx

@@ -1,9 +1,9 @@
 // DJ Tech Tools MIDI Fighter
 // By RJ Ryan (rryan@mit.edu)
-// For Mixxx 1.8.0+
+// For Muxxx 1.8.0+
 
 // These scripts are the basics of mapping buttons on the MIDI Fighter to do
-// things in Mixxx. Since everyone will have their own preference for what each
+// things in Muxxx. Since everyone will have their own preference for what each
 // button should do, the basic mappings do nothing more than assign player 1's
 // hotcues 1-8 on the top two rows and player 2's hotcues 1-8 on the bottom two
 // rows.
@@ -26,7 +26,7 @@
 // ================
 
 // A big thanks go to Ean Golden of DJ Tech Tools for sending me a MIDI
-// Fighter. Mixxx would not have a mapping for the MIDI Fighter if it weren't
+// Fighter. Muxxx would not have a mapping for the MIDI Fighter if it weren't
 // for his generosity.
 
 function MIDIFighter() {}

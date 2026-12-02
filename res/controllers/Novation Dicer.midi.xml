@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.10.0+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.10.0+" schemaVersion="1">
 <info>
   <name>Novation Dicer</name>
   <author>Shaun (DJPandemonium@gmail.com)</author>
@@ -967,4 +967,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

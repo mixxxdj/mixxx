@@ -46,7 +46,7 @@ typedef struct ReaderStatusUpdate {
     void init(
             ReaderStatus statusArg,
             CachingReaderChunk* chunkArg,
-            const mixxx::IndexRange& readableFrameIndexRangeArg) {
+            const muxxx::IndexRange& readableFrameIndexRangeArg) {
         status = statusArg;
         chunk = chunkArg;
         readableFrameIndexRangeStart = readableFrameIndexRangeArg.start();
@@ -56,12 +56,12 @@ typedef struct ReaderStatusUpdate {
     static ReaderStatusUpdate readDiscarded(
             CachingReaderChunk* chunk) {
         ReaderStatusUpdate update;
-        update.init(CHUNK_READ_DISCARDED, chunk, mixxx::IndexRange());
+        update.init(CHUNK_READ_DISCARDED, chunk, muxxx::IndexRange());
         return update;
     }
 
     static ReaderStatusUpdate trackLoaded(
-            const mixxx::IndexRange& readableFrameIndexRange) {
+            const muxxx::IndexRange& readableFrameIndexRange) {
         DEBUG_ASSERT(!readableFrameIndexRange.empty());
         ReaderStatusUpdate update;
         update.init(TRACK_LOADED, nullptr, readableFrameIndexRange);
@@ -70,7 +70,7 @@ typedef struct ReaderStatusUpdate {
 
     static ReaderStatusUpdate trackUnloaded() {
         ReaderStatusUpdate update;
-        update.init(TRACK_UNLOADED, nullptr, mixxx::IndexRange());
+        update.init(TRACK_UNLOADED, nullptr, muxxx::IndexRange());
         return update;
     }
 
@@ -85,8 +85,8 @@ typedef struct ReaderStatusUpdate {
         return pChunk;
     }
 
-    mixxx::IndexRange readableFrameIndexRange() const {
-        return mixxx::IndexRange::between(
+    muxxx::IndexRange readableFrameIndexRange() const {
+        return muxxx::IndexRange::between(
                 readableFrameIndexRangeStart,
                 readableFrameIndexRangeEnd);
     }
@@ -100,12 +100,12 @@ class CachingReaderWorker : public EngineWorker {
     CachingReaderWorker(const QString& group,
             FIFO<CachingReaderChunkReadRequest>* pChunkReadRequestFIFO,
             FIFO<ReaderStatusUpdate>* pReaderStatusFIFO,
-            mixxx::audio::ChannelCount maxSupportedChannel);
+            muxxx::audio::ChannelCount maxSupportedChannel);
     ~CachingReaderWorker() override = default;
 
     // Request to load a new track. wake() must be called afterwards.
 #ifdef __STEM__
-    void newTrack(TrackPointer pTrack, mixxx::StemChannelSelection stemMask);
+    void newTrack(TrackPointer pTrack, muxxx::StemChannelSelection stemMask);
 #else
     void newTrack(TrackPointer pTrack);
 #endif
@@ -120,16 +120,16 @@ class CachingReaderWorker : public EngineWorker {
     // Emitted once a new track is loaded and ready to be read from.
     void trackLoading();
     void trackLoaded(TrackPointer pTrack,
-            mixxx::audio::SampleRate sampleRate,
-            mixxx::audio::ChannelCount channelCount,
-            mixxx::audio::FramePos numFrame);
+            muxxx::audio::SampleRate sampleRate,
+            muxxx::audio::ChannelCount channelCount,
+            muxxx::audio::FramePos numFrame);
     void trackLoadFailed(TrackPointer pTrack, const QString& reason);
 
   private:
 #ifdef __STEM__
     struct NewTrackRequest {
         TrackPointer track;
-        mixxx::StemChannelSelection stemMask;
+        muxxx::StemChannelSelection stemMask;
     };
 #endif
     const QString m_group;
@@ -162,7 +162,7 @@ class CachingReaderWorker : public EngineWorker {
 
     /// Internal method to load a track. Emits trackLoaded when finished.
 #ifdef __STEM__
-    void loadTrack(const TrackPointer& pTrack, mixxx::StemChannelSelection stemMask);
+    void loadTrack(const TrackPointer& pTrack, muxxx::StemChannelSelection stemMask);
 #else
     void loadTrack(const TrackPointer& pTrack);
 #endif
@@ -171,19 +171,19 @@ class CachingReaderWorker : public EngineWorker {
             const CachingReaderChunkReadRequest& request);
 
     void verifyFirstSound(const CachingReaderChunk* pChunk,
-            mixxx::audio::ChannelCount channelCount);
+            muxxx::audio::ChannelCount channelCount);
 
     // The current audio source of the track loaded
-    mixxx::AudioSourcePointer m_pAudioSource;
+    muxxx::AudioSourcePointer m_pAudioSource;
 
-    mixxx::audio::FramePos m_firstSoundFrameToVerify;
+    muxxx::audio::FramePos m_firstSoundFrameToVerify;
 
     // Temporary buffer for reading samples from all channels
     // before conversion to a stereo signal.
-    mixxx::SampleBuffer m_tempReadBuffer;
+    muxxx::SampleBuffer m_tempReadBuffer;
 
     // The maximum number of channel that this reader can support
-    mixxx::audio::ChannelCount m_maxSupportedChannel;
+    muxxx::audio::ChannelCount m_maxSupportedChannel;
 
     QAtomicInt m_stop;
 };

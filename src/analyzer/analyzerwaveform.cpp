@@ -13,7 +13,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("AnalyzerWaveform");
+muxxx::Logger kLogger("AnalyzerWaveform");
 
 constexpr double kLowMidFreqHz = 600.0;
 
@@ -39,8 +39,8 @@ AnalyzerWaveform::~AnalyzerWaveform() {
 }
 
 bool AnalyzerWaveform::initialize(const AnalyzerTrack& track,
-        mixxx::audio::SampleRate sampleRate,
-        mixxx::audio::ChannelCount channelCount,
+        muxxx::audio::SampleRate sampleRate,
+        muxxx::audio::ChannelCount channelCount,
         SINT frameLength) {
     if (frameLength <= 0) {
         qWarning() << "AnalyzerWaveform::initialize - no waveform/waveform summary";
@@ -63,16 +63,16 @@ bool AnalyzerWaveform::initialize(const AnalyzerTrack& track,
     // two visual sample per pixel in full width overview in full hd
     constexpr int summaryWaveformSamples = 2 * 1920;
 
-    int stemCount = channelCount == mixxx::kAnalysisChannels
+    int stemCount = channelCount == muxxx::kAnalysisChannels
             ? 0
-            : channelCount / mixxx::kAnalysisChannels;
+            : channelCount / muxxx::kAnalysisChannels;
     m_waveform = WaveformPointer(new Waveform(
             sampleRate, frameLength, mainWaveformSampleRate, -1, stemCount));
     m_waveformSummary = WaveformPointer(new Waveform(
             sampleRate, frameLength, mainWaveformSampleRate, summaryWaveformSamples, stemCount));
 
     // Now, that the Waveform memory is initialized, we can set set them to
-    // the track. Be aware that other threads of Mixxx can touch them from
+    // the track. Be aware that other threads of Muxxx can touch them from
     // now.
     track.getTrack()->setWaveform(m_waveform);
     track.getTrack()->setWaveformSummary(m_waveformSummary);
@@ -172,7 +172,7 @@ bool AnalyzerWaveform::shouldAnalyze(TrackPointer pTrack) const {
     return true;
 }
 
-void AnalyzerWaveform::createFilters(mixxx::audio::SampleRate sampleRate) {
+void AnalyzerWaveform::createFilters(muxxx::audio::SampleRate sampleRate) {
     // m_filter[Low] = new EngineFilterButterworth8Low(sampleRate, kLowMidFreqHz);
     // m_filter[Mid] = new EngineFilterButterworth8Band(sampleRate, kLowMidFreqHz, kMidHighFreqHz);
     // m_filter[High] = new EngineFilterButterworth8High(sampleRate, kMidHighFreqHz);
@@ -200,21 +200,21 @@ bool AnalyzerWaveform::processSamples(const CSAMPLE* pIn, SINT count) {
     }
 
     SINT numFrames = count / m_channelCount;
-    count = numFrames * mixxx::audio::ChannelCount::stereo();
+    count = numFrames * muxxx::audio::ChannelCount::stereo();
     int stemCount = 0;
 
     const CSAMPLE* pWaveformInput = pIn;
     CSAMPLE* pMixedChannel = nullptr;
 
-    if (m_channelCount > mixxx::audio::ChannelCount::stereo()) {
-        DEBUG_ASSERT(0 == m_channelCount % mixxx::audio::ChannelCount::stereo());
+    if (m_channelCount > muxxx::audio::ChannelCount::stereo()) {
+        DEBUG_ASSERT(0 == m_channelCount % muxxx::audio::ChannelCount::stereo());
 
         pMixedChannel = SampleUtil::alloc(count);
         VERIFY_OR_DEBUG_ASSERT(pMixedChannel) {
             return false;
         }
         SampleUtil::mixMultichannelToStereo(pMixedChannel, pIn, numFrames, m_channelCount);
-        stemCount = m_channelCount / mixxx::audio::ChannelCount::stereo();
+        stemCount = m_channelCount / muxxx::audio::ChannelCount::stereo();
         pWaveformInput = pMixedChannel;
     }
 
@@ -263,8 +263,8 @@ bool AnalyzerWaveform::processSamples(const CSAMPLE* pIn, SINT count) {
 
         for (int s = 0; s < stemCount; s++) {
             CSAMPLE cstem[2] = {
-                    fabs(pIn[i * stemCount + s * mixxx::kAnalysisChannels]),
-                    fabs(pIn[i * stemCount + s * mixxx::kAnalysisChannels +
+                    fabs(pIn[i * stemCount + s * muxxx::kAnalysisChannels]),
+                    fabs(pIn[i * stemCount + s * muxxx::kAnalysisChannels +
                             1])};
             storeIfGreater(&m_stride.m_stemData[Left][s], cstem[Left]);
             storeIfGreater(&m_stride.m_stemData[Right][s], cstem[Right]);

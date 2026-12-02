@@ -9,9 +9,9 @@ class SoundManager;
 class VinylControlProcessor;
 class VinylSignalQualityListener;
 
-// VinylControlManager is the main-thread interface that other parts of Mixxx
+// VinylControlManager is the main-thread interface that other parts of Muxxx
 // use to interact with the vinyl control subsystem (other than controls exposed
-// by vinyl control to the rest of Mixxx). VinylControlManager starts a
+// by vinyl control to the rest of Muxxx). VinylControlManager starts a
 // VinylControlProcessor thread which is in charge of receiving samples from the
 // engine and processing them. The separation of VinylControlManager and
 // VinylControlProcessor allows us to keep a more clear separation between the

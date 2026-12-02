@@ -13,7 +13,7 @@
 #include "mixer/playermanager.h"
 #include "skin/skincontrols.h"
 #include "soundio/soundmanager.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/cmdlineargs.h"
 #include "waveform/guitick.h"
 
@@ -24,7 +24,7 @@ const QString kMainGroup = QStringLiteral("[Main]");
 const QString kLegacyGroup = QStringLiteral("[Master]");
 const QString kSkinGroup = QStringLiteral("[Skin]");
 
-class ControlObjectAliasTest : public MixxxTest {
+class ControlObjectAliasTest : public MuxxxTest {
 };
 
 TEST_F(ControlObjectAliasTest, GuiTick) {
@@ -40,7 +40,7 @@ TEST_F(ControlObjectAliasTest, GuiTick) {
 }
 
 TEST_F(ControlObjectAliasTest, ControlIndicatorTimer) {
-    auto controlIndicatorTimer = mixxx::ControlIndicatorTimer();
+    auto controlIndicatorTimer = muxxx::ControlIndicatorTimer();
 
     auto indicator250ms = ControlProxy(ConfigKey(kAppGroup, QStringLiteral("indicator_250ms")));
     auto indicator250msLegacy = ControlProxy(
@@ -153,7 +153,7 @@ TEST_F(ControlObjectAliasTest, PlayerManager) {
             pEffectsManager.get(),
             pChannelHandleFactory,
             true);
-    auto controlIndicatorTimer = mixxx::ControlIndicatorTimer();
+    auto controlIndicatorTimer = muxxx::ControlIndicatorTimer();
     auto pSoundManager = std::make_shared<SoundManager>(m_pConfig, pEngineMixer.get());
     pEngineMixer->registerNonEngineChannelSoundIO(gsl::make_not_null(pSoundManager.get()));
     auto pPlayerManager = std::make_shared<PlayerManager>(m_pConfig,

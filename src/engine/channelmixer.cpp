@@ -30,7 +30,7 @@ void mixSubChannel(EngineMixer::ChannelInfo* pChannelInfo,
         CSAMPLE* pTempBuffer,
         const ChannelHandle& outputHandle,
         std::size_t bufferSize,
-        mixxx::audio::SampleRate sampleRate,
+        muxxx::audio::SampleRate sampleRate,
         EngineEffectsManager* pEngineEffectsManager,
         CSAMPLE_GAIN oldGain,
         CSAMPLE_GAIN newGain,
@@ -96,7 +96,7 @@ void ChannelMixer::applyEffectsAndMixChannels(const EngineMixer::GainCalculator&
         CSAMPLE* pOutput,
         const ChannelHandle& outputHandle,
         std::size_t bufferSize,
-        mixxx::audio::SampleRate sampleRate,
+        muxxx::audio::SampleRate sampleRate,
         EngineEffectsManager* pEngineEffectsManager,
         CSAMPLE* pTempBuffer) {
     // Signal flow overview:
@@ -166,7 +166,7 @@ void ChannelMixer::applyEffectsInPlaceAndMixChannels(
         CSAMPLE* pOutput,
         const ChannelHandle& outputHandle,
         std::size_t bufferSize,
-        mixxx::audio::SampleRate sampleRate,
+        muxxx::audio::SampleRate sampleRate,
         EngineEffectsManager* pEngineEffectsManager,
         CSAMPLE* pTempBuffer) {
     // Signal flow overview:

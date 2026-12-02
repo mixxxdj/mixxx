@@ -33,10 +33,10 @@ packaged AppImage; the build host in CI is Rocky 8 (glibc 2.28), which is the
 floor the AppImage targets.
 
 Usage:
-  check_appimage_floor_deps.py mixxx-2.6.0-x86_64.AppImage
+  check_appimage_floor_deps.py muxxx-2.6.0-x86_64.AppImage
       # CI: check the packaged AppImage.  It is extracted and the AppImage's
       # own lib/ is resolved first, then the host system (the modeled floor).
-  check_appimage_floor_deps.py build/src/mixxx buildenv/installed/<triplet>/lib
+  check_appimage_floor_deps.py build/src/muxxx buildenv/installed/<triplet>/lib
       # development: check an un-packaged build tree against a lib dir (the
       # buildenv's installed libraries).  lib-dir is searched first, but the
       # host system is always the fallback, because at runtime the AppImage
@@ -304,7 +304,7 @@ def extract_appimage(appimage):
             check=True,
         )
         root = os.path.join(tmp, "squashfs-root")
-        binary = os.path.join(root, "bin", "mixxx")
+        binary = os.path.join(root, "bin", "muxxx")
         libdir = os.path.join(root, "lib")
         if not os.path.isfile(binary) or not os.path.isdir(libdir):
             raise RuntimeError(f"unexpected AppImage layout in {root}")

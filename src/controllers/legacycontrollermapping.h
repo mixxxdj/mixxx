@@ -12,7 +12,7 @@
 #include <memory>
 
 #include "controllers/controllermappinginfo.h"
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include <bit>
 #endif
 
@@ -42,12 +42,12 @@ class LegacyControllerMapping {
               m_manualPage(other.m_manualPage),
               m_wikilink(other.m_wikilink),
               m_schemaVersion(other.m_schemaVersion),
-              m_mixxxVersion(other.m_mixxxVersion),
+              m_muxxxVersion(other.m_muxxxVersion),
               m_settings(other.m_settings),
               m_settingsLayout(other.m_settingsLayout.get() != nullptr
                               ? other.m_settingsLayout->clone()
                               : nullptr),
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
               m_modules(other.m_modules),
               m_screens(other.m_screens),
 #endif
@@ -63,7 +63,7 @@ class LegacyControllerMapping {
     struct ScriptFileInfo {
         enum class Type {
             Javascript,
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
             Qml,
 #endif
         };
@@ -81,7 +81,7 @@ class LegacyControllerMapping {
     // support and need bidirectional communication and lead to
     // polling/performance issues. The proper solution would involve refactoring
     // the bulk integration to perform a better endpoint capability discovery
-    // and let Mixxx decide communication direction depending of the hardware
+    // and let Muxxx decide communication direction depending of the hardware
     // capabilities
     enum class DeviceDirection : uint8_t {
         Outgoing = 0x1,
@@ -90,7 +90,7 @@ class LegacyControllerMapping {
     };
     Q_DECLARE_FLAGS(DeviceDirections, DeviceDirection)
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     struct QMLModuleInfo {
         QMLModuleInfo(const QFileInfo& aDirinfo,
                 bool isBuiltin)
@@ -193,7 +193,7 @@ class LegacyControllerMapping {
         return m_deviceDirection;
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     /// Adds a custom QML module file to the list of controller modules for this mapping.
     /// @param dirInfo A FileInfo of the directory or QML module
     /// @param builtin If this is true, the script won't be written to the XML
@@ -310,7 +310,7 @@ class LegacyControllerMapping {
             return {};
         }
 
-        return MIXXX_MANUAL_CONTROLLERMANUAL_PREFIX + page + MIXXX_MANUAL_CONTROLLERMANUAL_SUFFIX;
+        return MUXXX_MANUAL_CONTROLLERMANUAL_PREFIX + page + MUXXX_MANUAL_CONTROLLERMANUAL_SUFFIX;
     }
 
     inline void setWikiLink(const QString& wikilink) {
@@ -331,14 +331,14 @@ class LegacyControllerMapping {
         return m_schemaVersion;
     }
 
-    inline void setMixxxVersion(const QString& mixxxVersion) {
-        m_mixxxVersion = QVersionNumber::fromString(mixxxVersion);
-        DEBUG_ASSERT(!m_mixxxVersion.isNull());
+    inline void setMuxxxVersion(const QString& muxxxVersion) {
+        m_muxxxVersion = QVersionNumber::fromString(muxxxVersion);
+        DEBUG_ASSERT(!m_muxxxVersion.isNull());
         setDirty(true);
     }
 
-    inline QString mixxxVersion() const {
-        return m_mixxxVersion.toString();
+    inline QString muxxxVersion() const {
+        return m_muxxxVersion.toString();
     }
 
     inline void addProductMatch(const ProductInfo& productInfo) {
@@ -380,11 +380,11 @@ class LegacyControllerMapping {
     QString m_manualPage;
     QString m_wikilink;
     QString m_schemaVersion;
-    QVersionNumber m_mixxxVersion;
+    QVersionNumber m_muxxxVersion;
 
     QList<std::shared_ptr<AbstractLegacyControllerSetting>> m_settings;
     std::unique_ptr<LegacyControllerSettingsLayoutElement> m_settingsLayout;
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     QList<QMLModuleInfo> m_modules;
     QList<ScreenInfo> m_screens;
 #endif
@@ -404,7 +404,7 @@ QDebug operator<<(QDebug dbg, const LegacyControllerMapping& product);
 bool operator==(const LegacyControllerMapping::ScriptFileInfo& e1,
         const LegacyControllerMapping::ScriptFileInfo& e2);
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 bool operator==(const LegacyControllerMapping::QMLModuleInfo& e1,
         const LegacyControllerMapping::QMLModuleInfo& e2);
 bool operator==(const LegacyControllerMapping::ScreenInfo& e1,

@@ -19,7 +19,7 @@ static constexpr double kHiShelveQ = 0.7;
 
 // static
 QString LoudnessContourEffect::getId() {
-    return "org.mixxx.effects.loudnesscontour";
+    return "org.muxxx.effects.loudnesscontour";
 }
 
 // static
@@ -28,7 +28,7 @@ EffectManifestPointer LoudnessContourEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Loudness Contour"));
     pManifest->setShortName(QObject::tr("Loudness"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr(
             "Amplifies low and high frequencies at low volumes to compensate "
@@ -62,7 +62,7 @@ EffectManifestPointer LoudnessContourEffect::getManifest() {
 }
 
 LoudnessContourEffectGroupState::LoudnessContourEffectGroupState(
-        const mixxx::EngineParameters& engineParameters)
+        const muxxx::EngineParameters& engineParameters)
         : EffectState(engineParameters),
           m_oldGainKnob(1.0),
           m_oldLoudness(0.0),
@@ -83,7 +83,7 @@ LoudnessContourEffectGroupState::~LoudnessContourEffectGroupState() {
     SampleUtil::free(m_pBuf);
 }
 
-void LoudnessContourEffectGroupState::setFilters(mixxx::audio::SampleRate sampleRate, double gain) {
+void LoudnessContourEffectGroupState::setFilters(muxxx::audio::SampleRate sampleRate, double gain) {
     m_low->setFrequencyCorners(
             sampleRate, kLoPeakFreq, kLoPleakQ, gain);
     m_high->setFrequencyCorners(
@@ -100,7 +100,7 @@ void LoudnessContourEffect::processChannel(
         LoudnessContourEffectGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     double filterGainDb = pState->m_oldFilterGainDb;

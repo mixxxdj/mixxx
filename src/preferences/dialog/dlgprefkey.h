@@ -51,8 +51,8 @@ class DlgPrefKey : public DlgPreferencePage, Ui::DlgPrefKeyDlg {
     void loadSettings();
 
     KeyDetectionSettings m_keySettings;
-    QMap<mixxx::track::io::key::ChromaticKey, QLineEdit*> m_keyLineEdits;
-    QList<mixxx::AnalyzerPluginInfo> m_availablePlugins;
+    QMap<muxxx::track::io::key::ChromaticKey, QLineEdit*> m_keyLineEdits;
+    QList<muxxx::AnalyzerPluginInfo> m_availablePlugins;
     QString m_selectedAnalyzerId;
     ControlProxy* m_pKeyNotation;
     bool m_bAnalyzerEnabled;

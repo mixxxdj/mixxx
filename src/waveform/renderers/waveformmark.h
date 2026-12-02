@@ -56,7 +56,7 @@ class WaveformMark {
         EndIconNotFound,
     };
 
-    // FIXME we are using `std::variant` instead of `std::expected` as Mixxx
+    // FIXME we are using `std::variant` instead of `std::expected` as Muxxx
     // doesn't yet support C++23.
     static std::variant<WaveformMarkPointer, WaveformMarkConstructionError> create(
             const QString& group,
@@ -92,11 +92,11 @@ class WaveformMark {
     int getPriority() const {
         return m_iPriority;
     };
-    mixxx::CueType getType() const {
+    muxxx::CueType getType() const {
         if (!m_typeCO) {
-            return mixxx::CueType::Invalid;
+            return muxxx::CueType::Invalid;
         }
-        return static_cast<mixxx::CueType>(m_typeCO->get());
+        return static_cast<muxxx::CueType>(m_typeCO->get());
     }
 
     // The m_pPositionCO related function
@@ -109,13 +109,13 @@ class WaveformMark {
     }
     bool isJump() const {
         return m_typeCO &&
-                static_cast<mixxx::CueType>(m_typeCO->get()) ==
-                mixxx::CueType::Jump;
+                static_cast<muxxx::CueType>(m_typeCO->get()) ==
+                muxxx::CueType::Jump;
     }
     bool isLoop() const {
         return m_typeCO &&
-                static_cast<mixxx::CueType>(m_typeCO->get()) ==
-                mixxx::CueType::Loop;
+                static_cast<muxxx::CueType>(m_typeCO->get()) ==
+                muxxx::CueType::Loop;
     }
     bool isStandard() const {
         // A Waveform mark should always have either `isJump`, `isLoop` or

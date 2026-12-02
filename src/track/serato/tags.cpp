@@ -23,8 +23,8 @@ namespace {
 
 QString getPrimaryDecoderNameForFilePath(const QString& filePath) {
     const QString fileType =
-            mixxx::SoundSource::getTypeFromFile(QFileInfo(filePath));
-    const mixxx::SoundSourceProviderPointer pPrimaryProvider =
+            muxxx::SoundSource::getTypeFromFile(QFileInfo(filePath));
+    const muxxx::SoundSourceProviderPointer pPrimaryProvider =
             SoundSourceProxy::getPrimaryProviderForFileType(fileType);
     if (pPrimaryProvider) {
         return pPrimaryProvider->getDisplayName();
@@ -34,7 +34,7 @@ QString getPrimaryDecoderNameForFilePath(const QString& filePath) {
 }
 
 /// In Serato, loops and hotcues are kept separate, i. e. you can
-/// have a loop and a hotcue with the same number. In Mixxx, loops
+/// have a loop and a hotcue with the same number. In Muxxx, loops
 /// and hotcues share indices. Hence, we import them with an offset
 /// of 8 (the maximum number of hotcues in Serato).
 constexpr int kFirstSeratoHotCueIndex = 0;
@@ -45,17 +45,17 @@ constexpr int kLoopImportIndexOffset = 8;
 
 constexpr int kNumCuesInMarkersTag = 5;
 
-bool isCueInfoValid(const mixxx::CueInfo& cueInfo) {
-    if (cueInfo.getType() == mixxx::CueType::Loop &&
+bool isCueInfoValid(const muxxx::CueInfo& cueInfo) {
+    if (cueInfo.getType() == muxxx::CueType::Loop &&
             cueInfo.getEndPositionMillis().value_or(0) == 0) {
         // These entries are likely added via issue #11283
         qWarning() << "Discard loop cue" << cueInfo.getHotCueIndex()
                    << "with length of 0";
         return false;
     }
-    if (cueInfo.getType() == mixxx::CueType::HotCue &&
+    if (cueInfo.getType() == muxxx::CueType::HotCue &&
             cueInfo.getStartPositionMillis().value_or(0) == 0 &&
-            cueInfo.getColor().value_or(mixxx::RgbColor(0)) == mixxx::RgbColor(0)) {
+            cueInfo.getColor().value_or(muxxx::RgbColor(0)) == muxxx::RgbColor(0)) {
         // These entries are likely added via issue #11283
         qWarning() << "Discard black hot cue" << cueInfo.getHotCueIndex()
                    << "at position 0";
@@ -69,7 +69,7 @@ bool isCueInfoValid(const mixxx::CueInfo& cueInfo) {
 
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 
 // static
 double SeratoTags::guessTimingOffsetMillis(
@@ -93,7 +93,7 @@ double SeratoTags::guessTimingOffsetMillis(
         }
         bool timingOffsetGuessed = false;
 #if defined(__COREAUDIO__)
-        if (primaryDecoderName == mixxx::SoundSourceProviderCoreAudio::kDisplayName) {
+        if (primaryDecoderName == muxxx::SoundSourceProviderCoreAudio::kDisplayName) {
             DEBUG_ASSERT(!timingOffsetGuessed);
             DEBUG_ASSERT(timingOffset == 0);
 
@@ -121,13 +121,13 @@ double SeratoTags::guessTimingOffsetMillis(
 #if defined(__MAD__) || defined(__FFMPEG__)
         bool usingMadOrFFmpeg = false;
 #if defined(__MAD__)
-        if (primaryDecoderName == mixxx::SoundSourceProviderMp3::kDisplayName) {
+        if (primaryDecoderName == muxxx::SoundSourceProviderMp3::kDisplayName) {
             DEBUG_ASSERT(!usingMadOrFFmpeg);
             usingMadOrFFmpeg = true;
         }
 #endif
 #if defined(__FFMPEG__)
-        if (primaryDecoderName == mixxx::SoundSourceProviderFFmpeg::kDisplayName) {
+        if (primaryDecoderName == muxxx::SoundSourceProviderFFmpeg::kDisplayName) {
             DEBUG_ASSERT(!usingMadOrFFmpeg);
             usingMadOrFFmpeg = true;
         }
@@ -211,9 +211,9 @@ QList<CueInfo> SeratoTags::getCueInfos() const {
                 continue;
             }
             hotcueIndex += kLoopImportIndexOffset;
-            CueInfo mixxxCue = cueInfo;
-            mixxxCue.setHotCueIndex(hotcueIndex);
-            cueMap.insert(hotcueIndex, mixxxCue);
+            CueInfo muxxxCue = cueInfo;
+            muxxxCue.setHotCueIndex(hotcueIndex);
+            cueMap.insert(hotcueIndex, muxxxCue);
         } else {
             if (hotcueIndex < kFirstSeratoHotCueIndex ||
                     hotcueIndex > kLastSeratoHotCueIndex) {
@@ -346,7 +346,7 @@ void SeratoTags::setCueInfos(const QList<CueInfo>& cueInfos, double timingOffset
 }
 
 std::optional<RgbColor::optional_t> SeratoTags::getTrackColor() const {
-    std::optional<mixxx::SeratoStoredTrackColor> pStoredColor = m_seratoMarkers.getTrackColor();
+    std::optional<muxxx::SeratoStoredTrackColor> pStoredColor = m_seratoMarkers.getTrackColor();
 
     if (!pStoredColor) {
         // Markers_ is empty, but we may have a color in Markers2
@@ -375,4 +375,4 @@ void SeratoTags::setBpmLocked(bool bpmLocked) {
     m_seratoMarkers2.setBpmLocked(bpmLocked);
 }
 
-} // namespace mixxx
+} // namespace muxxx

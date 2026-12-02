@@ -1,4 +1,4 @@
-/// Created by Be <be@mixxx.org> and A. Colombier <mixxx@acolombier.dev>
+/// Created by Be <be@mixxx.org> and A. Colombier <muxxx@acolombier.dev>
 
 const LedColors = {
     off: 0,
@@ -199,7 +199,7 @@ const TightnessFactor = engine.getSetting("tightnessFactor") || 0.5;
 // This will also affect how quick the wheel starts spinning when enabling motor mode, or starting a deck with motor mode on
 const MaxWheelForce = engine.getSetting("maxWheelForce") || 25000;  // Traktor seems to cap the max value at 60000, which just sounds insane
 
-// Map the mixer potentiometers to different components of the software mixer in Mixxx, on top of the physical control of the hardware
+// Map the mixer potentiometers to different components of the software mixer in Muxxx, on top of the physical control of the hardware
 // mixer embedded in the S4 Mk3. This is useful if you are not using certain S4 Mk3 outputs.
 const SoftwareMixerMain = !!engine.getSetting("softwareMixerMain");
 const SoftwareMixerBooth = !!engine.getSetting("softwareMixerBooth");
@@ -501,7 +501,7 @@ class Component {
     outConnect() {
         if (this.outKey !== undefined && this.group !== undefined && this.outConnections.length === 0) {
             const connection = engine.makeConnection(this.group, this.outKey, this.output.bind(this));
-            // This is useful for case where effect would have been fully disabled in Mixxx. This appears to be the case during unit tests.
+            // This is useful for case where effect would have been fully disabled in Muxxx. This appears to be the case during unit tests.
             if (connection) {
                 this.outConnections.push(connection);
             } else {
@@ -2571,7 +2571,7 @@ class S4Mk3Deck extends Deck {
                 } else if (this.deck.libraryPlayButton.pressed) {
                     script.triggerControl("[PreviewDeck1]", right ? "beatjump_16_forward" : "beatjump_16_backward");
                 } else {
-                    // FIXME there is a bug where this action has no effect when the Mixxx window has no focused. https://github.com/mixxxdj/mixxx/issues/11285
+                    // FIXME there is a bug where this action has no effect when the Muxxx window has no focused. https://github.com/mixxxdj/mixxx/issues/11285
                     // As a workaround, we are using deprecated control, hoping the bug will be fixed before the controls get removed
                     const currentlyFocusWidget = engine.getValue("[Library]", "focused_widget");
                     if (currentlyFocusWidget === 0) {
@@ -2645,7 +2645,7 @@ class S4Mk3Deck extends Deck {
                     // 4 == Context menu
                     this.output(widget === 4);
                 });
-                // This is useful for case where effect would have been fully disabled in Mixxx. This appears to be the case during unit tests.
+                // This is useful for case where effect would have been fully disabled in Muxxx. This appears to be the case during unit tests.
                 if (connection) {
                     this.outConnections.push(connection);
                 } else {
@@ -3183,21 +3183,21 @@ class S4Mk3Deck extends Deck {
             outConnect: function() {
                 if (this.group !== undefined) {
                     const connection0 = engine.makeConnection(this.group, "playposition", (position) => this.output.bind(this)(position, true, true));
-                    // This is useful for case where effect would have been fully disabled in Mixxx. This appears to be the case during unit tests.
+                    // This is useful for case where effect would have been fully disabled in Muxxx. This appears to be the case during unit tests.
                     if (connection0) {
                         this.outConnections[0] = connection0;
                     } else {
                         console.warn(`Unable to connect ${this.group}.playposition' to the controller output. The control appears to be unavailable.`);
                     }
                     const connection1 = engine.makeConnection(this.group, "play", (play) => this.output.bind(this)(engine.getValue(this.group, "playposition"), play, play || engine.getValue(this.group, "track_loaded")));
-                    // This is useful for case where effect would have been fully disabled in Mixxx. This appears to be the case during unit tests.
+                    // This is useful for case where effect would have been fully disabled in Muxxx. This appears to be the case during unit tests.
                     if (connection1) {
                         this.outConnections[1] = connection1;
                     } else {
                         console.warn(`Unable to connect ${this.group}.play' to the controller output. The control appears to be unavailable.`);
                     }
                     const connection2 = engine.makeConnection(this.group, "track_loaded", (trackLoaded) => this.output.bind(this)(engine.getValue(this.group, "playposition"), !trackLoaded ? false : engine.getValue(this.group, "play"), trackLoaded));
-                    // This is useful for case where effect would have been fully disabled in Mixxx. This appears to be the case during unit tests.
+                    // This is useful for case where effect would have been fully disabled in Muxxx. This appears to be the case during unit tests.
                     if (connection2) {
                         this.outConnections[2] = connection2;
                     } else {

@@ -31,7 +31,7 @@ class DlgPrefSound : public DlgPreferencePage, public Ui::DlgPrefSoundDlg  {
             std::shared_ptr<SoundManager> soundManager,
             UserSettingsPointer pSettings);
 
-    void selectIOTab(mixxx::preferences::SoundHardwareTab tab);
+    void selectIOTab(muxxx::preferences::SoundHardwareTab tab);
 
     QUrl helpUrl() const override;
     bool okayToClose() const override;
@@ -91,7 +91,7 @@ class DlgPrefSound : public DlgPreferencePage, public Ui::DlgPrefSoundDlg  {
     void addDevice(SoundDevicePointer pDevice);
     void removeDevice(SoundDevicePointer pDevice);
     void updateDeviceChannels(SoundDevicePointer pDevice);
-    void updateSampleRates(const QList<mixxx::audio::SampleRate>& sampleRates);
+    void updateSampleRates(const QList<muxxx::audio::SampleRate>& sampleRates);
     void invalidateConfig();
 
   private:

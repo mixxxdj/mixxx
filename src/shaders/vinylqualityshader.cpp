@@ -1,6 +1,6 @@
 #include "shaders/vinylqualityshader.h"
 
-using namespace mixxx;
+using namespace muxxx;
 
 void VinylQualityShader::init() {
     QString vertexShaderCode = QStringLiteral(R"--(

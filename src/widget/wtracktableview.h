@@ -47,7 +47,7 @@ class WTrackTableView : public WLibraryTableView {
     void activateSelectedTrack();
 #ifdef __STEM__
     void loadSelectedTrackToGroup(const QString& group,
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
             bool play);
 #else
     void loadSelectedTrackToGroup(const QString& group,
@@ -208,7 +208,7 @@ class WTrackTableView : public WLibraryTableView {
     bool m_sorting;
 
     // Control the delay to load a cover art.
-    mixxx::Duration m_lastUserAction;
+    muxxx::Duration m_lastUserAction;
     bool m_selectionChangedSinceLastGuiTick;
     bool m_loadCachedOnly;
 

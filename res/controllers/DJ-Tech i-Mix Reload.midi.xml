@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.8.0+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.8.0+" schemaVersion="1">
   <info>
     <name>DJ-Tech i-Mix Reload</name>
     <author>vininim</author>
@@ -689,4 +689,4 @@
     </controls>
     <outputs/>
   </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

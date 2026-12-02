@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.10.0+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.10.0+" schemaVersion="1">
     <info>
       <name>Hercules DJ Control AIR</name>
       <author>rojaro</author>
@@ -959,4 +959,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

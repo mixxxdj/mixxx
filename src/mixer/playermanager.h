@@ -157,14 +157,14 @@ class PlayerManager : public PlayerManagerInterface {
 #ifdef __STEM__
     // Returns the group for the deck and stem where deckIndex and stemIndex are zero based
     static QString groupForDeckStem(int deckIdx, int stemIdx) {
-        DEBUG_ASSERT(deckIdx >= 0 && stemIdx >= 0 && stemIdx < mixxx::kMaxSupportedStems);
+        DEBUG_ASSERT(deckIdx >= 0 && stemIdx >= 0 && stemIdx < muxxx::kMaxSupportedStems);
         return QStringLiteral("[Channel") + QString::number(deckIdx + 1) +
                 QStringLiteral("_Stem") + QChar('1' + stemIdx) + QChar(']');
     }
 
     // Returns the group for the deck and stem where deckIndex and stemInde are zero based
     static QString groupForDeckStem(const QString& channel, int stemIdx) {
-        DEBUG_ASSERT(!channel.isEmpty() && stemIdx >= 0 && stemIdx < mixxx::kMaxSupportedStems);
+        DEBUG_ASSERT(!channel.isEmpty() && stemIdx >= 0 && stemIdx < muxxx::kMaxSupportedStems);
         return channel.chopped(1) +
                 QStringLiteral("_Stem") + QChar('1' + stemIdx) + QChar(']');
     }
@@ -179,7 +179,7 @@ class PlayerManager : public PlayerManagerInterface {
     // Returns the group for the ith Microphone where i is zero indexed
     static QString groupForMicrophone(int i) {
         DEBUG_ASSERT(i >= 0);
-        // Before Mixxx had multiple microphone support the first microphone had
+        // Before Muxxx had multiple microphone support the first microphone had
         // the group [Microphone]. For backwards compatibility we keep it that
         // way.
         if (i > 0) {
@@ -200,7 +200,7 @@ class PlayerManager : public PlayerManagerInterface {
 #ifdef __STEM__
     void slotLoadTrackToPlayer(TrackPointer pTrack,
             const QString& group,
-            mixxx::StemChannelSelection stemMask,
+            muxxx::StemChannelSelection stemMask,
             bool play);
 #else
     void slotLoadTrackToPlayer(TrackPointer pTrack, const QString& group, bool play);

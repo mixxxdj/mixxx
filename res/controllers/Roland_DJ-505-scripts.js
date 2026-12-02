@@ -39,7 +39,7 @@
  * Other quirks and issues of the Roland DJ-505:
  * - The controller does not send the current value of the crossfader when it
  *   receives the SysEx message. This also happens when it's used with Serato,
- *   so Mixxx tries to work around the issue by using "soft takeover" to avoid
+ *   so Muxxx tries to work around the issue by using "soft takeover" to avoid
  *   sudden volume changes when the crossfader is first used.
  * - It does not seem to be possible to toggle the LEDs of the BACK and the ADD
  *   PREPARE buttons. Again, this can be reproduced in Serato, so it looks like
@@ -466,7 +466,7 @@ DJ505.Deck = function(deckNumbers, offset) {
      *
      * TODO: Add proper bar support for the LED indicators
      *
-     * Mixxx currently does not support bar detection, so we don't know which
+     * Muxxx currently does not support bar detection, so we don't know which
      * of the 4 beats in a we are on. This has been worked around by counting
      * beats manually, but this is error prone and does not support moving
      * backwards in a track, has problems with loops, does not detect hotcue
@@ -1156,7 +1156,7 @@ DJ505.PadSection.prototype.controlToPadMode = function(control) {
     case DJ505.PadMode.HOTCUE:
         mode = this.modes.hotcue;
         break;
-    // FIXME: Mixxx is currently missing support for Serato-style "flips",
+    // FIXME: Muxxx is currently missing support for Serato-style "flips",
     // hence this mode can only be implemented if this feature is added:
     // https://github.com/mixxxdj/mixxx/issues/9271
     //case DJ505.PadMode.FLIP:
@@ -1249,7 +1249,7 @@ DJ505.PadSection.prototype.setPadMode = function(control) {
 
     // If we're switching away from or to a hardware-based mode (e.g. TR mode),
     // the performance pad behaviour is hardcoded in the firmware and not
-    // controlled by Mixxx. These modes are represented by the value null.
+    // controlled by Muxxx. These modes are represented by the value null.
     // Hence, we only need to change LEDs and (dis-)connect components if
     // this.currentMode or newMode is not null.
     if (this.currentMode) {

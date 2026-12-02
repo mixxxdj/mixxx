@@ -19,14 +19,14 @@ class MockMusicBrainzReceiver : public QObject {
 
   public slots:
     void slotMusicBrainzTaskSucceeded(
-            const QList<mixxx::musicbrainz::TrackRelease>& guessedTrackReleases);
+            const QList<muxxx::musicbrainz::TrackRelease>& guessedTrackReleases);
     void slotMusicBrainzTaskFailed(
-            const mixxx::network::WebResponse& response,
+            const muxxx::network::WebResponse& response,
             int errorCode,
             const QString& errorMessage);
     void slotMusicBrainzTaskAborted();
     void slotMusicBrainzTaskNetworkError(
             QNetworkReply::NetworkError errorCode,
             const QString& errorString,
-            const mixxx::network::WebResponseWithContent& responseWithContent);
+            const muxxx::network::WebResponseWithContent& responseWithContent);
 };

@@ -16,7 +16,7 @@
 
 class SoundManager;
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlSoundManagerProxy;
@@ -44,8 +44,8 @@ class QmlSoundDeviceProxy : public QObject {
     virtual uint getChannelCount() const = 0;
     SoundDeviceId getDeviceId() const;
 
-    Q_INVOKABLE virtual mixxx::qml::QmlSoundDeviceConnectionList connections(
-            mixxx::qml::QmlSoundManagerProxy* manager) = 0;
+    Q_INVOKABLE virtual muxxx::qml::QmlSoundDeviceConnectionList connections(
+            muxxx::qml::QmlSoundManagerProxy* manager) = 0;
 
   protected:
     SoundDevicePointer m_pInternal;
@@ -54,27 +54,27 @@ class QmlSoundDeviceProxy : public QObject {
 class QmlSoundInputDeviceProxy : public QmlSoundDeviceProxy {
     Q_OBJECT
     QML_NAMED_ELEMENT(InputDevice)
-    QML_UNCREATABLE("Use Mixxx.SoundManager to get devices")
+    QML_UNCREATABLE("Use Muxxx.SoundManager to get devices")
   public:
     explicit QmlSoundInputDeviceProxy(SoundDevicePointer pInternal, QObject* parent)
             : QmlSoundDeviceProxy(std::move(pInternal), parent) {
     }
     uint getChannelCount() const override;
-    Q_INVOKABLE mixxx::qml::QmlSoundDeviceConnectionList connections(
-            mixxx::qml::QmlSoundManagerProxy* manager) override;
+    Q_INVOKABLE muxxx::qml::QmlSoundDeviceConnectionList connections(
+            muxxx::qml::QmlSoundManagerProxy* manager) override;
 };
 
 class QmlSoundOutputDeviceProxy : public QmlSoundDeviceProxy {
     Q_OBJECT
     QML_NAMED_ELEMENT(OutputDevice)
-    QML_UNCREATABLE("Use Mixxx.SoundManager to get devices")
+    QML_UNCREATABLE("Use Muxxx.SoundManager to get devices")
   public:
     explicit QmlSoundOutputDeviceProxy(SoundDevicePointer pInternal, QObject* parent)
             : QmlSoundDeviceProxy(std::move(pInternal), parent) {
     }
     uint getChannelCount() const override;
-    Q_INVOKABLE mixxx::qml::QmlSoundDeviceConnectionList connections(
-            mixxx::qml::QmlSoundManagerProxy* manager) override;
+    Q_INVOKABLE muxxx::qml::QmlSoundDeviceConnectionList connections(
+            muxxx::qml::QmlSoundManagerProxy* manager) override;
 };
 
 class QmlSoundDeviceConnection : public QObject {
@@ -100,7 +100,7 @@ class QmlSoundDeviceConnection : public QObject {
 class QmlSoundDeviceInputConnection : public QmlSoundDeviceConnection {
     Q_OBJECT
     QML_NAMED_ELEMENT(InputConnection)
-    QML_UNCREATABLE("Use Mixxx.SoundDevice to get connections")
+    QML_UNCREATABLE("Use Muxxx.SoundDevice to get connections")
   public:
     QmlSoundDeviceInputConnection(std::unique_ptr<AudioPath> path, QObject* parent = nullptr)
             : QmlSoundDeviceConnection(std::move(path), parent) {
@@ -110,7 +110,7 @@ class QmlSoundDeviceInputConnection : public QmlSoundDeviceConnection {
 class QmlSoundDeviceOutputConnection : public QmlSoundDeviceConnection {
     Q_OBJECT
     QML_NAMED_ELEMENT(OutputConnection)
-    QML_UNCREATABLE("Use Mixxx.SoundDevice to get connections")
+    QML_UNCREATABLE("Use Muxxx.SoundDevice to get connections")
   public:
     QmlSoundDeviceOutputConnection(std::unique_ptr<AudioPath> path, QObject* parent = nullptr)
             : QmlSoundDeviceConnection(std::move(path), parent) {
@@ -127,8 +127,8 @@ class QmlSoundManagerProxy : public QObject {
             QObject* parent = nullptr);
 
     Q_INVOKABLE QList<QString> getHostAPIList() const;
-    Q_INVOKABLE mixxx::qml::QmlSoundDeviceProxyList availableInputDevices(const QString& filterAPI);
-    Q_INVOKABLE mixxx::qml::QmlSoundDeviceProxyList availableOutputDevices(
+    Q_INVOKABLE muxxx::qml::QmlSoundDeviceProxyList availableInputDevices(const QString& filterAPI);
+    Q_INVOKABLE muxxx::qml::QmlSoundDeviceProxyList availableOutputDevices(
             const QString& filterAPI);
 
     Q_INVOKABLE QList<EngineBuffer::KeylockEngine> getKeylockEngines() const;
@@ -145,11 +145,11 @@ class QmlSoundManagerProxy : public QObject {
     Q_INVOKABLE unsigned int getAudioBufferSizeIndex() const;
     Q_INVOKABLE void setAudioBufferSizeIndex(unsigned int latency);
     Q_INVOKABLE QList<uint32_t> getSampleRates(const QString& filterAPI) const;
-    Q_INVOKABLE void addOutput(mixxx::qml::QmlSoundOutputDeviceProxy* device,
+    Q_INVOKABLE void addOutput(muxxx::qml::QmlSoundOutputDeviceProxy* device,
             int type,
             unsigned char channelGroup,
             unsigned char index);
-    Q_INVOKABLE void addInput(mixxx::qml::QmlSoundInputDeviceProxy* device,
+    Q_INVOKABLE void addInput(muxxx::qml::QmlSoundInputDeviceProxy* device,
             int type,
             unsigned char channelGroup,
             unsigned char index);
@@ -179,4 +179,4 @@ class QmlSoundManagerProxy : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

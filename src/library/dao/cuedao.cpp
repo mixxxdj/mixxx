@@ -13,7 +13,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger = mixxx::Logger("CueDAO");
+const muxxx::Logger kLogger = muxxx::Logger("CueDAO");
 
 /// Wrap a `QString` label in a `QVariant`. The label column is not nullable,
 /// so this function also makes sure that the label an empty string, not null.
@@ -38,26 +38,26 @@ inline QString labelFromQVariant(const QVariant& value) {
 CuePointer cueFromRow(const QSqlRecord& row) {
     const auto id = DbId(row.value(row.indexOf("id")));
     TrackId trackId(row.value(row.indexOf("track_id")));
-    auto type = static_cast<mixxx::CueType>(row.value(row.indexOf("type")).toInt());
+    auto type = static_cast<muxxx::CueType>(row.value(row.indexOf("type")).toInt());
     const auto position =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     row.value(row.indexOf("position")).toDouble());
     double lengthFrames = row.value(row.indexOf("length")).toDouble() /
-            mixxx::kEngineChannelOutputCount;
+            muxxx::kEngineChannelOutputCount;
     int hotcue = row.value(row.indexOf("hotcue")).toInt();
     QString label = labelFromQVariant(row.value(row.indexOf("label")));
-    mixxx::RgbColor::optional_t color = mixxx::RgbColor::fromQVariant(row.value(row.indexOf("color")));
+    muxxx::RgbColor::optional_t color = muxxx::RgbColor::fromQVariant(row.value(row.indexOf("color")));
     VERIFY_OR_DEBUG_ASSERT(color) {
         return CuePointer();
     }
-    if (type == mixxx::CueType::Loop && lengthFrames == 0.0) {
+    if (type == muxxx::CueType::Loop && lengthFrames == 0.0) {
         // These entries are likely added via issue #11283
         qWarning() << "Discard loop cue" << hotcue << "found in database with length of 0";
         return CuePointer();
     }
-    if (type == mixxx::CueType::HotCue &&
-            position == mixxx::audio::FramePos(0) &&
-            *color == mixxx::RgbColor(0)) {
+    if (type == muxxx::CueType::HotCue &&
+            position == muxxx::audio::FramePos(0) &&
+            *color == muxxx::RgbColor(0)) {
         // These entries are likely added via issue #11283
         qWarning() << "Discard black hot cue" << hotcue << "found in database at position 0";
         return CuePointer();
@@ -181,10 +181,10 @@ bool CueDAO::saveCue(TrackId trackId, Cue* cue) const {
     query.bindValue(":track_id", trackId.toVariant());
     query.bindValue(":type", static_cast<int>(cue->getType()));
     query.bindValue(":position", cue->getPosition().toEngineSamplePosMaybeInvalid());
-    query.bindValue(":length", cue->getLengthFrames() * mixxx::kEngineChannelOutputCount);
+    query.bindValue(":length", cue->getLengthFrames() * muxxx::kEngineChannelOutputCount);
     query.bindValue(":hotcue", cue->getHotCue());
     query.bindValue(":label", labelToQVariant(cue->getLabel()));
-    query.bindValue(":color", mixxx::RgbColor::toQVariant(cue->getColor()));
+    query.bindValue(":color", muxxx::RgbColor::toQVariant(cue->getColor()));
     if (!query.exec()) {
         LOG_FAILED_QUERY(query);
         return false;

@@ -7,7 +7,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("FwdSqlQuery");
+const muxxx::Logger kLogger("FwdSqlQuery");
 
 bool prepareQuery(QSqlQuery& query, const QString& statement) {
     DEBUG_ASSERT(!query.isActive());

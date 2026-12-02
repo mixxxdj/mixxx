@@ -3,49 +3,49 @@
 #include "mixer/playerinfo.h"
 #include "moc_screensavermanager.cpp"
 
-namespace mixxx {
+namespace muxxx {
 
 ScreensaverManager::ScreensaverManager(UserSettingsPointer pConfig, QObject* pParent)
         : QObject(pParent), m_pConfig(pConfig) {
     m_inhibitScreensaver =
             pConfig->getValue(ConfigKey("[Config]", "InhibitScreensaver"),
-                    mixxx::preferences::ScreenSaver::On);
+                    muxxx::preferences::ScreenSaver::On);
     pConfig->setValue(ConfigKey("[Config]", "InhibitScreensaver"), m_inhibitScreensaver);
-    if (m_inhibitScreensaver == mixxx::preferences::ScreenSaver::On) {
-        mixxx::ScreenSaverHelper::inhibit();
+    if (m_inhibitScreensaver == muxxx::preferences::ScreenSaver::On) {
+        muxxx::ScreenSaverHelper::inhibit();
     }
 }
 
 ScreensaverManager::~ScreensaverManager() {
-    if (m_inhibitScreensaver != mixxx::preferences::ScreenSaver::Off) {
-        mixxx::ScreenSaverHelper::uninhibit();
+    if (m_inhibitScreensaver != muxxx::preferences::ScreenSaver::Off) {
+        muxxx::ScreenSaverHelper::uninhibit();
     }
 }
 
-void ScreensaverManager::setStatus(mixxx::preferences::ScreenSaver newInhibit) {
-    if (m_inhibitScreensaver != mixxx::preferences::ScreenSaver::Off) {
-        mixxx::ScreenSaverHelper::uninhibit();
+void ScreensaverManager::setStatus(muxxx::preferences::ScreenSaver newInhibit) {
+    if (m_inhibitScreensaver != muxxx::preferences::ScreenSaver::Off) {
+        muxxx::ScreenSaverHelper::uninhibit();
     }
 
-    if (newInhibit == mixxx::preferences::ScreenSaver::On ||
-            (newInhibit == mixxx::preferences::ScreenSaver::OnPlay &&
+    if (newInhibit == muxxx::preferences::ScreenSaver::On ||
+            (newInhibit == muxxx::preferences::ScreenSaver::OnPlay &&
                     PlayerInfo::instance().getCurrentPlayingDeck() != -1)) {
-        mixxx::ScreenSaverHelper::inhibit();
+        muxxx::ScreenSaverHelper::inhibit();
     }
     m_pConfig->setValue(ConfigKey("[Config]", "InhibitScreensaver"), newInhibit);
     m_inhibitScreensaver = newInhibit;
 }
 
 void ScreensaverManager::slotCurrentPlayingDeckChanged(int deck) {
-    if (m_inhibitScreensaver != mixxx::preferences::ScreenSaver::OnPlay) {
+    if (m_inhibitScreensaver != muxxx::preferences::ScreenSaver::OnPlay) {
         return;
     }
     if (deck == -1) {
         // If no deck is playing, allow the screensaver to run.
-        mixxx::ScreenSaverHelper::uninhibit();
+        muxxx::ScreenSaverHelper::uninhibit();
     } else {
-        mixxx::ScreenSaverHelper::inhibit();
+        muxxx::ScreenSaverHelper::inhibit();
     }
 }
 
-} // namespace mixxx
+} // namespace muxxx

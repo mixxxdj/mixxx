@@ -9,7 +9,7 @@ static constexpr double kMaxCorner = 0.5;    // 22050 Hz @ 44100
 
 // static
 QString MoogLadder4FilterEffect::getId() {
-    return "org.mixxx.effects.moogladder4filter";
+    return "org.muxxx.effects.moogladder4filter";
 }
 
 // static
@@ -18,7 +18,7 @@ EffectManifestPointer MoogLadder4FilterEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Moog Ladder 4 Filter"));
     pManifest->setShortName(QObject::tr("Moog Filter"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(
             QObject::tr("A 4-pole Moog ladder filter, based on Antti "
@@ -59,7 +59,7 @@ EffectManifestPointer MoogLadder4FilterEffect::getManifest() {
 }
 
 MoogLadder4FilterGroupState::MoogLadder4FilterGroupState(
-        const mixxx::EngineParameters& engineParameters)
+        const muxxx::EngineParameters& engineParameters)
         : EffectState(engineParameters),
           m_loFreq(kMaxCorner),
           m_resonance(0),
@@ -93,7 +93,7 @@ void MoogLadder4FilterEffect::processChannel(
         MoogLadder4FilterGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

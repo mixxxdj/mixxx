@@ -6,20 +6,20 @@
 #include "track/albuminfo.h"
 #include "track/trackinfo.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class TrackMetadata final {
     // Audio properties
     //  - read-only
     //  - stored in file tags
     //  - adjusted when opening the audio stream (if available)
-    MIXXX_DECL_PROPERTY(audio::StreamInfo, streamInfo, StreamInfo)
+    MUXXX_DECL_PROPERTY(audio::StreamInfo, streamInfo, StreamInfo)
 
     // Track properties
     //   - read-write
     //   - stored in file tags
-    MIXXX_DECL_PROPERTY(AlbumInfo, albumInfo, AlbumInfo)
-    MIXXX_DECL_PROPERTY(TrackInfo, trackInfo, TrackInfo)
+    MUXXX_DECL_PROPERTY(AlbumInfo, albumInfo, AlbumInfo)
+    MUXXX_DECL_PROPERTY(TrackInfo, trackInfo, TrackInfo)
 
   public:
     TrackMetadata() = default;
@@ -86,6 +86,6 @@ inline bool operator!=(const TrackMetadata& lhs, const TrackMetadata& rhs) {
 
 QDebug operator<<(QDebug dbg, const TrackMetadata& arg);
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_METATYPE(mixxx::TrackMetadata)
+Q_DECLARE_METATYPE(muxxx::TrackMetadata)

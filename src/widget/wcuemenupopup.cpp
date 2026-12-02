@@ -13,7 +13,7 @@ const ConfigKey kHotcueDefaultColorIndexConfigKey("[Controls]", "HotcueDefaultCo
 const ConfigKey kLoopDefaultColorIndexConfigKey("[Controls]", "LoopDefaultColorIndex");
 const ConfigKey kJumpDefaultColorIndexConfigKey("[Controls]", "jump_default_color_index");
 
-constexpr mixxx::audio::FrameDiff_t kMinimumAudibleLoopSizeFrames = 150;
+constexpr muxxx::audio::FrameDiff_t kMinimumAudibleLoopSizeFrames = 150;
 } // namespace
 
 void CueMenuPushButton::mousePressEvent(QMouseEvent* e) {
@@ -24,7 +24,7 @@ void CueMenuPushButton::mousePressEvent(QMouseEvent* e) {
     QPushButton::mousePressEvent(e);
 }
 
-void WCueMenuPopup::updateTypeAndColorIfDefault(mixxx::CueType newType) {
+void WCueMenuPopup::updateTypeAndColorIfDefault(muxxx::CueType newType) {
     auto hotcueColorPalette =
             m_colorPaletteSettings.getHotcueColorPalette();
     int colorIndex;
@@ -32,10 +32,10 @@ void WCueMenuPopup::updateTypeAndColorIfDefault(mixxx::CueType newType) {
     default:
         colorIndex = m_pConfig->getValue(kHotcueDefaultColorIndexConfigKey, -1);
         break;
-    case mixxx::CueType::Loop:
+    case muxxx::CueType::Loop:
         colorIndex = m_pConfig->getValue(kLoopDefaultColorIndexConfigKey, -1);
         break;
-    case mixxx::CueType::Jump:
+    case muxxx::CueType::Jump:
         colorIndex = m_pConfig->getValue(kJumpDefaultColorIndexConfigKey, -1);
         break;
     }
@@ -51,10 +51,10 @@ void WCueMenuPopup::updateTypeAndColorIfDefault(mixxx::CueType newType) {
     default:
         colorIndex = m_pConfig->getValue(kHotcueDefaultColorIndexConfigKey, -1);
         break;
-    case mixxx::CueType::Loop:
+    case muxxx::CueType::Loop:
         colorIndex = m_pConfig->getValue(kLoopDefaultColorIndexConfigKey, -1);
         break;
-    case mixxx::CueType::Jump:
+    case muxxx::CueType::Jump:
         colorIndex = m_pConfig->getValue(kJumpDefaultColorIndexConfigKey, -1);
         break;
     }
@@ -219,20 +219,20 @@ void WCueMenuPopup::slotUpdate() {
         QString positionText = "";
         Cue::StartAndEndPositions pos = m_pCue->getStartAndEndPosition();
         if (pos.startPosition.isValid() && pos.endPosition.isValid() &&
-                m_pCue->getType() != mixxx::CueType::HotCue) {
+                m_pCue->getType() != muxxx::CueType::HotCue) {
             double startPositionSeconds = pos.startPosition.value() / m_pTrack->getSampleRate();
             double endPositionSeconds = pos.endPosition.value() / m_pTrack->getSampleRate();
             QString startPositionText =
-                    mixxx::Duration::formatTime(std::min(startPositionSeconds, endPositionSeconds),
-                            mixxx::Duration::Precision::CENTISECONDS);
-            QString endPositionText = mixxx::Duration::formatTime(
+                    muxxx::Duration::formatTime(std::min(startPositionSeconds, endPositionSeconds),
+                            muxxx::Duration::Precision::CENTISECONDS);
+            QString endPositionText = muxxx::Duration::formatTime(
                     std::max(startPositionSeconds, endPositionSeconds),
-                    mixxx::Duration::Precision::
+                    muxxx::Duration::Precision::
                             CENTISECONDS);
             positionText =
                     QString("%1 %2 %3")
                             .arg(startPositionText,
-                                    m_pCue->getType() == mixxx::CueType::Loop
+                                    m_pCue->getType() == muxxx::CueType::Loop
                                             ? "-"
                                             : (startPositionSeconds < endPositionSeconds
                                                               ? "⟵"
@@ -240,18 +240,18 @@ void WCueMenuPopup::slotUpdate() {
                                     endPositionText);
         } else {
             double startPositionSeconds = pos.startPosition.value() / m_pTrack->getSampleRate();
-            positionText = mixxx::Duration::formatTime(startPositionSeconds,
-                    mixxx::Duration::Precision::CENTISECONDS);
+            positionText = muxxx::Duration::formatTime(startPositionSeconds,
+                    muxxx::Duration::Precision::CENTISECONDS);
         }
         m_pCuePosition->setText(positionText);
 
         m_pEditLabel->setText(m_pCue->getLabel());
         m_pColorPicker->setSelectedColor(m_pCue->getColor());
-        m_pStandardCue->setChecked(m_pCue->getType() == mixxx::CueType::HotCue);
-        m_pSavedLoopCue->setChecked(m_pCue->getType() == mixxx::CueType::Loop);
-        m_pSavedJumpCue->setChecked(m_pCue->getType() == mixxx::CueType::Jump);
+        m_pStandardCue->setChecked(m_pCue->getType() == muxxx::CueType::HotCue);
+        m_pSavedLoopCue->setChecked(m_pCue->getType() == muxxx::CueType::Loop);
+        m_pSavedJumpCue->setChecked(m_pCue->getType() == muxxx::CueType::Jump);
         QString direction;
-        if (m_pCue->getType() == mixxx::CueType::HotCue) {
+        if (m_pCue->getType() == muxxx::CueType::HotCue) {
             // Use forward/backward icon if the playposition is before/after
             // the hotcue position
             auto cueStartEnd = m_pCue->getStartAndEndPosition();
@@ -269,7 +269,7 @@ void WCueMenuPopup::slotUpdate() {
                 direction = "backward";
             }
         } else {
-            const bool isforward = m_pCue->getType() != mixxx::CueType::Jump ||
+            const bool isforward = m_pCue->getType() != muxxx::CueType::Jump ||
                     m_pCue->getPosition() > m_pCue->getEndPosition();
             // Use forward icon if this is a saved loop, or forward/back if this
             // already is a jump cue
@@ -312,7 +312,7 @@ void WCueMenuPopup::slotEditLabel() {
     m_pCue->setLabel(m_pEditLabel->text());
 }
 
-void WCueMenuPopup::slotChangeCueColor(mixxx::RgbColor::optional_t color) {
+void WCueMenuPopup::slotChangeCueColor(muxxx::RgbColor::optional_t color) {
     VERIFY_OR_DEBUG_ASSERT(m_pCue != nullptr) {
         return;
     }
@@ -342,8 +342,8 @@ void WCueMenuPopup::slotStandardCue() {
     VERIFY_OR_DEBUG_ASSERT(m_pTrack != nullptr) {
         return;
     }
-    if (m_pCue->getType() != mixxx::CueType::HotCue) {
-        updateTypeAndColorIfDefault(mixxx::CueType::HotCue);
+    if (m_pCue->getType() != muxxx::CueType::HotCue) {
+        updateTypeAndColorIfDefault(muxxx::CueType::HotCue);
     }
     slotUpdate();
 }
@@ -360,7 +360,7 @@ void WCueMenuPopup::slotSavedLoopCueAuto() {
     }
     auto cueStartEnd = m_pCue->getStartAndEndPosition();
     // If we are changing the cue type from a jump, we need to permute the positions
-    if (m_pCue->getType() == mixxx::CueType::Jump) {
+    if (m_pCue->getType() == muxxx::CueType::Jump) {
         auto endPosition = cueStartEnd.endPosition;
         if (cueStartEnd.endPosition < cueStartEnd.startPosition) {
             // Only swap value if this is a forward jump
@@ -372,7 +372,7 @@ void WCueMenuPopup::slotSavedLoopCueAuto() {
     if (!cueStartEnd.endPosition.isValid() ||
             cueStartEnd.endPosition <= cueStartEnd.startPosition) {
         double beatloopSize = m_pBeatLoopSize.get();
-        const mixxx::BeatsPointer pBeats = m_pTrack->getBeats();
+        const muxxx::BeatsPointer pBeats = m_pTrack->getBeats();
         if (beatloopSize <= 0 || !pBeats) {
             return;
         }
@@ -383,16 +383,16 @@ void WCueMenuPopup::slotSavedLoopCueAuto() {
         }
         m_pCue->setEndPosition(position);
     }
-    updateTypeAndColorIfDefault(mixxx::CueType::Loop);
+    updateTypeAndColorIfDefault(muxxx::CueType::Loop);
     slotUpdate();
 }
 
-mixxx::audio::FramePos WCueMenuPopup::getCurrentPlayPositionWithQuantize() const {
-    const mixxx::BeatsPointer pBeats = m_pTrack->getBeats();
-    auto position = mixxx::audio::FramePos::fromEngineSamplePos(
+muxxx::audio::FramePos WCueMenuPopup::getCurrentPlayPositionWithQuantize() const {
+    const muxxx::BeatsPointer pBeats = m_pTrack->getBeats();
+    auto position = muxxx::audio::FramePos::fromEngineSamplePos(
             m_pPlayPos.get() * m_pTrackSample.get());
     if (m_pQuantizeEnabled.toBool() && pBeats) {
-        mixxx::audio::FramePos nextBeatPosition, prevBeatPosition;
+        muxxx::audio::FramePos nextBeatPosition, prevBeatPosition;
         pBeats->findPrevNextBeats(position, &prevBeatPosition, &nextBeatPosition, false);
         return (nextBeatPosition - position > position - prevBeatPosition)
                 ? prevBeatPosition
@@ -410,7 +410,7 @@ void WCueMenuPopup::slotSavedLoopCueManual() {
     }
     // If we are changing the cue type from a jump, we need to permute the
     // positions if it wasn't going backward
-    if (m_pCue->getType() == mixxx::CueType::Jump &&
+    if (m_pCue->getType() == muxxx::CueType::Jump &&
             m_pCue->getPosition() > m_pCue->getEndPosition()) {
         auto cueStartEnd = m_pCue->getStartAndEndPosition();
         auto endPosition = cueStartEnd.endPosition;
@@ -423,7 +423,7 @@ void WCueMenuPopup::slotSavedLoopCueManual() {
         return;
     }
     m_pCue->setEndPosition(newPosition);
-    updateTypeAndColorIfDefault(mixxx::CueType::Loop);
+    updateTypeAndColorIfDefault(muxxx::CueType::Loop);
     slotUpdate();
 }
 
@@ -439,7 +439,7 @@ void WCueMenuPopup::slotSavedJumpCueAuto() {
     auto cueStartEnd = m_pCue->getStartAndEndPosition();
     // If we are changing the cue type from a loop, we need to permute the position
     // Also, if the type is already a jump, we swap to the to/from point
-    if (m_pCue->getType() == mixxx::CueType::Loop || m_pCue->getType() == mixxx::CueType::Jump) {
+    if (m_pCue->getType() == muxxx::CueType::Loop || m_pCue->getType() == muxxx::CueType::Jump) {
         auto endPosition = cueStartEnd.endPosition;
         cueStartEnd.endPosition = cueStartEnd.startPosition;
         cueStartEnd.startPosition = endPosition;
@@ -454,7 +454,7 @@ void WCueMenuPopup::slotSavedJumpCueAuto() {
         cueStartEnd.endPosition = newPosition;
     }
     m_pCue->setStartAndEndPosition(cueStartEnd.startPosition, cueStartEnd.endPosition);
-    updateTypeAndColorIfDefault(mixxx::CueType::Jump);
+    updateTypeAndColorIfDefault(muxxx::CueType::Jump);
     slotUpdate();
 }
 
@@ -472,7 +472,7 @@ void WCueMenuPopup::slotSavedJumpCueManual() {
     }
     cueStartEnd.endPosition = newPosition;
     m_pCue->setStartAndEndPosition(cueStartEnd.startPosition, cueStartEnd.endPosition);
-    updateTypeAndColorIfDefault(mixxx::CueType::Jump);
+    updateTypeAndColorIfDefault(muxxx::CueType::Jump);
     slotUpdate();
 }
 
@@ -481,8 +481,8 @@ void WCueMenuPopup::closeEvent(QCloseEvent* event) {
         // Check if this is a hotcue, and -if yes- if it has an end position
         // from previous loop cue or temporary state.
         // If yes, remove it.
-        if (m_pCue->getType() == mixxx::CueType::HotCue && m_pCue->getEndPosition().isValid()) {
-            m_pCue->setEndPosition(mixxx::audio::FramePos());
+        if (m_pCue->getType() == muxxx::CueType::HotCue && m_pCue->getEndPosition().isValid()) {
+            m_pCue->setEndPosition(muxxx::audio::FramePos());
         }
     }
     emit aboutToHide();

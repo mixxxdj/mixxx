@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Window
@@ -17,18 +17,18 @@ ApplicationWindow {
     width: 1792
 
     function updateVisibility() {
-        if (!Mixxx.Core.ready) {
+        if (!Muxxx.Core.ready) {
             return;
         }
-        root.visibility = Mixxx.Config.configStartInFullscreenKey
+        root.visibility = Muxxx.Config.configStartInFullscreenKey
                 ? Window.FullScreen
                 : Window.Windowed;
     }
 
     function updateProgress() {
-        if (!Mixxx.Core.ready) {
+        if (!Muxxx.Core.ready) {
             displayedProgress = Math.max(displayedProgress,
-                                         Mixxx.Core.initializationProgress);
+                                         Muxxx.Core.initializationProgress);
         } else if (mainWindowLoader.status === Loader.Ready) {
             displayedProgress = 100;
         } else {
@@ -46,7 +46,7 @@ ApplicationWindow {
     }
 
     Connections {
-        target: Mixxx.Core
+        target: Muxxx.Core
 
         function onInitializationProgressChanged() {
             root.updateProgress();
@@ -61,7 +61,7 @@ ApplicationWindow {
         id: mainWindowLoader
 
         anchors.fill: parent
-        active: Mixxx.Core.ready
+        active: Muxxx.Core.ready
         asynchronous: true
 
         onProgressChanged: root.updateProgress()

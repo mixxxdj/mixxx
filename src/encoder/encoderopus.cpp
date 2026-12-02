@@ -22,9 +22,9 @@ constexpr int kMaxOpusBufferSize = 1+1275;
 constexpr int kOpusFrameMs = 60;
 constexpr int kOpusChannelCount = 2;
 // Opus only supports 48 and 96 kHz samplerates
-constexpr mixxx::audio::SampleRate kMainSampleRate = mixxx::audio::SampleRate(48000);
+constexpr muxxx::audio::SampleRate kMainSampleRate = muxxx::audio::SampleRate(48000);
 
-const mixxx::Logger kLogger("EncoderOpus");
+const muxxx::Logger kLogger("EncoderOpus");
 
 QString opusErrorString(int error) {
     QString errorString = "";
@@ -74,7 +74,7 @@ int getSerial() {
 } // namespace
 
 //static
-mixxx::audio::SampleRate EncoderOpus::getMainSampleRate() {
+muxxx::audio::SampleRate EncoderOpus::getMainSampleRate() {
     return kMainSampleRate;
 }
 
@@ -109,7 +109,7 @@ EncoderOpus::EncoderOpus(EncoderCallback* pCallback)
     // Recording (which uses this engine) sends more samples at once to the encoder than
     // the Live Broadcasting implementation
 
-    m_opusComments.insert("ENCODER", "mixxx/libopus");
+    m_opusComments.insert("ENCODER", "muxxx/libopus");
     int serial = static_cast<int>(QRandomGenerator::global()->generate());
     ogg_stream_init(&m_oggStream, serial);
 }
@@ -138,7 +138,7 @@ void EncoderOpus::setEncoderSettings(const EncoderSettings& settings) {
     }
 }
 
-int EncoderOpus::initEncoder(mixxx::audio::SampleRate sampleRate,
+int EncoderOpus::initEncoder(muxxx::audio::SampleRate sampleRate,
         QString* pUserErrorMessage) {
     Q_UNUSED(pUserErrorMessage);
 
@@ -189,7 +189,7 @@ int EncoderOpus::initEncoder(mixxx::audio::SampleRate sampleRate,
     }
 
     m_readRequired = m_channels * m_sampleRate * kOpusFrameMs / 1000;
-    m_pFifoChunkBuffer = std::make_unique<mixxx::SampleBuffer>(m_readRequired);
+    m_pFifoChunkBuffer = std::make_unique<muxxx::SampleBuffer>(m_readRequired);
     initStream();
 
     return 0;

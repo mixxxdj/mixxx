@@ -5,7 +5,7 @@
 #include <QThread>
 #include <memory>
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include <QDirIterator>
 #include <QQmlEngine>
 #include <QQuickItem>
@@ -18,8 +18,8 @@
 #include "controllers/scripting/legacy/controllerscriptinterfacelegacy.h"
 #include "errordialoghandler.h"
 #include "moc_controllerscriptenginelegacy.cpp"
-#ifdef MIXXX_USE_QML
-#include "qml/qmlmixxxcontrollerscreen.h"
+#ifdef MUXXX_USE_QML
+#include "qml/qmlmuxxxcontrollerscreen.h"
 #include "util/assert.h"
 #include "util/cmdlineargs.h"
 
@@ -41,7 +41,7 @@ ControllerScriptEngineLegacy::ControllerScriptEngineLegacy(
                     reload();
                 }
             });
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     connect(&m_fileWatcher,
             &QFileSystemWatcher::directoryChanged,
             this,
@@ -54,9 +54,6 @@ ControllerScriptEngineLegacy::~ControllerScriptEngineLegacy() {
 }
 
 void ControllerScriptEngineLegacy::watchFilePath(const QString& path) {
-#ifdef __ANDROID__
-    return;
-#endif
     if (m_fileWatcher.files().contains(path) || m_fileWatcher.directories().contains(path)) {
         qCDebug(m_logger) << "File" << path << "is already being watch for controller auto-reload";
         return;
@@ -113,11 +110,11 @@ bool ControllerScriptEngineLegacy::callShutdownFunction() {
         return true;
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!m_bQmlMode) {
 #endif
         return callFunctionOnObjects(m_scriptFunctionPrefixes, "shutdown");
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     } else {
         bool success = true;
         for (const auto& [screenIdentifier, screen] : m_rootItems) {
@@ -153,11 +150,11 @@ bool ControllerScriptEngineLegacy::callInitFunction() {
             m_logger().isDebugEnabled(),
     };
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!m_bQmlMode) {
 #endif
         return callFunctionOnObjects(m_scriptFunctionPrefixes, "init", args, true);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     } else {
         for (const auto& [screenIdentifier, screen] : m_rootItems) {
             if (!screen->getInit().isCallable()) {
@@ -216,7 +213,7 @@ QJSValue ControllerScriptEngineLegacy::wrapFunctionCode(
     return wrappedFunction;
 }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 void ControllerScriptEngineLegacy::setModulePaths(
         const QList<LegacyControllerMapping::QMLModuleInfo>& modules) {
     const QStringList paths = m_fileWatcher.files();
@@ -242,7 +239,7 @@ void ControllerScriptEngineLegacy::setScriptFiles(
     }
     m_scriptFiles = std::move(scripts);
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     setQMLMode(std::any_of(
             m_scriptFiles.cbegin(),
             m_scriptFiles.cend(),
@@ -270,7 +267,7 @@ bool ControllerScriptEngineLegacy::initialize() {
         return false;
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     // During the initialisation, any QML errors are considered fatal.
     setErrorsAreFatal(true);
     QMap<QString, std::shared_ptr<ControllerRenderingEngine>> availableScreens;
@@ -346,7 +343,7 @@ bool ControllerScriptEngineLegacy::initialize() {
     engine.setProperty("Charset", meta);
     engineGlobalObject.setProperty("engine", m_pJSEngine->newQObject(legacyScriptInterface));
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (m_bQmlMode) {
         for (const LegacyControllerMapping::QMLModuleInfo& module :
                 std::as_const(m_modules)) {
@@ -373,7 +370,7 @@ bool ControllerScriptEngineLegacy::initialize() {
     bool sceneBindingHasFailure = false;
 #endif
     for (const LegacyControllerMapping::ScriptFileInfo& script : std::as_const(m_scriptFiles)) {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
         if (script.type == LegacyControllerMapping::ScriptFileInfo::Type::Javascript) {
 #endif
             if (!evaluateScriptFile(script.file)) {
@@ -383,7 +380,7 @@ bool ControllerScriptEngineLegacy::initialize() {
             if (!script.identifier.isEmpty()) {
                 m_scriptFunctionPrefixes.append(script.identifier);
             }
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
         } else {
             if (script.identifier.isEmpty()) {
                 while (!availableScreens.isEmpty()) {
@@ -447,7 +444,7 @@ bool ControllerScriptEngineLegacy::initialize() {
                         wrapFunctionCode(functionName, 2)));
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     m_engineThreadControl.setCanPause(true);
     for (const auto& pScreen : std::as_const(m_renderingScreens)) {
         pScreen->start();
@@ -458,7 +455,7 @@ bool ControllerScriptEngineLegacy::initialize() {
         shutdown();
         return false;
     }
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     // At runtime, QML errors aren't considered fatal anymore now that the engine has started.
     setErrorsAreFatal(false);
 #endif
@@ -466,14 +463,14 @@ bool ControllerScriptEngineLegacy::initialize() {
     return true;
 }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 
 bool ControllerScriptEngineLegacy::bindSceneToScreen(
         const LegacyControllerMapping::ScriptFileInfo& qmlFile,
         const QString& screenIdentifier,
         std::shared_ptr<ControllerRenderingEngine> pScreen) {
     // Like for Javascript, if the script is invalid, it should be watched so the user can fix it
-    // without having to restart Mixxx. So, add it to the watcher before
+    // without having to restart Muxxx. So, add it to the watcher before
     // evaluating it.
     watchFilePath(qmlFile.file.absoluteFilePath());
 
@@ -616,7 +613,7 @@ void ControllerScriptEngineLegacy::handleScreenFrame(
 void ControllerScriptEngineLegacy::shutdown() {
     callShutdownFunction();
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     m_engineThreadControl.setCanPause(false);
     // Wait till the splash off animation has finished rendering.
     std::chrono::milliseconds maxSplashOffDuration{};
@@ -687,7 +684,7 @@ bool ControllerScriptEngineLegacy::evaluateScriptFile(const QFileInfo& scriptFil
     }
 
     // If the script is invalid, it should be watched so the user can fix it
-    // without having to restart Mixxx. So, add it to the watcher before
+    // without having to restart Muxxx. So, add it to the watcher before
     // evaluating it.
     watchFilePath(scriptFile.absoluteFilePath());
     qCDebug(m_logger) << "Loading"
@@ -739,8 +736,8 @@ bool ControllerScriptEngineLegacy::evaluateScriptFile(const QFileInfo& scriptFil
     return true;
 }
 
-#ifdef MIXXX_USE_QML
-std::unique_ptr<mixxx::qml::QmlMixxxControllerScreen> ControllerScriptEngineLegacy::loadQMLFile(
+#ifdef MUXXX_USE_QML
+std::unique_ptr<muxxx::qml::QmlMuxxxControllerScreen> ControllerScriptEngineLegacy::loadQMLFile(
         const LegacyControllerMapping::ScriptFileInfo& qmlScript,
         std::shared_ptr<ControllerRenderingEngine> pScreen) {
     VERIFY_OR_DEBUG_ASSERT(m_pJSEngine ||
@@ -805,10 +802,10 @@ std::unique_ptr<mixxx::qml::QmlMixxxControllerScreen> ControllerScriptEngineLega
         return nullptr;
     }
 
-    mixxx::qml::QmlMixxxControllerScreen* rootItem =
-            qobject_cast<mixxx::qml::QmlMixxxControllerScreen*>(pRootObject);
+    muxxx::qml::QmlMuxxxControllerScreen* rootItem =
+            qobject_cast<muxxx::qml::QmlMuxxxControllerScreen*>(pRootObject);
     if (!rootItem) {
-        qWarning("run: Not a MixxxControllerScreen");
+        qWarning("run: Not a MuxxxControllerScreen");
         delete pRootObject;
         return nullptr;
     }
@@ -822,7 +819,7 @@ std::unique_ptr<mixxx::qml::QmlMixxxControllerScreen> ControllerScriptEngineLega
         rootItem->setHeight(pScreen->quickWindow()->height());
     }
 
-    return std::unique_ptr<mixxx::qml::QmlMixxxControllerScreen>(rootItem);
+    return std::unique_ptr<muxxx::qml::QmlMuxxxControllerScreen>(rootItem);
 }
 #endif
 

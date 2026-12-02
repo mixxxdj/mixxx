@@ -18,7 +18,7 @@ PortMidiController::PortMidiController(const PmDeviceInfo* inputDeviceInfo,
                           : kUnknownControllerName),
           m_cReceiveMsg_index(0),
           m_bInSysex(false) {
-    for (int k = 0; k < MIXXX_PORTMIDI_BUFFER_LEN; ++k) {
+    for (int k = 0; k < MUXXX_PORTMIDI_BUFFER_LEN; ++k) {
         m_midiBuffer[k] = {0, 0};
     }
 
@@ -49,7 +49,7 @@ int PortMidiController::open(const QString& resourcePath) {
         return -1;
     }
 
-    if (getName() == MIXXX_PORTMIDI_NO_DEVICE_STRING) {
+    if (getName() == MUXXX_PORTMIDI_NO_DEVICE_STRING) {
         return -1;
     }
 
@@ -60,7 +60,7 @@ int PortMidiController::open(const QString& resourcePath) {
         qCInfo(m_logBase) << "PortMidiController: Opening"
                           << m_pInputDevice->info()->name << "index"
                           << m_pInputDevice->index() << "for input";
-        PmError err = m_pInputDevice->openInput(MIXXX_PORTMIDI_BUFFER_LEN);
+        PmError err = m_pInputDevice->openInput(MUXXX_PORTMIDI_BUFFER_LEN);
 
         if (err != pmNoError) {
             qCWarning(m_logBase) << "PortMidi error:" << Pm_GetErrorText(err);
@@ -121,7 +121,7 @@ bool PortMidiController::poll() {
         return false;
     }
 
-    int numEvents = m_pInputDevice->read(m_midiBuffer, MIXXX_PORTMIDI_BUFFER_LEN);
+    int numEvents = m_pInputDevice->read(m_midiBuffer, MUXXX_PORTMIDI_BUFFER_LEN);
 
     //qDebug() << "PortMidiController::poll()" << numEvents;
 
@@ -132,7 +132,7 @@ bool PortMidiController::poll() {
 
     for (int i = 0; i < numEvents; i++) {
         unsigned char status = Pm_MessageStatus(m_midiBuffer[i].message);
-        mixxx::Duration timestamp = mixxx::Duration::fromMillis(m_midiBuffer[i].timestamp);
+        muxxx::Duration timestamp = muxxx::Duration::fromMillis(m_midiBuffer[i].timestamp);
 
         if ((status & 0xF8) == 0xF8) {
             // Handle real-time MIDI messages at any time
@@ -173,7 +173,7 @@ bool PortMidiController::poll() {
                 // larger than 1024 bytes. I don't want to radically change
                 // anything before the 2.0 release so this will do for now.
                 data = (m_midiBuffer[i].message >> shift) & 0xFF;
-                if (m_cReceiveMsg_index < MIXXX_SYSEX_BUFFER_LEN) {
+                if (m_cReceiveMsg_index < MUXXX_SYSEX_BUFFER_LEN) {
                     m_cReceiveMsg[m_cReceiveMsg_index++] = data;
                 }
             }

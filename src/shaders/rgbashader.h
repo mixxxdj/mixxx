@@ -2,11 +2,11 @@
 
 #include "shaders/shader.h"
 
-namespace mixxx {
+namespace muxxx {
 class RGBAShader;
 }
 
-class mixxx::RGBAShader final : public mixxx::Shader {
+class muxxx::RGBAShader final : public muxxx::Shader {
   public:
     RGBAShader() = default;
     ~RGBAShader() = default;

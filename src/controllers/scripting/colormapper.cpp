@@ -7,7 +7,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("ColorMapper");
+const muxxx::Logger kLogger("ColorMapper");
 
 double colorDistance(QRgb a, QRgb b) {
     // This algorithm calculates the distance between two colors. In

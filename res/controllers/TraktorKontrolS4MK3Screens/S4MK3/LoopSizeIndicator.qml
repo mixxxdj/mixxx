@@ -5,8 +5,8 @@ Currently this section is dedicated to display loop state information such as lo
 import QtQuick 2.14
 import QtQuick.Controls 2.15
 
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 
 Rectangle {
     id: root
@@ -19,19 +19,19 @@ Rectangle {
     property color loopOnBoxColor: Qt.rgba(125/255,246/255,64/255, 1)
     property color loopOnFontColor: "black"
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: beatloopSize
         group: root.group
         key: "beatloop_size"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: loopEnabled
         group: root.group
         key: "loop_enabled"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: loopAnchor
         group: root.group
         key: "loop_anchor"

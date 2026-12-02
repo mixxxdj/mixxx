@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.10.0+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.10.0+" schemaVersion="1">
     <info>
       <name>Gemini FirstMix</name>
       <author>mcsquared88</author>
@@ -403,4 +403,4 @@
         </controls>
         <outputs/>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

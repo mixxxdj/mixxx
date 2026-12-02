@@ -18,21 +18,21 @@ constexpr int kMinRegionBeatCount = 16;
 
 } // namespace
 
-mixxx::Bpm BeatUtils::calculateAverageBpm(int numberOfBeats,
-        mixxx::audio::SampleRate sampleRate,
-        mixxx::audio::FramePos lowerFrame,
-        mixxx::audio::FramePos upperFrame) {
-    mixxx::audio::FrameDiff_t frames = upperFrame - lowerFrame;
+muxxx::Bpm BeatUtils::calculateAverageBpm(int numberOfBeats,
+        muxxx::audio::SampleRate sampleRate,
+        muxxx::audio::FramePos lowerFrame,
+        muxxx::audio::FramePos upperFrame) {
+    muxxx::audio::FrameDiff_t frames = upperFrame - lowerFrame;
     DEBUG_ASSERT(frames > 0);
     if (numberOfBeats < 1) {
         return {};
     }
-    return mixxx::Bpm(60.0 * numberOfBeats * sampleRate / frames);
+    return muxxx::Bpm(60.0 * numberOfBeats * sampleRate / frames);
 }
 
-mixxx::Bpm BeatUtils::calculateBpm(
-        const QVector<mixxx::audio::FramePos>& beats,
-        mixxx::audio::SampleRate sampleRate) {
+muxxx::Bpm BeatUtils::calculateBpm(
+        const QVector<muxxx::audio::FramePos>& beats,
+        muxxx::audio::SampleRate sampleRate) {
     if (beats.size() < 2) {
         return {};
     }
@@ -49,8 +49,8 @@ mixxx::Bpm BeatUtils::calculateBpm(
 }
 
 QVector<BeatUtils::ConstRegion> BeatUtils::retrieveConstRegions(
-        const QVector<mixxx::audio::FramePos>& coarseBeats,
-        mixxx::audio::SampleRate sampleRate) {
+        const QVector<muxxx::audio::FramePos>& coarseBeats,
+        muxxx::audio::SampleRate sampleRate) {
     DEBUG_ASSERT(sampleRate.isValid());
     if (coarseBeats.size() < 2) {
         // Cannot infer a tempo for less than 2 beats
@@ -73,24 +73,24 @@ QVector<BeatUtils::ConstRegion> BeatUtils::retrieveConstRegions(
     // current average to adjust them by up to +-12 ms.
     // Than we start with the region from the found beat to the end.
 
-    const mixxx::audio::FrameDiff_t maxPhaseError = kMaxSecsPhaseError * sampleRate;
-    const mixxx::audio::FrameDiff_t maxPhaseErrorSum = kMaxSecsPhaseErrorSum * sampleRate;
+    const muxxx::audio::FrameDiff_t maxPhaseError = kMaxSecsPhaseError * sampleRate;
+    const muxxx::audio::FrameDiff_t maxPhaseErrorSum = kMaxSecsPhaseErrorSum * sampleRate;
     int leftIndex = 0;
     int rightIndex = coarseBeats.size() - 1;
 
     QVector<ConstRegion> constantRegions;
     while (leftIndex < coarseBeats.size() - 1) {
         DEBUG_ASSERT(rightIndex > leftIndex);
-        mixxx::audio::FrameDiff_t meanBeatLength =
+        muxxx::audio::FrameDiff_t meanBeatLength =
                 (coarseBeats[rightIndex] - coarseBeats[leftIndex]) /
                 (rightIndex - leftIndex);
         int outliersCount = 0;
-        mixxx::audio::FramePos ironedBeat = coarseBeats[leftIndex];
-        mixxx::audio::FrameDiff_t phaseErrorSum = 0;
+        muxxx::audio::FramePos ironedBeat = coarseBeats[leftIndex];
+        muxxx::audio::FrameDiff_t phaseErrorSum = 0;
         int i = leftIndex + 1;
         for (; i <= rightIndex; ++i) {
             ironedBeat += meanBeatLength;
-            const mixxx::audio::FrameDiff_t phaseError = ironedBeat - coarseBeats[i];
+            const muxxx::audio::FrameDiff_t phaseError = ironedBeat - coarseBeats[i];
             phaseErrorSum += phaseError;
             if (fabs(phaseError) > maxPhaseError) {
                 outliersCount++;
@@ -108,17 +108,17 @@ QVector<BeatUtils::ConstRegion> BeatUtils::retrieveConstRegions(
         if (i > rightIndex) {
             // Verify that the first an the last beat are not correction beats in the same direction
             // This would bend meanBeatLength unfavorably away from the optimum.
-            mixxx::audio::FrameDiff_t regionBorderError = 0;
+            muxxx::audio::FrameDiff_t regionBorderError = 0;
             if (rightIndex > leftIndex + 2) {
-                const mixxx::audio::FrameDiff_t firstBeatLength =
+                const muxxx::audio::FrameDiff_t firstBeatLength =
                         coarseBeats[leftIndex + 1] - coarseBeats[leftIndex];
-                const mixxx::audio::FrameDiff_t lastBeatLength =
+                const muxxx::audio::FrameDiff_t lastBeatLength =
                         coarseBeats[rightIndex] - coarseBeats[rightIndex - 1];
                 regionBorderError = fabs(firstBeatLength + lastBeatLength - (2 * meanBeatLength));
             }
             if (regionBorderError < maxPhaseError / 2) {
                 // We have found a constant enough region.
-                const mixxx::audio::FramePos firstBeat = coarseBeats[leftIndex];
+                const muxxx::audio::FramePos firstBeat = coarseBeats[leftIndex];
                 // store the regions for the later stages
                 constantRegions.append({firstBeat, meanBeatLength});
                 // continue with the next region.
@@ -137,10 +137,10 @@ QVector<BeatUtils::ConstRegion> BeatUtils::retrieveConstRegions(
 }
 
 // static
-mixxx::Bpm BeatUtils::makeConstBpm(
+muxxx::Bpm BeatUtils::makeConstBpm(
         const QVector<BeatUtils::ConstRegion>& constantRegions,
-        mixxx::audio::SampleRate sampleRate,
-        mixxx::audio::FramePos* pFirstBeat) {
+        muxxx::audio::SampleRate sampleRate,
+        muxxx::audio::FramePos* pFirstBeat) {
     DEBUG_ASSERT(!constantRegions.isEmpty());
     DEBUG_ASSERT(sampleRate.isValid());
     DEBUG_ASSERT(!pFirstBeat || pFirstBeat->isValid());
@@ -162,10 +162,10 @@ mixxx::Bpm BeatUtils::makeConstBpm(
     // this functions are based on frames.
 
     int midRegionIndex = 0;
-    mixxx::audio::FrameDiff_t longestRegionLength = 0;
-    mixxx::audio::FrameDiff_t longestRegionBeatLength = 0;
+    muxxx::audio::FrameDiff_t longestRegionLength = 0;
+    muxxx::audio::FrameDiff_t longestRegionBeatLength = 0;
     for (int i = 0; i < constantRegions.size() - 1; ++i) {
-        mixxx::audio::FrameDiff_t length =
+        muxxx::audio::FrameDiff_t length =
                 constantRegions[i + 1].firstBeat - constantRegions[i].firstBeat;
         if (length > longestRegionLength) {
             longestRegionLength = length;
@@ -182,37 +182,37 @@ mixxx::Bpm BeatUtils::makeConstBpm(
 
     int longestRegionNumberOfBeats = static_cast<int>(
             (longestRegionLength / longestRegionBeatLength) + 0.5);
-    mixxx::audio::FrameDiff_t longestRegionBeatLengthMin = longestRegionBeatLength -
+    muxxx::audio::FrameDiff_t longestRegionBeatLengthMin = longestRegionBeatLength -
             ((kMaxSecsPhaseError * sampleRate) / longestRegionNumberOfBeats);
-    mixxx::audio::FrameDiff_t longestRegionBeatLengthMax = longestRegionBeatLength +
+    muxxx::audio::FrameDiff_t longestRegionBeatLengthMax = longestRegionBeatLength +
             ((kMaxSecsPhaseError * sampleRate) / longestRegionNumberOfBeats);
 
     int startRegionIndex = midRegionIndex;
 
     // Find a region at the beginning of the track with a similar tempo and phase
     for (int i = 0; i < midRegionIndex; ++i) {
-        const mixxx::audio::FrameDiff_t length =
+        const muxxx::audio::FrameDiff_t length =
                 constantRegions[i + 1].firstBeat - constantRegions[i].firstBeat;
         const int numberOfBeats = static_cast<int>((length / constantRegions[i].beatLength) + 0.5);
         if (numberOfBeats < kMinRegionBeatCount) {
             // Request short regions, too unstable.
             continue;
         }
-        const mixxx::audio::FrameDiff_t thisRegionBeatLengthMin = constantRegions[i].beatLength -
+        const muxxx::audio::FrameDiff_t thisRegionBeatLengthMin = constantRegions[i].beatLength -
                 ((kMaxSecsPhaseError * sampleRate) / numberOfBeats);
-        const mixxx::audio::FrameDiff_t thisRegionBeatLengthMax = constantRegions[i].beatLength +
+        const muxxx::audio::FrameDiff_t thisRegionBeatLengthMax = constantRegions[i].beatLength +
                 ((kMaxSecsPhaseError * sampleRate) / numberOfBeats);
         // check if the tempo of the longest region is part of the rounding range of this region
         if (longestRegionBeatLength > thisRegionBeatLengthMin &&
                 longestRegionBeatLength < thisRegionBeatLengthMax) {
             // Now check if both regions are at the same phase.
-            const mixxx::audio::FrameDiff_t newLongestRegionLength =
+            const muxxx::audio::FrameDiff_t newLongestRegionLength =
                     constantRegions[midRegionIndex + 1].firstBeat -
                     constantRegions[i].firstBeat;
 
-            mixxx::audio::FrameDiff_t beatLengthMin = math_max(
+            muxxx::audio::FrameDiff_t beatLengthMin = math_max(
                     longestRegionBeatLengthMin, thisRegionBeatLengthMin);
-            mixxx::audio::FrameDiff_t beatLengthMax = math_min(
+            muxxx::audio::FrameDiff_t beatLengthMax = math_min(
                     longestRegionBeatLengthMax, thisRegionBeatLengthMax);
 
             const int maxNumberOfBeats =
@@ -225,7 +225,7 @@ mixxx::Bpm BeatUtils::makeConstBpm(
                 continue;
             }
             const int numberOfBeats = minNumberOfBeats;
-            const mixxx::audio::FrameDiff_t newBeatLength = newLongestRegionLength / numberOfBeats;
+            const muxxx::audio::FrameDiff_t newBeatLength = newLongestRegionLength / numberOfBeats;
             if (newBeatLength > longestRegionBeatLengthMin &&
                     newBeatLength < longestRegionBeatLengthMax) {
                 longestRegionLength = newLongestRegionLength;
@@ -243,26 +243,26 @@ mixxx::Bpm BeatUtils::makeConstBpm(
 
     // Find a region at the end of the track with similar tempo and phase
     for (int i = constantRegions.size() - 2; i > midRegionIndex; --i) {
-        const mixxx::audio::FrameDiff_t length =
+        const muxxx::audio::FrameDiff_t length =
                 constantRegions[i + 1].firstBeat - constantRegions[i].firstBeat;
         const int numberOfBeats = static_cast<int>((length / constantRegions[i].beatLength) + 0.5);
         if (numberOfBeats < kMinRegionBeatCount) {
             continue;
         }
-        const mixxx::audio::FrameDiff_t thisRegionBeatLengthMin = constantRegions[i].beatLength -
+        const muxxx::audio::FrameDiff_t thisRegionBeatLengthMin = constantRegions[i].beatLength -
                 ((kMaxSecsPhaseError * sampleRate) / numberOfBeats);
-        const mixxx::audio::FrameDiff_t thisRegionBeatLengthMax = constantRegions[i].beatLength +
+        const muxxx::audio::FrameDiff_t thisRegionBeatLengthMax = constantRegions[i].beatLength +
                 ((kMaxSecsPhaseError * sampleRate) / numberOfBeats);
         if (longestRegionBeatLength > thisRegionBeatLengthMin &&
                 longestRegionBeatLength < thisRegionBeatLengthMax) {
             // Now check if both regions are at the same phase.
-            const mixxx::audio::FrameDiff_t newLongestRegionLength =
+            const muxxx::audio::FrameDiff_t newLongestRegionLength =
                     constantRegions[i + 1].firstBeat -
                     constantRegions[startRegionIndex].firstBeat;
 
-            mixxx::audio::FrameDiff_t minBeatLength = math_max(
+            muxxx::audio::FrameDiff_t minBeatLength = math_max(
                     longestRegionBeatLengthMin, thisRegionBeatLengthMin);
-            mixxx::audio::FrameDiff_t maxBeatLength = math_min(
+            muxxx::audio::FrameDiff_t maxBeatLength = math_min(
                     longestRegionBeatLengthMax, thisRegionBeatLengthMax);
 
             const int maxNumberOfBeats =
@@ -275,7 +275,7 @@ mixxx::Bpm BeatUtils::makeConstBpm(
                 continue;
             }
             const int numberOfBeats = minNumberOfBeats;
-            const mixxx::audio::FrameDiff_t newBeatLength = newLongestRegionLength / numberOfBeats;
+            const muxxx::audio::FrameDiff_t newBeatLength = newLongestRegionLength / numberOfBeats;
             if (newBeatLength > longestRegionBeatLengthMin &&
                     newBeatLength < longestRegionBeatLengthMax) {
                 longestRegionLength = newLongestRegionLength;
@@ -299,13 +299,13 @@ mixxx::Bpm BeatUtils::makeConstBpm(
 
     // Create a const region region form the first beat of the first region to the last beat of the last region.
 
-    const mixxx::Bpm minRoundBpm = mixxx::Bpm(60.0 * sampleRate / longestRegionBeatLengthMax);
-    const mixxx::Bpm maxRoundBpm = mixxx::Bpm(60.0 * sampleRate / longestRegionBeatLengthMin);
-    const mixxx::Bpm centerBpm = mixxx::Bpm(60.0 * sampleRate / longestRegionBeatLength);
+    const muxxx::Bpm minRoundBpm = muxxx::Bpm(60.0 * sampleRate / longestRegionBeatLengthMax);
+    const muxxx::Bpm maxRoundBpm = muxxx::Bpm(60.0 * sampleRate / longestRegionBeatLengthMin);
+    const muxxx::Bpm centerBpm = muxxx::Bpm(60.0 * sampleRate / longestRegionBeatLength);
 
     //qDebug() << "minRoundBpm" << minRoundBpm;
     //qDebug() << "maxRoundBpm" << maxRoundBpm;
-    const mixxx::Bpm roundBpm = roundBpmWithinRange(minRoundBpm, centerBpm, maxRoundBpm);
+    const muxxx::Bpm roundBpm = roundBpmWithinRange(minRoundBpm, centerBpm, maxRoundBpm);
     if (!roundBpm.isValid()) {
         return {};
     }
@@ -317,7 +317,7 @@ mixxx::Bpm BeatUtils::makeConstBpm(
         // This is a temporary fix, ideally the anchor point for the BPM grid should
         // be the first proper downbeat, or perhaps the CUE point.
         const double roundedBeatLength = 60.0 * sampleRate / roundBpm.value();
-        *pFirstBeat = mixxx::audio::FramePos(
+        *pFirstBeat = muxxx::audio::FramePos(
                 fmod(constantRegions[startRegionIndex].firstBeat.value(),
                         roundedBeatLength));
     }
@@ -325,11 +325,11 @@ mixxx::Bpm BeatUtils::makeConstBpm(
 }
 
 // static
-std::optional<mixxx::Bpm> BeatUtils::trySnap(mixxx::Bpm minBpm,
-        mixxx::Bpm centerBpm,
-        mixxx::Bpm maxBpm,
+std::optional<muxxx::Bpm> BeatUtils::trySnap(muxxx::Bpm minBpm,
+        muxxx::Bpm centerBpm,
+        muxxx::Bpm maxBpm,
         double fraction) {
-    mixxx::Bpm snapBpm = mixxx::Bpm(round(centerBpm.value() * fraction) / fraction);
+    muxxx::Bpm snapBpm = muxxx::Bpm(round(centerBpm.value() * fraction) / fraction);
     if (snapBpm > minBpm && snapBpm < maxBpm) {
         return snapBpm;
     }
@@ -337,8 +337,8 @@ std::optional<mixxx::Bpm> BeatUtils::trySnap(mixxx::Bpm minBpm,
 };
 
 // static
-mixxx::Bpm BeatUtils::roundBpmWithinRange(
-        mixxx::Bpm minBpm, mixxx::Bpm centerBpm, mixxx::Bpm maxBpm) {
+muxxx::Bpm BeatUtils::roundBpmWithinRange(
+        muxxx::Bpm minBpm, muxxx::Bpm centerBpm, muxxx::Bpm maxBpm) {
     // If any BPM is invalid, return the centerBpm as-is to avoid
     // unexpected results in the following calculations
     if (!minBpm.isValid() || !centerBpm.isValid() || !maxBpm.isValid()) {
@@ -346,14 +346,14 @@ mixxx::Bpm BeatUtils::roundBpmWithinRange(
     }
 
     // First try to snap to a full integer BPM
-    std::optional<mixxx::Bpm> snapBpm = trySnap(minBpm, centerBpm, maxBpm, 1.0);
+    std::optional<muxxx::Bpm> snapBpm = trySnap(minBpm, centerBpm, maxBpm, 1.0);
     if (snapBpm) {
         return *snapBpm;
     }
 
     // 0.5 BPM are only reasonable if the double value is not insane
     // else other factors below are more typical
-    if (centerBpm < mixxx::Bpm(85.0)) {
+    if (centerBpm < muxxx::Bpm(85.0)) {
         // this can be actually up to 175 BPM
         // allow halve BPM values
         snapBpm = trySnap(minBpm, centerBpm, maxBpm, 2.0);
@@ -362,7 +362,7 @@ mixxx::Bpm BeatUtils::roundBpmWithinRange(
         }
     }
 
-    if (centerBpm > mixxx::Bpm(127.0)) {
+    if (centerBpm > muxxx::Bpm(127.0)) {
         // optimize for 2/3 going down to 85
         // else other factors below are more typical
         snapBpm = trySnap(minBpm, centerBpm, maxBpm, 2.0 / 3.0);
@@ -390,11 +390,11 @@ mixxx::Bpm BeatUtils::roundBpmWithinRange(
 }
 
 // static
-QVector<mixxx::audio::FramePos> BeatUtils::getBeats(
+QVector<muxxx::audio::FramePos> BeatUtils::getBeats(
         const QVector<BeatUtils::ConstRegion>& constantRegions) {
-    QVector<mixxx::audio::FramePos> beats;
+    QVector<muxxx::audio::FramePos> beats;
     for (int i = 0; i < constantRegions.size() - 1; ++i) {
-        mixxx::audio::FramePos beat = constantRegions[i].firstBeat;
+        muxxx::audio::FramePos beat = constantRegions[i].firstBeat;
         constexpr double epsilon = 100; // Protection against tiny beats due rounding
         while (beat < constantRegions[i + 1].firstBeat - epsilon) {
             beats.append(beat);
@@ -408,22 +408,22 @@ QVector<mixxx::audio::FramePos> BeatUtils::getBeats(
 }
 
 // static
-mixxx::audio::FramePos BeatUtils::adjustPhase(
-        mixxx::audio::FramePos firstBeat,
-        mixxx::Bpm bpm,
-        mixxx::audio::SampleRate sampleRate,
-        const QVector<mixxx::audio::FramePos>& beats) {
+muxxx::audio::FramePos BeatUtils::adjustPhase(
+        muxxx::audio::FramePos firstBeat,
+        muxxx::Bpm bpm,
+        muxxx::audio::SampleRate sampleRate,
+        const QVector<muxxx::audio::FramePos>& beats) {
     if (!bpm.isValid()) {
         return firstBeat;
     }
 
     const double beatLength = 60 * sampleRate / bpm.value();
-    const mixxx::audio::FramePos startOffset =
-            mixxx::audio::FramePos(fmod(firstBeat.value(), beatLength));
-    mixxx::audio::FrameDiff_t offsetAdjust = 0;
+    const muxxx::audio::FramePos startOffset =
+            muxxx::audio::FramePos(fmod(firstBeat.value(), beatLength));
+    muxxx::audio::FrameDiff_t offsetAdjust = 0;
     double offsetAdjustCount = 0;
     for (const auto& beat : beats) {
-        mixxx::audio::FrameDiff_t offset = fmod(beat - startOffset, beatLength);
+        muxxx::audio::FrameDiff_t offset = fmod(beat - startOffset, beatLength);
         if (offset > beatLength / 2) {
             offset -= beatLength;
         }

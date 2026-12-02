@@ -11,7 +11,7 @@
     DEBUG_ASSERT(!empty() || (0 == m_readableRange.end()))
 
 
-namespace mixxx {
+namespace muxxx {
 
 ReadAheadSampleBuffer::ReadAheadSampleBuffer(
         SINT capacity)
@@ -106,4 +106,4 @@ SampleBuffer::ReadableSlice ReadAheadSampleBuffer::shrinkForReading(SINT maxRead
     return headSlice;
 }
 
-} // namespace mixxx
+} // namespace muxxx

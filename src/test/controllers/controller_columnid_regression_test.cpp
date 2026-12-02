@@ -1,29 +1,29 @@
 /*
  This test case is used to ensure that hardcoded CO value in the the settings
- definition matches with Mixxx value and will help detecting regression if they
+ definition matches with Muxxx value and will help detecting regression if they
  are ever updated.
 
  Currently, the S4 MK3 is referencing library column ID in its setting, so this
- test ensure that the value always matches with the Mixxx spec. New controllers
+ test ensure that the value always matches with the Muxxx spec. New controllers
  can be added by duplicated the `ensureS4MK3` case and adapt as needed
 */
 #include "controllers/legacycontrollermapping.h"
 #include "controllers/legacycontrollermappingfilehandler.h"
 #include "library/trackmodel.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/time.h"
 
 using namespace std::chrono_literals;
 
-class ControllerLibraryColumnIDRegressionTest : public MixxxTest {
+class ControllerLibraryColumnIDRegressionTest : public MuxxxTest {
   protected:
     void SetUp() override {
-        mixxx::Time::setTestMode(true);
-        mixxx::Time::addTestTime(10ms);
+        muxxx::Time::setTestMode(true);
+        muxxx::Time::addTestTime(10ms);
     }
 
     void TearDown() override {
-        mixxx::Time::setTestMode(false);
+        muxxx::Time::setTestMode(false);
     }
 
     static QHash<QString, TrackModel::SortColumnId> COLUMN_MAPPING;

@@ -9,9 +9,9 @@
 #include "util/logger.h"
 
 namespace {
-const mixxx::Logger kLogger("EngineSync");
+const muxxx::Logger kLogger("EngineSync");
 const QString kInternalClockGroup = QStringLiteral("[InternalClock]");
-constexpr mixxx::Bpm kDefaultBpm = mixxx::Bpm(124.0);
+constexpr muxxx::Bpm kDefaultBpm = muxxx::Bpm(124.0);
 } // anonymous namespace
 
 EngineSync::EngineSync(UserSettingsPointer pConfig)
@@ -24,9 +24,9 @@ EngineSync::EngineSync(UserSettingsPointer pConfig)
 
 EngineSync::~EngineSync() {
     // We use the slider value because that is never set to 0.0.
-    const mixxx::Bpm bpm = m_pInternalClock->getBpm();
+    const muxxx::Bpm bpm = m_pInternalClock->getBpm();
     m_pConfig->setValue(ConfigKey(kInternalClockGroup, "bpm"),
-            bpm.isValid() ? bpm.value() : mixxx::Bpm::kValueUndefined);
+            bpm.isValid() ? bpm.value() : muxxx::Bpm::kValueUndefined);
     delete m_pInternalClock;
 }
 
@@ -450,7 +450,7 @@ void EngineSync::notifyScratching(Syncable* pSyncable, bool scratching) {
     }
 }
 
-void EngineSync::notifySeek(Syncable* pSyncable, mixxx::audio::FramePos position) {
+void EngineSync::notifySeek(Syncable* pSyncable, muxxx::audio::FramePos position) {
     Q_UNUSED(position);
     if (isLeader(pSyncable->getSyncMode())) {
         // This relies on the bpmcontrol being notified about the seek before
@@ -460,7 +460,7 @@ void EngineSync::notifySeek(Syncable* pSyncable, mixxx::audio::FramePos position
     }
 }
 
-void EngineSync::notifyBaseBpmChanged(Syncable* pSyncable, mixxx::Bpm bpm) {
+void EngineSync::notifyBaseBpmChanged(Syncable* pSyncable, muxxx::Bpm bpm) {
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "notifyBaseBpmChanged" << pSyncable->getGroup() << bpm;
     }
@@ -470,7 +470,7 @@ void EngineSync::notifyBaseBpmChanged(Syncable* pSyncable, mixxx::Bpm bpm) {
     }
 }
 
-void EngineSync::notifyRateChanged(Syncable* pSyncable, mixxx::Bpm bpm) {
+void EngineSync::notifyRateChanged(Syncable* pSyncable, muxxx::Bpm bpm) {
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "notifyRateChanged" << pSyncable->getGroup() << bpm;
     }
@@ -478,13 +478,13 @@ void EngineSync::notifyRateChanged(Syncable* pSyncable, mixxx::Bpm bpm) {
     updateLeaderBpm(pSyncable, bpm);
 }
 
-void EngineSync::requestBpmUpdate(Syncable* pSyncable, mixxx::Bpm bpm) {
+void EngineSync::requestBpmUpdate(Syncable* pSyncable, muxxx::Bpm bpm) {
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "requestBpmUpdate" << pSyncable->getGroup() << bpm;
     }
 
-    mixxx::Bpm leaderBaseBpm;
-    mixxx::Bpm leaderBpm;
+    muxxx::Bpm leaderBaseBpm;
+    muxxx::Bpm leaderBpm;
     double beatDistance = 0.0;
     if (m_pLeaderSyncable) {
         leaderBaseBpm = m_pLeaderSyncable->getBaseBpm();
@@ -503,7 +503,7 @@ void EngineSync::requestBpmUpdate(Syncable* pSyncable, mixxx::Bpm bpm) {
     }
 }
 
-void EngineSync::notifyInstantaneousBpmChanged(Syncable* pSyncable, mixxx::Bpm bpm) {
+void EngineSync::notifyInstantaneousBpmChanged(Syncable* pSyncable, muxxx::Bpm bpm) {
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "notifyInstantaneousBpmChanged"
                         << pSyncable->getGroup() << bpm;
@@ -604,11 +604,11 @@ void EngineSync::addSyncableDeck(Syncable* pSyncable) {
     m_syncables.append(pSyncable);
 }
 
-void EngineSync::onCallbackStart(mixxx::audio::SampleRate sampleRate, std::size_t bufferSize) {
+void EngineSync::onCallbackStart(muxxx::audio::SampleRate sampleRate, std::size_t bufferSize) {
     m_pInternalClock->onCallbackStart(sampleRate, bufferSize);
 }
 
-void EngineSync::onCallbackEnd(mixxx::audio::SampleRate sampleRate, std::size_t bufferSize) {
+void EngineSync::onCallbackEnd(muxxx::audio::SampleRate sampleRate, std::size_t bufferSize) {
     m_pInternalClock->onCallbackEnd(sampleRate, bufferSize);
 }
 
@@ -634,7 +634,7 @@ bool EngineSync::syncDeckExists() const {
     return false;
 }
 
-mixxx::Bpm EngineSync::leaderBpm() const {
+muxxx::Bpm EngineSync::leaderBpm() const {
     if (m_pLeaderSyncable) {
         return m_pLeaderSyncable->getBpm();
     }
@@ -648,14 +648,14 @@ double EngineSync::leaderBeatDistance() const {
     return m_pInternalClock->getBeatDistance();
 }
 
-mixxx::Bpm EngineSync::leaderBaseBpm() const {
+muxxx::Bpm EngineSync::leaderBaseBpm() const {
     if (m_pLeaderSyncable) {
         return m_pLeaderSyncable->getBaseBpm();
     }
     return m_pInternalClock->getBaseBpm();
 }
 
-void EngineSync::updateLeaderBpm(Syncable* pSource, mixxx::Bpm bpm) {
+void EngineSync::updateLeaderBpm(Syncable* pSource, muxxx::Bpm bpm) {
     if (pSource != m_pInternalClock) {
         m_pInternalClock->updateLeaderBpm(bpm);
     }
@@ -668,7 +668,7 @@ void EngineSync::updateLeaderBpm(Syncable* pSource, mixxx::Bpm bpm) {
     }
 }
 
-void EngineSync::updateLeaderInstantaneousBpm(Syncable* pSource, mixxx::Bpm bpm) {
+void EngineSync::updateLeaderInstantaneousBpm(Syncable* pSource, muxxx::Bpm bpm) {
     if (pSource != m_pInternalClock) {
         m_pInternalClock->updateInstantaneousBpm(bpm);
     }
@@ -728,9 +728,9 @@ void EngineSync::reinitLeaderParams(Syncable* pSource) {
             beatDistance = m_pInternalClock->getBeatDistance();
         }
     }
-    const mixxx::Bpm baseBpm = pSource->getBaseBpm();
+    const muxxx::Bpm baseBpm = pSource->getBaseBpm();
     // bpm is the average of four beats, updated in postProcess()
-    mixxx::Bpm bpm = pSource->getBpm();
+    muxxx::Bpm bpm = pSource->getBpm();
     if (!bpm.isValid()) {
         bpm = baseBpm;
         if (!bpm.isValid()) {

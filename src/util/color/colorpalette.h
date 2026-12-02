@@ -11,7 +11,7 @@ class ColorPalette final {
   public:
     ColorPalette(
             const QString& name,
-            const QList<mixxx::RgbColor>& colorList,
+            const QList<muxxx::RgbColor>& colorList,
             const QList<int>& colorIndicesByHotcue = {})
             : m_name(name),
               m_colorList(colorList),
@@ -19,7 +19,7 @@ class ColorPalette final {
         DEBUG_ASSERT(m_colorList.size() != 0);
     }
 
-    mixxx::RgbColor at(int i) const {
+    muxxx::RgbColor at(int i) const {
         return m_colorList.at(i);
     }
 
@@ -27,25 +27,25 @@ class ColorPalette final {
         return m_colorList.size();
     }
 
-    int indexOf(mixxx::RgbColor color) const {
+    int indexOf(muxxx::RgbColor color) const {
         return m_colorList.indexOf(color);
     }
 
-    mixxx::RgbColor nextColor(mixxx::RgbColor color) const;
-    mixxx::RgbColor::optional_t nextColor(mixxx::RgbColor::optional_t color) const;
-    mixxx::RgbColor previousColor(mixxx::RgbColor color) const;
-    mixxx::RgbColor::optional_t previousColor(mixxx::RgbColor::optional_t color) const;
-    mixxx::RgbColor colorForHotcueIndex(unsigned int index) const;
+    muxxx::RgbColor nextColor(muxxx::RgbColor color) const;
+    muxxx::RgbColor::optional_t nextColor(muxxx::RgbColor::optional_t color) const;
+    muxxx::RgbColor previousColor(muxxx::RgbColor color) const;
+    muxxx::RgbColor::optional_t previousColor(muxxx::RgbColor::optional_t color) const;
+    muxxx::RgbColor colorForHotcueIndex(unsigned int index) const;
 
-    QList<mixxx::RgbColor>::const_iterator begin() const {
+    QList<muxxx::RgbColor>::const_iterator begin() const {
         return m_colorList.begin();
     }
 
-    QList<mixxx::RgbColor>::const_iterator end() const {
+    QList<muxxx::RgbColor>::const_iterator end() const {
         return m_colorList.end();
     }
 
-    mixxx::RgbColor defaultColor() const {
+    muxxx::RgbColor defaultColor() const {
         return m_colorList.last();
     }
 
@@ -57,7 +57,7 @@ class ColorPalette final {
         m_name = name;
     }
 
-    const QList<mixxx::RgbColor>& getColorList() const {
+    const QList<muxxx::RgbColor>& getColorList() const {
         return m_colorList;
     }
 
@@ -67,7 +67,7 @@ class ColorPalette final {
 
   private:
     QString m_name;
-    QList<mixxx::RgbColor> m_colorList;
+    QList<muxxx::RgbColor> m_colorList;
     QList<int> m_colorIndicesByHotcue;
 };
 

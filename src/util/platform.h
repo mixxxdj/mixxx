@@ -19,5 +19,5 @@
 #define M_PREDICT_FALSE(x) (x)
 #define M_PREDICT_TRUE(x) (x)
 #else
-#error We do not support your compiler. Please email mixxx-devel@lists.sourceforge.net and tell us about your use case.
+#error We do not support your compiler. Please email muxxx-devel@lists.sourceforge.net and tell us about your use case.
 #endif

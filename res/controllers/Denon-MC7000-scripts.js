@@ -1,5 +1,5 @@
 /*
- * Denon DJ MC7000 DJ controller script for Mixxx 2.3.1
+ * Denon DJ MC7000 DJ controller script for Muxxx 2.3.1
  *
  * Started in Dec. 2019 by OsZ
  *
@@ -49,22 +49,22 @@ MC7000.needleSearchPlay = false;
 // false: all triggered samplers will play simultaneously
 MC7000.prevSamplerStop = engine.getSetting("prevSamplerStop") ?? true;
 
-// Quantity of Samplers used in mixxx possible values 16 and 32
+// Quantity of Samplers used in muxxx possible values 16 and 32
 // To use 32 samplers instead of 16 you can set the user variable
 // MC7000.SamplerQty to 32. Deck 1 will trigger sampler 1 to 8,
 // Deck 2 will trigger sampler 9 to 16, Deck 3 will trigger
 // sampler 17 to 24 and Deck 4 will trigger sampler 25 to 32.
-// Please note that your Mixxx skin needs to support more than 16 samplers.
+// Please note that your Muxxx skin needs to support more than 16 samplers.
 MC7000.SamplerQty = parseInt(engine.getSetting("samplerQty") ?? "16");
 
-// Set Vinyl Mode on ("true") or off ("false") when MIXXX starts.
+// Set Vinyl Mode on ("true") or off ("false") when MUXXX starts.
 // This sets the Jog Wheel touch detection / Vinyl Mode
 // and the Jog LEDs ("VINYL" on = spinny, "VINYL" off = track position).
 MC7000.VinylModeOn = true;
 
 // Possible pitchfader rate ranges given in percent.
 // can be cycled through by the RANGE buttons.
-// All default values are the same as selectable in Mixxx Preferences
+// All default values are the same as selectable in Muxxx Preferences
 MC7000.rateRanges = [
     4/100,
     6/100,

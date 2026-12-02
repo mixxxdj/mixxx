@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.8.0+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.8.0+" schemaVersion="1">
     <info>
       <name>Behringer BCD2000</name>
       <author>Golzo</author>
@@ -644,4 +644,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

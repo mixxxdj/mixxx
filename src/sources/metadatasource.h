@@ -8,7 +8,7 @@
 
 #include "track/trackmetadata.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // API and abstract base class for parsing track metadata and
 // cover art.
@@ -65,4 +65,4 @@ class MetadataSource {
 
 typedef std::shared_ptr<MetadataSource> MetadataSourcePointer;
 
-} // namespace mixxx
+} // namespace muxxx

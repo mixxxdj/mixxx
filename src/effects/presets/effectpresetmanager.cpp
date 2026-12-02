@@ -92,7 +92,7 @@ void EffectPresetManager::saveDefaultForEffect(EffectPresetPointer pEffectPreset
     // The file name does not matter as long as it is unique. The actual id string
     // is safely stored in the UTF8 document, regardless of what the filesystem
     // supports for file names.
-    QFile file(path + "/" + mixxx::filename::sanitize(pEffectPreset->id()) + ".xml");
+    QFile file(path + "/" + muxxx::filename::sanitize(pEffectPreset->id()) + ".xml");
     if (!file.open(QIODevice::Truncate | QIODevice::WriteOnly)) {
         return;
     }

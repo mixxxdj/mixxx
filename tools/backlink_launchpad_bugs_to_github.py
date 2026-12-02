@@ -8,7 +8,7 @@ from launchpadlib.launchpad import Launchpad
 
 def gh_issue_to_commenttext(issue):
     return (
-        f"Mixxx now uses GitHub for bug tracking. "
+        f"Muxxx now uses GitHub for bug tracking. "
         f"This bug has been migrated to: \n"
         f"https://github.com/mixxxdj/mixxx/issues/{issue}"
     )
@@ -31,7 +31,7 @@ def main(argv=None):
     # This will open up a web-browser to do OAuth authentication, so
     # you need a GUI and webbrowser so this authentication works.
     launchpad = Launchpad.login_with(
-        "Mixxx Issue Migration Backlinks",
+        "Muxxx Issue Migration Backlinks",
         "production",  # change me to 'production'/'staging' when ready
         version="devel",
     )

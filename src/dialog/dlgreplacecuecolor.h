@@ -33,15 +33,15 @@ class DlgReplaceCueColor : public QDialog, public Ui::DlgReplaceCueColor {
 
     DlgReplaceCueColor(
             UserSettingsPointer pConfig,
-            mixxx::DbConnectionPoolPtr dbConnectionPool,
+            muxxx::DbConnectionPoolPtr dbConnectionPool,
             TrackCollectionManager* pTrackCollectionManager,
             QWidget* pParent);
     ~DlgReplaceCueColor() override = default;
 
     void setColorPalette(const ColorPalette& palette);
 
-    void setNewColor(mixxx::RgbColor color);
-    void setCurrentColor(mixxx::RgbColor color);
+    void setNewColor(muxxx::RgbColor color);
+    void setCurrentColor(muxxx::RgbColor color);
 
   signals:
     void databaseTracksChanged(const QSet<TrackId>& Trackids);
@@ -58,15 +58,15 @@ class DlgReplaceCueColor : public QDialog, public Ui::DlgReplaceCueColor {
 
   private:
     const UserSettingsPointer m_pConfig;
-    mixxx::DbConnectionPoolPtr m_pDbConnectionPool;
+    muxxx::DbConnectionPoolPtr m_pDbConnectionPool;
     TrackCollectionManager* m_pTrackCollectionManager;
     bool m_bDatabaseChangeInProgress;
     QMenu* m_pNewColorMenu;
     QMenu* m_pCurrentColorMenu;
     parented_ptr<WColorPickerAction> m_pNewColorPickerAction;
     parented_ptr<WColorPickerAction> m_pCurrentColorPickerAction;
-    mixxx::RgbColor::optional_t m_lastAutoSetNewColor;
-    mixxx::RgbColor::optional_t m_lastAutoSetCurrentColor;
+    muxxx::RgbColor::optional_t m_lastAutoSetNewColor;
+    muxxx::RgbColor::optional_t m_lastAutoSetCurrentColor;
     std::unique_ptr<QStyle> m_pStyle;
 };
 Q_DECLARE_OPERATORS_FOR_FLAGS(DlgReplaceCueColor::Conditions);

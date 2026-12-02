@@ -27,18 +27,18 @@ public:
 
   // Converts frames to samples
   static constexpr SINT frames2samples(
-          SINT frames, mixxx::audio::ChannelCount channelCount) noexcept {
+          SINT frames, muxxx::audio::ChannelCount channelCount) noexcept {
       return frames * channelCount;
   }
     // Converts samples to frames
-  static SINT samples2frames(SINT samples, mixxx::audio::ChannelCount channelCount) {
+  static SINT samples2frames(SINT samples, muxxx::audio::ChannelCount channelCount) {
       DEBUG_ASSERT(0 == (samples % channelCount));
       return samples / channelCount;
   }
 
     // Returns the corresponding chunk index for a frame index
     static SINT indexForFrame(
-            /*const mixxx::AudioSourcePointer& pAudioSource,*/
+            /*const muxxx::AudioSourcePointer& pAudioSource,*/
             SINT frameIndex) {
         // DEBUG_ASSERT(pAudioSource->frameIndexRange().contains(frameIndex));
         const SINT frameIndexOffset = frameIndex /*- pAudioSource->frameIndexMin()*/;
@@ -54,26 +54,26 @@ public:
     }
 
     // Frame index range of this chunk for the given audio source.
-    mixxx::IndexRange frameIndexRange(
-            const mixxx::AudioSourcePointer& pAudioSource) const;
+    muxxx::IndexRange frameIndexRange(
+            const muxxx::AudioSourcePointer& pAudioSource) const;
 
     // Read sample frames from the audio source and return the
     // range of frames that have been read.
-    mixxx::IndexRange bufferSampleFrames(
-            const mixxx::AudioSourcePointer& pAudioSource,
-            mixxx::SampleBuffer::WritableSlice tempOutputBuffer);
+    muxxx::IndexRange bufferSampleFrames(
+            const muxxx::AudioSourcePointer& pAudioSource,
+            muxxx::SampleBuffer::WritableSlice tempOutputBuffer);
 
-    mixxx::IndexRange readBufferedSampleFrames(CSAMPLE* sampleBuffer,
-            mixxx::audio::ChannelCount channelCount,
-            const mixxx::IndexRange& frameIndexRange) const;
-    mixxx::IndexRange readBufferedSampleFramesReverse(
+    muxxx::IndexRange readBufferedSampleFrames(CSAMPLE* sampleBuffer,
+            muxxx::audio::ChannelCount channelCount,
+            const muxxx::IndexRange& frameIndexRange) const;
+    muxxx::IndexRange readBufferedSampleFramesReverse(
             CSAMPLE* reverseSampleBuffer,
-            mixxx::audio::ChannelCount channelCount,
-            const mixxx::IndexRange& frameIndexRange) const;
+            muxxx::audio::ChannelCount channelCount,
+            const muxxx::IndexRange& frameIndexRange) const;
 
   protected:
     explicit CachingReaderChunk(
-            mixxx::SampleBuffer::WritableSlice sampleBuffer);
+            muxxx::SampleBuffer::WritableSlice sampleBuffer);
     virtual ~CachingReaderChunk() = default;
 
     void init(SINT index);
@@ -87,8 +87,8 @@ public:
 
     // The worker thread will fill the sample buffer and
     // set the corresponding frame index range.
-    mixxx::SampleBuffer::WritableSlice m_sampleBuffer;
-    mixxx::ReadableSampleFrames m_bufferedSampleFrames;
+    muxxx::SampleBuffer::WritableSlice m_sampleBuffer;
+    muxxx::ReadableSampleFrames m_bufferedSampleFrames;
 };
 
 // This derived class is only accessible for the cache as the owner,
@@ -97,7 +97,7 @@ public:
 class CachingReaderChunkForOwner: public CachingReaderChunk {
 public:
   explicit CachingReaderChunkForOwner(
-          mixxx::SampleBuffer::WritableSlice sampleBuffer);
+          muxxx::SampleBuffer::WritableSlice sampleBuffer);
   ~CachingReaderChunkForOwner() override = default;
 
   void init(SINT index);

@@ -79,5 +79,5 @@ class RingDelayBuffer final {
     // Position of next writable element.
     SINT m_writePos;
     // Ring delay buffer.
-    mixxx::SampleBuffer m_buffer;
+    muxxx::SampleBuffer m_buffer;
 };

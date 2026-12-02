@@ -22,12 +22,12 @@ class Library;
 class SoundManager;
 class VinylControlManager;
 
-namespace mixxx {
+namespace muxxx {
 class ScreensaverManager;
 namespace skin {
 class SkinLoader;
 } // namespace skin
-} // namespace mixxx
+} // namespace muxxx
 
 class DlgPreferences : public QDialog, public Ui::DlgPreferencesDlg {
     Q_OBJECT
@@ -46,8 +46,8 @@ class DlgPreferences : public QDialog, public Ui::DlgPreferencesDlg {
     };
 
     DlgPreferences(
-            std::shared_ptr<mixxx::ScreensaverManager> pScreensaverManager,
-            std::shared_ptr<mixxx::skin::SkinLoader> pSkinLoader,
+            std::shared_ptr<muxxx::ScreensaverManager> pScreensaverManager,
+            std::shared_ptr<muxxx::skin::SkinLoader> pSkinLoader,
             std::shared_ptr<SoundManager> pSoundManager,
             std::shared_ptr<ControllerManager> pControllerManager,
             std::shared_ptr<VinylControlManager> pVCManager,
@@ -67,7 +67,7 @@ class DlgPreferences : public QDialog, public Ui::DlgPreferencesDlg {
   public slots:
     void changePage(QTreeWidgetItem* pCurrent, QTreeWidgetItem* pPrevious);
     void showSoundHardwarePage(
-            std::optional<mixxx::preferences::SoundHardwareTab> tab =
+            std::optional<muxxx::preferences::SoundHardwareTab> tab =
                     std::nullopt);
     void showSoundHardwareInputPage();
     void slotButtonPressed(QAbstractButton* pButton);
@@ -83,7 +83,7 @@ class DlgPreferences : public QDialog, public Ui::DlgPreferencesDlg {
     void resetToDefaults();
 
     void reloadUserInterface();
-    void tooltipModeChanged(mixxx::preferences::Tooltips tooltipMode);
+    void tooltipModeChanged(muxxx::preferences::Tooltips tooltipMode);
     void menuBarAutoHideChanged();
 
   protected:

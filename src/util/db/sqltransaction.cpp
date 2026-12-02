@@ -6,7 +6,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("SqlTransaction");
+const muxxx::Logger kLogger("SqlTransaction");
 
 inline
 bool beginTransaction(QSqlDatabase database) {

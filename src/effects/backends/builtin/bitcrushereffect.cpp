@@ -6,7 +6,7 @@
 
 // static
 QString BitCrusherEffect::getId() {
-    return "org.mixxx.effects.bitcrusher";
+    return "org.muxxx.effects.bitcrusher";
 }
 
 // static
@@ -15,7 +15,7 @@ EffectManifestPointer BitCrusherEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Bitcrusher"));
     pManifest->setShortName(QObject::tr("Bitcrusher"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr(
             "Adds noise by the reducing the bit depth and sample rate"));
@@ -62,7 +62,7 @@ void BitCrusherEffect::processChannel(
         BitCrusherGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);
@@ -99,7 +99,7 @@ void BitCrusherEffect::processChannel(
                                          0.5f) /
                         scale / gainCorrection;
             } else {
-                // Mixxx float has 24 bit depth, Audio CDs are 16 bit
+                // Muxxx float has 24 bit depth, Audio CDs are 16 bit
                 // here we do not change the depth
                 pState->hold_l = pInput[i];
                 pState->hold_r = pInput[i + 1];

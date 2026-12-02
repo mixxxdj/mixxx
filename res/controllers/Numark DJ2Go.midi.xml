@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-	<MixxxMIDIPreset schemaVersion="1" mixxxVersion="1.11.0 beta">
+	<MuxxxMIDIPreset schemaVersion="1" muxxxVersion="1.11.0 beta">
 		<info>
 			<name>Numark DJ2Go</name>
 			<author>Alimantado, mod by Coval</author>
@@ -406,4 +406,4 @@
 			</controls>
 			<outputs></outputs>
     		</controller>
-	</MixxxMIDIPreset>
+	</MuxxxMIDIPreset>

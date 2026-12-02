@@ -27,10 +27,10 @@
     <string>@MACOS_BUNDLE_SHORTVERSION@</string>
 
     <key>NSHumanReadableCopyright</key>
-    <string>Copyright © 2001-@MIXXX_YEAR@ Mixxx Development Team</string>
+    <string>Copyright © 2001-@MUXXX_YEAR@ Muxxx Development Team</string>
 
     <key>NSMicrophoneUsageDescription</key>
-    <string>Mixxx requires microphone access for microphone and vinyl input.</string>
+    <string>Muxxx requires microphone access for microphone and vinyl input.</string>
 
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>

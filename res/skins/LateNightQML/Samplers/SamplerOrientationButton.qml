@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../LateNightTheme"
 
@@ -30,7 +30,7 @@ Item {
 
         onClicked: orientationControl.value = (Math.round(orientationControl.value) + 1) % 3
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: orientationControl
 
         group: root.group

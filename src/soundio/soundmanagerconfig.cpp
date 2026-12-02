@@ -88,7 +88,7 @@ bool SoundManagerConfig::readFromDisk() {
         return false;
     }
 
-    setSampleRate(mixxx::audio::SampleRate(
+    setSampleRate(muxxx::audio::SampleRate(
             rootElement.attribute(xmlAttributeSampleRate, "0").toUInt()));
     // audioBufferSizeIndex is refereed as "latency" in the config file
     setAudioBufferSizeIndex(rootElement.attribute(xmlAttributeBufferSize, "0").toUInt());
@@ -131,7 +131,7 @@ bool SoundManagerConfig::validateDevices() {
             continue;
         }
 
-        // TODO: remove this ugly hack after Mixxx 2.2.3 is released
+        // TODO: remove this ugly hack after Muxxx 2.2.3 is released
         QRegularExpressionMatch match = kLegacyFormatRegex.match(deviceIdFromFile.name);
         if (match.hasMatch()) {
             deviceIdFromFile.name = match.captured(3);
@@ -158,7 +158,7 @@ bool SoundManagerConfig::validateDevices() {
         } else if (devicesMatchingByName == 1) {
             // There is only one device with this name, so it is unambiguous
             // which it is. Neither the alsaHwDevice nor deviceIndex are
-            // very reliable as persistent identifiers across restarts of Mixxx.
+            // very reliable as persistent identifiers across restarts of Muxxx.
             // Set deviceIdFromFile's alsaHwDevice and deviceIndex to match
             // the hardwareDeviceId so operator== works for SoundDeviceId.
             for (const auto& soundDevice : soundDevices) {
@@ -173,7 +173,7 @@ bool SoundManagerConfig::validateDevices() {
             // listed in the configuration file using only the name.
             if (!deviceIdFromFile.alsaHwDevice.isEmpty()) {
                 // If using ALSA, attempt to match based on the ALSA device name.
-                // This is reliable between restarts of Mixxx until the user
+                // This is reliable between restarts of Muxxx until the user
                 // unplugs an audio interface or restarts Linux.
                 // NOTE(Be): I am not sure if there is a way to assign a
                 // persistent ALSA device name across restarts of Linux for
@@ -326,11 +326,11 @@ bool SoundManagerConfig::checkAPI() {
     return true;
 }
 
-mixxx::audio::SampleRate SoundManagerConfig::getSampleRate() const {
+muxxx::audio::SampleRate SoundManagerConfig::getSampleRate() const {
     return m_sampleRate;
 }
 
-void SoundManagerConfig::setSampleRate(mixxx::audio::SampleRate sampleRate) {
+void SoundManagerConfig::setSampleRate(muxxx::audio::SampleRate sampleRate) {
     // making sure we don't divide by zero elsewhere
     m_sampleRate = sampleRate.isValid() ? sampleRate : kFallbackSampleRate;
 }
@@ -559,7 +559,7 @@ void SoundManagerConfig::loadDefaults(SoundManager* soundManager, unsigned int f
         }
     }
 
-    mixxx::audio::SampleRate defaultSampleRate = kFallbackSampleRate;
+    muxxx::audio::SampleRate defaultSampleRate = kFallbackSampleRate;
     if (flags & SoundManagerConfig::DEVICES) {
         clearOutputs();
         clearInputs();
@@ -592,14 +592,14 @@ void SoundManagerConfig::loadDefaults(SoundManager* soundManager, unsigned int f
         if (pMainDevice) {
             AudioOutput mainOut(AudioPathType::Main,
                     0,
-                    mixxx::audio::ChannelCount::stereo(),
+                    muxxx::audio::ChannelCount::stereo(),
                     0);
             addOutput(pMainDevice->getDeviceId(), mainOut);
             defaultSampleRate = pMainDevice->getDefaultSampleRate();
         }
     }
     if (flags & SoundManagerConfig::OTHER) {
-        QList<mixxx::audio::SampleRate> sampleRates = soundManager->getSampleRates(m_api);
+        QList<muxxx::audio::SampleRate> sampleRates = soundManager->getSampleRates(m_api);
         if (sampleRates.contains(defaultSampleRate)) {
             m_sampleRate = defaultSampleRate;
         } else if (sampleRates.contains(kFallbackSampleRate)) {

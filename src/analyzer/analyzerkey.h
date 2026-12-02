@@ -15,12 +15,12 @@ class AnalyzerKey : public Analyzer {
     explicit AnalyzerKey(const KeyDetectionSettings& keySettings);
     ~AnalyzerKey() override = default;
 
-    static QList<mixxx::AnalyzerPluginInfo> availablePlugins();
-    static mixxx::AnalyzerPluginInfo defaultPlugin();
+    static QList<muxxx::AnalyzerPluginInfo> availablePlugins();
+    static muxxx::AnalyzerPluginInfo defaultPlugin();
 
     bool initialize(const AnalyzerTrack& track,
-            mixxx::audio::SampleRate sampleRate,
-            mixxx::audio::ChannelCount channelCount,
+            muxxx::audio::SampleRate sampleRate,
+            muxxx::audio::ChannelCount channelCount,
             SINT frameLength) override;
     bool processSamples(const CSAMPLE* pIn, SINT count) override;
     void storeResults(TrackPointer tio) override;
@@ -33,10 +33,10 @@ class AnalyzerKey : public Analyzer {
     bool shouldAnalyze(TrackPointer tio) const;
 
     KeyDetectionSettings m_keySettings;
-    std::unique_ptr<mixxx::AnalyzerKeyPlugin> m_pPlugin;
+    std::unique_ptr<muxxx::AnalyzerKeyPlugin> m_pPlugin;
     QString m_pluginId;
-    mixxx::audio::SampleRate m_sampleRate;
-    mixxx::audio::ChannelCount m_channelCount;
+    muxxx::audio::SampleRate m_sampleRate;
+    muxxx::audio::ChannelCount m_channelCount;
     SINT m_totalFrames;
     SINT m_maxFramesToProcess;
     SINT m_currentFrame;

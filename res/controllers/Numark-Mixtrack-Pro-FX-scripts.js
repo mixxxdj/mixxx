@@ -2,11 +2,11 @@ var MixtrackProFX = {};
 
 // pitch ranges
 // add/remove/modify steps to your liking
-// default step must be set in Mixxx settings
+// default step must be set in Muxxx settings
 // setting is stored per deck in pitchRange.currentRangeIdx
 MixtrackProFX.pitchRanges = [0.08, 0.16, 1];
 
-// whether the corresponding Mixxx option is enabled
+// whether the corresponding Muxxx option is enabled
 // (Settings -> Preferences -> Waveforms -> Synchronize zoom level across all waveforms)
 MixtrackProFX.waveformsSynced = true;
 
@@ -45,7 +45,7 @@ MixtrackProFX.beatJumpValues = [
     "0.5_",
     "1_",
     "2_",
-    "", // "beatjump_forward"/"beatjump_backward" - jump by the value selected in Mixxx GUI (4 by default)
+    "", // "beatjump_forward"/"beatjump_backward" - jump by the value selected in Muxxx GUI (4 by default)
     "8_"
 ];
 
@@ -125,7 +125,7 @@ MixtrackProFX.unshift = function() {
 
 // TODO in 2.3 it is not possible to "properly" map the FX selection buttons.
 // this should be done with load_preset and QuickEffects instead (when effect
-// chain preset saving/loading is available in Mixxx)
+// chain preset saving/loading is available in Muxxx)
 MixtrackProFX.EffectUnit = function(deckNumber) {
     // switch values are:
     // 0 - switch in the middle
@@ -712,7 +712,7 @@ MixtrackProFX.Browse = function() {
                 direction = (value > 0x40) ? "up" : "down";
                 engine.setParameter("[Channel1]", "waveform_zoom_" + direction, 1);
 
-                // need to zoom both channels if waveform sync is disabled in Mixxx settings.
+                // need to zoom both channels if waveform sync is disabled in Muxxx settings.
                 // and when it's enabled then no need to zoom 2nd channel, as it will cause
                 // the zoom to jump 2 levels at once
                 if (!MixtrackProFX.waveformsSynced) {

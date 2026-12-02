@@ -8,7 +8,7 @@
 #include "qmltrackproxy.h"
 #include "track/track.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlPlayerProxy::QmlPlayerProxy(BaseTrackPlayer* pTrackPlayer, QObject* parent)
@@ -40,7 +40,7 @@ void QmlPlayerProxy::loadTrack(QmlTrackProxy* track, bool play) {
     }
     emit loadTrackRequested(track->internal(),
 #ifdef __STEM__
-            mixxx::StemChannel::All,
+            muxxx::StemChannel::All,
 #endif
             play);
 }
@@ -142,4 +142,4 @@ void QmlPlayerProxy::setAnalyzerProgress(AnalyzerProgress analyzerProgress) {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

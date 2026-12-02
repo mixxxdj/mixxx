@@ -4,7 +4,7 @@
 #include "track/tracknumbers.h"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -357,4 +357,4 @@ bool exportTrackMetadataIntoTag(TagLib::APE::Tag* pTag, const TrackMetadata& tra
 
 } // namespace taglib
 
-} // namespace mixxx
+} // namespace muxxx

@@ -2972,7 +2972,7 @@ var NLMK2 = (function () {
 
 	const conf = {
 	  theme: {
-	    // color to use when mixxx doesn't report a color for the control
+	    // color to use when muxxx doesn't report a color for the control
 	    // only used for RGB LEDs
 	    fallbackHotcueColor: [127, 127, 127],
 	    fallbackTrackColor: [127, 127, 127]
@@ -4830,7 +4830,7 @@ var NLMK2 = (function () {
 	}
 
 	const midiCallbackPrefix = '__midi';
-	// mixxx currently doesn't support custom names for sysex callback handlers, see https://github.com/mixxxdj/mixxx/issues/11536
+	// muxxx currently doesn't support custom names for sysex callback handlers, see https://github.com/mixxxdj/mixxx/issues/11536
 	const sysexCallbackPrefix = 'incomingData';
 	class MidiDevice extends Component {
 	  constructor(...args) {

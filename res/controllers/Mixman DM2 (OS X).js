@@ -23,7 +23,7 @@ DM2.button2deck =  {  "1" : 1,
                      "26" : 1  // Left  rate_perm_down_small
 };
 
-DM2.button2mixxx = { "30" : "filterHighKill", // Left
+DM2.button2muxxx = { "30" : "filterHighKill", // Left
                      "29" : "filterMidKill",  // Left
                      "28" : "filterLowKill",  // Left
                      "16" : "filterHighKill", // Right
@@ -53,7 +53,7 @@ DM2.cc2deck =      {  "3" : 1, // Left  filterHighKill
                      "14" : 2  // Right rate
 };
 
-DM2.cc2mixxx =    {   "3" : "filterHigh", // Left
+DM2.cc2muxxx =    {   "3" : "filterHigh", // Left
                       "4" : "filterHigh", // Right
                       "5" : "filterMid",  // Left
                       "6" : "filterMid",  // Right
@@ -143,15 +143,15 @@ DM2.filter = function (channel, control, value, status) {
 	if( value >= 64 )
 		value = value - 128;
 
-	var f = engine.getValue( "[Channel" + deck + "]", DM2.cc2mixxx[control] );
+	var f = engine.getValue( "[Channel" + deck + "]", DM2.cc2muxxx[control] );
 	f += value / 256;
 	if( f > 4.0 )
 		f = 4.0;
 	else if( f < 0.0 )
 		f = 0.0;
 
-// 	print( "setting [Channel" + deck + "] " + DM2.cc2mixxx[control] + " to " + f );
-	engine.setValue( "[Channel" + deck + "]", DM2.cc2mixxx[control], f );
+// 	print( "setting [Channel" + deck + "] " + DM2.cc2muxxx[control] + " to " + f );
+	engine.setValue( "[Channel" + deck + "]", DM2.cc2muxxx[control], f );
 	DM2.filter_active = 1;
 }
 
@@ -161,14 +161,14 @@ DM2.volume = function (channel, control, value, status) {
 	if( value >= 64 )
 		value = value - 128;
 
-	var f = engine.getValue( "[Channel" + deck + "]", DM2.cc2mixxx[control] );
+	var f = engine.getValue( "[Channel" + deck + "]", DM2.cc2muxxx[control] );
 	f += value / 512;
 	if( f > 1.0 )
 		f = 1.0;
 	else if( f < 0.0 )
 		f = 0.0;
 
-	engine.setValue( "[Channel" + deck + "]", DM2.cc2mixxx[control], f );
+	engine.setValue( "[Channel" + deck + "]", DM2.cc2muxxx[control], f );
 	DM2.filter_active = 1;
 }
 
@@ -178,14 +178,14 @@ DM2.rate = function (channel, control, value, status) {
 	if( value >= 64 )
 		value = value - 128;
 
-	var f = engine.getValue( "[Channel" + deck + "]", DM2.cc2mixxx[control] );
+	var f = engine.getValue( "[Channel" + deck + "]", DM2.cc2muxxx[control] );
 	f += value / 8192;
 	if( f > 1.0 )
 		f = 1.0;
 	else if( f < -1.0 )
 		f = -1.0;
 
-	engine.setValue( "[Channel" + deck + "]", DM2.cc2mixxx[control], f );
+	engine.setValue( "[Channel" + deck + "]", DM2.cc2muxxx[control], f );
 	DM2.filter_active = 1;
 }
 
@@ -196,12 +196,12 @@ DM2.filterKill = function( channel, control, value, status )
 		DM2.filter_active = 0;
 	else
 	{
-		print( "setting: " + DM2.button2mixxx[control] + " = " + ( ~ engine.getValue( "[Channel" + DM2.button2deck[control] + "]",
-				DM2.button2mixxx[control] ) & 1 ) );
+		print( "setting: " + DM2.button2muxxx[control] + " = " + ( ~ engine.getValue( "[Channel" + DM2.button2deck[control] + "]",
+				DM2.button2muxxx[control] ) & 1 ) );
 		engine.setValue( "[Channel" + DM2.button2deck[control] + "]",
-			DM2.button2mixxx[control],
+			DM2.button2muxxx[control],
 			( ~ engine.getValue( "[Channel" + DM2.button2deck[control] + "]",
-				DM2.button2mixxx[control] ) & 1 ) );
+				DM2.button2muxxx[control] ) & 1 ) );
 	}
 }
 
@@ -214,12 +214,12 @@ DM2.trigger = function( channel, control, value, status )
 		DM2.filter_active = 0;
 	else
 	{
-		var f = engine.getValue( "[Channel" + DM2.button2deck[control] + "]", DM2.button2mixxx[control] );
+		var f = engine.getValue( "[Channel" + DM2.button2deck[control] + "]", DM2.button2muxxx[control] );
 		engine.setValue( "[Channel" + DM2.button2deck[control] + "]",
-			DM2.button2mixxx[control], 1 );
+			DM2.button2muxxx[control], 1 );
 		var i;
 		for( i = 0; i < 10000; i++ ) ;
 		engine.setValue( "[Channel" + DM2.button2deck[control] + "]",
-			DM2.button2mixxx[control], 0 );
+			DM2.button2muxxx[control], 0 );
 	}
 }

@@ -1,6 +1,6 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
-Mixxx.ControlProxy {
+Muxxx.ControlProxy {
 
     enum WidgetKind {
         None,

@@ -8,7 +8,7 @@
 #include "util/optional.h"
 #include "util/types.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // A half-open, directed range of indices with limited mutability.
 class IndexRange final: private std::pair<SINT, SINT> {
@@ -180,4 +180,4 @@ std::ostream& operator<<(std::ostream& os, IndexRange arg);
 QDebug operator<<(QDebug dbg, IndexRange arg);
 
 
-} // namespace mixxx
+} // namespace muxxx

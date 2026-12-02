@@ -19,7 +19,7 @@
 #include "util/assert.h"
 #include "util/parented_ptr.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 namespace {
 const QHash<int, QByteArray> kRoleNames = {
@@ -229,4 +229,4 @@ void QmlLibraryTrackListModel::sort(int column, Qt::SortOrder order) {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

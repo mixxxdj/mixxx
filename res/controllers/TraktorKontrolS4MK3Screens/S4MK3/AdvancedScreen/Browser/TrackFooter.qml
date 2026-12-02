@@ -1,6 +1,6 @@
 import QtQuick 2.15
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 import '../Defines' as Defines
 import '../Defines' as Defines

@@ -3,7 +3,7 @@
 #endif
 
 #include "errordialoghandler.h"
-#include "mixxxtest.h"
+#include "muxxxtest.h"
 #include "util/logging.h"
 
 int main(int argc, char **argv) {
@@ -22,13 +22,13 @@ int main(int argc, char **argv) {
             run_benchmarks = true;
             break;
         } else if (strcmp(argv[i], "--trace") == 0) {
-            mixxx::Logging::setLogLevel(mixxx::LogLevel::Trace);
+            muxxx::Logging::setLogLevel(muxxx::LogLevel::Trace);
         }
     }
 
     if (run_benchmarks) {
         benchmark::Initialize(&argc, argv);
-        MixxxTest::ApplicationScope applicationScope(argc, argv);
+        MuxxxTest::ApplicationScope applicationScope(argc, argv);
         benchmark::RunSpecifiedBenchmarks();
         return 0;
     }
@@ -36,6 +36,6 @@ int main(int argc, char **argv) {
     // Otherwise, run the test suite:
 #endif
     testing::InitGoogleTest(&argc, argv);
-    MixxxTest::ApplicationScope applicationScope(argc, argv);
+    MuxxxTest::ApplicationScope applicationScope(argc, argv);
     return RUN_ALL_TESTS();
 }

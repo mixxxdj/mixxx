@@ -36,7 +36,7 @@ TraktorTrackModel::TraktorTrackModel(QObject* parent,
                                      TrackCollectionManager* pTrackCollectionManager,
                                      QSharedPointer<BaseTrackCache> trackSource)
         : BaseExternalTrackModel(parent, pTrackCollectionManager,
-                                 "mixxx.db.model.traktor_tablemodel",
+                                 "muxxx.db.model.traktor_tablemodel",
                                  "traktor_library",
                                  trackSource) {
 }
@@ -52,7 +52,7 @@ TraktorPlaylistModel::TraktorPlaylistModel(QObject* parent,
                                            TrackCollectionManager* pTrackCollectionManager,
                                            QSharedPointer<BaseTrackCache> trackSource)
         : BaseExternalPlaylistModel(parent, pTrackCollectionManager,
-                                    "mixxx.db.model.traktor.playlistmodel",
+                                    "muxxx.db.model.traktor.playlistmodel",
                                     "traktor_playlists",
                                     "traktor_playlist_tracks",
                                     trackSource) {
@@ -175,12 +175,12 @@ void TraktorFeature::activate() {
         m_isActivated =  true;
 
         SettingsDAO settings(m_pTrackCollection->database());
-        QString dbFile(settings.getValue("mixxx.traktorfeature.dbpath"));
+        QString dbFile(settings.getValue("muxxx.traktorfeature.dbpath"));
 
         bool hasValidDbFile = false;
 
         if (!dbFile.isEmpty()) {
-            mixxx::FileInfo dbFileInfo(dbFile);
+            muxxx::FileInfo dbFileInfo(dbFile);
 #if defined(Q_OS_MACOS)
             if (Sandbox::enabled() && Sandbox::canAccess(&dbFileInfo) &&
                     dbFileInfo.checkFileExists()) {
@@ -194,7 +194,7 @@ void TraktorFeature::activate() {
 
         if (!hasValidDbFile) {
             dbFile = getTraktorMusicDatabase();
-            mixxx::FileInfo dbFileInfo(dbFile);
+            muxxx::FileInfo dbFileInfo(dbFile);
 
 #if defined(Q_OS_MACOS)
             if (Sandbox::enabled()) {
@@ -209,13 +209,13 @@ void TraktorFeature::activate() {
                             return;
                         }
                         dbFile = newDbFile;
-                        mixxx::FileInfo newFileInfo(dbFile);
+                        muxxx::FileInfo newFileInfo(dbFile);
                         Sandbox::createSecurityToken(&newFileInfo);
                     }
                 }
             }
 #endif
-            settings.setValue("mixxx.traktorfeature.dbpath", dbFile);
+            settings.setValue("muxxx.traktorfeature.dbpath", dbFile);
         }
 
         // Let a worker thread do the XML parsing
@@ -271,7 +271,7 @@ TreeItem* TraktorFeature::importLibrary(const QString& file) {
                   ":rating,:key)");
 
     //Parse Trakor XML file using SAX (for performance)
-    mixxx::FileInfo fileInfo(file);
+    muxxx::FileInfo fileInfo(file);
     QFile traktor_file(file);
     if (!Sandbox::askForAccess(&fileInfo) || !traktor_file.open(QIODevice::ReadOnly)) {
         qDebug() << "Cannot open Traktor music collection: " << traktor_file.errorString();
@@ -670,7 +670,7 @@ QString TraktorFeature::getTraktorMusicDatabase() {
 
     //Iterate over the subfolders
     QFileInfoList list = ni_directory.entryInfoList();
-    QMap<mixxx::SemanticVersion, QString> installed_ts_map;
+    QMap<muxxx::SemanticVersion, QString> installed_ts_map;
 
     for (int i = 0; i < list.size(); ++i) {
         QFileInfo fileInfo = list.at(i);
@@ -678,12 +678,12 @@ QString TraktorFeature::getTraktorMusicDatabase() {
 
         if (folder_name == "Traktor") {
             //We found a Traktor 1 installation
-            installed_ts_map.insert(mixxx::SemanticVersion(1, 0, 0), fileInfo.absoluteFilePath());
+            installed_ts_map.insert(muxxx::SemanticVersion(1, 0, 0), fileInfo.absoluteFilePath());
             continue;
         }
         if (folder_name.contains("Traktor")) {
             qDebug() << "Found " << folder_name;
-            auto semver = mixxx::SemanticVersion(folder_name);
+            auto semver = muxxx::SemanticVersion(folder_name);
             if (semver.isValid()) {
                 installed_ts_map.insert(semver, fileInfo.absoluteFilePath());
             }
@@ -693,7 +693,7 @@ QString TraktorFeature::getTraktorMusicDatabase() {
     if (installed_ts_map.isEmpty()) {
         musicFolder = QDir::homePath() + "/collection.nml";
     } else { //Select the folder with the highest version as default Traktor folder
-        QList<mixxx::SemanticVersion> versions = installed_ts_map.keys();
+        QList<muxxx::SemanticVersion> versions = installed_ts_map.keys();
         std::sort(versions.begin(), versions.end());
         musicFolder = installed_ts_map.value(versions.last()) + "/collection.nml";
     }

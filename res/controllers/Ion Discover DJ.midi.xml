@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset mixxxVersion="1.8.0+" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="1.8.0+" schemaVersion="1">
     <info>
         <name>Ion Discover DJ</name>
         <author>Rick Prokup</author>
-        <description>This preset provides functionality for the Ion Discover DJ controller for Mixxx</description>
+        <description>This preset provides functionality for the Ion Discover DJ controller for Muxxx</description>
         <forums>http://www.mixxx.org/forums/viewtopic.php?f=7&amp;t=939</forums>
         <manual>ion_discover_dj</manual>
     </info>
@@ -442,4 +442,4 @@
         </controls>
         <outputs/>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 import QtQuick.Layouts 1.12
 import "Theme"
@@ -10,7 +10,7 @@ Rectangle {
     id: root
 
     property var currentTrack: deckPlayer.currentTrack
-    property var deckPlayer: Mixxx.PlayerManager.getPlayer(group)
+    property var deckPlayer: Muxxx.PlayerManager.getPlayer(group)
     property int fxUnitCount: 4
     required property string group
     property int hotcueCount: 8
@@ -28,7 +28,7 @@ Rectangle {
     Drag.dragType: Drag.Automatic
     Drag.mimeData: {
         let data = {
-            "mixxx/player": root.group
+            "muxxx/player": root.group
         };
         const trackLocationUrl = root.currentTrack?.trackLocationUrl;
         if (trackLocationUrl)
@@ -262,37 +262,37 @@ Rectangle {
             }
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedControl
 
         group: root.group
         key: "track_loaded"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: visualBpmControl
 
         group: root.group
         key: "visual_bpm"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: playControl
 
         group: root.group
         key: "play"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: playLatchedControl
 
         group: root.group
         key: "play_latched"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: cueDefaultControl
 
         group: root.group
         key: "cue_default"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: ejectControl
 
         group: root.group
@@ -306,7 +306,7 @@ Rectangle {
                 ejectControl.trigger();
         }
     }
-    Mixxx.PlayerDropArea {
+    Muxxx.PlayerDropArea {
         anchors.fill: parent
         group: root.group
     }

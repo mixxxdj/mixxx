@@ -1,5 +1,5 @@
 import ".." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../Theme"
 
@@ -25,13 +25,13 @@ Skin.Button {
 
         onTapped: focusedEffectControl.value = 0
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: focusedEffectControl
 
         group: root.effectUnitGroup
         key: "focused_effect"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showFocusControl
 
         group: root.effectUnitGroup

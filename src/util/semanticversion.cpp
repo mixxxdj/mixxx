@@ -13,7 +13,7 @@ QRegularExpression regex(
 
 } // anonymous namespace
 
-namespace mixxx {
+namespace muxxx {
 
 SemanticVersion::SemanticVersion(const QString& versionString)
         : SemanticVersion() {
@@ -25,4 +25,4 @@ SemanticVersion::SemanticVersion(const QString& versionString)
     }
 }
 
-} // namespace mixxx
+} // namespace muxxx

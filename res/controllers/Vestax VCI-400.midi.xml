@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset mixxxVersion="1.10.0+" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="1.10.0+" schemaVersion="1">
     <info>
         <name>Vestax VCI-400</name>
         <author>Owen Williams, Tobias Rafreider</author>
@@ -2385,4 +2385,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

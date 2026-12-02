@@ -7,7 +7,7 @@
 #include "moc_libraryexporter.cpp"
 #include "util/parented_ptr.h"
 
-namespace mixxx {
+namespace muxxx {
 
 LibraryExporter::LibraryExporter(QWidget* parent,
         UserSettingsPointer pConfig,
@@ -50,7 +50,7 @@ void LibraryExporter::beginEnginePrimeExport(
 
     // TODO(XXX) The conclusion of the export (succeeded/failed) could be better
     //  presented as a user notification, rather than using a message box, if
-    //  such functionality is added to Mixxx.
+    //  such functionality is added to Muxxx.
     connect(pJobThread,
             &EnginePrimeExportJob::completed,
             this,
@@ -90,4 +90,4 @@ void LibraryExporter::beginEnginePrimeExport(
     pJobThread->start();
 }
 
-} // namespace mixxx
+} // namespace muxxx

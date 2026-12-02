@@ -13,7 +13,7 @@
 #include "coreservices.h"
 #include "qml/qmllibraryproxy.h"
 #include "qml/qmltrackproxy.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "track/beats.h"
 #include "track/track.h"
 #include "util/cmdlineargs.h"
@@ -34,7 +34,7 @@ class RejectFileDialogs final : public QObject {
 };
 
 void writeTestProfile(const QString& settingsPath) {
-    auto settings = UserSettingsPointer(new UserSettings(settingsPath + "mixxx.cfg"));
+    auto settings = UserSettingsPointer(new UserSettings(settingsPath + "muxxx.cfg"));
     settings->setValue(ConfigKey("[Config]", "Version"), VersionStore::FUTURE_UNSTABLE);
     settings->save();
 
@@ -43,7 +43,7 @@ void writeTestProfile(const QString& settingsPath) {
     ASSERT_GT(soundConfig.write("<SoundManagerConfig api=\"None\"/>\n"), 0);
 }
 
-class QmlLibraryProxyTest : public MixxxTest {
+class QmlLibraryProxyTest : public MuxxxTest {
   protected:
     void SetUp() override {
         m_previousArgs = CmdlineArgs::Instance();
@@ -58,11 +58,11 @@ class QmlLibraryProxyTest : public MixxxTest {
 
         m_rejectFileDialogs = std::make_unique<RejectFileDialogs>();
         application()->installEventFilter(m_rejectFileDialogs.get());
-        m_coreServices = std::make_shared<mixxx::CoreServices>(args, application());
+        m_coreServices = std::make_shared<muxxx::CoreServices>(args, application());
         m_coreServices->initialize();
         application()->removeEventFilter(m_rejectFileDialogs.get());
 
-        m_proxy = std::make_unique<mixxx::qml::QmlLibraryProxy>();
+        m_proxy = std::make_unique<muxxx::qml::QmlLibraryProxy>();
     }
 
     void TearDown() override {
@@ -83,79 +83,79 @@ class QmlLibraryProxyTest : public MixxxTest {
         ControlObject::set(configKey, value);
     }
 
-    std::unique_ptr<mixxx::qml::QmlLibraryProxy> m_proxy;
+    std::unique_ptr<muxxx::qml::QmlLibraryProxy> m_proxy;
 
   private:
     QTemporaryDir m_profile;
     CmdlineArgs m_previousArgs;
     std::unique_ptr<RejectFileDialogs> m_rejectFileDialogs;
-    std::shared_ptr<mixxx::CoreServices> m_coreServices;
+    std::shared_ptr<muxxx::CoreServices> m_coreServices;
     std::vector<std::unique_ptr<ControlObject>> m_testControls;
 };
 
 TEST_F(QmlLibraryProxyTest, DeckHotcueJumpDirectionMatchesLegacyRules) {
-    constexpr auto kSampleRate = mixxx::audio::SampleRate(8000);
-    constexpr auto kCuePosition = mixxx::audio::FramePos(10000);
+    constexpr auto kSampleRate = muxxx::audio::SampleRate(8000);
+    constexpr auto kCuePosition = muxxx::audio::FramePos(10000);
     const QString group = QStringLiteral("[Channel1]");
 
     auto pTrack = Track::newTemporary();
     pTrack->setAudioProperties(
-            mixxx::audio::ChannelCount(2),
+            muxxx::audio::ChannelCount(2),
             kSampleRate,
-            mixxx::audio::Bitrate(),
-            mixxx::Duration::fromSeconds(60));
-    ASSERT_TRUE(pTrack->trySetBeats(mixxx::Beats::fromConstTempo(
+            muxxx::audio::Bitrate(),
+            muxxx::Duration::fromSeconds(60));
+    ASSERT_TRUE(pTrack->trySetBeats(muxxx::Beats::fromConstTempo(
             kSampleRate,
-            mixxx::audio::kStartFramePos,
-            mixxx::Bpm(48.0))));
+            muxxx::audio::kStartFramePos,
+            muxxx::Bpm(48.0))));
 
     ASSERT_TRUE(pTrack->createAndAddCue(
-            mixxx::CueType::HotCue,
+            muxxx::CueType::HotCue,
             0,
             kCuePosition,
-            mixxx::audio::kInvalidFramePos));
+            muxxx::audio::kInvalidFramePos));
     ASSERT_TRUE(pTrack->createAndAddCue(
-            mixxx::CueType::Loop,
+            muxxx::CueType::Loop,
             1,
-            mixxx::audio::FramePos(20000),
-            mixxx::audio::FramePos(22000)));
+            muxxx::audio::FramePos(20000),
+            muxxx::audio::FramePos(22000)));
     ASSERT_TRUE(pTrack->createAndAddCue(
-            mixxx::CueType::Jump,
+            muxxx::CueType::Jump,
             2,
-            mixxx::audio::FramePos(22000),
-            mixxx::audio::FramePos(20000)));
+            muxxx::audio::FramePos(22000),
+            muxxx::audio::FramePos(20000)));
     ASSERT_TRUE(pTrack->createAndAddCue(
-            mixxx::CueType::Jump,
+            muxxx::CueType::Jump,
             3,
-            mixxx::audio::FramePos(20000),
-            mixxx::audio::FramePos(22000)));
+            muxxx::audio::FramePos(20000),
+            muxxx::audio::FramePos(22000)));
 
-    mixxx::qml::QmlTrackProxy trackProxy(pTrack);
+    muxxx::qml::QmlTrackProxy trackProxy(pTrack);
     setDeckControl(QStringLiteral("track_samples"), 40000.0);
     setDeckControl(QStringLiteral("quantize"), 0.0);
 
     setDeckControl(QStringLiteral("playposition"), 0.25);
-    EXPECT_EQ(mixxx::qml::QmlLibraryProxy::JumpDirection::Forward,
+    EXPECT_EQ(muxxx::qml::QmlLibraryProxy::JumpDirection::Forward,
             m_proxy->deckHotcueJumpDirection(&trackProxy, group, 1));
 
     setDeckControl(QStringLiteral("playposition"), 0.75);
-    EXPECT_EQ(mixxx::qml::QmlLibraryProxy::JumpDirection::Backward,
+    EXPECT_EQ(muxxx::qml::QmlLibraryProxy::JumpDirection::Backward,
             m_proxy->deckHotcueJumpDirection(&trackProxy, group, 1));
 
     setDeckControl(QStringLiteral("playposition"), 0.5025);
     setDeckControl(QStringLiteral("quantize"), 1.0);
-    EXPECT_EQ(mixxx::qml::QmlLibraryProxy::JumpDirection::Impossible,
+    EXPECT_EQ(muxxx::qml::QmlLibraryProxy::JumpDirection::Impossible,
             m_proxy->deckHotcueJumpDirection(&trackProxy, group, 1));
 
-    EXPECT_EQ(mixxx::qml::QmlLibraryProxy::JumpDirection::Forward,
+    EXPECT_EQ(muxxx::qml::QmlLibraryProxy::JumpDirection::Forward,
             m_proxy->deckHotcueJumpDirection(&trackProxy, group, 2));
-    EXPECT_EQ(mixxx::qml::QmlLibraryProxy::JumpDirection::Forward,
+    EXPECT_EQ(muxxx::qml::QmlLibraryProxy::JumpDirection::Forward,
             m_proxy->deckHotcueJumpDirection(&trackProxy, group, 3));
-    EXPECT_EQ(mixxx::qml::QmlLibraryProxy::JumpDirection::Backward,
+    EXPECT_EQ(muxxx::qml::QmlLibraryProxy::JumpDirection::Backward,
             m_proxy->deckHotcueJumpDirection(&trackProxy, group, 4));
-    EXPECT_EQ(mixxx::qml::QmlLibraryProxy::JumpDirection::Impossible,
+    EXPECT_EQ(muxxx::qml::QmlLibraryProxy::JumpDirection::Impossible,
             m_proxy->deckHotcueJumpDirection(&trackProxy, group, 0));
-    EXPECT_EQ(mixxx::qml::QmlLibraryProxy::JumpDirection::Impossible,
+    EXPECT_EQ(muxxx::qml::QmlLibraryProxy::JumpDirection::Impossible,
             m_proxy->deckHotcueJumpDirection(nullptr, group, 1));
 }
 

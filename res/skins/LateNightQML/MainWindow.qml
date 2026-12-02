@@ -7,7 +7,7 @@ import "Mixer" as LateNightMixer
 import "Samplers" as LateNightSamplers
 import "Toolbar" as LateNightToolbar
 import "Waveforms" as LateNightWaveforms
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -143,7 +143,7 @@ Item {
 
     // Declare the compact-meter setting before LayoutState so its initial
     // value is available when the effective layout is derived.
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showCompactVuMetersProxy
 
         group: "[Skin]"
@@ -206,7 +206,7 @@ Item {
     }
     Skin.LibraryScanSummaryDialog {
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[App]"
         key: "num_decks"
 
@@ -214,7 +214,7 @@ Item {
             value = root.numDecks;
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[App]"
         key: "num_samplers"
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxControllerPreset mixxxVersion="" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="" schemaVersion="1">
   <info>
     <name>DJ TechTools MIDI Fighter Spectra</name>
     <author>Sam Whited</author>
@@ -984,4 +984,4 @@
     </controls>
     <outputs/>
   </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

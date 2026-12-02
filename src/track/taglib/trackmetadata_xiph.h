@@ -4,7 +4,7 @@
 
 #include "track/taglib/trackmetadata_file.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace taglib {
 
@@ -32,4 +32,4 @@ bool exportTrackMetadataIntoTag(
 
 } // namespace taglib
 
-} // namespace mixxx
+} // namespace muxxx

@@ -87,7 +87,7 @@ var loopsize = [2, 4, 8, 16, 0.125, 0.25, 0.5, 1];
  ***********************************************************************
  *                           GPL v2 licence
  *                           --------------
- * Numark Mixtrack Pro 3 controller script 2.4 for Mixxx 2.1+
+ * Numark Mixtrack Pro 3 controller script 2.4 for Muxxx 2.1+
  * Copyright (C) 2016 Stéphane Morin
  *
  * This program is free software; you can redistribute it and/or
@@ -922,8 +922,8 @@ NumarkMixtrack3.initDeck = function(group, remove) {
     print("                initDeck " + group);
     print("");
 
-    // If "remove" = true, disconnect old deck's Mixxx controls from LEDs.
-    // We always connect new deck's Mixxx controls to LEDs
+    // If "remove" = true, disconnect old deck's Muxxx controls from LEDs.
+    // We always connect new deck's Muxxx controls to LEDs
     NumarkMixtrack3.connectDeckControls(group, remove);
 
     // Toggle LED that indicates which deck is being controlled
@@ -1848,7 +1848,7 @@ NumarkMixtrack3.EQKnob = function(channel, control, value, status, group) {
     var deck = NumarkMixtrack3.deckFromGroup(group);
     var decknum = deck.decknum;
     var focusedEffect = deck.getFocusedEffect();
-    var EQp = 4 - control; // convert control number to parameter number in mixxx
+    var EQp = 4 - control; // convert control number to parameter number in muxxx
     var FXp = control; // control number matches effect param order
 
     // default behavior is to control EQ

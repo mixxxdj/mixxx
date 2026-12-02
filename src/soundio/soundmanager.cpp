@@ -128,7 +128,7 @@ SoundManager::SoundManager(
 
     // Don't write config to disk, yet -- it may be reset to defaults in case
     // previously configured devices were not found.
-    // Write new config after MixxxMainWindow::noOutputDlg where the user has
+    // Write new config after MuxxxMainWindow::noOutputDlg where the user has
     // a chance to keep the previous sound config (exit).
 }
 
@@ -274,7 +274,7 @@ void SoundManager::completeDevicesClosing() {
         }
     }
 
-    // Indicate to the rest of Mixxx that sound is disconnected.
+    // Indicate to the rest of Muxxx that sound is disconnected.
     m_pControlObjectSoundStatusCO->set(SOUNDMANAGER_DISCONNECTED);
     emit devicesClosed();
 }
@@ -294,21 +294,21 @@ void SoundManager::clearDeviceList(bool sleepAfterClosing) {
     }
 }
 
-QList<mixxx::audio::SampleRate> SoundManager::getSampleRates(const QString& api) const {
-    QList<mixxx::audio::SampleRate> samplerates =
+QList<muxxx::audio::SampleRate> SoundManager::getSampleRates(const QString& api) const {
+    QList<muxxx::audio::SampleRate> samplerates =
             m_pEnumerator->getSampleRates(api == SoundManagerConfig::kAPIJack);
     if (!samplerates.empty()) {
         return samplerates;
     }
 
     return {
-            mixxx::audio::SampleRate(44100),
-            mixxx::audio::SampleRate(48000),
-            mixxx::audio::SampleRate(96000),
+            muxxx::audio::SampleRate(44100),
+            muxxx::audio::SampleRate(48000),
+            muxxx::audio::SampleRate(96000),
     };
 }
 
-QList<mixxx::audio::SampleRate> SoundManager::getSampleRates() const {
+QList<muxxx::audio::SampleRate> SoundManager::getSampleRates() const {
     return getSampleRates(m_config.getAPI());
 }
 
@@ -406,7 +406,7 @@ SoundDeviceStatus SoundManager::setupDevices() {
         if (pDevice->getDeviceId().name == kNetworkDeviceInternalName) {
             AudioOutput out(AudioPathType::RecordBroadcast,
                     0,
-                    mixxx::audio::ChannelCount::stereo(),
+                    muxxx::audio::ChannelCount::stereo(),
                     0);
             outputs.append(out);
             if (m_config.getForceNetworkClock() && !jackApiUsed()) {

@@ -158,7 +158,7 @@ void AutoDJCratesDAO::createAndConnectAutoDjCratesDatabase() {
                        .arg(LIBRARYTABLE_ID,                // %1
                                LIBRARYTABLE_TIMESPLAYED,    // %2
                                LIBRARYTABLE_LAST_PLAYED_AT, // %3
-                               LIBRARYTABLE_MIXXXDELETED,   // %4
+                               LIBRARYTABLE_MUXXXDELETED,   // %4
                                CRATETRACKSTABLE_TRACKID,    // %5
                                CRATETRACKSTABLE_CRATEID,    // %6
                                CRATETABLE_ID,               // %7
@@ -295,7 +295,7 @@ bool AutoDJCratesDAO::createActiveTracksView (bool a_bUseIgnoreTime) {
     //                 count * (
     //                     SELECT value
     //                     FROM settings WHERE
-    //                     name="mixxx.db.model.autodjcrates.active_percentage")
+    //                     name="muxxx.db.model.autodjcrates.active_percentage")
     //                 / 100) AS count
     //                 FROM (
     //                     SELECT COUNT(*) AS count
@@ -836,7 +836,7 @@ void AutoDJCratesDAO::updateAutoDjCrate(CrateId crateId) {
     // AND crate_tracks.track_id NOT IN (
     //     SELECT track_id FROM temp_autodj_crates)
     // AND crate_tracks.track_id = library.id
-    // AND library.mixxx_deleted = 0;
+    // AND library.muxxx_deleted = 0;
     oQuery.prepare(QString("INSERT INTO " AUTODJCRATES_TABLE " ("
             AUTODJCRATESTABLE_TRACKID ", " AUTODJCRATESTABLE_CRATEREFS ", "
             AUTODJCRATESTABLE_TIMESPLAYED ", " AUTODJCRATESTABLE_AUTODJREFS
@@ -849,7 +849,7 @@ void AutoDJCratesDAO::updateAutoDjCrate(CrateId crateId) {
             .arg(CRATETRACKSTABLE_TRACKID, // %1
                  CRATETRACKSTABLE_CRATEID, // %2
                  LIBRARYTABLE_ID, // %3
-                 LIBRARYTABLE_MIXXXDELETED)); // %4
+                 LIBRARYTABLE_MUXXXDELETED)); // %4
     oQuery.bindValue(":crate_id", crateId.toVariant());
     if (!oQuery.exec()) {
         LOG_FAILED_QUERY(oQuery);
@@ -954,9 +954,9 @@ void AutoDJCratesDAO::slotCrateTracksChanged(
         // The number of references to each track in the auto-DJ playlist isn't
         // set yet; it defaults to zero.
         // If no records were modified by this query (i.e. because the track's
-        // mixxx_deleted flag is set), then there's no reason to update the number
+        // muxxx_deleted flag is set), then there's no reason to update the number
         // of auto-DJ-playlist references to each track.
-        // INSERT INTO temp_autodj_crates (track_id, craterefs, timesplayed, autodjrefs) SELECT :track_id, 1, library.timesplayed, 0 FROM library WHERE :track_id = library.id AND library.mixxx_deleted = 0;
+        // INSERT INTO temp_autodj_crates (track_id, craterefs, timesplayed, autodjrefs) SELECT :track_id, 1, library.timesplayed, 0 FROM library WHERE :track_id = library.id AND library.muxxx_deleted = 0;
         oQuery.prepare(QString("INSERT INTO " AUTODJCRATES_TABLE " ("
                 AUTODJCRATESTABLE_TRACKID ", " AUTODJCRATESTABLE_CRATEREFS ", "
                 AUTODJCRATESTABLE_TIMESPLAYED ", " AUTODJCRATESTABLE_AUTODJREFS
@@ -965,7 +965,7 @@ void AutoDJCratesDAO::slotCrateTracksChanged(
                 ".%3 = 0")
                 .arg(LIBRARYTABLE_TIMESPLAYED, // %1
                      LIBRARYTABLE_ID, // %2
-                     LIBRARYTABLE_MIXXXDELETED)); // %3
+                     LIBRARYTABLE_MUXXXDELETED)); // %3
         oQuery.bindValue(":track_id_1", trackId.toVariant());
         oQuery.bindValue(":track_id_2", trackId.toVariant());
         if (!oQuery.exec()) {
@@ -1179,7 +1179,7 @@ TrackId AutoDJCratesDAO::getRandomTrackIdFromLibrary(int iPlaylistId) {
                    " AND location NOT IN ("
                    "     SELECT id FROM track_locations"
                    "     WHERE fs_deleted == 1 )"
-                   " AND mixxx_deleted != 1" );
+                   " AND muxxx_deleted != 1" );
     oQuery.bindValue(":id",iPlaylistId);
     if (!oQuery.exec()) {
         LOG_FAILED_QUERY(oQuery);
@@ -1239,7 +1239,7 @@ TrackId AutoDJCratesDAO::getRandomTrackIdFromLibrary(int iPlaylistId) {
                    " AND location NOT IN"
                    " ( SELECT id FROM track_locations"
                    " WHERE fs_deleted == 1 )"
-                   " AND mixxx_deleted != 1"
+                   " AND muxxx_deleted != 1"
                    " ORDER BY timesplayed"
                    " LIMIT 1"
                    " OFFSET :offset");

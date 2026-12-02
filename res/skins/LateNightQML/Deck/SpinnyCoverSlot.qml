@@ -1,15 +1,15 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 import "../LateNightTheme"
 
 Item {
     id: root
 
     readonly property var currentTrack: deckPlayer?.currentTrack
-    readonly property var deckPlayer: Mixxx.PlayerManager.getPlayer(root.group)
+    readonly property var deckPlayer: Muxxx.PlayerManager.getPlayer(root.group)
     required property string group
     readonly property bool isLoaded: deckPlayer?.isLoaded ?? false
     readonly property bool showSpinnyOrCover: SpinnyCoverState.showSpinnyOrCover
@@ -21,13 +21,13 @@ Item {
     // Maintain a 1:1 aspect ratio (square)
     width: height
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: vinylControlEnabledControl
 
         group: root.group
         key: "vinylcontrol_enabled"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: vinylSignalEnabledControl
 
         group: root.group
@@ -58,7 +58,7 @@ Item {
         }
 
         // Rotating Platter Indicator (Active when track is loaded)
-        MixxxControls.Spinny {
+        MuxxxControls.Spinny {
             id: spinnyIndicator
 
             anchors.fill: parent
@@ -94,7 +94,7 @@ Item {
             }
         }
 
-        Mixxx.VinylSignalQuality {
+        Muxxx.VinylSignalQuality {
             id: vinylSignalQuality
             anchors.fill: parent
             group: root.group

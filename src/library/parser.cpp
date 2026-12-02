@@ -40,7 +40,7 @@ QList<QString> Parser::parse(const QString& playlistFile) {
 
     QList<QString> existingLocations;
     for (const auto& location : allLocations) {
-        mixxx::FileInfo trackFile = Parser::playlistEntryToFileInfo(
+        muxxx::FileInfo trackFile = Parser::playlistEntryToFileInfo(
                 location, fileInfo.canonicalPath());
         if (trackFile.checkFileExists()) {
             existingLocations.append(trackFile.location());
@@ -135,19 +135,19 @@ bool Parser::isUtf8(const char* string) {
 }
 
 // static
-mixxx::FileInfo Parser::playlistEntryToFileInfo(
+muxxx::FileInfo Parser::playlistEntryToFileInfo(
         const QString& playlistEntry,
         const QString& basePath) {
     if (playlistEntry.startsWith("file:")) {
         // URLs are always absolute
-        return mixxx::FileInfo::fromQUrl(QUrl(playlistEntry));
+        return muxxx::FileInfo::fromQUrl(QUrl(playlistEntry));
     }
     auto filePath = QString(playlistEntry).replace('\\', '/');
-    auto trackFile = mixxx::FileInfo(filePath);
+    auto trackFile = muxxx::FileInfo(filePath);
     if (basePath.isEmpty() || trackFile.isAbsolute()) {
         return trackFile;
     } else {
         // Fallback: Relative to base path
-        return mixxx::FileInfo(QDir(basePath), filePath);
+        return muxxx::FileInfo(QDir(basePath), filePath);
     }
 }

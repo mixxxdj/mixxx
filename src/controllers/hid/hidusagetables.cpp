@@ -9,7 +9,7 @@ constexpr uint16_t kStartOfVendorDefinedUsagePageRange = 0xFF00;
 
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 
 namespace hid {
 
@@ -50,4 +50,4 @@ QString getUsageDescription(uint16_t usagePage, uint16_t usage) {
 
 } // namespace hid
 
-} // namespace mixxx
+} // namespace muxxx

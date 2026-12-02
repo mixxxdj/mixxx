@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../LateNightTheme"
 
@@ -127,13 +127,13 @@ Item {
             y: -(root.levelHeight * (1 - root.heldPeak))
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: levelControl
 
         group: root.group
         key: root.levelKey
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: peakIndicatorControl
 
         group: root.group

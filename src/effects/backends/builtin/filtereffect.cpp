@@ -12,7 +12,7 @@ constexpr double kMaxCorner = 22050; // Hz
 
 // static
 QString FilterEffect::getId() {
-    return "org.mixxx.effects.filter";
+    return "org.muxxx.effects.filter";
 }
 
 // static
@@ -21,7 +21,7 @@ EffectManifestPointer FilterEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Filter"));
     pManifest->setShortName(QObject::tr("Filter"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr(
             "Allows only high or low frequencies to play."));
@@ -66,12 +66,12 @@ EffectManifestPointer FilterEffect::getManifest() {
     return pManifest;
 }
 
-FilterGroupState::FilterGroupState(const mixxx::EngineParameters& engineParameters)
+FilterGroupState::FilterGroupState(const muxxx::EngineParameters& engineParameters)
         : EffectState(engineParameters),
           m_loFreq(kMaxCorner),
           m_q(0.707106781),
           m_hiFreq(kMinCorner) {
-    m_buffer = mixxx::SampleBuffer(engineParameters.samplesPerBuffer());
+    m_buffer = muxxx::SampleBuffer(engineParameters.samplesPerBuffer());
     m_pLowFilter = new EngineFilterBiquad1Low(engineParameters.sampleRate(), m_loFreq, m_q, true);
     m_pHighFilter = new EngineFilterBiquad1High(engineParameters.sampleRate(), m_hiFreq, m_q, true);
 }
@@ -92,7 +92,7 @@ void FilterEffect::processChannel(
         FilterGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

@@ -8,7 +8,7 @@
 #include "effects/backends/effectmanifestparameter.h"
 #include "effects/effectsmanager.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlEffectSlotParametersModel : public QAbstractListModel {
@@ -16,7 +16,7 @@ class QmlEffectSlotParametersModel : public QAbstractListModel {
     Q_PROPERTY(QAbstractItemModel* orderedModel READ orderedModel CONSTANT)
     Q_DISABLE_COPY_MOVE(QmlEffectSlotParametersModel)
     QML_NAMED_ELEMENT(EffectSlotParametersModel)
-    QML_UNCREATABLE("Only accessible via Mixxx.EffectSlot.parametersModel")
+    QML_UNCREATABLE("Only accessible via Muxxx.EffectSlot.parametersModel")
   public:
     enum ParameterType {
         Knob = static_cast<int>(EffectManifestParameter::ParameterType::Knob),
@@ -68,4 +68,4 @@ class QmlEffectSlotParametersModel : public QAbstractListModel {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

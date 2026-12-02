@@ -5,16 +5,16 @@
 QT_FORWARD_DECLARE_CLASS(QProgressBar);
 QT_FORWARD_DECLARE_CLASS(QLabel);
 
-// This is a widget that is shown in the Mixxx main window
+// This is a widget that is shown in the Muxxx main window
 // until the skin is ready to use.
 // It shows a centered Image and a progress bar below.
-// By default a symbolic Mixxx icon and logo is shown.
+// By default a symbolic Muxxx icon and logo is shown.
 // It can be modified in the skin.xml file at <skin> section,
 // to match the skin like that:
 //    <LaunchImageStyle>
 //        LaunchImage { background-color: #202020; }
 //        QLabel {
-//            image: url(skin:/style/mixxx-icon-logo-symbolic.svg);
+//            image: url(skin:/style/muxxx-icon-logo-symbolic.svg);
 //            padding:0;
 //            margin:0;
 //            border:none;

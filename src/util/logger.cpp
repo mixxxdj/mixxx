@@ -23,7 +23,7 @@ inline QByteArray preambleChars(const QLatin1String& logContext) {
 
 } // anonymous namespace
 
-namespace mixxx {
+namespace muxxx {
 
 Logger::Logger(const char* logContext)
     : m_preambleChars(preambleChars(QLatin1String(logContext))) {
@@ -33,4 +33,4 @@ Logger::Logger(const QLatin1String& logContext)
     : m_preambleChars(preambleChars(logContext)) {
 }
 
-}  // namespace mixxx
+}  // namespace muxxx

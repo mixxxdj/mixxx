@@ -73,14 +73,14 @@
  * - Keylock is turned off when starting to scratch to avoid unnatural
  *   noise. It remains turned off even when scratching is disabled,
  *   because otherwise the engine produces audible glitches.
- * - ITCH-like looping seems impossible with Mixxx 1.x controls(?)
+ * - ITCH-like looping seems impossible with Muxxx 1.x controls(?)
  * - TODO: Implement soft-takeover for "rate"
  * - TODO: Crates/Files/Browse buttons are connected but currently unused
  * - TODO: Line fader curve knob is connected but currently unused
  *
  * Revision history
  * ----------------
- * 2012-08-12 - Initial revision for Mixxx 1.11.0
+ * 2012-08-12 - Initial revision for Muxxx 1.11.0
  * 2012-08-13 - Show spinning wheels in scratch mode
  *            - Fast track search while not playing: Shift + Jog
  * 2012-08-14 - Fix typo to avoid crash when pressing Crates button
@@ -143,7 +143,7 @@
  *              completely different from that found in Serato DJ.
  *            - Some minor changes to reflect the values that would
  *              need to be reset on track load. Unfortunately there's
- *              no appropriate callback in Mixxx to invoke this function.
+ *              no appropriate callback in Muxxx to invoke this function.
  * 2013-10-06 Full-featured stutter play implementation
  *            - Stutter play now takes the cue point and also triggering
  *              of hotcues into account.
@@ -240,9 +240,9 @@ VestaxVCI300.jogScrollDeltaStepsPerTrack = 8; // 1600 / 8 = 200 tracks per revol
 
 VestaxVCI300.pitchFineTuneStepPercent100 = 1; // = 1/100 %
 
-// Mixxx constants
-VestaxVCI300.MIXXX_JOG_RANGE = 3.0; // -3.0 <= "jog" <= 3.0
-VestaxVCI300.MIXXX_LOOP_POSITION_UNDEFINED = -1;
+// Muxxx constants
+VestaxVCI300.MUXXX_JOG_RANGE = 3.0; // -3.0 <= "jog" <= 3.0
+VestaxVCI300.MUXXX_LOOP_POSITION_UNDEFINED = -1;
 
 VestaxVCI300.autoLoopBeatsArray = [
     "0.0625",
@@ -491,7 +491,7 @@ VestaxVCI300.Deck.prototype.updateJogValue = function(jogHigh, jogLow) {
                     jogDeltaSign = 1;
                 }
                 var normalizedAbsJogDelta = Math.pow(Math.abs(this.jogDelta) * jogSensitivityScale, jogSensitivityPow);
-                engine.setValue(this.group, "jog", jogDeltaSign * normalizedAbsJogDelta * VestaxVCI300.MIXXX_JOG_RANGE);
+                engine.setValue(this.group, "jog", jogDeltaSign * normalizedAbsJogDelta * VestaxVCI300.MUXXX_JOG_RANGE);
             }
         }
     }
@@ -587,19 +587,19 @@ VestaxVCI300.Deck.prototype.updateAutoLoopState = function() {
 };
 
 VestaxVCI300.Deck.prototype.hasLoopStart = function() {
-    return VestaxVCI300.MIXXX_LOOP_POSITION_UNDEFINED != engine.getValue(this.group, "loop_start_position");
+    return VestaxVCI300.MUXXX_LOOP_POSITION_UNDEFINED != engine.getValue(this.group, "loop_start_position");
 };
 
 VestaxVCI300.Deck.prototype.hasLoopEnd = function() {
-    return VestaxVCI300.MIXXX_LOOP_POSITION_UNDEFINED != engine.getValue(this.group, "loop_end_position");
+    return VestaxVCI300.MUXXX_LOOP_POSITION_UNDEFINED != engine.getValue(this.group, "loop_end_position");
 };
 
 VestaxVCI300.Deck.prototype.hasLoopStart = function() {
-    return VestaxVCI300.MIXXX_LOOP_POSITION_UNDEFINED != engine.getValue(this.group, "loop_start_position");
+    return VestaxVCI300.MUXXX_LOOP_POSITION_UNDEFINED != engine.getValue(this.group, "loop_start_position");
 };
 
 VestaxVCI300.Deck.prototype.hasLoopEnd = function() {
-    return VestaxVCI300.MIXXX_LOOP_POSITION_UNDEFINED != engine.getValue(this.group, "loop_end_position");
+    return VestaxVCI300.MUXXX_LOOP_POSITION_UNDEFINED != engine.getValue(this.group, "loop_end_position");
 };
 
 VestaxVCI300.Deck.prototype.hasLoop = function() {
@@ -607,11 +607,11 @@ VestaxVCI300.Deck.prototype.hasLoop = function() {
 };
 
 VestaxVCI300.Deck.prototype.deleteLoopStart = function() {
-    engine.setValue(this.group, "loop_start_position", VestaxVCI300.MIXXX_LOOP_POSITION_UNDEFINED);
+    engine.setValue(this.group, "loop_start_position", VestaxVCI300.MUXXX_LOOP_POSITION_UNDEFINED);
 };
 
 VestaxVCI300.Deck.prototype.deleteLoopEnd = function() {
-    engine.setValue(this.group, "loop_end_position", VestaxVCI300.MIXXX_LOOP_POSITION_UNDEFINED);
+    engine.setValue(this.group, "loop_end_position", VestaxVCI300.MUXXX_LOOP_POSITION_UNDEFINED);
 };
 
 VestaxVCI300.Deck.prototype.deleteLoop = function() {
@@ -661,7 +661,7 @@ VestaxVCI300.Deck.prototype.setFilterMidParam = function(param) {
 
 
 ////////////////////////////////////////////////////////////////////////
-// Mixxx callback functions                                           //
+// Muxxx callback functions                                           //
 ////////////////////////////////////////////////////////////////////////
 
 VestaxVCI300.init = function(id, debug) {

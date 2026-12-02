@@ -1,5 +1,5 @@
 import ".." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../Theme"
 
@@ -8,7 +8,7 @@ Item {
 
     readonly property bool expanded: expandedControl.value > 0
     readonly property string group: unit.group
-    readonly property Mixxx.EffectUnitProxy unit: Mixxx.EffectsManager.getEffectUnit(unitNumber)
+    readonly property Muxxx.EffectUnitProxy unit: Muxxx.EffectsManager.getEffectUnit(unitNumber)
     required property int unitNumber
 
     implicitHeight: effectContainer.height
@@ -142,13 +142,13 @@ Item {
         slot3: effect3.slot
         unit: root.unit
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: expandedControl
 
         group: root.group
         key: "show_parameters"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showSuperKnobsControl
 
         group: "[Skin]"

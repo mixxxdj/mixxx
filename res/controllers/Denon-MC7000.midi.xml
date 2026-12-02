@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset mixxxVersion="2.3.1" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.3.1" schemaVersion="1">
     <info>
     	<name>Denon MC7000</name>
     	<author>OsZ, JL</author>
-    	<description>A professional 4-channel DJ controller featuring 2 separate audio interfaces. Please refer to the Mixxx user manual to get the audio interfaces working on Linux.</description>
+    	<description>A professional 4-channel DJ controller featuring 2 separate audio interfaces. Please refer to the Muxxx user manual to get the audio interfaces working on Linux.</description>
     	<forums>https://mixxx.discourse.group/t/denon-mc7000-mapping/18235</forums>
     	<wiki>https://github.com/mixxxdj/mixxx/wiki/Denon-MC7000</wiki>
         <manual>denon_mc7000</manual>
@@ -115,7 +115,7 @@
                     deck 1 will trigger sampler 1 to 8, deck 2 will trigger
                     sampler 9 to 16, deck 3 will trigger sampler 17 to 24 and
                     deck 4 will trigger sampler 25 to 32. Please note that your
-                    Mixxx skin needs to support more than 16 samplers.
+                    Muxxx skin needs to support more than 16 samplers.
                 </description>
             </option>
         </group>
@@ -4285,4 +4285,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

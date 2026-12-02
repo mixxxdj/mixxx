@@ -4,7 +4,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("faad2::LibLoader");
+muxxx::Logger kLogger("faad2::LibLoader");
 
 } // anonymous namespace
 

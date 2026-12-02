@@ -29,23 +29,22 @@ jobs:
         id: stop-build
         if: ${{ github.event_name == 'push' }}
         uses: actions/github-script@v9
-        env:
-          ORGANIZATION: mixxxdj
-          REPOSITORY: mixxx
         with:
           script: |
+            const branch = context.ref.replace('refs/heads/', '');
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
             try {
-              const branch = context.ref.replace('refs/heads/', '');
               const { data: pullRequests } = await github.rest.pulls.list({
-                owner: process.env.ORGANIZATION,
-                repo: process.env.REPOSITORY,
-                head: `${context.repo.owner}:${branch}`,
+                owner: owner,
+                repo: repo,
+                head: `${owner}:${branch}`,
                 state: 'open'
               });
-              console.log(`There is ${pullRequests.length} PR open upstream for branch '${context.repo.owner}:${branch}'`);
+              console.log(`There is ${pullRequests.length} open PR for branch '${owner}:${branch}'`);
               return pullRequests.length != 0;
             } catch (error) {
-              console.log(`Didn't find a PR for branch '${context.repo.owner}:${branch}' on '${process.env.ORGANIZATION}/${process.env.REPOSITORY}'.`);
+              console.log(`Could not list PRs for branch '${owner}:${branch}' on '${owner}/${repo}': ${error}`);
               return false;
             }
 

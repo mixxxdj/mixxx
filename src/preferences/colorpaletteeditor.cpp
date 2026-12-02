@@ -151,7 +151,7 @@ void ColorPaletteEditor::initialize(
     m_resetPalette = paletteName;
     QString saveName = paletteName;
 
-    for (const ColorPalette& palette : mixxx::PredefinedColorPalettes::kPalettes) {
+    for (const ColorPalette& palette : muxxx::PredefinedColorPalettes::kPalettes) {
         if (paletteName == palette.getName()) {
             // Predefined palettes cannot be overwritten, so suggest saving
             // under a new name. This updates the existing "<palette> (Edited)"
@@ -210,7 +210,7 @@ void ColorPaletteEditor::slotRemoveColor() {
 void ColorPaletteEditor::slotPaletteNameChanged(const QString& text) {
     bool bPaletteIsReadOnly = false;
     bool bPaletteExists = false;
-    for (const ColorPalette& palette : mixxx::PredefinedColorPalettes::kPalettes) {
+    for (const ColorPalette& palette : muxxx::PredefinedColorPalettes::kPalettes) {
         if (text == palette.getName()) {
             bPaletteExists = true;
             bPaletteIsReadOnly = true;
@@ -226,7 +226,7 @@ void ColorPaletteEditor::slotPaletteNameChanged(const QString& text) {
     if (bPaletteExists) {
         if (!m_pModel->isDirty()) {
             bool bPaletteFound = false;
-            for (const ColorPalette& palette : mixxx::PredefinedColorPalettes::kPalettes) {
+            for (const ColorPalette& palette : muxxx::PredefinedColorPalettes::kPalettes) {
                 if (text == palette.getName()) {
                     bPaletteFound = true;
                     m_pModel->setColorPalette(palette);
@@ -235,7 +235,7 @@ void ColorPaletteEditor::slotPaletteNameChanged(const QString& text) {
             }
             if (!bPaletteFound) {
                 m_pModel->setColorPalette(colorPaletteSettings.getColorPalette(
-                        text, mixxx::PredefinedColorPalettes::kDefaultHotcueColorPalette));
+                        text, muxxx::PredefinedColorPalettes::kDefaultHotcueColorPalette));
             }
         }
     }
@@ -281,7 +281,7 @@ void ColorPaletteEditor::slotResetButtonClicked() {
     ColorPaletteSettings colorPaletteSettings(m_pConfig);
     ColorPalette palette = colorPaletteSettings.getColorPalette(
             m_resetPalette,
-            mixxx::PredefinedColorPalettes::kDefaultHotcueColorPalette);
+            muxxx::PredefinedColorPalettes::kDefaultHotcueColorPalette);
     m_pModel->setColorPalette(palette);
     slotUpdateButtons();
 }

@@ -3,7 +3,7 @@
 #include <QUrl>
 #include <QtGlobal>
 
-namespace mixxx {
+namespace muxxx {
 
 class DesktopHelper {
 public:
@@ -12,4 +12,4 @@ public:
    static bool openUrl(const QUrl& url);
 };
 
-} // namespace mixxx
+} // namespace muxxx

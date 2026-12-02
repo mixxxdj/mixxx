@@ -5,132 +5,132 @@
 // or missing definitions/declarations will then be detected
 // reliably at compile time.
 
-const ConfigKey mixxx::library::prefs::kLegacyDirectoryConfigKey =
+const ConfigKey muxxx::library::prefs::kLegacyDirectoryConfigKey =
         ConfigKey{
                 QStringLiteral("[Playlist]"),
                 QStringLiteral("Directory")};
 
-const QString mixxx::library::prefs::kConfigGroup =
+const QString muxxx::library::prefs::kConfigGroup =
         QStringLiteral("[Library]");
 
-const ConfigKey mixxx::library::prefs::kRescanOnStartupConfigKey =
+const ConfigKey muxxx::library::prefs::kRescanOnStartupConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("RescanOnStartup")};
 
-const ConfigKey mixxx::library::prefs::kRepairDatabaseOnNextRestartConfigKey =
+const ConfigKey muxxx::library::prefs::kRepairDatabaseOnNextRestartConfigKey =
         ConfigKey{
                 QStringLiteral("[TrackCollection]"),
                 QStringLiteral("RepairDatabaseOnNextRestart")};
 
-const ConfigKey mixxx::library::prefs::kShowScanSummaryConfigKey =
+const ConfigKey muxxx::library::prefs::kShowScanSummaryConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("show_library_scan_summary")};
 
-const ConfigKey mixxx::library::prefs::kKeyNotationConfigKey =
+const ConfigKey muxxx::library::prefs::kKeyNotationConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("key_notation")};
 
-const ConfigKey mixxx::library::prefs::kTrackDoubleClickActionConfigKey =
+const ConfigKey muxxx::library::prefs::kTrackDoubleClickActionConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("TrackLoadAction")};
 
-const ConfigKey mixxx::library::prefs::kEditMetadataSelectedClickConfigKey =
+const ConfigKey muxxx::library::prefs::kEditMetadataSelectedClickConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("EditMetadataSelectedClick")};
 
-const ConfigKey mixxx::library::prefs::kHistoryMinTracksToKeepConfigKey =
+const ConfigKey muxxx::library::prefs::kHistoryMinTracksToKeepConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("history_min_tracks_to_keep")};
 
-const ConfigKey mixxx::library::prefs::kHistoryTrackDuplicateDistanceConfigKey =
+const ConfigKey muxxx::library::prefs::kHistoryTrackDuplicateDistanceConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("history_track_duplicate_distance")};
 
-const ConfigKey mixxx::library::prefs::kSearchDebouncingTimeoutMillisConfigKey =
+const ConfigKey muxxx::library::prefs::kSearchDebouncingTimeoutMillisConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("SearchDebouncingTimeoutMillis")};
 
-const ConfigKey mixxx::library::prefs::kSearchBpmFuzzyRangeConfigKey =
+const ConfigKey muxxx::library::prefs::kSearchBpmFuzzyRangeConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("search_bpm_fuzzy_range")};
 
-const ConfigKey mixxx::library::prefs::kEnableSearchCompletionsConfigKey =
+const ConfigKey muxxx::library::prefs::kEnableSearchCompletionsConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("EnableSearchCompletions")};
 
-const ConfigKey mixxx::library::prefs::kEnableSearchHistoryShortcutsConfigKey =
+const ConfigKey muxxx::library::prefs::kEnableSearchHistoryShortcutsConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("EnableSearchHistoryShortcuts")};
 
-const ConfigKey mixxx::library::prefs::kBpmColumnPrecisionConfigKey =
+const ConfigKey muxxx::library::prefs::kBpmColumnPrecisionConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("BpmColumnPrecision")};
 
-const ConfigKey mixxx::library::prefs::kApplyTrackColorConfigKey =
+const ConfigKey muxxx::library::prefs::kApplyTrackColorConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("ApplyTrackColor")};
 
-const ConfigKey mixxx::library::prefs::kApplyPlayedTrackColorConfigKey =
+const ConfigKey muxxx::library::prefs::kApplyPlayedTrackColorConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("ApplyPlayedTrackColor")};
 
 // The "Export" suffix in the key is kept for backward compatibility
-const ConfigKey mixxx::library::prefs::kSyncTrackMetadataConfigKey =
+const ConfigKey muxxx::library::prefs::kSyncTrackMetadataConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("SyncTrackMetadataExport")};
 
-const ConfigKey mixxx::library::prefs::kResetMissingTagMetadataOnImportConfigKey =
+const ConfigKey muxxx::library::prefs::kResetMissingTagMetadataOnImportConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("ResetMissingTagMetadataOnImport")};
 
 // The naming is unchanged for backward compatibility
-const ConfigKey mixxx::library::prefs::kSyncSeratoMetadataConfigKey =
+const ConfigKey muxxx::library::prefs::kSyncSeratoMetadataConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("SeratoMetadataExport")};
 
-const ConfigKey mixxx::library::prefs::kUseRelativePathOnExportConfigKey =
+const ConfigKey muxxx::library::prefs::kUseRelativePathOnExportConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("UseRelativePathOnExport")};
 
-const ConfigKey mixxx::library::prefs::kCoverArtFetcherQualityConfigKey =
+const ConfigKey muxxx::library::prefs::kCoverArtFetcherQualityConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("CoverArtFetcherQuality")};
 
-const ConfigKey mixxx::library::prefs::kTagFetcherApplyTagsConfigKey =
+const ConfigKey muxxx::library::prefs::kTagFetcherApplyTagsConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("TagFetcherApplyTags")};
 
-const ConfigKey mixxx::library::prefs::kTagFetcherApplyCoverConfigKey =
+const ConfigKey muxxx::library::prefs::kTagFetcherApplyCoverConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("TagFetcherApplyCover")};
 
-const ConfigKey mixxx::library::prefs::kDateFormatConfigKey =
+const ConfigKey muxxx::library::prefs::kDateFormatConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("DateFormat")};
 
-const ConfigKey mixxx::library::prefs::kSidebarHoverExpandDelayConfigKey =
+const ConfigKey muxxx::library::prefs::kSidebarHoverExpandDelayConfigKey =
         ConfigKey{
-                mixxx::library::prefs::kConfigGroup,
+                muxxx::library::prefs::kConfigGroup,
                 QStringLiteral("sidebar_hover_expand_delay")};

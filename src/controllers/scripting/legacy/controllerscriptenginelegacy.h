@@ -5,7 +5,7 @@
 #include <QJSValue>
 #include <QMessageBox>
 #include <memory>
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include <QMetaMethod>
 #include <unordered_map>
 #endif
@@ -13,14 +13,14 @@
 #include "controllers/legacycontrollermapping.h"
 #include "controllers/scripting/controllerscriptenginebase.h"
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 class QQuickItem;
 class ControllerRenderingEngine;
-namespace mixxx {
+namespace muxxx {
 namespace qml {
-class QmlMixxxControllerScreen;
+class QmlMuxxxControllerScreen;
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx
 #endif
 
 /// ControllerScriptEngineLegacy loads and executes controller scripts for the legacy
@@ -56,7 +56,7 @@ class ControllerScriptEngineLegacy : public ControllerScriptEngineBase {
     void setSettings(
             const QList<std::shared_ptr<AbstractLegacyControllerSetting>>& settings);
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     void setModulePaths(const QList<LegacyControllerMapping::QMLModuleInfo>& scripts);
     void setInfoScreens(const QList<LegacyControllerMapping::ScreenInfo>& scripts);
     void setResourcePath(const QString& resourcePath) {
@@ -85,14 +85,14 @@ class ControllerScriptEngineLegacy : public ControllerScriptEngineBase {
     };
 
     bool evaluateScriptFile(const QFileInfo& scriptFile);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     bool bindSceneToScreen(
             const LegacyControllerMapping::ScriptFileInfo& qmlFile,
             const QString& screenIdentifier,
             std::shared_ptr<ControllerRenderingEngine> pScreen);
     void extractTransformFunction(const QMetaObject* metaObject, const QString& screenIdentifier);
 
-    std::unique_ptr<mixxx::qml::QmlMixxxControllerScreen> loadQMLFile(
+    std::unique_ptr<muxxx::qml::QmlMuxxxControllerScreen> loadQMLFile(
             const LegacyControllerMapping::ScriptFileInfo& qmlScript,
             std::shared_ptr<ControllerRenderingEngine> pScreen);
 
@@ -118,12 +118,12 @@ class ControllerScriptEngineLegacy : public ControllerScriptEngineBase {
 
     QJSValue m_makeArrayBufferWrapperFunction;
     QList<QString> m_scriptFunctionPrefixes;
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     QHash<QString, std::shared_ptr<ControllerRenderingEngine>> m_renderingScreens;
     // Contains all the scenes loaded for this mapping. Key is the scene
     // identifier (LegacyControllerMapping::ScreenInfo::identifier), value in
     // the QML root item.
-    std::unordered_map<QString, std::unique_ptr<mixxx::qml::QmlMixxxControllerScreen>> m_rootItems;
+    std::unordered_map<QString, std::unique_ptr<muxxx::qml::QmlMuxxxControllerScreen>> m_rootItems;
     QList<LegacyControllerMapping::QMLModuleInfo> m_modules;
     QList<LegacyControllerMapping::ScreenInfo> m_infoScreens;
     QString m_resourcePath;

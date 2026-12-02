@@ -6,11 +6,11 @@
 #include <IOKit/pwr_mgt/IOPMLib.h>
 #endif // Q_OS_MACOS
 
-namespace mixxx {
+namespace muxxx {
 
 // Code related to interacting with the screensaver.
 //
-// Main use is to prevent the screensaver from starting if Mixxx is being used.
+// Main use is to prevent the screensaver from starting if Muxxx is being used.
 //
 class ScreenSaverHelper {
 public:
@@ -29,8 +29,6 @@ private:
    /* sleep management */
    static IOPMAssertionID s_systemSleepAssertionID;
    static IOPMAssertionID s_userActivityAssertionID;
-#elif defined(Q_OS_ANDROID)
-   static QJniObject s_wakeLock;
 #elif defined(Q_OS_LINUX)
     static uint32_t s_cookie;
     static int s_saverindex;

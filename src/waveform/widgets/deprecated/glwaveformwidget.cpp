@@ -38,10 +38,10 @@ void GLWaveformWidget::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event);
 }
 
-mixxx::Duration GLWaveformWidget::render() {
+muxxx::Duration GLWaveformWidget::render() {
     PerformanceTimer timer;
-    mixxx::Duration t1;
-    //mixxx::Duration t2;
+    muxxx::Duration t1;
+    //muxxx::Duration t2;
     timer.start();
     // QPainter makes QGLContext::currentContext() == context()
     // this may delayed until previous buffer swap finished

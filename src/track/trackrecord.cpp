@@ -4,7 +4,7 @@
 #include "track/keyfactory.h"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -16,7 +16,7 @@ const Logger kLogger("TrackRecord");
 
 TrackRecord::TrackRecord(TrackId id)
         : m_id(std::move(id)),
-          m_mainCuePosition(mixxx::audio::kStartFramePos),
+          m_mainCuePosition(muxxx::audio::kStartFramePos),
           m_rating(0),
           m_bpmLocked(false),
           m_headerParsed(false) {
@@ -36,9 +36,9 @@ UpdateResult TrackRecord::updateGlobalKeyNormalizeText(
         return UpdateResult::Updated;
     }
     // Try to parse the input as a key.
-    mixxx::track::io::key::ChromaticKey newKey =
+    muxxx::track::io::key::ChromaticKey newKey =
             KeyUtils::guessKeyFromText(keyText);
-    if (newKey == mixxx::track::io::key::INVALID && !keyText.isEmpty()) {
+    if (newKey == muxxx::track::io::key::INVALID && !keyText.isEmpty()) {
         // revert if we can't guess a valid key from it
         return UpdateResult::Rejected;
     }
@@ -49,10 +49,10 @@ UpdateResult TrackRecord::updateGlobalKeyNormalizeText(
     }
 
     Keys newKeys;
-    if (keySource == mixxx::track::io::key::FILE_METADATA) {
+    if (keySource == muxxx::track::io::key::FILE_METADATA) {
         newKeys = KeyFactory::makeBasicKeysKeepText(
                 keyText,
-                mixxx::track::io::key::FILE_METADATA);
+                muxxx::track::io::key::FILE_METADATA);
     } else {
         newKeys = KeyFactory::makeBasicKeys(newKey, keySource);
     }
@@ -67,7 +67,7 @@ bool mergeReplayGainMetadataProperty(
         ReplayGain* pMergedReplayGain,
         const ReplayGain& importedReplayGain) {
     bool modified = false;
-    // Preserve the values calculated by Mixxx and only merge missing
+    // Preserve the values calculated by Muxxx and only merge missing
     // values from the imported replay gain.
     if (!pMergedReplayGain->hasRatio() &&
             importedReplayGain.hasRatio()) {
@@ -161,7 +161,7 @@ TrackRecord::SourceSyncStatus TrackRecord::checkSourceSyncStatus(
     if (!fileInfo.exists()) {
         kLogger.warning()
                 << "Failed to obtain synchronization time stamp for not existing file"
-                << mixxx::FileInfo(fileInfo);
+                << muxxx::FileInfo(fileInfo);
         return SourceSyncStatus::Undefined;
     }
     const QDateTime fileSourceSynchronizedAt =
@@ -169,7 +169,7 @@ TrackRecord::SourceSyncStatus TrackRecord::checkSourceSyncStatus(
     if (!fileSourceSynchronizedAt.isValid()) {
         kLogger.warning()
                 << "Failed to obtain synchronization time stamp for file"
-                << mixxx::FileInfo(fileInfo)
+                << muxxx::FileInfo(fileInfo)
                 << ": Is this file missing or inaccessible?";
         return SourceSyncStatus::Undefined;
     }
@@ -187,7 +187,7 @@ TrackRecord::SourceSyncStatus TrackRecord::checkSourceSyncStatus(
                 << "is ahead of"
                 << fileSourceSynchronizedAt
                 << "for file"
-                << mixxx::FileInfo(fileInfo);
+                << muxxx::FileInfo(fileInfo);
     }
     return SourceSyncStatus::Synchronized;
 }
@@ -223,7 +223,7 @@ bool TrackRecord::mergeExtraMetadataFromSource(
     if (pMergedTrackInfo->getTrackTotal() == kTrackTotalPlaceholder) {
         pMergedTrackInfo->setTrackTotal(importedTrackInfo.getTrackTotal());
         // Also set the track number if it is still empty due
-        // to insufficient parsing capabilities of Mixxx in
+        // to insufficient parsing capabilities of Muxxx in
         // previous versions.
         if (pMergedTrackInfo->getTrackNumber().isEmpty() &&
                 !importedTrackInfo.getTrackNumber().isEmpty()) {
@@ -314,7 +314,7 @@ bool TrackRecord::mergeExtraMetadataFromSource(
 }
 
 bool TrackRecord::updateStreamInfoFromSource(
-        mixxx::audio::StreamInfo streamInfoFromSource) {
+        muxxx::audio::StreamInfo streamInfoFromSource) {
     // Complete missing properties from metadata. Some properties
     // are mandatory while others like the bitrate might not be
     // reported by all decoders.
@@ -377,4 +377,4 @@ bool operator==(const TrackRecord& lhs, const TrackRecord& rhs) {
             lhs.m_headerParsed == rhs.m_headerParsed;
 }
 
-} // namespace mixxx
+} // namespace muxxx

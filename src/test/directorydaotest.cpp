@@ -67,45 +67,45 @@ TEST_F(DirectoryDAOTest, add) {
     // check if directory doa adds and thinks everything is ok
     EXPECT_EQ(
             DirectoryDAO::AddResult::Ok,
-            dao.addDirectory(mixxx::FileInfo(testdir)));
+            dao.addDirectory(muxxx::FileInfo(testdir)));
 
     // check that we don't add the directory again
     EXPECT_EQ(
             DirectoryDAO::AddResult::AlreadyWatching,
-            dao.addDirectory(mixxx::FileInfo(testdir)));
+            dao.addDirectory(muxxx::FileInfo(testdir)));
 #if !defined(__WINDOWS__)
     EXPECT_EQ(
             DirectoryDAO::AddResult::AlreadyWatching,
-            dao.addDirectory(mixxx::FileInfo(linkdir)));
+            dao.addDirectory(muxxx::FileInfo(linkdir)));
 #endif
 
     // check that we don't add the directory again also if the string ends with
     // "/".
     EXPECT_EQ(
             DirectoryDAO::AddResult::AlreadyWatching,
-            dao.addDirectory(mixxx::FileInfo(testdir)));
+            dao.addDirectory(muxxx::FileInfo(testdir)));
 #if !defined(__WINDOWS__)
     EXPECT_EQ(
             DirectoryDAO::AddResult::AlreadyWatching,
-            dao.addDirectory(mixxx::FileInfo(linkdir)));
+            dao.addDirectory(muxxx::FileInfo(linkdir)));
 #endif
 
     // check that we don't add a child directory
     EXPECT_EQ(
             DirectoryDAO::AddResult::AlreadyWatching,
-            dao.addDirectory(mixxx::FileInfo(testChild)));
+            dao.addDirectory(muxxx::FileInfo(testChild)));
 #if !defined(__WINDOWS__)
     EXPECT_EQ(
             DirectoryDAO::AddResult::AlreadyWatching,
-            dao.addDirectory(mixxx::FileInfo(linkChild)));
+            dao.addDirectory(muxxx::FileInfo(linkChild)));
 #endif
 
 #if !defined(__WINDOWS__)
     // Use the link to the parent directory
-    const auto parentInfo = mixxx::FileInfo(linkParent);
+    const auto parentInfo = muxxx::FileInfo(linkParent);
 #else
     // Use the the parent directory
-    const auto parentInfo = mixxx::FileInfo(testParent);
+    const auto parentInfo = muxxx::FileInfo(testParent);
 #endif
 
     // check that we add the parent dir
@@ -114,7 +114,7 @@ TEST_F(DirectoryDAOTest, add) {
             dao.addDirectory(parentInfo));
 
     // the db should now only contain the link to the parent directory
-    const QList<mixxx::FileInfo> allDirs = dao.loadAllDirectories();
+    const QList<muxxx::FileInfo> allDirs = dao.loadAllDirectories();
     ASSERT_EQ(1, allDirs.length());
     EXPECT_QSTRING_EQ(parentInfo.location(), allDirs.first().location());
 
@@ -123,7 +123,7 @@ TEST_F(DirectoryDAOTest, add) {
     // link is rejected.
     EXPECT_EQ(
             DirectoryDAO::AddResult::AlreadyWatching,
-            dao.addDirectory(mixxx::FileInfo(testParent)));
+            dao.addDirectory(muxxx::FileInfo(testParent)));
 #endif
 }
 
@@ -134,22 +134,22 @@ TEST_F(DirectoryDAOTest, remove) {
 
     EXPECT_EQ(
             DirectoryDAO::RemoveResult::NotFound,
-            dao.removeDirectory(mixxx::FileInfo(testdir)));
+            dao.removeDirectory(muxxx::FileInfo(testdir)));
 
     ASSERT_EQ(
             DirectoryDAO::AddResult::Ok,
-            dao.addDirectory(mixxx::FileInfo(testdir)));
+            dao.addDirectory(muxxx::FileInfo(testdir)));
 
     EXPECT_EQ(
             DirectoryDAO::RemoveResult::Ok,
-            dao.removeDirectory(mixxx::FileInfo(testdir)));
+            dao.removeDirectory(muxxx::FileInfo(testdir)));
 
     // the db should have now no entries left anymore
     EXPECT_TRUE(dao.loadAllDirectories().isEmpty());
 
     EXPECT_EQ(
             DirectoryDAO::RemoveResult::NotFound,
-            dao.removeDirectory(mixxx::FileInfo(testdir)));
+            dao.removeDirectory(muxxx::FileInfo(testdir)));
 }
 
 TEST_F(DirectoryDAOTest, loadAll) {
@@ -164,12 +164,12 @@ TEST_F(DirectoryDAOTest, loadAll) {
 
     const DirectoryDAO dao = internalCollection()->getDirectoryDAO();
 
-    ASSERT_EQ(DirectoryDAO::AddResult::Ok, dao.addDirectory(mixxx::FileInfo(testdir)));
-    ASSERT_EQ(DirectoryDAO::AddResult::Ok, dao.addDirectory(mixxx::FileInfo(testdir2)));
+    ASSERT_EQ(DirectoryDAO::AddResult::Ok, dao.addDirectory(muxxx::FileInfo(testdir)));
+    ASSERT_EQ(DirectoryDAO::AddResult::Ok, dao.addDirectory(muxxx::FileInfo(testdir2)));
 
-    const QList<mixxx::FileInfo> allDirs = dao.loadAllDirectories();
+    const QList<muxxx::FileInfo> allDirs = dao.loadAllDirectories();
     EXPECT_EQ(2, allDirs.size());
-    EXPECT_THAT(allDirs, UnorderedElementsAre(mixxx::FileInfo(testdir), mixxx::FileInfo(testdir2)));
+    EXPECT_THAT(allDirs, UnorderedElementsAre(muxxx::FileInfo(testdir), muxxx::FileInfo(testdir2)));
 }
 
 TEST_F(DirectoryDAOTest, relocateDirectory) {
@@ -197,16 +197,16 @@ TEST_F(DirectoryDAOTest, relocateDirectory) {
     ASSERT_TRUE(QDir{}.mkpath(newDirPath));
     ASSERT_TRUE(QDir{}.mkpath(otherDirPath));
 
-    const auto oldDirInfo = mixxx::FileInfo(oldDirPath);
-    const auto newDirInfo = mixxx::FileInfo(newDirPath);
-    const auto otherDirInfo = mixxx::FileInfo(otherDirPath);
+    const auto oldDirInfo = muxxx::FileInfo(oldDirPath);
+    const auto newDirInfo = muxxx::FileInfo(newDirPath);
+    const auto otherDirInfo = muxxx::FileInfo(otherDirPath);
 
     const DirectoryDAO& dao = internalCollection()->getDirectoryDAO();
 
     ASSERT_EQ(DirectoryDAO::AddResult::Ok, dao.addDirectory(oldDirInfo));
     ASSERT_EQ(DirectoryDAO::AddResult::Ok, dao.addDirectory(otherDirInfo));
 
-    const QList<mixxx::FileInfo> oldDirs = dao.loadAllDirectories();
+    const QList<muxxx::FileInfo> oldDirs = dao.loadAllDirectories();
     ASSERT_EQ(2, oldDirs.size());
     ASSERT_THAT(oldDirs, UnorderedElementsAre(oldDirInfo, otherDirInfo));
 
@@ -285,7 +285,7 @@ TEST_F(DirectoryDAOTest, relocateDirectory) {
             dao.relocateDirectory(oldDirPath, newDirPath).second;
     EXPECT_EQ(2, relocatedTracks.size());
 
-    const QList<mixxx::FileInfo> newDirs = dao.loadAllDirectories();
+    const QList<muxxx::FileInfo> newDirs = dao.loadAllDirectories();
     EXPECT_EQ(2, newDirs.size());
     EXPECT_THAT(newDirs, UnorderedElementsAre(newDirInfo, otherDirInfo));
 }

@@ -14,19 +14,19 @@ class QuantizeControl : public EngineControl {
     QuantizeControl(const QString& group, UserSettingsPointer pConfig);
     ~QuantizeControl() override;
 
-    void setFrameInfo(mixxx::audio::FramePos currentPosition,
-            mixxx::audio::FramePos trackEndPosition,
-            mixxx::audio::SampleRate sampleRate) override;
+    void setFrameInfo(muxxx::audio::FramePos currentPosition,
+            muxxx::audio::FramePos trackEndPosition,
+            muxxx::audio::SampleRate sampleRate) override;
     void trackLoaded(TrackPointer pNewTrack) override;
-    void trackBeatsUpdated(mixxx::BeatsPointer pBeats) override;
+    void trackBeatsUpdated(muxxx::BeatsPointer pBeats) override;
 
   private:
     // Update positions of previous and next beats from beatgrid.
-    void lookupBeatPositions(mixxx::audio::FramePos position);
+    void lookupBeatPositions(muxxx::audio::FramePos position);
     // Update position of the closest beat based on existing previous and
     // next beat values.  Usually callers will call lookupBeatPositions first.
-    void updateClosestBeat(mixxx::audio::FramePos position);
-    void playPosChanged(mixxx::audio::FramePos position);
+    void updateClosestBeat(muxxx::audio::FramePos position);
+    void playPosChanged(muxxx::audio::FramePos position);
 
     ControlPushButton* m_pCOQuantizeEnabled;
     ControlObject* m_pCONextBeat;
@@ -34,5 +34,5 @@ class QuantizeControl : public EngineControl {
     ControlObject* m_pCOClosestBeat;
 
     // m_pBeats is written from an engine worker thread
-    mixxx::BeatsPointer m_pBeats;
+    muxxx::BeatsPointer m_pBeats;
 };

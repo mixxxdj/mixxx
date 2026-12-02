@@ -2,7 +2,7 @@
 
 #include <QSortFilterProxyModel>
 #include <QString>
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include <QQmlEngine>
 #else
 #define QML_ELEMENT

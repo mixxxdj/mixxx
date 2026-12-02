@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.10.0+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.10.0+" schemaVersion="1">
 	<info>
         <name>Reloop Digital Jockey 2 Controller</name>
         <author>Tobias Rafreider and Sandor Ivicsics</author>
@@ -623,4 +623,4 @@
         </controls>
         <outputs/>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

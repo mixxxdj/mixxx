@@ -4,7 +4,7 @@
 
 #include "track/steminfo.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlStemsModel : public QAbstractListModel {
@@ -29,4 +29,4 @@ class QmlStemsModel : public QAbstractListModel {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

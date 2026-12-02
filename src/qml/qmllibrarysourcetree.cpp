@@ -14,7 +14,7 @@
 #include "qmllibrarytracklistmodel.h"
 #include "qmlsidebarmodelproxy.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlLibrarySourceTree::QmlLibrarySourceTree(QQuickItem* parent)
@@ -77,4 +77,4 @@ void QmlLibrarySourceTree::componentComplete() {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

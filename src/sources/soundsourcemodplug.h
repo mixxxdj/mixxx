@@ -8,15 +8,15 @@ namespace ModPlug {
 
 #include <vector>
 
-namespace mixxx {
+namespace muxxx {
 
 // Class for reading tracker files using libmodplug.
 // The whole file is decoded at once and saved
-// in RAM to allow seeking and smooth operation in Mixxx.
+// in RAM to allow seeking and smooth operation in Muxxx.
 class SoundSourceModPlug final : public SoundSource {
   public:
-    static constexpr auto kChannelCount = mixxx::audio::ChannelCount::stereo();
-    static constexpr auto kSampleRate = mixxx::audio::SampleRate(44100);
+    static constexpr auto kChannelCount = muxxx::audio::ChannelCount::stereo();
+    static constexpr auto kSampleRate = muxxx::audio::SampleRate(44100);
     static constexpr int kBitsPerSample = 16;
 
     // apply settings for decoding
@@ -66,4 +66,4 @@ class SoundSourceProviderModPlug : public SoundSourceProvider {
     }
 };
 
-} // namespace mixxx
+} // namespace muxxx

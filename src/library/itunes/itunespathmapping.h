@@ -4,5 +4,5 @@
 
 struct ITunesPathMapping {
     QString dbITunesRoot;
-    QString mixxxITunesRoot;
+    QString muxxxITunesRoot;
 };

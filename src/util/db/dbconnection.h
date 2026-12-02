@@ -5,7 +5,7 @@
 
 #include "util/string.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class DbConnection final {
   public:
@@ -62,7 +62,7 @@ class DbConnection final {
     DbConnection(const DbConnection&&) = delete;
 
     QSqlDatabase m_sqlDatabase;
-    mixxx::StringCollator m_collator;
+    muxxx::StringCollator m_collator;
 };
 
-} // namespace mixxx
+} // namespace muxxx

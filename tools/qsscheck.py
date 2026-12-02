@@ -233,11 +233,11 @@ def get_skins(path):
             yield entry.name, os.path.join(path, entry.name)
 
 
-def get_global_names(mixxx_path):
-    """Returns 2 sets with all class and object names in the Mixxx codebase."""
+def get_global_names(muxxx_path):
+    """Returns 2 sets with all class and object names in the Muxxx codebase."""
     classnames = set()
     objectnames = set(CPP_OBJNAMES)
-    for root, dirs, fnames in os.walk(os.path.join(mixxx_path, "src")):
+    for root, dirs, fnames in os.walk(os.path.join(muxxx_path, "src")):
         for fname in fnames:
             ext = os.path.splitext(fname)[1]
             if ext in (".h", ".cpp"):
@@ -312,17 +312,17 @@ def check_stylesheet(stylesheet, classnames, objectnames, objectnames_fuzzy):
                 yield (token, 'Unknown object name "%s"' % token.value)
 
 
-def check_skins(mixxx_path, skins, ignore_patterns=()):
+def check_skins(muxxx_path, skins, ignore_patterns=()):
     """
-    Yields error messages for skins using class/object names from mixxx_path.
+    Yields error messages for skins using class/object names from muxxx_path.
 
     By providing a list of ignore_patterns, you can ignore certain class or
     object names (e.g. #Test, #*Debug).
     """
-    classnames, objectnames = get_global_names(mixxx_path)
+    classnames, objectnames = get_global_names(muxxx_path)
 
     # Check default stylesheets
-    default_styles_path = os.path.join(mixxx_path, "res", "skins")
+    default_styles_path = os.path.join(muxxx_path, "res", "skins")
     for qss_path, stylesheet in get_stylesheets(default_styles_path):
         for error in stylesheet.errors:
             yield "%s:%d:%d: %s - %s" % (
@@ -397,7 +397,7 @@ def main(argv=None):
     parser.add_argument(
         "-p",
         "--extra-skins-path",
-        help="Additional skin path, to check (.e.g. ~/.mixxx/skins)",
+        help="Additional skin path, to check (.e.g. ~/.muxxx/skins)",
     )
     parser.add_argument("-s", "--skin", help="Only check skin with this name")
     parser.add_argument(
@@ -407,12 +407,12 @@ def main(argv=None):
         help="Glob pattern of class/object names to ignore (e.g. '#Test*'), "
         "separated by commas",
     )
-    parser.add_argument("mixxx_path", help="Path of Mixxx sources/git repo")
+    parser.add_argument("muxxx_path", help="Path of Muxxx sources/git repo")
     args = parser.parse_args(argv)
 
-    mixxx_path = args.mixxx_path
+    muxxx_path = args.muxxx_path
 
-    skins_path = os.path.join(mixxx_path, "res", "skins")
+    skins_path = os.path.join(muxxx_path, "res", "skins")
     skins = set(get_skins(skins_path))
     if args.extra_skins_path:
         skins.update(set(get_skins(args.extra_skins_path)))
@@ -425,7 +425,7 @@ def main(argv=None):
         return 1
 
     status = 0
-    for message in check_skins(mixxx_path, skins, args.ignore.split(",")):
+    for message in check_skins(muxxx_path, skins, args.ignore.split(",")):
         print(message)
         status = 2
     return status

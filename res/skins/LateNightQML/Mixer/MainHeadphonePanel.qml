@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../Controls" as LateNightControls
 import "../LateNightTheme"
@@ -140,7 +140,7 @@ Item {
             y: root.show4decks ? 135 : 80
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: splitControl
 
         group: "[Master]"

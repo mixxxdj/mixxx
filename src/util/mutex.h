@@ -1,7 +1,7 @@
 #pragma once
 
 // Thread annotation aware variants of locks, read-write locks and scoped
-// lockers. This allows us to use Clang thread safety analysis in Mixxx.
+// lockers. This allows us to use Clang thread safety analysis in Muxxx.
 // See: http://clang.llvm.org/docs/ThreadSafetyAnalysis.html
 
 #include <QDebug>

@@ -533,7 +533,7 @@ void BaseSqlTableModel::setSort(int column, Qt::SortOrder order) {
             m_tableOrderBy = "ORDER BY ";
             QString field = m_tableColumns[column];
             QString sort_field = QString("%1.%2").arg(m_tableName, field);
-            m_tableOrderBy.append(mixxx::DbConnection::collateLexicographically(sort_field));
+            m_tableOrderBy.append(muxxx::DbConnection::collateLexicographically(sort_field));
             m_tableOrderBy.append((order == Qt::AscendingOrder) ? " ASC" : " DESC");
         }
         m_sortColumns.clear();
@@ -686,7 +686,7 @@ QVariant BaseSqlTableModel::rawValue(
     // number and add 1 to skip over the id column.
     int trackSourceColumn = column - m_tableColumns.size() + 1;
     if (!m_trackSource->isCached(trackId)) {
-        // Ideally Mixxx would have notified us of this via a signal, but in
+        // Ideally Muxxx would have notified us of this via a signal, but in
         // the case that a track is not in the cache, we attempt to load it
         // on the fly. This will be a steep penalty to pay if there are tons
         // of these tracks in the table that are not cached.
@@ -756,7 +756,7 @@ bool BaseSqlTableModel::setTrackValueForColumn(
     } else if (fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_KEY) == column) {
         pTrack->setKeyText(
                 value.toString(),
-                mixxx::track::io::key::USER);
+                muxxx::track::io::key::USER);
     } else if (fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_BPM_LOCK) == column) {
         pTrack->setBpmLocked(value.toBool());
     } else {
@@ -807,7 +807,7 @@ CoverInfo BaseSqlTableModel::getCoverInfo(const QModelIndex& index) const {
     coverInfo.setImageDigest(
             getFieldVariant(index, ColumnCache::COLUMN_LIBRARYTABLE_COVERART_DIGEST).toByteArray(),
             getFieldVariant(index, ColumnCache::COLUMN_LIBRARYTABLE_COVERART_HASH).toUInt());
-    coverInfo.color = mixxx::RgbColor::fromQVariant(
+    coverInfo.color = muxxx::RgbColor::fromQVariant(
             getFieldVariant(index, ColumnCache::COLUMN_LIBRARYTABLE_COVERART_COLOR));
     if (coverInfo.hasCacheKey()) {
         coverInfo.type = static_cast<CoverInfo::Type>(

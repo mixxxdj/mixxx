@@ -5,7 +5,7 @@
 
 #include "util/autofilereloader.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlAutoReload : public QObject, public QQmlAbstractUrlInterceptor {
@@ -27,4 +27,4 @@ class QmlAutoReload : public QObject, public QQmlAbstractUrlInterceptor {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

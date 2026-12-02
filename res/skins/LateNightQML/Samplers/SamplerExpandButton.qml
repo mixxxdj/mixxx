@@ -1,5 +1,5 @@
 import "../LateNightTheme"
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 
 SamplerGutter {
@@ -20,7 +20,7 @@ SamplerGutter {
     TapHandler {
         onTapped: expandControl.value = root.expanded ? 0 : 1
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: expandControl
 
         group: "[Skin]"

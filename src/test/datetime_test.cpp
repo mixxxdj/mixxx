@@ -5,7 +5,7 @@
 #include <QDate>
 #include <QLocale>
 
-namespace mixxx {
+namespace muxxx {
 
 TEST(DateTimeTest, FormatDate) {
     QDate date(2023, 10, 25);
@@ -33,4 +33,4 @@ TEST(DateTimeTest, FormatDateTime) {
     EXPECT_EQ(formatDateTime(dt, ""), native);
 }
 
-} // namespace mixxx
+} // namespace muxxx

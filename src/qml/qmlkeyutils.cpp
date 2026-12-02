@@ -5,7 +5,7 @@
 #include "moc_qmlkeyutils.cpp"
 #include "track/keyutils.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlKeyUtils::QmlKeyUtils(QObject* parent)
@@ -36,7 +36,7 @@ double QmlKeyUtils::scaleKeySteps(double numericKey, int steps) const {
 
 bool QmlKeyUtils::keyIsValid(double numericKey) const {
     const auto key = KeyUtils::keyFromNumericValue(numericKey);
-    return key != mixxx::track::io::key::INVALID;
+    return key != muxxx::track::io::key::INVALID;
 }
 
 // static
@@ -45,4 +45,4 @@ QmlKeyUtils* QmlKeyUtils::create(QQmlEngine* pQmlEngine, [[maybe_unused]] QJSEng
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

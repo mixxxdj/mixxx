@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../../../qml" as Skin
 import "../LateNightTheme"
 
@@ -32,43 +32,43 @@ Item {
     // plus 22px Leader pair is never clipped by the deck edge.
     implicitWidth: LateNightTheme.compactRateControlWidth
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: bpmProxy
 
         group: root.group
         key: "bpm"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: rateRatioProxy
 
         group: root.group
         key: "rate_ratio"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: rateRangeProxy
 
         group: root.group
         key: "rateRange"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: rateSetDefaultProxy
 
         group: root.group
         key: "rate_set_default"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: syncEnabledProxy
 
         group: root.group
         key: "sync_enabled"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: syncLeaderProxy
 
         group: root.group
         key: "sync_leader"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showSyncButtonProxy
 
         group: "[Skin]"

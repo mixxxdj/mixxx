@@ -4,18 +4,18 @@
   <!ENTITY noteOff "0x84">
   <!ENTITY CC "0xB4">
 ]>
-<MixxxControllerPreset mixxxVersion="2.2.0" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.2.0" schemaVersion="1">
     <info>
         <name>Behringer CMD MM-1</name>
         <author>Swiftb0y</author>
-        <description>4 deck mapping with options for controlling effect units. Refer to the Mixxx wiki page for how to configure it to control effect units.</description>
+        <description>4 deck mapping with options for controlling effect units. Refer to the Muxxx wiki page for how to configure it to control effect units.</description>
         <forums>https://www.mixxx.org/forums/viewtopic.php?f=7&amp;t=9276</forums>
         <manual>behringer_cmd_mm_1</manual>
     </info>
     <controller id="CMD">
         <scriptfiles>
             <file filename="common-controller-scripts.js"/>
-            <file filename="lodash.mixxx.js"/>
+            <file filename="lodash.muxxx.js"/>
             <file filename="midi-components-0.0.js"/>
             <file functionprefix="CMDMM" filename="Behringer-CMD-MM1-scripts.js"/>
         </scriptfiles>
@@ -474,4 +474,4 @@
         </controls>
         <outputs/>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

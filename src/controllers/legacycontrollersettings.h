@@ -14,7 +14,7 @@
 #include "controllers/legacycontrollersettingsfactory.h"
 #include "controllers/legacycontrollersettingslayout.h"
 #include "util/assert.h"
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include <QQmlEngine>
 #endif
 
@@ -35,7 +35,7 @@ class QDoubleSpinBox;
 /// implement this base class
 class AbstractLegacyControllerSetting : public QObject {
     Q_OBJECT
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     Q_PROPERTY(QJSValue currentValue READ value WRITE setValue NOTIFY changed)
     Q_PROPERTY(QJSValue savedValue READ savedValue NOTIFY changed)
     Q_PROPERTY(QJSValue defaultValue READ defaultValue CONSTANT)
@@ -122,7 +122,7 @@ class AbstractLegacyControllerSetting : public QObject {
         return variableName() == other.variableName();
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     /// @brief Serialise a JSValue as the new setting value. The JSValue
     /// variant will use the appropriate type
     /// @param value A QJSValue with the new value
@@ -235,7 +235,7 @@ class LegacyControllerBooleanSetting
         return QJSValue(m_editedValue);
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     void setValue(const QJSValue& value) override {
         bool newValue = value.toBool();
 
@@ -347,7 +347,7 @@ class LegacyControllerNumberSetting
         return QJSValue(m_editedValue);
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     void setValue(const QJSValue& value) override {
         SettingType newValue = static_cast<SettingType>(value.toNumber());
 
@@ -446,7 +446,7 @@ class LegacyControllerIntegerSetting : public LegacyControllerNumberSetting<int,
                                                extractSettingIntegerValue,
                                                QSpinBox> {
     Q_OBJECT
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     Q_PROPERTY(int min MEMBER m_minValue CONSTANT)
     Q_PROPERTY(int max MEMBER m_maxValue CONSTANT)
     Q_PROPERTY(int step MEMBER m_stepValue CONSTANT)
@@ -466,7 +466,7 @@ class LegacyControllerRealSetting : public LegacyControllerNumberSetting<double,
                                             extractSettingDoubleValue,
                                             QDoubleSpinBox> {
     Q_OBJECT
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     Q_PROPERTY(double min MEMBER m_minValue CONSTANT)
     Q_PROPERTY(double max MEMBER m_maxValue CONSTANT)
     Q_PROPERTY(double step MEMBER m_stepValue CONSTANT)
@@ -487,7 +487,7 @@ class LegacyControllerRealSetting : public LegacyControllerNumberSetting<double,
         return std::make_shared<LegacyControllerRealSetting>(element);
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     void serialize(QDomDocument* doc, QDomElement* e) const override;
 #endif
 
@@ -498,7 +498,7 @@ class LegacyControllerRealSetting : public LegacyControllerNumberSetting<double,
 };
 
 struct LegacyControllerEnumOption {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     Q_GADGET
     Q_PROPERTY(QString value MEMBER value CONSTANT)
     Q_PROPERTY(QString label MEMBER label CONSTANT)
@@ -513,7 +513,7 @@ struct LegacyControllerEnumOption {
 class LegacyControllerEnumSetting
         : public LegacyControllerSettingMixin<qsizetype>,
           public LegacyControllerSettingFactory<LegacyControllerEnumSetting> {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     Q_OBJECT
     Q_PROPERTY(QList<LegacyControllerEnumOption> options MEMBER m_options CONSTANT)
     Q_PROPERTY(qsizetype currentValueIndex READ currentValueIndex WRITE
@@ -531,7 +531,7 @@ class LegacyControllerEnumSetting
         return QJSValue(m_options.value(static_cast<int>(m_editedValue)).value);
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     void setValue(const QJSValue& rawValue) override {
         auto value = rawValue.toString();
 
@@ -644,7 +644,7 @@ class LegacyControllerColorSetting
         return QJSValue(m_editedValue.name(QColor::HexRgb));
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     // We expect the JS value to be set to from a QColor-compatible JS value,
     // which include a QML color, a string with CSS named color or a string with
     // CXX (A)RGB hex color code See more details in
@@ -721,7 +721,7 @@ class LegacyControllerColorSetting
 class LegacyControllerFileSetting
         : public LegacyControllerSettingMixin<QFileInfo>,
           public LegacyControllerSettingFactory<LegacyControllerFileSetting> {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     Q_OBJECT
     Q_PROPERTY(QString fileFilter MEMBER m_fileFilter CONSTANT)
     QML_ANONYMOUS
@@ -735,7 +735,7 @@ class LegacyControllerFileSetting
         return QJSValue(QUrl::fromLocalFile(m_editedValue.absoluteFilePath()).toString());
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     // We expect the JS value to be set to from a QUrl-compatible JS value,
     // which include a QML url, a URL in a string See more details in
     // https://doc.qt.io/qt-6/qml-url.html

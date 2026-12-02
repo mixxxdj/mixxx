@@ -57,13 +57,13 @@ class KeyDetectionSettings {
             KEY_STEM_STRATEGY,
             StemStrategy::Disabled);
 
-    QString getCustomKeyNotation(mixxx::track::io::key::ChromaticKey key) {
+    QString getCustomKeyNotation(muxxx::track::io::key::ChromaticKey key) {
         return m_pConfig->getValue<QString>(ConfigKey(KEY_CONFIG_KEY,
                                                       KEY_NOTATION_CUSTOM_PREFIX +
                                                       QString::number(key)));
     }
 
-    void setCustomKeyNotation(mixxx::track::io::key::ChromaticKey key,
+    void setCustomKeyNotation(muxxx::track::io::key::ChromaticKey key,
                               const QString& notation) {
         m_pConfig->setValue(ConfigKey(KEY_CONFIG_KEY,
                                       KEY_NOTATION_CUSTOM_PREFIX +

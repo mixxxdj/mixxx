@@ -76,21 +76,21 @@ enum class IDForColor : uint8_t {
     Purple
 };
 
-constexpr mixxx::RgbColor kColorForIDPink(0xF870F8);
-constexpr mixxx::RgbColor kColorForIDRed(0xF80000);
-constexpr mixxx::RgbColor kColorForIDOrange(0xF8A030);
-constexpr mixxx::RgbColor kColorForIDYellow(0xF8E331);
-constexpr mixxx::RgbColor kColorForIDGreen(0x1EE000);
-constexpr mixxx::RgbColor kColorForIDAqua(0x16C0F8);
-constexpr mixxx::RgbColor kColorForIDBlue(0x0150F8);
-constexpr mixxx::RgbColor kColorForIDPurple(0x9808F8);
-constexpr mixxx::RgbColor kColorForIDNoColor(0x0);
+constexpr muxxx::RgbColor kColorForIDPink(0xF870F8);
+constexpr muxxx::RgbColor kColorForIDRed(0xF80000);
+constexpr muxxx::RgbColor kColorForIDOrange(0xF8A030);
+constexpr muxxx::RgbColor kColorForIDYellow(0xF8E331);
+constexpr muxxx::RgbColor kColorForIDGreen(0x1EE000);
+constexpr muxxx::RgbColor kColorForIDAqua(0x16C0F8);
+constexpr muxxx::RgbColor kColorForIDBlue(0x0150F8);
+constexpr muxxx::RgbColor kColorForIDPurple(0x9808F8);
+constexpr muxxx::RgbColor kColorForIDNoColor(0x0);
 
 struct memory_cue_loop_t {
-    mixxx::audio::FramePos startPosition;
-    mixxx::audio::FramePos endPosition;
+    muxxx::audio::FramePos startPosition;
+    muxxx::audio::FramePos endPosition;
     QString comment;
-    mixxx::RgbColor::optional_t color;
+    muxxx::RgbColor::optional_t color;
 };
 
 bool createLibraryTable(QSqlDatabase& database, const QString& tableName) {
@@ -305,7 +305,7 @@ QString getText(rekordbox_pdb_t::device_sql_string_t* deviceString) {
     }
 
     // Some strings read from Rekordbox *.PDB files contain random null characters
-    // which if not removed cause Mixxx to crash when attempting to read file paths
+    // which if not removed cause Muxxx to crash when attempting to read file paths
     return text.remove(QChar('\x0'));
 }
 
@@ -343,7 +343,7 @@ int createDevicePlaylist(QSqlDatabase& database, const QString& devicePath) {
     return playlistID;
 }
 
-mixxx::RgbColor colorFromID(int colorID) {
+muxxx::RgbColor colorFromID(int colorID) {
     switch (static_cast<IDForColor>(colorID)) {
     case IDForColor::Pink:
         return kColorForIDPink;
@@ -415,7 +415,7 @@ void insertTrack(
     query.bindValue(":analyze_path", anlzPath);
     query.bindValue(":device", device);
     query.bindValue(":color",
-            mixxx::RgbColor::toQVariant(
+            muxxx::RgbColor::toQVariant(
                     colorFromID(static_cast<int>(track->color_id()))));
 
     if (!query.exec()) {
@@ -460,7 +460,7 @@ void buildPlaylistTree(
         const QString& playlistPath,
         const QString& device);
 
-QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* deviceItem) {
+QString parseDeviceDB(muxxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* deviceItem) {
     QString device = deviceItem->getLabel();
     QString devicePath = deviceItem->getData().toList().at(0).toString();
 
@@ -474,8 +474,8 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
 
     // The pooler limits the lifetime all thread-local connections,
     // that should be closed immediately before exiting this function.
-    const mixxx::DbConnectionPooler dbConnectionPooler(dbConnectionPool);
-    QSqlDatabase database = mixxx::DbConnectionPooled(dbConnectionPool);
+    const muxxx::DbConnectionPooler dbConnectionPooler(dbConnectionPool);
+    QSqlDatabase database = muxxx::DbConnectionPooled(dbConnectionPool);
 
     //Open the database connection in this thread.
     VERIFY_OR_DEBUG_ASSERT(database.isOpen()) {
@@ -515,7 +515,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     // Access to the device was requested on the main thread before this
     // worker started (see RekordboxFeature::activateChild()); no dialogs can
     // be shown here. Keep the security token open while the database is read.
-    mixxx::FileInfo fileInfo(dbPath);
+    muxxx::FileInfo fileInfo(dbPath);
     const auto securityToken = Sandbox::openSecurityToken(&fileInfo, true);
     if (!Sandbox::canAccess(&fileInfo)) {
         return QString();
@@ -860,18 +860,18 @@ void clearDeviceTables(QSqlDatabase& database, TreeItem* child) {
     transaction.commit();
 }
 
-mixxx::audio::FramePos anlzLoopEndFrame(
+muxxx::audio::FramePos anlzLoopEndFrame(
         uint32_t time, int timingOffset, double sampleRateKhz) {
     const double offsetTime = std::max(1.0, static_cast<double>(time) - timingOffset);
-    return mixxx::audio::FramePos(sampleRateKhz * offsetTime);
+    return muxxx::audio::FramePos(sampleRateKhz * offsetTime);
 }
 
 void setHotCue(TrackPointer track,
-        mixxx::audio::FramePos startPosition,
-        mixxx::audio::FramePos endPosition,
+        muxxx::audio::FramePos startPosition,
+        muxxx::audio::FramePos endPosition,
         int id,
         const QString& label,
-        mixxx::RgbColor::optional_t color) {
+        muxxx::RgbColor::optional_t color) {
     CuePointer pCue;
     const QList<CuePointer> cuePoints = track->getCuePoints();
     for (const CuePointer& trackCue : cuePoints) {
@@ -881,17 +881,17 @@ void setHotCue(TrackPointer track,
         }
     }
 
-    mixxx::CueType type = mixxx::CueType::HotCue;
+    muxxx::CueType type = muxxx::CueType::HotCue;
     if (endPosition.isValid()) {
-        type = mixxx::CueType::Loop;
+        type = muxxx::CueType::Loop;
     }
 
     if (pCue) {
-        if (type == mixxx::CueType::HotCue) {
+        if (type == muxxx::CueType::HotCue) {
             pCue->setType(type);
         }
         pCue->setStartAndEndPosition(startPosition, endPosition);
-        if (type == mixxx::CueType::Loop) {
+        if (type == muxxx::CueType::Loop) {
             pCue->setType(type);
         }
     } else {
@@ -908,7 +908,7 @@ void setHotCue(TrackPointer track,
 }
 
 void readAnalyze(TrackPointer track,
-        mixxx::audio::SampleRate sampleRate,
+        muxxx::audio::SampleRate sampleRate,
         int timingOffset,
         bool ignoreCues,
         const QString& anlzPath) {
@@ -919,7 +919,7 @@ void readAnalyze(TrackPointer track,
     qDebug() << "Rekordbox ANLZ path:" << anlzPath << " for: " << track->getTitle();
 
     // Hold sandbox access for the ANLZ file while it is read.
-    mixxx::FileInfo anlzFileInfo(anlzPath);
+    muxxx::FileInfo anlzFileInfo(anlzPath);
     const auto securityToken = Sandbox::openSecurityToken(&anlzFileInfo, true);
     std::ifstream ifs(anlzPath.toStdString(), std::ifstream::binary);
     kaitai::kstream ks(&ifs);
@@ -942,7 +942,7 @@ void readAnalyze(TrackPointer track,
                     static_cast<rekordbox_anlz_t::beat_grid_tag_t*>(
                             section->body());
 
-            QVector<mixxx::audio::FramePos> beats;
+            QVector<muxxx::audio::FramePos> beats;
 
             for (const auto& beat : *beatGridTag->beats()) {
                 int time = static_cast<int>(beat->time()) - timingOffset;
@@ -950,13 +950,13 @@ void readAnalyze(TrackPointer track,
                 if (time < 1) {
                     time = 1;
                 }
-                beats << mixxx::audio::FramePos(sampleRateKhz * static_cast<double>(time));
+                beats << muxxx::audio::FramePos(sampleRateKhz * static_cast<double>(time));
             }
 
-            const auto pBeats = mixxx::Beats::fromBeatPositions(
+            const auto pBeats = muxxx::Beats::fromBeatPositions(
                     sampleRate,
                     beats,
-                    mixxx::rekordboxconstants::beatsSubversion);
+                    muxxx::rekordboxconstants::beatsSubversion);
             track->trySetBeats(pBeats);
         } break;
         case rekordbox_anlz_t::SECTION_TAGS_CUES: {
@@ -974,7 +974,7 @@ void readAnalyze(TrackPointer track,
                 if (time < 1) {
                     time = 1;
                 }
-                const auto position = mixxx::audio::FramePos(
+                const auto position = muxxx::audio::FramePos(
                         sampleRateKhz * static_cast<double>(time));
 
                 switch (cuesTag->type()) {
@@ -983,8 +983,8 @@ void readAnalyze(TrackPointer track,
                     case rekordbox_anlz_t::CUE_ENTRY_TYPE_MEMORY_CUE: {
                         memory_cue_loop_t memoryCue;
                         memoryCue.startPosition = position;
-                        memoryCue.endPosition = mixxx::audio::kInvalidFramePos;
-                        memoryCue.color = mixxx::RgbColor::nullopt();
+                        memoryCue.endPosition = muxxx::audio::kInvalidFramePos;
+                        memoryCue.color = muxxx::RgbColor::nullopt();
                         memoryCuesAndLoops << memoryCue;
                     } break;
                     case rekordbox_anlz_t::CUE_ENTRY_TYPE_LOOP: {
@@ -996,15 +996,15 @@ void readAnalyze(TrackPointer track,
 
                         memory_cue_loop_t loop;
                         loop.startPosition = position;
-                        loop.endPosition = mixxx::audio::FramePos(
+                        loop.endPosition = muxxx::audio::FramePos(
                                 sampleRateKhz * static_cast<double>(endTime));
-                        loop.color = mixxx::RgbColor::nullopt();
+                        loop.color = muxxx::RgbColor::nullopt();
                         memoryCuesAndLoops << loop;
                     } break;
                     }
                 } break;
                 case rekordbox_anlz_t::CUE_LIST_TYPE_HOT_CUES: {
-                    auto endPosition = mixxx::audio::kInvalidFramePos;
+                    auto endPosition = muxxx::audio::kInvalidFramePos;
                     if (cueEntry->type() == rekordbox_anlz_t::CUE_ENTRY_TYPE_LOOP) {
                         endPosition = anlzLoopEndFrame(
                                 cueEntry->loop_time(), timingOffset, sampleRateKhz);
@@ -1022,7 +1022,7 @@ void readAnalyze(TrackPointer track,
                             endPosition,
                             hotCueIndex,
                             QString(),
-                            mixxx::RgbColor::nullopt());
+                            muxxx::RgbColor::nullopt());
                 } break;
                 }
             }
@@ -1042,7 +1042,7 @@ void readAnalyze(TrackPointer track,
                 if (time < 1) {
                     time = 1;
                 }
-                const auto position = mixxx::audio::FramePos(
+                const auto position = muxxx::audio::FramePos(
                         sampleRateKhz * static_cast<double>(time));
 
                 switch (cuesExtendedTag->type()) {
@@ -1051,7 +1051,7 @@ void readAnalyze(TrackPointer track,
                     case rekordbox_anlz_t::CUE_ENTRY_TYPE_MEMORY_CUE: {
                         memory_cue_loop_t memoryCue;
                         memoryCue.startPosition = position;
-                        memoryCue.endPosition = mixxx::audio::kInvalidFramePos;
+                        memoryCue.endPosition = muxxx::audio::kInvalidFramePos;
                         memoryCue.comment = fromUtf16BeString(cueExtendedEntry->comment());
                         memoryCue.color = colorFromID(static_cast<int>(
                                 cueExtendedEntry->color_id()));
@@ -1069,7 +1069,7 @@ void readAnalyze(TrackPointer track,
 
                         memory_cue_loop_t loop;
                         loop.startPosition = position;
-                        loop.endPosition = mixxx::audio::FramePos(
+                        loop.endPosition = muxxx::audio::FramePos(
                                 sampleRateKhz * static_cast<double>(endTime));
                         loop.comment = fromUtf16BeString(cueExtendedEntry->comment());
                         loop.color = colorFromID(static_cast<int>(cueExtendedEntry->color_id()));
@@ -1078,7 +1078,7 @@ void readAnalyze(TrackPointer track,
                     }
                 } break;
                 case rekordbox_anlz_t::CUE_LIST_TYPE_HOT_CUES: {
-                    auto endPosition = mixxx::audio::kInvalidFramePos;
+                    auto endPosition = muxxx::audio::kInvalidFramePos;
                     if (cueExtendedEntry->type() ==
                             rekordbox_anlz_t::CUE_ENTRY_TYPE_LOOP) {
                         endPosition = anlzLoopEndFrame(
@@ -1096,7 +1096,7 @@ void readAnalyze(TrackPointer track,
                             endPosition,
                             hotCueIndex,
                             fromUtf16BeString(cueExtendedEntry->comment()),
-                            mixxx::RgbColor(qRgb(
+                            muxxx::RgbColor(qRgb(
                                     static_cast<int>(
                                             cueExtendedEntry->color_red()),
                                     static_cast<int>(
@@ -1127,15 +1127,15 @@ void readAnalyze(TrackPointer track,
             memory_cue_loop_t memoryCueOrLoop = memoryCuesAndLoops[memoryCueOrLoopIndex];
 
             if (!mainCueFound && !memoryCueOrLoop.endPosition.isValid()) {
-                // Set first chronological memory cue as Mixxx MainCue
+                // Set first chronological memory cue as Muxxx MainCue
                 track->setMainCuePosition(memoryCueOrLoop.startPosition);
-                CuePointer pMainCue = track->findCueByType(mixxx::CueType::MainCue);
+                CuePointer pMainCue = track->findCueByType(muxxx::CueType::MainCue);
                 pMainCue->setLabel(memoryCueOrLoop.comment);
                 pMainCue->setColor(*memoryCueOrLoop.color);
                 mainCueFound = true;
             } else {
-                // Mixxx v2.4 will feature multiple loops, so these saved here will be usable
-                // For 2.3, Mixxx treats them as hotcues and the first one will be loaded as the single loop Mixxx supports
+                // Muxxx v2.4 will feature multiple loops, so these saved here will be usable
+                // For 2.3, Muxxx treats them as hotcues and the first one will be loaded as the single loop Muxxx supports
                 lastHotCueIndex++;
                 setHotCue(
                         track,
@@ -1156,7 +1156,7 @@ RekordboxPlaylistModel::RekordboxPlaylistModel(QObject* parent,
         QSharedPointer<BaseTrackCache> trackSource)
         : BaseExternalPlaylistModel(parent,
                   trackCollectionManager,
-                  "mixxx.db.model.rekordbox.playlistmodel",
+                  "muxxx.db.model.rekordbox.playlistmodel",
                   kRekordboxPlaylistsTable,
                   kRekordboxPlaylistTracksTable,
                   trackSource) {
@@ -1319,7 +1319,7 @@ TrackPointer RekordboxPlaylistModel::getTrack(const QModelIndex& index) const {
     }
 #endif
 
-    mixxx::audio::SampleRate sampleRate = track->getSampleRate();
+    muxxx::audio::SampleRate sampleRate = track->getSampleRate();
 
     QString anlzPath =
             getFieldVariant(index, ColumnCache::COLUMN_REKORDBOX_ANALYZE_PATH)
@@ -1345,9 +1345,9 @@ TrackPointer RekordboxPlaylistModel::getTrack(const QModelIndex& index) const {
     // file metadata and it is unlikely to loose extra info.
     track->setKeys(KeyFactory::makeBasicKeysNormalized(
             getFieldVariant(index, ColumnCache::COLUMN_LIBRARYTABLE_KEY).toString(),
-            mixxx::track::io::key::USER));
+            muxxx::track::io::key::USER));
 
-    track->setColor(mixxx::RgbColor::fromQVariant(
+    track->setColor(muxxx::RgbColor::fromQVariant(
             getFieldVariant(index, ColumnCache::COLUMN_LIBRARYTABLE_COLOR)));
 
     return track;
@@ -1503,7 +1503,7 @@ QString RekordboxFeature::formatRootViewHtml() const {
             "the Rekordbox Export mode.<br/>"
             "Rekordbox can only export to USB or SD devices with a FAT or "
             "HFS file system.<br/>"
-            "Mixxx can read a database from any device that contains the "
+            "Muxxx can read a database from any device that contains the "
             "database folders (<tt>PIONEER</tt> and <tt>Contents</tt>).<br/>"
             "Not supported are Rekordbox databases that have been moved to "
             "an external device via<br/>"
@@ -1519,7 +1519,7 @@ QString RekordboxFeature::formatRootViewHtml() const {
             << tr("Beatgrids")
             << tr("Hot cues")
             << tr("Memory cues")
-            << tr("Loops (only the first loop is currently usable in Mixxx)");
+            << tr("Loops (only the first loop is currently usable in Muxxx)");
 
     QString html;
     QString refreshLink = tr("Check for attached Rekordbox USB / SD devices (refresh)");
@@ -1588,7 +1588,7 @@ void RekordboxFeature::activateChild(const QModelIndex& index) {
         // sandbox permission dialogs, so ask for access here. Ask for the
         // whole device (playlist holds its path): that also covers the ANLZ
         // files and the tracks, so loading a track from it doesn't ask again.
-        mixxx::FileInfo deviceInfo(playlist);
+        muxxx::FileInfo deviceInfo(playlist);
         if (!Sandbox::askForAccess(&deviceInfo)) {
             return;
         }

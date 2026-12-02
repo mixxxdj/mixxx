@@ -40,7 +40,7 @@ void HidIoOutputReport::updateCachedData(const QByteArray& data,
         if (CmdlineArgs::Instance()
                         .getControllerDebug() &&
                 m_possiblyUnsentDataCached && !useNonSkippingFIFO) {
-            qCDebug(logOutput) << "t:" << mixxx::Time::elapsed().formatMillisWithUnit()
+            qCDebug(logOutput) << "t:" << muxxx::Time::elapsed().formatMillisWithUnit()
                                << "skipped superseded OutputReport data for ReportID"
                                << m_reportId;
         }
@@ -78,7 +78,7 @@ void HidIoOutputReport::updateCachedData(const QByteArray& data,
 bool HidIoOutputReport::sendCachedData(QMutex* pHidDeviceAndPollMutex,
         hid_device* pHidDevice,
         const RuntimeLoggingCategory& logOutput) {
-    auto startOfHidWrite = mixxx::Time::elapsed();
+    auto startOfHidWrite = muxxx::Time::elapsed();
 
     auto cacheLock = QMutexLocker(&m_cachedDataMutex);
 
@@ -133,7 +133,7 @@ bool HidIoOutputReport::sendCachedData(QMutex* pHidDeviceAndPollMutex,
         if (!m_hidWriteErrorLogged) {
             qCWarning(logOutput)
                     << "Unable to send data to device :"
-                    << mixxx::convertWCStringToQString(
+                    << muxxx::convertWCStringToQString(
                                hid_error(pHidDevice), kMaxHidErrorMessageSize)
                     << "Note that, this message is only logged once and may "
                        "not appear again until all hid_writee errors have "
@@ -169,7 +169,7 @@ bool HidIoOutputReport::sendCachedData(QMutex* pHidDeviceAndPollMutex,
                            << result << "bytes ( including ReportID of"
                            << static_cast<quint8>(m_reportId)
                            << ") sent from skipping cache - Needed:"
-                           << (mixxx::Time::elapsed() - startOfHidWrite).formatMicrosWithUnit();
+                           << (muxxx::Time::elapsed() - startOfHidWrite).formatMicrosWithUnit();
     }
 
     // Return with true, to signal the caller, that the time consuming hid_write operation was executed

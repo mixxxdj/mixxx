@@ -255,7 +255,7 @@ Scratch Modi: (Normal/ Scratch / A.CUE Scratch)
 BPM TAP
 Memory
 Sample
-All Effects but Flanger (Because they are not available in Mixxx)
+All Effects but Flanger (Because they are not available in Muxxx)
 Time
 SGL/CTN
 Parameter Buttons

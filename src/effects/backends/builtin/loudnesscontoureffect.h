@@ -10,10 +10,10 @@ class EngineFilterBiquad1Peaking;
 
 class LoudnessContourEffectGroupState final : public EffectState {
   public:
-    LoudnessContourEffectGroupState(const mixxx::EngineParameters& engineParameters);
+    LoudnessContourEffectGroupState(const muxxx::EngineParameters& engineParameters);
     ~LoudnessContourEffectGroupState() override;
 
-    void setFilters(mixxx::audio::SampleRate sampleRate, double gain);
+    void setFilters(muxxx::audio::SampleRate sampleRate, double gain);
 
     std::unique_ptr<EngineFilterBiquad1Peaking> m_low;
     std::unique_ptr<EngineFilterBiquad1HighShelving> m_high;
@@ -23,7 +23,7 @@ class LoudnessContourEffectGroupState final : public EffectState {
     CSAMPLE_GAIN m_oldGain;
     double m_oldFilterGainDb;
     bool m_oldUseGain;
-    mixxx::audio::SampleRate m_oldSampleRate;
+    muxxx::audio::SampleRate m_oldSampleRate;
 };
 
 class LoudnessContourEffect
@@ -42,11 +42,11 @@ class LoudnessContourEffect
             LoudnessContourEffectGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatureState) override;
 
-    void setFilters(mixxx::audio::SampleRate sampleRate);
+    void setFilters(muxxx::audio::SampleRate sampleRate);
 
   private:
     LoudnessContourEffect(const LoudnessContourEffect&) = delete;

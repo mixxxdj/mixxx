@@ -162,7 +162,7 @@ CSAMPLE SampleUtil::copyWithRampingNormalization(CSAMPLE* pDest,
         CSAMPLE_GAIN old_gain,
         CSAMPLE_GAIN targetAmplitude,
         SINT numSamples) {
-    SINT numMonoSamples = numSamples / mixxx::kEngineChannelOutputCount.value();
+    SINT numMonoSamples = numSamples / muxxx::kEngineChannelOutputCount.value();
     mixMultichannelToMono(pDest, pSrc, numSamples);
 
     CSAMPLE maxAmplitude = maxAbsAmplitude(pDest, numMonoSamples);
@@ -611,12 +611,12 @@ void SampleUtil::linearCrossfadeBuffersOut(
         SINT numSamples,
         int channelCount) {
     switch (channelCount) {
-    case mixxx::audio::ChannelCount::stereo():
+    case muxxx::audio::ChannelCount::stereo():
         return SampleUtil::linearCrossfadeStereoBuffersOut(
                 pDestSrcFadeOut,
                 pSrcFadeIn,
                 numSamples);
-    case mixxx::audio::ChannelCount::stem():
+    case muxxx::audio::ChannelCount::stem():
         return SampleUtil::linearCrossfadeStemBuffersOut(
                 pDestSrcFadeOut,
                 pSrcFadeIn,
@@ -699,12 +699,12 @@ void SampleUtil::linearCrossfadeBuffersIn(
         SINT numSamples,
         int channelCount) {
     switch (channelCount) {
-    case mixxx::audio::ChannelCount::stereo():
+    case muxxx::audio::ChannelCount::stereo():
         return SampleUtil::linearCrossfadeStereoBuffersIn(
                 pDestSrcFadeIn,
                 pSrcFadeOut,
                 numSamples);
-    case mixxx::audio::ChannelCount::stem():
+    case muxxx::audio::ChannelCount::stem():
         return SampleUtil::linearCrossfadeStemBuffersIn(
                 pDestSrcFadeIn,
                 pSrcFadeOut,
@@ -755,7 +755,7 @@ void SampleUtil::mixStereoToMono(CSAMPLE* pBuffer, SINT numSamples) {
 
 // static
 void SampleUtil::mixMultichannelToMono(CSAMPLE* pDest, const CSAMPLE* pSrc, SINT numSamples) {
-    auto chCount = mixxx::kEngineChannelOutputCount.value();
+    auto chCount = muxxx::kEngineChannelOutputCount.value();
     const CSAMPLE_GAIN mixScale = CSAMPLE_GAIN_ONE / (CSAMPLE_GAIN_ONE * chCount);
     // note: LOOP VECTORIZED.
     for (SINT i = 0; i < numSamples / chCount; ++i) {
@@ -771,13 +771,13 @@ void SampleUtil::mixMultichannelToMono(CSAMPLE* pDest, const CSAMPLE* pSrc, SINT
 void SampleUtil::mixMultichannelToStereo(CSAMPLE* pDest,
         const CSAMPLE* pSrc,
         SINT numFrames,
-        mixxx::audio::ChannelCount numChannels,
+        muxxx::audio::ChannelCount numChannels,
         int excludeChannelMask) {
-    DEBUG_ASSERT(numChannels > mixxx::audio::ChannelCount::stereo());
-    int stereoChCount = numChannels / mixxx::audio::ChannelCount::stereo();
+    DEBUG_ASSERT(numChannels > muxxx::audio::ChannelCount::stereo());
+    int stereoChCount = numChannels / muxxx::audio::ChannelCount::stereo();
     // Making sure we aren't using this function with more channel than supported with the mask
     DEBUG_ASSERT(stereoChCount < static_cast<int>(sizeof(excludeChannelMask) * 8));
-    SampleUtil::clear(pDest, numFrames * mixxx::audio::ChannelCount::stereo());
+    SampleUtil::clear(pDest, numFrames * muxxx::audio::ChannelCount::stereo());
     for (int stemIdx = 0; stemIdx < stereoChCount; stemIdx++) {
         if (excludeChannelMask >> stemIdx & 0b1) {
             continue;
@@ -785,8 +785,8 @@ void SampleUtil::mixMultichannelToStereo(CSAMPLE* pDest,
         // note: LOOP VECTORIZED.
         for (int i = 0; i < numFrames; i++) {
             const int srcIdx = numChannels * i +
-                    stemIdx * mixxx::audio::ChannelCount::stereo();
-            const int destIdx = mixxx::audio::ChannelCount::stereo() * i;
+                    stemIdx * muxxx::audio::ChannelCount::stereo();
+            const int destIdx = muxxx::audio::ChannelCount::stereo() * i;
             pDest[destIdx] +=
                     pSrc[srcIdx];
             pDest[destIdx + 1] +=
@@ -799,16 +799,16 @@ void SampleUtil::mixMultichannelToStereo(CSAMPLE* pDest,
 void SampleUtil::mixMultichannelToStereo(CSAMPLE* pDest,
         const CSAMPLE* pSrc,
         SINT numFrames,
-        mixxx::audio::ChannelCount numChannels) {
-    DEBUG_ASSERT(numChannels > mixxx::audio::ChannelCount::stereo());
-    int stereoChCount = numChannels / mixxx::audio::ChannelCount::stereo();
-    SampleUtil::clear(pDest, numFrames * mixxx::audio::ChannelCount::stereo());
+        muxxx::audio::ChannelCount numChannels) {
+    DEBUG_ASSERT(numChannels > muxxx::audio::ChannelCount::stereo());
+    int stereoChCount = numChannels / muxxx::audio::ChannelCount::stereo();
+    SampleUtil::clear(pDest, numFrames * muxxx::audio::ChannelCount::stereo());
     for (int stemIdx = 0; stemIdx < stereoChCount; stemIdx++) {
         // note: LOOP VECTORIZED.
         for (int i = 0; i < numFrames; i++) {
             const int srcIdx = numChannels * i +
-                    stemIdx * mixxx::audio::ChannelCount::stereo();
-            const int destIdx = mixxx::audio::ChannelCount::stereo() * i;
+                    stemIdx * muxxx::audio::ChannelCount::stereo();
+            const int destIdx = muxxx::audio::ChannelCount::stereo() * i;
             pDest[destIdx] +=
                     pSrc[srcIdx];
             pDest[destIdx + 1] +=
@@ -871,8 +871,8 @@ void SampleUtil::addMonoToStereo(CSAMPLE* M_RESTRICT pDest,
 void SampleUtil::stripMultiToStereo(
         CSAMPLE* pBuffer,
         SINT numFrames,
-        mixxx::audio::ChannelCount numChannels) {
-    DEBUG_ASSERT(numChannels > mixxx::audio::ChannelCount::stereo());
+        muxxx::audio::ChannelCount numChannels) {
+    DEBUG_ASSERT(numChannels > muxxx::audio::ChannelCount::stereo());
     // forward loop
     for (SINT i = 0; i < numFrames; ++i) {
         pBuffer[i * 2] = pBuffer[i * numChannels];
@@ -885,9 +885,9 @@ void SampleUtil::copyOneStereoFromMulti(
         CSAMPLE* M_RESTRICT pDest,
         const CSAMPLE* M_RESTRICT pSrc,
         SINT numFrames,
-        mixxx::audio::ChannelCount numChannels,
+        muxxx::audio::ChannelCount numChannels,
         int sourceChannel) {
-    DEBUG_ASSERT(numChannels > mixxx::audio::ChannelCount::stereo());
+    DEBUG_ASSERT(numChannels > muxxx::audio::ChannelCount::stereo());
     // forward loop
     // note: LOOP VECTORIZED.
     for (SINT i = 0; i < numFrames; ++i) {
@@ -901,9 +901,9 @@ void SampleUtil::insertStereoToMulti(
         CSAMPLE* M_RESTRICT pDest,
         const CSAMPLE* M_RESTRICT pSrc,
         SINT numFrames,
-        mixxx::audio::ChannelCount numChannels,
+        muxxx::audio::ChannelCount numChannels,
         int channelOffset) {
-    DEBUG_ASSERT(numChannels > mixxx::audio::ChannelCount::stereo() &&
+    DEBUG_ASSERT(numChannels > muxxx::audio::ChannelCount::stereo() &&
             channelOffset - 1 < numFrames);
     // forward loop
     // note: LOOP VECTORIZED.

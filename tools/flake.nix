@@ -17,7 +17,7 @@
     {
       devShell = pkgs.mkShell {
         buildInputs = with pkgs; [
-          # Building Mixxx
+          # Building Muxxx
           qt6Env
           cmake
           chromaprint

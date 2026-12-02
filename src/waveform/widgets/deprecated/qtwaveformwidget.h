@@ -22,7 +22,7 @@ class QtWaveformWidget : public GLWaveformWidgetAbstract {
   protected:
     virtual void castToQWidget();
     virtual void paintEvent(QPaintEvent* event);
-    virtual mixxx::Duration render();
+    virtual muxxx::Duration render();
 
   private:
     friend class WaveformWidgetFactory;

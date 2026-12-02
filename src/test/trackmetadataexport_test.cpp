@@ -2,7 +2,7 @@
 
 #include <QTemporaryDir>
 
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "test/soundsourceproviderregistration.h"
 #include "track/globaltrackcache.h"
 #include "track/track.h"
@@ -32,7 +32,7 @@ class GlobalTrackCacheHelper : public GlobalTrackCacheSaver {
 
 } // namespace
 
-class TrackMetadataExportTest : public MixxxTest, private SoundSourceProviderRegistration {
+class TrackMetadataExportTest : public MuxxxTest, private SoundSourceProviderRegistration {
   public:
     TrackMetadataExportTest()
             : m_testDataDir(getTestDir().absoluteFilePath(QStringLiteral("id3-test-data"))) {
@@ -51,10 +51,10 @@ TEST_F(TrackMetadataExportTest, keepWithespaceKey) {
 
     // Generate a file name for exporting metadata
     const QString exportTrackPath = m_exportTempDir.filePath("keepWithespaceKey.mp3");
-    mixxxtest::copyFile(m_testDataDir.absoluteFilePath(kEmptyFile), exportTrackPath);
+    muxxxtest::copyFile(m_testDataDir.absoluteFilePath(kEmptyFile), exportTrackPath);
     TrackPointer pTrack = Track::newTemporary(exportTrackPath);
 
-    mixxx::TrackMetadata writeTrackMetadata;
+    muxxx::TrackMetadata writeTrackMetadata;
     writeTrackMetadata.refTrackInfo().setKeyText(kWhiteSpacesKey);
 
     // the internal value is still unchanged
@@ -86,9 +86,9 @@ TEST_F(TrackMetadataExportTest, keepWithespaceKey) {
     EXPECT_EQ(result, ExportTrackMetadataResult::Succeeded);
 
     // recreate the Track
-    mixxx::TrackMetadata readTrackMetadata;
+    muxxx::TrackMetadata readTrackMetadata;
     SoundSourceProxy::importTrackMetadataAndCoverImageFromFile(
-            mixxx::FileAccess(mixxx::FileInfo(exportTrackPath)),
+            muxxx::FileAccess(muxxx::FileInfo(exportTrackPath)),
             &readTrackMetadata,
             nullptr,
             false);

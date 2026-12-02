@@ -1,6 +1,6 @@
 /****************************************************************/
 /*      Hercules DJ Control MP3 HID controller script           */
-/*      For Mixxx version 1.11                                  */
+/*      For Muxxx version 1.11                                  */
 /*      Author: Shalty                                          */
 /*              Adaptation for the MP3 reusing the              */
 /*              work on the Mk1 version by zestoi/ewanuno       */
@@ -382,7 +382,7 @@ HerculesMP3Hid.scroll_tracks_joystick = function() {
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // define the hid packet to event mapping, could be defined via xml so can be used in multiple mappings
-// naming the controls as much as possible inline with the mixxx engine names makes most mappings trivial
+// naming the controls as much as possible inline with the muxxx engine names makes most mappings trivial
 //
 
 HerculesMP3Hid.define_hid_format = function() {
@@ -506,7 +506,7 @@ HerculesMP3Hid.capture = function(name, values, func) {
 }
 
 //
-// bind a function to feedback from mixxx, callbacks accept args in same order as from capture()
+// bind a function to feedback from muxxx, callbacks accept args in same order as from capture()
 //
 
 HerculesMP3Hid.feedback = function(g, e, f) {
@@ -541,7 +541,7 @@ HerculesMP3Hid.send = function(g, e, v) {
 }
 
 //
-// process incoming data from mixxx and call any callbacks
+// process incoming data from muxxx and call any callbacks
 //
 
 HerculesMP3Hid.feedbackData = function(v, g, e) {

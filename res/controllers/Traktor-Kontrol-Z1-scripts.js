@@ -1,5 +1,5 @@
 //
-// Native Instruments Traktor Kontrol Z1 HID controller script for Mixxx 2.4
+// Native Instruments Traktor Kontrol Z1 HID controller script for Muxxx 2.4
 // -------------------------------------------------------------------------
 // Based on: NI Traktor Kontrol series scripts by leifhelm, mi01 & xeruf
 // Author: djantti

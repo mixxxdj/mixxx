@@ -27,7 +27,7 @@ class ControllerManager : public QObject {
     explicit ControllerManager(UserSettingsPointer pConfig);
     ~ControllerManager() override;
 
-    static const mixxx::Duration kPollInterval;
+    static const muxxx::Duration kPollInterval;
 
     QList<Controller*> getControllers() const;
     QList<Controller*> getControllerList(bool outputDevices=true, bool inputDevices=true);
@@ -40,7 +40,7 @@ class ControllerManager : public QObject {
     }
     QString getConfiguredMappingFileForDevice(const QString& name) const;
 
-    /// Prevent other parts of Mixxx from having to manually connect to our slots
+    /// Prevent other parts of Muxxx from having to manually connect to our slots
     void setUpDevices() { emit requestSetUpDevices(); };
 
     static QList<QString> getMappingPaths(UserSettingsPointer pConfig);

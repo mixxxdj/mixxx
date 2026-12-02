@@ -11,7 +11,7 @@
 #include "util/logger.h"
 #include "util/safelywritablefile.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -188,7 +188,7 @@ MetadataSourceTagLib::importTrackMetadataAndCoverImage(
         }
         // Only import cover images from picture list as a fallback if file tags
         // are available but no cover image has been found yet! Otherwise until
-        // file tags have been successfully imported once, Mixxx would retry to
+        // file tags have been successfully imported once, Muxxx would retry to
         // import the missing file tags over and over again when loading the
         // cover image.
         if (pCoverImage && // cover image is requested
@@ -697,4 +697,4 @@ MetadataSourceTagLib::exportTrackMetadata(
     return afterExport(ExportResult::Failed);
 }
 
-} // namespace mixxx
+} // namespace muxxx

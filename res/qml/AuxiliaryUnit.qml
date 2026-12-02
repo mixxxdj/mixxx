@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 import QtQuick.Layouts 1.12
 import "Theme"
@@ -21,7 +21,7 @@ Row {
     Loader {
         sourceComponent: root.inputConfigured ? configuredComponent : unconfiguredComponent
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: inputConfiguredControl
 
         group: root.group

@@ -2,7 +2,7 @@ import "." as Skin
 import QtQuick 2.12
 import QtQuick.Shapes 1.12
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "Theme"
 
 Column {
@@ -36,7 +36,7 @@ Column {
         knob.arcStylePattern: [2, 2]
         knob.color: Theme.eqFxColor
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: fxSelect
 
         group: "[QuickEffectRack1_" + root.group + "]"
@@ -49,7 +49,7 @@ Column {
         currentIndex: fxSelect.value == -1 ? 0 : fxSelect.value
         font.pixelSize: 10
         indicator.width: 0
-        model: Mixxx.EffectsManager.quickChainPresetModel
+        model: Muxxx.EffectsManager.quickChainPresetModel
         popupMaxItem: 8
         popupWidth: 100
         spacing: 2

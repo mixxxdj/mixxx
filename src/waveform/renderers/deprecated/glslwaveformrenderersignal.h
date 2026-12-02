@@ -7,7 +7,7 @@
 
 #include "track/track_decl.h"
 
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
 class QOpenGLFramebufferObject;
 class QOpenGLShader;
 class QOpenGLShaderProgram;
@@ -19,7 +19,7 @@ class QGLShaderProgram;
 
 class GLSLWaveformRendererSignal : public QObject,
                                    public GLWaveformRendererSignal {
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     using FrameBufferObject = QOpenGLFramebufferObject;
     using Shader = QOpenGLShader;
     using ShaderProgram = QOpenGLShaderProgram;

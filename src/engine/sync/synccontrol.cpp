@@ -19,7 +19,7 @@ const double SyncControl::kBpmHalve = 0.5;
 const double SyncControl::kBpmDouble = 2.0;
 
 namespace {
-const mixxx::Logger kLogger("SyncControl");
+const muxxx::Logger kLogger("SyncControl");
 } // namespace
 
 SyncControl::SyncControl(const QString& group,
@@ -46,21 +46,21 @@ SyncControl::SyncControl(const QString& group,
     m_pPlayButton->connectValueChanged(this, &SyncControl::slotControlPlay, Qt::DirectConnection);
 
     m_pSyncMode.reset(new ControlPushButton(ConfigKey(group, "sync_mode")));
-    m_pSyncMode->setBehavior(mixxx::control::ButtonMode::Toggle,
+    m_pSyncMode->setBehavior(muxxx::control::ButtonMode::Toggle,
             static_cast<int>(SyncMode::NumModes));
     m_pSyncMode->connectValueChangeRequest(
             this, &SyncControl::slotSyncModeChangeRequest, Qt::DirectConnection);
 
     m_pSyncLeaderEnabled.reset(
             new ControlPushButton(ConfigKey(group, "sync_leader")));
-    m_pSyncLeaderEnabled->setBehavior(mixxx::control::ButtonMode::Toggle, 3);
+    m_pSyncLeaderEnabled->setBehavior(muxxx::control::ButtonMode::Toggle, 3);
     m_pSyncLeaderEnabled->connectValueChangeRequest(
             this, &SyncControl::slotSyncLeaderEnabledChangeRequest, Qt::DirectConnection);
     m_pSyncLeaderEnabled->addAlias(ConfigKey(group, QStringLiteral("sync_master")));
 
     m_pSyncEnabled.reset(
             new ControlPushButton(ConfigKey(group, "sync_enabled")));
-    m_pSyncEnabled->setButtonMode(mixxx::control::ButtonMode::LongPressLatching);
+    m_pSyncEnabled->setButtonMode(muxxx::control::ButtonMode::LongPressLatching);
     m_pSyncEnabled->connectValueChangeRequest(
             this, &SyncControl::slotSyncEnabledChangeRequest, Qt::DirectConnection);
 
@@ -230,12 +230,12 @@ double SyncControl::getBeatDistance() const {
     return adjustSyncBeatDistance(beatDistance);
 }
 
-mixxx::Bpm SyncControl::getBaseBpm() const {
-    const mixxx::Bpm bpm = getLocalBpm();
+muxxx::Bpm SyncControl::getBaseBpm() const {
+    const muxxx::Bpm bpm = getLocalBpm();
     if (!bpm.isValid()) {
         return {};
     }
-    return mixxx::Bpm(bpm.value() / m_leaderBpmAdjustFactor);
+    return muxxx::Bpm(bpm.value() / m_leaderBpmAdjustFactor);
 }
 
 void SyncControl::updateLeaderBeatDistance(double beatDistance) {
@@ -251,7 +251,7 @@ void SyncControl::updateLeaderBeatDistance(double beatDistance) {
     updateTargetBeatDistance();
 }
 
-void SyncControl::updateLeaderBpm(mixxx::Bpm bpm) {
+void SyncControl::updateLeaderBpm(muxxx::Bpm bpm) {
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "updateLeaderBpm" << getGroup() << bpm;
     }
@@ -277,17 +277,17 @@ void SyncControl::notifyLeaderParamSource() {
 }
 
 void SyncControl::reinitLeaderParams(
-        double beatDistance, mixxx::Bpm baseBpm, mixxx::Bpm bpm) {
+        double beatDistance, muxxx::Bpm baseBpm, muxxx::Bpm bpm) {
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "reinitLeaderParams" << getGroup()
                         << beatDistance << baseBpm << bpm;
     }
-    m_leaderBpmAdjustFactor = determineBpmMultiplier(mixxx::Bpm(m_pBpm->get()), bpm);
+    m_leaderBpmAdjustFactor = determineBpmMultiplier(muxxx::Bpm(m_pBpm->get()), bpm);
     updateLeaderBpm(bpm);
     updateLeaderBeatDistance(beatDistance);
 }
 
-double SyncControl::determineBpmMultiplier(mixxx::Bpm myBpm, mixxx::Bpm targetBpm) const {
+double SyncControl::determineBpmMultiplier(muxxx::Bpm myBpm, muxxx::Bpm targetBpm) const {
     if (!myBpm.isValid() || !targetBpm.isValid()) {
         return kBpmUnity;
     }
@@ -307,7 +307,7 @@ void SyncControl::updateTargetBeatDistance() {
     updateTargetBeatDistance(frameInfo().currentPosition);
 }
 
-void SyncControl::updateTargetBeatDistance(mixxx::audio::FramePos refPosition) {
+void SyncControl::updateTargetBeatDistance(muxxx::audio::FramePos refPosition) {
     double targetDistance = m_unmultipliedTargetBeatDistance;
     if (kLogger.traceEnabled()) {
         kLogger.trace()
@@ -344,8 +344,8 @@ void SyncControl::updateTargetBeatDistance(mixxx::audio::FramePos refPosition) {
     m_pBpmControl->setTargetBeatDistance(targetDistance);
 }
 
-mixxx::Bpm SyncControl::getBpm() const {
-    const auto bpm = mixxx::Bpm(m_pBpm->get());
+muxxx::Bpm SyncControl::getBpm() const {
+    const auto bpm = muxxx::Bpm(m_pBpm->get());
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "getBpm()" << getGroup()
                         << bpm << "/" << m_leaderBpmAdjustFactor;
@@ -357,7 +357,7 @@ mixxx::Bpm SyncControl::getBpm() const {
     return bpm / m_leaderBpmAdjustFactor;
 }
 
-void SyncControl::updateInstantaneousBpm(mixxx::Bpm bpm) {
+void SyncControl::updateInstantaneousBpm(muxxx::Bpm bpm) {
     // Adjust the incoming bpm by the multiplier.
     const double bpmValue = bpm.valueOr(0.0) * m_leaderBpmAdjustFactor;
     m_pBpmControl->updateInstantaneousBpm(bpmValue);
@@ -373,7 +373,7 @@ void SyncControl::trackLoaded(TrackPointer pNewTrack) {
         kLogger.trace() << "trackLoaded" << getGroup();
     }
 
-    mixxx::BeatsPointer pBeats;
+    muxxx::BeatsPointer pBeats;
     if (pNewTrack) {
         pBeats = pNewTrack->getBeats();
     }
@@ -381,7 +381,7 @@ void SyncControl::trackLoaded(TrackPointer pNewTrack) {
     m_leaderBpmAdjustFactor = kBpmUnity;
 }
 
-void SyncControl::trackBeatsUpdated(mixxx::BeatsPointer pBeats) {
+void SyncControl::trackBeatsUpdated(muxxx::BeatsPointer pBeats) {
     // This slot is fired by if the user has adjusted the beatgrid.
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "trackBeatsUpdated" << getGroup();
@@ -410,7 +410,7 @@ void SyncControl::trackBeatsUpdated(mixxx::BeatsPointer pBeats) {
     }
 }
 
-void SyncControl::notifySeek(mixxx::audio::FramePos position) {
+void SyncControl::notifySeek(muxxx::audio::FramePos position) {
     m_pEngineSync->notifySeek(this, position);
 }
 
@@ -526,7 +526,7 @@ void SyncControl::slotSyncEnabledChangeRequest(double enabled) {
     m_pChannel->getEngineBuffer()->requestEnableSync(bEnabled);
 }
 
-void SyncControl::setLocalBpm(mixxx::Bpm localBpm) {
+void SyncControl::setLocalBpm(muxxx::Bpm localBpm) {
     if (localBpm == m_prevLocalBpm.getValue()) {
         return;
     }
@@ -537,7 +537,7 @@ void SyncControl::setLocalBpm(mixxx::Bpm localBpm) {
         return;
     }
 
-    const mixxx::Bpm bpm = localBpm * m_pRateRatio->get();
+    const muxxx::Bpm bpm = localBpm * m_pRateRatio->get();
 
     if (isFollower(syncMode)) {
         // In this case we need an update from the current leader to adjust
@@ -566,7 +566,7 @@ void SyncControl::updateAudible() {
 }
 
 void SyncControl::slotRateChanged() {
-    mixxx::Bpm bpm = getLocalBpm();
+    muxxx::Bpm bpm = getLocalBpm();
     if (!bpm.isValid()) {
         return;
     }
@@ -596,24 +596,24 @@ void SyncControl::reportPlayerSpeed(double speed, bool scratching) {
     }
     // When reporting our speed, remove the multiplier so the leaders all
     // think the followers have the same bpm.
-    mixxx::Bpm localBpm = getLocalBpm();
+    muxxx::Bpm localBpm = getLocalBpm();
     if (localBpm.isValid()) {
-        const mixxx::Bpm instantaneousBpm = localBpm * (speed / m_leaderBpmAdjustFactor);
+        const muxxx::Bpm instantaneousBpm = localBpm * (speed / m_leaderBpmAdjustFactor);
         m_pEngineSync->notifyInstantaneousBpmChanged(this, instantaneousBpm);
     }
 }
 
-mixxx::Bpm SyncControl::fileBpm() const {
-    mixxx::BeatsPointer pBeats = m_pBeats;
+muxxx::Bpm SyncControl::fileBpm() const {
+    muxxx::BeatsPointer pBeats = m_pBeats;
     if (pBeats) {
-        return pBeats->getBpmInRange(mixxx::audio::kStartFramePos, frameInfo().trackEndPosition);
+        return pBeats->getBpmInRange(muxxx::audio::kStartFramePos, frameInfo().trackEndPosition);
     }
     return {};
 }
 
-mixxx::Bpm SyncControl::getLocalBpm() const {
+muxxx::Bpm SyncControl::getLocalBpm() const {
     if (m_pLocalBpm) {
-        return mixxx::Bpm(m_pLocalBpm->get());
+        return muxxx::Bpm(m_pLocalBpm->get());
     }
     return {};
 }

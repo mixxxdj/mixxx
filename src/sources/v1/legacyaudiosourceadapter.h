@@ -4,7 +4,7 @@
 
 #include "sources/audiosource.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // Only required for SoundSourceCoreAudio.
 class LegacyAudioSourceAdapter : public virtual /*implements*/ IAudioSourceReader {
@@ -22,4 +22,4 @@ class LegacyAudioSourceAdapter : public virtual /*implements*/ IAudioSourceReade
     LegacyAudioSource* m_pImpl;
 };
 
-} // namespace mixxx
+} // namespace muxxx

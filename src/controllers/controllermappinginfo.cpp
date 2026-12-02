@@ -10,7 +10,7 @@ Q_LOGGING_CATEGORY(kLogger, "controllers.mappinginfo")
 
 namespace {
 // Sanitize a string to a version number, often extracted from the XML property,
-// which aims to contain a Mixxx version, from which a given mapping is
+// which aims to contain a Muxxx version, from which a given mapping is
 // supported. In the current official mapping included in the code base, we have
 // a variety of format such as "1.0.0" (correct semver), "2.4" (partial semver),
 // "1.7.0+", "1.10.0-beta1+" or ""  (invalid semver)
@@ -60,12 +60,12 @@ MappingInfo::MappingInfo(const QFileInfo& fileInfo) {
     // using a streaming parser to avoid loading/parsing the entire (potentially
     // very large) XML file.
     // Contents parsed by xml path:
-    // MixxxControllerPreset The minimum supported Mixxx version
+    // MuxxxControllerPreset The minimum supported Muxxx version
     // info.name             Mapping name, used for drop down menus in dialogs
     // info.author           Mapping author
     // info.description      Mapping description
-    // info.forums           Link to mixxx forum discussion for the mapping
-    // info.wiki             Link to mixxx wiki for the mapping
+    // info.forums           Link to muxxx forum discussion for the mapping
+    // info.wiki             Link to muxxx wiki for the mapping
     // info.devices.product  List of device matches, specific to device type
     m_path = fileInfo.absoluteFilePath();
     m_dirPath = fileInfo.dir().absolutePath();
@@ -142,14 +142,14 @@ MappingInfo::MappingInfo(const QFileInfo& fileInfo) {
                 }
             }
 
-            if (xmlElementName == QStringLiteral("MixxxControllerPreset") &&
+            if (xmlElementName == QStringLiteral("MuxxxControllerPreset") &&
                     xmlHierachyDepth == 1) {
                 QXmlStreamAttributes xmlElementAttributes = xml.attributes();
-                auto mixxxVersion =
+                auto muxxxVersion =
                         xmlElementAttributes
-                                .value(QStringLiteral("mixxxVersion"))
+                                .value(QStringLiteral("muxxxVersion"))
                                 .toString();
-                m_mixxxVersion = sanitizeVersion(mixxxVersion);
+                m_muxxxVersion = sanitizeVersion(muxxxVersion);
             }
 
         } else if (token == QXmlStreamReader::EndElement) {

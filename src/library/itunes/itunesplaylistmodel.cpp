@@ -11,7 +11,7 @@ ITunesPlaylistModel::ITunesPlaylistModel(QObject* parent,
         QSharedPointer<BaseTrackCache> trackSource)
         : BaseExternalPlaylistModel(parent,
                   pTrackCollectionManager,
-                  "mixxx.db.model.itunes_playlist",
+                  "muxxx.db.model.itunes_playlist",
                   "itunes_playlists",
                   "itunes_playlist_tracks",
                   trackSource) {
@@ -86,7 +86,7 @@ void ITunesPlaylistModel::initSortColumnMapping() {
 QString ITunesPlaylistModel::resolveLocation(const QString& nativeLocation) const {
 #ifdef __IOS_ITUNES_LIBRARY__
     if (nativeLocation.startsWith("ipod-library:")) {
-        return mixxx::resolveiPodLibraryTrack(QUrl(nativeLocation));
+        return muxxx::resolveiPodLibraryTrack(QUrl(nativeLocation));
     }
 #endif
     return BaseExternalPlaylistModel::resolveLocation(nativeLocation);

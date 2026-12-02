@@ -1,6 +1,6 @@
 // Pioneer-DDJ-400-script.js
 // ****************************************************************************
-// * Mixxx mapping script file for the Pioneer DDJ-400.
+// * Muxxx mapping script file for the Pioneer DDJ-400.
 // * Authors: Warker, nschloe, dj3730, jusko, tiesjan
 // * Reviewers: Be-ing, Holzhaus
 // * Manual: https://manual.mixxx.org/2.3/en/hardware/controllers/pioneer_ddj_400.html
@@ -17,7 +17,7 @@
 //      * Beat Jump Mode
 //      * Sampler Mode
 //
-//  Custom (Mixxx specific mappings):
+//  Custom (Muxxx specific mappings):
 //      * BeatFX: Assigned Effect Unit 1
 //                < LEFT toggles focus between Effects 1, 2 and 3 leftward
 //                > RIGHT toggles focus between Effects 1, 2 and 3 rightward
@@ -521,7 +521,7 @@ PioneerDDJ400.shiftPressed = function(channel, _control, value, _status, _group)
 //
 // Tempo sliders
 //
-// The tempo option in Mixxx's deck preferences determine whether down/up
+// The tempo option in Muxxx's deck preferences determine whether down/up
 // increases/decreases the rate. Therefore it must be inverted here so that the
 // UI and the control sliders always move in the same direction.
 //

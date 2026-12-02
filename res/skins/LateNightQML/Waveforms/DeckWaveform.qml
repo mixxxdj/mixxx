@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import "../LateNightTheme"
 import QtQuick
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 Item {
     id: root
@@ -43,19 +43,19 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showBeatgridControlsProxy
 
         group: "[Skin]"
         key: "show_beatgrid_controls"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showStemControlsProxy
 
         group: "[Skin]"
         key: "show_stem_controls"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: splitStemTracksProxy
 
         group: "[Waveform]"
@@ -70,7 +70,7 @@ Item {
 
         onSplitStemTracksToggleRequested: splitStemTracksProxy.value = splitStemTracksProxy.value > 0 ? 0 : 1
     }
-    Mixxx.PlayerDropArea {
+    Muxxx.PlayerDropArea {
         anchors.fill: parent
         group: root.group
         z: 100

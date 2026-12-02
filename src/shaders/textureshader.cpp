@@ -1,6 +1,6 @@
 #include "shaders/textureshader.h"
 
-using namespace mixxx;
+using namespace muxxx;
 
 void TextureShader::init() {
     QString vertexShaderCode = QStringLiteral(R"--(

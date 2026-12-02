@@ -19,7 +19,7 @@ Microphone::Microphone(PlayerManager* pParent,
     auto pMicrophone = std::make_unique<EngineMicrophone>(channelGroup, pEffectsManager);
     AudioInput micInput = AudioInput(AudioPathType::Microphone,
             0,
-            mixxx::audio::ChannelCount::stereo(),
+            muxxx::audio::ChannelCount::stereo(),
             index);
     pSoundManager->registerInput(micInput, pMicrophone.get());
     pEngine->addChannel(std::move(pMicrophone));

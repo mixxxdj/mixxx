@@ -18,10 +18,10 @@
 
 namespace e = djinterop::engine;
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
-const QString kDefaultMixxxExportDirName = QStringLiteral("mixxx-export");
+const QString kDefaultMuxxxExportDirName = QStringLiteral("muxxx-export");
 const QString kLastDirConfigItemName = QStringLiteral("LastLibraryExportDirectory");
 
 void populateCrates(
@@ -60,12 +60,12 @@ DlgLibraryExport::DlgLibraryExport(
         : QDialog(parent),
           m_pConfig{pConfig},
           m_pTrackCollectionManager{pTrackCollectionManager} {
-    // Selectable list of crates from the Mixxx library.
+    // Selectable list of crates from the Muxxx library.
     auto pCratesLabel = make_parented<QLabel>(tr("Crates"), this);
     m_pCratesList = make_parented<QListWidget>(this);
     m_pCratesList->setSelectionMode(QListWidget::ExtendedSelection);
 
-    // Selectable list of playlists from the Mixxx library.
+    // Selectable list of playlists from the Muxxx library.
     auto pPlaylistsLabel = make_parented<QLabel>(tr("Playlists"), this);
     m_pPlaylistsList = make_parented<QListWidget>(this);
     m_pPlaylistsList->setSelectionMode(QListWidget::ExtendedSelection);
@@ -253,7 +253,7 @@ void DlgLibraryExport::exportRequested() {
     QDir baseExportDirectory{m_pExportDirectoryTextField->text()};
     const auto databaseDirectory = baseExportDirectory.filePath(
             e::default_database_dir_name);
-    const auto musicDirectory = baseExportDirectory.filePath(kDefaultMixxxExportDirName);
+    const auto musicDirectory = baseExportDirectory.filePath(kDefaultMuxxxExportDirName);
 
     // Work out what version was requested.
     // If there is an existing database, the version does not matter.
@@ -336,4 +336,4 @@ void DlgLibraryExport::checkExistingDatabase() {
     }
 }
 
-} // namespace mixxx
+} // namespace muxxx

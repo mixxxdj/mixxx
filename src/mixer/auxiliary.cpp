@@ -21,7 +21,7 @@ Auxiliary::Auxiliary(PlayerManager* pParent,
     auto pAuxiliary = std::make_unique<EngineAux>(channelGroup, pEffectsManager);
     AudioInput auxInput = AudioInput(AudioPathType::Auxiliary,
             0,
-            mixxx::audio::ChannelCount::stereo(),
+            muxxx::audio::ChannelCount::stereo(),
             index);
     pSoundManager->registerInput(auxInput, pAuxiliary.get());
     pEngine->addChannel(std::move(pAuxiliary));

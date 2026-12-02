@@ -4,11 +4,11 @@
 
 #include "control/controlpotmeter.h"
 #include "control/controlproxy.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 namespace {
 
-class ControlPotmeterTest : public MixxxTest {
+class ControlPotmeterTest : public MuxxxTest {
   protected:
     void SetUp() override {
         ck = ConfigKey("[SomeGroup]", "some_controlpotmeter");

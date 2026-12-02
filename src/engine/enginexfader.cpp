@@ -28,7 +28,7 @@ void EngineXfader::getXfadeGains(double xfadePosition,
     double xfadePositionLeft = xfadePosition;
     double xfadePositionRight = xfadePosition;
 
-    if (curve == MIXXX_XFADER_CONSTPWR) {
+    if (curve == MUXXX_XFADER_CONSTPWR) {
         // Apply Calibration
         xfadePosition *= powerCalibration;
         xfadePositionLeft = xfadePosition - powerCalibration;
@@ -56,7 +56,7 @@ void EngineXfader::getXfadeGains(double xfadePosition,
         *gain2 = 0.0f;
     }
 
-    if (curve == MIXXX_XFADER_CONSTPWR) {
+    if (curve == MUXXX_XFADER_CONSTPWR) {
         if (*gain1 > *gain2) {
             *gain2 = 1 - *gain1;
         } else {

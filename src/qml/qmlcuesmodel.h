@@ -4,7 +4,7 @@
 
 class CuePointer;
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlCuesModel : public QAbstractListModel {
@@ -33,4 +33,4 @@ class QmlCuesModel : public QAbstractListModel {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

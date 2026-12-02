@@ -13,10 +13,10 @@
 TrackPointer newTestTrack() {
     TrackPointer pTrack(Track::newTemporary());
     pTrack->setAudioProperties(
-            mixxx::audio::ChannelCount(2),
-            mixxx::audio::SampleRate(44100),
-            mixxx::audio::Bitrate(),
-            mixxx::Duration::fromSeconds(180));
+            muxxx::audio::ChannelCount(2),
+            muxxx::audio::SampleRate(44100),
+            muxxx::audio::Bitrate(),
+            muxxx::Duration::fromSeconds(180));
     return pTrack;
 }
 

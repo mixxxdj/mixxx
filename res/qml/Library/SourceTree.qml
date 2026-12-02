@@ -1,15 +1,15 @@
 import QtQuick
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "." as LibraryComponent
 import "../Theme"
 
-Mixxx.LibrarySourceTree {
+Muxxx.LibrarySourceTree {
     id: root
 
     defaultColumns: [
-        Mixxx.TrackListColumn {
+        Muxxx.TrackListColumn {
             autoHideWidth: 750
-            columnIdx: Mixxx.TrackListColumn.SQLColumns.Album
+            columnIdx: Muxxx.TrackListColumn.SQLColumns.Album
             preferredWidth: 100
 
             delegate: Rectangle {
@@ -26,11 +26,11 @@ Mixxx.LibrarySourceTree {
             }
         },
         // FIXME: WaveformOverview is currently disabled due to performance limitation. Like for the legacy UI, a cache likely needs to be implemented to help
-        // Mixxx.TrackListColumn {
+        // Muxxx.TrackListColumn {
         //     label: qsTr("Preview")
         //     fillSpan: 3
         //     preferredWidth: 300
-        //     columnIdx: Mixxx.TrackListColumn.SQLColumns.Title
+        //     columnIdx: Muxxx.TrackListColumn.SQLColumns.Title
 
         //     delegate: LibraryCell {
         //         // implicitHeight: 30
@@ -66,10 +66,10 @@ Mixxx.LibrarySourceTree {
         //             }
         //         }
 
-        //         Mixxx.WaveformOverview {
+        //         Muxxx.WaveformOverview {
         //             anchors.fill: parent
-        //             channels: Mixxx.WaveformOverview.Channels.LeftChannel
-        //             renderer: Mixxx.WaveformOverview.Renderer.Filtered
+        //             channels: Muxxx.WaveformOverview.Channels.LeftChannel
+        //             renderer: Muxxx.WaveformOverview.Renderer.Filtered
         //             colorHigh: Theme.white
         //             colorMid: Theme.blue
         //             colorLow: Theme.green
@@ -88,68 +88,68 @@ Mixxx.LibrarySourceTree {
         //     }
 
         // },
-        Mixxx.TrackListColumn {
-            columnIdx: Mixxx.TrackListColumn.SQLColumns.Title
+        Muxxx.TrackListColumn {
+            columnIdx: Muxxx.TrackListColumn.SQLColumns.Title
             fillSpan: 3
             label: qsTr("Title")
 
             delegate: DefaultDelegate {
             }
         },
-        Mixxx.TrackListColumn {
-            columnIdx: Mixxx.TrackListColumn.SQLColumns.Artist
+        Muxxx.TrackListColumn {
+            columnIdx: Muxxx.TrackListColumn.SQLColumns.Artist
             fillSpan: 2
             label: qsTr("Artist")
 
             delegate: DefaultDelegate {
             }
         },
-        Mixxx.TrackListColumn {
+        Muxxx.TrackListColumn {
             autoHideWidth: 690
-            columnIdx: Mixxx.TrackListColumn.SQLColumns.Album
+            columnIdx: Muxxx.TrackListColumn.SQLColumns.Album
             fillSpan: 1
             label: qsTr("Album")
 
             delegate: DefaultDelegate {
             }
         },
-        Mixxx.TrackListColumn {
+        Muxxx.TrackListColumn {
             autoHideWidth: 750
-            columnIdx: Mixxx.TrackListColumn.SQLColumns.Year
+            columnIdx: Muxxx.TrackListColumn.SQLColumns.Year
             label: qsTr("Year")
             preferredWidth: 80
 
             delegate: DefaultDelegate {
             }
         },
-        Mixxx.TrackListColumn {
-            columnIdx: Mixxx.TrackListColumn.SQLColumns.Bpm
+        Muxxx.TrackListColumn {
+            columnIdx: Muxxx.TrackListColumn.SQLColumns.Bpm
             label: qsTr("Bpm")
             preferredWidth: 60
 
             delegate: DefaultDelegate {
             }
         },
-        Mixxx.TrackListColumn {
-            columnIdx: Mixxx.TrackListColumn.SQLColumns.Key
+        Muxxx.TrackListColumn {
+            columnIdx: Muxxx.TrackListColumn.SQLColumns.Key
             label: qsTr("Key")
             preferredWidth: 70
 
             delegate: DefaultDelegate {
             }
         },
-        Mixxx.TrackListColumn {
+        Muxxx.TrackListColumn {
             autoHideWidth: 900
-            columnIdx: Mixxx.TrackListColumn.SQLColumns.FileType
+            columnIdx: Muxxx.TrackListColumn.SQLColumns.FileType
             label: qsTr("File Type")
             preferredWidth: 70
 
             delegate: DefaultDelegate {
             }
         },
-        Mixxx.TrackListColumn {
+        Muxxx.TrackListColumn {
             autoHideWidth: 1200
-            columnIdx: Mixxx.TrackListColumn.SQLColumns.Bitrate
+            columnIdx: Muxxx.TrackListColumn.SQLColumns.Bitrate
             label: qsTr("Bitrate")
             preferredWidth: 70
 
@@ -158,7 +158,7 @@ Mixxx.LibrarySourceTree {
         }
     ]
 
-    Mixxx.LibraryAllTrackSource {
+    Muxxx.LibraryAllTrackSource {
         columns: root.defaultColumns
         label: qsTr("All...")
     }

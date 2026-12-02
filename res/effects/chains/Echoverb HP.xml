@@ -6,7 +6,7 @@
  <Effects>
   <Effect>
    <MetaParameterValue>0</MetaParameterValue>
-   <Id>org.mixxx.effects.threebandbiquadeq</Id>
+   <Id>org.muxxx.effects.threebandbiquadeq</Id>
    <BackendType>Built-In</BackendType>
    <Parameters>
     <Parameter>
@@ -55,7 +55,7 @@
   </Effect>
   <Effect>
    <MetaParameterValue>0</MetaParameterValue>
-   <Id>org.mixxx.effects.echo</Id>
+   <Id>org.muxxx.effects.echo</Id>
    <BackendType>Built-In</BackendType>
    <Parameters>
     <Parameter>
@@ -104,7 +104,7 @@
   </Effect>
   <Effect>
    <MetaParameterValue>0</MetaParameterValue>
-   <Id>org.mixxx.effects.reverb</Id>
+   <Id>org.muxxx.effects.reverb</Id>
    <BackendType>Built-In</BackendType>
    <Parameters>
     <Parameter>

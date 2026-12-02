@@ -5,7 +5,7 @@
 #include "sources/audiosource.h"
 #include "util/readaheadsamplebuffer.h"
 
-namespace mixxx {
+namespace muxxx {
 
 typedef SINT FrameIndex;
 typedef SINT FrameCount;
@@ -154,4 +154,4 @@ class ReadAheadFrameBuffer final {
     FrameIndex m_readIndex;
 };
 
-} // namespace mixxx
+} // namespace muxxx

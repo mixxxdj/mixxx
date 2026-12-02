@@ -7,7 +7,7 @@
 #include "audio/streaminfo.h"
 #include "track/beats.h"
 
-namespace mixxx {
+namespace muxxx {
 
 /// Importer class for Beats that can correct timing offsets when the
 /// signal info (channel number, sample rate, bitrate) is known.
@@ -26,4 +26,4 @@ class BeatsImporter {
 
 typedef std::shared_ptr<BeatsImporter> BeatsImporterPointer;
 
-} // namespace mixxx
+} // namespace muxxx

@@ -46,7 +46,7 @@ class DlgPrefBeats : public DlgPreferencePage, public Ui::DlgBeatsDlg {
     void updateGui();
 
     BeatDetectionSettings m_bpmSettings;
-    QList<mixxx::AnalyzerPluginInfo> m_availablePlugins;
+    QList<muxxx::AnalyzerPluginInfo> m_availablePlugins;
     QString m_selectedAnalyzerId;
     bool m_bAnalyzerEnabled;
     bool m_bFixedTempoEnabled;

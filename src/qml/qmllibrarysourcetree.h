@@ -12,14 +12,14 @@
 #include "qmlsidebarmodelproxy.h"
 #include "util/parented_ptr.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlLibrarySourceTree : public QQuickItem {
     Q_OBJECT
     Q_INTERFACES(QQmlParserStatus)
-    Q_PROPERTY(QQmlListProperty<mixxx::qml::QmlLibraryAbstractSource> sources READ sources)
-    Q_PROPERTY(QQmlListProperty<mixxx::qml::QmlLibraryTrackListColumn> defaultColumns READ
+    Q_PROPERTY(QQmlListProperty<muxxx::qml::QmlLibraryAbstractSource> sources READ sources)
+    Q_PROPERTY(QQmlListProperty<muxxx::qml::QmlLibraryTrackListColumn> defaultColumns READ
                     defaultColumns CONSTANT)
     Q_CLASSINFO("DefaultProperty", "sources")
     QML_NAMED_ELEMENT(LibrarySourceTree)
@@ -31,15 +31,15 @@ class QmlLibrarySourceTree : public QQuickItem {
 
     void componentComplete() override;
 
-    QQmlListProperty<mixxx::qml::QmlLibraryTrackListColumn> defaultColumns() {
+    QQmlListProperty<muxxx::qml::QmlLibraryTrackListColumn> defaultColumns() {
         return {this, &m_defaultColumns};
     }
 
-    QQmlListProperty<mixxx::qml::QmlLibraryAbstractSource> sources();
-    Q_INVOKABLE mixxx::qml::QmlSidebarModelProxy* sidebar() const {
+    QQmlListProperty<muxxx::qml::QmlLibraryAbstractSource> sources();
+    Q_INVOKABLE muxxx::qml::QmlSidebarModelProxy* sidebar() const {
         return m_model.get();
     };
-    Q_INVOKABLE mixxx::qml::QmlLibraryTrackListModel* allTracks() const;
+    Q_INVOKABLE muxxx::qml::QmlLibraryTrackListModel* allTracks() const;
 
   private:
     static void append_source(QQmlListProperty<QmlLibraryAbstractSource>* list,
@@ -63,4 +63,4 @@ class QmlLibrarySourceTree : public QQuickItem {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

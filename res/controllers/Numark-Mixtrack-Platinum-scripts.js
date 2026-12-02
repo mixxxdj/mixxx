@@ -724,7 +724,7 @@ MixtrackPlatinum.Deck = function(number, midi_chan, effects_unit) {
 
             // update the spinner (range 64-115, 52 values)
             //
-            // the visual spinner in the mixxx interface takes 1.8 seconds to loop
+            // the visual spinner in the muxxx interface takes 1.8 seconds to loop
             // (60 seconds/min divided by 33 1/3 revolutions per min)
             const period = 60 / (33 + 1 / 3);
             var midiResolution = 52; // the controller expects a value range of 64-115

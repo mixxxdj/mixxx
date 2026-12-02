@@ -24,7 +24,7 @@ namespace {
 constexpr int kDefaultDimBrightThreshold = 127;
 } // anonymous namespace
 
-using namespace mixxx::hotcuedrag;
+using namespace muxxx::hotcuedrag;
 
 WHotcueButton::WHotcueButton(QWidget* pParent, const QString& group)
         : WPushButton(pParent),
@@ -344,32 +344,32 @@ void WHotcueButton::slotUpdateDirection(double) {
 }
 
 void WHotcueButton::slotTypeChanged(double type) {
-    switch (static_cast<mixxx::CueType>(static_cast<int>(type))) {
-    case mixxx::CueType::Invalid:
+    switch (static_cast<muxxx::CueType>(static_cast<int>(type))) {
+    case muxxx::CueType::Invalid:
         m_type = QLatin1String("");
         break;
-    case mixxx::CueType::HotCue:
+    case muxxx::CueType::HotCue:
         m_type = QStringLiteral("hotcue");
         break;
-    case mixxx::CueType::MainCue:
+    case muxxx::CueType::MainCue:
         m_type = QStringLiteral("maincue");
         break;
-    case mixxx::CueType::Beat:
+    case muxxx::CueType::Beat:
         m_type = QStringLiteral("beat");
         break;
-    case mixxx::CueType::Loop:
+    case muxxx::CueType::Loop:
         m_type = QStringLiteral("loop");
         break;
-    case mixxx::CueType::Jump:
+    case muxxx::CueType::Jump:
         m_type = QStringLiteral("jump");
         break;
-    case mixxx::CueType::Intro:
+    case muxxx::CueType::Intro:
         m_type = QStringLiteral("intro");
         break;
-    case mixxx::CueType::Outro:
+    case muxxx::CueType::Outro:
         m_type = QStringLiteral("outro");
         break;
-    case mixxx::CueType::N60dBSound:
+    case muxxx::CueType::N60dBSound:
         m_type = QStringLiteral("n60dbsound");
         break;
     default:

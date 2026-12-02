@@ -60,7 +60,7 @@ class DlgTrackInfo : public QDialog, public Ui::DlgTrackInfo {
     void slotApply();
     void slotCancel();
 
-    void slotBpmScale(mixxx::Beats::BpmScale bpmScale);
+    void slotBpmScale(muxxx::Beats::BpmScale bpmScale);
     void slotBpmClear();
     void slotBpmLockClicked();
 #if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
@@ -93,7 +93,7 @@ class DlgTrackInfo : public QDialog, public Ui::DlgTrackInfo {
     void loadPrevTrack();
     void loadTrackInternal(const TrackPointer& pTrack);
     void reloadTrackBeats(const Track& track);
-    void trackColorDialogSetColor(const mixxx::RgbColor::optional_t& color);
+    void trackColorDialogSetColor(const muxxx::RgbColor::optional_t& color);
     void saveTrack();
     void clear();
     void init();
@@ -107,11 +107,11 @@ class DlgTrackInfo : public QDialog, public Ui::DlgTrackInfo {
     void updateFromTrack(const Track& track);
 
     void replaceTrackRecord(
-            mixxx::TrackRecord trackRecord,
+            muxxx::TrackRecord trackRecord,
             const QString& trackLocation);
     void resetTrackRecord() {
         replaceTrackRecord(
-                mixxx::TrackRecord(),
+                muxxx::TrackRecord(),
                 QString());
     }
 
@@ -125,13 +125,13 @@ class DlgTrackInfo : public QDialog, public Ui::DlgTrackInfo {
 
     TrackPointer m_pLoadedTrack;
     QModelIndex m_currentTrackIndex;
-    mixxx::TrackRecord m_trackRecord;
+    muxxx::TrackRecord m_trackRecord;
 
-    mixxx::BeatsPointer m_pBeatsClone;
+    muxxx::BeatsPointer m_pBeatsClone;
     bool m_trackHasBeatMap;
     bool m_bpmLocked;
     TapFilter m_tapFilter;
-    mixxx::Bpm m_lastTapedBpm;
+    muxxx::Bpm m_lastTapedBpm;
 
     QHash<QString, QWidget*> m_propertyWidgets;
 

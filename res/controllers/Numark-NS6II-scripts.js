@@ -93,7 +93,7 @@ NS6II.physicalSliderPositions = {
     right: 0.5,
 };
 
-NS6II.mixxxColorToDeviceColorCode = colorObj =>  {
+NS6II.muxxxColorToDeviceColorCode = colorObj =>  {
     const red = (colorObj.red & 0xC0) >> 2;
     const green = (colorObj.green & 0xC0) >> 4;
     const blue = (colorObj.blue & 0xC0) >> 6;
@@ -450,7 +450,7 @@ NS6II.MixerContainer = function() {
         // Numark is aware of the issue but they don't seem to be interested
         // in fixing it, so this implements a workaround.
         // `invertNext` should be called whenever the controller dumps the status
-        // of its physical controls to mixxx.
+        // of its physical controls to muxxx.
         invertNext: function() {
             this._invertNext = true;
             this._timerHandle = engine.beginTimer(200, () => {
@@ -723,7 +723,7 @@ NS6II.PadModeContainers.HotcuesRegular = function(channelOffset, hotCueOffset) {
             number: i + 1 + hotCueOffset,
             colorMapper: NS6II.padColorMapper,
             // sendRGB: function(colorObj) {
-            //     this.send(NS6II.mixxxColorToDeviceColorCode(colorObj));
+            //     this.send(NS6II.muxxxColorToDeviceColorCode(colorObj));
             // },
             off: NS6II.PAD_COLORS.OFF,
         })
@@ -1250,7 +1250,7 @@ NS6II.Channel = function(channelOffset) {
         group: deck,
         inKey: "orientation",
         inValueScale: function(value) {
-            // Controller values to represent the orientation and mixxx
+            // Controller values to represent the orientation and muxxx
             // orientation representation don't match.
             switch (value) {
             case 1: return 0;

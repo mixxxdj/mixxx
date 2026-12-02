@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<MixxxControllerPreset mixxxVersion="2.2.0" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.2.0" schemaVersion="1">
   <info>
     <name>Traktor Kontrol S2 MK3</name>
     <author>Michael Schmidt</author>
@@ -16,4 +16,4 @@
       <file filename="Traktor-Kontrol-S2-MK3-hid-scripts.js" functionprefix="TraktorS2MK3" />
     </scriptfiles>
   </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

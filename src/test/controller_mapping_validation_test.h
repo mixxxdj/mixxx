@@ -7,7 +7,7 @@
 #include "controllers/hid/legacyhidcontrollermapping.h"
 #include "controllers/midi/legacymidicontrollermapping.h"
 #include "library/trackcollectionmanager.h"
-#include "test/mixxxdbtest.h"
+#include "test/muxxxdbtest.h"
 #include "test/soundsourceproviderregistration.h"
 
 class FakeMidiControllerJSProxy : public ControllerJSProxy {
@@ -138,7 +138,7 @@ class FakeController : public Controller {
         return {};
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     QList<LegacyControllerMapping::QMLModuleInfo> getMappingModules() override {
         if (m_pMidiMapping) {
             return m_pMidiMapping->getModules();
@@ -232,18 +232,18 @@ class PlayerManager;
 // We can't inherit from LibraryTest because that creates a key_notation control object that is also
 // created by the Library object itself. The duplicated CO creation causes a debug assert.
 class MappingTestFixture
-        : public MixxxDbTest,
+        : public MuxxxDbTest,
           SoundSourceProviderRegistration,
           public ::testing::WithParamInterface<std::string> {
   public:
     MappingTestFixture()
-            : MixxxDbTest(true) {
+            : MuxxxDbTest(true) {
     }
 
   protected:
     void SetUp() override;
     void TearDown() override;
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 
     TrackPointer getOrAddTrackByLocation(
             const QString& trackLocation) const {
@@ -252,7 +252,7 @@ class MappingTestFixture
     }
 
     std::shared_ptr<EffectsManager> m_pEffectsManager;
-    std::shared_ptr<mixxx::ControlIndicatorTimer> m_pControlIndicatorTimer;
+    std::shared_ptr<muxxx::ControlIndicatorTimer> m_pControlIndicatorTimer;
     std::shared_ptr<EngineMixer> m_pEngine;
     std::shared_ptr<SoundManager> m_pSoundManager;
     std::shared_ptr<PlayerManager> m_pPlayerManager;

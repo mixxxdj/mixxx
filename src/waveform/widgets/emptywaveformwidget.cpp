@@ -29,7 +29,7 @@ void EmptyWaveformWidget::paintEvent(QPaintEvent* event) {
     draw(&painter,event);
 }
 
-mixxx::Duration EmptyWaveformWidget::render() {
+muxxx::Duration EmptyWaveformWidget::render() {
     // skip update every frame
-    return mixxx::Duration();
+    return muxxx::Duration();
 }

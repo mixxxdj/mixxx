@@ -24,7 +24,7 @@ namespace {
 // TODO(rryan) make configurable
 constexpr int kScannerThreadPoolSize = 1;
 
-mixxx::Logger kLogger("LibraryScanner");
+muxxx::Logger kLogger("LibraryScanner");
 
 QAtomicInt s_instanceCounter(0);
 
@@ -58,7 +58,7 @@ void cleanUpDatabase(const QSqlDatabase& database) {
     FwdSqlQuery query(database, sqlStmt);
     query.bindValue(
             QStringLiteral(":unequalHash"),
-            QVariant(mixxx::invalidCacheKey()));
+            QVariant(muxxx::invalidCacheKey()));
     const auto numRows = execRowCountQuery(query);
     VERIFY_OR_DEBUG_ASSERT(numRows >= 0) {
         kLogger.warning()
@@ -97,7 +97,7 @@ void updateQueryPlannerStatisticsForDatabase(const QSqlDatabase& database) {
 } // anonymous namespace
 
 LibraryScanner::LibraryScanner(
-        mixxx::DbConnectionPoolPtr pDbConnectionPool,
+        muxxx::DbConnectionPoolPtr pDbConnectionPool,
         const UserSettingsPointer& pConfig)
         : m_pDbConnectionPool(std::move(pDbConnectionPool)),
           m_analysisDao(pConfig),
@@ -122,7 +122,7 @@ LibraryScanner::LibraryScanner(
     // connect them to our slots to run the command on the scanner thread.
     connect(this, &LibraryScanner::startScan, this, &LibraryScanner::slotStartScan);
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!CmdlineArgs::Instance().isQml())
 #endif
     {
@@ -171,8 +171,8 @@ void LibraryScanner::run() {
     {
         Trace trace("LibraryScanner");
 
-        const mixxx::DbConnectionPooler dbConnectionPooler(m_pDbConnectionPool);
-        QSqlDatabase dbConnection = mixxx::DbConnectionPooled(m_pDbConnectionPool);
+        const muxxx::DbConnectionPooler dbConnectionPooler(m_pDbConnectionPool);
+        QSqlDatabase dbConnection = muxxx::DbConnectionPooled(m_pDbConnectionPool);
         if (!dbConnection.isOpen()) {
             kLogger.warning()
                     << "Failed to open database connection for library scanner";
@@ -222,7 +222,7 @@ void LibraryScanner::slotStartScan() {
     // Store number of existing tracks so we can calculate the number
     // of missing tracks in slotFinishUnhashedScan().
     m_previouslyMissingTracks = m_trackDao.getAllMissingTrackLocations();
-    QHash<QString, mixxx::cache_key_t> directoryHashes = m_libraryHashDao.getDirectoryHashes();
+    QHash<QString, muxxx::cache_key_t> directoryHashes = m_libraryHashDao.getDirectoryHashes();
     QRegularExpression extensionFilter(SoundSourceProxy::getSupportedFileNamesRegex());
     QRegularExpression coverExtensionFilter =
             QRegularExpression(CoverArtUtils::supportedCoverArtExtensionsRegex(),
@@ -274,7 +274,7 @@ void LibraryScanner::slotStartScan() {
             this,
             &LibraryScanner::slotFinishHashedScan);
 
-    for (const mixxx::FileInfo& rootDir : std::as_const(m_libraryRootDirs)) {
+    for (const muxxx::FileInfo& rootDir : std::as_const(m_libraryRootDirs)) {
         // Acquire a security bookmark for this directory if we are in a
         // sandbox. For speed we avoid opening security bookmarks when recursive
         // scanning so that relies on having an open bookmark for the containing
@@ -283,7 +283,7 @@ void LibraryScanner::slotStartScan() {
             qWarning() << "Skipping to scan" << rootDir;
             continue;
         }
-        auto dirAccess = mixxx::FileAccess(rootDir);
+        auto dirAccess = muxxx::FileAccess(rootDir);
         if (!m_scannerGlobal->testAndMarkDirectoryScanned(rootDir.toQDir())) {
             queueTask(new RecursiveScanDirectoryTask(
                     this, m_scannerGlobal, std::move(dirAccess), false));
@@ -321,7 +321,7 @@ void LibraryScanner::slotFinishHashedScan() {
             this,
             &LibraryScanner::slotFinishUnhashedScan);
 
-    for (mixxx::FileAccess dirAccess : m_scannerGlobal->unhashedDirs()) {
+    for (muxxx::FileAccess dirAccess : m_scannerGlobal->unhashedDirs()) {
         // no testAndMarkDirectoryScanned() here, because all unhashedDirs()
         // are already tracked
         queueTask(new RecursiveScanDirectoryTask(
@@ -341,7 +341,7 @@ void LibraryScanner::cleanUpScan() {
 
     // Start a transaction for all the library hashing (moved file
     // detection) stuff.
-    QSqlDatabase dbConnection = mixxx::DbConnectionPooled(m_pDbConnectionPool);
+    QSqlDatabase dbConnection = muxxx::DbConnectionPooled(m_pDbConnectionPool);
     ScopedTransaction transaction(dbConnection);
 
     // verifiedTracks() now contains both:
@@ -448,7 +448,7 @@ void LibraryScanner::slotFinishUnhashedScan() {
     }
 
     if (!m_scannerGlobal->shouldCancel() && bScanFinishedCleanly) {
-        const auto dbConnection = mixxx::DbConnectionPooled(m_pDbConnectionPool);
+        const auto dbConnection = muxxx::DbConnectionPooled(m_pDbConnectionPool);
         updateQueryPlannerStatisticsForDatabase(dbConnection);
     }
 
@@ -467,7 +467,7 @@ void LibraryScanner::slotFinishUnhashedScan() {
     } else if (seconds < 60) { // 12 s
         durationString = duration.formatSecondsWithUnit();
     } else { // 3:48
-        durationString = mixxx::Duration::formatTime(seconds);
+        durationString = muxxx::Duration::formatTime(seconds);
     }
     const int numVerifiedDirs = static_cast<int>(m_scannerGlobal->verifiedDirectories().size());
     const int numScannedDirs = m_scannerGlobal->numScannedDirectories();
@@ -618,7 +618,7 @@ void LibraryScanner::queueTask(ScannerTask* pTask) {
 }
 
 void LibraryScanner::slotDirectoryHashedAndScanned(const QString& directoryPath,
-                                               bool newDirectory, mixxx::cache_key_t hash) {
+                                               bool newDirectory, muxxx::cache_key_t hash) {
     ScopedTimer timer(QStringLiteral("LibraryScanner::slotDirectoryHashedAndScanned"));
     // kLogger.debug() << "sloDirectoryHashedAndScanned" << directoryPath
     //           << newDirectory << hash;
@@ -688,7 +688,7 @@ void LibraryScanner::slotAddNewTrack(const QString& trackPath) {
         // Pretty quickly after starting the scan, many ImportFilesTask queue
         // many addNewTrack() signals connected to this slot. When cancelling the
         // scan via Cancel button in the progress dialog, all signals are usually
-        // already queued, hence Cancel has no effect on these calls and Mixxx
+        // already queued, hence Cancel has no effect on these calls and Muxxx
         // keeps adding/analyzing tracks as if nothing happened.
         // Simply abort here does the trick.
         return;

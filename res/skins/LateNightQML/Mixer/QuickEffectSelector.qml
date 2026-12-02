@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Window
@@ -41,7 +41,7 @@ ComboBox {
     font.weight: LateNightTheme.isClassic ? Font.Bold : Font.Medium
     implicitHeight: 18
     implicitWidth: 62
-    model: Mixxx.EffectsManager.quickChainPresetModel
+    model: Muxxx.EffectsManager.quickChainPresetModel
     textRole: "display"
 
     background: Item {
@@ -158,7 +158,7 @@ ComboBox {
         target: presetControl
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: presetControl
 
         group: root.quickEffectGroup

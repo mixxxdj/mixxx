@@ -11,7 +11,7 @@
 class CmdlineArgs final {
   public:
     /// The constructor is only public to make this class reusable in tests.
-    /// All operational code in Mixxx itself must access the global singleton
+    /// All operational code in Muxxx itself must access the global singleton
     /// via `CmdlineArgs::instance()`.
     CmdlineArgs();
 
@@ -20,7 +20,7 @@ class CmdlineArgs final {
         return cla;
     }
 
-    //! The original parser that provides the parsed values to Mixxx
+    //! The original parser that provides the parsed values to Muxxx
     //! This can be called before anything else is initialized
     bool parse(int argc, char** argv);
 
@@ -49,7 +49,7 @@ class CmdlineArgs final {
     bool getStats() const {
         return m_developer || m_stats;
     }
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     bool isQml() const {
         return m_qml;
     }
@@ -69,8 +69,8 @@ class CmdlineArgs final {
     }
     bool getDebugAssertBreak() const { return m_debugAssertBreak; }
     bool getSettingsPathSet() const { return m_settingsPathSet; }
-    mixxx::LogLevel getLogLevel() const { return m_logLevel; }
-    mixxx::LogLevel getLogFlushLevel() const { return m_logFlushLevel; }
+    muxxx::LogLevel getLogLevel() const { return m_logLevel; }
+    muxxx::LogLevel getLogFlushLevel() const { return m_logFlushLevel; }
     qint64 getLogMaxFileSize() const {
         return m_logMaxFileSize;
     }
@@ -118,7 +118,7 @@ class CmdlineArgs final {
     bool m_controllerAbortOnWarning; // Controller Engine will be stricter
     bool m_developer; // Developer Mode
     bool m_stats;     // Enable stats collection
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     bool m_qml;
     bool m_awareOfRisk;
 #endif
@@ -130,8 +130,8 @@ class CmdlineArgs final {
     double m_scaleFactor;
     bool m_useColors;       // should colors be used
     bool m_parseForUserFeedbackRequired;
-    mixxx::LogLevel m_logLevel; // Level of stderr logging message verbosity
-    mixxx::LogLevel m_logFlushLevel; // Level of mixx.log file flushing
+    muxxx::LogLevel m_logLevel; // Level of stderr logging message verbosity
+    muxxx::LogLevel m_logFlushLevel; // Level of mixx.log file flushing
     qint64 m_logMaxFileSize;
     QString m_locale;
     QString m_settingsPath;

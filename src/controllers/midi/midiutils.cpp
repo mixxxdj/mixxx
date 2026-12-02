@@ -70,9 +70,9 @@ QString MidiUtils::formatMidiOpCode(const QString& controllerName,
         unsigned char value,
         unsigned char channel,
         MidiOpCode opCode,
-        mixxx::Duration timestamp) {
+        muxxx::Duration timestamp) {
     QString msg2;
-    if (timestamp != mixxx::Duration::fromMillis(0)) {
+    if (timestamp != muxxx::Duration::fromMillis(0)) {
         msg2 = QString("t:%1").arg(timestamp.formatMillisWithUnit());
     }
     switch (opCode) {
@@ -134,9 +134,9 @@ QString MidiUtils::formatMidiOpCode(const QString& controllerName,
 
 // static
 QString MidiUtils::formatSysexMessage(const QString& controllerName, const QByteArray& data,
-                                           mixxx::Duration timestamp) {
+                                           muxxx::Duration timestamp) {
     QString msg2;
-    if (timestamp != mixxx::Duration::fromMillis(0)) {
+    if (timestamp != muxxx::Duration::fromMillis(0)) {
         msg2 = QString("t:%1").arg(timestamp.formatMillisWithUnit());
     }
     QString message =

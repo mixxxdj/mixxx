@@ -2,7 +2,7 @@
 
 #include "util/assert.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -47,7 +47,7 @@ CueInfo::CueInfo(
         const std::optional<double>& endPositionMillis,
         const std::optional<int>& hotCueIndex,
         QString label,
-        const mixxx::RgbColor::optional_t& color,
+        const muxxx::RgbColor::optional_t& color,
         CueFlags flags)
         : m_type(type),
           m_startPositionMillis(startPositionMillis),
@@ -166,4 +166,4 @@ QDebug operator<<(QDebug debug, const CueInfo& cueInfo) {
     return debug;
 }
 
-} // namespace mixxx
+} // namespace muxxx

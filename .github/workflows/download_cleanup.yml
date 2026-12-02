@@ -12,7 +12,7 @@ jobs:
         if: env.SSH_PRIVATE_KEY != null
         env:
           SSH_AUTH_SOCK: /tmp/ssh_agent.sock
-          SSH_PRIVATE_KEY: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MIXXX_DOT_ORG_KEY }}
+          SSH_PRIVATE_KEY: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY }}
           SSH_HOST: downloads-hostgator.mixxx.org
         run: |
           ssh-agent -a $SSH_AUTH_SOCK > /dev/null
@@ -32,7 +32,7 @@ jobs:
         env:
           DESTDIR: public_html/downloads
           SSH_HOST: downloads-hostgator.mixxx.org
-          SSH_USER: mixxx
+          SSH_USER: muxxx
 
       - name: Remove folders
         if: env.SSH_AUTH_SOCK != null
@@ -44,14 +44,14 @@ jobs:
             rm -rf \"${DESTDIR}/releases/2.7-alpha-215-g1666d06877\"
             rm -rf \"${DESTDIR}/snapshots/borrowable_ptr\"
             rm -rf \"${DESTDIR}/snapshots/ci\"
-            rm -f \"${DESTDIR}/snapshots/2.5/mixxx-2.5.5-macosarm.dmg\"
-            rm -f \"${DESTDIR}/snapshots/2.5/mixxx-2.5.5-macosarm.dmg.sha256sum\"
-            rm -f \"${DESTDIR}/snapshots/2.5/mixxx-2.5.5-macosintel.dmg\"
-            rm -f \"${DESTDIR}/snapshots/2.5/mixxx-2.5.5-macosintel.dmg.sha256sum\"
-            rm -f \"${DESTDIR}/snapshots/2.5/mixxx-2.5.5-win64.msi\"
-            rm -f \"${DESTDIR}/snapshots/2.5/mixxx-2.5.5-win64.msi.sha256sum\"
+            rm -f \"${DESTDIR}/snapshots/2.5/muxxx-2.5.5-macosarm.dmg\"
+            rm -f \"${DESTDIR}/snapshots/2.5/muxxx-2.5.5-macosarm.dmg.sha256sum\"
+            rm -f \"${DESTDIR}/snapshots/2.5/muxxx-2.5.5-macosintel.dmg\"
+            rm -f \"${DESTDIR}/snapshots/2.5/muxxx-2.5.5-macosintel.dmg.sha256sum\"
+            rm -f \"${DESTDIR}/snapshots/2.5/muxxx-2.5.5-win64.msi\"
+            rm -f \"${DESTDIR}/snapshots/2.5/muxxx-2.5.5-win64.msi.sha256sum\"
           "
         env:
           DESTDIR: public_html/downloads
           SSH_HOST: downloads-hostgator.mixxx.org
-          SSH_USER: mixxx
+          SSH_USER: muxxx

@@ -87,7 +87,7 @@ HerculesMk2.initializeControls = function () {
     HerculesMk2.setLeds("on");
     HerculesMk2.setLeds("off");
 
-    // Set controls in Mixxx to reflect settings on the device
+    // Set controls in Muxxx to reflect settings on the device
     midi.sendShortMsg(0xB0,0x7F,0x7F);
 };
 

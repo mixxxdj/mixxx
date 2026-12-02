@@ -9,12 +9,12 @@ constexpr char kFidSpecBandPassBessel4[] = "BpBe4";
 constexpr char kFidSpecHighPassBessel4[] = "HpBe4";
 } // namespace
 
-EngineFilterBessel4Low::EngineFilterBessel4Low(mixxx::audio::SampleRate sampleRate,
+EngineFilterBessel4Low::EngineFilterBessel4Low(muxxx::audio::SampleRate sampleRate,
         double freqCorner1) {
     setFrequencyCorners(sampleRate, freqCorner1);
 }
 
-void EngineFilterBessel4Low::setFrequencyCorners(mixxx::audio::SampleRate sampleRate,
+void EngineFilterBessel4Low::setFrequencyCorners(muxxx::audio::SampleRate sampleRate,
         double freqCorner1) {
     // Copy the old coefficients into m_oldCoef
     setCoefs(kFidSpecLowPassBessel4, sizeof(kFidSpecLowPassBessel4), sampleRate, freqCorner1);
@@ -64,13 +64,13 @@ int EngineFilterBessel4Low::setFrequencyCornersForIntDelay(
     return iDelay;
 }
 
-EngineFilterBessel4Band::EngineFilterBessel4Band(mixxx::audio::SampleRate sampleRate,
+EngineFilterBessel4Band::EngineFilterBessel4Band(muxxx::audio::SampleRate sampleRate,
         double freqCorner1,
         double freqCorner2) {
     setFrequencyCorners(sampleRate, freqCorner1, freqCorner2);
 }
 
-void EngineFilterBessel4Band::setFrequencyCorners(mixxx::audio::SampleRate sampleRate,
+void EngineFilterBessel4Band::setFrequencyCorners(muxxx::audio::SampleRate sampleRate,
         double freqCorner1,
         double freqCorner2) {
     setCoefs(kFidSpecBandPassBessel4,
@@ -80,12 +80,12 @@ void EngineFilterBessel4Band::setFrequencyCorners(mixxx::audio::SampleRate sampl
             freqCorner2);
 }
 
-EngineFilterBessel4High::EngineFilterBessel4High(mixxx::audio::SampleRate sampleRate,
+EngineFilterBessel4High::EngineFilterBessel4High(muxxx::audio::SampleRate sampleRate,
         double freqCorner1) {
     setFrequencyCorners(sampleRate, freqCorner1);
 }
 
-void EngineFilterBessel4High::setFrequencyCorners(mixxx::audio::SampleRate sampleRate,
+void EngineFilterBessel4High::setFrequencyCorners(muxxx::audio::SampleRate sampleRate,
         double freqCorner1) {
     setCoefs(kFidSpecHighPassBessel4, sizeof(kFidSpecHighPassBessel4), sampleRate, freqCorner1);
 }

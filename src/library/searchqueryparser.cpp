@@ -263,9 +263,9 @@ void SearchQueryParser::parseTokens(QStringList tokens,
 
             if (!argument.isEmpty()) {
                 if (field == "key") {
-                    mixxx::track::io::key::ChromaticKey key =
+                    muxxx::track::io::key::ChromaticKey key =
                             KeyUtils::guessKeyFromText(argument);
-                    if (key == mixxx::track::io::key::INVALID) {
+                    if (key == muxxx::track::io::key::INVALID) {
                         if (argument == kMissingFieldSearchTerm) {
                             pNode = std::make_unique<NullOrEmptyTextFilterNode>(
                                     m_pTrackCollection->database(), m_fieldToSqlColumns[field]);

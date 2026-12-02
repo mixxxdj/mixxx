@@ -37,7 +37,7 @@ class SoundDeviceNetwork : public SoundDevice {
     void writeProcess(SINT framesPerBuffer) override;
     QString getError() const override;
 
-    mixxx::audio::SampleRate getDefaultSampleRate() const override;
+    muxxx::audio::SampleRate getDefaultSampleRate() const override;
 
     // NOTE: This does not take a frames per buffer argument because that is
     //       always equal to the configured buffer size for network streams
@@ -61,7 +61,7 @@ class SoundDeviceNetwork : public SoundDevice {
     bool m_inputDrift;
 
     PollingControlProxy m_audioLatencyUsage;
-    mixxx::Duration m_timeInAudioCallback;
+    muxxx::Duration m_timeInAudioCallback;
     int m_framesSinceAudioLatencyUsageUpdate;
     std::unique_ptr<SoundDeviceNetworkThread> m_pThread;
     bool m_denormals;

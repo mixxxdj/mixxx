@@ -32,13 +32,13 @@ void EngineBufferScaleLinear::onSignalChanged() {
     // scaler is destroyed.
     const auto channelCount = getOutputSignal().getChannelCount();
     if (m_floorSampleOld.size() < channelCount) {
-        m_floorSampleOld = mixxx::SampleBuffer(channelCount);
+        m_floorSampleOld = muxxx::SampleBuffer(channelCount);
     }
     if (m_floorSample.size() < channelCount) {
-        m_floorSample = mixxx::SampleBuffer(channelCount);
+        m_floorSample = muxxx::SampleBuffer(channelCount);
     }
     if (m_ceilSample.size() < channelCount) {
-        m_ceilSample = mixxx::SampleBuffer(channelCount);
+        m_ceilSample = muxxx::SampleBuffer(channelCount);
     }
 }
 

@@ -25,7 +25,7 @@ class WaveformRendererRGB;
 class WaveformRenderBeat;
 } // namespace allshaders
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 using WaveformRendererPositionSource = ::WaveformRendererAbstract::PositionSource;
@@ -59,7 +59,7 @@ class QmlWaveformRendererFactory : public QObject {
     }
 
     virtual Renderer create(WaveformWidgetRenderer* waveformWidget,
-            mixxx::qml::WaveformRendererSignalBaseOptions options) const = 0;
+            muxxx::qml::WaveformRendererSignalBaseOptions options) const = 0;
 
   signals:
     void positionChanged(WaveformRendererAbstract::PositionSource);
@@ -80,7 +80,7 @@ class QmlWaveformRendererEndOfTrack
 
   public:
     Renderer create(WaveformWidgetRenderer* waveformWidget,
-            mixxx::qml::WaveformRendererSignalBaseOptions options)
+            muxxx::qml::WaveformRendererSignalBaseOptions options)
             const override;
 
   signals:
@@ -100,7 +100,7 @@ class QmlWaveformRendererPreroll
 
   public:
     Renderer create(WaveformWidgetRenderer* waveformWidget,
-            mixxx::qml::WaveformRendererSignalBaseOptions options)
+            muxxx::qml::WaveformRendererSignalBaseOptions options)
             const override;
   signals:
     void colorChanged(const QColor&);
@@ -214,7 +214,7 @@ class QmlWaveformRendererRGB
             : QmlWaveformRendererSignal(WaveformWidgetType::RGB) {
     }
     Renderer create(WaveformWidgetRenderer* waveformWidget,
-            mixxx::qml::WaveformRendererSignalBaseOptions options)
+            muxxx::qml::WaveformRendererSignalBaseOptions options)
             const override;
 };
 
@@ -230,7 +230,7 @@ class QmlWaveformRendererFiltered
             : QmlWaveformRendererSignal(WaveformWidgetType::Filtered) {
     }
     Renderer create(WaveformWidgetRenderer* waveformWidget,
-            mixxx::qml::WaveformRendererSignalBaseOptions options)
+            muxxx::qml::WaveformRendererSignalBaseOptions options)
             const override;
 
   private:
@@ -257,7 +257,7 @@ class QmlWaveformRendererHSV
                       WaveformWidgetType::HSV, USE_OPENGLES)) {
     }
     Renderer create(WaveformWidgetRenderer* waveformWidget,
-            mixxx::qml::WaveformRendererSignalBaseOptions options)
+            muxxx::qml::WaveformRendererSignalBaseOptions options)
             const override;
   signals:
     void axesColorChanged(const QColor&);
@@ -267,7 +267,7 @@ class QmlWaveformRendererHSV
     void gainLowChanged(double);
     void gainMidChanged(double);
     void gainHighChanged(double);
-    void optionsChanged(mixxx::qml::WaveformRendererSignalBaseOptions);
+    void optionsChanged(muxxx::qml::WaveformRendererSignalBaseOptions);
 
   private:
     double gainAll() const {
@@ -341,14 +341,14 @@ class QmlWaveformRendererSimple
                       WaveformWidgetType::Simple, USE_OPENGLES)) {
     }
     Renderer create(WaveformWidgetRenderer* waveformWidget,
-            mixxx::qml::WaveformRendererSignalBaseOptions options)
+            muxxx::qml::WaveformRendererSignalBaseOptions options)
             const override;
   signals:
     void axesColorChanged(const QColor&);
     void colorChanged(const QColor&);
     void ignoreStemChanged(bool);
     void gainChanged(double);
-    void optionsChanged(mixxx::qml::WaveformRendererSignalBaseOptions);
+    void optionsChanged(muxxx::qml::WaveformRendererSignalBaseOptions);
 
   private:
     double gain() const {
@@ -378,7 +378,7 @@ class QmlWaveformRendererBeat
 
   public:
     Renderer create(WaveformWidgetRenderer* waveformWidget,
-            mixxx::qml::WaveformRendererSignalBaseOptions options)
+            muxxx::qml::WaveformRendererSignalBaseOptions options)
             const override;
   signals:
     void colorChanged(const QColor&);
@@ -618,21 +618,21 @@ class QmlWaveformUntilMark : public QObject {
 class QmlWaveformRendererMarkRange
         : public QmlWaveformRendererFactory {
     Q_OBJECT
-    Q_PROPERTY(QQmlListProperty<mixxx::qml::QmlWaveformMarkRange> ranges READ ranges)
+    Q_PROPERTY(QQmlListProperty<muxxx::qml::QmlWaveformMarkRange> ranges READ ranges)
     Q_CLASSINFO("DefaultProperty", "ranges")
     QML_NAMED_ELEMENT(WaveformRendererMarkRange)
 
   public:
-    QQmlListProperty<mixxx::qml::QmlWaveformMarkRange> ranges() {
+    QQmlListProperty<muxxx::qml::QmlWaveformMarkRange> ranges() {
         return {this, &m_ranges};
     }
 
     Renderer create(WaveformWidgetRenderer* waveformWidget,
-            mixxx::qml::WaveformRendererSignalBaseOptions options)
+            muxxx::qml::WaveformRendererSignalBaseOptions options)
             const override;
 
   private:
-    QList<mixxx::qml::QmlWaveformMarkRange*> m_ranges;
+    QList<muxxx::qml::QmlWaveformMarkRange*> m_ranges;
 };
 
 class QmlWaveformRendererStem
@@ -650,7 +650,7 @@ class QmlWaveformRendererStem
   public:
 #ifdef __STEM__
     Renderer create(WaveformWidgetRenderer* waveformWidget,
-            mixxx::qml::WaveformRendererSignalBaseOptions options)
+            muxxx::qml::WaveformRendererSignalBaseOptions options)
             const override;
 
     bool isSupported() const override {
@@ -658,7 +658,7 @@ class QmlWaveformRendererStem
     }
 #else
     Renderer create(WaveformWidgetRenderer* waveformWidget,
-            mixxx::qml::WaveformRendererSignalBaseOptions options)
+            muxxx::qml::WaveformRendererSignalBaseOptions options)
             const override {
         return Renderer{};
     }
@@ -699,7 +699,7 @@ class QmlWaveformRendererStem
 class QmlWaveformRendererMark
         : public QmlWaveformRendererFactory {
     Q_OBJECT
-    Q_PROPERTY(QQmlListProperty<mixxx::qml::QmlWaveformMark> marks READ marks)
+    Q_PROPERTY(QQmlListProperty<muxxx::qml::QmlWaveformMark> marks READ marks)
     Q_PROPERTY(QColor playMarkerColor MEMBER m_playMarkerColor NOTIFY playMarkerColorChanged)
     Q_PROPERTY(QColor playMarkerBackground MEMBER m_playMarkerBackground NOTIFY
                     playMarkerBackgroundChanged)
@@ -722,10 +722,10 @@ class QmlWaveformRendererMark
     }
 
     Renderer create(WaveformWidgetRenderer* waveformWidget,
-            mixxx::qml::WaveformRendererSignalBaseOptions options)
+            muxxx::qml::WaveformRendererSignalBaseOptions options)
             const override;
 
-    QQmlListProperty<mixxx::qml::QmlWaveformMark> marks() {
+    QQmlListProperty<muxxx::qml::QmlWaveformMark> marks() {
         return {this, &m_marks};
     }
   signals:
@@ -738,10 +738,10 @@ class QmlWaveformRendererMark
     QColor m_playMarkerColor;
     QColor m_playMarkerBackground;
     double m_playMarkerPosition;
-    QList<mixxx::qml::QmlWaveformMark*> m_marks;
-    mixxx::qml::QmlWaveformMark* m_defaultMark;
-    std::unique_ptr<mixxx::qml::QmlWaveformUntilMark> m_untilMark;
+    QList<muxxx::qml::QmlWaveformMark*> m_marks;
+    muxxx::qml::QmlWaveformMark* m_defaultMark;
+    std::unique_ptr<muxxx::qml::QmlWaveformUntilMark> m_untilMark;
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

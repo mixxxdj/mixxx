@@ -5,7 +5,7 @@
 // all code includes this header wglwidget.h.
 #define WGLWIDGET_H
 
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
 #include "widget/wglwidgetqopengl.h"
 #else
 #include "widget/wglwidgetqglwidget.h"

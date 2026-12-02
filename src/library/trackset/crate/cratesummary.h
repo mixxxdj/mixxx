@@ -30,7 +30,7 @@ class CrateSummary : public Crate {
     }
     // Returns the duration formatted as a string H:MM:SS
     QString getTrackDurationText() const {
-        return mixxx::Duration::formatTime(getTrackDuration(), mixxx::Duration::Precision::SECONDS);
+        return muxxx::Duration::formatTime(getTrackDuration(), muxxx::Duration::Precision::SECONDS);
     }
 
   private:

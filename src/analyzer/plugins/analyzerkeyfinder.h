@@ -4,7 +4,7 @@
 #include "analyzer/plugins/analyzerplugin.h"
 #include "util/types.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class AnalyzerKeyFinder : public AnalyzerKeyPlugin {
   public:
@@ -17,7 +17,7 @@ class AnalyzerKeyFinder : public AnalyzerKeyPlugin {
         return pluginInfo();
     }
 
-    bool initialize(mixxx::audio::SampleRate sampleRate) override;
+    bool initialize(muxxx::audio::SampleRate sampleRate) override;
     bool processSamples(const CSAMPLE* pIn, SINT iLen) override;
     bool finalize() override;
 
@@ -34,4 +34,4 @@ class AnalyzerKeyFinder : public AnalyzerKeyPlugin {
     KeyChangeList m_resultKeys;
 };
 
-} // namespace mixxx
+} // namespace muxxx

@@ -1,7 +1,7 @@
 import QtQuick
 import "../../../qml" as Skin
 
-// A LateNight-styled button wrapper around shared Mixxx.ControlProxy behavior.
+// A LateNight-styled button wrapper around shared Muxxx.ControlProxy behavior.
 LateNightIconButton {
     id: root
 

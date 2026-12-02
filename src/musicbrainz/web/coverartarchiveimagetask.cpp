@@ -6,7 +6,7 @@
 #include "util/logger.h"
 #include "util/thread_affinity.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -108,4 +108,4 @@ void CoverArtArchiveImageTask::emitFailed(
             errorMessage);
 }
 
-} // namespace mixxx
+} // namespace muxxx

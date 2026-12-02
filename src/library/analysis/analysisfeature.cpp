@@ -16,7 +16,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("AnalysisFeature");
+const muxxx::Logger kLogger("AnalysisFeature");
 
 const QString kViewName = QStringLiteral("Analysis");
 
@@ -90,7 +90,7 @@ void AnalysisFeature::bindLibraryWidget(WLibrary* libraryWidget,
             [=, this](TrackPointer track, const QString& group) {
                 emit loadTrackToPlayer(track, group,
 #ifdef __STEM__
-                        mixxx::StemChannelSelection(),
+                        muxxx::StemChannelSelection(),
 #endif
                         false);
             });
@@ -242,7 +242,7 @@ void AnalysisFeature::onTrackAnalysisSchedulerFinished() {
 }
 
 bool AnalysisFeature::dropAccept(const QList<QUrl>& urls, QObject* pSource) {
-    const QList<mixxx::FileInfo> fileInfos =
+    const QList<muxxx::FileInfo> fileInfos =
             // collect all tracks, accept playlist files
             DragAndDropHelper::supportedTracksFromUrls(urls, false, true);
     const QList<TrackId> trackIds =

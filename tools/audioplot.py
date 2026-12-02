@@ -57,7 +57,7 @@ Each column will be plotted as a separate curve on the same time series.
 Matplotlib is used to display the result.
 
 This script is useful to compare the sample files produced by the engine test
-of mixxx-test with the golden sample files.
+of muxxx-test with the golden sample files.
 
 """,
     )

@@ -4,7 +4,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("SeratoBeatGrid");
+muxxx::Logger kLogger("SeratoBeatGrid");
 
 constexpr quint16 kVersion = 0x0100;
 constexpr int kMarkerSizeID3 = 8;
@@ -45,7 +45,7 @@ QByteArray base64encode(const QByteArray& data, bool chopPadding) {
 
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 
 QByteArray SeratoBeatGridNonTerminalMarker::dumpID3() const {
     QByteArray data;
@@ -502,4 +502,4 @@ QDebug operator<<(QDebug dbg, const SeratoBeatGrid& arg) {
                           (arg.terminalMarker() ? 1 : 0));
 }
 
-} // namespace mixxx
+} // namespace muxxx

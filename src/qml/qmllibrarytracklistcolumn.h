@@ -11,7 +11,7 @@
 #include "library/columncache.h"
 #include "qml/qml_owned_ptr.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlLibraryTrackListColumn : public QObject {
@@ -89,4 +89,4 @@ class QmlLibraryTrackListColumn : public QObject {
     qml_owned_ptr<QQmlComponent> m_pDelegate;
 };
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

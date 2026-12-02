@@ -1802,7 +1802,7 @@ SCS3D.Agent = function(device) {
         // Among all the things WRONG about this, two stand out:
         // 1. The control is not meant to transmit this information.
         // 2. A value > 1 is expected from a control which is just a toggle (suggesting a binary value)
-        // This may fail at any future or past version of Mixxx and you have only me to blame for it.
+        // This may fail at any future or past version of Muxxx and you have only me to blame for it.
         watch('[PreviewDeck1]', 'quantize', repatch(gleanChannel));
     }
 

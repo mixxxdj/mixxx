@@ -8,7 +8,7 @@
 #include "util/performancetimer.h"
 
 
-namespace mixxx {
+namespace muxxx {
 
 class Logger final {
 public:
@@ -72,4 +72,4 @@ private:
     QByteArray m_preambleChars;
 };
 
-}  // namespace mixxx
+}  // namespace muxxx

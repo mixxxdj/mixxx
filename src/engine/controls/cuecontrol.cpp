@@ -22,15 +22,15 @@ constexpr int kNoHotCueNumber = 0;
 // Helper function to convert control values (i.e. doubles) into RgbColor
 // instances (or nullopt if value < 0). This happens by using the integer
 // component as RGB color codes (e.g. 0xFF0000).
-inline mixxx::RgbColor::optional_t doubleToRgbColor(double value) {
+inline muxxx::RgbColor::optional_t doubleToRgbColor(double value) {
     if (value < 0) {
         return std::nullopt;
     }
-    auto colorCode = static_cast<mixxx::RgbColor::code_t>(value);
-    if (value != mixxx::RgbColor::validateCode(colorCode)) {
+    auto colorCode = static_cast<muxxx::RgbColor::code_t>(value);
+    if (value != muxxx::RgbColor::validateCode(colorCode)) {
         return std::nullopt;
     }
-    return mixxx::RgbColor::optional(colorCode);
+    return muxxx::RgbColor::optional(colorCode);
 }
 
 /// Convert hot cue index to 1-based number
@@ -38,9 +38,9 @@ inline mixxx::RgbColor::optional_t doubleToRgbColor(double value) {
 /// Works independent of if the hot cue index is either 0-based
 /// or 1..n-based.
 inline int hotcueIndexToHotcueNumber(int hotcueIndex) {
-    if (hotcueIndex >= mixxx::kFirstHotCueIndex) {
+    if (hotcueIndex >= muxxx::kFirstHotCueIndex) {
         DEBUG_ASSERT(hotcueIndex != Cue::kNoHotCue);
-        return (hotcueIndex - mixxx::kFirstHotCueIndex) + 1; // to 1-based numbering
+        return (hotcueIndex - muxxx::kFirstHotCueIndex) + 1; // to 1-based numbering
     } else {
         DEBUG_ASSERT(hotcueIndex == Cue::kNoHotCue);
         return kNoHotCueNumber;
@@ -54,7 +54,7 @@ inline int hotcueIndexToHotcueNumber(int hotcueIndex) {
 inline int hotcueNumberToHotcueIndex(int hotcueNumber) {
     if (hotcueNumber >= 1) {
         DEBUG_ASSERT(hotcueNumber != kNoHotCueNumber);
-        return mixxx::kFirstHotCueIndex + (hotcueNumber - 1); // from 1-based numbering
+        return muxxx::kFirstHotCueIndex + (hotcueNumber - 1); // from 1-based numbering
     } else {
         DEBUG_ASSERT(hotcueNumber == kNoHotCueNumber);
         return Cue::kNoHotCue;
@@ -62,7 +62,7 @@ inline int hotcueNumberToHotcueIndex(int hotcueNumber) {
 }
 
 void appendCueHint(gsl::not_null<HintVector*> pHintList,
-        const mixxx::audio::FramePos& frame,
+        const muxxx::audio::FramePos& frame,
         Hint::Type type) {
     if (frame.isValid()) {
         const Hint cueHint = {
@@ -74,7 +74,7 @@ void appendCueHint(gsl::not_null<HintVector*> pHintList,
 }
 
 void appendCueHint(gsl::not_null<HintVector*> pHintList, const double playPos, Hint::Type type) {
-    const auto frame = mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(playPos);
+    const auto frame = muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(playPos);
     appendCueHint(pHintList, frame, type);
 }
 
@@ -82,7 +82,7 @@ bool isValidJumpCue(HotcueControl* pControl,
         HotcueControl::Status desiredStatus = HotcueControl::Status::Active) {
     DEBUG_ASSERT(pControl != nullptr);
     return pControl->getCue() != nullptr &&
-            pControl->getCue()->getType() == mixxx::CueType::Jump &&
+            pControl->getCue()->getType() == muxxx::CueType::Jump &&
             pControl->getStatus() == desiredStatus &&
             pControl->getPosition().isValid() &&
             pControl->getEndPosition().isValid();
@@ -151,15 +151,15 @@ CueControl::~CueControl() {
     qDeleteAll(m_hotcueControls);
 }
 
-mixxx::audio::FramePos CueControl::nextTrigger(bool reverse,
-        mixxx::audio::FramePos currentPosition,
-        mixxx::audio::FramePos* pTargetPosition,
-        mixxx::audio::FrameDiff_t lookAheadFrames) {
+muxxx::audio::FramePos CueControl::nextTrigger(bool reverse,
+        muxxx::audio::FramePos currentPosition,
+        muxxx::audio::FramePos* pTargetPosition,
+        muxxx::audio::FrameDiff_t lookAheadFrames) {
     VERIFY_OR_DEBUG_ASSERT(pTargetPosition) {
-        return mixxx::audio::kInvalidFramePos;
+        return muxxx::audio::kInvalidFramePos;
     }
-    *pTargetPosition = mixxx::audio::kInvalidFramePos;
-    mixxx::audio::FramePos triggerPosition = mixxx::audio::kInvalidFramePos;
+    *pTargetPosition = muxxx::audio::kInvalidFramePos;
+    muxxx::audio::FramePos triggerPosition = muxxx::audio::kInvalidFramePos;
     HotcueControl* pNextJump = nullptr;
     // Find the first saved cue that is next to be played (either first after
     // the play position, or first before in playing in reverse)
@@ -198,7 +198,7 @@ mixxx::audio::FramePos CueControl::nextTrigger(bool reverse,
     return triggerPosition;
 }
 
-void CueControl::notifySeek(mixxx::audio::FramePos position) {
+void CueControl::notifySeek(muxxx::audio::FramePos position) {
     // Iterate over all the hotcues to find saved jump. If we sought inside the
     // jump range, ensure the jump is disabled to prevent double seek
     for (const auto& pControl : std::as_const(m_hotcueControls)) {
@@ -220,9 +220,9 @@ void CueControl::notifySeek(mixxx::audio::FramePos position) {
 
 void CueControl::createControls() {
     m_pCueSet = std::make_unique<ControlPushButton>(ConfigKey(m_group, "cue_set"));
-    m_pCueSet->setButtonMode(mixxx::control::ButtonMode::Trigger);
+    m_pCueSet->setButtonMode(muxxx::control::ButtonMode::Trigger);
     m_pCueClear = std::make_unique<ControlPushButton>(ConfigKey(m_group, "cue_clear"));
-    m_pCueClear->setButtonMode(mixxx::control::ButtonMode::Trigger);
+    m_pCueClear->setButtonMode(muxxx::control::ButtonMode::Trigger);
     m_pCueGoto = std::make_unique<ControlPushButton>(ConfigKey(m_group, "cue_goto"));
     m_pCueGotoAndPlay = std::make_unique<ControlPushButton>(ConfigKey(m_group, "cue_gotoandplay"));
     m_pCuePlay = std::make_unique<ControlPushButton>(ConfigKey(m_group, "cue_play"));
@@ -597,7 +597,7 @@ void CueControl::trackLoaded(TrackPointer pNewTrack) {
         m_n60dBSoundStartPosition.setValue(Cue::kNoPosition);
         setHotcueFocusIndex(Cue::kNoHotCue);
         m_pLoadedTrack.reset();
-        m_usedSeekOnLoadPosition.setValue(mixxx::audio::kStartFramePos);
+        m_usedSeekOnLoadPosition.setValue(muxxx::audio::kStartFramePos);
     }
 
     if (!pNewTrack) {
@@ -641,21 +641,21 @@ void CueControl::trackLoaded(TrackPointer pNewTrack) {
     case SeekOnLoadMode::Beginning:
         // This allows users to load tracks and have the needle-drop be maintained.
         if (!(m_pVinylControlEnabled && m_pVinylControlEnabled->toBool() &&
-                    m_pVinylControlMode && m_pVinylControlMode->get() == MIXXX_VCMODE_ABSOLUTE)) {
-            seekOnLoad(mixxx::audio::kStartFramePos);
+                    m_pVinylControlMode && m_pVinylControlMode->get() == MUXXX_VCMODE_ABSOLUTE)) {
+            seekOnLoad(muxxx::audio::kStartFramePos);
         }
         return;
     case SeekOnLoadMode::FirstSound: {
         CuePointer pN60dBSound =
-                pNewTrack->findCueByType(mixxx::CueType::N60dBSound);
-        mixxx::audio::FramePos n60dBSoundPosition;
+                pNewTrack->findCueByType(muxxx::CueType::N60dBSound);
+        muxxx::audio::FramePos n60dBSoundPosition;
         if (pN60dBSound) {
             n60dBSoundPosition = pN60dBSound->getPosition();
         }
         if (n60dBSoundPosition.isValid()) {
             seekOnLoad(n60dBSoundPosition);
         } else {
-            seekOnLoad(mixxx::audio::kStartFramePos);
+            seekOnLoad(muxxx::audio::kStartFramePos);
         }
         break;
     }
@@ -665,7 +665,7 @@ void CueControl::trackLoaded(TrackPointer pNewTrack) {
         // while value in cue point list will never be quantized.
         // This prevents jumps when track analysis finishes while quantization is enabled.
         const auto mainCuePosition =
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         m_pCuePoint->get());
         if (mainCuePosition.isValid()) {
             seekOnLoad(mainCuePosition);
@@ -674,7 +674,7 @@ void CueControl::trackLoaded(TrackPointer pNewTrack) {
         break;
     }
     case SeekOnLoadMode::FirstHotcue: {
-        mixxx::audio::FramePos firstHotcuePosition;
+        muxxx::audio::FramePos firstHotcuePosition;
         HotcueControl* pControl = m_hotcueControls.value(0, nullptr);
         if (pControl) {
             firstHotcuePosition = pControl->getPosition();
@@ -687,7 +687,7 @@ void CueControl::trackLoaded(TrackPointer pNewTrack) {
     }
     case SeekOnLoadMode::IntroStart: {
         const auto introStartPosition =
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         m_pIntroStartPosition->get());
         if (introStartPosition.isValid()) {
             seekOnLoad(introStartPosition);
@@ -699,10 +699,10 @@ void CueControl::trackLoaded(TrackPointer pNewTrack) {
         DEBUG_ASSERT(!"Unknown enum value");
         break;
     }
-    seekOnLoad(mixxx::audio::kStartFramePos);
+    seekOnLoad(muxxx::audio::kStartFramePos);
 }
 
-void CueControl::seekOnLoad(mixxx::audio::FramePos seekOnLoadPosition) {
+void CueControl::seekOnLoad(muxxx::audio::FramePos seekOnLoadPosition) {
     DEBUG_ASSERT(seekOnLoadPosition.isValid());
     seekExact(seekOnLoadPosition);
     m_usedSeekOnLoadPosition.setValue(seekOnLoadPosition);
@@ -732,21 +732,21 @@ void CueControl::loadCuesFromTrack() {
     const QList<CuePointer> cues = m_pLoadedTrack->getCuePoints();
     for (const auto& pCue : cues) {
         switch (pCue->getType()) {
-        case mixxx::CueType::MainCue:
+        case muxxx::CueType::MainCue:
             DEBUG_ASSERT(!pMainCue); // There should be only one MainCue cue
             pMainCue = pCue;
             break;
-        case mixxx::CueType::Intro:
+        case muxxx::CueType::Intro:
             DEBUG_ASSERT(!pIntroCue); // There should be only one Intro cue
             pIntroCue = pCue;
             break;
-        case mixxx::CueType::Outro:
+        case muxxx::CueType::Outro:
             DEBUG_ASSERT(!pOutroCue); // There should be only one Outro cue
             pOutroCue = pCue;
             break;
-        case mixxx::CueType::HotCue:
-        case mixxx::CueType::Jump:
-        case mixxx::CueType::Loop: {
+        case muxxx::CueType::HotCue:
+        case muxxx::CueType::Jump:
+        case muxxx::CueType::Loop: {
             if (pCue->getHotCue() == Cue::kNoHotCue) {
                 continue;
             }
@@ -777,13 +777,13 @@ void CueControl::loadCuesFromTrack() {
             active_hotcues.insert(hotcue);
             break;
         }
-        case mixxx::CueType::N60dBSound: {
+        case muxxx::CueType::N60dBSound: {
             Cue::StartAndEndPositions pos = pCue->getStartAndEndPosition();
             m_n60dBSoundStartPosition.setValue(pos.startPosition.toEngineSamplePos());
             break;
         }
-        case mixxx::CueType::Beat:
-        case mixxx::CueType::Invalid:
+        case muxxx::CueType::Beat:
+        case muxxx::CueType::Invalid:
         default:
             break;
         }
@@ -829,31 +829,31 @@ void CueControl::loadCuesFromTrack() {
 
     // Because of legacy, we store the main cue point twice and need to
     // sync both values.
-    // The mixxx::CueType::MainCue from getCuePoints() has the priority
-    mixxx::audio::FramePos mainCuePosition;
+    // The muxxx::CueType::MainCue from getCuePoints() has the priority
+    muxxx::audio::FramePos mainCuePosition;
     if (pMainCue) {
         mainCuePosition = pMainCue->getPosition();
         // adjust the track cue accordingly
         m_pLoadedTrack->setMainCuePosition(mainCuePosition);
     } else {
         // If no load cue point is stored, read from track
-        // Note: This is mixxx::audio::kStartFramePos for new tracks
+        // Note: This is muxxx::audio::kStartFramePos for new tracks
         // and always a valid position.
         mainCuePosition = m_pLoadedTrack->getMainCuePosition();
         // A main cue point only needs to be added if the position
         // differs from the default position.
         if (mainCuePosition.isValid() &&
-                mainCuePosition != mixxx::audio::kStartFramePos) {
+                mainCuePosition != muxxx::audio::kStartFramePos) {
             qInfo()
                     << "Adding missing main cue point at"
                     << mainCuePosition
                     << "for track"
                     << m_pLoadedTrack->getLocation();
             m_pLoadedTrack->createAndAddCue(
-                    mixxx::CueType::MainCue,
+                    muxxx::CueType::MainCue,
                     Cue::kNoHotCue,
                     mainCuePosition,
-                    mixxx::audio::kInvalidFramePos);
+                    muxxx::audio::kInvalidFramePos);
         }
     }
 
@@ -874,7 +874,7 @@ void CueControl::trackAnalyzed() {
     switch (seekOnLoadMode) {
     case SeekOnLoadMode::MainCue: {
         const auto position =
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         m_pCuePoint->get());
         if (position.isValid()) {
             seekOnLoad(position);
@@ -883,7 +883,7 @@ void CueControl::trackAnalyzed() {
     }
     case SeekOnLoadMode::IntroStart: {
         const auto position =
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         m_pIntroStartPosition->get());
         if (position.isValid()) {
             seekOnLoad(position);
@@ -900,7 +900,7 @@ void CueControl::trackCuesUpdated() {
     loadCuesFromTrack();
 }
 
-void CueControl::trackBeatsUpdated(mixxx::BeatsPointer pBeats) {
+void CueControl::trackBeatsUpdated(muxxx::BeatsPointer pBeats) {
     Q_UNUSED(pBeats);
     loadCuesFromTrack();
 }
@@ -921,21 +921,21 @@ void CueControl::quantizeChanged(double v) {
 
     // Retrieve new cue pos and follow
     const auto cuePosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pCuePoint->get());
     if (wasTrackAtCue && cuePosition.isValid()) {
         seekExact(cuePosition);
     }
     // Retrieve new intro start pos and follow
     const auto introPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroStartPosition->get());
     if (wasTrackAtIntro && introPosition.isValid()) {
         seekExact(introPosition);
     }
 }
 
-mixxx::RgbColor CueControl::colorFromConfig(const ConfigKey& configKey) {
+muxxx::RgbColor CueControl::colorFromConfig(const ConfigKey& configKey) {
     auto hotcueColorPalette =
             m_colorPaletteSettings.getHotcueColorPalette();
     int colorIndex = m_pConfig->getValue(configKey, -1);
@@ -963,9 +963,9 @@ void CueControl::hotcueSet(HotcueControl* pControl, double value, HotcueSetMode 
     // https://github.com/mixxxdj/mixxx/issues/8740
     hotcueClear(pControl, value);
 
-    mixxx::audio::FramePos cueStartPosition;
-    mixxx::audio::FramePos cueEndPosition;
-    mixxx::CueType cueType = mixxx::CueType::Invalid;
+    muxxx::audio::FramePos cueStartPosition;
+    muxxx::audio::FramePos cueEndPosition;
+    muxxx::CueType cueType = muxxx::CueType::Invalid;
 
     bool loopEnabled = m_pLoopEnabled->toBool();
     if (mode == HotcueSetMode::Auto) {
@@ -976,10 +976,10 @@ void CueControl::hotcueSet(HotcueControl* pControl, double value, HotcueSetMode 
             auto* pSavedLoopControl = m_pCurrentSavedLoopControl.loadAcquire();
             if (pSavedLoopControl &&
                     pSavedLoopControl->getPosition() ==
-                            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                                     m_pLoopStartPosition->get()) &&
                     pSavedLoopControl->getEndPosition() ==
-                            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                                     m_pLoopEndPosition->get())) {
                 mode = HotcueSetMode::Cue;
             } else {
@@ -994,24 +994,24 @@ void CueControl::hotcueSet(HotcueControl* pControl, double value, HotcueSetMode 
     case HotcueSetMode::Cue: {
         // If no loop is enabled, just store regular jump cue
         cueStartPosition = getQuantizedCurrentPosition();
-        cueType = mixxx::CueType::HotCue;
+        cueType = muxxx::CueType::HotCue;
         break;
     }
     case HotcueSetMode::Loop: {
         if (loopEnabled) {
             // If a loop is enabled, save the current loop
             cueStartPosition =
-                    mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                    muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                             m_pLoopStartPosition->get());
             cueEndPosition =
-                    mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                    muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                             m_pLoopEndPosition->get());
         } else {
             // If no loop is enabled, save a loop starting from the current
             // position and with the current beatloop size
             cueStartPosition = getQuantizedCurrentPosition();
             double beatloopSize = m_pBeatLoopSize->get();
-            const mixxx::BeatsPointer pBeats = m_pLoadedTrack->getBeats();
+            const muxxx::BeatsPointer pBeats = m_pLoadedTrack->getBeats();
             if (beatloopSize <= 0 || !pBeats) {
                 return;
             }
@@ -1019,7 +1019,7 @@ void CueControl::hotcueSet(HotcueControl* pControl, double value, HotcueSetMode 
                 cueEndPosition = pBeats->findNBeatsFromPosition(cueStartPosition, beatloopSize);
             }
         }
-        cueType = mixxx::CueType::Loop;
+        cueType = muxxx::CueType::Loop;
         break;
     }
     default:
@@ -1027,27 +1027,27 @@ void CueControl::hotcueSet(HotcueControl* pControl, double value, HotcueSetMode 
         return;
     }
 
-    VERIFY_OR_DEBUG_ASSERT(cueType != mixxx::CueType::Invalid) {
+    VERIFY_OR_DEBUG_ASSERT(cueType != muxxx::CueType::Invalid) {
         return;
     }
 
     // Abort if no position has been found.
     VERIFY_OR_DEBUG_ASSERT(cueStartPosition.isValid() &&
-            (cueType != mixxx::CueType::Loop || cueEndPosition.isValid())) {
+            (cueType != muxxx::CueType::Loop || cueEndPosition.isValid())) {
         return;
     }
 
     int hotcueIndex = pControl->getHotcueIndex();
 
-    mixxx::RgbColor color = mixxx::PredefinedColorPalettes::kDefaultCueColor;
-    if (cueType == mixxx::CueType::Loop) {
+    muxxx::RgbColor color = muxxx::PredefinedColorPalettes::kDefaultCueColor;
+    if (cueType == muxxx::CueType::Loop) {
         ConfigKey autoLoopColorsKey("[Controls]", "auto_loop_colors");
         if (getConfig()->getValue(autoLoopColorsKey, false)) {
             color = m_colorPaletteSettings.getHotcueColorPalette().colorForHotcueIndex(hotcueIndex);
         } else {
             color = colorFromConfig(ConfigKey("[Controls]", "LoopDefaultColorIndex"));
         }
-    } else if (cueType == mixxx::CueType::Jump) {
+    } else if (cueType == muxxx::CueType::Jump) {
         ConfigKey autoJumpColorsKey("[Controls]", "auto_jump_colors");
         if (getConfig()->getValue(autoJumpColorsKey, false)) {
             color = m_colorPaletteSettings.getHotcueColorPalette().colorForHotcueIndex(hotcueIndex);
@@ -1073,7 +1073,7 @@ void CueControl::hotcueSet(HotcueControl* pControl, double value, HotcueSetMode 
     // Note: createAndAddCue() emits cuesUpdated() connected to loadCuesFromTrack()
     // updating pControl with the created Cue.
 
-    if (cueType == mixxx::CueType::Loop) {
+    if (cueType == muxxx::CueType::Loop) {
         setCurrentSavedLoopControlAndActivate(pControl);
     }
 
@@ -1092,7 +1092,7 @@ void CueControl::hotcueGoto(HotcueControl* pControl, double value) {
     if (value <= 0) {
         return;
     }
-    const mixxx::audio::FramePos position = pControl->getPosition();
+    const muxxx::audio::FramePos position = pControl->getPosition();
     if (position.isValid()) {
         seekAbs(position);
     }
@@ -1103,7 +1103,7 @@ void CueControl::hotcueGotoAndStop(HotcueControl* pControl, double value) {
         return;
     }
 
-    const mixxx::audio::FramePos position = pControl->getPosition();
+    const muxxx::audio::FramePos position = pControl->getPosition();
     if (!position.isValid()) {
         return;
     }
@@ -1121,7 +1121,7 @@ void CueControl::hotcueGotoAndPlay(HotcueControl* pControl, double value) {
     if (value <= 0) {
         return;
     }
-    const mixxx::audio::FramePos position = pControl->getPosition();
+    const muxxx::audio::FramePos position = pControl->getPosition();
     if (position.isValid()) {
         seekAbs(position);
         // End previewing to not jump back if a sticking finger on a cue
@@ -1146,15 +1146,15 @@ void CueControl::hotcueGotoAndLoop(HotcueControl* pControl, double value) {
         return;
     }
 
-    const mixxx::audio::FramePos startPosition = pCue->getPosition();
+    const muxxx::audio::FramePos startPosition = pCue->getPosition();
     if (!startPosition.isValid()) {
         return;
     }
 
-    if (pCue->getType() == mixxx::CueType::Loop) {
+    if (pCue->getType() == muxxx::CueType::Loop) {
         seekAbs(startPosition);
         setCurrentSavedLoopControlAndActivate(pControl);
-    } else if (pCue->getType() == mixxx::CueType::HotCue) {
+    } else if (pCue->getType() == muxxx::CueType::HotCue) {
         seekAbs(startPosition);
         setBeatLoop(startPosition, true);
     } else {
@@ -1189,7 +1189,7 @@ void CueControl::hotcueCueLoop(HotcueControl* pControl, double value) {
     }
 
     switch (pCue->getType()) {
-    case mixxx::CueType::Loop: {
+    case muxxx::CueType::Loop: {
         // The hotcue_X_cueloop CO was invoked for a saved loop, set it as
         // active the first time this happens and toggle the loop_enabled state
         // on subsequent invocations.
@@ -1201,15 +1201,15 @@ void CueControl::hotcueCueLoop(HotcueControl* pControl, double value) {
             setLoop(pos.startPosition, pos.endPosition, !loopActive);
         }
     } break;
-    case mixxx::CueType::HotCue: {
+    case muxxx::CueType::HotCue: {
         // The hotcue_X_cueloop CO was invoked for a hotcue. In that case,
         // create a beatloop starting at the hotcue position. This is useful for
         // mapping the CUE LOOP mode labeled on some controllers.
         setCurrentSavedLoopControlAndActivate(nullptr);
-        const mixxx::audio::FramePos startPosition = pCue->getPosition();
+        const muxxx::audio::FramePos startPosition = pCue->getPosition();
         const bool loopActive = m_pLoopEnabled->toBool() &&
                 startPosition ==
-                        mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                        muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                                 m_pLoopStartPosition->get());
         setBeatLoop(startPosition, !loopActive);
         break;
@@ -1228,14 +1228,14 @@ void CueControl::hotcueActivate(HotcueControl* pControl, double value, HotcueSet
     if (value > 0) {
         // pressed
         if (pCue && pCue->getPosition().isValid() &&
-                pCue->getType() != mixxx::CueType::Invalid) {
+                pCue->getType() != muxxx::CueType::Invalid) {
             if (m_pPlay->toBool() && m_currentlyPreviewingIndex == Cue::kNoHotCue) {
                 // playing by Play button
                 switch (pCue->getType()) {
-                case mixxx::CueType::HotCue:
+                case muxxx::CueType::HotCue:
                     hotcueGoto(pControl, value);
                     break;
-                case mixxx::CueType::Loop:
+                case muxxx::CueType::Loop:
                     if (m_pCurrentSavedLoopControl != pControl) {
                         setCurrentSavedLoopControlAndActivate(pControl);
                     } else {
@@ -1245,7 +1245,7 @@ void CueControl::hotcueActivate(HotcueControl* pControl, double value, HotcueSet
                         setLoop(pos.startPosition, pos.endPosition, !loopActive);
                     }
                     break;
-                case mixxx::CueType::Jump:
+                case muxxx::CueType::Jump:
                     // If the play position is after the jump departure (cue
                     // end), triggering the hotcue will make it behave like a
                     // normal hotcue
@@ -1285,16 +1285,16 @@ void CueControl::hotcueActivatePreview(HotcueControl* pControl, double value) {
     if (value > 0) {
         if (m_currentlyPreviewingIndex != index) {
             pControl->cachePreviewingStartState();
-            const mixxx::audio::FramePos position = pControl->getPreviewingPosition();
-            mixxx::CueType type = pControl->getPreviewingType();
-            if (type != mixxx::CueType::Invalid && position.isValid()) {
+            const muxxx::audio::FramePos position = pControl->getPreviewingPosition();
+            muxxx::CueType type = pControl->getPreviewingType();
+            if (type != muxxx::CueType::Invalid && position.isValid()) {
                 updateCurrentlyPreviewingIndex(index);
                 m_bypassCueSetByPlay = true;
                 // Seek before activating the saved loop, else quantize might
                 // cause an undesired seek, potentially to/past loop end
                 // which would throw us out of the loop.
                 seekAbs(position);
-                if (type == mixxx::CueType::Loop) {
+                if (type == muxxx::CueType::Loop) {
                     setCurrentSavedLoopControlAndActivate(pControl);
                 } else if (pControl->getStatus() == HotcueControl::Status::Set) {
                     pControl->setStatus(HotcueControl::Status::Active);
@@ -1304,7 +1304,7 @@ void CueControl::hotcueActivatePreview(HotcueControl* pControl, double value) {
         }
     } else if (m_currentlyPreviewingIndex == index) {
         // This is a release of a previewing hotcue
-        const mixxx::audio::FramePos position = pControl->getPreviewingPosition();
+        const muxxx::audio::FramePos position = pControl->getPreviewingPosition();
         updateCurrentlyPreviewingIndex(Cue::kNoHotCue);
         m_pPlay->set(0.0);
         if (position.isValid()) {
@@ -1320,12 +1320,12 @@ void CueControl::updateCurrentlyPreviewingIndex(int hotcueIndex) {
     if (oldPreviewingIndex >= 0 && oldPreviewingIndex < kMaxNumberOfHotcues) {
         // We where already in previewing state, clean up ..
         HotcueControl* pLastControl = m_hotcueControls.at(oldPreviewingIndex);
-        mixxx::CueType lastType = pLastControl->getPreviewingType();
-        if (lastType == mixxx::CueType::Loop) {
+        muxxx::CueType lastType = pLastControl->getPreviewingType();
+        if (lastType == muxxx::CueType::Loop) {
             m_pLoopEnabled->set(0);
         }
         CuePointer pLastCue(pLastControl->getCue());
-        if (pLastCue && pLastCue->getType() != mixxx::CueType::Invalid) {
+        if (pLastCue && pLastCue->getType() != muxxx::CueType::Invalid) {
             pLastControl->setStatus(HotcueControl::Status::Set);
         }
     }
@@ -1353,7 +1353,7 @@ void CueControl::hotcueClear(HotcueControl* pControl, double value) {
 void CueControl::hotcueSwap(HotcueControl* pControl, double v) {
     // 1-based GUI/human index to 0-based internal index
     int newCuenum = static_cast<int>(v) - 1;
-    if (newCuenum < mixxx::kFirstHotCueIndex || newCuenum >= kMaxNumberOfHotcues) {
+    if (newCuenum < muxxx::kFirstHotCueIndex || newCuenum >= kMaxNumberOfHotcues) {
         return;
     }
 
@@ -1382,7 +1382,7 @@ void CueControl::hotcuePositionChanged(
         return;
     }
 
-    const auto newPosition = mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(value);
+    const auto newPosition = muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(value);
     // Setting the position to Cue::kNoPosition is the same as calling hotcue_x_clear
     if (!newPosition.isValid()) {
         detachCue(pControl);
@@ -1391,14 +1391,14 @@ void CueControl::hotcuePositionChanged(
 
     // TODO: Remove this check if we support positions < 0
     const auto trackEndPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pTrackSamples->get());
-    if (newPosition <= mixxx::audio::kStartFramePos ||
+    if (newPosition <= muxxx::audio::kStartFramePos ||
             (trackEndPosition.isValid() && newPosition >= trackEndPosition)) {
         return;
     }
 
-    if (pCue->getType() == mixxx::CueType::Loop && newPosition >= pCue->getEndPosition()) {
+    if (pCue->getType() == muxxx::CueType::Loop && newPosition >= pCue->getEndPosition()) {
         return;
     }
     pCue->setStartPosition(newPosition);
@@ -1411,15 +1411,15 @@ void CueControl::hotcueEndPositionChanged(
         return;
     }
 
-    const auto newEndPosition = mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(value);
+    const auto newEndPosition = muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(value);
 
     // Setting the end position of a loop cue to Cue::kNoPosition converts
     // it into a regular jump cue
-    if (pCue->getType() == mixxx::CueType::Loop && !newEndPosition.isValid()) {
-        pCue->setType(mixxx::CueType::HotCue);
-        pCue->setEndPosition(mixxx::audio::kInvalidFramePos);
+    if (pCue->getType() == muxxx::CueType::Loop && !newEndPosition.isValid()) {
+        pCue->setType(muxxx::CueType::HotCue);
+        pCue->setEndPosition(muxxx::audio::kInvalidFramePos);
     } else {
-        const mixxx::audio::FramePos startPosition = pCue->getPosition();
+        const muxxx::audio::FramePos startPosition = pCue->getPosition();
         if (startPosition.isValid() && newEndPosition > startPosition) {
             pCue->setEndPosition(newEndPosition);
         }
@@ -1453,7 +1453,7 @@ void CueControl::cueSet(double value) {
     }
 
     auto lock = QMutexLocker(&m_trackMutex);
-    const mixxx::audio::FramePos position = getQuantizedCurrentPosition();
+    const muxxx::audio::FramePos position = getQuantizedCurrentPosition();
     TrackPointer pLoadedTrack = m_pLoadedTrack;
     lock.unlock();
 
@@ -1474,7 +1474,7 @@ void CueControl::cueClear(double value) {
     // no locking required
     TrackPointer pLoadedTrack = m_pLoadedTrack;
     if (pLoadedTrack) {
-        pLoadedTrack->setMainCuePosition(mixxx::audio::kStartFramePos);
+        pLoadedTrack->setMainCuePosition(muxxx::audio::kStartFramePos);
     }
 }
 
@@ -1486,7 +1486,7 @@ void CueControl::cueGoto(double value) {
     auto lock = QMutexLocker(&m_trackMutex);
     // Seek to cue point
     const auto mainCuePosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pCuePoint->get());
 
     // Note: We do not mess with play here, we continue playing or previewing.
@@ -1526,7 +1526,7 @@ void CueControl::cueGotoAndStop(double value) {
     if (m_currentlyPreviewingIndex == Cue::kNoHotCue) {
         m_pPlay->set(0.0);
         const auto mainCuePosition =
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         m_pCuePoint->get());
         if (mainCuePosition.isValid()) {
             seekExact(mainCuePosition);
@@ -1539,7 +1539,7 @@ void CueControl::cueGotoAndStop(double value) {
 
 void CueControl::cuePreview(double value) {
     const auto mainCuePosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pCuePoint->get());
     if (!mainCuePosition.isValid()) {
         return;
@@ -1572,7 +1572,7 @@ void CueControl::cueCDJ(double value) {
     TrackAt trackAt = getTrackAt();
 
     const auto mainCuePosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pCuePoint->get());
     if (!mainCuePosition.isValid()) {
         return;
@@ -1603,7 +1603,7 @@ void CueControl::cueCDJ(double value) {
             // necessarily where we currently are
             if (m_pQuantizeEnabled->toBool()) {
                 // We need to re-get the cue point since it changed.
-                const auto newCuePosition = mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                const auto newCuePosition = muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         m_pCuePoint->get());
                 if (newCuePosition.isValid()) {
                     // Enginebuffer will quantize more exactly than we can.
@@ -1637,7 +1637,7 @@ void CueControl::cueDenon(double value) {
     TrackAt trackAt = getTrackAt();
 
     const auto mainCuePosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pCuePoint->get());
     if (!mainCuePosition.isValid()) {
         return;
@@ -1678,7 +1678,7 @@ void CueControl::cuePlay(double value) {
     TrackAt trackAt = getTrackAt();
 
     const auto mainCuePosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pCuePoint->get());
     if (!mainCuePosition.isValid()) {
         return;
@@ -1699,7 +1699,7 @@ void CueControl::cuePlay(double value) {
             // If quantize is enabled, jump to the cue point since it's not
             // necessarily where we currently are
             if (m_pQuantizeEnabled->toBool()) {
-                const auto newCuePosition = mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                const auto newCuePosition = muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         m_pCuePoint->get());
                 if (newCuePosition.isValid()) {
                     // Enginebuffer will quantize more exactly than we can.
@@ -1725,7 +1725,7 @@ void CueControl::cueDefault(double v) {
         cuePlay(v);
         break;
     default:
-        // The modes Pioneer, Mixxx and MixxxNoBlinking are similar,
+        // The modes Pioneer, Muxxx and MuxxxNoBlinking are similar,
         // all are handled by cueCDJ()
         cueCDJ(v);
     }
@@ -1764,7 +1764,7 @@ void CueControl::introStartSet(double value) {
 
     auto lock = QMutexLocker(&m_trackMutex);
 
-    const mixxx::audio::FramePos position = getQuantizedCurrentPosition();
+    const muxxx::audio::FramePos position = getQuantizedCurrentPosition();
     if (!position.isValid()) {
         return;
     }
@@ -1772,13 +1772,13 @@ void CueControl::introStartSet(double value) {
     // Make sure user is not trying to place intro start cue on or after
     // other intro/outro cues.
     const auto introEnd =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroEndPosition->get());
     const auto outroStart =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroStartPosition->get());
     const auto outroEnd =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroEndPosition->get());
     if (introEnd.isValid() && position >= introEnd) {
         qWarning()
@@ -1803,10 +1803,10 @@ void CueControl::introStartSet(double value) {
     // CO's are updated in loadCuesFromTrack()
     // this can be done outside the locking scope
     if (pLoadedTrack) {
-        CuePointer pCue = pLoadedTrack->findCueByType(mixxx::CueType::Intro);
+        CuePointer pCue = pLoadedTrack->findCueByType(muxxx::CueType::Intro);
         if (!pCue) {
             pCue = pLoadedTrack->createAndAddCue(
-                    mixxx::CueType::Intro,
+                    muxxx::CueType::Intro,
                     Cue::kNoHotCue,
                     position,
                     introEnd);
@@ -1823,7 +1823,7 @@ void CueControl::introStartClear(double value) {
 
     auto lock = QMutexLocker(&m_trackMutex);
     const auto introEndPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroEndPosition->get());
     TrackPointer pLoadedTrack = m_pLoadedTrack;
     lock.unlock();
@@ -1832,9 +1832,9 @@ void CueControl::introStartClear(double value) {
     // CO's are updated in loadCuesFromTrack()
     // this can be done outside the locking scope
     if (pLoadedTrack) {
-        CuePointer pCue = pLoadedTrack->findCueByType(mixxx::CueType::Intro);
+        CuePointer pCue = pLoadedTrack->findCueByType(muxxx::CueType::Intro);
         if (introEndPosition.isValid()) {
-            pCue->setStartPosition(mixxx::audio::kInvalidFramePos);
+            pCue->setStartPosition(muxxx::audio::kInvalidFramePos);
             pCue->setEndPosition(introEndPosition);
         } else if (pCue) {
             pLoadedTrack->removeCue(pCue);
@@ -1848,7 +1848,7 @@ void CueControl::introStartActivate(double value) {
     }
 
     const auto introStartPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroStartPosition->get());
     if (introStartPosition.isValid()) {
         seekAbs(introStartPosition);
@@ -1864,7 +1864,7 @@ void CueControl::introEndSet(double value) {
 
     auto lock = QMutexLocker(&m_trackMutex);
 
-    const mixxx::audio::FramePos position = getQuantizedCurrentPosition();
+    const muxxx::audio::FramePos position = getQuantizedCurrentPosition();
     if (!position.isValid()) {
         return;
     }
@@ -1872,13 +1872,13 @@ void CueControl::introEndSet(double value) {
     // Make sure user is not trying to place intro end cue on or before
     // intro start cue, or on or after outro start/end cue.
     const auto introStart =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroStartPosition->get());
     const auto outroStart =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroStartPosition->get());
     const auto outroEnd =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroEndPosition->get());
     if (introStart.isValid() && position <= introStart) {
         qWarning() << "Trying to place intro end cue on or before intro start "
@@ -1903,10 +1903,10 @@ void CueControl::introEndSet(double value) {
     // CO's are updated in loadCuesFromTrack()
     // this can be done outside the locking scope
     if (pLoadedTrack) {
-        CuePointer pCue = pLoadedTrack->findCueByType(mixxx::CueType::Intro);
+        CuePointer pCue = pLoadedTrack->findCueByType(muxxx::CueType::Intro);
         if (!pCue) {
             pCue = pLoadedTrack->createAndAddCue(
-                    mixxx::CueType::Intro,
+                    muxxx::CueType::Intro,
                     Cue::kNoHotCue,
                     introStart,
                     position);
@@ -1923,7 +1923,7 @@ void CueControl::introEndClear(double value) {
 
     auto lock = QMutexLocker(&m_trackMutex);
     const auto introStart =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroStartPosition->get());
     TrackPointer pLoadedTrack = m_pLoadedTrack;
     lock.unlock();
@@ -1932,10 +1932,10 @@ void CueControl::introEndClear(double value) {
     // CO's are updated in loadCuesFromTrack()
     // this can be done outside the locking scope
     if (pLoadedTrack) {
-        CuePointer pCue = pLoadedTrack->findCueByType(mixxx::CueType::Intro);
+        CuePointer pCue = pLoadedTrack->findCueByType(muxxx::CueType::Intro);
         if (introStart.isValid()) {
             pCue->setStartPosition(introStart);
-            pCue->setEndPosition(mixxx::audio::kInvalidFramePos);
+            pCue->setEndPosition(muxxx::audio::kInvalidFramePos);
         } else if (pCue) {
             pLoadedTrack->removeCue(pCue);
         }
@@ -1949,7 +1949,7 @@ void CueControl::introEndActivate(double value) {
 
     auto lock = QMutexLocker(&m_trackMutex);
     const auto introEnd =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroEndPosition->get());
     lock.unlock();
 
@@ -1967,7 +1967,7 @@ void CueControl::outroStartSet(double value) {
 
     auto lock = QMutexLocker(&m_trackMutex);
 
-    const mixxx::audio::FramePos position = getQuantizedCurrentPosition();
+    const muxxx::audio::FramePos position = getQuantizedCurrentPosition();
     if (!position.isValid()) {
         return;
     }
@@ -1975,13 +1975,13 @@ void CueControl::outroStartSet(double value) {
     // Make sure user is not trying to place outro start cue on or before
     // intro end cue or on or after outro end cue.
     const auto introStart =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroStartPosition->get());
     const auto introEnd =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroEndPosition->get());
     const auto outroEnd =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroEndPosition->get());
     if (introStart.isValid() && position <= introStart) {
         qWarning() << "Trying to place outro start cue on or before intro "
@@ -2006,10 +2006,10 @@ void CueControl::outroStartSet(double value) {
     // CO's are updated in loadCuesFromTrack()
     // this can be done outside the locking scope
     if (pLoadedTrack) {
-        CuePointer pCue = pLoadedTrack->findCueByType(mixxx::CueType::Outro);
+        CuePointer pCue = pLoadedTrack->findCueByType(muxxx::CueType::Outro);
         if (!pCue) {
             pCue = pLoadedTrack->createAndAddCue(
-                    mixxx::CueType::Outro,
+                    muxxx::CueType::Outro,
                     Cue::kNoHotCue,
                     position,
                     outroEnd);
@@ -2026,7 +2026,7 @@ void CueControl::outroStartClear(double value) {
 
     auto lock = QMutexLocker(&m_trackMutex);
     const auto outroEnd =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroEndPosition->get());
     TrackPointer pLoadedTrack = m_pLoadedTrack;
     lock.unlock();
@@ -2035,9 +2035,9 @@ void CueControl::outroStartClear(double value) {
     // CO's are updated in loadCuesFromTrack()
     // this can be done outside the locking scope
     if (pLoadedTrack) {
-        CuePointer pCue = pLoadedTrack->findCueByType(mixxx::CueType::Outro);
+        CuePointer pCue = pLoadedTrack->findCueByType(muxxx::CueType::Outro);
         if (outroEnd.isValid()) {
-            pCue->setStartPosition(mixxx::audio::kInvalidFramePos);
+            pCue->setStartPosition(muxxx::audio::kInvalidFramePos);
             pCue->setEndPosition(outroEnd);
         } else if (pCue) {
             pLoadedTrack->removeCue(pCue);
@@ -2052,7 +2052,7 @@ void CueControl::outroStartActivate(double value) {
 
     auto lock = QMutexLocker(&m_trackMutex);
     const auto outroStart =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroStartPosition->get());
     lock.unlock();
 
@@ -2070,7 +2070,7 @@ void CueControl::outroEndSet(double value) {
 
     auto lock = QMutexLocker(&m_trackMutex);
 
-    const mixxx::audio::FramePos position = getQuantizedCurrentPosition();
+    const muxxx::audio::FramePos position = getQuantizedCurrentPosition();
     if (!position.isValid()) {
         return;
     }
@@ -2078,13 +2078,13 @@ void CueControl::outroEndSet(double value) {
     // Make sure user is not trying to place outro end cue on or before
     // other intro/outro cues.
     const auto introStart =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroStartPosition->get());
     const auto introEnd =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroEndPosition->get());
     const auto outroStart =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroStartPosition->get());
     if (introStart.isValid() && position <= introStart) {
         qWarning() << "Trying to place outro end cue on or before intro start "
@@ -2109,10 +2109,10 @@ void CueControl::outroEndSet(double value) {
     // CO's are updated in loadCuesFromTrack()
     // this can be done outside the locking scope
     if (pLoadedTrack) {
-        CuePointer pCue = pLoadedTrack->findCueByType(mixxx::CueType::Outro);
+        CuePointer pCue = pLoadedTrack->findCueByType(muxxx::CueType::Outro);
         if (!pCue) {
             pCue = pLoadedTrack->createAndAddCue(
-                    mixxx::CueType::Outro,
+                    muxxx::CueType::Outro,
                     Cue::kNoHotCue,
                     outroStart,
                     position);
@@ -2129,7 +2129,7 @@ void CueControl::outroEndClear(double value) {
 
     auto lock = QMutexLocker(&m_trackMutex);
     const auto outroStart =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroStartPosition->get());
     TrackPointer pLoadedTrack = m_pLoadedTrack;
     lock.unlock();
@@ -2138,10 +2138,10 @@ void CueControl::outroEndClear(double value) {
     // CO's are updated in loadCuesFromTrack()
     // this can be done outside the locking scope
     if (pLoadedTrack) {
-        CuePointer pCue = pLoadedTrack->findCueByType(mixxx::CueType::Outro);
+        CuePointer pCue = pLoadedTrack->findCueByType(muxxx::CueType::Outro);
         if (outroStart.isValid()) {
             pCue->setStartPosition(outroStart);
-            pCue->setEndPosition(mixxx::audio::kInvalidFramePos);
+            pCue->setEndPosition(muxxx::audio::kInvalidFramePos);
         } else if (pCue) {
             pLoadedTrack->removeCue(pCue);
         }
@@ -2155,7 +2155,7 @@ void CueControl::outroEndActivate(double value) {
 
     auto lock = QMutexLocker(&m_trackMutex);
     const auto outroEnd =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroEndPosition->get());
     lock.unlock();
 
@@ -2192,10 +2192,10 @@ bool CueControl::updateIndicatorsAndModifyPlay(
                             Cue::kNoHotCue);
             if (oldPreviewingIndex >= 0 && oldPreviewingIndex < kMaxNumberOfHotcues) {
                 HotcueControl* pLastControl = m_hotcueControls.at(oldPreviewingIndex);
-                mixxx::CueType lastType = pLastControl->getPreviewingType();
-                if (lastType != mixxx::CueType::Loop) {
+                muxxx::CueType lastType = pLastControl->getPreviewingType();
+                if (lastType != muxxx::CueType::Loop) {
                     CuePointer pLastCue(pLastControl->getCue());
-                    if (pLastCue && pLastCue->getType() != mixxx::CueType::Invalid) {
+                    if (pLastCue && pLastCue->getType() != muxxx::CueType::Invalid) {
                         pLastControl->setStatus(HotcueControl::Status::Set);
                     }
                 }
@@ -2236,8 +2236,8 @@ bool CueControl::updateIndicatorsAndModifyPlay(
                         ControlIndicator::RATIO1TO1_500MS);
             }
             break;
-        case CueMode::Mixxx:
-        case CueMode::MixxxNoBlinking:
+        case CueMode::Muxxx:
+        case CueMode::MuxxxNoBlinking:
         case CueMode::Numark:
             m_pPlayIndicator->setBlinkValue(ControlIndicator::OFF);
             break;
@@ -2256,11 +2256,11 @@ bool CueControl::updateIndicatorsAndModifyPlay(
         if (m_pCuePoint->get() != Cue::kNoPosition) {
             if (newPlay == 0.0 && trackAt == TrackAt::ElseWhere) {
                 switch (cueMode) {
-                case CueMode::MixxxNoBlinking:
+                case CueMode::MuxxxNoBlinking:
                     m_pCueIndicator->setBlinkValue(ControlIndicator::OFF);
                     break;
-                case CueMode::Mixxx:
-                    // in Mixxx mode Cue Button is flashing slow if CUE will move Cue point
+                case CueMode::Muxxx:
+                    // in Muxxx mode Cue Button is flashing slow if CUE will move Cue point
                     m_pCueIndicator->setBlinkValue(
                             ControlIndicator::RATIO1TO1_500MS);
                     break;
@@ -2315,7 +2315,7 @@ void CueControl::updateIndicators() {
         break;
     }
     default:
-        // Here we have Pioneer, Mixxx, MixxxNoBlinking or CueAndPlay.
+        // Here we have Pioneer, Muxxx, MuxxxNoBlinking or CueAndPlay.
         // default to Pioneer mode
         if (m_currentlyPreviewingIndex != kMainCueIndex) {
             const auto freely_playing =
@@ -2324,12 +2324,12 @@ void CueControl::updateIndicators() {
                 switch (trackAt) {
                 case TrackAt::ElseWhere:
                     switch (cueMode) {
-                    case CueMode::Mixxx:
-                        // in Mixxx mode Cue Button is flashing slow if CUE will move Cue point
+                    case CueMode::Muxxx:
+                        // in Muxxx mode Cue Button is flashing slow if CUE will move Cue point
                         m_pCueIndicator->setBlinkValue(
                                 ControlIndicator::RATIO1TO1_500MS);
                         break;
-                    case CueMode::MixxxNoBlinking:
+                    case CueMode::MuxxxNoBlinking:
                         m_pCueIndicator->setBlinkValue(ControlIndicator::OFF);
                         break;
                     default:
@@ -2371,7 +2371,7 @@ CueControl::TrackAt CueControl::getTrackAt() const {
         return TrackAt::End;
     }
     const auto mainCuePosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pCuePoint->get());
     if (mainCuePosition.isValid() && fabs(info.currentPosition - mainCuePosition) < 0.5) {
         return TrackAt::Cue;
@@ -2379,7 +2379,7 @@ CueControl::TrackAt CueControl::getTrackAt() const {
     return TrackAt::ElseWhere;
 }
 
-mixxx::audio::FramePos CueControl::getQuantizedCurrentPosition() {
+muxxx::audio::FramePos CueControl::getQuantizedCurrentPosition() {
     FrameInfo info = frameInfo();
 
     // Note: currentPos can be past the end of the track, in the padded
@@ -2392,7 +2392,7 @@ mixxx::audio::FramePos CueControl::getQuantizedCurrentPosition() {
     }
 
     const auto closestBeat =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pClosestBeat->get());
     // Note: closestBeat can be an interpolated beat past the end of the track,
     // which cannot be reached.
@@ -2404,20 +2404,20 @@ mixxx::audio::FramePos CueControl::getQuantizedCurrentPosition() {
     return info.currentPosition;
 }
 
-mixxx::audio::FramePos CueControl::quantizeCuePoint(mixxx::audio::FramePos position) {
+muxxx::audio::FramePos CueControl::quantizeCuePoint(muxxx::audio::FramePos position) {
     // Don't quantize unset cues.
     if (!position.isValid()) {
-        return mixxx::audio::kInvalidFramePos;
+        return muxxx::audio::kInvalidFramePos;
     }
 
     // We need to use m_pTrackSamples here because FrameInfo is set later by
     // the engine and not during EngineBuffer::slotTrackLoaded.
     const auto trackEndPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pTrackSamples->get());
 
     VERIFY_OR_DEBUG_ASSERT(trackEndPosition.isValid()) {
-        return mixxx::audio::kInvalidFramePos;
+        return muxxx::audio::kInvalidFramePos;
     }
 
     // Don't quantize when quantization is disabled.
@@ -2431,7 +2431,7 @@ mixxx::audio::FramePos CueControl::quantizeCuePoint(mixxx::audio::FramePos posit
         position = trackEndPosition;
     }
 
-    const mixxx::BeatsPointer pBeats = m_pLoadedTrack->getBeats();
+    const muxxx::BeatsPointer pBeats = m_pLoadedTrack->getBeats();
     if (!pBeats) {
         return position;
     }
@@ -2448,7 +2448,7 @@ mixxx::audio::FramePos CueControl::quantizeCuePoint(mixxx::audio::FramePos posit
 
 bool CueControl::isTrackAtIntroCue() {
     const auto introStartPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroStartPosition->get());
     return introStartPosition.isValid() &&
             (fabs(frameInfo().currentPosition - introStartPosition) < 0.5);
@@ -2478,7 +2478,7 @@ void CueControl::hotcueFocusColorPrev(double value) {
         return;
     }
 
-    mixxx::RgbColor::optional_t color = pCue->getColor();
+    muxxx::RgbColor::optional_t color = pCue->getColor();
     if (!color) {
         return;
     }
@@ -2507,7 +2507,7 @@ void CueControl::hotcueFocusColorNext(double value) {
         return;
     }
 
-    mixxx::RgbColor::optional_t color = pCue->getColor();
+    muxxx::RgbColor::optional_t color = pCue->getColor();
     if (!color) {
         return;
     }
@@ -2532,11 +2532,11 @@ void CueControl::setCurrentSavedLoopControlAndActivate(HotcueControl* pControl) 
         return;
     }
 
-    mixxx::CueType type = pCue->getType();
+    muxxx::CueType type = pCue->getType();
     Cue::StartAndEndPositions pos = pCue->getStartAndEndPosition();
 
     VERIFY_OR_DEBUG_ASSERT(
-            type == mixxx::CueType::Loop &&
+            type == muxxx::CueType::Loop &&
             pos.startPosition.isValid() &&
             pos.endPosition.isValid()) {
         return;
@@ -2558,7 +2558,7 @@ void CueControl::slotLoopEnabledChanged(bool enabled) {
         return;
     }
 
-    if (pSavedLoopControl->getType() != mixxx::CueType::Loop) {
+    if (pSavedLoopControl->getType() != muxxx::CueType::Loop) {
         slotLoopReset();
         return;
     }
@@ -2566,11 +2566,11 @@ void CueControl::slotLoopEnabledChanged(bool enabled) {
     DEBUG_ASSERT(pSavedLoopControl->getStatus() != HotcueControl::Status::Empty);
     DEBUG_ASSERT(pSavedLoopControl->getCue() &&
             pSavedLoopControl->getCue()->getPosition() ==
-                    mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                    muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                             m_pLoopStartPosition->get()));
     DEBUG_ASSERT(pSavedLoopControl->getCue() &&
             pSavedLoopControl->getCue()->getEndPosition() ==
-                    mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                    muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                             m_pLoopEndPosition->get()));
 
     if (enabled) {
@@ -2580,15 +2580,15 @@ void CueControl::slotLoopEnabledChanged(bool enabled) {
     }
 }
 
-void CueControl::slotLoopUpdated(mixxx::audio::FramePos startPosition,
-        mixxx::audio::FramePos endPosition) {
+void CueControl::slotLoopUpdated(muxxx::audio::FramePos startPosition,
+        muxxx::audio::FramePos endPosition) {
     HotcueControl* pSavedLoopControl = m_pCurrentSavedLoopControl;
     if (!pSavedLoopControl) {
         return;
     }
 
     if (pSavedLoopControl->getStatus() != HotcueControl::Status::Active ||
-            pSavedLoopControl->getType() != mixxx::CueType::Loop) {
+            pSavedLoopControl->getType() != muxxx::CueType::Loop) {
         slotLoopReset();
         return;
     }
@@ -2599,7 +2599,7 @@ void CueControl::slotLoopUpdated(mixxx::audio::FramePos startPosition,
         return;
     }
 
-    VERIFY_OR_DEBUG_ASSERT(pCue->getType() == mixxx::CueType::Loop) {
+    VERIFY_OR_DEBUG_ASSERT(pCue->getType() == muxxx::CueType::Loop) {
         setCurrentSavedLoopControlAndActivate(nullptr);
         return;
     }
@@ -2777,8 +2777,8 @@ HotcueControl::HotcueControl(const QString& group, int hotcueIndex)
             &HotcueControl::slotHotcueSwap,
             Qt::DirectConnection);
 
-    m_previewingType.setValue(mixxx::CueType::Invalid);
-    m_previewingPosition.setValue(mixxx::audio::kInvalidFramePos);
+    m_previewingType.setValue(muxxx::CueType::Invalid);
+    m_previewingPosition.setValue(muxxx::audio::kInvalidFramePos);
 }
 
 HotcueControl::~HotcueControl() = default;
@@ -2857,7 +2857,7 @@ void HotcueControl::slotHotcueColorChangeRequest(double newColor) {
         return;
     }
 
-    mixxx::RgbColor::optional_t color = doubleToRgbColor(newColor);
+    muxxx::RgbColor::optional_t color = doubleToRgbColor(newColor);
     VERIFY_OR_DEBUG_ASSERT(color) {
         return;
     }
@@ -2866,12 +2866,12 @@ void HotcueControl::slotHotcueColorChangeRequest(double newColor) {
     m_hotcueColor->setAndConfirm(newColor);
 }
 
-mixxx::audio::FramePos HotcueControl::getPosition() const {
-    return mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(m_hotcuePosition->get());
+muxxx::audio::FramePos HotcueControl::getPosition() const {
+    return muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(m_hotcuePosition->get());
 }
 
-mixxx::audio::FramePos HotcueControl::getEndPosition() const {
-    return mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(m_hotcueEndPosition->get());
+muxxx::audio::FramePos HotcueControl::getEndPosition() const {
+    return muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(m_hotcueEndPosition->get());
 }
 
 void HotcueControl::setCue(const CuePointer& pCue) {
@@ -2881,7 +2881,7 @@ void HotcueControl::setCue(const CuePointer& pCue) {
     setEndPosition(pos.endPosition);
     // qDebug() << "HotcueControl::setCue";
     setColor(pCue->getColor());
-    setStatus((pCue->getType() == mixxx::CueType::Invalid)
+    setStatus((pCue->getType() == muxxx::CueType::Invalid)
                     ? HotcueControl::Status::Empty
                     : HotcueControl::Status::Set);
     setType(pCue->getType());
@@ -2889,11 +2889,11 @@ void HotcueControl::setCue(const CuePointer& pCue) {
     // because we have a null check for valid data else where in the code
     m_pCue = pCue;
 }
-mixxx::RgbColor::optional_t HotcueControl::getColor() const {
+muxxx::RgbColor::optional_t HotcueControl::getColor() const {
     return doubleToRgbColor(m_hotcueColor->get());
 }
 
-void HotcueControl::setColor(mixxx::RgbColor::optional_t newColor) {
+void HotcueControl::setColor(muxxx::RgbColor::optional_t newColor) {
     // qDebug() << "HotcueControl::setColor()" << newColor;
     if (newColor) {
         m_hotcueColor->setAndConfirm(*newColor);
@@ -2904,27 +2904,27 @@ void HotcueControl::resetCue() {
     // clear pCue first because we have a null check for valid data else where
     // in the code
     m_pCue.reset();
-    setPosition(mixxx::audio::kInvalidFramePos);
-    setEndPosition(mixxx::audio::kInvalidFramePos);
-    setType(mixxx::CueType::Invalid);
+    setPosition(muxxx::audio::kInvalidFramePos);
+    setEndPosition(muxxx::audio::kInvalidFramePos);
+    setType(muxxx::CueType::Invalid);
     setStatus(Status::Empty);
 }
 
-void HotcueControl::setPosition(mixxx::audio::FramePos position) {
+void HotcueControl::setPosition(muxxx::audio::FramePos position) {
     m_hotcuePosition->set(position.toEngineSamplePosMaybeInvalid());
 }
 
-void HotcueControl::setEndPosition(mixxx::audio::FramePos endPosition) {
+void HotcueControl::setEndPosition(muxxx::audio::FramePos endPosition) {
     m_hotcueEndPosition->set(endPosition.toEngineSamplePosMaybeInvalid());
 }
 
-mixxx::CueType HotcueControl::getType() const {
+muxxx::CueType HotcueControl::getType() const {
     // Cast to int before casting to the int-based enum class because MSVC will
     // throw a hissy fit otherwise.
-    return static_cast<mixxx::CueType>(static_cast<int>(m_hotcueType->get()));
+    return static_cast<muxxx::CueType>(static_cast<int>(m_hotcueType->get()));
 }
 
-void HotcueControl::setType(mixxx::CueType type) {
+void HotcueControl::setType(muxxx::CueType type) {
     m_hotcueType->forceSet(static_cast<double>(type));
 }
 

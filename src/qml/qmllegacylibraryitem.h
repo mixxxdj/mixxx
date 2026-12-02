@@ -17,7 +17,7 @@ class WLibrary;
 class WLibrarySidebar;
 class WSearchLineEdit;
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlLegacyLibraryItem : public QQuickPaintedItem {
@@ -173,4 +173,4 @@ class QmlLegacyLibraryItem : public QQuickPaintedItem {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

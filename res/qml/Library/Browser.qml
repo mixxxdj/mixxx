@@ -1,5 +1,5 @@
 import ".." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import Qt.labs.qmlmodels
 import QtQml
 import QtQuick

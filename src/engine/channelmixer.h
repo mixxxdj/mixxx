@@ -25,7 +25,7 @@ class ChannelMixer {
             CSAMPLE* pOutput,
             const ChannelHandle& outputHandle,
             std::size_t bufferSize,
-            mixxx::audio::SampleRate sampleRate,
+            muxxx::audio::SampleRate sampleRate,
             EngineEffectsManager* pEngineEffectsManager,
             CSAMPLE* pTempBuffer);
     // This does modify the input channel buffers, then mixes them to make the output buffer.
@@ -38,7 +38,7 @@ class ChannelMixer {
             CSAMPLE* pOutput,
             const ChannelHandle& outputHandle,
             std::size_t bufferSize,
-            mixxx::audio::SampleRate sampleRate,
+            muxxx::audio::SampleRate sampleRate,
             EngineEffectsManager* pEngineEffectsManager,
             CSAMPLE* pTempBuffer);
 };

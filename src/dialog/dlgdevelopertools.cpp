@@ -33,7 +33,7 @@ DlgDeveloperTools::DlgDeveloperTools(QWidget* pParent,
     m_statProxyModel.setSourceModel(&m_statModel);
     statsTable->setModel(&m_statProxyModel);
 
-    QString logFileName = QDir(pConfig->getSettingsPath()).filePath("mixxx.log");
+    QString logFileName = QDir(pConfig->getSettingsPath()).filePath("muxxx.log");
     m_logFile.setFileName(logFileName);
     if (!m_logFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
         qWarning() << "ERROR: Could not open log file:" << logFileName;
@@ -83,7 +83,7 @@ void DlgDeveloperTools::timerEvent(QTimerEvent* pEvent) {
     if (toolTabWidget->currentWidget() == logTab) {
         if (m_logFile.isOpen()) {
             // ensure, everything is in Buffer.
-            mixxx::Logging::flushLogFile();
+            muxxx::Logging::flushLogFile();
 
             QStringList newLines;
 

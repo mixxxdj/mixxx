@@ -11,7 +11,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("TrackCollection");
+muxxx::Logger kLogger("TrackCollection");
 
 } // anonymous namespace
 
@@ -137,7 +137,7 @@ QWeakPointer<BaseTrackCache> TrackCollection::disconnectTrackSource() {
     return pWeakPtr;
 }
 
-QList<mixxx::FileInfo> TrackCollection::loadRootDirs(bool skipInvalidOrMissing) const {
+QList<muxxx::FileInfo> TrackCollection::loadRootDirs(bool skipInvalidOrMissing) const {
     return m_directoryDao.loadAllDirectories(skipInvalidOrMissing);
 }
 
@@ -153,7 +153,7 @@ QList<DirectoryDAO::RootDirectoryInfo> TrackCollection::getRootDirectories() con
     return m_directoryDao.getRootDirectories();
 }
 
-DirectoryDAO::AddResult TrackCollection::addDirectory(const mixxx::FileInfo& rootDir) {
+DirectoryDAO::AddResult TrackCollection::addDirectory(const muxxx::FileInfo& rootDir) {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
 
     SqlTransaction transaction(m_database);
@@ -174,7 +174,7 @@ DirectoryDAO::AddResult TrackCollection::addDirectory(const mixxx::FileInfo& roo
     return result;
 }
 
-DirectoryDAO::RemoveResult TrackCollection::removeDirectory(const mixxx::FileInfo& rootDir) {
+DirectoryDAO::RemoveResult TrackCollection::removeDirectory(const muxxx::FileInfo& rootDir) {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
 
     SqlTransaction transaction(m_database);
@@ -237,7 +237,7 @@ QList<TrackId> TrackCollection::resolveTrackIds(
 }
 
 QList<TrackId> TrackCollection::resolveTrackIds(
-        const QList<mixxx::FileInfo>& trackFiles,
+        const QList<muxxx::FileInfo>& trackFiles,
         TrackDAO::ResolveTrackIdFlags flags) {
     QList<TrackId> trackIds = m_trackDao.resolveTrackIds(
             trackFiles,
@@ -249,7 +249,7 @@ QList<TrackId> TrackCollection::resolveTrackIds(
 }
 
 QList<TrackId> TrackCollection::resolveTrackIds(
-        const QList<mixxx::FileInfo>& trackFiles,
+        const QList<muxxx::FileInfo>& trackFiles,
         QObject* pSource) {
     TrackDAO::ResolveTrackIdFlags flags =
             TrackDAO::ResolveTrackIdFlag::UnhideHidden;
@@ -276,10 +276,10 @@ QList<TrackId> TrackCollection::resolveTrackIdsFromUrls(
 
 QList<TrackId> TrackCollection::resolveTrackIdsFromLocations(
         const QList<QString>& locations) {
-    QList<mixxx::FileInfo> fileInfos;
+    QList<muxxx::FileInfo> fileInfos;
     fileInfos.reserve(locations.size());
     for (const QString& location : locations) {
-        fileInfos.append(mixxx::FileInfo(location));
+        fileInfos.append(muxxx::FileInfo(location));
     }
     return resolveTrackIds(
             fileInfos,

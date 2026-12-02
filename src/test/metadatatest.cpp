@@ -17,13 +17,13 @@ class MetadataTest : public testing::Test {
         //qDebug() << "parseBpm" << inputValue << expectedResult << expectedValue;
 
         bool actualResult;
-        const double actualValue = mixxx::Bpm::valueFromString(inputValue, &actualResult);
+        const double actualValue = muxxx::Bpm::valueFromString(inputValue, &actualResult);
 
         EXPECT_EQ(expectedResult, actualResult);
         EXPECT_DOUBLE_EQ(expectedValue, actualValue);
 
 //        if (actualResult) {
-//            qDebug() << "BPM:" << inputValue << "->" << mixxx::Bpm::valueToString(actualValue);
+//            qDebug() << "BPM:" << inputValue << "->" << muxxx::Bpm::valueToString(actualValue);
 //        }
 
         return actualResult;
@@ -32,7 +32,7 @@ class MetadataTest : public testing::Test {
     void normalizeBpm(double normalizedValue) {
         // Expected: Re-normalization does not change the value
         // that should already be normalized.
-        EXPECT_EQ(normalizedValue, mixxx::Bpm::normalizeValue(normalizedValue));
+        EXPECT_EQ(normalizedValue, muxxx::Bpm::normalizeValue(normalizedValue));
     }
 
     void readBPMFromId3(const char* inputValue, double expectedValue) {
@@ -47,10 +47,10 @@ class MetadataTest : public testing::Test {
         // pTag we need to release the ownership to avoid double deletion!
         pFrame.release();
 
-        mixxx::TrackMetadata trackMetadata;
+        muxxx::TrackMetadata trackMetadata;
         // Both resetMissingTagMetadata = false/true have the same effect
         constexpr auto resetMissingTagMetadata = false;
-        mixxx::taglib::id3v2::importTrackMetadataFromTag(
+        muxxx::taglib::id3v2::importTrackMetadataFromTag(
                 &trackMetadata, tag, resetMissingTagMetadata);
 
         EXPECT_DOUBLE_EQ(expectedValue, trackMetadata.getTrackInfo().getBpm().value());
@@ -79,7 +79,7 @@ TEST_F(MetadataTest, ParseBpmPrecision) {
 }
 
 TEST_F(MetadataTest, ParseBpmValidRange) {
-    for (int bpm100 = int(mixxx::Bpm::kValueMin) * 100; mixxx::Bpm::kValueMax * 100 >= bpm100; ++bpm100) {
+    for (int bpm100 = int(muxxx::Bpm::kValueMin) * 100; muxxx::Bpm::kValueMax * 100 >= bpm100; ++bpm100) {
         const double expectedValue = bpm100 / 100.0;
         const QString inputValues[] = {
                 QString("%1").arg(expectedValue),
@@ -92,21 +92,21 @@ TEST_F(MetadataTest, ParseBpmValidRange) {
 }
 
 TEST_F(MetadataTest, ParseBpmInvalid) {
-    parseBpm("", false, mixxx::Bpm::kValueUndefined);
-    parseBpm("abcde", false, mixxx::Bpm::kValueUndefined);
-    parseBpm("0 dBA", false, mixxx::Bpm::kValueUndefined);
+    parseBpm("", false, muxxx::Bpm::kValueUndefined);
+    parseBpm("abcde", false, muxxx::Bpm::kValueUndefined);
+    parseBpm("0 dBA", false, muxxx::Bpm::kValueUndefined);
 }
 
 TEST_F(MetadataTest, NormalizeBpm) {
-    normalizeBpm(mixxx::Bpm::kValueUndefined);
-    normalizeBpm(mixxx::Bpm::kValueMin);
-    normalizeBpm(mixxx::Bpm::kValueMin - 1.0);
-    normalizeBpm(mixxx::Bpm::kValueMin + 1.0);
-    normalizeBpm(-mixxx::Bpm::kValueMin);
-    normalizeBpm(mixxx::Bpm::kValueMax);
-    normalizeBpm(mixxx::Bpm::kValueMax - 1.0);
-    normalizeBpm(mixxx::Bpm::kValueMax + 1.0);
-    normalizeBpm(-mixxx::Bpm::kValueMax);
+    normalizeBpm(muxxx::Bpm::kValueUndefined);
+    normalizeBpm(muxxx::Bpm::kValueMin);
+    normalizeBpm(muxxx::Bpm::kValueMin - 1.0);
+    normalizeBpm(muxxx::Bpm::kValueMin + 1.0);
+    normalizeBpm(-muxxx::Bpm::kValueMin);
+    normalizeBpm(muxxx::Bpm::kValueMax);
+    normalizeBpm(muxxx::Bpm::kValueMax - 1.0);
+    normalizeBpm(muxxx::Bpm::kValueMax + 1.0);
+    normalizeBpm(-muxxx::Bpm::kValueMax);
 }
 
 TEST_F(MetadataTest, ID3v2Year) {
@@ -128,25 +128,25 @@ TEST_F(MetadataTest, ID3v2Year) {
             TagLib::ID3v2::Tag tag;
             tag.header()->setMajorVersion(majorVersion);
             {
-                mixxx::TrackMetadata trackMetadata;
+                muxxx::TrackMetadata trackMetadata;
                 trackMetadata.refTrackInfo().setYear(year);
-                mixxx::taglib::id3v2::exportTrackMetadataIntoTag(&tag, trackMetadata);
+                muxxx::taglib::id3v2::exportTrackMetadataIntoTag(&tag, trackMetadata);
             }
-            mixxx::TrackMetadata trackMetadata;
+            muxxx::TrackMetadata trackMetadata;
             // Both resetMissingTagMetadata = false/true have the same effect
             constexpr auto resetMissingTagMetadata = false;
-            mixxx::taglib::id3v2::importTrackMetadataFromTag(
+            muxxx::taglib::id3v2::importTrackMetadataFromTag(
                     &trackMetadata, tag, resetMissingTagMetadata);
             if (4 > majorVersion) {
                 // ID3v2.3.0: parsed + formatted
                 const QString actualYear(trackMetadata.getTrackInfo().getYear());
-                const QDate expectedDate(mixxx::TrackMetadata::parseDate(year));
+                const QDate expectedDate(muxxx::TrackMetadata::parseDate(year));
                 if (expectedDate.isValid()) {
                     // Only the date part can be stored in an ID3v2.3.0 tag
-                    EXPECT_EQ(mixxx::TrackMetadata::formatDate(expectedDate), actualYear);
+                    EXPECT_EQ(muxxx::TrackMetadata::formatDate(expectedDate), actualYear);
                 } else {
                     // numeric year (without month/day)
-                    EXPECT_EQ(mixxx::TrackMetadata::reformatYear(year), actualYear);
+                    EXPECT_EQ(muxxx::TrackMetadata::reformatYear(year), actualYear);
                 }
             } else {
                 // ID3v2.4.0: currently unverified/unmodified
@@ -158,25 +158,25 @@ TEST_F(MetadataTest, ID3v2Year) {
 
 TEST_F(MetadataTest, CalendarYear) {
     // Parsing
-    EXPECT_EQ(2014, mixxx::TrackMetadata::parseCalendarYear("2014-04-29T07:00:00Z"));
-    EXPECT_EQ(2014, mixxx::TrackMetadata::parseCalendarYear("2014-04-29"));
-    EXPECT_EQ(2014, mixxx::TrackMetadata::parseCalendarYear("2014"));
-    EXPECT_EQ(2015, mixxx::TrackMetadata::parseCalendarYear("2015-02"));
-    EXPECT_EQ(1997, mixxx::TrackMetadata::parseCalendarYear("1997-W43"));
-    EXPECT_EQ(1, mixxx::TrackMetadata::parseCalendarYear("1"));
-    EXPECT_EQ(mixxx::TrackMetadata::kCalendarYearInvalid, mixxx::TrackMetadata::parseCalendarYear("0"));
-    EXPECT_EQ(mixxx::TrackMetadata::kCalendarYearInvalid, mixxx::TrackMetadata::parseCalendarYear("-1"));
-    EXPECT_EQ(mixxx::TrackMetadata::kCalendarYearInvalid, mixxx::TrackMetadata::parseCalendarYear("year"));
+    EXPECT_EQ(2014, muxxx::TrackMetadata::parseCalendarYear("2014-04-29T07:00:00Z"));
+    EXPECT_EQ(2014, muxxx::TrackMetadata::parseCalendarYear("2014-04-29"));
+    EXPECT_EQ(2014, muxxx::TrackMetadata::parseCalendarYear("2014"));
+    EXPECT_EQ(2015, muxxx::TrackMetadata::parseCalendarYear("2015-02"));
+    EXPECT_EQ(1997, muxxx::TrackMetadata::parseCalendarYear("1997-W43"));
+    EXPECT_EQ(1, muxxx::TrackMetadata::parseCalendarYear("1"));
+    EXPECT_EQ(muxxx::TrackMetadata::kCalendarYearInvalid, muxxx::TrackMetadata::parseCalendarYear("0"));
+    EXPECT_EQ(muxxx::TrackMetadata::kCalendarYearInvalid, muxxx::TrackMetadata::parseCalendarYear("-1"));
+    EXPECT_EQ(muxxx::TrackMetadata::kCalendarYearInvalid, muxxx::TrackMetadata::parseCalendarYear("year"));
 
     // Formatting
-    EXPECT_EQ("2014", mixxx::TrackMetadata::formatCalendarYear("2014-04-29T07:00:00Z"));
-    EXPECT_EQ("2014", mixxx::TrackMetadata::formatCalendarYear("2014-04-29"));
-    EXPECT_EQ("2014", mixxx::TrackMetadata::formatCalendarYear("2014"));
-    EXPECT_EQ("2015", mixxx::TrackMetadata::formatCalendarYear("2015-02"));
-    EXPECT_EQ("1997", mixxx::TrackMetadata::formatCalendarYear("1997-W43"));
-    EXPECT_EQ("", mixxx::TrackMetadata::formatCalendarYear("0"));
-    EXPECT_EQ("", mixxx::TrackMetadata::formatCalendarYear("-1"));
-    EXPECT_EQ("", mixxx::TrackMetadata::formatCalendarYear("year"));
+    EXPECT_EQ("2014", muxxx::TrackMetadata::formatCalendarYear("2014-04-29T07:00:00Z"));
+    EXPECT_EQ("2014", muxxx::TrackMetadata::formatCalendarYear("2014-04-29"));
+    EXPECT_EQ("2014", muxxx::TrackMetadata::formatCalendarYear("2014"));
+    EXPECT_EQ("2015", muxxx::TrackMetadata::formatCalendarYear("2015-02"));
+    EXPECT_EQ("1997", muxxx::TrackMetadata::formatCalendarYear("1997-W43"));
+    EXPECT_EQ("", muxxx::TrackMetadata::formatCalendarYear("0"));
+    EXPECT_EQ("", muxxx::TrackMetadata::formatCalendarYear("-1"));
+    EXPECT_EQ("", muxxx::TrackMetadata::formatCalendarYear("year"));
 }
 
 }  // namespace

@@ -19,7 +19,7 @@ class WTrackStemMenu : public QMenu {
             const QList<StemInfo>& stemInfo);
 
   signals:
-    void selectedStem(const QString& group, mixxx::StemChannelSelection stemMask);
+    void selectedStem(const QString& group, muxxx::StemChannelSelection stemMask);
 
   protected:
     virtual void showEvent(QShowEvent* pQEvent) override;
@@ -33,7 +33,7 @@ class WTrackStemMenu : public QMenu {
     QString m_group;
     bool m_selectMode;
     QList<StemInfo> m_stemInfo;
-    mixxx::StemChannelSelection m_currentSelection;
+    muxxx::StemChannelSelection m_currentSelection;
 
     std::vector<parented_ptr<QAction>> m_stemActions;
     parented_ptr<QAction> m_selectAction;

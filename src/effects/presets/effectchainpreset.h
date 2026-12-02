@@ -9,7 +9,7 @@ class EffectChain;
 /// EffectChainPreset is a read-only snapshot of the state of an EffectChain
 /// that can be serialized to/deserialized from XML. It is used by
 /// EffectChainPresetManager to easily save/load user-defined chain presets
-/// as well as save the state of StandardEffectChains when Mixxx shuts down and restarts.
+/// as well as save the state of StandardEffectChains when Muxxx shuts down and restarts.
 class EffectChainPreset {
   public:
     EffectChainPreset();

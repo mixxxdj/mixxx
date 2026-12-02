@@ -55,13 +55,13 @@ bool WaveformRendererStem::init() {
     // Keep a valid drawing order even for displays that provide a static track
     // without a channel group. The stem data itself is independent of the
     // per-stem volume/mute controls, so those controls are optional.
-    m_stackOrder.resize(mixxx::kMaxSupportedStems);
+    m_stackOrder.resize(muxxx::kMaxSupportedStems);
     std::iota(m_stackOrder.begin(), m_stackOrder.end(), 0);
 
     if (m_pWaveformRenderer->getGroup().isEmpty()) {
         return true;
     }
-    for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; stemIdx++) {
+    for (int stemIdx = 0; stemIdx < muxxx::kMaxSupportedStems; stemIdx++) {
         QString stemGroup = EngineDeck::getGroupForStem(m_pWaveformRenderer->getGroup(), stemIdx);
         m_pStemGain.emplace_back(
                 std::make_unique<ControlProxy>(stemGroup,
@@ -190,7 +190,7 @@ bool WaveformRendererStem::preprocessInner() {
     const int numVerticesPerLine = 6; // 2 triangles
 
     const int reserved = numVerticesPerLine *
-            (mixxx::audio::ChannelCount::stem() * stripLength + 1);
+            (muxxx::audio::ChannelCount::stem() * stripLength + 1);
 
     geometry().setDrawingMode(Geometry::DrawingMode::Triangles);
     geometry().allocate(reserved);

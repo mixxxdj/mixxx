@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Controls 2.15
 import "../Theme"
@@ -8,7 +8,7 @@ Item {
 
     required property var capabilities
     property alias drag: dragHandler
-    readonly property var library: Mixxx.Library
+    readonly property var library: Muxxx.Library
     property alias tap: tapHandler
 
     function hasCapabilities(caps) {
@@ -41,14 +41,14 @@ Item {
 
         Menu {
             enabled: {
-                hasCapabilities(Mixxx.LibraryTrackListModel.Capability.LoadToDeck) || hasCapabilities(Mixxx.LibraryTrackListModel.Capability.LoadToSampler) || hasCapabilities(Mixxx.LibraryTrackListModel.Capability.LoadToPreviewDeck);
+                hasCapabilities(Muxxx.LibraryTrackListModel.Capability.LoadToDeck) || hasCapabilities(Muxxx.LibraryTrackListModel.Capability.LoadToSampler) || hasCapabilities(Muxxx.LibraryTrackListModel.Capability.LoadToPreviewDeck);
             }
             title: qsTr("Load to")
 
             Menu {
                 id: loadToDeckMenu
 
-                enabled: hasCapabilities(Mixxx.LibraryTrackListModel.Capability.LoadToDeck)
+                enabled: hasCapabilities(Muxxx.LibraryTrackListModel.Capability.LoadToDeck)
                 title: qsTr("Deck")
 
                 Instantiator {
@@ -57,7 +57,7 @@ Item {
                     delegate: MenuItem {
                         text: qsTr("Deck %1").arg(modelData + 1)
 
-                        onTriggered: Mixxx.PlayerManager.getPlayer(`[Channel${modelData + 1}]`).loadTrack(track)
+                        onTriggered: Muxxx.PlayerManager.getPlayer(`[Channel${modelData + 1}]`).loadTrack(track)
                     }
 
                     onObjectAdded: (index, object) => loadToDeckMenu.insertItem(index, object)
@@ -65,7 +65,7 @@ Item {
                 }
             }
             Menu {
-                enabled: hasCapabilities(Mixxx.LibraryTrackListModel.Capability.LoadToSampler)
+                enabled: hasCapabilities(Muxxx.LibraryTrackListModel.Capability.LoadToSampler)
                 title: qsTr("Sampler")
             }
 
@@ -85,7 +85,7 @@ Item {
             id: addToPlaylistMenu
 
             enabled: {
-                hasCapabilities(Mixxx.LibraryTrackListModel.Capability.AddToTrackSet);
+                hasCapabilities(Muxxx.LibraryTrackListModel.Capability.AddToTrackSet);
             }
             title: qsTr("Add to playlists")
 
@@ -100,7 +100,7 @@ Item {
             id: addToCrateMenu
 
             enabled: {
-                hasCapabilities(Mixxx.LibraryTrackListModel.Capability.AddToTrackSet);
+                hasCapabilities(Muxxx.LibraryTrackListModel.Capability.AddToTrackSet);
             }
             title: qsTr("Crates")
 
@@ -115,7 +115,7 @@ Item {
             id: analyzeMenu
 
             enabled: {
-                hasCapabilities(Mixxx.LibraryTrackListModel.Capability.EditMetadata) || hasCapabilities(Mixxx.LibraryTrackListModel.Capability.Analyze);
+                hasCapabilities(Muxxx.LibraryTrackListModel.Capability.EditMetadata) || hasCapabilities(Muxxx.LibraryTrackListModel.Capability.Analyze);
             }
             title: qsTr("Analyze")
 

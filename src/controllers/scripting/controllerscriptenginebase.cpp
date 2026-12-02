@@ -5,12 +5,12 @@
 #include "controllers/controller.h"
 #include "controllers/scripting/colormapperjsproxy.h"
 #include "errordialoghandler.h"
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include <QQmlEngine>
 #endif
 
 #include "moc_controllerscriptenginebase.cpp"
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include "qml/asyncimageprovider.h"
 #endif
 #include "util/cmdlineargs.h"
@@ -22,7 +22,7 @@ ControllerScriptEngineBase::ControllerScriptEngineBase(
           m_pController(controller),
           m_logger(logger),
           m_bAbortOnWarning(false),
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
           m_bQmlMode(false),
 #endif
           m_bTesting(false) {
@@ -40,7 +40,7 @@ void ControllerScriptEngineBase::registerTrackCollectionManager(
     s_pTrackCollectionManager = std::move(pTrackCollectionManager);
 }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 void ControllerScriptEngineBase::handleQMLErrors(const QList<QQmlError>& qmlErrors) {
     for (const QQmlError& error : std::as_const(qmlErrors)) {
         showQMLExceptionDialog(error, m_bErrorsAreFatal);
@@ -56,20 +56,20 @@ bool ControllerScriptEngineBase::initialize() {
     m_bAbortOnWarning = CmdlineArgs::Instance().getControllerAbortOnWarning();
 
     // Create the Script Engine
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (!m_bQmlMode) {
 #endif
         m_pJSEngine = std::make_shared<QJSEngine>(this);
 
         m_pJSEngine->installExtensions(QJSEngine::ConsoleExtension);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     } else {
         auto pQmlEngine = std::make_shared<QQmlEngine>(this);
         pQmlEngine->addImportPath(QStringLiteral(":/mixxx.org/imports"));
         if (s_pTrackCollectionManager) {
-            mixxx::qml::AsyncImageProvider* pImageProvider = new mixxx::qml::AsyncImageProvider(
+            muxxx::qml::AsyncImageProvider* pImageProvider = new muxxx::qml::AsyncImageProvider(
                     s_pTrackCollectionManager);
-            pQmlEngine->addImageProvider(mixxx::qml::AsyncImageProvider::kProviderName,
+            pQmlEngine->addImageProvider(muxxx::qml::AsyncImageProvider::kProviderName,
                     pImageProvider);
         } else {
             DEBUG_ASSERT(!"TrackCollectionManager is missing");
@@ -195,7 +195,7 @@ void ControllerScriptEngineBase::showScriptExceptionDialog(
     }
 }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 void ControllerScriptEngineBase::showQMLExceptionDialog(
         const QQmlError& error, bool bFatalError) {
     VERIFY_OR_DEBUG_ASSERT(error.isValid()) {

@@ -9,11 +9,11 @@ constexpr double defaultAttackMs = 1;
 constexpr double defaultReleaseMs = 300;
 constexpr CSAMPLE_GAIN defaultThresholdDB = -20;
 
-double calculateBallistics(double paramMs, const mixxx::EngineParameters& engineParameters) {
+double calculateBallistics(double paramMs, const muxxx::EngineParameters& engineParameters) {
     return exp(-1000.0 / (paramMs * engineParameters.sampleRate()));
 }
 
-CSAMPLE_GAIN calculateMakeUpAttackCoeff(const mixxx::EngineParameters& engineParameters) {
+CSAMPLE_GAIN calculateMakeUpAttackCoeff(const muxxx::EngineParameters& engineParameters) {
     return static_cast<CSAMPLE>(
             (1 - calculateBallistics(defaultMakeUpAttackMs, engineParameters)) *
             engineParameters.framesPerBuffer());
@@ -23,7 +23,7 @@ CSAMPLE_GAIN calculateMakeUpAttackCoeff(const mixxx::EngineParameters& enginePar
 
 // static
 QString CompressorEffect::getId() {
-    return "org.mixxx.effects.compressor";
+    return "org.muxxx.effects.compressor";
 }
 
 // static
@@ -32,7 +32,7 @@ EffectManifestPointer CompressorEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Compressor"));
     pManifest->setShortName(QObject::tr("Compressor"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription("A single-band compressor effect");
     pManifest->setEffectRampsFromDry(true);
@@ -131,7 +131,7 @@ EffectManifestPointer CompressorEffect::getManifest() {
     return pManifest;
 }
 
-void CompressorGroupState::clear(const mixxx::EngineParameters& engineParameters) {
+void CompressorGroupState::clear(const muxxx::EngineParameters& engineParameters) {
     stateDB = 0;
     attackCoeff = calculateBallistics(defaultAttackMs, engineParameters);
     releaseCoeff = calculateBallistics(defaultReleaseMs, engineParameters);
@@ -145,7 +145,7 @@ void CompressorGroupState::clear(const mixxx::EngineParameters& engineParameters
 }
 
 void CompressorGroupState::calculateCoeffsIfChanged(
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         double attackParamMs,
         double releaseParamMs) {
     if (engineParameters.sampleRate() != previousSampleRate) {
@@ -192,7 +192,7 @@ void CompressorEffect::processChannel(
         CompressorGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);
@@ -239,7 +239,7 @@ void CompressorEffect::applyAutoMakeUp(
 }
 
 CSAMPLE* CompressorEffect::applyCompression(CompressorGroupState* pState,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const CSAMPLE* pInput,
         CSAMPLE* pGainBuffer) {
     double thresholdParam = m_pThreshold->value();

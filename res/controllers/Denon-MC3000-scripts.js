@@ -5,7 +5,7 @@
  *
  * 2012/05/11 V0.995 : first "good" version approved and tested by me
  *
- * Special Thanks to the Programmers of Mixxx and all the contributors
+ * Special Thanks to the Programmers of Muxxx and all the contributors
  *
  * Inspired primarily from Numark Total Control script file
  *

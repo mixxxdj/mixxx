@@ -39,7 +39,7 @@
 
 namespace {
 
-const QString kItdbPathKey = "mixxx.itunesfeature.itdbpath";
+const QString kItdbPathKey = "muxxx.itunesfeature.itdbpath";
 
 bool isNativeImporterAvailable() {
 #ifdef __MACOS_ITUNES_LIBRARY__
@@ -142,7 +142,7 @@ ITunesFeature::createPlaylistModelForPlaylist(const QVariant& data) {
     }
     auto pModel = std::make_unique<BaseExternalPlaylistModel>(this,
             m_pLibrary->trackCollectionManager(),
-            "mixxx.db.model.itunes_playlist",
+            "muxxx.db.model.itunes_playlist",
             "itunes_playlists",
             "itunes_playlist_tracks",
             m_trackSource);
@@ -198,9 +198,9 @@ void ITunesFeature::activate(bool forceReload) {
         }
 
         if (!isNativeImporterUsed()) {
-            mixxx::FileInfo fileInfo(m_dbfile);
+            muxxx::FileInfo fileInfo(m_dbfile);
             if (fileInfo.checkFileExists()) {
-                // Users of Mixxx <1.12.0 didn't support sandboxing. If we are sandboxed
+                // Users of Muxxx <1.12.0 didn't support sandboxing. If we are sandboxed
                 // and using a custom iTunes path then we have to ask for access to this
                 // file.
                 Sandbox::askForAccess(&fileInfo);
@@ -208,7 +208,7 @@ void ITunesFeature::activate(bool forceReload) {
                 // if the path we got between the default and the database doesn't
                 // exist, ask for a new one and use/save it if it exists
                 m_dbfile = showOpenDialog();
-                mixxx::FileInfo fileInfo(m_dbfile);
+                muxxx::FileInfo fileInfo(m_dbfile);
                 if (!fileInfo.checkFileExists()) {
                     return;
                 }
@@ -277,7 +277,7 @@ void ITunesFeature::onRightClick(const QPoint& globalPos) {
         SettingsDAO settings(m_database);
         QString dbfile = showOpenDialog();
 
-        mixxx::FileInfo dbFileInfo(dbfile);
+        muxxx::FileInfo dbFileInfo(dbfile);
         if (!dbFileInfo.checkFileExists()) {
             return;
         }

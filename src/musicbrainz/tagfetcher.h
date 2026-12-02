@@ -47,7 +47,7 @@ class TagFetcher : public QObject {
   signals:
     void resultAvailable(
             TrackPointer pTrack,
-            const QList<mixxx::musicbrainz::TrackRelease>& guessedTrackReleases,
+            const QList<muxxx::musicbrainz::TrackRelease>& guessedTrackReleases,
             const QString& whyEmptyMessage); // To explain why the result is empty
     void fetchProgress(
             const QString& message);
@@ -71,46 +71,46 @@ class TagFetcher : public QObject {
     void slotAcoustIdTaskSucceeded(
             QList<QUuid> recordingIds);
     void slotAcoustIdTaskFailed(
-            const mixxx::network::JsonWebResponse& response);
+            const muxxx::network::JsonWebResponse& response);
     void slotAcoustIdTaskAborted();
     void slotAcoustIdTaskNetworkError(
             QNetworkReply::NetworkError errorCode,
             const QString& errorString,
-            const mixxx::network::WebResponseWithContent& responseWithContent);
+            const muxxx::network::WebResponseWithContent& responseWithContent);
 
     void slotMusicBrainzTaskSucceeded(
-            const QList<mixxx::musicbrainz::TrackRelease>& guessedTrackReleases);
+            const QList<muxxx::musicbrainz::TrackRelease>& guessedTrackReleases);
     void slotMusicBrainzTaskFailed(
-            const mixxx::network::WebResponse& response,
+            const muxxx::network::WebResponse& response,
             int errorCode,
             const QString& errorMessage);
     void slotMusicBrainzTaskAborted();
     void slotMusicBrainzTaskNetworkError(
             QNetworkReply::NetworkError errorCode,
             const QString& errorString,
-            const mixxx::network::WebResponseWithContent& responseWithContent);
+            const muxxx::network::WebResponseWithContent& responseWithContent);
 
     void slotCoverArtArchiveLinksTaskSucceeded(const QUuid& albumReleaseId,
             const QList<QString>& allUrls);
     void slotCoverArtArchiveLinksTaskFailed(
-            const mixxx::network::JsonWebResponse& response);
+            const muxxx::network::JsonWebResponse& response);
     void slotCoverArtArchiveLinksTaskAborted();
     void slotCoverArtArchiveLinksTaskNetworkError(
             QNetworkReply::NetworkError errorCode,
             const QString& errorString,
-            const mixxx::network::WebResponseWithContent& responseWithContent);
+            const muxxx::network::WebResponseWithContent& responseWithContent);
 
     void slotCoverArtArchiveImageTaskSucceeded(const QUuid& albumReleaseId,
             const QByteArray& coverArtBytes);
     void slotCoverArtArchiveImageTaskFailed(
-            const mixxx::network::WebResponse& response,
+            const muxxx::network::WebResponse& response,
             int errorCode,
             const QString& errorMessage);
     void slotCoverArtArchiveImageTaskAborted();
     void slotCoverArtArchiveImageTaskNetworkError(
             QNetworkReply::NetworkError errorCode,
             const QString& errorString,
-            const mixxx::network::WebResponseWithContent& responseWithContent);
+            const muxxx::network::WebResponseWithContent& responseWithContent);
 
   private:
     void terminate();
@@ -119,13 +119,13 @@ class TagFetcher : public QObject {
 
     QFutureWatcher<QString> m_fingerprintWatcher;
 
-    parented_ptr<mixxx::AcoustIdLookupTask> m_pAcoustIdTask;
+    parented_ptr<muxxx::AcoustIdLookupTask> m_pAcoustIdTask;
 
-    parented_ptr<mixxx::MusicBrainzRecordingsTask> m_pMusicBrainzTask;
+    parented_ptr<muxxx::MusicBrainzRecordingsTask> m_pMusicBrainzTask;
 
-    parented_ptr<mixxx::CoverArtArchiveLinksTask> m_pCoverArtArchiveLinksTask;
+    parented_ptr<muxxx::CoverArtArchiveLinksTask> m_pCoverArtArchiveLinksTask;
 
-    parented_ptr<mixxx::CoverArtArchiveImageTask> m_pCoverArtArchiveImageTask;
+    parented_ptr<muxxx::CoverArtArchiveImageTask> m_pCoverArtArchiveImageTask;
 
     TrackPointer m_pTrack;
 };

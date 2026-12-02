@@ -9,12 +9,12 @@ EncoderFfmpegResample::EncoderFfmpegResample(AVCodecContext *codecCtx) {
 EncoderFfmpegResample::~EncoderFfmpegResample() {
 }
 
-int EncoderFfmpegResample::openMixxx(AVSampleFormat inSampleFmt,
+int EncoderFfmpegResample::openMuxxx(AVSampleFormat inSampleFmt,
                                      AVSampleFormat outSampleFmt) {
     m_pOutSampleFmt = outSampleFmt;
     m_pInSampleFmt = inSampleFmt;
 
-    qDebug() << "EncoderFfmpegResample::openMixxx: open MIXXX FFmpeg Resampler version";
+    qDebug() << "EncoderFfmpegResample::openMuxxx: open MUXXX FFmpeg Resampler version";
 
     qDebug() << "Created sample rate converter for conversion of" <<
              m_pCodecCtx->sample_rate << "Hz format:" <<
@@ -31,7 +31,7 @@ int EncoderFfmpegResample::openMixxx(AVSampleFormat inSampleFmt,
     return 0;
 }
 
-unsigned int EncoderFfmpegResample::reSampleMixxx(AVFrame *inframe, quint8 **outbuffer) {
+unsigned int EncoderFfmpegResample::reSampleMuxxx(AVFrame *inframe, quint8 **outbuffer) {
     quint8 *l_ptrBuf = NULL;
     quint8 *l_ptrDataSrc1 = NULL;
     quint8 *l_ptrDataSrc2 = NULL;

@@ -21,7 +21,7 @@ constexpr int kHotcueIndexColumn = 1;
 /// QStandardItemModel's own mime data only encodes the item contents, not
 /// their position in the model.
 const QString kDragSourceRowMimeType =
-        QStringLiteral("application/x-mixxx-color-palette-editor-drag-row");
+        QStringLiteral("application/x-muxxx-color-palette-editor-drag-row");
 
 QIcon toQIcon(const QColor& color) {
     QPixmap pixmap(50, 50);
@@ -237,7 +237,7 @@ void ColorPaletteEditorModel::setColorPalette(const ColorPalette& palette) {
     }
 
     for (int i = 0; i < palette.size(); i++) {
-        QColor color = mixxx::RgbColor::toQColor(palette.at(i));
+        QColor color = muxxx::RgbColor::toQColor(palette.at(i));
         QList<int> colorIndex = hotcueColorIndicesMap.values(i);
         appendRow(color, colorIndex);
     }
@@ -247,7 +247,7 @@ void ColorPaletteEditorModel::setColorPalette(const ColorPalette& palette) {
 
 ColorPalette ColorPaletteEditorModel::getColorPalette(
         const QString& name) const {
-    QList<mixxx::RgbColor> colors;
+    QList<muxxx::RgbColor> colors;
     QMap<int, int> hotcueColorIndices;
     for (int i = 0; i < rowCount(); i++) {
         QStandardItem* pColorItem = item(i, kColorColumn);
@@ -257,8 +257,8 @@ ColorPalette ColorPaletteEditorModel::getColorPalette(
             continue;
         }
 
-        mixxx::RgbColor::optional_t color =
-                mixxx::RgbColor::fromQString(pColorItem->text());
+        muxxx::RgbColor::optional_t color =
+                muxxx::RgbColor::fromQString(pColorItem->text());
 
         if (color) {
             const QList<int> hotcueIndexes = pHotcueIndexItem->getHotcueIndexList();
@@ -289,7 +289,7 @@ QVariant HotcueIndexListItem::data(int role) const {
     switch (role) {
     case Qt::DisplayRole:
     case Qt::EditRole: {
-        return QVariant(mixxx::stringifyRangeList(m_hotcueIndexList));
+        return QVariant(muxxx::stringifyRangeList(m_hotcueIndexList));
     }
     default:
         return QStandardItem::data(role);
@@ -299,7 +299,7 @@ QVariant HotcueIndexListItem::data(int role) const {
 void HotcueIndexListItem::setData(const QVariant& value, int role) {
     switch (role) {
     case Qt::EditRole: {
-        const QList<int> newHotcueIndicies = mixxx::parseRangeList(value.toString());
+        const QList<int> newHotcueIndicies = muxxx::parseRangeList(value.toString());
 
         if (m_hotcueIndexList != newHotcueIndicies) {
             m_hotcueIndexList = newHotcueIndicies;

@@ -14,7 +14,7 @@
 
 #include <vector>
 
-namespace mixxx {
+namespace muxxx {
 
 class SoundSourceMp3 final : public SoundSource {
   public:
@@ -96,4 +96,4 @@ class SoundSourceProviderMp3 : public SoundSourceProvider {
     QString getVersionString() const;
 };
 
-} // namespace mixxx
+} // namespace muxxx

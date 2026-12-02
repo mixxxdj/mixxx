@@ -4,7 +4,7 @@
 
 #include "network/webtask.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class CoverArtArchiveImageTask : public network::WebTask {
     Q_OBJECT
@@ -22,7 +22,7 @@ class CoverArtArchiveImageTask : public network::WebTask {
             const QByteArray& coverArtImageBytes);
 
     void failed(
-            const mixxx::network::WebResponse& response,
+            const muxxx::network::WebResponse& response,
             int errorCode,
             const QString& errorMessage);
 
@@ -48,4 +48,4 @@ class CoverArtArchiveImageTask : public network::WebTask {
     QByteArray coverArtImageBytes;
 };
 
-} // namespace mixxx
+} // namespace muxxx

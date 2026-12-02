@@ -14,7 +14,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("LibraryFeature");
+const muxxx::Logger kLogger("LibraryFeature");
 const QString kIconPath = QStringLiteral(":/images/library/ic_library_%1.svg");
 
 } // anonymous namespace

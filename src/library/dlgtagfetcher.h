@@ -41,7 +41,7 @@ class DlgTagFetcher : public QDialog, public Ui::DlgTagFetcher {
   private slots:
     void fetchTagFinished(
             TrackPointer pTrack,
-            const QList<mixxx::musicbrainz::TrackRelease>& guessedTrackReleases,
+            const QList<muxxx::musicbrainz::TrackRelease>& guessedTrackReleases,
             const QString& whyEmptyMessage);
     void tagSelected();
     void showProgressOfConstantTask(const QString&);
@@ -101,14 +101,14 @@ class DlgTagFetcher : public QDialog, public Ui::DlgTagFetcher {
     parented_ptr<WCoverArtLabel> m_pWCurrentCoverArtLabel;
     parented_ptr<WCoverArtLabel> m_pWFetchedCoverArtLabel;
 
-    mixxx::TrackRecord m_trackRecord;
+    muxxx::TrackRecord m_trackRecord;
 
     struct Data {
         Data()
                 : m_selectedTag(-1) {
         }
         int m_selectedTag;
-        QList<mixxx::musicbrainz::TrackRelease> m_tags;
+        QList<muxxx::musicbrainz::TrackRelease> m_tags;
     };
     Data m_data;
 

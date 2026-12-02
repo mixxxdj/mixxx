@@ -4,7 +4,7 @@
 
 #include "moc_qmlstemsmodel.cpp"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 namespace {
 const QHash<int, QByteArray> kRoleNames = {
@@ -64,4 +64,4 @@ QVariant QmlStemsModel::get(int row) const {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

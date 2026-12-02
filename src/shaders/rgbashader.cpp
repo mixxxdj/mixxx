@@ -1,6 +1,6 @@
 #include "shaders/rgbashader.h"
 
-using namespace mixxx;
+using namespace muxxx;
 
 void RGBAShader::init() {
     QString vertexShaderCode = QStringLiteral(R"--(

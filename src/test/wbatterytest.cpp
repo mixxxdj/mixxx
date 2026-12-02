@@ -1,10 +1,10 @@
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 #include "widget/wbattery.h"
 
 namespace {
 
-class WBatteryTest : public MixxxTest {};
+class WBatteryTest : public MuxxxTest {};
 
 TEST_F(WBatteryTest, formatTooltip) {
     EXPECT_EQ("0%", WBattery::formatTooltip(0));

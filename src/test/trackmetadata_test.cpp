@@ -7,55 +7,55 @@ class TrackMetadataTest : public testing::Test {
 
 TEST_F(TrackMetadataTest, parseArtistTitleFromFileName) {
     {
-        mixxx::TrackInfo trackInfo;
+        muxxx::TrackInfo trackInfo;
         trackInfo.parseArtistTitleFromFileName(" only - title ", false);
         EXPECT_EQ(QString(), trackInfo.getArtist());
         EXPECT_EQ("only - title", trackInfo.getTitle());
     }
     {
-        mixxx::TrackInfo trackInfo;
+        muxxx::TrackInfo trackInfo;
         trackInfo.parseArtistTitleFromFileName(" only-title ", true);
         EXPECT_EQ(QString(), trackInfo.getArtist());
         EXPECT_EQ("only-title", trackInfo.getTitle());
     }
     {
-        mixxx::TrackInfo trackInfo;
+        muxxx::TrackInfo trackInfo;
         trackInfo.parseArtistTitleFromFileName(" only -_title ", true);
         EXPECT_EQ(QString(), trackInfo.getArtist());
         EXPECT_EQ("only -_title", trackInfo.getTitle());
     }
     {
-        mixxx::TrackInfo trackInfo;
+        muxxx::TrackInfo trackInfo;
         trackInfo.parseArtistTitleFromFileName(" only  -  title ", false);
         EXPECT_EQ(QString(), trackInfo.getArtist());
         EXPECT_EQ("only  -  title", trackInfo.getTitle());
     }
     {
-        mixxx::TrackInfo trackInfo;
+        muxxx::TrackInfo trackInfo;
         trackInfo.parseArtistTitleFromFileName(" artist  -  title ", true);
         EXPECT_EQ("artist", trackInfo.getArtist());
         EXPECT_EQ("title", trackInfo.getTitle());
     }
     {
-        mixxx::TrackInfo trackInfo;
+        muxxx::TrackInfo trackInfo;
         trackInfo.parseArtistTitleFromFileName(" only -\ttitle\t", true);
         EXPECT_EQ(QString(), trackInfo.getArtist());
         EXPECT_EQ("only -\ttitle", trackInfo.getTitle());
     }
     {
-        mixxx::TrackInfo trackInfo;
+        muxxx::TrackInfo trackInfo;
         trackInfo.parseArtistTitleFromFileName(" - artist__-__title - ", true);
         EXPECT_EQ("- artist_", trackInfo.getArtist());
         EXPECT_EQ("_title -", trackInfo.getTitle());
     }
     {
-        mixxx::TrackInfo trackInfo;
+        muxxx::TrackInfo trackInfo;
         trackInfo.parseArtistTitleFromFileName(" - only__-__title_-_", true);
         EXPECT_EQ(QString(), trackInfo.getArtist());
         EXPECT_EQ("- only__-__title_-_", trackInfo.getTitle());
     }
     {
-        mixxx::TrackInfo trackInfo;
+        muxxx::TrackInfo trackInfo;
         trackInfo.parseArtistTitleFromFileName(" again - only_-_title _ ", true);
         EXPECT_EQ(QString(), trackInfo.getArtist());
         EXPECT_EQ("again - only_-_title _", trackInfo.getTitle());
@@ -64,48 +64,48 @@ TEST_F(TrackMetadataTest, parseArtistTitleFromFileName) {
 
 TEST_F(TrackMetadataTest, mergeExtraMetadataFromSource) {
     // Existing track metadata (stored in the database) without extra properties
-    mixxx::TrackRecord oldTrackRecord;
-    mixxx::TrackMetadata* pOldTrackMetadata = oldTrackRecord.ptrMetadata();
+    muxxx::TrackRecord oldTrackRecord;
+    muxxx::TrackMetadata* pOldTrackMetadata = oldTrackRecord.ptrMetadata();
     pOldTrackMetadata->setStreamInfo(
-            mixxx::audio::StreamInfo{
-                    mixxx::audio::SignalInfo{
-                            mixxx::audio::ChannelCount(1),
-                            mixxx::audio::SampleRate(10000),
+            muxxx::audio::StreamInfo{
+                    muxxx::audio::SignalInfo{
+                            muxxx::audio::ChannelCount(1),
+                            muxxx::audio::SampleRate(10000),
                     },
-                    mixxx::audio::Bitrate(100),
-                    mixxx::Duration::fromSeconds(60),
+                    muxxx::audio::Bitrate(100),
+                    muxxx::Duration::fromSeconds(60),
             });
-    mixxx::TrackInfo* pOldTrackInfo = pOldTrackMetadata->ptrTrackInfo();
+    muxxx::TrackInfo* pOldTrackInfo = pOldTrackMetadata->ptrTrackInfo();
     pOldTrackInfo->setArtist("old artist");
-    pOldTrackInfo->setBpm(mixxx::Bpm(100));
+    pOldTrackInfo->setBpm(muxxx::Bpm(100));
     pOldTrackInfo->setComment("old comment");
     pOldTrackInfo->setComposer("old composer");
     pOldTrackInfo->setGenre("old genre");
     pOldTrackInfo->setGrouping("old grouping");
     pOldTrackInfo->setKeyText("1A");
-    pOldTrackInfo->setReplayGain(mixxx::ReplayGain(0.1, 1));
+    pOldTrackInfo->setReplayGain(muxxx::ReplayGain(0.1, 1));
     pOldTrackInfo->setTitle("old title");
     pOldTrackInfo->setTrackNumber("1");
     pOldTrackInfo->setTrackTotal("10");
     pOldTrackInfo->setYear("2001-01-01");
-    mixxx::AlbumInfo* pOldAlbumInfo = pOldTrackMetadata->ptrAlbumInfo();
+    muxxx::AlbumInfo* pOldAlbumInfo = pOldTrackMetadata->ptrAlbumInfo();
     pOldAlbumInfo->setArtist("old album artist");
     pOldAlbumInfo->setTitle("old album title");
 
     // Imported track metadata (from file tags) with extra properties
-    mixxx::TrackMetadata newTrackMetadata;
+    muxxx::TrackMetadata newTrackMetadata;
     newTrackMetadata.setStreamInfo(
-            mixxx::audio::StreamInfo{
-                    mixxx::audio::SignalInfo{
-                            mixxx::audio::ChannelCount(2),
-                            mixxx::audio::SampleRate(20000),
+            muxxx::audio::StreamInfo{
+                    muxxx::audio::SignalInfo{
+                            muxxx::audio::ChannelCount(2),
+                            muxxx::audio::SampleRate(20000),
                     },
-                    mixxx::audio::Bitrate(200),
-                    mixxx::Duration::fromSeconds(120),
+                    muxxx::audio::Bitrate(200),
+                    muxxx::Duration::fromSeconds(120),
             });
-    mixxx::TrackInfo* pNewTrackInfo = newTrackMetadata.ptrTrackInfo();
+    muxxx::TrackInfo* pNewTrackInfo = newTrackMetadata.ptrTrackInfo();
     pNewTrackInfo->setArtist("new artist");
-    pNewTrackInfo->setBpm(mixxx::Bpm(200));
+    pNewTrackInfo->setBpm(muxxx::Bpm(200));
     pNewTrackInfo->setComment("new comment");
     pNewTrackInfo->setComposer("new composer");
 #if defined(__EXTRA_METADATA__)
@@ -132,7 +132,7 @@ TEST_F(TrackMetadataTest, mergeExtraMetadataFromSource) {
     pNewTrackInfo->setMusicBrainzWorkId(QUuid("44444444-4444-4444-4444-444444444444"));
     pNewTrackInfo->setRemixer("remixer");
 #endif // __EXTRA_METADATA__
-    pNewTrackInfo->setReplayGain(mixxx::ReplayGain(0.2, 2));
+    pNewTrackInfo->setReplayGain(muxxx::ReplayGain(0.2, 2));
     pNewTrackInfo->setTitle("new title");
     pNewTrackInfo->setTrackNumber("2");
     pNewTrackInfo->setTrackTotal("20");
@@ -140,7 +140,7 @@ TEST_F(TrackMetadataTest, mergeExtraMetadataFromSource) {
     pNewTrackInfo->setWork("work");
 #endif // __EXTRA_METADATA__
     pNewTrackInfo->setYear("2002-02-02");
-    mixxx::AlbumInfo* pNewAlbumInfo = newTrackMetadata.ptrAlbumInfo();
+    muxxx::AlbumInfo* pNewAlbumInfo = newTrackMetadata.ptrAlbumInfo();
     pNewAlbumInfo->setArtist("new album artist");
 #if defined(__EXTRA_METADATA__)
     pNewAlbumInfo->setCopyright("copyright");
@@ -149,18 +149,18 @@ TEST_F(TrackMetadataTest, mergeExtraMetadataFromSource) {
     pNewAlbumInfo->setMusicBrainzReleaseGroupId(QUuid("66666666-6666-6666-6666-666666666666"));
     pNewAlbumInfo->setMusicBrainzReleaseId(QUuid("77777777-7777-7777-7777-777777777777"));
     pNewAlbumInfo->setRecordLabel("copyright");
-    pNewAlbumInfo->setReplayGain(mixxx::ReplayGain(0.3, 3));
+    pNewAlbumInfo->setReplayGain(muxxx::ReplayGain(0.3, 3));
 #endif // __EXTRA_METADATA__
     pNewAlbumInfo->setTitle("new album title");
 
-    mixxx::TrackRecord mergedTrackRecord = oldTrackRecord;
+    muxxx::TrackRecord mergedTrackRecord = oldTrackRecord;
     ASSERT_EQ(mergedTrackRecord.getMetadata(), oldTrackRecord.getMetadata());
     ASSERT_NE(newTrackMetadata, *pOldTrackMetadata);
     mergedTrackRecord.mergeExtraMetadataFromSource(newTrackMetadata);
 
-    mixxx::TrackMetadata* pMergedTrackMetadata = mergedTrackRecord.ptrMetadata();
+    muxxx::TrackMetadata* pMergedTrackMetadata = mergedTrackRecord.ptrMetadata();
     EXPECT_EQ(pOldTrackMetadata->getStreamInfo(), pMergedTrackMetadata->getStreamInfo());
-    mixxx::TrackInfo* pMergedTrackInfo = pMergedTrackMetadata->ptrTrackInfo();
+    muxxx::TrackInfo* pMergedTrackInfo = pMergedTrackMetadata->ptrTrackInfo();
     EXPECT_EQ(pOldTrackInfo->getArtist(), pMergedTrackInfo->getArtist());
     EXPECT_EQ(pOldTrackInfo->getBpm(), pMergedTrackInfo->getBpm());
     EXPECT_EQ(pOldTrackInfo->getComment(), pMergedTrackInfo->getComment());
@@ -203,7 +203,7 @@ TEST_F(TrackMetadataTest, mergeExtraMetadataFromSource) {
     EXPECT_EQ(pNewTrackInfo->getWork(), pMergedTrackInfo->getWork());
 #endif // __EXTRA_METADATA__
     EXPECT_EQ(pOldTrackInfo->getYear(), pMergedTrackInfo->getYear());
-    mixxx::AlbumInfo* pMergedAlbumInfo =
+    muxxx::AlbumInfo* pMergedAlbumInfo =
             pMergedTrackMetadata->ptrAlbumInfo();
     EXPECT_EQ(pOldAlbumInfo->getArtist(), pMergedAlbumInfo->getArtist());
 #if defined(__EXTRA_METADATA__)
@@ -232,8 +232,8 @@ TEST_F(TrackMetadataTest, mergeExtraMetadataFromSource) {
     EXPECT_EQ(QString(), pMergedAlbumInfo->getTitle());
 
     // Check that the placeholder for track total is replaced with the actual property
-    ASSERT_NE(mixxx::TrackRecord::kTrackTotalPlaceholder, pNewTrackInfo->getTrackTotal());
-    pMergedTrackInfo->setTrackTotal(mixxx::TrackRecord::kTrackTotalPlaceholder);
+    ASSERT_NE(muxxx::TrackRecord::kTrackTotalPlaceholder, pNewTrackInfo->getTrackTotal());
+    pMergedTrackInfo->setTrackTotal(muxxx::TrackRecord::kTrackTotalPlaceholder);
     mergedTrackRecord.mergeExtraMetadataFromSource(newTrackMetadata);
     EXPECT_EQ(pNewTrackInfo->getTrackTotal(), pMergedTrackInfo->getTrackTotal());
     // ...but if track total is missing entirely it should be preserved

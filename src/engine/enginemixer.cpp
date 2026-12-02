@@ -53,9 +53,9 @@ EngineMixer::EngineMixer(UserSettingsPointer pConfig,
                   ConfigKey(group, "booth_enabled"))),
           m_pChannelHandleFactory(pChannelHandleFactory),
           m_pEngineEffectsManager(pEffectsManager->getEngineEffectsManager()),
-          m_outputBusBuffers({mixxx::SampleBuffer(kMaxEngineSamples),
-                  mixxx::SampleBuffer(kMaxEngineSamples),
-                  mixxx::SampleBuffer(kMaxEngineSamples)}),
+          m_outputBusBuffers({muxxx::SampleBuffer(kMaxEngineSamples),
+                  muxxx::SampleBuffer(kMaxEngineSamples),
+                  muxxx::SampleBuffer(kMaxEngineSamples)}),
           m_booth(kMaxEngineSamples),
           m_head(kMaxEngineSamples),
           m_talkover(kMaxEngineSamples),
@@ -182,18 +182,18 @@ EngineMixer::EngineMixer(UserSettingsPointer pConfig,
     // The last-used bpm value is saved in the destructor of EngineSync.
     ControlObject::set(kInternalClockBpmKey, pConfig->getValue(kInternalClockBpmKey, 124.0));
 
-    // Legacy: the main "gain" control used to be named "volume" in Mixxx
+    // Legacy: the main "gain" control used to be named "volume" in Muxxx
     // 1.11.0 and earlier. See issue #7413.
     m_pMainGain->addAlias(ConfigKey(group, QStringLiteral("volume")));
 
     // Legacy: the headphone "headGain" control used to be named "headVolume" in
-    // Mixxx 1.11.0 and earlier. See issue #7413.
+    // Muxxx 1.11.0 and earlier. See issue #7413.
     m_pHeadGain->addAlias(ConfigKey(group, QStringLiteral("headVolume")));
 
     m_pHeadMix->setDefaultValue(-1.);
     m_pHeadMix->set(-1.);
 
-    m_pHeadSplitEnabled->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pHeadSplitEnabled->setButtonMode(muxxx::control::ButtonMode::Toggle);
     m_pHeadSplitEnabled->set(0.0);
 
     // zero out otherwise uninitialized buffers
@@ -208,8 +208,8 @@ EngineMixer::EngineMixer(UserSettingsPointer pConfig,
     }
 
     // X-Fader Setup
-    m_pXFaderMode->setButtonMode(mixxx::control::ButtonMode::Toggle);
-    m_pXFaderReverse->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pXFaderMode->setButtonMode(muxxx::control::ButtonMode::Toggle);
+    m_pXFaderReverse->setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     m_pBoothEnabled->setReadOnly();
     m_pHeadphoneEnabled->setReadOnly();
@@ -377,7 +377,7 @@ void EngineMixer::process(const std::size_t bufferSize) {
     bool boothEnabled = m_pBoothEnabled->toBool();
     bool headphoneEnabled = m_pHeadphoneEnabled->toBool();
 
-    m_sampleRate = mixxx::audio::SampleRate::fromDouble(m_pSampleRate->get());
+    m_sampleRate = muxxx::audio::SampleRate::fromDouble(m_pSampleRate->get());
     // TODO: remove assumption of stereo buffer
     constexpr unsigned int kChannels = 2;
     const unsigned int iFrames = static_cast<unsigned int>(bufferSize) / kChannels;
@@ -658,7 +658,7 @@ void EngineMixer::process(const std::size_t bufferSize) {
         } else if (configuredMicMonitorMode == MicMonitorMode::DirectMonitor) {
             // Skip mixing talkover with the main and booth outputs
             // if using direct monitoring because it is being mixed in hardware
-            // without the latency of sending the signal into Mixxx for processing.
+            // without the latency of sending the signal into Muxxx for processing.
             // However, include the talkover mix in the record/broadcast signal.
 
             // Copy main mix to booth output with booth gain
@@ -702,15 +702,15 @@ void EngineMixer::process(const std::size_t bufferSize) {
                 m_sidechainMix.copy(m_main, bufferSize);
 
                 if (m_numMicsConfigured > 0) {
-                    // The talkover signal Mixxx receives is delayed by the round trip latency.
-                    // There is an output latency between the time Mixxx processes the audio
+                    // The talkover signal Muxxx receives is delayed by the round trip latency.
+                    // There is an output latency between the time Muxxx processes the audio
                     // and the user hears it. So if the microphone user plays on beat with
                     // what they hear, they will be playing out of sync with the engine's
-                    // processing by the output latency. Additionally, Mixxx gets input signals
-                    // delayed by the input latency. By the time Mixxx receives the input signal,
-                    // a full round trip through the signal chain has elapsed since Mixxx
+                    // processing by the output latency. Additionally, Muxxx gets input signals
+                    // delayed by the input latency. By the time Muxxx receives the input signal,
+                    // a full round trip through the signal chain has elapsed since Muxxx
                     // processed the output signal.
-                    // Although Mixxx receives the input signal delayed, the user hears it mixed
+                    // Although Muxxx receives the input signal delayed, the user hears it mixed
                     // in hardware with the main & booth outputs without that
                     // latency, so to record/broadcast the same signal that is heard
                     // on the main & booth outputs, the main mix must be delayed before
@@ -872,8 +872,8 @@ void EngineMixer::addChannel(std::unique_ptr<EngineChannel> pChannel) {
     pChannelInfo->m_pVolumeControl->set(1.0);
     pChannelInfo->m_pMuteControl = std::make_unique<ControlPushButton>(
             ConfigKey(group, "mute"));
-    pChannelInfo->m_pMuteControl->setButtonMode(mixxx::control::ButtonMode::PowerWindow);
-    pChannelInfo->m_pBuffer = mixxx::SampleBuffer(kMaxEngineSamples);
+    pChannelInfo->m_pMuteControl->setButtonMode(muxxx::control::ButtonMode::PowerWindow);
+    pChannelInfo->m_pBuffer = muxxx::SampleBuffer(kMaxEngineSamples);
     pChannelInfo->m_pBuffer.clear();
     EngineBuffer* pBuffer = pChannelInfo->m_pChannel->getEngineBuffer();
     m_channels.append(std::move(pChannelInfo));
@@ -1054,32 +1054,32 @@ void EngineMixer::onInputDisconnected(const AudioInput& input) {
 void EngineMixer::registerNonEngineChannelSoundIO(gsl::not_null<SoundManager*> pSoundManager) {
     pSoundManager->registerInput(AudioInput(AudioPathType::RecordBroadcast,
                                          0,
-                                         mixxx::audio::ChannelCount::stereo()),
+                                         muxxx::audio::ChannelCount::stereo()),
             m_pEngineSideChain.get());
 
     pSoundManager->registerOutput(AudioOutput(AudioPathType::Main,
                                           0,
-                                          mixxx::audio::ChannelCount::stereo()),
+                                          muxxx::audio::ChannelCount::stereo()),
             this);
     pSoundManager->registerOutput(AudioOutput(AudioPathType::Headphones,
                                           0,
-                                          mixxx::audio::ChannelCount::stereo()),
+                                          muxxx::audio::ChannelCount::stereo()),
             this);
     pSoundManager->registerOutput(AudioOutput(AudioPathType::Booth,
                                           0,
-                                          mixxx::audio::ChannelCount::stereo()),
+                                          muxxx::audio::ChannelCount::stereo()),
             this);
     for (int o = EngineChannel::LEFT; o <= EngineChannel::RIGHT; o++) {
         pSoundManager->registerOutput(
                 AudioOutput(AudioPathType::Bus,
                         0,
-                        mixxx::audio::ChannelCount::stereo(),
+                        muxxx::audio::ChannelCount::stereo(),
                         o),
                 this);
     }
     pSoundManager->registerOutput(AudioOutput(AudioPathType::RecordBroadcast,
                                           0,
-                                          mixxx::audio::ChannelCount::stereo()),
+                                          muxxx::audio::ChannelCount::stereo()),
             this);
 }
 

@@ -2,7 +2,7 @@
 
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -26,4 +26,4 @@ QDateTime MetadataSource::getFileSynchronizedAt(const QFile& file) {
     return lastModifiedUtc;
 }
 
-} // namespace mixxx
+} // namespace muxxx

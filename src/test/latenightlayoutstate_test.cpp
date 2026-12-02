@@ -6,11 +6,11 @@
 #include <QVariant>
 
 #include "qml/qmlconfigproxy.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 namespace {
 
-class LateNightLayoutStateTest : public MixxxTest {
+class LateNightLayoutStateTest : public MuxxxTest {
   protected:
     std::unique_ptr<QObject> createState(bool maximizeLibrary,
             bool mixerVisible,
@@ -83,10 +83,10 @@ TEST_F(LateNightLayoutStateTest, PlayerDropAreaParsesLibraryUriPayload) {
     QQmlComponent component(&m_engine);
     component.setData(R"(
 import QtQuick 2.12
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 Item {
-    Mixxx.PlayerDropArea {
+    Muxxx.PlayerDropArea {
         id: dropArea
         group: "[Channel1]"
         player: null
@@ -115,7 +115,7 @@ Item {
 }
 
 TEST_F(LateNightLayoutStateTest, LateNightPlayButtonUsesToggleTransportSemantics) {
-    mixxx::qml::QmlConfigProxy::registerUserSettings(config());
+    muxxx::qml::QmlConfigProxy::registerUserSettings(config());
     m_engine.addImportPath(QStringLiteral(RESOURCE_FOLDER "/qml"));
 
     QQmlComponent component(&m_engine);

@@ -4,7 +4,7 @@
 
 #include "analyzer/constants.h"
 
-namespace mixxx {
+namespace muxxx {
 
 AnalyzerSoundTouchBeats::AnalyzerSoundTouchBeats()
         : m_downmixBuffer(kAnalysisFramesPerChunk) {
@@ -13,8 +13,8 @@ AnalyzerSoundTouchBeats::AnalyzerSoundTouchBeats()
 AnalyzerSoundTouchBeats::~AnalyzerSoundTouchBeats() {
 }
 
-bool AnalyzerSoundTouchBeats::initialize(mixxx::audio::SampleRate sampleRate) {
-    m_resultBpm = mixxx::Bpm();
+bool AnalyzerSoundTouchBeats::initialize(muxxx::audio::SampleRate sampleRate) {
+    m_resultBpm = muxxx::Bpm();
     m_pSoundTouch = std::make_unique<soundtouch::BPMDetect>(2, sampleRate);
     return true;
 }
@@ -40,9 +40,9 @@ bool AnalyzerSoundTouchBeats::finalize() {
     if (!m_pSoundTouch) {
         return false;
     }
-    m_resultBpm = mixxx::Bpm(m_pSoundTouch->getBpm());
+    m_resultBpm = muxxx::Bpm(m_pSoundTouch->getBpm());
     m_pSoundTouch.reset();
     return true;
 }
 
-} // namespace mixxx
+} // namespace muxxx

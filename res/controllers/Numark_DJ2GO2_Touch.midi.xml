@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxMIDIPreset schemaVersion="1" mixxxVersion="2.3.0+">
+<MuxxxMIDIPreset schemaVersion="1" muxxxVersion="2.3.0+">
   <info>
     <name>Numark DJ2GO2 Touch</name>
     <author>tandy1000</author>
@@ -9,7 +9,7 @@
   </info>
   <controller id="Numark DJ2GO2 Touch">
     <scriptfiles>
-      <file filename="lodash.mixxx.js"/>
+      <file filename="lodash.muxxx.js"/>
       <file filename="midi-components-0.0.js"/>
       <file functionprefix="DJ2GO2Touch" filename="Numark_DJ2GO2_Touch_scripts.js"/>
     </scriptfiles>
@@ -1064,4 +1064,4 @@
     </controls>
     <outputs/>
   </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

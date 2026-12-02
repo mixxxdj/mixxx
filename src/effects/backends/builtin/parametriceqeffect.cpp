@@ -11,7 +11,7 @@ constexpr double kDefaultCenter2 = 3000; // 3 kHz
 
 // static
 QString ParametricEQEffect::getId() {
-    return "org.mixxx.effects.parametriceq";
+    return "org.muxxx.effects.parametriceq";
 }
 
 // static
@@ -20,7 +20,7 @@ EffectManifestPointer ParametricEQEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Parametric Equalizer"));
     pManifest->setShortName(QObject::tr("Param EQ"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr(
             "A gentle 2-band parametric equalizer based on biquad filters.\n"
@@ -100,7 +100,7 @@ EffectManifestPointer ParametricEQEffect::getManifest() {
 }
 
 ParametricEQEffectGroupState::ParametricEQEffectGroupState(
-        const mixxx::EngineParameters& engineParameters)
+        const muxxx::EngineParameters& engineParameters)
         : EffectState(engineParameters),
           m_oldSampleRate(44100) {
     for (int i = 0; i < kBandCount; i++) {
@@ -118,7 +118,7 @@ ParametricEQEffectGroupState::ParametricEQEffectGroupState(
     }
 }
 
-void ParametricEQEffectGroupState::setFilters(mixxx::audio::SampleRate sampleRate) {
+void ParametricEQEffectGroupState::setFilters(muxxx::audio::SampleRate sampleRate) {
     for (int i = 0; i < kBandCount; i++) {
         m_bands[i]->setFrequencyCorners(
                 sampleRate, m_oldCenter[i], m_oldQ[i], m_oldGain[i]);
@@ -139,7 +139,7 @@ void ParametricEQEffect::processChannel(
         ParametricEQEffectGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

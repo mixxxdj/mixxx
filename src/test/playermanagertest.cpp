@@ -4,7 +4,7 @@
 #include <gsl/pointers>
 
 #include "control/controlindicatortimer.h"
-#include "database/mixxxdb.h"
+#include "database/muxxxdb.h"
 #include "effects/effectsmanager.h"
 #include "engine/channels/enginedeck.h"
 #include "engine/enginebuffer.h"
@@ -17,7 +17,7 @@
 #include "mixer/playerinfo.h"
 #include "mixer/playermanager.h"
 #include "sources/soundsourceproxy.h"
-#include "test/mixxxdbtest.h"
+#include "test/muxxxdbtest.h"
 #include "test/soundsourceproviderregistration.h"
 #include "track/track.h"
 #include "util/cmdlineargs.h"
@@ -46,10 +46,10 @@ void waitForTrackToBeLoaded(Deck* pDeck) {
 
 // We can't inherit from LibraryTest because that creates a key_notation control object that is also
 // created by the Library object itself. The duplicated CO creation causes a debug assert.
-class PlayerManagerTest : public MixxxDbTest, SoundSourceProviderRegistration {
+class PlayerManagerTest : public MuxxxDbTest, SoundSourceProviderRegistration {
   public:
     PlayerManagerTest()
-            : MixxxDbTest(true) {
+            : MuxxxDbTest(true) {
     }
 
     void SetUp() override {
@@ -64,7 +64,7 @@ class PlayerManagerTest : public MixxxDbTest, SoundSourceProviderRegistration {
                 pChannelHandleFactory,
                 true);
         m_pSoundManager = std::make_shared<SoundManager>(m_pConfig, m_pEngine.get());
-        m_pControlIndicatorTimer = std::make_shared<mixxx::ControlIndicatorTimer>(nullptr);
+        m_pControlIndicatorTimer = std::make_shared<muxxx::ControlIndicatorTimer>(nullptr);
         m_pEngine->registerNonEngineChannelSoundIO(gsl::make_not_null(m_pSoundManager.get()));
 
         CoverArtCache::createInstance();
@@ -79,8 +79,8 @@ class PlayerManagerTest : public MixxxDbTest, SoundSourceProviderRegistration {
         PlayerInfo::create();
         m_pEffectsManager->setup();
 
-        const auto dbConnection = mixxx::DbConnectionPooled(dbConnectionPooler());
-        if (!MixxxDb::initDatabaseSchema(dbConnection)) {
+        const auto dbConnection = muxxx::DbConnectionPooled(dbConnectionPooler());
+        if (!MuxxxDb::initDatabaseSchema(dbConnection)) {
             exit(1);
         }
         m_pTrackCollectionManager = std::make_unique<TrackCollectionManager>(
@@ -131,7 +131,7 @@ class PlayerManagerTest : public MixxxDbTest, SoundSourceProviderRegistration {
     }
 
     std::shared_ptr<EffectsManager> m_pEffectsManager;
-    std::shared_ptr<mixxx::ControlIndicatorTimer> m_pControlIndicatorTimer;
+    std::shared_ptr<muxxx::ControlIndicatorTimer> m_pControlIndicatorTimer;
     std::shared_ptr<EngineMixer> m_pEngine;
     std::shared_ptr<SoundManager> m_pSoundManager;
     std::shared_ptr<PlayerManager> m_pPlayerManager;
@@ -153,7 +153,7 @@ TEST_F(PlayerManagerTest, UnEjectTest) {
     ASSERT_TRUE(testId1.isValid());
     deck1->slotLoadTrack(pTrack1,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     ASSERT_NE(nullptr, deck1->getLoadedTrack());
@@ -170,7 +170,7 @@ TEST_F(PlayerManagerTest, UnEjectTest) {
     ASSERT_NE(nullptr, pTrack2);
     deck1->slotLoadTrack(pTrack2,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
 
@@ -195,7 +195,7 @@ TEST_F(PlayerManagerTest, UnEjectReplaceTrackTest) {
     ASSERT_TRUE(testId1.isValid());
     deck1->slotLoadTrack(pTrack1,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     ASSERT_NE(nullptr, deck1->getLoadedTrack());
@@ -208,7 +208,7 @@ TEST_F(PlayerManagerTest, UnEjectReplaceTrackTest) {
     ASSERT_NE(nullptr, pTrack2);
     deck1->slotLoadTrack(pTrack2,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     m_pEngine->process(1024);
@@ -248,7 +248,7 @@ TEST_F(PlayerManagerTest, UnReplaceTest) {
     ASSERT_TRUE(testId1.isValid());
     deck1->slotLoadTrack(pTrack1,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     m_pEngine->process(1024);
@@ -260,7 +260,7 @@ TEST_F(PlayerManagerTest, UnReplaceTest) {
     ASSERT_NE(nullptr, pTrack2);
     deck1->slotLoadTrack(pTrack2,
 #ifdef __STEM__
-            mixxx::StemChannelSelection(),
+            muxxx::StemChannelSelection(),
 #endif
             false);
     m_pEngine->process(1024);

@@ -19,9 +19,9 @@ class TrackCollectionManager;
 ///
 /// Closely coupled with `BaseSqlTableModel` from which it has been extracted once.
 ///
-/// Serves as an extension point for integrating external track data into Mixxx.
+/// Serves as an extension point for integrating external track data into Muxxx.
 /// It allows to view track lists provided by external libraries using `WTrackTableView`
-/// without importing redundant data into the Mixxx database.
+/// without importing redundant data into the Muxxx database.
 class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
     Q_OBJECT
     DISALLOW_COPY_AND_ASSIGN(BaseTrackTableModel);
@@ -215,15 +215,15 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
     /// COLUMN_LIBRARYTABLE_FILETYPE: QString (pass-through)
     /// COLUMN_TRACKLOCATIONSTABLE_LOCATION: QString (pass-through)
     /// COLUMN_LIBRARYTABLE_COMMENT: QString (pass-through)
-    /// COLUMN_LIBRARYTABLE_DURATION: double (seconds)/mixxx::Duration
-    /// COLUMN_LIBRARYTABLE_BITRATE: int (kbps)/mixxx::audio::Bitrate
-    /// COLUMN_LIBRARYTABLE_BPM: double (beats per minute)/mixxx::Bpm
-    /// COLUMN_LIBRARYTABLE_REPLAYGAIN: double (ratio)/mixxx::ReplayGain
+    /// COLUMN_LIBRARYTABLE_DURATION: double (seconds)/muxxx::Duration
+    /// COLUMN_LIBRARYTABLE_BITRATE: int (kbps)/muxxx::audio::Bitrate
+    /// COLUMN_LIBRARYTABLE_BPM: double (beats per minute)/muxxx::Bpm
+    /// COLUMN_LIBRARYTABLE_REPLAYGAIN: double (ratio)/muxxx::ReplayGain
     /// COLUMN_LIBRARYTABLE_URL: QString (unsupported)
-    /// COLUMN_LIBRARYTABLE_SAMPLERATE: int (Hz)/mixxx::audio::SampleRate (unsupported)
+    /// COLUMN_LIBRARYTABLE_SAMPLERATE: int (Hz)/muxxx::audio::SampleRate (unsupported)
     /// COLUMN_LIBRARYTABLE_WAVESUMMARYHEX: QVariant (pass-through)
-    /// COLUMN_LIBRARYTABLE_CHANNELS: int/mixxx::audio::ChannelCount (unsupported)
-    /// COLUMN_LIBRARYTABLE_MIXXXDELETED: bool (pass-through)
+    /// COLUMN_LIBRARYTABLE_CHANNELS: int/muxxx::audio::ChannelCount (unsupported)
+    /// COLUMN_LIBRARYTABLE_MUXXXDELETED: bool (pass-through)
     /// COLUMN_LIBRARYTABLE_DATETIMEADDED: QDateTime
     /// COLUMN_LIBRARYTABLE_HEADERPARSED: bool (pass-through)
     /// COLUMN_LIBRARYTABLE_TIMESPLAYED: int
@@ -233,12 +233,12 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
     /// COLUMN_LIBRARYTABLE_KEY_ID: int (internal key code)
     /// COLUMN_LIBRARYTABLE_BPM_LOCK: bool
     /// COLUMN_LIBRARYTABLE_PREVIEW: bool
-    /// COLUMN_LIBRARYTABLE_COLOR: mixxx::RgbColor::code_t
+    /// COLUMN_LIBRARYTABLE_COLOR: muxxx::RgbColor::code_t
     /// COLUMN_LIBRARYTABLE_COVERART: virtual column for CoverArtDelegate
     /// COLUMN_LIBRARYTABLE_COVERART_SOURCE: int (pass-through)
     /// COLUMN_LIBRARYTABLE_COVERART_TYPE: int (pass-through)
     /// COLUMN_LIBRARYTABLE_COVERART_LOCATION: QString (pass-through)
-    /// COLUMN_LIBRARYTABLE_COVERART_COLOR: mixxx::RgbColor::code_t (pass-through)
+    /// COLUMN_LIBRARYTABLE_COVERART_COLOR: muxxx::RgbColor::code_t (pass-through)
     /// COLUMN_LIBRARYTABLE_COVERART_DIGEST: QByteArray (pass-through)
     /// COLUMN_LIBRARYTABLE_COVERART_HASH: quint16 (pass-through)
     /// COLUMN_LIBRARYTABLE_LAST_PLAYED_AT: QDateTime

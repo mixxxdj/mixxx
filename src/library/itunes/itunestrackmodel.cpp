@@ -17,7 +17,7 @@ ITunesTrackModel::ITunesTrackModel(QObject* parent,
         QSharedPointer<BaseTrackCache> trackSource)
         : BaseExternalTrackModel(parent,
                   pTrackCollectionManager,
-                  "mixxx.db.model.itunes",
+                  "muxxx.db.model.itunes",
                   "itunes_library",
                   trackSource) {
 }
@@ -25,7 +25,7 @@ ITunesTrackModel::ITunesTrackModel(QObject* parent,
 QString ITunesTrackModel::resolveLocation(const QString& nativeLocation) const {
 #ifdef __IOS_ITUNES_LIBRARY__
     if (nativeLocation.startsWith("ipod-library:")) {
-        return mixxx::resolveiPodLibraryTrack(QUrl(nativeLocation));
+        return muxxx::resolveiPodLibraryTrack(QUrl(nativeLocation));
     }
 #endif
     return BaseExternalTrackModel::resolveLocation(nativeLocation);

@@ -3,4 +3,4 @@
 #include "audio/types.h"
 #include "util/span.h"
 
-std::span<const CSAMPLE> clickForSampleRate(mixxx::audio::SampleRate rate);
+std::span<const CSAMPLE> clickForSampleRate(muxxx::audio::SampleRate rate);

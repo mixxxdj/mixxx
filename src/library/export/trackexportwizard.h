@@ -4,7 +4,7 @@
 //   * Offer customizable file renaming
 //   * Offer the option to transcode files to the codec of choice (e.g.,
 //     FLAC -> AIFF for CDJ
-//   * Export sidecar metadata files for import into Mixxx
+//   * Export sidecar metadata files for import into Muxxx
 
 #pragma once
 

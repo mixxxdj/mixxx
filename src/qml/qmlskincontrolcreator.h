@@ -8,7 +8,7 @@
 #include "control/controlbuttonmode.h"
 #include "control/controlpushbutton.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlSkinControlCreator : public QObject, public QQmlParserStatus {
@@ -59,10 +59,10 @@ class QmlSkinControlCreator : public QObject, public QQmlParserStatus {
     void keyChanged(const QString& key);
     void persistChanged(bool persist);
     void defaultValueChanged(double defaultValue);
-    void buttonModeChanged(mixxx::qml::QmlSkinControlCreator::ButtonMode buttonMode);
+    void buttonModeChanged(muxxx::qml::QmlSkinControlCreator::ButtonMode buttonMode);
 
   private:
-    static mixxx::control::ButtonMode toControlButtonMode(ButtonMode buttonMode);
+    static muxxx::control::ButtonMode toControlButtonMode(ButtonMode buttonMode);
     void createControl(bool allowBeforeComponentComplete = false);
     void createDefaultControlBeforeComponentComplete();
 
@@ -77,4 +77,4 @@ class QmlSkinControlCreator : public QObject, public QQmlParserStatus {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

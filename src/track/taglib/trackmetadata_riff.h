@@ -4,7 +4,7 @@
 
 class TrackMetadata;
 
-namespace mixxx {
+namespace muxxx {
 
 namespace taglib {
 
@@ -18,4 +18,4 @@ void importTrackMetadataFromTag(
 
 } // namespace taglib
 
-} // namespace mixxx
+} // namespace muxxx

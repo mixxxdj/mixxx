@@ -14,7 +14,7 @@ constexpr unsigned int kStartupHiFreq = 2484;
 
 // static
 QString LinkwitzRiley8EQEffect::getId() {
-    return "org.mixxx.effects.linkwitzrileyeq";
+    return "org.muxxx.effects.linkwitzrileyeq";
 }
 
 // static
@@ -23,7 +23,7 @@ EffectManifestPointer LinkwitzRiley8EQEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("LinkwitzRiley8 Isolator"));
     pManifest->setShortName(QObject::tr("LR8 ISO"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(
             QObject::tr("A Linkwitz-Riley 8th-order filter isolator (optimized "
@@ -37,7 +37,7 @@ EffectManifestPointer LinkwitzRiley8EQEffect::getManifest() {
 }
 
 LinkwitzRiley8EQEffectGroupState::LinkwitzRiley8EQEffectGroupState(
-        const mixxx::EngineParameters& engineParameters)
+        const muxxx::EngineParameters& engineParameters)
         : EffectState(engineParameters),
           old_low(1.0),
           old_mid(1.0),
@@ -66,7 +66,7 @@ LinkwitzRiley8EQEffectGroupState::~LinkwitzRiley8EQEffectGroupState() {
 }
 
 void LinkwitzRiley8EQEffectGroupState::setFilters(
-        mixxx::audio::SampleRate sampleRate, int lowFreq, int highFreq) {
+        muxxx::audio::SampleRate sampleRate, int lowFreq, int highFreq) {
     m_low1->setFrequencyCorners(sampleRate, lowFreq);
     m_high1->setFrequencyCorners(sampleRate, lowFreq);
     m_low2->setFrequencyCorners(sampleRate, highFreq);
@@ -95,7 +95,7 @@ void LinkwitzRiley8EQEffect::processChannel(
         LinkwitzRiley8EQEffectGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

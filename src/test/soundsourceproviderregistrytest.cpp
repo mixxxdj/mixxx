@@ -4,7 +4,7 @@
 
 #include "sources/soundsourceproviderregistry.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class TestSoundSourceProvider : public SoundSourceProvider {
   public:
@@ -170,4 +170,4 @@ TEST_F(SoundSourceProviderRegistryTest, registerProviders) {
     EXPECT_TRUE(expectSortedStringList(displayNames2Round2));
 }
 
-} // namespace mixxx
+} // namespace muxxx

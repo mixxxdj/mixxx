@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Controls
 import "../LateNightTheme"
@@ -9,7 +9,7 @@ ComboBox {
     property int popupMaxItem: Math.max(1, Math.floor((Screen.height - 2) / popupRowHeight))
     readonly property int popupRowHeight: Math.round(popupFontMetrics.height) + 2
     property int popupWidth: 162
-    required property Mixxx.EffectSlotProxy slot
+    required property Muxxx.EffectSlotProxy slot
 
     function syncCurrentEffect() {
         for (let index = 0; index < count; ++index) {
@@ -25,7 +25,7 @@ ComboBox {
     font.pixelSize: LateNightTheme.isClassic ? 13 : 14
     font.weight: LateNightTheme.isClassic ? Font.Bold : Font.Medium
     implicitHeight: 24
-    model: Mixxx.EffectsManager.visibleEffectsModel
+    model: Muxxx.EffectsManager.visibleEffectsModel
     padding: 0
     rightPadding: 0
     textRole: "display"

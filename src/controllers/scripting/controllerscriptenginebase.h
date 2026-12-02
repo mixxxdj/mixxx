@@ -10,7 +10,7 @@
 #include "javascriptplayerproxy.h"
 #include "mixer/playermanager.h"
 #include "util/runtimeloggingcategory.h"
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include "controllers/controllerenginethreadcontrol.h"
 #endif
 
@@ -37,7 +37,7 @@ class ControllerScriptEngineBase : public QObject {
     /// Shows a UI dialog notifying of a script evaluation error.
     /// Precondition: QJSValue.isError() == true
     void showScriptExceptionDialog(const QJSValue& evaluationResult, bool bFatal = false);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     /// Precondition: QML.isValid() == true
     void showQMLExceptionDialog(const QQmlError& evaluationResult, bool bFatal = false);
 #endif
@@ -69,7 +69,7 @@ class ControllerScriptEngineBase : public QObject {
     void scriptErrorDialog(const QString& detailedError, const QString& key, bool bFatal = false);
     void logOrThrowError(const QString& errorMessage);
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     inline void setQMLMode(bool qmlFlag) {
         m_bQmlMode = qmlFlag;
     }
@@ -79,7 +79,7 @@ class ControllerScriptEngineBase : public QObject {
 #endif
 
     bool m_bDisplayingExceptionDialog;
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     bool m_bErrorsAreFatal;
 #endif
     std::shared_ptr<QJSEngine> m_pJSEngine;
@@ -89,7 +89,7 @@ class ControllerScriptEngineBase : public QObject {
 
     bool m_bAbortOnWarning;
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     bool m_bQmlMode;
 #endif
     bool m_bTesting;
@@ -98,7 +98,7 @@ class ControllerScriptEngineBase : public QObject {
     static inline std::shared_ptr<PlayerManager> s_pPlayerManager;
     static inline std::shared_ptr<TrackCollectionManager> s_pTrackCollectionManager;
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
   protected:
     /// Pause the GUI main thread. Pause is required by rendering
     /// thread (https://doc.qt.io/qt-6/qquickrendercontrol.html#sync). This
@@ -116,7 +116,7 @@ class ControllerScriptEngineBase : public QObject {
 
   private slots:
     void errorDialogButton(const QString& key, QMessageBox::StandardButton button);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     void handleQMLErrors(const QList<QQmlError>& qmlErrors);
 #endif
 

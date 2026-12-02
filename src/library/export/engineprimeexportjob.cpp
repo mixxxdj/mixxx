@@ -18,12 +18,12 @@
 
 namespace e = djinterop::engine;
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
-const std::string kMixxxRootCrateName = "Mixxx Crates";
-const std::string kMixxxRootPlaylistName = "Mixxx Playlists";
+const std::string kMuxxxRootCrateName = "Muxxx Crates";
+const std::string kMuxxxRootPlaylistName = "Muxxx Playlists";
 
 constexpr int kMaxHotCuesOrLoops = 8;
 
@@ -87,11 +87,11 @@ QString exportFile(const QSharedPointer<EnginePrimeExportRequest> pRequest,
         throw std::runtime_error{msg.toStdString()};
     }
 
-    // Copy music files into the Mixxx export dir, if the source file has
+    // Copy music files into the Muxxx export dir, if the source file has
     // been modified (or the destination doesn't exist).  To ensure no
     // chance of filename clashes, and to keep things simple, we will prefix
     // the destination files with the DB track identifier.
-    mixxx::FileInfo srcFileInfo = pTrack->getFileInfo();
+    muxxx::FileInfo srcFileInfo = pTrack->getFileInfo();
     QString dstFilename = pTrack->getId().toString() + " - " + srcFileInfo.fileName();
     QString dstPath = pRequest->musicFilesDir.filePath(dstFilename);
     if (!QFile::exists(dstPath) ||
@@ -118,7 +118,7 @@ std::optional<djinterop::track> getTrackByRelativePath(
 }
 
 bool tryGetBeatgrid(BeatsPointer pBeats,
-        mixxx::audio::FramePos cuePlayPos,
+        muxxx::audio::FramePos cuePlayPos,
         int64_t frameCount,
         std::vector<djinterop::beatgrid_marker>* pBeatgrid) {
     if (!cuePlayPos.isValid()) {
@@ -126,7 +126,7 @@ bool tryGetBeatgrid(BeatsPointer pBeats,
     }
 
     // For now, assume a constant average BPM across the whole track.
-    // Note that Mixxx does not (currently) store any information about
+    // Note that Muxxx does not (currently) store any information about
     // which beat of a bar a given beat represents.  As such, in order to
     // make sure we have the right phrasing, assume that the main cue point
     // starts at the beginning of a bar, then move backwards towards the
@@ -148,7 +148,7 @@ bool tryGetBeatgrid(BeatsPointer pBeats,
     // We will treat the first bar-aligned beat as beat zero.  Find the
     // number of pBeats from there until the end of the track in order to
     // correctly assign an index for the last beat.
-    const auto lastBeatPlayPos = pBeats->findPrevBeat(mixxx::audio::kStartFramePos + frameCount);
+    const auto lastBeatPlayPos = pBeats->findPrevBeat(muxxx::audio::kStartFramePos + frameCount);
     if (!lastBeatPlayPos.isValid()) {
         return false;
     }
@@ -169,7 +169,7 @@ bool tryGetBeatgrid(BeatsPointer pBeats,
 void exportMetadata(
         djinterop::database* pDatabase,
         const e::engine_schema& dbSchemaVersion,
-        QHash<TrackId, std::optional<djinterop::track>>* pMixxxToExtTrackMap,
+        QHash<TrackId, std::optional<djinterop::track>>* pMuxxxToExtTrackMap,
         TrackPointer pTrack,
         const Waveform* pWaveform,
         const QString& relativePath) {
@@ -214,7 +214,7 @@ void exportMetadata(
     snapshot.average_loudness = 0;
 
     // Set main cue-point.
-    mixxx::audio::FramePos cuePlayPos = pTrack->getMainCuePosition();
+    muxxx::audio::FramePos cuePlayPos = pTrack->getMainCuePosition();
     const auto cuePlayPosValue = cuePlayPos.isValid() ? cuePlayPos.value() : 0;
     snapshot.main_cue = cuePlayPosValue;
 
@@ -244,7 +244,7 @@ void exportMetadata(
             continue;
         }
 
-        int cueIndex = pCue->getHotCue(); // Note: Mixxx uses 0-based.
+        int cueIndex = pCue->getHotCue(); // Note: Muxxx uses 0-based.
         if (cueIndex < 0 || cueIndex >= kMaxHotCuesOrLoops) {
             qInfo() << "Skipping cue" << cueIndex
                     << "as the Engine DJ format only supports at most"
@@ -315,13 +315,13 @@ void exportMetadata(
                 << "(" << pTrack->getFileInfo().fileName() << ")";
     }
 
-    // Commit changes, and record the mapping from Mixxx track id to exported track.
+    // Commit changes, and record the mapping from Muxxx track id to exported track.
     if (externalTrack) {
         externalTrack->update(snapshot);
-        pMixxxToExtTrackMap->insert(pTrack->getId(), *externalTrack);
+        pMuxxxToExtTrackMap->insert(pTrack->getId(), *externalTrack);
     } else {
         auto newTrack = pDatabase->create_track(snapshot);
-        pMixxxToExtTrackMap->insert(pTrack->getId(), newTrack);
+        pMuxxxToExtTrackMap->insert(pTrack->getId(), newTrack);
     }
 }
 
@@ -329,7 +329,7 @@ void exportTrack(
         const QSharedPointer<EnginePrimeExportRequest> pRequest,
         djinterop::database* pDatabase,
         const e::engine_schema& dbSchemaVersion,
-        QHash<TrackId, std::optional<djinterop::track>>* pMixxxToExtTrackMap,
+        QHash<TrackId, std::optional<djinterop::track>>* pMuxxxToExtTrackMap,
         const TrackPointer pTrack,
         const Waveform* pWaveform) {
     // Only export supported file types.
@@ -346,7 +346,7 @@ void exportTrack(
     // Export meta-data.
     exportMetadata(pDatabase,
             dbSchemaVersion,
-            pMixxxToExtTrackMap,
+            pMuxxxToExtTrackMap,
             pTrack,
             pWaveform,
             musicFileRelativePath);
@@ -355,7 +355,7 @@ void exportTrack(
 void exportCrate(
         djinterop::database* pDb,
         djinterop::crate* pExtRootCrate, // May be nullptr
-        const QHash<TrackId, std::optional<djinterop::track>>& mixxxToExtTrackMap,
+        const QHash<TrackId, std::optional<djinterop::track>>& muxxxToExtTrackMap,
         const Crate& crate,
         const QList<TrackId>& trackIds) {
     auto crateName = crate.getName().toStdString();
@@ -374,7 +374,7 @@ void exportCrate(
     // Adding to a crate is idempotent, i.e. it doesn't matter if the track is
     // already in the crate.
     for (const auto& trackId : trackIds) {
-        const auto extTrack = *mixxxToExtTrackMap[trackId];
+        const auto extTrack = *muxxxToExtTrackMap[trackId];
         extCrate.add_track(extTrack);
     }
 }
@@ -382,7 +382,7 @@ void exportCrate(
 void exportPlaylist(
         djinterop::database* pDb,
         djinterop::playlist* pExtRootPlaylist, // May be nullptr
-        const QHash<TrackId, std::optional<djinterop::track>>& mixxxToExtTrackMap,
+        const QHash<TrackId, std::optional<djinterop::track>>& muxxxToExtTrackMap,
         const QString& playlistName,
         const QList<TrackId>& trackIds) {
     auto optionalExtPlaylist = pExtRootPlaylist != nullptr
@@ -401,7 +401,7 @@ void exportPlaylist(
     extPlaylist.clear_tracks();
     if (pDb->supports_feature(djinterop::feature::playlists_support_duplicate_tracks)) {
         for (const auto& trackId : trackIds) {
-            const auto extTrack = *mixxxToExtTrackMap[trackId];
+            const auto extTrack = *muxxxToExtTrackMap[trackId];
             extPlaylist.add_track_back(extTrack);
         }
     } else {
@@ -410,7 +410,7 @@ void exportPlaylist(
         QSet<TrackId> trackIdsAdded;
         for (const auto& trackId : trackIds) {
             if (!trackIdsAdded.contains(trackId)) {
-                const auto extTrack = *mixxxToExtTrackMap[trackId];
+                const auto extTrack = *muxxxToExtTrackMap[trackId];
                 extPlaylist.add_track_back(extTrack);
                 trackIdsAdded.insert(trackId);
             }
@@ -453,7 +453,7 @@ void EnginePrimeExportJob::loadIds(const QSet<CrateId>& crateIds, const QSet<int
         const auto dirInfos = m_pTrackCollectionManager->internalCollection()
                                       ->getDirectoryDAO()
                                       .loadAllDirectories();
-        for (const mixxx::FileInfo& dirInfo : dirInfos) {
+        for (const muxxx::FileInfo& dirInfo : dirInfos) {
             const auto trackRefsFromDir = m_pTrackCollectionManager
                                                   ->internalCollection()
                                                   ->getTrackDAO()
@@ -631,10 +631,10 @@ void EnginePrimeExportJob::run() {
     ++currProgress;
     emit jobProgress(currProgress);
 
-    // We will build up a map from Mixxx track id to external track during export.
+    // We will build up a map from Muxxx track id to external track during export.
     // QHash<Key, T> requires that T is default-constructible, but this is not true for
     // djinterop::track, so we wrap it in std::optional and ensure it is always set.
-    QHash<TrackId, std::optional<djinterop::track>> mixxxToExtTrackMap;
+    QHash<TrackId, std::optional<djinterop::track>> muxxxToExtTrackMap;
 
     for (const auto& trackRef : std::as_const(m_trackRefs)) {
         // Load each track.
@@ -659,7 +659,7 @@ void EnginePrimeExportJob::run() {
             exportTrack(m_pRequest,
                     pDb.get(),
                     dbSchemaVersion,
-                    &mixxxToExtTrackMap,
+                    &muxxxToExtTrackMap,
                     m_pLastLoadedTrack,
                     m_pLastLoadedWaveform.get());
         } catch (std::exception& e) {
@@ -682,18 +682,18 @@ void EnginePrimeExportJob::run() {
     }
 
     // If the database type supports it, ensure that there is a special
-    // top-level crate representing the root of all Mixxx-exported items.
-    // Mixxx tracks and crates will exist underneath this crate.
+    // top-level crate representing the root of all Muxxx-exported items.
+    // Muxxx tracks and crates will exist underneath this crate.
     //
     // If the database type does not support nested crates, export
     // everything at top level.
     std::unique_ptr<djinterop::crate> pExtRootCrate{};
     if (pDb->supports_feature(djinterop::feature::supports_nested_crates)) {
         try {
-            const auto optionalExtRootCrate = pDb->root_crate_by_name(kMixxxRootCrateName);
+            const auto optionalExtRootCrate = pDb->root_crate_by_name(kMuxxxRootCrateName);
             pExtRootCrate = std::make_unique<djinterop::crate>(optionalExtRootCrate
                             ? *optionalExtRootCrate
-                            : pDb->create_root_crate(kMixxxRootCrateName));
+                            : pDb->create_root_crate(kMuxxxRootCrateName));
         } catch (std::exception& e) {
             qWarning() << "Failed to create/identify root crate:" << e.what();
             m_lastErrorMessage = e.what();
@@ -702,16 +702,16 @@ void EnginePrimeExportJob::run() {
         }
 
         // Add each track to the root crate, even if it also belongs to others.
-        // This allows someone browsing crates to see all Mixxx-exported tracks
-        // under the top-level Mixxx crate.
+        // This allows someone browsing crates to see all Muxxx-exported tracks
+        // under the top-level Muxxx crate.
         for (const TrackRef& trackRef : std::as_const(m_trackRefs)) {
-            if (!mixxxToExtTrackMap.contains(trackRef.getId())) {
+            if (!muxxxToExtTrackMap.contains(trackRef.getId())) {
                 qInfo() << "Not adding track" << trackRef.getId()
                         << "to any crates, as it was not exported";
                 continue;
             }
 
-            const auto extTrack = *mixxxToExtTrackMap.value(trackRef.getId());
+            const auto extTrack = *muxxxToExtTrackMap.value(trackRef.getId());
             try {
                 pExtRootCrate->add_track(extTrack);
             } catch (std::exception& e) {
@@ -727,10 +727,10 @@ void EnginePrimeExportJob::run() {
     std::unique_ptr<djinterop::playlist> pExtRootPlaylist{};
     if (pDb->supports_feature(djinterop::feature::supports_nested_playlists)) {
         try {
-            const auto optionalExtRootPlaylist = pDb->root_playlist_by_name(kMixxxRootPlaylistName);
+            const auto optionalExtRootPlaylist = pDb->root_playlist_by_name(kMuxxxRootPlaylistName);
             pExtRootPlaylist = std::make_unique<djinterop::playlist>(optionalExtRootPlaylist
                             ? *optionalExtRootPlaylist
-                            : pDb->create_root_playlist(kMixxxRootPlaylistName));
+                            : pDb->create_root_playlist(kMuxxxRootPlaylistName));
         } catch (std::exception& e) {
             qWarning() << "Failed to create/identify root playlist:" << e.what();
             m_lastErrorMessage = e.what();
@@ -742,7 +742,7 @@ void EnginePrimeExportJob::run() {
     ++currProgress;
     emit jobProgress(currProgress);
 
-    // Export all Mixxx crates
+    // Export all Muxxx crates
     for (const CrateId& crateId : std::as_const(m_crateIds)) {
         // Load the current crate.
         // Note that loading must happen on the same thread as the track collection
@@ -763,7 +763,7 @@ void EnginePrimeExportJob::run() {
             exportCrate(
                     pDb.get(),
                     pExtRootCrate.get(), // May be nullptr
-                    mixxxToExtTrackMap,
+                    muxxxToExtTrackMap,
                     m_lastLoadedCrate,
                     m_lastLoadedCrateTrackIds);
         } catch (std::exception& e) {
@@ -778,7 +778,7 @@ void EnginePrimeExportJob::run() {
         emit jobProgress(currProgress);
     }
 
-    // Export all Mixxx playlists
+    // Export all Muxxx playlists
     for (const auto& idAndName : std::as_const(m_playlistIdsAndNames)) {
         // Load the current crate.
         // Note that loading must happen on the same thread as the track collection
@@ -801,7 +801,7 @@ void EnginePrimeExportJob::run() {
             exportPlaylist(
                     pDb.get(),
                     pExtRootPlaylist.get(), // May be nullptr
-                    mixxxToExtTrackMap,
+                    muxxxToExtTrackMap,
                     m_lastLoadedPlaylistName,
                     m_lastLoadedPlaylistTrackIds);
         } catch (std::exception& e) {
@@ -826,4 +826,4 @@ void EnginePrimeExportJob::slotCancel() {
     m_cancellationRequested = 1;
 }
 
-} // namespace mixxx
+} // namespace muxxx

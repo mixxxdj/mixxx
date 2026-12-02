@@ -35,7 +35,7 @@ class SoundDeviceNotFound : public SoundDevice {
         return QObject::tr("Device not found");
     };
 
-    mixxx::audio::SampleRate getDefaultSampleRate() const override {
-        return SoundManagerConfig::kMixxxDefaultSampleRate;
+    muxxx::audio::SampleRate getDefaultSampleRate() const override {
+        return SoundManagerConfig::kMuxxxDefaultSampleRate;
     }
 };

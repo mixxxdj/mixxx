@@ -3,7 +3,7 @@
 #include "moc_qmlcontrolproxy.cpp"
 #include "util/cmdlineargs.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 namespace {
@@ -192,4 +192,4 @@ void QmlControlProxy::toggle() {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

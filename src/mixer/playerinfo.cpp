@@ -145,7 +145,7 @@ void PlayerInfo::updateCurrentPlayingDeck() {
     EngineXfader::getXfadeGains(m_xfader.get(),
             1.0,
             0.0,
-            MIXXX_XFADER_ADDITIVE,
+            MUXXX_XFADER_ADDITIVE,
             false,
             &xfl,
             &xfr);

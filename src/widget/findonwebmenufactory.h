@@ -6,7 +6,7 @@ class Track;
 class QMenu;
 class FindOnWebLast;
 
-namespace mixxx {
+namespace muxxx {
 
 namespace library {
 
@@ -16,4 +16,4 @@ void createFindOnWebSubmenus(const QPointer<QMenu>& pFindOnWebMenu,
 
 } // namespace library
 
-} // namespace mixxx
+} // namespace muxxx

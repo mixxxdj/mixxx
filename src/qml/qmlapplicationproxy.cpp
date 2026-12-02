@@ -17,7 +17,7 @@ const ConfigKey kDebuggerEnabledConfigKey(
         QStringLiteral("[ScriptDebugger]"), QStringLiteral("Enabled"));
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlApplicationProxy::QmlApplicationProxy(QObject* pParent)
@@ -120,9 +120,9 @@ QUrl QmlApplicationProxy::documentationUrl(
         return QUrl(onlineUrl);
     }
     QDir resourceDir(s_pConfig->getResourcePath());
-#if defined(MIXXX_INSTALL_DOCDIR_RELATIVE_TO_DATADIR)
+#if defined(MUXXX_INSTALL_DOCDIR_RELATIVE_TO_DATADIR)
     if (!resourceDir.exists(fileName)) {
-        resourceDir.cd(MIXXX_INSTALL_DOCDIR_RELATIVE_TO_DATADIR);
+        resourceDir.cd(MUXXX_INSTALL_DOCDIR_RELATIVE_TO_DATADIR);
     }
 #endif
     return resourceDir.exists(fileName)
@@ -131,7 +131,7 @@ QUrl QmlApplicationProxy::documentationUrl(
 }
 
 QUrl QmlApplicationProxy::userManualUrl() const {
-    return documentationUrl(MIXXX_MANUAL_FILENAME, MIXXX_MANUAL_URL);
+    return documentationUrl(MUXXX_MANUAL_FILENAME, MUXXX_MANUAL_URL);
 }
 
 bool QmlApplicationProxy::userManualExternal() const {
@@ -139,7 +139,7 @@ bool QmlApplicationProxy::userManualExternal() const {
 }
 
 QUrl QmlApplicationProxy::keyboardShortcutsUrl() const {
-    return documentationUrl(MIXXX_KBD_SHORTCUTS_FILENAME, MIXXX_MANUAL_SHORTCUTS_URL);
+    return documentationUrl(MUXXX_KBD_SHORTCUTS_FILENAME, MUXXX_MANUAL_SHORTCUTS_URL);
 }
 
 bool QmlApplicationProxy::keyboardShortcutsExternal() const {
@@ -195,4 +195,4 @@ QmlApplicationProxy* QmlApplicationProxy::create(
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

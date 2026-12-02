@@ -11,7 +11,7 @@
 #include "util/thread_affinity.h"
 #include "util/versionstore.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -33,8 +33,8 @@ QString userAgentRawHeaderValue() {
             QStringLiteral("/") +
             VersionStore::version() +
             QStringLiteral(" ( ") +
-            // QStringLiteral(MIXXX_WEBSITE_URL) fails to compile on Fedora 36 with GCC 12.0.x
-            MIXXX_WEBSITE_URL +
+            // QStringLiteral(MUXXX_WEBSITE_URL) fails to compile on Fedora 36 with GCC 12.0.x
+            MUXXX_WEBSITE_URL +
             QStringLiteral(" )");
 }
 
@@ -226,4 +226,4 @@ void MusicBrainzRecordingsTask::emitFailed(
             errorMessage);
 }
 
-} // namespace mixxx
+} // namespace muxxx

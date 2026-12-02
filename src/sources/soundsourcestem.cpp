@@ -20,7 +20,7 @@ extern "C" {
 #define VERBOSE_DEBUG_LOG false
 #endif
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -110,13 +110,13 @@ SoundSource::OpenResult SoundSourceSTEM::tryOpen(
     AVStream* firstStem = nullptr;
     int stemCount = 0;
     uint selectedStemMask = params.stemMask();
-    VERIFY_OR_DEBUG_ASSERT(selectedStemMask <= 2 << mixxx::kMaxSupportedStems) {
+    VERIFY_OR_DEBUG_ASSERT(selectedStemMask <= 2 << muxxx::kMaxSupportedStems) {
         kLogger.warning().noquote()
                 << "Invalid selected stem mask" << selectedStemMask;
         return OpenResult::Failed;
     }
     OpenParams stemParam = params;
-    stemParam.setChannelCount(mixxx::audio::ChannelCount::stereo());
+    stemParam.setChannelCount(muxxx::audio::ChannelCount::stereo());
     for (unsigned int streamIdx = 0; streamIdx < pavInputFormatContext->nb_streams; streamIdx++) {
         if (pavInputFormatContext->streams[streamIdx]->codecpar->codec_type !=
                 AVMEDIA_TYPE_AUDIO) {
@@ -125,10 +125,10 @@ SoundSource::OpenResult SoundSourceSTEM::tryOpen(
 
 #if LIBAVUTIL_VERSION_INT >= AV_VERSION_INT(57, 28, 100) // FFmpeg 5.1
         if (pavInputFormatContext->streams[streamIdx]->codecpar->ch_layout.nb_channels !=
-                mixxx::audio::ChannelCount::stereo()) {
+                muxxx::audio::ChannelCount::stereo()) {
 #else
         if (pavInputFormatContext->streams[streamIdx]->codecpar->channels !=
-                mixxx::audio::ChannelCount::stereo()) {
+                muxxx::audio::ChannelCount::stereo()) {
 #endif
             kLogger.warning().noquote()
                     << "stream at position" << streamIdx << "is not in stereo";
@@ -203,16 +203,16 @@ SoundSource::OpenResult SoundSourceSTEM::tryOpen(
     }
 
     if (params.getSignalInfo().getChannelCount() ==
-                    mixxx::audio::ChannelCount::stereo() ||
+                    muxxx::audio::ChannelCount::stereo() ||
             selectedStemMask) {
         // Requesting a stereo stream (used for samplers and preview decks)
-        m_requestedChannelCount = mixxx::audio::ChannelCount::stereo();
-        initChannelCountOnce(mixxx::audio::ChannelCount::stereo());
+        m_requestedChannelCount = muxxx::audio::ChannelCount::stereo();
+        initChannelCountOnce(muxxx::audio::ChannelCount::stereo());
     } else {
         // No special channel format request
-        m_requestedChannelCount = mixxx::audio::ChannelCount::stem();
+        m_requestedChannelCount = muxxx::audio::ChannelCount::stem();
         initChannelCountOnce(
-                static_cast<int>(mixxx::audio::ChannelCount::stereo() *
+                static_cast<int>(muxxx::audio::ChannelCount::stereo() *
                         m_pStereoStreams.size()));
     }
 
@@ -313,4 +313,4 @@ ReadableSampleFrames SoundSourceSTEM::readSampleFramesClamped(
             SampleBuffer::ReadableSlice(pBuffer, globalSampleFrames.writableLength()));
 }
 
-} // namespace mixxx
+} // namespace muxxx

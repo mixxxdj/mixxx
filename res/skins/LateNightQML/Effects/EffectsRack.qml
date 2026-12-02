@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../Controls" as Controls
 import "../LateNightTheme"
@@ -87,7 +87,7 @@ Rectangle {
         x: root.rightUnitStart
         y: unit4.y + unit4.height + root.rowSpacing
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showFourUnitsControl
 
         group: "[Skin]"

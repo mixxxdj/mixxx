@@ -146,8 +146,8 @@ void PlaylistTableModel::selectPlaylist(int playlistId) {
     }
 
     if (!m_keepHiddenTracks) {
-        // From Mixxx 2.1 we drop tracks that have been explicitly deleted
-        // in the library (mixxx_deleted = 0) from playlists.
+        // From Muxxx 2.1 we drop tracks that have been explicitly deleted
+        // in the library (muxxx_deleted = 0) from playlists.
         // These invisible tracks, consuming a playlist position number were
         // a source user of confusion in the past.
         m_pTrackCollectionManager->internalCollection()->getPlaylistDAO().removeHiddenTracks(m_iPlaylistId);
@@ -373,9 +373,9 @@ const QList<int> PlaylistTableModel::getSelectedPositions(const QModelIndexList&
     return positions;
 }
 
-mixxx::Duration PlaylistTableModel::getTotalDuration(const QModelIndexList& indices) {
+muxxx::Duration PlaylistTableModel::getTotalDuration(const QModelIndexList& indices) {
     if (indices.isEmpty()) {
-        return mixxx::Duration::empty();
+        return muxxx::Duration::empty();
     }
 
     double durationTotal = 0.0;
@@ -386,7 +386,7 @@ mixxx::Duration PlaylistTableModel::getTotalDuration(const QModelIndexList& indi
                                  .toDouble();
     }
 
-    return mixxx::Duration::fromSeconds(durationTotal);
+    return muxxx::Duration::fromSeconds(durationTotal);
 }
 
 bool PlaylistTableModel::isColumnInternal(int column) {

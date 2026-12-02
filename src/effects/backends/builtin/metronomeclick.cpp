@@ -4381,7 +4381,7 @@ constexpr CSAMPLE kClick96000[] = {
         0.00021f};
 } // namespace
 
-std::span<const CSAMPLE> clickForSampleRate(mixxx::audio::SampleRate size) {
+std::span<const CSAMPLE> clickForSampleRate(muxxx::audio::SampleRate size) {
     switch (size.value()) {
     case 44100:
         return kClick44100;

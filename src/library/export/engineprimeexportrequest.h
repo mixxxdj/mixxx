@@ -6,9 +6,9 @@
 
 #include "library/trackset/crate/crateid.h"
 
-namespace mixxx {
+namespace muxxx {
 
-/// A request to export the Mixxx library to an external Engine Prime database.
+/// A request to export the Muxxx library to an external Engine Prime database.
 struct EnginePrimeExportRequest {
     /// Directory path, ending in "Engine Library", where database files will
     /// be written.
@@ -33,4 +33,4 @@ struct EnginePrimeExportRequest {
     QSet<int> playlistIdsToExport;
 };
 
-} // namespace mixxx
+} // namespace muxxx

@@ -9,7 +9,7 @@
 namespace waveformOverviewRenderer {
 
 QImage render(ConstWaveformPointer pWaveform,
-        mixxx::OverviewType type,
+        muxxx::OverviewType type,
         const WaveformSignalColors& signalColors,
         bool mono) {
     const int dataSize = pWaveform->getDataSize();
@@ -23,14 +23,14 @@ QImage render(ConstWaveformPointer pWaveform,
     QPainter painter(&image);
     painter.translate(0.0, static_cast<double>(image.height()) / 2.0);
 
-    if (type == mixxx::OverviewType::HSV) {
+    if (type == muxxx::OverviewType::HSV) {
         drawWaveformPartHSV(&painter,
                 pWaveform,
                 nullptr,
                 dataSize,
                 signalColors,
                 mono);
-    } else if (type == mixxx::OverviewType::Filtered) {
+    } else if (type == muxxx::OverviewType::Filtered) {
         drawWaveformPartLMH(&painter,
                 pWaveform,
                 nullptr,

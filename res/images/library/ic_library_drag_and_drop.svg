@@ -16,7 +16,7 @@
    inkscape:version="0.92.3 (unknown)"
    sodipodi:docname="ic_library_drag_and_drop.svg"
    style="display:inline"
-   inkscape:export-filename="/home/ronso/Downloads/mixxx_source/src/2.1/res/images/library/ic_library_drag_and_drop.png"
+   inkscape:export-filename="/home/ronso/Downloads/muxxx_source/src/2.1/res/images/library/ic_library_drag_and_drop.png"
    inkscape:export-xdpi="96"
    inkscape:export-ydpi="96">
   <sodipodi:namedview
@@ -67,7 +67,7 @@
        inkscape:locked="false" />
   </sodipodi:namedview>
   <title
-     id="title5647">Mixxx 1.12+ iconset</title>
+     id="title5647">Muxxx 1.12+ iconset</title>
   <defs
      id="defs28">
     <linearGradient
@@ -160,10 +160,10 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title>Mixxx 1.12+ iconset</dc:title>
+        <dc:title>Muxxx 1.12+ iconset</dc:title>
         <dc:subject>
           <rdf:Bag>
-            <rdf:li>Mixxx</rdf:li>
+            <rdf:li>Muxxx</rdf:li>
             <rdf:li>GUI</rdf:li>
             <rdf:li>Interface</rdf:li>
             <rdf:li>Icons</rdf:li>
@@ -178,7 +178,7 @@
            rdf:resource="http://creativecommons.org/publicdomain/zero/1.0/" />
         <dc:date>2014-04-18</dc:date>
         <dc:source>www.mixxx.org</dc:source>
-        <dc:description>Iconset for use in Mixxx 1.12s+. Optimized for 48px (16px) icon size. Contains icons for preference menu and library widget
+        <dc:description>Iconset for use in Muxxx 1.12s+. Optimized for 48px (16px) icon size. Contains icons for preference menu and library widget
 
 Grid based on suggestions from http://techbase.kde.org/Projects/Oxygen/Style</dc:description>
         <dc:coverage />

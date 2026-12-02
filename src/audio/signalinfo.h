@@ -5,15 +5,15 @@
 #include "util/macros.h"
 #include "util/optional.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace audio {
 
 // Properties that characterize an uncompressed PCM audio signal.
 class SignalInfo final {
     // Properties
-    MIXXX_DECL_PROPERTY(ChannelCount, channelCount, ChannelCount)
-    MIXXX_DECL_PROPERTY(SampleRate, sampleRate, SampleRate)
+    MUXXX_DECL_PROPERTY(ChannelCount, channelCount, ChannelCount)
+    MUXXX_DECL_PROPERTY(SampleRate, sampleRate, SampleRate)
 
   public:
     constexpr SignalInfo() = default;
@@ -97,6 +97,6 @@ QDebug operator<<(QDebug dbg, const SignalInfo& arg);
 
 } // namespace audio
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_METATYPE(mixxx::audio::SignalInfo)
+Q_DECLARE_METATYPE(muxxx::audio::SignalInfo)

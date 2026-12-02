@@ -18,7 +18,7 @@
  * replaced with the temporary file.
  */
 
-namespace mixxx {
+namespace muxxx {
 
 class SafelyWritableFile final {
   public:
@@ -47,4 +47,4 @@ class SafelyWritableFile final {
     QString m_tempFileName;
 };
 
-} // namespace mixxx
+} // namespace muxxx

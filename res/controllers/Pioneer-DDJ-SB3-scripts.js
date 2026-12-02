@@ -4,7 +4,7 @@ var PioneerDDJSB3 = {};
 //                       USER OPTIONS                        //
 ///////////////////////////////////////////////////////////////
 
-// If true, vinyl mode will be enabled when Mixxx starts.
+// If true, vinyl mode will be enabled when Muxxx starts.
 PioneerDDJSB3.vinylModeOnStartup = false;
 
 // If true, pressing shift + cue will play the track in reverse and enable slip mode,
@@ -33,15 +33,15 @@ PioneerDDJSB3.jumpPreviewPosition = 0.5;
 PioneerDDJSB3.looprollIntervals = [1 / 16, 1 / 8, 1 / 4, 1 / 2, 1, 2, 4, 8];
 
 /*
-    Pioneer DDJ-SB3 mapping for Mixxx
+    Pioneer DDJ-SB3 mapping for Muxxx
     Copyright (c) 2017 Be (be.0@gmx.com), licensed under GPL version 2 or later
     Copyright (c) 2014-2015 various contributors, licensed under MIT license
 
     Contributors and change log:
-    - Be (be.0@gmx.com): update effects and autoloop mode for Mixxx 2.1, fix level meter scaling,
+    - Be (be.0@gmx.com): update effects and autoloop mode for Muxxx 2.1, fix level meter scaling,
       remove LED flickering when pressing shift, start porting to Components
-    - Michael Stahl (DG3NEC): original DDJ-SB2 mapping for Mixxx 2.0
-    - Joan Ardiaca Jové (joan.ardiaca@gmail.com): Pioneer DDJ-SB mapping for Mixxx 2.0
+    - Michael Stahl (DG3NEC): original DDJ-SB2 mapping for Muxxx 2.0
+    - Joan Ardiaca Jové (joan.ardiaca@gmail.com): Pioneer DDJ-SB mapping for Muxxx 2.0
     - wingcom (wwingcomm@gmail.com): start of Pioneer DDJ-SB mapping
       https://github.com/wingcom/Mixxx-Pioneer-DDJ-SB
     - Hilton Rudham: Pioneer DDJ-SR mapping
@@ -341,7 +341,7 @@ PioneerDDJSB3.Deck = function(deckNumber) {
         effectUnitNumber -= 2;
     }
 
-    // The Mixxx UI call this Gain, but on the controller the knob is labeled TRIM
+    // The Muxxx UI call this Gain, but on the controller the knob is labeled TRIM
     this.gainKnob = new components.Pot({
         unshift: function() {
             this.group = "[Channel" + deckNumber + "]";
@@ -1100,7 +1100,7 @@ PioneerDDJSB3.VuMeterLeds = function(value, group, control) {
         value = 119;
     } else {
         // 117 was determined experimentally so the yellow LED only lights
-        // up when the level meter in Mixxx is in the yellow region.
+        // up when the level meter in Muxxx is in the yellow region.
         value = Math.floor(value * 117);
     }
 

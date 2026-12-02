@@ -2,14 +2,14 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../LateNightTheme"
 
 Item {
     id: root
 
-    readonly property Mixxx.Track currentTrack: deckPlayer?.currentTrack
-    readonly property Mixxx.Player deckPlayer: Mixxx.PlayerManager.getPlayer(root.group)
+    readonly property Muxxx.Track currentTrack: deckPlayer?.currentTrack
+    readonly property Muxxx.Player deckPlayer: Muxxx.PlayerManager.getPlayer(root.group)
     readonly property color deckTextColor: secondaryDeck ? LateNightTheme.secondaryDeckTextColor : LateNightTheme.primaryDeckTextColor
     required property string group
     readonly property bool isLoaded: deckPlayer?.isLoaded ?? false
@@ -18,13 +18,13 @@ Item {
 
     implicitHeight: 46
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: durationProxy
 
         group: root.group
         key: "duration"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: playpositionProxy
 
         group: root.group
@@ -55,9 +55,9 @@ Item {
                 font.pixelSize: 13
                 horizontalAlignment: Text.AlignRight
                 text: root.isLoaded
-                        ? Mixxx.DurationFormatter.format(
+                        ? Muxxx.DurationFormatter.format(
                                   durationProxy.value * playpositionProxy.value,
-                                  Mixxx.DurationFormatter.Mode.TraditionalCoarse)
+                                  Muxxx.DurationFormatter.Mode.TraditionalCoarse)
                         : ""
                 verticalAlignment: Text.AlignVCenter
             }
@@ -88,9 +88,9 @@ Item {
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignRight
                 text: root.isLoaded
-                        ? Mixxx.DurationFormatter.format(
+                        ? Muxxx.DurationFormatter.format(
                                   durationProxy.value,
-                                  Mixxx.DurationFormatter.Mode.TraditionalCoarse)
+                                  Muxxx.DurationFormatter.Mode.TraditionalCoarse)
                         : ""
                 verticalAlignment: Text.AlignVCenter
             }

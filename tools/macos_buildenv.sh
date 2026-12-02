@@ -75,9 +75,9 @@ else
 fi
 
 BUILDENV_URL="https://downloads.mixxx.org/dependencies/${BUILDENV_BRANCH}/macOS/${BUILDENV_NAME}.zip"
-MIXXX_ROOT="$(realpath "$(dirname "$THIS_SCRIPT_NAME")/..")"
+MUXXX_ROOT="$(realpath "$(dirname "$THIS_SCRIPT_NAME")/..")"
 
-[ -z "$BUILDENV_BASEPATH" ] && BUILDENV_BASEPATH="${MIXXX_ROOT}/buildenv"
+[ -z "$BUILDENV_BASEPATH" ] && BUILDENV_BASEPATH="${MUXXX_ROOT}/buildenv"
 
 case "$1" in
     name)
@@ -95,7 +95,7 @@ case "$1" in
         export BUILDENV_BASEPATH
         export BUILDENV_URL
         export BUILDENV_SHA256
-        export MIXXX_VCPKG_ROOT="${BUILDENV_PATH}"
+        export MUXXX_VCPKG_ROOT="${BUILDENV_PATH}"
         export CMAKE_GENERATOR=Ninja
         export VCPKG_TARGET_TRIPLET="${VCPKG_TARGET_TRIPLET}"
 
@@ -104,7 +104,7 @@ case "$1" in
             echo "BUILDENV_BASEPATH=${BUILDENV_BASEPATH}"
             echo "BUILDENV_URL=${BUILDENV_URL}"
             echo "BUILDENV_SHA256=${BUILDENV_SHA256}"
-            echo "MIXXX_VCPKG_ROOT=${MIXXX_VCPKG_ROOT}"
+            echo "MUXXX_VCPKG_ROOT=${MUXXX_VCPKG_ROOT}"
             echo "CMAKE_GENERATOR=${CMAKE_GENERATOR}"
             echo "VCPKG_TARGET_TRIPLET=${VCPKG_TARGET_TRIPLET}"
         }
@@ -116,7 +116,7 @@ case "$1" in
             echo "Exported environment variables:"
             echo_exported_variables
             echo "You can now configure cmake from the command line in an EMPTY build directory via:"
-            echo "cmake -DCMAKE_TOOLCHAIN_FILE=${MIXXX_VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake ${MIXXX_ROOT}"
+            echo "cmake -DCMAKE_TOOLCHAIN_FILE=${MUXXX_VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake ${MUXXX_ROOT}"
         fi
         ;;
     *)

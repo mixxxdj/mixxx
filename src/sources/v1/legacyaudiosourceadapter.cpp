@@ -4,7 +4,7 @@
 
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -76,4 +76,4 @@ ReadableSampleFrames LegacyAudioSourceAdapter::readSampleFramesClamped(
                     m_pOwner->getSignalInfo().frames2samples(resultFrameIndexRange.length())));
 }
 
-} // namespace mixxx
+} // namespace muxxx

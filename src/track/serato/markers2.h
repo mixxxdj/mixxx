@@ -11,7 +11,7 @@
 #include "track/taglib/trackmetadata_file.h"
 #include "util/types.h"
 
-namespace mixxx {
+namespace muxxx {
 
 /// Enum values need to appear in the same order as the corresponding entries
 /// are written to the tag by Serato.
@@ -495,7 +495,7 @@ inline QDebug operator<<(QDebug dbg, const SeratoMarkers2& arg) {
     return dbg << "entries =" << arg.getEntries().length();
 }
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_TYPEINFO(mixxx::SeratoMarkers2, Q_MOVABLE_TYPE);
-Q_DECLARE_METATYPE(mixxx::SeratoMarkers2)
+Q_DECLARE_TYPEINFO(muxxx::SeratoMarkers2, Q_MOVABLE_TYPE);
+Q_DECLARE_METATYPE(muxxx::SeratoMarkers2)

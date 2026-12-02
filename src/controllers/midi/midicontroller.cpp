@@ -75,7 +75,7 @@ QList<std::shared_ptr<AbstractLegacyControllerSetting>> MidiController::getMappi
     return m_pMapping->getSettings();
 }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 QList<LegacyControllerMapping::QMLModuleInfo> MidiController::getMappingModules() {
     if (!m_pMapping) {
         return {};
@@ -159,7 +159,7 @@ void MidiController::createOutputHandlers() {
         MidiOutputHandler* moh = new MidiOutputHandler(this, mapping, m_logOutput);
         if (!moh->validate()) {
             QString errorLog =
-                    QString("MIDI output message 0x%1 0x%2 has invalid MixxxControl %3, %4")
+                    QString("MIDI output message 0x%1 0x%2 has invalid MuxxxControl %3, %4")
                             .arg(QString::number(status, 16).toUpper(),
                                     QString::number(control, 16).toUpper().rightJustified(2, '0'),
                                     group,
@@ -186,18 +186,18 @@ void MidiController::createOutputHandlers() {
     if (!failures.isEmpty()) {
         ErrorDialogProperties* props = ErrorDialogHandler::instance()->newDialogProperties();
         props->setType(DLG_WARNING);
-        props->setTitle(tr("MixxxControl(s) not found"));
+        props->setTitle(tr("MuxxxControl(s) not found"));
         props->setText(tr(
-                "One or more MixxxControls specified in the "
+                "One or more MuxxxControls specified in the "
                 "outputs section of the loaded mapping were invalid."));
         props->setInfoText(tr("Some LEDs or other feedback may not work correctly."));
-        QString detailsText = tr("* Check to see that the MixxxControl "
+        QString detailsText = tr("* Check to see that the MuxxxControl "
                                  "names are spelled correctly in the mapping "
                                  "file (.xml)\n");
         detailsText += tr(
-                "* Make sure the MixxxControls in question actually exist."
+                "* Make sure the MuxxxControls in question actually exist."
                 " Visit the manual for a complete list: ");
-        detailsText += MIXXX_MANUAL_CONTROLS_URL + QStringLiteral("\n\n");
+        detailsText += MUXXX_MANUAL_CONTROLS_URL + QStringLiteral("\n\n");
         detailsText += failures.join("\n");
         props->setDetails(detailsText,
                 true /* use monospace font / expand Details box */);
@@ -274,17 +274,17 @@ void MidiController::commitTemporaryInputMappings() {
 void MidiController::receivedShortMessage(unsigned char status,
         unsigned char control,
         unsigned char value,
-        mixxx::Duration timestamp) {
+        muxxx::Duration timestamp) {
     // The rest of this function is for legacy mappings
     unsigned char channel = MidiUtils::channelFromStatus(status);
     MidiOpCode opCode = MidiUtils::opCodeFromStatus(status);
 
     // Ignore MIDI beat clock messages (0xF8) until we have proper MIDI sync in
-    // Mixxx. These messages are not suitable to use in JS anyway, as they are
+    // Muxxx. These messages are not suitable to use in JS anyway, as they are
     // sent at 24 ppqn (i.e. one message every 20.83 ms for a 120 BPM track)
     // and require real-time code. Currently, they are only spam on the
     // console, inhibit the screen saver unintentionally, could potentially
-    // slow down Mixxx or interfere with the learning wizard.
+    // slow down Muxxx or interfere with the learning wizard.
     if (status == 0xF8) {
         return;
     }
@@ -324,7 +324,7 @@ void MidiController::processInputMapping(const MidiInputMapping& mapping,
         unsigned char status,
         unsigned char control,
         unsigned char value,
-        mixxx::Duration timestamp) {
+        muxxx::Duration timestamp) {
     Q_UNUSED(timestamp)
     unsigned char channel = MidiUtils::channelFromStatus(status);
     MidiOpCode opCode = MidiUtils::opCodeFromStatus(status);
@@ -574,7 +574,7 @@ double MidiController::computeValue(
     return newmidivalue;
 }
 
-void MidiController::receive(const QByteArray& data, mixxx::Duration timestamp) {
+void MidiController::receive(const QByteArray& data, muxxx::Duration timestamp) {
     qCDebug(m_logInput) << QStringLiteral("incoming: ")
                         << MidiUtils::formatSysexMessage(
                                    getName(), data, timestamp);
@@ -606,7 +606,7 @@ void MidiController::receive(const QByteArray& data, mixxx::Duration timestamp) 
 
 void MidiController::processInputMapping(const MidiInputMapping& mapping,
                                          const QByteArray& data,
-                                         mixxx::Duration timestamp) {
+                                         muxxx::Duration timestamp) {
     // Custom script handler
     if (mapping.options.testFlag(MidiOption::Script)) {
         auto pEngine = getScriptEngine();

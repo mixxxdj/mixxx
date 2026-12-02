@@ -13,15 +13,15 @@ class EchoGroupState : public EffectState {
     // 40 BPM.
     static constexpr int kMaxDelaySeconds = 3;
 
-    EchoGroupState(const mixxx::EngineParameters& engineParameters)
+    EchoGroupState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters) {
         audioParametersChanged(engineParameters);
         clear();
     }
     ~EchoGroupState() override = default;
 
-    void audioParametersChanged(const mixxx::EngineParameters& engineParameters) {
-        delay_buf = mixxx::SampleBuffer(kMaxDelaySeconds *
+    void audioParametersChanged(const muxxx::EngineParameters& engineParameters) {
+        delay_buf = muxxx::SampleBuffer(kMaxDelaySeconds *
                 engineParameters.sampleRate() *
                 engineParameters.channelCount());
     };
@@ -35,7 +35,7 @@ class EchoGroupState : public EffectState {
         ping_pong = 0;
     };
 
-    mixxx::SampleBuffer delay_buf;
+    muxxx::SampleBuffer delay_buf;
     CSAMPLE_GAIN prev_send;
     CSAMPLE_GAIN prev_feedback;
     int prev_delay_samples;
@@ -58,7 +58,7 @@ class EchoEffect : public EffectProcessorImpl<EchoGroupState> {
             EchoGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

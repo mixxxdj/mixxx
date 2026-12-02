@@ -12,23 +12,23 @@ SoundDevice::SoundDevice(UserSettingsPointer config, SoundManager* sm)
         : m_pConfig(config),
           m_pSoundManager(sm),
           m_strDisplayName("Unknown Soundcard"),
-          m_numOutputChannels(mixxx::audio::ChannelCount::stereo()),
-          m_numInputChannels(mixxx::audio::ChannelCount::stereo()),
-          m_sampleRate(SoundManagerConfig::kMixxxDefaultSampleRate),
+          m_numOutputChannels(muxxx::audio::ChannelCount::stereo()),
+          m_numInputChannels(muxxx::audio::ChannelCount::stereo()),
+          m_sampleRate(SoundManagerConfig::kMuxxxDefaultSampleRate),
           m_hostAPI("Unknown API"),
           m_configFramesPerBuffer(0) {
 }
 
-mixxx::audio::ChannelCount SoundDevice::getNumInputChannels() const {
+muxxx::audio::ChannelCount SoundDevice::getNumInputChannels() const {
     return m_numInputChannels;
 }
 
-mixxx::audio::ChannelCount SoundDevice::getNumOutputChannels() const {
+muxxx::audio::ChannelCount SoundDevice::getNumOutputChannels() const {
     return m_numOutputChannels;
 }
 
-void SoundDevice::setSampleRate(mixxx::audio::SampleRate sampleRate) {
-    m_sampleRate = sampleRate.isValid() ? sampleRate : SoundManagerConfig::kMixxxDefaultSampleRate;
+void SoundDevice::setSampleRate(muxxx::audio::SampleRate sampleRate) {
+    m_sampleRate = sampleRate.isValid() ? sampleRate : SoundManagerConfig::kMuxxxDefaultSampleRate;
 }
 
 void SoundDevice::setConfigFramesPerBuffer(unsigned int framesPerBuffer) {
@@ -63,7 +63,7 @@ void SoundDevice::clearOutputs() {
 
 SoundDeviceStatus SoundDevice::addInput(const AudioInputBuffer& in) {
     // DON'T check if the input channels are already used, there's no reason
-    // we can't send the same inputted samples to different places in mixxx.
+    // we can't send the same inputted samples to different places in muxxx.
     // -- bkgood 20101108
     if (in.getChannelGroup().getChannelBase()
             + in.getChannelGroup().getChannelCount() > getNumInputChannels()) {
@@ -117,7 +117,7 @@ void SoundDevice::composeOutputBuffer(CSAMPLE* outputBuffer,
             // advanced to offset; pAudioOutputBuffer is always stereo
             pAudioOutputBuffer = &pAudioOutputBuffer[framesReadOffset*2];
             if (iChannelCount == 1) {
-                // All AudioOutputs are stereo as of Mixxx 1.12.0. If we have a mono
+                // All AudioOutputs are stereo as of Muxxx 1.12.0. If we have a mono
                 // output then we need to downsample.
                 for (SINT iFrameNo = 0; iFrameNo < framesToCompose; ++iFrameNo) {
                     // iFrameBase is the "base sample" in a frame (ie. the first
@@ -226,7 +226,7 @@ void SoundDevice::clearInputBuffer(const SINT framesToPush,
 }
 
 QString SoundDevice::getChannelString(ChannelGroup channelGroup, bool) const {
-    mixxx::audio::ChannelCount count = channelGroup.getChannelCount();
+    muxxx::audio::ChannelCount count = channelGroup.getChannelCount();
     unsigned char channelBase = channelGroup.getChannelBase();
     if (count == 1) {
         return "Channel " + QString::number(channelBase + 1);

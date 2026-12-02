@@ -2,7 +2,7 @@ pragma Singleton
 
 import QtQml
 import QtQuick
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 Item {
     visible: false
@@ -20,37 +20,37 @@ Item {
     readonly property bool showCover: showSpinnyOrCover && showCoverArtProxy.value > 0
     readonly property bool showSpinny: showSpinnyOrCover && showSpinniesProxy.value > 0
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showSpinniesProxy
 
         group: "[Skin]"
         key: "show_spinnies"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showCoverArtProxy
 
         group: "[Skin]"
         key: "show_coverart"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: selectBigSpinnyProxy
 
         group: "[Skin]"
         key: "select_big_spinny_or_cover"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showSpinnyOrCoverProxy
 
         group: "[Skin]"
         key: "show_spinny_or_cover"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showSmallSpinnyOrCoverProxy
 
         group: "[Skin]"
         key: "show_small_spinny_or_cover"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showBigSpinnyOrCoverProxy
 
         group: "[Skin]"

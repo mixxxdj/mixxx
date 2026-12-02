@@ -14,10 +14,10 @@ DlgAbout::DlgAbout()
         : QDialog(nullptr),
           Ui::DlgAboutDlg() {
     setupUi(this);
-    setWindowIcon(QIcon(MIXXX_ICON_PATH));
+    setWindowIcon(QIcon(MUXXX_ICON_PATH));
 
-    mixxx_icon->load(QString(MIXXX_ICON_PATH));
-    mixxx_logo->load(QString(MIXXX_LOGO_PATH));
+    muxxx_icon->load(QString(MUXXX_ICON_PATH));
+    muxxx_logo->load(QString(MUXXX_LOGO_PATH));
 
     version_label->setText(VersionStore::applicationName() +
             QStringLiteral(" ") + VersionStore::version());
@@ -31,8 +31,8 @@ DlgAbout::DlgAbout()
                     .arg(Color::blendColors(palette().link().color(),
                                  palette().text().color())
                                     .name(),
-                            MIXXX_TRADEMARK_URL,
-                            tr("Mixxx is a registered trademark of Mixxx e.V.")));
+                            MUXXX_TRADEMARK_URL,
+                            tr("Muxxx is a registered trademark of Muxxx e.V.")));
 
     QFile licenseFile(":/LICENSE");
     if (!licenseFile.open(QIODevice::ReadOnly)) {
@@ -42,7 +42,7 @@ DlgAbout::DlgAbout()
     }
 
     QString s_devTeam =
-            tr("Mixxx %1.%2 Development Team")
+            tr("Muxxx %1.%2 Development Team")
                     .arg(QString::number(
                                  VersionStore::versionNumber().majorVersion()),
                             QString::number(VersionStore::versionNumber()
@@ -68,7 +68,7 @@ DlgAbout::DlgAbout()
             << "Evelynne Veys";
 
     // This list should contains all contributors committed
-    // code to the Mixxx core within the past two years.
+    // code to the Muxxx core within the past two years.
     // New Contributors are added at the end.
     QStringList recentContributors;
     recentContributors
@@ -531,7 +531,7 @@ DlgAbout::DlgAbout()
                     .arg(Color::blendColors(palette().link().color(),
                                  palette().text().color())
                                     .name(),
-                            MIXXX_WEBSITE_URL,
+                            MUXXX_WEBSITE_URL,
                             tr("Official Website")));
     if (std::rand() % 6) {
         if (!Color::isDimColor(palette().text().color())) {
@@ -544,7 +544,7 @@ DlgAbout::DlgAbout()
     }
     btnDonate->setText(tr("Donate"));
     connect(btnDonate, &QPushButton::clicked, this, [] {
-        mixxx::DesktopHelper::openUrl(QUrl(MIXXX_DONATE_URL));
+        muxxx::DesktopHelper::openUrl(QUrl(MUXXX_DONATE_URL));
     });
 
     connect(buttonBox, &QDialogButtonBox::accepted, this, &DlgAbout::accept);

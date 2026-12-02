@@ -18,7 +18,7 @@ void extractEmbeddedCover(
         const QImage& expectedImage) {
     const QImage actualImage(
             CoverArtUtils::extractEmbeddedCover(
-                    mixxx::FileAccess(mixxx::FileInfo(trackLocation))));
+                    muxxx::FileAccess(muxxx::FileInfo(trackLocation))));
     ASSERT_FALSE(actualImage.isNull());
     EXPECT_EQ(expectedImage, actualImage);
 }
@@ -158,7 +158,7 @@ TEST_F(CoverArtUtilTest, searchImage) {
     expected2.setImageDigest(QImage(cLoc_foo));
     covers << QFileInfo(cLoc_foo);
     CoverInfoRelative res2 = CoverArtUtils::selectCoverArtForTrack(
-            mixxx::FileInfo(trackBaseName), trackAlbum, covers);
+            muxxx::FileInfo(trackBaseName), trackAlbum, covers);
     EXPECT_EQ(expected2, res2);
     QFile::remove(cLoc_foo);
 
@@ -230,7 +230,7 @@ TEST_F(CoverArtUtilTest, searchImage) {
             expected2.setImageDigest(QImage(cover.filePath()));
         }
         res2 = CoverArtUtils::selectCoverArtForTrack(
-                mixxx::FileInfo(trackBaseName), trackAlbum, prefCovers);
+                muxxx::FileInfo(trackBaseName), trackAlbum, prefCovers);
         EXPECT_QSTRING_EQ(expected2.coverLocation, res2.coverLocation);
         EXPECT_EQ(expected2.cacheKey(), res2.cacheKey());
         EXPECT_EQ(expected2, res2);
@@ -254,7 +254,7 @@ TEST_F(CoverArtUtilTest, searchImage) {
     extraCovers << cLoc_coverJPG << cLoc_coverjpg;
 
     res2 = CoverArtUtils::selectCoverArtForTrack(
-            mixxx::FileInfo(trackBaseName), trackAlbum, prefCovers);
+            muxxx::FileInfo(trackBaseName), trackAlbum, prefCovers);
     expected2.setImageDigest(QImage(cLoc_coverJPG));
     expected2.coverLocation = "cover.JPG";
     EXPECT_EQ(expected2, res2);
@@ -271,7 +271,7 @@ TEST_F(CoverArtUtilTest, searchImage) {
     EXPECT_TRUE(img.save(cLoc_albumName, format));
     prefCovers.append(QFileInfo(cLoc_albumName));
     res2 = CoverArtUtils::selectCoverArtForTrack(
-            mixxx::FileInfo(trackBaseName), trackAlbum, prefCovers);
+            muxxx::FileInfo(trackBaseName), trackAlbum, prefCovers);
     expected2.setImageDigest(QImage(cLoc_albumName));
     expected2.coverLocation = trackAlbum % ".jpg";
     EXPECT_EQ(expected2, res2);
@@ -281,7 +281,7 @@ TEST_F(CoverArtUtilTest, searchImage) {
     EXPECT_TRUE(img.save(cLoc_filename, format));
     prefCovers.append(QFileInfo(cLoc_filename));
     res2 = CoverArtUtils::selectCoverArtForTrack(
-            mixxx::FileInfo(trackBaseName), trackAlbum, prefCovers);
+            muxxx::FileInfo(trackBaseName), trackAlbum, prefCovers);
 
     expected2.setImageDigest(QImage(cLoc_filename));
     expected2.coverLocation = trackBaseName % ".jpg";

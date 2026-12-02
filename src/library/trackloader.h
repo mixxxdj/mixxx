@@ -8,7 +8,7 @@
 class TrackCollectionManager;
 class TrackRef;
 
-namespace mixxx {
+namespace muxxx {
 
 // Loads tracks thread-safe and asynchronously from the local collection.
 // Is moved into the thread of TrackCollectionManager during construction
@@ -50,4 +50,4 @@ class TrackLoader: public QObject {
     const QPointer<TrackCollectionManager> m_trackCollectionManager;
 };
 
-} // namespace mixxx
+} // namespace muxxx

@@ -37,7 +37,7 @@ class Trace {
         Event::end(m_tag);
 
         if (m_time) {
-            mixxx::Duration elapsed = m_timer.elapsed();
+            muxxx::Duration elapsed = m_timer.elapsed();
             if (m_writeToStdout) {
                 qDebug() << "END [" << m_tag << "] elapsed: "
                          << elapsed.debugNanosWithUnit();

@@ -21,7 +21,7 @@ class EngineEffectChain;
 /// main mix). EffectChain also owns the ControlObject for the superknob
 /// which manipulates the metaknob of each EffectSlot in the chain.
 ///
-/// EffectChains are created and destroyed by EffectsManager during Mixxx
+/// EffectChains are created and destroyed by EffectsManager during Muxxx
 /// startup and shutdown. EffectChain adds exactly one EngineEffectChain to
 /// the audio engine which is removed from the engine in the EffectChain
 /// destructor. This is in contrast to EffectSlot, which loads/unloads

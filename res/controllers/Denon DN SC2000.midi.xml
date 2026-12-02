@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.8.2+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.8.2+" schemaVersion="1">
     <info>
           <name>Denon DN SC2000</name>
           <author>Jan Riewe, Moba</author>
@@ -1022,4 +1022,4 @@
         </controls>
         <outputs/>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

@@ -11,7 +11,7 @@ constexpr double kMinCornerHz = 16;
 
 // static
 QString BalanceEffect::getId() {
-    return "org.mixxx.effects.balance";
+    return "org.muxxx.effects.balance";
 }
 
 // static
@@ -20,7 +20,7 @@ EffectManifestPointer BalanceEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Stereo Balance"));
     pManifest->setShortName(QObject::tr("Balance"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr(
             "Adjust the left/right balance and stereo width"));
@@ -67,7 +67,7 @@ EffectManifestPointer BalanceEffect::getManifest() {
     return pManifest;
 }
 
-BalanceGroupState::BalanceGroupState(const mixxx::EngineParameters& engineParameters)
+BalanceGroupState::BalanceGroupState(const muxxx::EngineParameters& engineParameters)
         : EffectState(engineParameters),
           m_pHighBuf(engineParameters.samplesPerBuffer()),
           m_oldSampleRate(engineParameters.sampleRate()),
@@ -81,7 +81,7 @@ BalanceGroupState::BalanceGroupState(const mixxx::EngineParameters& engineParame
     m_high->setStartFromDry(true);
 }
 
-void BalanceGroupState::setFilters(mixxx::audio::SampleRate sampleRate, double freq) {
+void BalanceGroupState::setFilters(muxxx::audio::SampleRate sampleRate, double freq) {
     m_low->setFrequencyCorners(sampleRate, freq);
     m_high->setFrequencyCorners(sampleRate, freq);
 }
@@ -97,7 +97,7 @@ void BalanceEffect::processChannel(
         BalanceGroupState* pGroupState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

@@ -1,7 +1,7 @@
 import QtQuick
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../LateNightTheme"
-import "../../../qml/Mixxx/Controls" as MixxxControls
+import "../../../qml/Muxxx/Controls" as MuxxxControls
 
 Item {
     id: root
@@ -11,30 +11,30 @@ Item {
     implicitWidth: 76
     implicitHeight: 20
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: keyProxy
         group: root.group
         key: "key"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedProxy
         group: root.group
         key: "track_loaded"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: keyNotationProxy
         group: "[Library]"
         key: "key_notation"
     }
 
     function keyDisplayText(key, notationRevision) {
-        return Mixxx.KeyUtils.keyToString(key, notationRevision);
+        return Muxxx.KeyUtils.keyToString(key, notationRevision);
     }
 
     readonly property string displayKeyText: keyDisplayText(keyProxy.value, keyNotationProxy.value)
-    readonly property bool showKeyColorStrip: Mixxx.Config.configKeyColorsEnabled && trackLoadedProxy.value > 0 && displayKeyText.length > 0
+    readonly property bool showKeyColorStrip: Muxxx.Config.configKeyColorsEnabled && trackLoadedProxy.value > 0 && displayKeyText.length > 0
     readonly property int keyTextX: showKeyColorStrip ? 30 : 26
     readonly property bool useSecondaryDeckText: root.group === "[Channel3]" || root.group === "[Channel4]"
     readonly property color keyTextColor: useSecondaryDeckText ? LateNightTheme.secondaryDeckTextColor : LateNightTheme.primaryDeckTextColor
@@ -68,7 +68,7 @@ Item {
         backgroundBorderRight: 2
     }
 
-    MixxxControls.KeyColorIndicator {
+    MuxxxControls.KeyColorIndicator {
         fallbackColor: LateNightTheme.accentColor
         x: 26
         y: 0

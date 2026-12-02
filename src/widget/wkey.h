@@ -26,6 +26,6 @@ class WKey : public WLabel  {
     ControlProxy m_engineKeyDistance;
     ControlProxy m_engineKey;
     ColorPaletteSettings m_colorPaletteSettings;
-    mixxx::track::io::key::ChromaticKey m_key;
+    muxxx::track::io::key::ChromaticKey m_key;
     void paintEvent(QPaintEvent* event) override;
 };

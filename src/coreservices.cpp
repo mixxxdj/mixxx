@@ -15,7 +15,7 @@
 #include "controllers/controllermanager.h"
 #include "controllers/keyboard/keyboardeventfilter.h"
 #include "controllers/scripting/controllerscriptenginebase.h"
-#include "database/mixxxdb.h"
+#include "database/muxxxdb.h"
 #include "effects/effectsmanager.h"
 #include "engine/enginemixer.h"
 #ifdef __RUBBERBAND__
@@ -38,7 +38,7 @@
 #endif
 #include "skin/skincontrols.h"
 #include "skin/skinloader.h"
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include <QQuickWindow>
 #include <QSGRendererInterface>
 
@@ -70,12 +70,9 @@
 #if defined(Q_OS_LINUX) && defined(__X11__)
 #include <X11/XKBlib.h>
 #endif
-#if defined(Q_OS_ANDROID)
-#include <QtCore/private/qandroidextras_p.h>
-#endif
 
 namespace {
-const mixxx::Logger kLogger("CoreServices");
+const muxxx::Logger kLogger("CoreServices");
 constexpr int kMicrophoneCount = 4;
 constexpr int kAuxiliaryCount = 4;
 constexpr int kSamplerCount = 4;
@@ -94,7 +91,7 @@ void clearHelper(std::shared_ptr<T>& ref_ptr, const char* name) {
 
 #if defined(Q_OS_LINUX) && defined(__X11__)
 QLocale localeFromXkbSymbol(const QString& xkbLayout) {
-    // This maps XKB layouts to locales of keyboard mappings that are shipped with Mixxx
+    // This maps XKB layouts to locales of keyboard mappings that are shipped with Muxxx
     static const QMap<QString, QLocale> xkbToLocaleMap = {
             {"cz", QLocale(QLocale::Czech, QLocale::CzechRepublic)},              // cs_CZ.kbd.cfg
             {"de", QLocale(QLocale::German, QLocale::Germany)},                   // de_DE.kbd.cfg
@@ -121,7 +118,7 @@ QLocale localeFromXkbSymbol(const QString& xkbLayout) {
 }
 
 QLocale localeFromXkbName(const QString& xkbLayout) {
-    // This maps XKB layouts to locales of keyboard mappings that are shipped with Mixxx
+    // This maps XKB layouts to locales of keyboard mappings that are shipped with Muxxx
     static const QMap<QString, QLocale> xkbToLocaleMap = {
             {"Czech",
                     QLocale(QLocale::Czech,
@@ -236,7 +233,7 @@ QString getCurrentXkbLayoutName() {
 
 // Returns the locale of the current keyboard layout
 // On macOS and Windows QGuiApplication::inputMethod() is used straight away.
-// On Linux it first tries to via X11/XWayland. That works even if Mixxx itself
+// On Linux it first tries to via X11/XWayland. That works even if Muxxx itself
 // is running with Wayland. If XWayland is not installed it falls back to
 // dconf/xfconf-query and than QGuiApplication::inputMethod() which is equivalent
 // to "ibus engine". QGuiApplication::inputMethod() does not work with GNOME and XFCE
@@ -322,14 +319,14 @@ inline QLocale inputLocale() {
 
 } // anonymous namespace
 
-namespace mixxx {
+namespace muxxx {
 
 CoreServices::CoreServices(const CmdlineArgs& args, QApplication* pApp)
         : m_runtime_timer(QLatin1String("CoreServices::runtime")),
           m_cmdlineArgs(args),
           m_isInitialized(false) {
     m_runtime_timer.start();
-    mixxx::Time::start();
+    muxxx::Time::start();
     ScopedTimer t(QStringLiteral("CoreServices::CoreServices"));
     // All this here is running without without start up screen
     // Defer long initializations to CoreServices::initialize() which is
@@ -340,7 +337,7 @@ CoreServices::CoreServices(const CmdlineArgs& args, QApplication* pApp)
     if (m_cmdlineArgs.getStats()) {
         StatsManager::createInstance();
     }
-    mixxx::Translations::initializeTranslations(
+    muxxx::Translations::initializeTranslations(
             m_pSettingsManager->settings(), pApp, m_cmdlineArgs.getLocale());
     initializeKeyboard();
 }
@@ -401,7 +398,7 @@ void CoreServices::initializeSettings() {
     // and too early to log errors and give users advises in their system language.
     // Calling this from main.cpp before the QApplication is initialized may cause a crash
     // due to potential QMessageBox invocations within migrateOldSettings().
-    // Solution: Start Mixxx with default settings, migrate the preferences, and then restart
+    // Solution: Start Muxxx with default settings, migrate the preferences, and then restart
     // immediately.
     if (!m_cmdlineArgs.getSettingsPathSet()) {
         CmdlineArgs::Instance().setSettingsPath(Sandbox::migrateOldSettings());
@@ -419,12 +416,12 @@ void CoreServices::initializeSettings() {
             // folder remains unwritable. Show a clear error and exit.
             QMessageBox::critical(nullptr,
                     tr("Cannot access settings folder"),
-                    tr("Mixxx cannot access the settings folder:"
+                    tr("Muxxx cannot access the settings folder:"
                        "\n\n%1\n\n"
                        "You can either:\n\n"
                        "\u2022 Remove the --settings-path argument to use the "
                        "default location\n"
-                       "\u2022 Re-run Mixxx and select a valid folder when prompted\n\n"
+                       "\u2022 Re-run Muxxx and select a valid folder when prompted\n\n"
                        "Click OK to exit.")
                             .arg(settingsPath),
                     QMessageBox::Ok);
@@ -436,11 +433,11 @@ void CoreServices::initializeSettings() {
 }
 
 void CoreServices::initializeLogging() {
-    mixxx::LogFlags logFlags = mixxx::LogFlag::LogToFile;
+    muxxx::LogFlags logFlags = muxxx::LogFlag::LogToFile;
     if (m_cmdlineArgs.getDebugAssertBreak()) {
-        logFlags.setFlag(mixxx::LogFlag::DebugAssertBreak);
+        logFlags.setFlag(muxxx::LogFlag::DebugAssertBreak);
     }
-    mixxx::Logging::initialize(
+    muxxx::Logging::initialize(
             m_pSettingsManager->settings()->getSettingsPath(),
             m_cmdlineArgs.getLogLevel(),
             m_cmdlineArgs.getLogFlushLevel(),
@@ -472,7 +469,7 @@ void CoreServices::initialize() {
     FontUtils::initializeFonts(resourcePath); // takes a long time
 
     emit initializationProgressUpdate(10, tr("database"));
-    m_pDbConnectionPool = MixxxDb(pConfig).connectionPool();
+    m_pDbConnectionPool = MuxxxDb(pConfig).connectionPool();
     if (!m_pDbConnectionPool) {
         exit(-1);
     }
@@ -482,7 +479,7 @@ void CoreServices::initialize() {
         exit(-1);
     }
 
-    m_pControlIndicatorTimer = std::make_shared<mixxx::ControlIndicatorTimer>(this);
+    m_pControlIndicatorTimer = std::make_shared<muxxx::ControlIndicatorTimer>(this);
 
     auto pChannelHandleFactory = std::make_shared<ChannelHandleFactory>();
 
@@ -590,7 +587,7 @@ void CoreServices::initialize() {
 
     // Binding the PlayManager to the Library may already trigger
     // loading of tracks which requires that the GlobalTrackCache has
-    // been created. Otherwise Mixxx might hang when accessing
+    // been created. Otherwise Muxxx might hang when accessing
     // the uninitialized singleton instance!
     m_pPlayerManager->bindToLibrary(m_pLibrary.get());
 
@@ -606,44 +603,6 @@ void CoreServices::initialize() {
         // initially empty, we create that directory automatically.
         // Advanced users can still customize this directory in the settings.
         QString fd = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
-        QDir dir = fd;
-        if (!dir.exists()) {
-            dir.mkpath(".");
-        }
-#elif defined(Q_OS_ANDROID)
-        // if(QOperatingSystemVersion::current() <
-        // QOperatingSystemVersion(QOperatingSystemVersion::Android, 11)) {
-        //     qDebug() << "it is less then Android 11 - ALL FILES permission
-        //     isn't possible!";
-        // }
-        QString fd;
-        jboolean value = QJniObject::callStaticMethod<jboolean>(
-                "android/os/Environment", "isExternalStorageManager");
-        if (value == false) {
-            qDebug() << "requesting ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION";
-            QJniObject ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION =
-                    QJniObject::getStaticObjectField(
-                            "android/provider/Settings",
-                            "ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION",
-                            "Ljava/lang/String;");
-            QJniObject intent("android/content/Intent",
-                    "(Ljava/lang/String;)V",
-                    ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION.object());
-            QJniObject jniPath = QJniObject::fromString(
-                    QStringLiteral("package:%1").arg(ANDROID_PACKAGE_NAME));
-            QJniObject jniUri =
-                    QJniObject::callStaticObjectMethod("android/net/Uri",
-                            "parse",
-                            "(Ljava/lang/String;)Landroid/net/Uri;",
-                            jniPath.object<jstring>());
-            QJniObject jniResult = intent.callObjectMethod("setData",
-                    "(Landroid/net/Uri;)Landroid/content/Intent;",
-                    jniUri.object<jobject>());
-            QtAndroidPrivate::startActivity(intent, 0);
-        } else {
-            qDebug() << "Got ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION";
-        }
-        fd = "/storage/emulated/0/Music/";
         QDir dir = fd;
         if (!dir.exists()) {
             dir.mkpath(".");
@@ -688,7 +647,7 @@ void CoreServices::initialize() {
     // TODO: QSet<T>::fromList(const QList<T>&) is deprecated and should be
     // replaced with QSet<T>(list.begin(), list.end()).
     // However, the proposed alternative has just been introduced in Qt
-    // 5.14. Until the minimum required Qt version of Mixxx is increased,
+    // 5.14. Until the minimum required Qt version of Muxxx is increased,
     // we need a version check here
     QSet<QString> prev_plugins =
             QSet<QString>(prev_plugins_list.begin(), prev_plugins_list.end());
@@ -701,7 +660,7 @@ void CoreServices::initialize() {
     pConfig->set(ConfigKey("[Library]", "SupportedFileExtensions"),
             supportedFileSuffixes.join(","));
 
-    // Forward the scanner signal so MixxxMainWindow can display a summary popup.
+    // Forward the scanner signal so MuxxxMainWindow can display a summary popup.
     connect(m_pTrackCollectionManager.get(),
             &TrackCollectionManager::libraryScanSummary,
             this,
@@ -738,7 +697,7 @@ void CoreServices::initialize() {
 
     ControllerScriptEngineBase::registerPlayerManager(getPlayerManager());
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     initializeQMLSingletons();
 }
 
@@ -752,17 +711,17 @@ void CoreServices::initializeQMLSingletons() {
     // system, which would improve nothing, or we had to expose them as
     // singletons to that they can be accessed by components instantiated by
     // QML, which would also be suboptimal.
-    mixxx::qml::QmlEffectsManagerProxy::registerEffectsManager(getEffectsManager());
-    mixxx::qml::QmlApplicationProxy::registerUserSettings(getSettings());
-    mixxx::qml::QmlApplicationProxy::registerKeyboardEventFilter(getKeyboardEventFilter());
-    mixxx::qml::QmlApplicationProxy::registerVinylControlManager(
+    muxxx::qml::QmlEffectsManagerProxy::registerEffectsManager(getEffectsManager());
+    muxxx::qml::QmlApplicationProxy::registerUserSettings(getSettings());
+    muxxx::qml::QmlApplicationProxy::registerKeyboardEventFilter(getKeyboardEventFilter());
+    muxxx::qml::QmlApplicationProxy::registerVinylControlManager(
             getVinylControlManager().get());
-    mixxx::qml::QmlPlayerManagerProxy::registerPlayerManager(getPlayerManager());
-    mixxx::qml::QmlConfigProxy::registerUserSettings(getSettings());
-    mixxx::qml::QmlLibraryProxy::registerLibrary(getLibrary());
-    mixxx::qml::QmlLibraryProxy::registerKeyboardEventFilter(getKeyboardEventFilter());
-    mixxx::qml::QmlSoundManagerProxy::registerManager(getSoundManager());
-    mixxx::qml::QmlControllerManagerProxy::registerManager(
+    muxxx::qml::QmlPlayerManagerProxy::registerPlayerManager(getPlayerManager());
+    muxxx::qml::QmlConfigProxy::registerUserSettings(getSettings());
+    muxxx::qml::QmlLibraryProxy::registerLibrary(getLibrary());
+    muxxx::qml::QmlLibraryProxy::registerKeyboardEventFilter(getKeyboardEventFilter());
+    muxxx::qml::QmlSoundManagerProxy::registerManager(getSoundManager());
+    muxxx::qml::QmlControllerManagerProxy::registerManager(
             getControllerManager(),
             CmdlineArgs::Instance().getControllerPreviewScreens());
 
@@ -770,7 +729,7 @@ void CoreServices::initializeQMLSingletons() {
 
     // Qt Quick's native graphics backends are preferred on macOS and Windows.
     // Offscreen rendering for controller screens is currently implemented only
-    // on Linux and Android, so those platforms retain the established OpenGL
+    // on Linux, so that platform retains the established OpenGL
     // scene-graph backend used by the QML waveform renderers.
 #if !defined(Q_OS_MACOS) && !defined(Q_OS_WIN)
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
@@ -790,7 +749,7 @@ std::shared_ptr<ConfigObject<ConfigValueKbd>> CoreServices::getKeyboardConfig() 
 
 bool CoreServices::initializeDatabase() {
     kLogger.info() << "Connecting to database";
-    QSqlDatabase dbConnection = mixxx::DbConnectionPooled(m_pDbConnectionPool);
+    QSqlDatabase dbConnection = muxxx::DbConnectionPooled(m_pDbConnectionPool);
     if (!dbConnection.isOpen()) {
         QString settingsPath = m_pSettingsManager->settings()->getSettingsPath();
         QFileInfo settingsInfo(settingsPath);
@@ -807,13 +766,13 @@ bool CoreServices::initializeDatabase() {
                     "This may be caused by macOS sandbox restrictions "
                     "if you are using a custom --settings-path outside "
                     "the app container.\n\n"
-                    "Try running Mixxx without --settings-path, or "
-                    "grant Mixxx access to the folder when prompted.")
+                    "Try running Muxxx without --settings-path, or "
+                    "grant Muxxx access to the folder when prompted.")
                                   .arg(settingsPath);
         } else {
             errorDetail = tr(
                     "Unable to establish a database connection.\n"
-                    "Mixxx requires Qt with SQLite support. Please read "
+                    "Muxxx requires Qt with SQLite support. Please read "
                     "the Qt SQL driver documentation for information on how "
                     "to build it.");
         }
@@ -826,14 +785,14 @@ bool CoreServices::initializeDatabase() {
     }
 
     kLogger.info() << "Initializing or upgrading database schema";
-    return MixxxDb::initDatabaseSchema(dbConnection);
+    return MuxxxDb::initDatabaseSchema(dbConnection);
 }
 
 std::shared_ptr<QDialog> CoreServices::makeDlgPreferences(
         bool includeWaveformPreferences) const {
     // Note: We return here the base class pointer to make the coreservices.h usable
     // in test classes where header included from dlgpreferences.h are not accessible.
-    auto pSkinLoader = std::make_shared<mixxx::skin::SkinLoader>(getSettings());
+    auto pSkinLoader = std::make_shared<muxxx::skin::SkinLoader>(getSettings());
     std::shared_ptr<DlgPreferences> pDlgPreferences = std::make_shared<DlgPreferences>(
             getScreensaverManager(),
             pSkinLoader,
@@ -856,18 +815,18 @@ void CoreServices::finalize() {
     Timer t("CoreServices::~CoreServices");
     t.start();
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     // Delete all the QML singletons in order to prevent controller leaks
-    mixxx::qml::QmlEffectsManagerProxy::registerEffectsManager(nullptr);
-    mixxx::qml::QmlApplicationProxy::registerUserSettings(nullptr);
-    mixxx::qml::QmlApplicationProxy::registerKeyboardEventFilter(nullptr);
-    mixxx::qml::QmlApplicationProxy::registerVinylControlManager(nullptr);
-    mixxx::qml::QmlPlayerManagerProxy::registerPlayerManager(nullptr);
-    mixxx::qml::QmlConfigProxy::registerUserSettings(nullptr);
-    mixxx::qml::QmlLibraryProxy::registerLibrary(nullptr);
-    mixxx::qml::QmlLibraryProxy::registerKeyboardEventFilter(nullptr);
-    mixxx::qml::QmlSoundManagerProxy::registerManager(nullptr);
-    mixxx::qml::QmlControllerManagerProxy::registerManager(nullptr);
+    muxxx::qml::QmlEffectsManagerProxy::registerEffectsManager(nullptr);
+    muxxx::qml::QmlApplicationProxy::registerUserSettings(nullptr);
+    muxxx::qml::QmlApplicationProxy::registerKeyboardEventFilter(nullptr);
+    muxxx::qml::QmlApplicationProxy::registerVinylControlManager(nullptr);
+    muxxx::qml::QmlPlayerManagerProxy::registerPlayerManager(nullptr);
+    muxxx::qml::QmlConfigProxy::registerUserSettings(nullptr);
+    muxxx::qml::QmlLibraryProxy::registerLibrary(nullptr);
+    muxxx::qml::QmlLibraryProxy::registerKeyboardEventFilter(nullptr);
+    muxxx::qml::QmlSoundManagerProxy::registerManager(nullptr);
+    muxxx::qml::QmlControllerManagerProxy::registerManager(nullptr);
 
     ControllerScriptEngineBase::registerTrackCollectionManager(nullptr);
 #endif
@@ -962,4 +921,4 @@ void CoreServices::finalize() {
     t.elapsed(true);
 }
 
-} // namespace mixxx
+} // namespace muxxx

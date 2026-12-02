@@ -54,15 +54,15 @@ class InternalClock : public QObject, public Clock, public Syncable {
     double getBeatDistance() const override;
     void updateLeaderBeatDistance(double beatDistance) override;
 
-    mixxx::Bpm getBaseBpm() const override;
-    void updateLeaderBpm(mixxx::Bpm bpm) override;
+    muxxx::Bpm getBaseBpm() const override;
+    void updateLeaderBpm(muxxx::Bpm bpm) override;
     void notifyLeaderParamSource() override;
-    mixxx::Bpm getBpm() const override;
-    void updateInstantaneousBpm(mixxx::Bpm bpm) override;
-    void reinitLeaderParams(double beatDistance, mixxx::Bpm baseBpm, mixxx::Bpm bpm) override;
+    muxxx::Bpm getBpm() const override;
+    void updateInstantaneousBpm(muxxx::Bpm bpm) override;
+    void reinitLeaderParams(double beatDistance, muxxx::Bpm baseBpm, muxxx::Bpm bpm) override;
 
-    void onCallbackStart(mixxx::audio::SampleRate sampleRate, std::size_t bufferSize);
-    void onCallbackEnd(mixxx::audio::SampleRate sampleRate, std::size_t bufferSize);
+    void onCallbackStart(muxxx::audio::SampleRate sampleRate, std::size_t bufferSize);
+    void onCallbackEnd(muxxx::audio::SampleRate sampleRate, std::size_t bufferSize);
 
   private slots:
     void slotBpmChanged(double bpm);
@@ -70,7 +70,7 @@ class InternalClock : public QObject, public Clock, public Syncable {
     void slotSyncLeaderEnabledChangeRequest(double state);
 
   private:
-    void updateBeatLength(mixxx::audio::SampleRate sampleRate, mixxx::Bpm bpm);
+    void updateBeatLength(muxxx::audio::SampleRate sampleRate, muxxx::Bpm bpm);
 
     const QString m_group;
     SyncableListener* m_pEngineSync;
@@ -79,13 +79,13 @@ class InternalClock : public QObject, public Clock, public Syncable {
     QScopedPointer<ControlPushButton> m_pSyncLeaderEnabled;
     SyncMode m_mode;
 
-    mixxx::audio::SampleRate m_oldSampleRate;
-    mixxx::Bpm m_oldBpm;
+    muxxx::audio::SampleRate m_oldSampleRate;
+    muxxx::Bpm m_oldBpm;
 
     // This is the BPM value at unity adopted when sync is enabled.
     // It is used to relate the followers and must not change when
     // the bpm is adjusted to avoid sudden double/half rate changes.
-    mixxx::Bpm m_baseBpm;
+    muxxx::Bpm m_baseBpm;
 
     // The internal clock rate is stored in terms of samples per beat.
     // Fractional values are allowed.

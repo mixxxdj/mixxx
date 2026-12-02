@@ -16,7 +16,7 @@ extern "C" {
 #define VERBOSE_DEBUG_LOG false
 #endif
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -863,7 +863,7 @@ bool SoundSourceFFmpeg::initResampling(
     // tests in the EngineBufferE2ETest suite!! SoundSource decoding tests
     // are unaffected, because there we always compare two signals produced
     // by the same decoder instead of a decoded with a reference signal. As
-    // a workaround we decode the stream's channels as is and let Mixxx decide
+    // a workaround we decode the stream's channels as is and let Muxxx decide
     // how to handle this later.
     const auto resampledChannelCount =
             /*config.getSignalInfo().getChannelCount().isValid() ? config.getSignalInfo().getChannelCount() :*/ streamChannelCount;
@@ -882,7 +882,7 @@ bool SoundSourceFFmpeg::initResampling(
     // all the frame calculations while decoding use the frame information
     // from the underlying stream! We only need resampling for up-/downsampling
     // the channels and to transform the decoded audio data into the sample
-    // format that is used by Mixxx.
+    // format that is used by Muxxx.
     const auto streamSampleRate =
             audio::SampleRate(m_pavStream->codecpar->sample_rate);
     const auto resampledSampleRate = streamSampleRate;
@@ -1439,4 +1439,4 @@ ReadableSampleFrames SoundSourceFFmpeg::readSampleFramesClamped(
                     getSignalInfo().frames2samples(readableRange.length())));
 }
 
-} // namespace mixxx
+} // namespace muxxx

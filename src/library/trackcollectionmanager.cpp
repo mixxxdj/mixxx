@@ -14,11 +14,11 @@
 #include "util/db/dbconnectionpooled.h"
 #include "util/logger.h"
 
-using namespace mixxx::library::prefs;
+using namespace muxxx::library::prefs;
 
 namespace {
 
-const mixxx::Logger kLogger("TrackCollectionManager");
+const muxxx::Logger kLogger("TrackCollectionManager");
 
 inline
 parented_ptr<TrackCollection> createInternalTrackCollection(
@@ -36,12 +36,12 @@ parented_ptr<TrackCollection> createInternalTrackCollection(
 TrackCollectionManager::TrackCollectionManager(
         QObject* parent,
         UserSettingsPointer pConfig,
-        mixxx::DbConnectionPoolPtr pDbConnectionPool,
+        muxxx::DbConnectionPoolPtr pDbConnectionPool,
         deleteTrackFn_t /*only-needed-for-testing*/ deleteTrackForTestingFn)
     : QObject(parent),
       m_pConfig(pConfig),
       m_pInternalCollection(createInternalTrackCollection(this, pConfig, deleteTrackForTestingFn)) {
-    const QSqlDatabase dbConnection = mixxx::DbConnectionPooled(pDbConnectionPool);
+    const QSqlDatabase dbConnection = muxxx::DbConnectionPooled(pDbConnectionPool);
 
     // TODO(XXX): Add a checkbox in the library preferences for checking
     // and repairing the database on the next restart of the application.
@@ -380,14 +380,14 @@ ExportTrackMetadataResult TrackCollectionManager::exportTrackMetadataBeforeSavin
     return ExportTrackMetadataResult::Skipped;
 }
 
-DirectoryDAO::AddResult TrackCollectionManager::addDirectory(const mixxx::FileInfo& newDir) const {
+DirectoryDAO::AddResult TrackCollectionManager::addDirectory(const muxxx::FileInfo& newDir) const {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
 
     return m_pInternalCollection->addDirectory(newDir);
 }
 
 DirectoryDAO::RemoveResult TrackCollectionManager::removeDirectory(
-        const mixxx::FileInfo& oldDir) const {
+        const muxxx::FileInfo& oldDir) const {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
 
     return m_pInternalCollection->removeDirectory(oldDir);
@@ -622,7 +622,7 @@ TrackPointer TrackCollectionManager::getTrackByRef(
 }
 
 QList<TrackId> TrackCollectionManager::resolveTrackIds(
-        const QList<mixxx::FileInfo>& fileInfos,
+        const QList<muxxx::FileInfo>& fileInfos,
         QObject* pSource) const {
     return internalCollection()->resolveTrackIds(
             fileInfos,

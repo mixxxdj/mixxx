@@ -1,5 +1,5 @@
 /**
- * Mixxx controller mapping for a Behringer BCR2000 controller.
+ * Muxxx controller mapping for a Behringer BCR2000 controller.
  */
 
 /* Globally available objects are declared as variables to avoid linter errors */

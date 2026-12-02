@@ -8,7 +8,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("DirectoryDAO");
+const muxxx::Logger kLogger("DirectoryDAO");
 
 const QString kTable = QStringLiteral("directories");
 const QString kLocationColumn = QStringLiteral("directory");
@@ -45,7 +45,7 @@ void DirectoryDAO::repairDatabase(const QSqlDatabase& database) {
     }
 }
 
-QList<mixxx::FileInfo> DirectoryDAO::loadAllDirectories(
+QList<muxxx::FileInfo> DirectoryDAO::loadAllDirectories(
         bool skipInvalidOrMissing) const {
     DEBUG_ASSERT(m_database.isOpen());
     const auto statement =
@@ -60,12 +60,12 @@ QList<mixxx::FileInfo> DirectoryDAO::loadAllDirectories(
         return {};
     }
 
-    QList<mixxx::FileInfo> allDirs;
+    QList<muxxx::FileInfo> allDirs;
     const auto locationIndex = query.fieldIndex(kLocationColumn);
     while (query.next()) {
         const auto locationValue =
                 query.fieldValue(locationIndex).toString();
-        auto fileInfo = mixxx::FileInfo(locationValue);
+        auto fileInfo = muxxx::FileInfo(locationValue);
         if (skipInvalidOrMissing) {
             if (!fileInfo.exists() || !fileInfo.isDir()) {
                 kLogger.debug()
@@ -114,7 +114,7 @@ QList<DirectoryDAO::RootDirectoryInfo> DirectoryDAO::getRootDirectories() const 
 }
 
 DirectoryDAO::AddResult DirectoryDAO::addDirectory(
-        const mixxx::FileInfo& newDir) const {
+        const muxxx::FileInfo& newDir) const {
     DEBUG_ASSERT(m_database.isOpen());
     if (!newDir.exists() || !newDir.isDir()) {
         kLogger.warning()
@@ -132,7 +132,7 @@ DirectoryDAO::AddResult DirectoryDAO::addDirectory(
     }
     const auto newCanonicalLocation = newDir.canonicalLocation();
     DEBUG_ASSERT(!newCanonicalLocation.isEmpty());
-    QList<mixxx::FileInfo> obsoleteChildDirs;
+    QList<muxxx::FileInfo> obsoleteChildDirs;
     // Ignore invalid or missing directories in order to allow adding new dirs
     // while the list contains e.g. currently unmounted removable drives.
     // Worst that can happen is that we have orphan tracks in the database that
@@ -141,13 +141,13 @@ DirectoryDAO::AddResult DirectoryDAO::addDirectory(
     for (auto&& oldDir : loadAllDirectories(true /* ignore missing */)) {
         const auto oldCanonicalLocation = oldDir.canonicalLocation();
         DEBUG_ASSERT(!oldCanonicalLocation.isEmpty());
-        if (mixxx::FileInfo::isRootSubCanonicalLocation(
+        if (muxxx::FileInfo::isRootSubCanonicalLocation(
                     oldCanonicalLocation,
                     newCanonicalLocation)) {
             // New dir is a child of an existing dir, return
             return AddResult::AlreadyWatching;
         }
-        if (mixxx::FileInfo::isRootSubCanonicalLocation(
+        if (muxxx::FileInfo::isRootSubCanonicalLocation(
                     newCanonicalLocation,
                     oldCanonicalLocation)) {
             // New dir is the parent of an existing dir. Remove the child from
@@ -183,7 +183,7 @@ DirectoryDAO::AddResult DirectoryDAO::addDirectory(
 }
 
 DirectoryDAO::RemoveResult DirectoryDAO::removeDirectory(
-        const mixxx::FileInfo& oldDir) const {
+        const muxxx::FileInfo& oldDir) const {
     DEBUG_ASSERT(m_database.isOpen());
     const auto statement =
             QStringLiteral("DELETE FROM %1 WHERE %2=:location")
@@ -212,12 +212,12 @@ std::pair<DirectoryDAO::RelocateResult, QList<RelocatedTrack>> DirectoryDAO::rel
         const QString& oldDirectory,
         const QString& newDirectory) const {
     // Don't verify the old directory with
-    // DEBUG_ASSERT(oldDirectory == mixxx::FileInfo(oldDirectory).location());
+    // DEBUG_ASSERT(oldDirectory == muxxx::FileInfo(oldDirectory).location());
     // The path may have been set on another OS and therefore it will not have a
     //  valid location.
     // Just work with the QString; in case of an invalid path track relocation
     // will simply fail if the database query yields no results.
-    const mixxx::FileInfo newFileInfo(newDirectory);
+    const muxxx::FileInfo newFileInfo(newDirectory);
     DEBUG_ASSERT(newDirectory == newFileInfo.location());
 
     if (!newFileInfo.exists() || !newFileInfo.isDir()) {
@@ -248,10 +248,10 @@ std::pair<DirectoryDAO::RelocateResult, QList<RelocatedTrack>> DirectoryDAO::rel
         }
         const auto rootDirLocation = rootDir.canonicalLocation();
         DEBUG_ASSERT(!rootDirLocation.isEmpty());
-        if (mixxx::FileInfo::isRootSubCanonicalLocation(
+        if (muxxx::FileInfo::isRootSubCanonicalLocation(
                     rootDirLocation,
                     newFileInfo.canonicalLocation())) {
-            const mixxx::FileInfo oldFileInfo(oldDirectory);
+            const muxxx::FileInfo oldFileInfo(oldDirectory);
             const auto result = removeDirectory(oldFileInfo);
             if (result != DirectoryDAO::RemoveResult::Ok) {
                 kLogger.warning() << "could not relocate directory"
@@ -322,7 +322,7 @@ std::pair<DirectoryDAO::RelocateResult, QList<RelocatedTrack>> DirectoryDAO::rel
                 std::move(addedTrackRef)));
     }
 
-    // Also update information in the track_locations table. This is where mixxx
+    // Also update information in the track_locations table. This is where muxxx
     // gets the location information for a track.
     const auto relocateTracksStatement = QStringLiteral(
             "UPDATE track_locations SET location=:newloc, directory=:newdir WHERE id=:id");

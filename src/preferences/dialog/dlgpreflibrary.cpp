@@ -27,7 +27,7 @@ namespace {
 constexpr int kDefaultFuzzyRateRangePercent = 75;
 } // namespace
 
-using namespace mixxx::library::prefs;
+using namespace muxxx::library::prefs;
 
 DlgPrefLibrary::DlgPrefLibrary(
         QWidget* pParent,
@@ -63,7 +63,7 @@ DlgPrefLibrary::DlgPrefLibrary(
     connect(pushButton_open_settings_dir,
             &QPushButton::clicked,
             [settingsDir] {
-                mixxx::DesktopHelper::openUrl(QUrl::fromLocalFile(settingsDir));
+                muxxx::DesktopHelper::openUrl(QUrl::fromLocalFile(settingsDir));
             });
 
     // Set default direction as stored in config file
@@ -159,12 +159,12 @@ DlgPrefLibrary::DlgPrefLibrary(
     label_settingsManualLink->setText(coloredLinkString(
             m_pLinkColor,
             tr("See the manual for details"),
-            MIXXX_MANUAL_SETTINGS_DIRECTORY_URL));
+            MUXXX_MANUAL_SETTINGS_DIRECTORY_URL));
     // TODO It seems this isnot required anymore with Qt 6.2.3
     connect(label_settingsManualLink,
             &QLabel::linkActivated,
             [](const QString& url) {
-                mixxx::DesktopHelper::openUrl(url);
+                muxxx::DesktopHelper::openUrl(url);
             });
 
     // Add link to the track search documentation
@@ -172,11 +172,11 @@ DlgPrefLibrary::DlgPrefLibrary(
             label_searchBpmFuzzyRangeInfo->text() + QStringLiteral(" ") +
             coloredLinkString(m_pLinkColor,
                     QStringLiteral("(?)"),
-                    MIXXX_MANUAL_SETTINGS_DIRECTORY_URL));
+                    MUXXX_MANUAL_SETTINGS_DIRECTORY_URL));
     connect(label_searchBpmFuzzyRangeInfo,
             &QLabel::linkActivated,
             [](const QString& url) {
-                mixxx::DesktopHelper::openUrl(url);
+                muxxx::DesktopHelper::openUrl(url);
             });
 
     connect(checkBox_sync_track_metadata,
@@ -222,7 +222,7 @@ void DlgPrefLibrary::slotHide() {
 }
 
 QUrl DlgPrefLibrary::helpUrl() const {
-    return QUrl(MIXXX_MANUAL_LIBRARY_URL);
+    return QUrl(MUXXX_MANUAL_LIBRARY_URL);
 }
 
 void DlgPrefLibrary::populateDirList() {
@@ -243,7 +243,7 @@ void DlgPrefLibrary::populateDirList() {
         // will fail since the database has no tracks with constructed prefix.
         // Let's use QStrings for the roundtrip. The FileInfo is just for
         // validation and eventually adding the warning icon.
-        const mixxx::FileInfo fileInfo(rootDir);
+        const muxxx::FileInfo fileInfo(rootDir);
         if (!fileInfo.exists() || !fileInfo.isDir()) {
             pDirItem->setIcon(QIcon(kWarningIconPath));
             pDirItem->setToolTip(tr("Item is not a directory or directory is missing"));
@@ -452,7 +452,7 @@ void DlgPrefLibrary::slotUpdate() {
 
     const auto applyTrackColor =
             m_pConfig->getValue(
-                    mixxx::library::prefs::kApplyTrackColorConfigKey,
+                    muxxx::library::prefs::kApplyTrackColorConfigKey,
                     BaseTrackTableModel::kApplyTrackColorDefault);
     checkbox_track_color->setChecked(applyTrackColor);
 
@@ -502,12 +502,12 @@ void DlgPrefLibrary::slotRemoveDir() {
     removeMsgBox.setWindowTitle(tr("Confirm Directory Removal"));
 
     removeMsgBox.setText(tr(
-            "Mixxx will no longer watch this directory for new tracks. "
+            "Muxxx will no longer watch this directory for new tracks. "
             "What would you like to do with the tracks from this directory and "
             "subdirectories?"
             "<ul>"
             "<li>Hide all tracks from this directory and subdirectories.</li>"
-            "<li>Delete all metadata for these tracks from Mixxx permanently.</li>"
+            "<li>Delete all metadata for these tracks from Muxxx permanently.</li>"
             "<li>Leave the tracks unchanged in your library.</li>"
             "</ul>"
             "Hiding tracks saves their metadata in case you re-add them in the "
@@ -515,7 +515,7 @@ void DlgPrefLibrary::slotRemoveDir() {
     removeMsgBox.setInformativeText(tr(
             "Metadata means all track details (artist, title, playcount, etc.) as "
             "well as beatgrids, hotcues, and loops. This choice only affects the "
-            "Mixxx library. No files on disk will be changed or deleted."));
+            "Muxxx library. No files on disk will be changed or deleted."));
 
     QPushButton* cancelButton =
             removeMsgBox.addButton(QMessageBox::Cancel);
@@ -581,11 +581,11 @@ void DlgPrefLibrary::slotSeratoMetadataExportClicked(bool checked) {
         if (QMessageBox::warning(this,
                     QStringLiteral("Serato Metadata Export"),
                     QStringLiteral(
-                            "Exporting Serato Metadata from Mixxx is "
+                            "Exporting Serato Metadata from Muxxx is "
                             "experimental. There is no official documentation "
                             "of the format. Existing Serato Metadata might be "
                             "lost and files with Serato metadata written by "
-                            "Mixxx could potentially crash Serato DJ, "
+                            "Muxxx could potentially crash Serato DJ, "
                             "therefore caution is advised and backups are "
                             "recommended. Are you sure you want to enable this "
                             "option?"),
@@ -686,7 +686,7 @@ void DlgPrefLibrary::slotApply() {
     BaseTrackTableModel::setApplyTrackColor(
             checkbox_track_color->isChecked());
     m_pConfig->set(
-            mixxx::library::prefs::kApplyTrackColorConfigKey,
+            muxxx::library::prefs::kApplyTrackColorConfigKey,
             ConfigValue(checkbox_track_color->isChecked()));
 
     BaseTrackTableModel::setApplyPlayedTrackColor(
@@ -798,7 +798,7 @@ void DlgPrefLibrary::slotBpmColumnPrecisionChanged(int bpmPrecision) {
 void DlgPrefLibrary::slotSyncTrackMetadataToggled() {
     bool shouldSyncTrackMetadata = checkBox_sync_track_metadata->isChecked();
     if (isVisible() && shouldSyncTrackMetadata) {
-        mixxx::DlgTrackMetadataExport::showMessageBoxOncePerSession();
+        muxxx::DlgTrackMetadataExport::showMessageBoxOncePerSession();
     }
     setSeratoMetadataEnabled(shouldSyncTrackMetadata);
 }
@@ -866,6 +866,6 @@ void DlgPrefLibrary::slotDateFormatChanged(const QString& text) {
 }
 
 void DlgPrefLibrary::updateDateFormatPreview() {
-    const QString previewStr = mixxx::formatDate(QDate::currentDate(), m_dateFormat);
+    const QString previewStr = muxxx::formatDate(QDate::currentDate(), m_dateFormat);
     label_dateFormatPreview->setText(previewStr);
 }

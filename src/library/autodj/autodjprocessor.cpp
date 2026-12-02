@@ -9,7 +9,7 @@
 #include "util/math.h"
 
 namespace {
-const mixxx::Logger kLogger("AutoDJ");
+const muxxx::Logger kLogger("AutoDJ");
 const QString kPreferenceGroup = QStringLiteral("[Auto DJ]");
 const QString kControlGroup = QStringLiteral("[AutoDJ]");
 const char* kTransitionPreferenceName = "Transition";
@@ -165,7 +165,7 @@ AutoDJProcessor::AutoDJProcessor(
           m_fadeNow(ConfigKey(kControlGroup, QStringLiteral("fade_now"))),
           m_enabledAutoDJ(ConfigKey(kControlGroup, QStringLiteral("enabled"))) {
     m_pAutoDJTableModel = make_parented<PlaylistTableModel>(
-            this, pTrackCollectionManager, "mixxx.db.model.autodj");
+            this, pTrackCollectionManager, "muxxx.db.model.autodj");
     m_pAutoDJTableModel->selectPlaylist(iAutoDJPlaylistId);
     m_pAutoDJTableModel->select();
 
@@ -179,7 +179,7 @@ AutoDJProcessor::AutoDJProcessor(
             this,
             &AutoDJProcessor::controlAddRandomTrack);
     connect(&m_fadeNow, &ControlObject::valueChanged, this, &AutoDJProcessor::controlFadeNow);
-    m_enabledAutoDJ.setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_enabledAutoDJ.setButtonMode(muxxx::control::ButtonMode::Toggle);
     m_enabledAutoDJ.connectValueChangeRequest(this,
             &AutoDJProcessor::controlEnableChangeRequest);
 
@@ -203,7 +203,7 @@ AutoDJProcessor::AutoDJProcessor(
 void AutoDJProcessor::slotNumberOfDecksChanged(int decks) {
     m_decks.reserve(decks);
     // Add more decks if we have not all yet.
-    // Mixxx does not support reducing the number of deck
+    // Muxxx does not support reducing the number of deck
     for (int i = static_cast<int>(m_decks.size()); i < decks; ++i) {
         BaseTrackPlayer* pPlayer = m_pPlayerManager->getDeckBase(i);
         // Shouldn't be possible.
@@ -1221,9 +1221,9 @@ void AutoDJProcessor::playerOutroEndChanged(DeckAttributes* pAttributes, double 
 }
 
 double AutoDJProcessor::getIntroStartSecond(DeckAttributes* pDeck) {
-    const mixxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
-    const mixxx::audio::FramePos introStartPosition = pDeck->introStartPosition();
-    const mixxx::audio::FramePos introEndPosition = pDeck->introEndPosition();
+    const muxxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
+    const muxxx::audio::FramePos introStartPosition = pDeck->introStartPosition();
+    const muxxx::audio::FramePos introEndPosition = pDeck->introEndPosition();
     if (!introStartPosition.isValid() || introStartPosition > trackEndPosition) {
         double firstSoundSecond = getFirstSoundSecond(pDeck);
         if (!introEndPosition.isValid() || introEndPosition > trackEndPosition) {
@@ -1240,8 +1240,8 @@ double AutoDJProcessor::getIntroStartSecond(DeckAttributes* pDeck) {
 }
 
 double AutoDJProcessor::getIntroEndSecond(DeckAttributes* pDeck) {
-    const mixxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
-    const mixxx::audio::FramePos introEndPosition = pDeck->introEndPosition();
+    const muxxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
+    const muxxx::audio::FramePos introEndPosition = pDeck->introEndPosition();
     if (!introEndPosition.isValid() || introEndPosition > trackEndPosition) {
         // Assume a zero length intro if introEnd is not set.
         // The introStart is automatically placed by AnalyzerSilence, so use
@@ -1253,8 +1253,8 @@ double AutoDJProcessor::getIntroEndSecond(DeckAttributes* pDeck) {
 }
 
 double AutoDJProcessor::getOutroStartSecond(DeckAttributes* pDeck) {
-    const mixxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
-    const mixxx::audio::FramePos outroStartPosition = pDeck->outroStartPosition();
+    const muxxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
+    const muxxx::audio::FramePos outroStartPosition = pDeck->outroStartPosition();
     if (!outroStartPosition.isValid() || outroStartPosition > trackEndPosition) {
         // Assume a zero length outro if outroStart is not set.
         // The outroEnd is automatically placed by AnalyzerSilence, so use
@@ -1266,9 +1266,9 @@ double AutoDJProcessor::getOutroStartSecond(DeckAttributes* pDeck) {
 }
 
 double AutoDJProcessor::getOutroEndSecond(DeckAttributes* pDeck) {
-    const mixxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
-    const mixxx::audio::FramePos outroStartPosition = pDeck->outroStartPosition();
-    const mixxx::audio::FramePos outroEndPosition = pDeck->outroEndPosition();
+    const muxxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
+    const muxxx::audio::FramePos outroStartPosition = pDeck->outroStartPosition();
+    const muxxx::audio::FramePos outroEndPosition = pDeck->outroEndPosition();
     if (!outroEndPosition.isValid() || outroEndPosition > trackEndPosition) {
         double lastSoundSecond = getLastSoundSecond(pDeck);
         DEBUG_ASSERT(lastSoundSecond <= framePositionToSeconds(trackEndPosition, pDeck));
@@ -1299,11 +1299,11 @@ double AutoDJProcessor::getFirstSoundSecond(DeckAttributes* pDeck) {
         return 0.0;
     }
 
-    CuePointer pFromTrackN60dBSound = pTrack->findCueByType(mixxx::CueType::N60dBSound);
+    CuePointer pFromTrackN60dBSound = pTrack->findCueByType(muxxx::CueType::N60dBSound);
     if (pFromTrackN60dBSound) {
-        const mixxx::audio::FramePos firstSound = pFromTrackN60dBSound->getPosition();
+        const muxxx::audio::FramePos firstSound = pFromTrackN60dBSound->getPosition();
         if (firstSound.isValid()) {
-            const mixxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
+            const muxxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
             if (firstSound <= trackEndPosition) {
                 return framePositionToSeconds(firstSound, pDeck);
             } else {
@@ -1322,11 +1322,11 @@ double AutoDJProcessor::getLastSoundSecond(DeckAttributes* pDeck) {
         return 0.0;
     }
 
-    const mixxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
-    CuePointer pFromTrackN60dBSound = pTrack->findCueByType(mixxx::CueType::N60dBSound);
+    const muxxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
+    CuePointer pFromTrackN60dBSound = pTrack->findCueByType(muxxx::CueType::N60dBSound);
     if (pFromTrackN60dBSound && pFromTrackN60dBSound->getLengthFrames() > 0.0) {
-        const mixxx::audio::FramePos lastSound = pFromTrackN60dBSound->getEndPosition();
-        if (lastSound > mixxx::audio::FramePos(0.0)) {
+        const muxxx::audio::FramePos lastSound = pFromTrackN60dBSound->getEndPosition();
+        if (lastSound > muxxx::audio::FramePos(0.0)) {
             if (lastSound <= trackEndPosition) {
                 return framePositionToSeconds(lastSound, pDeck);
             } else {
@@ -1345,13 +1345,13 @@ double AutoDJProcessor::getEndSecond(DeckAttributes* pDeck) {
         return 0.0;
     }
 
-    mixxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
+    muxxx::audio::FramePos trackEndPosition = pDeck->trackEndPosition();
     return framePositionToSeconds(trackEndPosition, pDeck);
 }
 
 double AutoDJProcessor::framePositionToSeconds(
-        mixxx::audio::FramePos position, DeckAttributes* pDeck) {
-    mixxx::audio::SampleRate sampleRate = pDeck->sampleRate();
+        muxxx::audio::FramePos position, DeckAttributes* pDeck) {
+    muxxx::audio::SampleRate sampleRate = pDeck->sampleRate();
     if (!sampleRate.isValid() || !position.isValid()) {
         return 0.0;
     }

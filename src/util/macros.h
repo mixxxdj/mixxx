@@ -18,7 +18,7 @@
 //
 // The ptrName() function is overloaded for both mutable and
 // immutable access by a pointer.
-#define MIXXX_DECL_PROPERTY(TYPE, NAME, CAP_NAME)                       \
+#define MUXXX_DECL_PROPERTY(TYPE, NAME, CAP_NAME)                       \
   public:                                                               \
     template<typename T>                                                \
     typename std::enable_if<(std::is_fundamental<TYPE>::value ||        \

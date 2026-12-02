@@ -1,12 +1,12 @@
 // DJControl_Inpulse_500_script.js
 //
 // ***************************************************************************
-// * Mixxx mapping script file for the Hercules DJControl Inpulse 500.
+// * Muxxx mapping script file for the Hercules DJControl Inpulse 500.
 // * Authors: Ev3nt1ne, DJ Phatso, resetreboot
 // *    contributions by Kerrick Staley, Bentheshrubber, ThatOneRuffian
 //
 //  Version 1.6c: (August 2023) resetreboot
-//  * Requires Mixxx >= 2.3.4
+//  * Requires Muxxx >= 2.3.4
 //  * Volume meters follow correctly the selected channel
 //  * Use the full 14 bits for knobs for more precision
 //  * Add effects to the PAD 7 mode
@@ -73,7 +73,7 @@ var DJCi500 = {}; // eslint-disable-line
 //                       USER OPTIONS                        //
 ///////////////////////////////////////////////////////////////
 
-// If you are spinning your set list and you have your Mixxx window out
+// If you are spinning your set list and you have your Muxxx window out
 // of focus and you want to be able to use the browser knob to traverse
 // the current crate or playlist, set to true. Especially useful to spin
 // when using Twitch, VRChat or Second Life
@@ -140,7 +140,7 @@ DJCi500.slicerLoopBeat8 = [0, 0, 0, 0];
 // Master VU Meter callbacks
 DJCi500.vuMeterUpdateMaster = function(value, _group, control) {
     // Reserve the red led for peak indicator, this will in turn, make
-    // the display more similar (I hope) to what Mixxx VU shows
+    // the display more similar (I hope) to what Muxxx VU shows
     value = script.absoluteLinInverse(value, 0.0, 1.0, 0, 124);
     const ctrl = (control === "vu_meter_left") ? 0x40 : 0x41;
     midi.sendShortMsg(0xB0, ctrl, value);
@@ -165,7 +165,7 @@ DJCi500.vuMeterPeakRightMaster = function(value, _group, _control) {
 // Deck VU Meter callbacks
 DJCi500.vuMeterUpdateDeck = function(value, group) {
     // Reserve the red led for peak indicator, this will in turn, make
-    // the display more similar (I hope) to what Mixxx VU shows
+    // the display more similar (I hope) to what Muxxx VU shows
     value = script.absoluteLinInverse(value, 0.0, 1.0, 0, 125);
     if (DJCi500.deckA.currentDeck === group) {
         midi.sendShortMsg(0xB1, 0x40, value);
@@ -971,7 +971,7 @@ DJCi500.Deck = function(deckNumbers, midiChannel) {
         });
     };
 
-    // As per Mixxx wiki, set the group properties
+    // As per Muxxx wiki, set the group properties
     this.reconnectComponents(function(c) {
         if (c.group === undefined) {
             c.group = this.currentDeck;
@@ -1054,7 +1054,7 @@ DJCi500.init = function() {
     //script.bindConnections('[Channel1]', controlsToFunctions, true);
 
     // Ask the controller to send all current knob/slider values over MIDI, which will update
-    // the corresponding GUI controls in MIXXX.
+    // the corresponding GUI controls in MUXXX.
     midi.sendShortMsg(0xB0, 0x7F, 0x7F);
 
     // Turn on lights:
@@ -1157,7 +1157,7 @@ DJCi500.crossfader = function(channel, control, value, status, group) {
     }
 };
 
-// Browser button. We move it to a custom JS function to avoid having to focus the Mixxx window for it to respond
+// Browser button. We move it to a custom JS function to avoid having to focus the Muxxx window for it to respond
 DJCi500.moveLibrary = function(channel, control, value, _status, _group) {
     if (value > 0x3F) {
         if (DJCi500.browserOffFocusMode) {
@@ -1467,7 +1467,7 @@ DJCi500.slicerButtonFunc = function(channel, control, value, status, group) {
 
         engine.setValue(group, "slip_enabled", true);
 
-        // Because of Mixxx beatjump implementation, we need to deactivate the loop before jumping
+        // Because of Muxxx beatjump implementation, we need to deactivate the loop before jumping
         // also there is no "lopp_deactivate" and loop_activate false does not work.
         if (loopEnabled) {
             engine.setValue(group, "reloop_toggle", true);

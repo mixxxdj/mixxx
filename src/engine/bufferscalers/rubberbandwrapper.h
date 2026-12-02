@@ -24,8 +24,8 @@ class RubberBandWrapper {
 
     // The following method are helper function and do not wrap any RubberBand calls
     void clear();
-    void setup(mixxx::audio::SampleRate sampleRate,
-            mixxx::audio::ChannelCount chCount,
+    void setup(muxxx::audio::SampleRate sampleRate,
+            muxxx::audio::ChannelCount chCount,
             const RubberBand::RubberBandStretcher::Options& opt);
     bool isValid() const;
 
@@ -34,5 +34,5 @@ class RubberBandWrapper {
     std::vector<std::unique_ptr<RubberBandTask>> m_pInstances;
     // Number of channel used for each instance. This may vary whether the track
     // is a stereo track or a stem track
-    mixxx::audio::ChannelCount m_channelPerWorker;
+    muxxx::audio::ChannelCount m_channelPerWorker;
 };

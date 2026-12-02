@@ -20,7 +20,7 @@ constexpr double kMaxLfoBeats = 32.0;
 } // anonymous namespace
 
 struct FlangerGroupState : public EffectState {
-    FlangerGroupState(const mixxx::EngineParameters& engineParameters)
+    FlangerGroupState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters),
               delayPos(0),
               lfoFrames(0),
@@ -60,7 +60,7 @@ class FlangerEffect : public EffectProcessorImpl<FlangerGroupState> {
             FlangerGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

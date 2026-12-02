@@ -231,7 +231,7 @@ void EncoderMp3::initStream() {
             headerPad.size());
 }
 
-int EncoderMp3::initEncoder(mixxx::audio::SampleRate sampleRate,
+int EncoderMp3::initEncoder(muxxx::audio::SampleRate sampleRate,
         QString* pUserErrorMessage) {
     unsigned long samplerate_in = sampleRate;
     // samplerate_out 0 means "let LAME pick the appropriate one"

@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../LateNightTheme"
 
 Item {
@@ -8,7 +8,7 @@ Item {
 
     required property string group
 
-    readonly property var deckPlayer: Mixxx.PlayerManager.getPlayer(root.group)
+    readonly property var deckPlayer: Muxxx.PlayerManager.getPlayer(root.group)
     readonly property var currentTrack: deckPlayer?.currentTrack
 
     readonly property bool isDeck12: root.group === "[Channel1]" || root.group === "[Channel2]"
@@ -18,7 +18,7 @@ Item {
     implicitWidth: 76
     implicitHeight: 63
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: bpmLockControl
         group: root.group
         key: "bpmlock"

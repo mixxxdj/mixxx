@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 
 Item {
@@ -7,7 +7,7 @@ Item {
     required property string controlKey
     property var dragImage: null
     required property Item dragItem
-    required property Mixxx.EffectSlotProxy effectSlot
+    required property Muxxx.EffectSlotProxy effectSlot
     readonly property int parameterSlotNumber: {
         const slotNumber = parseInt(root.controlKey.replace(/\D/g, ""));
         return Number.isNaN(slotNumber) ? -1 : slotNumber - 1;
@@ -15,14 +15,14 @@ Item {
     required property int parameterType
     property EffectParameterReorderModel previewModel: null
     property EffectParameterReorderModel reorderModel: null
-    property Mixxx.EffectSlotProxy swapDestination: null
+    property Muxxx.EffectSlotProxy swapDestination: null
 
     function draggedParameter(drag) {
         if (!root.effectSlot.loaded || !drag.hasText) {
             return null;
         }
         const payload = drag.text.split(/\r?\n/);
-        if (payload.length !== 3 || !/^Mixxx effect parameter [01]$/.test(payload[0]) || payload[1] !== root.effectSlot.uniqueEffectId || !/^\d+$/.test(payload[2])) {
+        if (payload.length !== 3 || !/^Muxxx effect parameter [01]$/.test(payload[0]) || payload[1] !== root.effectSlot.uniqueEffectId || !/^\d+$/.test(payload[2])) {
             return null;
         }
         const slotNumber = Number(payload[2]);
@@ -36,7 +36,7 @@ Item {
     Drag.dragType: Drag.Automatic
     Drag.imageSource: root.dragImage ? root.dragImage.url : ""
     Drag.mimeData: ({
-            "text/plain": "Mixxx effect parameter " + root.parameterType + "\n" + root.effectSlot.uniqueEffectId + "\n" + root.parameterSlotNumber
+            "text/plain": "Muxxx effect parameter " + root.parameterType + "\n" + root.effectSlot.uniqueEffectId + "\n" + root.parameterSlotNumber
         })
     Drag.proposedAction: Qt.MoveAction
     Drag.source: root

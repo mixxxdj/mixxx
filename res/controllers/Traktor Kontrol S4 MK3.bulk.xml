@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset mixxxVersion="2.4.0" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.4.0" schemaVersion="1">
      <info>
         <name>Traktor Kontrol S4 MK3 (Screens)</name>
         <author>A. Colombier</author>
@@ -472,7 +472,7 @@
             </group>
 
             <!--
-            // NOTE the following setting are currently unused due to the lack of QML support for Mixxx library
+            // NOTE the following setting are currently unused due to the lack of QML support for Muxxx library
             <row>
                 <option
                     variable="enableBrowserMode"
@@ -633,4 +633,4 @@
             <library path="TraktorKontrolS4MK3Screens" />
         </qmllibraries>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

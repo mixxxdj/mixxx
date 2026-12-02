@@ -16,7 +16,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("Track");
+const muxxx::Logger kLogger("Track");
 
 constexpr bool kLogStats = false;
 
@@ -53,14 +53,14 @@ inline bool compareAndSet(gsl::not_null<T*> pField, T&& value) {
     }
 }
 
-inline mixxx::Bpm getBeatsPointerBpm(
-        const mixxx::BeatsPointer& pBeats, double durationSecs) {
+inline muxxx::Bpm getBeatsPointerBpm(
+        const muxxx::BeatsPointer& pBeats, double durationSecs) {
     if (!pBeats) {
-        return mixxx::Bpm{};
+        return muxxx::Bpm{};
     }
 
-    const auto trackEndPosition = mixxx::audio::FramePos{durationSecs * pBeats->getSampleRate()};
-    return pBeats->getBpmInRange(mixxx::audio::kStartFramePos, trackEndPosition);
+    const auto trackEndPosition = muxxx::audio::FramePos{durationSecs * pBeats->getSampleRate()};
+    return pBeats->getBpmInRange(muxxx::audio::kStartFramePos, trackEndPosition);
 }
 
 constexpr int kMaxBeatsUndoStack = 10;
@@ -83,14 +83,14 @@ SyncTrackMetadataParams SyncTrackMetadataParams::readFromUserSettings(
     return SyncTrackMetadataParams{
             .resetMissingTagMetadataOnImport =
                     userSettings.getValue<bool>(
-                            mixxx::library::prefs::kResetMissingTagMetadataOnImportConfigKey),
+                            muxxx::library::prefs::kResetMissingTagMetadataOnImportConfigKey),
             .syncSeratoMetadata = userSettings.getValue<bool>(
-                    mixxx::library::prefs::kSyncSeratoMetadataConfigKey),
+                    muxxx::library::prefs::kSyncSeratoMetadataConfigKey),
     };
 }
 
 Track::Track(
-        mixxx::FileAccess fileAccess,
+        muxxx::FileAccess fileAccess,
         TrackId trackId)
         : m_qMutex(QRecursiveMutex()),
           m_fileAccess(std::move(fileAccess)),
@@ -134,7 +134,7 @@ Track::~Track() {
 
 //static
 TrackPointer Track::newTemporary(
-        mixxx::FileAccess fileAccess) {
+        muxxx::FileAccess fileAccess) {
     return std::make_shared<Track>(
             std::move(fileAccess));
 }
@@ -144,12 +144,12 @@ TrackPointer Track::newDummy(
         const QString& filePath,
         TrackId trackId) {
     return std::make_shared<Track>(
-            mixxx::FileAccess(mixxx::FileInfo(filePath)),
+            muxxx::FileAccess(muxxx::FileInfo(filePath)),
             trackId);
 }
 
 void Track::relocate(
-        mixxx::FileAccess fileAccess) {
+        muxxx::FileAccess fileAccess) {
     const auto locked = QMutexLocker(&m_qMutex);
     m_fileAccess = std::move(fileAccess);
     // The track does not need to be marked as dirty,
@@ -158,14 +158,14 @@ void Track::relocate(
 }
 
 void Track::replaceMetadataFromSource(
-        mixxx::TrackMetadata importedMetadata,
+        muxxx::TrackMetadata importedMetadata,
         const QDateTime& sourceSynchronizedAt) {
     // Information stored in Serato tags is imported separately after
     // importing the metadata (see below). The Serato tags BLOB itself
     // is updated together with the metadata.
     auto pSeratoBeatsImporter = importedMetadata.getTrackInfo().getSeratoTags().importBeats();
     const bool seratoBpmLocked = importedMetadata.getTrackInfo().getSeratoTags().isBpmLocked();
-    std::unique_ptr<mixxx::CueInfoImporter> pSeratoCuesImporter =
+    std::unique_ptr<muxxx::CueInfoImporter> pSeratoCuesImporter =
             importedMetadata.getTrackInfo()
                     .getSeratoTags()
                     .createCueInfoImporter();
@@ -211,8 +211,8 @@ void Track::replaceMetadataFromSource(
 
         auto keysModified = false;
         const Keys newKeys = KeyFactory::makeBasicKeysKeepText(
-                importedKeyText, mixxx::track::io::key::FILE_METADATA);
-        if (newKeys.getGlobalKey() != mixxx::track::io::key::INVALID &&
+                importedKeyText, muxxx::track::io::key::FILE_METADATA);
+        if (newKeys.getGlobalKey() != muxxx::track::io::key::INVALID &&
                 m_record.getMetadata().getTrackInfo().getKeyText() != importedKeyText) {
             // Only update the current key with a valid value. Otherwise preserve
             // the existing value.
@@ -222,7 +222,7 @@ void Track::replaceMetadataFromSource(
         modified |= keysModified;
 
         // Import track color from Serato tags if available
-        const std::optional<mixxx::RgbColor::optional_t> newColor =
+        const std::optional<muxxx::RgbColor::optional_t> newColor =
                 m_record.getMetadata()
                         .getTrackInfo()
                         .getSeratoTags()
@@ -268,7 +268,7 @@ void Track::replaceMetadataFromSource(
 }
 
 bool Track::mergeExtraMetadataFromSource(
-        const mixxx::TrackMetadata& importedMetadata) {
+        const muxxx::TrackMetadata& importedMetadata) {
     auto locked = QMutexLocker(&m_qMutex);
     if (!m_record.mergeExtraMetadataFromSource(importedMetadata)) {
         // Not modified
@@ -280,8 +280,8 @@ bool Track::mergeExtraMetadataFromSource(
     return true;
 }
 
-mixxx::TrackMetadata Track::getMetadata(
-        mixxx::TrackRecord::SourceSyncStatus* pSourceSyncStatus) const {
+muxxx::TrackMetadata Track::getMetadata(
+        muxxx::TrackRecord::SourceSyncStatus* pSourceSyncStatus) const {
     const auto locked = QMutexLocker(&m_qMutex);
     if (pSourceSyncStatus) {
         *pSourceSyncStatus =
@@ -290,7 +290,7 @@ mixxx::TrackMetadata Track::getMetadata(
     return m_record.getMetadata();
 }
 
-mixxx::TrackRecord Track::getRecord(
+muxxx::TrackRecord Track::getRecord(
         bool* pDirty) const {
     const auto locked = QMutexLocker(&m_qMutex);
     if (pDirty) {
@@ -300,8 +300,8 @@ mixxx::TrackRecord Track::getRecord(
 }
 
 bool Track::replaceRecord(
-        mixxx::TrackRecord newRecord,
-        mixxx::BeatsPointer pOptionalBeats) {
+        muxxx::TrackRecord newRecord,
+        muxxx::BeatsPointer pOptionalBeats) {
     const auto newReplayGain = newRecord.getMetadata().getTrackInfo().getReplayGain();
     const auto newColor = newRecord.getColor();
     const auto newRating = newRecord.getRating();
@@ -360,12 +360,12 @@ bool Track::replaceRecord(
     return true;
 }
 
-mixxx::ReplayGain Track::getReplayGain() const {
+muxxx::ReplayGain Track::getReplayGain() const {
     const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getTrackInfo().getReplayGain();
 }
 
-void Track::setReplayGain(const mixxx::ReplayGain& replayGain) {
+void Track::setReplayGain(const muxxx::ReplayGain& replayGain) {
     auto locked = QMutexLocker(&m_qMutex);
     if (compareAndSet(m_record.refMetadata().refTrackInfo().ptrReplayGain(), replayGain)) {
         markDirtyAndUnlock(&locked);
@@ -375,7 +375,7 @@ void Track::setReplayGain(const mixxx::ReplayGain& replayGain) {
 
 void Track::adjustReplayGainFromPregain(double gain, const QString& requestingPlayerGroup) {
     auto locked = QMutexLocker(&m_qMutex);
-    mixxx::ReplayGain replayGain = m_record.getMetadata().getTrackInfo().getReplayGain();
+    muxxx::ReplayGain replayGain = m_record.getMetadata().getTrackInfo().getReplayGain();
     replayGain.setRatio(gain * replayGain.getRatio());
     if (compareAndSet(m_record.refMetadata().refTrackInfo().ptrReplayGain(), replayGain)) {
         markDirtyAndUnlock(&locked);
@@ -383,14 +383,14 @@ void Track::adjustReplayGainFromPregain(double gain, const QString& requestingPl
     }
 }
 
-mixxx::Bpm Track::getBpmWhileLocked() const {
+muxxx::Bpm Track::getBpmWhileLocked() const {
     // BPM values must be synchronized at all times!
     DEBUG_ASSERT(m_record.getMetadata().getTrackInfo().getBpm() ==
             getBeatsPointerBpm(m_pBeats, getDuration()));
     return m_record.getMetadata().getTrackInfo().getBpm();
 }
 
-bool Track::trySetBpmWhileLocked(mixxx::Bpm bpm) {
+bool Track::trySetBpmWhileLocked(muxxx::Bpm bpm) {
     if (!bpm.isValid()) {
         // If the user sets the BPM to an invalid value, we assume
         // they want to clear the beatgrid.
@@ -411,11 +411,11 @@ bool Track::trySetBpmWhileLocked(mixxx::Bpm bpm) {
             return false;
         }
         // No beat grid available -> create and initialize
-        mixxx::audio::FramePos cuePosition = m_record.getMainCuePosition();
+        muxxx::audio::FramePos cuePosition = m_record.getMainCuePosition();
         if (!cuePosition.isValid()) {
-            cuePosition = mixxx::audio::kStartFramePos;
+            cuePosition = muxxx::audio::kStartFramePos;
         }
-        auto pBeats = mixxx::Beats::fromConstTempo(getSampleRate(),
+        auto pBeats = muxxx::Beats::fromConstTempo(getSampleRate(),
                 cuePosition,
                 bpm);
         return trySetBeatsWhileLocked(pBeats);
@@ -435,11 +435,11 @@ bool Track::trySetBpmWhileLocked(mixxx::Bpm bpm) {
 
 double Track::getBpm() const {
     const auto locked = QMutexLocker(&m_qMutex);
-    const mixxx::Bpm bpm = getBpmWhileLocked();
-    return bpm.isValid() ? bpm.value() : mixxx::Bpm::kValueUndefined;
+    const muxxx::Bpm bpm = getBpmWhileLocked();
+    return bpm.isValid() ? bpm.value() : muxxx::Bpm::kValueUndefined;
 }
 
-bool Track::trySetBpm(mixxx::Bpm bpm) {
+bool Track::trySetBpm(muxxx::Bpm bpm) {
     auto locked = QMutexLocker(&m_qMutex);
     if (!trySetBpmWhileLocked(bpm)) {
         return false;
@@ -448,12 +448,12 @@ bool Track::trySetBpm(mixxx::Bpm bpm) {
     return true;
 }
 
-bool Track::trySetBeats(mixxx::BeatsPointer pBeats) {
+bool Track::trySetBeats(muxxx::BeatsPointer pBeats) {
     auto locked = QMutexLocker(&m_qMutex);
     return trySetBeatsMarkDirtyAndUnlock(&locked, pBeats, false);
 }
 
-bool Track::setBeatsWhileLocked(mixxx::BeatsPointer pBeats) {
+bool Track::setBeatsWhileLocked(muxxx::BeatsPointer pBeats) {
     if (m_pBeats == pBeats) {
         return false;
     }
@@ -467,8 +467,8 @@ bool Track::setBeatsWhileLocked(mixxx::BeatsPointer pBeats) {
 
         // If changes done in quick succession, e.g. quick beats_translate_later,
         // we only store the beats from before the first quick action.
-        mixxx::Duration elapsed = m_beatChangeTimer.restart();
-        if (elapsed > mixxx::Duration::fromMillis(kQuickBeatChangeDeltaMillis)) {
+        muxxx::Duration elapsed = m_beatChangeTimer.restart();
+        if (elapsed > muxxx::Duration::fromMillis(kQuickBeatChangeDeltaMillis)) {
             m_pBeatsUndoStack.push(m_pBeats);
         }
     }
@@ -479,7 +479,7 @@ bool Track::setBeatsWhileLocked(mixxx::BeatsPointer pBeats) {
 }
 
 bool Track::trySetBeatsWhileLocked(
-        mixxx::BeatsPointer pBeats,
+        muxxx::BeatsPointer pBeats,
         bool lockBpmAfterSet) {
     if (m_record.getBpmLocked()) {
         // The BPM is locked, so the beatgrid must not be changed - regardless
@@ -500,7 +500,7 @@ bool Track::trySetBeatsWhileLocked(
 
 bool Track::trySetBeatsMarkDirtyAndUnlock(
         QMutexLocker<QRecursiveMutex>* pLock,
-        mixxx::BeatsPointer pBeats,
+        muxxx::BeatsPointer pBeats,
         bool lockBpmAfterSet) {
     DEBUG_ASSERT(pLock);
 
@@ -512,7 +512,7 @@ bool Track::trySetBeatsMarkDirtyAndUnlock(
     return true;
 }
 
-mixxx::BeatsPointer Track::getBeats() const {
+muxxx::BeatsPointer Track::getBeats() const {
     const auto locked = QMutexLocker(&m_qMutex);
     return m_pBeats;
 }
@@ -564,7 +564,7 @@ void Track::emitChangedSignalsForAllMetadata() {
 bool Track::checkSourceSynchronized() const {
     const auto locked = QMutexLocker(&m_qMutex);
     return m_record.checkSourceSyncStatus(m_fileAccess.info()) ==
-            mixxx::TrackRecord::SourceSyncStatus::Synchronized;
+            muxxx::TrackRecord::SourceSyncStatus::Synchronized;
 }
 
 void Track::setSourceSynchronizedAt(const QDateTime& sourceSynchronizedAt) {
@@ -616,11 +616,11 @@ void Track::setDateAdded(const QDateTime& dateAdded) {
     m_record.setDateAdded(dateAdded);
 }
 
-void Track::setDuration(mixxx::Duration duration) {
+void Track::setDuration(muxxx::Duration duration) {
     auto locked = QMutexLocker(&m_qMutex);
     // TODO: Move checks into TrackRecord
     VERIFY_OR_DEBUG_ASSERT(!m_record.getStreamInfoFromSource() ||
-            m_record.getStreamInfoFromSource()->getDuration() <= mixxx::Duration::empty() ||
+            m_record.getStreamInfoFromSource()->getDuration() <= muxxx::Duration::empty() ||
             m_record.getStreamInfoFromSource()->getDuration() == duration) {
         kLogger.warning()
                 << "Cannot override stream duration:"
@@ -638,7 +638,7 @@ void Track::setDuration(mixxx::Duration duration) {
 }
 
 void Track::setDuration(double duration) {
-    setDuration(mixxx::Duration::fromSeconds(duration));
+    setDuration(muxxx::Duration::fromSeconds(duration));
 }
 
 double Track::getDuration() const {
@@ -652,7 +652,7 @@ int Track::getDurationSecondsInt() const {
 }
 
 QString Track::getDurationText(
-        mixxx::Duration::Precision precision) const {
+        muxxx::Duration::Precision precision) const {
     const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getDurationText(precision);
 }
@@ -818,12 +818,12 @@ void Track::updatePlayedStatusKeepPlayCount(bool bPlayed) {
     }
 }
 
-mixxx::RgbColor::optional_t Track::getColor() const {
+muxxx::RgbColor::optional_t Track::getColor() const {
     const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getColor();
 }
 
-void Track::setColor(const mixxx::RgbColor::optional_t& color) {
+void Track::setColor(const muxxx::RgbColor::optional_t& color) {
     auto locked = QMutexLocker(&m_qMutex);
     if (compareAndSet(m_record.ptrColor(), color)) {
         markDirtyAndUnlock(&locked);
@@ -858,12 +858,12 @@ QString Track::setType(const QString& newType) {
     return oldType;
 }
 
-mixxx::audio::SampleRate Track::getSampleRate() const {
+muxxx::audio::SampleRate Track::getSampleRate() const {
     const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getStreamInfo().getSignalInfo().getSampleRate();
 }
 
-mixxx::audio::ChannelCount Track::getChannels() const {
+muxxx::audio::ChannelCount Track::getChannels() const {
     const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getStreamInfo().getSignalInfo().getChannelCount();
 }
@@ -880,7 +880,7 @@ QString Track::getBitrateText() const {
 
 void Track::setBitrate(int iBitrate) {
     auto locked = QMutexLocker(&m_qMutex);
-    const mixxx::audio::Bitrate bitrate(iBitrate);
+    const muxxx::audio::Bitrate bitrate(iBitrate);
     // TODO: Move checks into TrackRecord
     VERIFY_OR_DEBUG_ASSERT(!m_record.getStreamInfoFromSource() ||
             !m_record.getStreamInfoFromSource()->getBitrate().isValid() ||
@@ -957,7 +957,7 @@ void Track::setWaveformSummary(ConstWaveformPointer pWaveform) {
     emit waveformSummaryUpdated();
 }
 
-void Track::setMainCuePosition(mixxx::audio::FramePos position) {
+void Track::setMainCuePosition(muxxx::audio::FramePos position) {
     auto locked = QMutexLocker(&m_qMutex);
 
     if (!compareAndSet(m_record.ptrMainCuePosition(), position)) {
@@ -966,17 +966,17 @@ void Track::setMainCuePosition(mixxx::audio::FramePos position) {
     }
 
     // Store the cue point as main cue
-    CuePointer pMainCue = findCueByType(mixxx::CueType::MainCue);
+    CuePointer pMainCue = findCueByType(muxxx::CueType::MainCue);
     if (position.isValid()) {
         if (pMainCue) {
             pMainCue->setStartPosition(position);
         } else {
             pMainCue = CuePointer(new Cue(
-                    mixxx::CueType::MainCue,
+                    muxxx::CueType::MainCue,
                     Cue::kNoHotCue,
                     position,
-                    mixxx::audio::kInvalidFramePos,
-                    mixxx::PredefinedColorPalettes::kDefaultCueColor));
+                    muxxx::audio::kInvalidFramePos,
+                    muxxx::PredefinedColorPalettes::kDefaultCueColor));
             // While this method could be called from any thread,
             // associated Cue objects should always live on the
             // same thread as their host, namely this->thread().
@@ -1023,16 +1023,16 @@ void Track::setHotcueIndicesSortedByPosition(HotcueSortMode sortMode) {
     // Sorting must not swallow any of them, hence we must not use a
     // position -> index hash map like QHash<FramePos, int>
     struct HotcueAndPosition {
-        mixxx::audio::FramePos position;
+        muxxx::audio::FramePos position;
         CuePointer pCue;
     };
     QList<HotcueAndPosition> hotcues;
     hotcues.reserve(m_cuePoints.size());
     for (const CuePointer& pCue : std::as_const(m_cuePoints)) {
         if (pCue->getHotCue() == Cue::kNoHotCue ||
-                (pCue->getType() != mixxx::CueType::HotCue &&
-                        pCue->getType() != mixxx::CueType::Loop &&
-                        pCue->getType() != mixxx::CueType::Jump)) {
+                (pCue->getType() != muxxx::CueType::HotCue &&
+                        pCue->getType() != muxxx::CueType::Loop &&
+                        pCue->getType() != muxxx::CueType::Jump)) {
             continue;
         }
         hotcues.append(HotcueAndPosition{pCue->getPosition(), pCue});
@@ -1057,7 +1057,7 @@ void Track::setHotcueIndicesSortedByPosition(HotcueSortMode sortMode) {
     // assign new indices to the hotcues in ascending order of their positions
     if (sortMode == HotcueSortMode::RemoveOffsets) {
         // Assign new indices, start with 0
-        int index = mixxx::kFirstHotCueIndex;
+        int index = muxxx::kFirstHotCueIndex;
         for (const HotcueAndPosition& hotcue : std::as_const(hotcues)) {
             hotcue.pCue->setHotCue(index);
             index++;
@@ -1085,7 +1085,7 @@ void Track::analysisFinished() {
     emit analyzed();
 }
 
-mixxx::audio::FramePos Track::getMainCuePosition() const {
+muxxx::audio::FramePos Track::getMainCuePosition() const {
     const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMainCuePosition();
 }
@@ -1096,13 +1096,13 @@ void Track::slotCueUpdated() {
 }
 
 CuePointer Track::createAndAddCue(
-        mixxx::CueType type,
+        muxxx::CueType type,
         int hotCueIndex,
-        mixxx::audio::FramePos startPosition,
-        mixxx::audio::FramePos endPosition,
-        mixxx::RgbColor color) {
+        muxxx::audio::FramePos startPosition,
+        muxxx::audio::FramePos endPosition,
+        muxxx::RgbColor color) {
     VERIFY_OR_DEBUG_ASSERT(hotCueIndex == Cue::kNoHotCue ||
-            hotCueIndex >= mixxx::kFirstHotCueIndex) {
+            hotCueIndex >= muxxx::kFirstHotCueIndex) {
         return CuePointer{};
     }
     VERIFY_OR_DEBUG_ASSERT(startPosition.isValid() || endPosition.isValid()) {
@@ -1129,10 +1129,10 @@ CuePointer Track::createAndAddCue(
     return pCue;
 }
 
-CuePointer Track::findCueByType(mixxx::CueType type) const {
+CuePointer Track::findCueByType(muxxx::CueType type) const {
     // This method cannot be used for hotcues because there can be
     // multiple hotcues and this function returns only a single CuePointer.
-    VERIFY_OR_DEBUG_ASSERT(type != mixxx::CueType::HotCue) {
+    VERIFY_OR_DEBUG_ASSERT(type != muxxx::CueType::HotCue) {
         return CuePointer();
     }
     auto locked = QMutexLocker(&m_qMutex);
@@ -1177,14 +1177,14 @@ void Track::removeCue(const CuePointer& pCue) {
     auto locked = QMutexLocker(&m_qMutex);
     disconnect(pCue.get(), nullptr, this, nullptr);
     m_cuePoints.removeOne(pCue);
-    if (pCue->getType() == mixxx::CueType::MainCue) {
-        m_record.setMainCuePosition(mixxx::audio::kStartFramePos);
+    if (pCue->getType() == muxxx::CueType::MainCue) {
+        m_record.setMainCuePosition(muxxx::audio::kStartFramePos);
     }
     markDirtyAndUnlock(&locked);
     emit cuesUpdated();
 }
 
-void Track::removeCuesOfType(mixxx::CueType type) {
+void Track::removeCuesOfType(muxxx::CueType type) {
     auto locked = QMutexLocker(&m_qMutex);
     bool dirty = false;
     QMutableListIterator<CuePointer> it(m_cuePoints);
@@ -1193,15 +1193,15 @@ void Track::removeCuesOfType(mixxx::CueType type) {
         if (pCue->getType() == type) {
             disconnect(pCue.get(), nullptr, this, nullptr);
             it.remove();
-            if (type == mixxx::CueType::MainCue) {
-                m_record.setMainCuePosition(mixxx::audio::kStartFramePos);
+            if (type == muxxx::CueType::MainCue) {
+                m_record.setMainCuePosition(muxxx::audio::kStartFramePos);
             }
             dirty = true;
         }
     }
     if (dirty) {
         // If loop cues have been removed, also clear the last active loop
-        if (type == mixxx::CueType::Loop) {
+        if (type == muxxx::CueType::Loop) {
             emit loopRemove();
         }
         markDirtyAndUnlock(&locked);
@@ -1215,7 +1215,7 @@ void Track::removeTempLoopCue() {
     QMutableListIterator<CuePointer> it(m_cuePoints);
     while (it.hasNext()) {
         CuePointer pCue = it.next();
-        if (pCue->getType() == mixxx::CueType::Loop && pCue->getHotCue() == Cue::kNoHotCue) {
+        if (pCue->getType() == muxxx::CueType::Loop && pCue->getHotCue() == Cue::kNoHotCue) {
             disconnect(pCue.get(), nullptr, this, nullptr);
             it.remove();
             dirty = true;
@@ -1266,7 +1266,7 @@ void Track::setCuePoints(const QList<CuePointer>& cuePoints) {
 }
 
 Track::ImportStatus Track::tryImportBeats(
-        mixxx::BeatsImporterPointer pBeatsImporter,
+        muxxx::BeatsImporterPointer pBeatsImporter,
         bool lockBpmAfterSet) {
     auto locked = QMutexLocker(&m_qMutex);
     VERIFY_OR_DEBUG_ASSERT(pBeatsImporter) {
@@ -1355,7 +1355,7 @@ bool Track::tryImportPendingBeatsMarkDirtyAndUnlock(
 }
 
 Track::ImportStatus Track::importCueInfos(
-        std::unique_ptr<mixxx::CueInfoImporter> pCueInfoImporter) {
+        std::unique_ptr<muxxx::CueInfoImporter> pCueInfoImporter) {
     auto locked = QMutexLocker(&m_qMutex);
     VERIFY_OR_DEBUG_ASSERT(pCueInfoImporter && !pCueInfoImporter->isEmpty()) {
         // Just return the current import status without clearing any
@@ -1408,7 +1408,7 @@ bool Track::setCuePointsWhileLocked(const QList<CuePointer>& cuePoints) {
                 &Cue::updated,
                 this,
                 &Track::slotCueUpdated);
-        if (pCue->getType() == mixxx::CueType::MainCue) {
+        if (pCue->getType() == muxxx::CueType::MainCue) {
             m_record.setMainCuePosition(pCue->getPosition());
         }
     }
@@ -1450,15 +1450,15 @@ bool Track::importPendingCueInfosWhileLocked() {
     QList<CuePointer> cuePoints;
     cuePoints.reserve(m_pCueInfoImporterPending->size() + m_cuePoints.size());
 
-    // Serato cues are only a subset of the Mixxx cues. Re-Importing them has the risk of losing
+    // Serato cues are only a subset of the Muxxx cues. Re-Importing them has the risk of losing
     // user data that cannot be expressed in Serato. https://github.com/mixxxdj/mixxx/issues/11530
-    // For now the save route is to skip the imports if Mixxx cues already exist.
+    // For now the save route is to skip the imports if Muxxx cues already exist.
     // TODO() Consider a merge strategy.
     for (const CuePointer& pCue : std::as_const(m_cuePoints)) {
         if (!m_pCueInfoImporterPending->hasCueOfType(pCue->getType())) {
             cuePoints.append(pCue);
         } else {
-            qWarning() << "Skipping import of Serato cues because Mixxx "
+            qWarning() << "Skipping import of Serato cues because Muxxx "
                           "Hotcues are already set. Reset them first via the "
                           "track context menu.";
             m_pCueInfoImporterPending.reset();
@@ -1466,7 +1466,7 @@ bool Track::importPendingCueInfosWhileLocked() {
         }
     }
 
-    const QList<mixxx::CueInfo> cueInfos =
+    const QList<muxxx::CueInfo> cueInfos =
             m_pCueInfoImporterPending->importCueInfosAndApplyTimingOffset(
                     getLocation(),
                     getType(),
@@ -1491,7 +1491,7 @@ bool Track::setStemInfosWhileLocked(QList<StemInfo> stemInfos) {
 
 bool Track::importPendingStemInfosWhileLocked() {
     const QList<StemInfo> stemInfos =
-            mixxx::StemInfoImporter::importStemInfos(
+            muxxx::StemInfoImporter::importStemInfos(
                     getLocation());
 
     return setStemInfosWhileLocked(stemInfos);
@@ -1598,9 +1598,9 @@ Keys Track::getKeys() const {
     return m_record.getKeys();
 }
 
-void Track::setKey(mixxx::track::io::key::ChromaticKey key,
-                   mixxx::track::io::key::Source keySource) {
-    if (key == mixxx::track::io::key::INVALID) {
+void Track::setKey(muxxx::track::io::key::ChromaticKey key,
+                   muxxx::track::io::key::Source keySource) {
+    if (key == muxxx::track::io::key::INVALID) {
         return;
     }
     const Keys keys = KeyFactory::makeBasicKeys(key, keySource);
@@ -1609,7 +1609,7 @@ void Track::setKey(mixxx::track::io::key::ChromaticKey key,
     afterKeysUpdated(&lock);
 }
 
-mixxx::track::io::key::ChromaticKey Track::getKey() const {
+muxxx::track::io::key::ChromaticKey Track::getKey() const {
     const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getKeys().getGlobalKey();
 }
@@ -1634,9 +1634,9 @@ double Track::getTuningFrequencyHz() const {
 
 // normalizes the keyText before storing
 void Track::setKeyText(const QString& keyText,
-                       mixxx::track::io::key::Source keySource) {
+                       muxxx::track::io::key::Source keySource) {
     auto locked = QMutexLocker(&m_qMutex);
-    if (m_record.updateGlobalKeyNormalizeText(keyText, keySource) == mixxx::UpdateResult::Updated) {
+    if (m_record.updateGlobalKeyNormalizeText(keyText, keySource) == muxxx::UpdateResult::Updated) {
         afterKeysUpdated(&locked);
     }
 }
@@ -1678,18 +1678,18 @@ bool Track::exportSeratoMetadata() {
     const auto streamInfo = m_record.getStreamInfoFromSource();
     VERIFY_OR_DEBUG_ASSERT(streamInfo &&
             streamInfo->getSignalInfo().isValid() &&
-            streamInfo->getDuration() > mixxx::Duration::empty()) {
+            streamInfo->getDuration() > muxxx::Duration::empty()) {
         kLogger.warning() << "Cannot write Serato metadata because signal "
                              "info and/or duration is not available:"
                           << getLocation();
         return false;
     }
-    mixxx::SeratoTags* pSeratoTags =
+    muxxx::SeratoTags* pSeratoTags =
             m_record.refMetadata().refTrackInfo().ptrSeratoTags();
     VERIFY_OR_DEBUG_ASSERT(pSeratoTags) {
         return false;
     }
-    if (pSeratoTags->status() == mixxx::SeratoTags::ParserStatus::Failed) {
+    if (pSeratoTags->status() == muxxx::SeratoTags::ParserStatus::Failed) {
         kLogger.warning()
                 << "Refusing to overwrite Serato metadata that failed to parse:"
                 << getLocation();
@@ -1698,15 +1698,15 @@ bool Track::exportSeratoMetadata() {
     pSeratoTags->setTrackColor(getColor());
     pSeratoTags->setBpmLocked(isBpmLocked());
 
-    const mixxx::audio::SampleRate sampleRate =
+    const muxxx::audio::SampleRate sampleRate =
             streamInfo->getSignalInfo().getSampleRate();
-    QList<mixxx::CueInfo> cueInfos;
+    QList<muxxx::CueInfo> cueInfos;
     cueInfos.reserve(m_cuePoints.size());
     for (const CuePointer& pCue : std::as_const(m_cuePoints)) {
         cueInfos.append(pCue->getCueInfo(sampleRate));
     }
 
-    const double timingOffset = mixxx::SeratoTags::guessTimingOffsetMillis(
+    const double timingOffset = muxxx::SeratoTags::guessTimingOffsetMillis(
             getLocation(), getType(), streamInfo->getSignalInfo());
     pSeratoTags->setCueInfos(cueInfos, timingOffset);
     pSeratoTags->setBeats(m_pBeats,
@@ -1717,7 +1717,7 @@ bool Track::exportSeratoMetadata() {
 }
 
 ExportTrackMetadataResult Track::exportMetadata(
-        const mixxx::MetadataSource& metadataSource,
+        const muxxx::MetadataSource& metadataSource,
         const SyncTrackMetadataParams& syncParams) {
     // Locking shouldn't be necessary here, because this function will
     // be called after all references to the object have been dropped.
@@ -1725,16 +1725,16 @@ ExportTrackMetadataResult Track::exportMetadata(
     auto locked = QMutexLocker(&m_qMutex);
     const auto sourceSyncStatus = m_record.checkSourceSyncStatus(m_fileAccess.info());
     switch (sourceSyncStatus) {
-    case mixxx::TrackRecord::SourceSyncStatus::Void:
+    case muxxx::TrackRecord::SourceSyncStatus::Void:
         kLogger.warning() << "Skipping export of metadata into untagged file"
                           << getLocation();
         return ExportTrackMetadataResult::Skipped;
-    case mixxx::TrackRecord::SourceSyncStatus::Outdated: {
+    case muxxx::TrackRecord::SourceSyncStatus::Outdated: {
         // Exporting metadata of metadata might cause data losss. But if we
         // don't export the metadata now then it might be considered as outdated
         // during the next load operation and would implicitly be re-imported
-        // from the file, thereby losing all edits in Mixxx. Since the user
-        // has decided to let Mixxx update the file tags we consider Mixxx
+        // from the file, thereby losing all edits in Muxxx. Since the user
+        // has decided to let Muxxx update the file tags we consider Muxxx
         // as the primary source for metadata.
         // Moreover the file could only have been modified by an external
         // application during the short time frame since the track has been
@@ -1742,7 +1742,7 @@ ExportTrackMetadataResult Track::exportMetadata(
         // detected as outdated when loading the track which in turn would
         // have triggered a re-import.
         const auto fileSynchronizedAt =
-                mixxx::MetadataSource::getFileSynchronizedAt(m_fileAccess.info().toQFile());
+                muxxx::MetadataSource::getFileSynchronizedAt(m_fileAccess.info().toQFile());
         DEBUG_ASSERT(fileSynchronizedAt.isValid());
         const auto sourceSynchronizedAt = m_record.getSourceSynchronizedAt();
         DEBUG_ASSERT(sourceSynchronizedAt.isValid());
@@ -1756,13 +1756,13 @@ ExportTrackMetadataResult Track::exportMetadata(
                 << sourceSynchronizedAt;
         break;
     }
-    case mixxx::TrackRecord::SourceSyncStatus::Synchronized:
+    case muxxx::TrackRecord::SourceSyncStatus::Synchronized:
         // If the metadata is still synchronized with the source exporting
-        // modified metadata from Mixxx is perfectly safe.
+        // modified metadata from Muxxx is perfectly safe.
         kLogger.debug() << "Exporting metadata into file"
                         << getLocation();
         break;
-    case mixxx::TrackRecord::SourceSyncStatus::Unknown:
+    case muxxx::TrackRecord::SourceSyncStatus::Unknown:
         // After the migration from version 2.3 to version 2.4 the sync status
         // of all existing tracks in the library is unknown. In this case we
         // assume that exporting metadata is desired independent of the last
@@ -1772,7 +1772,7 @@ ExportTrackMetadataResult Track::exportMetadata(
                         << getLocation()
                         << "with unknown synchronization status";
         break;
-    case mixxx::TrackRecord::SourceSyncStatus::Undefined:
+    case muxxx::TrackRecord::SourceSyncStatus::Undefined:
         kLogger.warning() << "Failed to export metadata into missing or inaccessible file"
                           << getLocation();
         return ExportTrackMetadataResult::Failed;
@@ -1786,7 +1786,7 @@ ExportTrackMetadataResult Track::exportMetadata(
     // would needlessly update the file's time stamp and should be
     // avoided. Since we don't know in which state the file's metadata
     // is we import it again into a temporary variable.
-    mixxx::TrackMetadata importedFromFile;
+    muxxx::TrackMetadata importedFromFile;
     // Normalize metadata before exporting to adjust the precision of
     // floating values, ... Otherwise the following comparisons may
     // repeatedly indicate that values have changed only due to
@@ -1794,14 +1794,14 @@ ExportTrackMetadataResult Track::exportMetadata(
     // The normalization has to be performed on a copy of the metadata.
     // Otherwise floating-point values like the bpm value might become
     // inconsistent with the actual value stored by the beat grid!
-    mixxx::TrackMetadata normalizedFromRecord;
+    muxxx::TrackMetadata normalizedFromRecord;
     // Both resetMissingTagMetadata = false/true have the same effect
     constexpr auto resetMissingTagMetadata = false;
     if ((metadataSource.importTrackMetadataAndCoverImage(&importedFromFile,
                                nullptr,
                                resetMissingTagMetadata)
                         .first ==
-                mixxx::MetadataSource::ImportResult::Succeeded)) {
+                muxxx::MetadataSource::ImportResult::Succeeded)) {
         // Prevent overwriting any file tags that are not yet stored in the
         // library database! This will in turn update the current metadata
         // that is stored in the database. New columns that need to be populated
@@ -1822,7 +1822,7 @@ ExportTrackMetadataResult Track::exportMetadata(
             QString keyText = normalizedFromRecord.getTrackInfo().getKeyText();
             if (keyText.isEmpty()) {
                 const auto key = m_record.getKeys().getGlobalKey();
-                if (key != mixxx::track::io::key::INVALID) {
+                if (key != muxxx::track::io::key::INVALID) {
                     keyText = KeyUtils::keyToString(key);
                 }
             }
@@ -1853,7 +1853,7 @@ ExportTrackMetadataResult Track::exportMetadata(
         if (!m_bMarkedForMetadataExport &&
                 !normalizedFromRecord.anyFileTagsModified(
                         importedFromFile,
-                        mixxx::Bpm::Comparison::Integer)) {
+                        muxxx::Bpm::Comparison::Integer)) {
             // The file tags are in-sync with the track's metadata and don't need
             // to be updated.
             if (kLogger.debugEnabled()) {
@@ -1894,7 +1894,7 @@ ExportTrackMetadataResult Track::exportMetadata(
     const auto trackMetadataExported =
             metadataSource.exportTrackMetadata(normalizedFromRecord);
     switch (trackMetadataExported.first) {
-    case mixxx::MetadataSource::ExportResult::Succeeded:
+    case muxxx::MetadataSource::ExportResult::Succeeded:
         // After successfully exporting the metadata we record the fact
         // that now the file tags and the track's metadata are in sync.
         // This information (flag or time stamp) is stored in the database.
@@ -1907,9 +1907,9 @@ ExportTrackMetadataResult Track::exportMetadata(
                     << getLocation();
         }
         return ExportTrackMetadataResult::Succeeded;
-    case mixxx::MetadataSource::ExportResult::Unsupported:
+    case muxxx::MetadataSource::ExportResult::Unsupported:
         return ExportTrackMetadataResult::Skipped;
-    case mixxx::MetadataSource::ExportResult::Failed:
+    case muxxx::MetadataSource::ExportResult::Failed:
         kLogger.warning()
                 << "Failed to export track metadata:"
                 << getLocation();
@@ -1920,12 +1920,12 @@ ExportTrackMetadataResult Track::exportMetadata(
 }
 
 void Track::setAudioProperties(
-        mixxx::audio::ChannelCount channelCount,
-        mixxx::audio::SampleRate sampleRate,
-        mixxx::audio::Bitrate bitrate,
-        mixxx::Duration duration) {
-    setAudioProperties(mixxx::audio::StreamInfo{
-            mixxx::audio::SignalInfo{
+        muxxx::audio::ChannelCount channelCount,
+        muxxx::audio::SampleRate sampleRate,
+        muxxx::audio::Bitrate bitrate,
+        muxxx::Duration duration) {
+    setAudioProperties(muxxx::audio::StreamInfo{
+            muxxx::audio::SignalInfo{
                     channelCount,
                     sampleRate,
             },
@@ -1935,7 +1935,7 @@ void Track::setAudioProperties(
 }
 
 void Track::setAudioProperties(
-        const mixxx::audio::StreamInfo& streamInfo) {
+        const muxxx::audio::StreamInfo& streamInfo) {
     auto locked = QMutexLocker(&m_qMutex);
     // These properties are stored separately in the database
     // and are also imported from file tags. They will be
@@ -1951,14 +1951,14 @@ void Track::setAudioProperties(
 }
 
 void Track::updateStreamInfoFromSource(
-        mixxx::audio::StreamInfo&& streamInfo) {
+        muxxx::audio::StreamInfo&& streamInfo) {
     auto locked = QMutexLocker(&m_qMutex);
     bool updated = m_record.updateStreamInfoFromSource(streamInfo);
 
     const bool importBeats = m_pBeatsImporterPending && !m_pBeatsImporterPending->isEmpty();
     const bool importCueInfos = m_pCueInfoImporterPending && !m_pCueInfoImporterPending->isEmpty();
 #ifdef __STEM__
-    const bool importStemInfos = mixxx::StemInfoImporter::maybeStemFile(getLocation());
+    const bool importStemInfos = muxxx::StemInfoImporter::maybeStemFile(getLocation());
 #endif
 
     if (!importBeats && !importCueInfos

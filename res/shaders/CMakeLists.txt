@@ -1,4 +1,4 @@
-qt_add_shaders(mixxx-lib "waveform_shaders"
+qt_add_shaders(muxxx-lib "waveform_shaders"
   PREFIX "/shaders"
   FILES
       "rgbsignal_qml.frag"
@@ -8,5 +8,5 @@ qt_add_shaders(mixxx-lib "waveform_shaders"
 # removed once Qt fixes the shader target generation for Xcode.
 # See also https://github.com/mixxxdj/mixxx/issues/13378
 if(CMAKE_GENERATOR STREQUAL "Xcode")
-  add_dependencies(mixxx-lib_resources_1 mixxx-lib_waveform_shaders)
+  add_dependencies(muxxx-lib_resources_1 muxxx-lib_waveform_shaders)
 endif()

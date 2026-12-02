@@ -1,5 +1,5 @@
 /* Shade */
-#Mixxx {
+#Muxxx {
   background-color: #191919;
   background-repeat:no-repeat;
   background-attachment:fixed;
@@ -13,7 +13,7 @@
 #DeckSmall {
   padding: 5px 0px;
 }
-#Mixxx, WWidget,
+#Muxxx, WWidget,
 WEffectName,
 WKey,
 WLabel,

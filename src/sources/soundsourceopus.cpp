@@ -4,7 +4,7 @@
 
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -282,4 +282,4 @@ ReadableSampleFrames SoundSourceOpus::readSampleFramesClamped(
                     std::min(writableSampleFrames.writableLength(), getSignalInfo().frames2samples(numberOfFrames))));
 }
 
-} // namespace mixxx
+} // namespace muxxx

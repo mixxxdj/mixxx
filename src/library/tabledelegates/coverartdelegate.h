@@ -68,5 +68,5 @@ class CoverArtDelegate : public TableItemDelegate {
     // We need to record rows in paint() (which is const) so
     // these are marked mutable.
     mutable QSet<int> m_cacheMissRows;
-    mutable QMultiHash<mixxx::cache_key_t, int> m_pendingCacheRows;
+    mutable QMultiHash<muxxx::cache_key_t, int> m_pendingCacheRows;
 };

@@ -44,7 +44,7 @@ class WCueMenuPopup : public QWidget {
 
     void popup(const QPoint& p) {
         auto parentWidget = qobject_cast<QWidget*>(parent());
-        QPoint topLeft = mixxx::widgethelper::mapPopupToScreen(*parentWidget, p, size());
+        QPoint topLeft = muxxx::widgethelper::mapPopupToScreen(*parentWidget, p, size());
         move(topLeft);
         show();
     }
@@ -77,11 +77,11 @@ class WCueMenuPopup : public QWidget {
     /// which effectively makes the cue a saved loop and use the current play
     /// position as loop end
     void slotSavedLoopCueManual();
-    void slotChangeCueColor(mixxx::RgbColor::optional_t color);
+    void slotChangeCueColor(muxxx::RgbColor::optional_t color);
 
   private:
-    void updateTypeAndColorIfDefault(mixxx::CueType newType);
-    mixxx::audio::FramePos getCurrentPlayPositionWithQuantize() const;
+    void updateTypeAndColorIfDefault(muxxx::CueType newType);
+    muxxx::audio::FramePos getCurrentPlayPositionWithQuantize() const;
 
     UserSettingsPointer m_pConfig;
     ColorPaletteSettings m_colorPaletteSettings;

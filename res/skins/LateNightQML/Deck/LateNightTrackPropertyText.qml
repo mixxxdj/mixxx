@@ -1,14 +1,14 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../LateNightTheme"
 
 Item {
     id: root
 
     required property string group
-    required property Mixxx.Track track
+    required property Muxxx.Track track
     required property string text
     required property string displayProperty
     property string editProperty: displayProperty
@@ -36,7 +36,7 @@ Item {
     Drag.imageSource: "qrc:/images/library/ic_library_drag_and_drop.svg"
     Drag.mimeData: {
         let data = {
-            "mixxx/player": root.group
+            "muxxx/player": root.group
         };
         const trackLocationUrl = root.track?.trackLocationUrl;
         if (trackLocationUrl)
@@ -106,7 +106,7 @@ Item {
             return;
         }
 
-        Mixxx.Library.showDeckTrackMenu(root.track,
+        Muxxx.Library.showDeckTrackMenu(root.track,
                 root.group,
                 root.displayProperty,
                 -1,
@@ -121,7 +121,7 @@ Item {
             return;
         }
 
-        Mixxx.Library.showDeckTrackProperties(root.track,
+        Muxxx.Library.showDeckTrackProperties(root.track,
                 root.group,
                 root.displayProperty);
         root.selected = false;

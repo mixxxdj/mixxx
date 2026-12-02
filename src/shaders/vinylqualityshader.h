@@ -2,11 +2,11 @@
 
 #include "shaders/shader.h"
 
-namespace mixxx {
+namespace muxxx {
 class VinylQualityShader;
 }
 
-class mixxx::VinylQualityShader final : public mixxx::Shader {
+class muxxx::VinylQualityShader final : public muxxx::Shader {
   public:
     VinylQualityShader() = default;
     ~VinylQualityShader() = default;

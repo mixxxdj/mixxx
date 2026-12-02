@@ -1,7 +1,7 @@
 #include <QList>
 #include <QString>
 
-namespace mixxx {
+namespace muxxx {
 
 /// parses a comma-separated list of positive ints and range if ints (eg `n - m`)
 /// and returns a sorted list of all the ints described.
@@ -15,4 +15,4 @@ QList<int> parseRangeList(const QString& input);
 /// (sorted, not containing duplicates, and positive integers only)
 QString stringifyRangeList(const QList<int>& rangeList);
 
-} // namespace mixxx
+} // namespace muxxx

@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../LateNightTheme"
 
@@ -31,7 +31,7 @@ Item {
     TapHandler {
         onTapped: pflControl.value = pflControl.value > 0 ? 0 : 1
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: pflControl
 
         group: root.group

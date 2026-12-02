@@ -3,22 +3,12 @@
 #include <libusb.h>
 #include <qglobal.h>
 
-#ifdef __ANDROID__
-#include <QtCore/private/qandroidextras_p.h>
-#include <android/api-level.h>
-#include <android/log.h>
-#include <jni.h>
-
-#include <QJniObject>
-#include <QtJniTypes>
-#endif
 
 #include "controllers/bulk/bulkcontroller.h"
 #include "controllers/bulk/bulksupported.h"
 #include "moc_bulkenumerator.cpp"
 #include "util/assert.h"
 
-#ifndef __ANDROID__
 BulkEnumerator::BulkEnumerator()
         : ControllerEnumerator(),
           m_pContext(nullptr) {
@@ -29,20 +19,15 @@ BulkEnumerator::BulkEnumerator()
         m_pContext = nullptr;
     }
 }
-#else
-BulkEnumerator::BulkEnumerator() = default;
-#endif
 
 BulkEnumerator::~BulkEnumerator() {
     qDebug() << "Deleting USB Bulk devices...";
     while (m_devices.size() > 0) {
         delete m_devices.takeLast();
     }
-#ifndef __ANDROID__
     if (m_pContext) {
         libusb_exit(m_pContext);
     }
-#endif
 }
 
 static bool is_interesting(const uint16_t idVendor, const uint16_t idProduct) {
@@ -55,45 +40,6 @@ static bool is_interesting(const uint16_t idVendor, const uint16_t idProduct) {
 
 QList<Controller*> BulkEnumerator::queryDevices() {
     qDebug() << "Scanning USB Bulk devices:";
-#ifdef __ANDROID__
-    QJniObject context = QNativeInterface::QAndroidApplication::context();
-    QJniObject USB_SERVICE =
-            QJniObject::getStaticObjectField(
-                    "android/content/Context",
-                    "USB_SERVICE",
-                    "Ljava/lang/String;");
-    auto usbManager = context.callObjectMethod("getSystemService",
-            "(Ljava/lang/String;)Ljava/lang/Object;",
-            USB_SERVICE.object());
-    if (!usbManager.isValid()) {
-        qDebug() << "usbManager invalid";
-        return {};
-    }
-
-    QJniObject deviceListObject =
-            usbManager.callMethod<QJniObject>("getDeviceList", "()Ljava/util/HashMap;");
-    deviceListObject = deviceListObject.callMethod<jobject>("values", "()Ljava/util/Collection;");
-    QJniArray<QJniObject> deviceList = QJniArray<QJniObject>(
-            deviceListObject.callMethod<jobjectArray>("toArray"));
-    __android_log_print(ANDROID_LOG_VERBOSE,
-            "mixxx",
-            "found %d USB devices for BULK enumerator",
-            deviceList.size());
-
-    for (const auto& pUsbDevice : deviceList) {
-        const uint16_t idVendor = static_cast<unsigned short>(
-                pUsbDevice->callMethod<jint>("getVendorId"));
-        ;
-        const uint16_t idProduct = static_cast<unsigned short>(
-                pUsbDevice->callMethod<jint>("getProductId"));
-        ;
-        if (is_interesting(idVendor, idProduct)) {
-            BulkController* pCurrentDevice =
-                    new BulkController(pUsbDevice);
-            m_devices.push_back(pCurrentDevice);
-        }
-    }
-#else
     VERIFY_OR_DEBUG_ASSERT(m_pContext) {
         return {};
     }
@@ -121,6 +67,5 @@ QList<Controller*> BulkEnumerator::queryDevices() {
         }
     }
     libusb_free_device_list(ppList, 1);
-#endif
     return m_devices;
 }

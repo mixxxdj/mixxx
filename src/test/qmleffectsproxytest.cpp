@@ -37,11 +37,11 @@
 #include "qml/qmleffectslotproxy.h"
 #include "qml/qmleffectsmanagerproxy.h"
 #include "qml/qmleffectunitproxy.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 namespace {
 
-class QmlEffectsProxyTest : public MixxxTest {
+class QmlEffectsProxyTest : public MuxxxTest {
   protected:
     void SetUp() override {
         auto pChannelHandleFactory = std::make_shared<ChannelHandleFactory>();
@@ -51,7 +51,7 @@ class QmlEffectsProxyTest : public MixxxTest {
         m_pEffectsManager->registerInputChannel(ChannelHandleAndGroup(
                 pChannelHandleFactory->getOrCreateHandle(mainOutputGroup), mainOutputGroup));
         m_pEffectsManager->setup();
-        m_pProxy = std::make_unique<mixxx::qml::QmlEffectsManagerProxy>(
+        m_pProxy = std::make_unique<muxxx::qml::QmlEffectsManagerProxy>(
                 m_pEffectsManager);
     }
 
@@ -69,11 +69,11 @@ class QmlEffectsProxyTest : public MixxxTest {
     }
 
     std::shared_ptr<EffectsManager> m_pEffectsManager;
-    std::unique_ptr<mixxx::qml::QmlEffectsManagerProxy> m_pProxy;
+    std::unique_ptr<muxxx::qml::QmlEffectsManagerProxy> m_pProxy;
 };
 
 TEST_F(QmlEffectsProxyTest, ParameterLabelWidth) {
-    std::unique_ptr<mixxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
+    std::unique_ptr<muxxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
     const auto* model = slot->getParametersModel();
     QFont font(QStringLiteral("Open Sans"));
     font.setPixelSize(10);
@@ -88,10 +88,10 @@ TEST_F(QmlEffectsProxyTest, ParameterLabelWidth) {
 }
 
 TEST_F(QmlEffectsProxyTest, ParameterDragUsesWidgetPreviewAndMixedDrop) {
-    std::unique_ptr<mixxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
+    std::unique_ptr<muxxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
     slot->setEffectId(EchoEffect::getId());
     QQmlEngine::setObjectOwnership(slot.get(), QQmlEngine::CppOwnership);
-    std::unique_ptr<mixxx::qml::QmlEffectSlotProxy> destination(m_pProxy->getEffectSlot(1, 2));
+    std::unique_ptr<muxxx::qml::QmlEffectSlotProxy> destination(m_pProxy->getEffectSlot(1, 2));
     destination->setEffectId(EchoEffect::getId());
     QQmlEngine::setObjectOwnership(destination.get(), QQmlEngine::CppOwnership);
     QQmlEngine engine;
@@ -117,14 +117,14 @@ Item {
     property var capturedGrab
     readonly property bool mixedPayloadAccepted: dragArea.draggedParameter({
         hasText: true,
-        text: "Mixxx effect parameter 1\n" + root.effectSlot.uniqueEffectId + "\n0"
+        text: "Muxxx effect parameter 1\n" + root.effectSlot.uniqueEffectId + "\n0"
     }).type === 1
     readonly property bool foreignPayloadRejected: dragArea.draggedParameter({
-        hasText: true, text: "Mixxx effect parameter 0\nother-effect\n0"
+        hasText: true, text: "Muxxx effect parameter 0\nother-effect\n0"
     }) === null
     readonly property bool malformedPayloadRejected: dragArea.draggedParameter({
         hasText: true,
-        text: "Mixxx effect parameter 0\n" + root.effectSlot.uniqueEffectId + "\n-1"
+        text: "Muxxx effect parameter 0\n" + root.effectSlot.uniqueEffectId + "\n-1"
     }) === null
     signal previewReady(point hotSpot)
     width: 100
@@ -194,7 +194,7 @@ Item {
     auto* model = destination->getParametersModel();
     const int originalOrder = model->get(0).toMap().value("displayOrder").toInt();
     QMimeData mimeData;
-    mimeData.setText(QStringLiteral("Mixxx effect parameter 0\n%1\n0")
+    mimeData.setText(QStringLiteral("Muxxx effect parameter 0\n%1\n0")
                     .arg(slot->getUniqueEffectId()));
     QDragEnterEvent enter(QPoint(35, 85),
             Qt::MoveAction,
@@ -219,7 +219,7 @@ Item {
 }
 
 TEST_F(QmlEffectsProxyTest, EffectsKnobCursorStaysHiddenOutsideKnob) {
-    mixxx::qml::QmlConfigProxy::registerUserSettings(config());
+    muxxx::qml::QmlConfigProxy::registerUserSettings(config());
     QQmlEngine engine;
     engine.addImportPath(QStringLiteral(":/mixxx.org/imports"));
     QQmlComponent component(&engine);
@@ -271,9 +271,9 @@ TEST_F(QmlEffectsProxyTest, UnitLookup) {
 
 TEST_F(QmlEffectsProxyTest, PresetModelsResetSeparately) {
     auto* pStandardModel = m_pProxy->property("standardChainPresetModel")
-                                   .value<mixxx::qml::QmlChainPresetModel*>();
+                                   .value<muxxx::qml::QmlChainPresetModel*>();
     auto* pQuickModel = m_pProxy->property("quickChainPresetModel")
-                                .value<mixxx::qml::QmlChainPresetModel*>();
+                                .value<muxxx::qml::QmlChainPresetModel*>();
     ASSERT_NE(nullptr, pStandardModel);
     ASSERT_NE(nullptr, pQuickModel);
     EXPECT_GT(pStandardModel->rowCount({}), 0);
@@ -296,7 +296,7 @@ TEST_F(QmlEffectsProxyTest, PresetModelsResetSeparately) {
 TEST_F(QmlEffectsProxyTest, UnitPresetStateAndLoading) {
     auto* pUnit1 = m_pProxy->getEffectUnit(1);
     ASSERT_NE(nullptr, pUnit1);
-    QSignalSpy presetSpy(pUnit1, &mixxx::qml::QmlEffectUnitProxy::presetChanged);
+    QSignalSpy presetSpy(pUnit1, &muxxx::qml::QmlEffectUnitProxy::presetChanged);
     pUnit1->loadPreset(-1);
     EXPECT_EQ(0, presetSpy.count());
     pUnit1->loadPreset(0);
@@ -309,8 +309,8 @@ TEST_F(QmlEffectsProxyTest, UnitPresetStateAndLoading) {
 }
 
 TEST_F(QmlEffectsProxyTest, MixedParameterOrderPreservesControlSlotsAndPresets) {
-    using Model = mixxx::qml::QmlEffectSlotParametersModel;
-    std::unique_ptr<mixxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
+    using Model = muxxx::qml::QmlEffectSlotParametersModel;
+    std::unique_ptr<muxxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
     slot->setEffectId(EchoEffect::getId());
     auto* model = slot->getParametersModel();
     auto* orderedModel = model->orderedModel();
@@ -389,8 +389,8 @@ TEST_F(QmlEffectsProxyTest, MixedParameterOrderPreservesControlSlotsAndPresets) 
 }
 
 TEST_F(QmlEffectsProxyTest, ParameterInsertionPreservesValuesAndPersists) {
-    using Model = mixxx::qml::QmlEffectSlotParametersModel;
-    std::unique_ptr<mixxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
+    using Model = muxxx::qml::QmlEffectSlotParametersModel;
+    std::unique_ptr<muxxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
     slot->setEffectId(EchoEffect::getId());
     const auto core = m_pEffectsManager->getStandardEffectChain(0)->getEffectSlot(0);
     auto* model = slot->getParametersModel();
@@ -450,8 +450,8 @@ TEST_F(QmlEffectsProxyTest, ParameterInsertionPreservesValuesAndPersists) {
 }
 
 TEST_F(QmlEffectsProxyTest, ParameterReorderingPreservesQmlAndFixedControlBindings) {
-    using Model = mixxx::qml::QmlEffectSlotParametersModel;
-    std::unique_ptr<mixxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
+    using Model = muxxx::qml::QmlEffectSlotParametersModel;
+    std::unique_ptr<muxxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
     slot->setEffectId(EchoEffect::getId());
     const auto core = m_pEffectsManager->getStandardEffectChain(0)->getEffectSlot(0);
     QHash<QString, EffectParameterPointer> parameters;
@@ -486,7 +486,7 @@ TEST_F(QmlEffectsProxyTest, ParameterReorderingPreservesQmlAndFixedControlBindin
     QQmlComponent component(&engine);
     component.setData(R"(
 import QtQuick
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 Item {
     id: root
     required property string group
@@ -506,7 +506,7 @@ Item {
             required property string parameterId
             required property string controlKey
             property alias value: control.value
-            Mixxx.ControlProxy {
+            Muxxx.ControlProxy {
                 id: control
                 group: root.group
                 key: row.controlKey
@@ -678,8 +678,8 @@ Item {
 }
 
 TEST_F(QmlEffectsProxyTest, ParameterDropPreviewsInsertionBeforeCommit) {
-    using Model = mixxx::qml::QmlEffectSlotParametersModel;
-    std::unique_ptr<mixxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
+    using Model = muxxx::qml::QmlEffectSlotParametersModel;
+    std::unique_ptr<muxxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
     slot->setEffectId(EchoEffect::getId());
     QQmlEngine::setObjectOwnership(slot.get(), QQmlEngine::CppOwnership);
     QQmlEngine engine;
@@ -743,7 +743,7 @@ Item {
     const auto firstId = model->data(first, Model::IdRole).toString();
     const auto firstKey = model->data(first, Model::ControlKeyRole).toString();
     QMimeData mime;
-    mime.setText(QStringLiteral("Mixxx effect parameter %1\n%2\n0")
+    mime.setText(QStringLiteral("Muxxx effect parameter %1\n%2\n0")
                     .arg(model->data(first, Model::TypeRole).toInt())
                     .arg(slot->getUniqueEffectId()));
     const QPoint position(window.width() - 30, 25);
@@ -777,11 +777,11 @@ TEST_F(QmlEffectsProxyTest, SlotEffectAndParameterVisibility) {
     constexpr int kParameter3Index = 2;
     constexpr int kButtonParameter1Index = 4;
 
-    std::unique_ptr<mixxx::qml::QmlEffectSlotProxy> pSlot(
+    std::unique_ptr<muxxx::qml::QmlEffectSlotProxy> pSlot(
             m_pProxy->getEffectSlot(1, 1));
     ASSERT_NE(nullptr, pSlot);
     QSignalSpy effectSpy(
-            pSlot.get(), &mixxx::qml::QmlEffectSlotProxy::effectIdChanged);
+            pSlot.get(), &muxxx::qml::QmlEffectSlotProxy::effectIdChanged);
     auto* pModel = pSlot->getParametersModel();
     ASSERT_NE(nullptr, pModel);
     QSignalSpy modelResetSpy(pModel, &QAbstractItemModel::modelReset);

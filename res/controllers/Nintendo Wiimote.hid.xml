@@ -1,4 +1,4 @@
-<MixxxControllerPreset schemaVersion="1" mixxxVersion="1.11+">
+<MuxxxControllerPreset schemaVersion="1" muxxxVersion="1.11+">
     <info>
         <name>Nintendo Wii Remote</name>
         <author>Ilkka Tuohela</author>
@@ -17,4 +17,4 @@
             <file filename="Nintendo-Wiimote.js" functionprefix="Wiimote"/>
         </scriptfiles>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

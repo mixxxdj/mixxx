@@ -23,7 +23,7 @@ namespace {
 constexpr int kNumToplevelHistoryEntries = 5;
 } // namespace
 
-using namespace mixxx::library::prefs;
+using namespace muxxx::library::prefs;
 
 SetlogFeature::SetlogFeature(
         Library* pLibrary,
@@ -34,7 +34,7 @@ SetlogFeature::SetlogFeature(
                   new PlaylistTableModel(
                           nullptr,
                           pLibrary->trackCollectionManager(),
-                          "mixxx.db.model.setlog",
+                          "muxxx.db.model.setlog",
                           /*keep hidden tracks*/ true),
                   QStringLiteral("SETLOGHOME"),
                   QStringLiteral("history"),
@@ -255,7 +255,7 @@ QModelIndex SetlogFeature::constructChildModel(int selectedId) {
                                           QString::number(PlaylistDAO::PLHT_SET_LOG));
     ;
     queryString.append(
-            mixxx::DbConnection::collateLexicographically(
+            muxxx::DbConnection::collateLexicographically(
                     " ORDER BY sort_name"));
     QSqlQuery query(database);
     if (!query.exec(queryString)) {
@@ -435,7 +435,7 @@ void SetlogFeature::slotJoinWithPrevious() {
     std::unique_ptr<PlaylistTableModel> pPlaylistTableModel =
             std::make_unique<PlaylistTableModel>(this,
                     m_pLibrary->trackCollectionManager(),
-                    "mixxx.db.model.playlist_export");
+                    "muxxx.db.model.playlist_export");
     pPlaylistTableModel->selectPlaylist(previousPlaylistId);
 
     if (clickedPlaylistId == m_currentPlaylistId) {
@@ -484,7 +484,7 @@ void SetlogFeature::slotMarkAllTracksPlayed() {
     std::unique_ptr<PlaylistTableModel> pPlaylistTableModel =
             std::make_unique<PlaylistTableModel>(this,
                     m_pLibrary->trackCollectionManager(),
-                    "mixxx.db.model.playlist_export");
+                    "muxxx.db.model.playlist_export");
     pPlaylistTableModel->selectPlaylist(clickedPlaylistId);
     // mark all the Tracks in the previous Playlist as played
     pPlaylistTableModel->select();
@@ -633,7 +633,7 @@ void SetlogFeature::slotPlayingTrackChanged(TrackPointer currentPlayingTrack) {
     // played and update its playcount.
     currentPlayingTrack->updatePlayCounter();
 
-    // We can only add tracks that are Mixxx library tracks, not external
+    // We can only add tracks that are Muxxx library tracks, not external
     // sources.
     if (!currentPlayingTrackId.isValid()) {
         return;

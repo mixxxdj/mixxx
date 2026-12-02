@@ -1,6 +1,6 @@
 /**
- * Components JS library for Mixxx
- * Documentation is on the Mixxx wiki at
+ * Components JS library for Muxxx
+ * Documentation is on the Muxxx wiki at
  * http://mixxx.org/wiki/doku.php/components_js
  *
  * Copyright (C) 2017 Be <be.0@gmx.com>
@@ -23,7 +23,7 @@
  *
  * This library depends on Lodash, which is copyright JS Foundation
  * and other contributors and licensed under the MIT license. Refer to
- * the lodash.mixxx.js file in this directory for details.
+ * the lodash.muxxx.js file in this directory for details.
  */
 
 (function(global) {
@@ -114,10 +114,10 @@
 
         connect: function() {
             /**
-            Override this method with a custom one to connect multiple Mixxx COs for a single Component.
+            Override this method with a custom one to connect multiple Muxxx COs for a single Component.
             Add the connection objects to the this.connections array so they all get disconnected just
             by calling this.disconnect(). This can be helpful for multicolor LEDs that show a
-            different color depending on the state of different Mixxx COs. Refer to
+            different color depending on the state of different Muxxx COs. Refer to
             SamplerButton.connect() and SamplerButton.output() for an example.
              */
             if (undefined !== this.group &&

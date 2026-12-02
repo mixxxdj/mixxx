@@ -1,5 +1,5 @@
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 import "Theme"
 
@@ -20,14 +20,14 @@ Rectangle {
     color: stemColor
     opacity: statusControl.value ? 0.5 : 1
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: statusControl
 
         group: root.stemGroup
         key: "mute"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: fxControl
 
         group: root.fxGroup
@@ -113,7 +113,7 @@ Rectangle {
         opacity: fxControl.value ? 1 : 0.5
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: fxSelect
 
         group: root.fxGroup
@@ -134,7 +134,7 @@ Rectangle {
         opacity: fxControl.value ? 1 : 0.5
         textRole: "display"
         font.pixelSize: 10
-        model: Mixxx.EffectsManager.quickChainPresetModel
+        model: Muxxx.EffectsManager.quickChainPresetModel
         currentIndex: fxSelect.value == -1 ? 0 : fxSelect.value
         onActivated: (index) => {
             fxSelect.value = index

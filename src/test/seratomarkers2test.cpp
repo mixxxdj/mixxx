@@ -6,7 +6,7 @@
 #include <QtDebug>
 #include <memory>
 
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "track/serato/markers2.h"
 
 namespace {
@@ -14,15 +14,15 @@ namespace {
 class SeratoMarkers2Test : public testing::Test {
   protected:
     void parseBpmLockEntry(const QByteArray& inputValue, bool valid, bool locked) {
-        const mixxx::SeratoMarkers2EntryPointer parsedEntry =
-                mixxx::SeratoMarkers2BpmLockEntry::parse(inputValue);
+        const muxxx::SeratoMarkers2EntryPointer parsedEntry =
+                muxxx::SeratoMarkers2BpmLockEntry::parse(inputValue);
         if (!parsedEntry) {
             EXPECT_FALSE(valid);
             return;
         }
         EXPECT_TRUE(valid);
-        const mixxx::SeratoMarkers2BpmLockEntry* bpmlockEntry =
-                static_cast<mixxx::SeratoMarkers2BpmLockEntry*>(
+        const muxxx::SeratoMarkers2BpmLockEntry* bpmlockEntry =
+                static_cast<muxxx::SeratoMarkers2BpmLockEntry*>(
                         parsedEntry.get());
 
         EXPECT_EQ(locked, bpmlockEntry->isLocked());
@@ -32,14 +32,14 @@ class SeratoMarkers2Test : public testing::Test {
 
     void parseColorEntry(const QByteArray& inputValue,
             bool valid,
-            mixxx::SeratoStoredTrackColor color) {
-        const mixxx::SeratoMarkers2EntryPointer parsedEntry = mixxx::SeratoMarkers2ColorEntry::parse(inputValue);
+            muxxx::SeratoStoredTrackColor color) {
+        const muxxx::SeratoMarkers2EntryPointer parsedEntry = muxxx::SeratoMarkers2ColorEntry::parse(inputValue);
         if (!parsedEntry) {
             EXPECT_FALSE(valid);
             return;
         }
         EXPECT_TRUE(valid);
-        const mixxx::SeratoMarkers2ColorEntry *colorEntry = static_cast<mixxx::SeratoMarkers2ColorEntry*>(parsedEntry.get());
+        const muxxx::SeratoMarkers2ColorEntry *colorEntry = static_cast<muxxx::SeratoMarkers2ColorEntry*>(parsedEntry.get());
 
         EXPECT_EQ(color, colorEntry->getColor());
 
@@ -51,15 +51,15 @@ class SeratoMarkers2Test : public testing::Test {
             bool valid,
             quint8 index,
             quint32 position,
-            mixxx::SeratoStoredHotcueColor color,
+            muxxx::SeratoStoredHotcueColor color,
             const QString& label) {
-        const mixxx::SeratoMarkers2EntryPointer parsedEntry = mixxx::SeratoMarkers2CueEntry::parse(inputValue);
+        const muxxx::SeratoMarkers2EntryPointer parsedEntry = muxxx::SeratoMarkers2CueEntry::parse(inputValue);
         if (!parsedEntry) {
             EXPECT_FALSE(valid);
             return;
         }
         EXPECT_TRUE(valid);
-        const mixxx::SeratoMarkers2CueEntry *cueEntry = static_cast<mixxx::SeratoMarkers2CueEntry*>(parsedEntry.get());
+        const muxxx::SeratoMarkers2CueEntry *cueEntry = static_cast<muxxx::SeratoMarkers2CueEntry*>(parsedEntry.get());
 
         EXPECT_EQ(index, cueEntry->getIndex());
         EXPECT_EQ(position, cueEntry->getPosition());
@@ -76,13 +76,13 @@ class SeratoMarkers2Test : public testing::Test {
             quint32 endposition,
             bool locked,
             const QString& label) {
-        const mixxx::SeratoMarkers2EntryPointer parsedEntry = mixxx::SeratoMarkers2LoopEntry::parse(inputValue);
+        const muxxx::SeratoMarkers2EntryPointer parsedEntry = muxxx::SeratoMarkers2LoopEntry::parse(inputValue);
         if (!parsedEntry) {
             EXPECT_FALSE(valid);
             return;
         }
         EXPECT_TRUE(valid);
-        const mixxx::SeratoMarkers2LoopEntry *loopEntry = static_cast<mixxx::SeratoMarkers2LoopEntry*>(parsedEntry.get());
+        const muxxx::SeratoMarkers2LoopEntry *loopEntry = static_cast<muxxx::SeratoMarkers2LoopEntry*>(parsedEntry.get());
 
         EXPECT_EQ(index, loopEntry->getIndex());
         EXPECT_EQ(startposition, loopEntry->getStartPosition());
@@ -95,10 +95,10 @@ class SeratoMarkers2Test : public testing::Test {
 
     bool parseMarkers2Data(const QByteArray& inputValue,
             bool valid,
-            mixxx::taglib::FileType fileType,
+            muxxx::taglib::FileType fileType,
             QByteArray* output = nullptr) {
-        mixxx::SeratoMarkers2 seratoMarkers2;
-        bool parseOk = mixxx::SeratoMarkers2::parse(
+        muxxx::SeratoMarkers2 seratoMarkers2;
+        bool parseOk = muxxx::SeratoMarkers2::parse(
                 &seratoMarkers2, inputValue, fileType);
         EXPECT_EQ(valid, parseOk);
         if (!parseOk) {
@@ -117,7 +117,7 @@ class SeratoMarkers2Test : public testing::Test {
     }
 
     void parseMarkers2DataInDirectory(
-            QDir dir, mixxx::taglib::FileType fileType) {
+            QDir dir, muxxx::taglib::FileType fileType) {
         EXPECT_TRUE(dir.exists());
         dir.setFilter(QDir::Files);
         dir.setNameFilters(QStringList() << "*.octet-stream");
@@ -146,10 +146,10 @@ class SeratoMarkers2Test : public testing::Test {
         }
     }
 
-    void parseEmptyMarkers2Data(mixxx::taglib::FileType fileType) {
+    void parseEmptyMarkers2Data(muxxx::taglib::FileType fileType) {
         QByteArray inputValue;
-        mixxx::SeratoMarkers2 seratoMarkers2;
-        EXPECT_FALSE(mixxx::SeratoMarkers2::parse(&seratoMarkers2, inputValue, fileType));
+        muxxx::SeratoMarkers2 seratoMarkers2;
+        EXPECT_FALSE(muxxx::SeratoMarkers2::parse(&seratoMarkers2, inputValue, fileType));
         QByteArray outputValue = seratoMarkers2.dump(fileType);
         EXPECT_EQ(inputValue, outputValue);
     }
@@ -164,30 +164,30 @@ TEST_F(SeratoMarkers2Test, ParseBpmLockEntry) {
 TEST_F(SeratoMarkers2Test, ParseColorEntry) {
     parseColorEntry(QByteArray("\x00\xcc\x00\x00", 4),
             true,
-            mixxx::SeratoStoredTrackColor(qRgb(0xcc, 0, 0)));
+            muxxx::SeratoStoredTrackColor(qRgb(0xcc, 0, 0)));
     parseColorEntry(QByteArray("\x00\x00\xcc\x00", 4),
             true,
-            mixxx::SeratoStoredTrackColor(qRgb(0, 0xcc, 0)));
+            muxxx::SeratoStoredTrackColor(qRgb(0, 0xcc, 0)));
     parseColorEntry(QByteArray("\x00\x00\x00\xcc", 4),
             true,
-            mixxx::SeratoStoredTrackColor(qRgb(0, 0, 0xcc)));
+            muxxx::SeratoStoredTrackColor(qRgb(0, 0, 0xcc)));
     parseColorEntry(QByteArray("\x00\x89\xab\xcd", 4),
             true,
-            mixxx::SeratoStoredTrackColor(qRgb(0x89, 0xab, 0xcd)));
+            muxxx::SeratoStoredTrackColor(qRgb(0x89, 0xab, 0xcd)));
 
     // Invalid value
     parseColorEntry(QByteArray("\x01\xff\x00\x00", 1),
             false,
-            mixxx::SeratoStoredTrackColor(qRgb(0, 0, 0)));
+            muxxx::SeratoStoredTrackColor(qRgb(0, 0, 0)));
 
     // Invalid size
     parseColorEntry(
             QByteArray("\x00", 1),
             false,
-            mixxx::SeratoStoredTrackColor(qRgb(0, 0, 0)));
+            muxxx::SeratoStoredTrackColor(qRgb(0, 0, 0)));
     parseColorEntry(QByteArray("\x00\xff\x00\x00\x00", 5),
             false,
-            mixxx::SeratoStoredTrackColor(qRgb(0, 0, 0)));
+            muxxx::SeratoStoredTrackColor(qRgb(0, 0, 0)));
 }
 
 TEST_F(SeratoMarkers2Test, ParseCueEntry) {
@@ -197,7 +197,7 @@ TEST_F(SeratoMarkers2Test, ParseCueEntry) {
             true,
             0,
             0,
-            mixxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
+            muxxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
             QString(""));
     parseCueEntry(
             QByteArray(
@@ -206,7 +206,7 @@ TEST_F(SeratoMarkers2Test, ParseCueEntry) {
             true,
             1,
             4096,
-            mixxx::SeratoStoredHotcueColor(qRgb(0xcc, 0, 0)),
+            muxxx::SeratoStoredHotcueColor(qRgb(0xcc, 0, 0)),
             QString("Test"));
     parseCueEntry(
             QByteArray(
@@ -216,7 +216,7 @@ TEST_F(SeratoMarkers2Test, ParseCueEntry) {
             true,
             2,
             255,
-            mixxx::SeratoStoredHotcueColor(qRgb(0, 0xcc, 0)),
+            muxxx::SeratoStoredHotcueColor(qRgb(0, 0xcc, 0)),
             QString("äüößéè!"));
     parseCueEntry(
             QByteArray(
@@ -224,7 +224,7 @@ TEST_F(SeratoMarkers2Test, ParseCueEntry) {
             true,
             3,
             33752069,
-            mixxx::SeratoStoredHotcueColor(qRgb(0x06, 0x07, 0x08)),
+            muxxx::SeratoStoredHotcueColor(qRgb(0x06, 0x07, 0x08)),
             QString("Hello World"));
 
     // Invalid value
@@ -235,7 +235,7 @@ TEST_F(SeratoMarkers2Test, ParseCueEntry) {
             false,
             0,
             0,
-            mixxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
+            muxxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
             QString());
     parseCueEntry(
             QByteArray(
@@ -244,7 +244,7 @@ TEST_F(SeratoMarkers2Test, ParseCueEntry) {
             false,
             0,
             0,
-            mixxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
+            muxxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
             QString());
     parseCueEntry(
             QByteArray(
@@ -253,7 +253,7 @@ TEST_F(SeratoMarkers2Test, ParseCueEntry) {
             false,
             0,
             0,
-            mixxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
+            muxxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
             QString());
     parseCueEntry(
             QByteArray(
@@ -262,7 +262,7 @@ TEST_F(SeratoMarkers2Test, ParseCueEntry) {
             false,
             0,
             0,
-            mixxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
+            muxxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
             QString());
 
     // Missing null terminator
@@ -272,7 +272,7 @@ TEST_F(SeratoMarkers2Test, ParseCueEntry) {
             false,
             0,
             0,
-            mixxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
+            muxxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
             QString());
 
     //Invalid size
@@ -281,7 +281,7 @@ TEST_F(SeratoMarkers2Test, ParseCueEntry) {
             false,
             0,
             0,
-            mixxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
+            muxxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
             QString());
     parseCueEntry(
             QByteArray(
@@ -290,7 +290,7 @@ TEST_F(SeratoMarkers2Test, ParseCueEntry) {
             false,
             0,
             0,
-            mixxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
+            muxxx::SeratoStoredHotcueColor(qRgb(0, 0, 0)),
             QString());
 }
 
@@ -427,38 +427,38 @@ TEST_F(SeratoMarkers2Test, ParseLoopEntry) {
 
 TEST_F(SeratoMarkers2Test, ParseMarkers2DataMP3) {
     parseMarkers2DataInDirectory(
-            QDir(MixxxTest::getOrInitTestDir().filePath(
+            QDir(MuxxxTest::getOrInitTestDir().filePath(
                     QStringLiteral("serato/data/mp3/markers2"))),
-            mixxx::taglib::FileType::MPEG);
+            muxxx::taglib::FileType::MPEG);
 }
 
 TEST_F(SeratoMarkers2Test, ParseMarkers2DataMP4) {
     parseMarkers2DataInDirectory(
-            QDir(MixxxTest::getOrInitTestDir().filePath(
+            QDir(MuxxxTest::getOrInitTestDir().filePath(
                     QStringLiteral("serato/data/mp4/markers2"))),
-            mixxx::taglib::FileType::MP4);
+            muxxx::taglib::FileType::MP4);
 }
 
 TEST_F(SeratoMarkers2Test, ParseMarkers2DataFLAC) {
     parseMarkers2DataInDirectory(
-            QDir(MixxxTest::getOrInitTestDir().filePath(
+            QDir(MuxxxTest::getOrInitTestDir().filePath(
                     QStringLiteral("serato/data/flac/markers2"))),
-            mixxx::taglib::FileType::FLAC);
+            muxxx::taglib::FileType::FLAC);
 }
 
 TEST_F(SeratoMarkers2Test, ParseMarkers2DataOGG) {
     parseMarkers2DataInDirectory(
-            QDir(MixxxTest::getOrInitTestDir().filePath(
+            QDir(MuxxxTest::getOrInitTestDir().filePath(
                     QStringLiteral("serato/data/ogg/markers2"))),
-            mixxx::taglib::FileType::OggVorbis);
+            muxxx::taglib::FileType::OggVorbis);
 }
 
 TEST_F(SeratoMarkers2Test, ParseEmptyDataMP3) {
-    parseEmptyMarkers2Data(mixxx::taglib::FileType::MPEG);
+    parseEmptyMarkers2Data(muxxx::taglib::FileType::MPEG);
 }
 
 TEST_F(SeratoMarkers2Test, ParseEmptyDataMP4) {
-    parseEmptyMarkers2Data(mixxx::taglib::FileType::MP4);
+    parseEmptyMarkers2Data(muxxx::taglib::FileType::MP4);
 }
 
 TEST_F(SeratoMarkers2Test, ParseAndDumpBase64EncodedXiph) {
@@ -476,7 +476,7 @@ TEST_F(SeratoMarkers2Test, ParseAndDumpBase64EncodedXiph) {
             "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n"
             "AAAAAAAAAAAAAAAAAAAAAA";
     const auto inputData = QByteArray::fromRawData(referenceData, sizeof(referenceData) - 1);
-    EXPECT_TRUE(parseMarkers2Data(inputData, true, mixxx::taglib::FileType::FLAC));
+    EXPECT_TRUE(parseMarkers2Data(inputData, true, muxxx::taglib::FileType::FLAC));
 }
 
 } // namespace

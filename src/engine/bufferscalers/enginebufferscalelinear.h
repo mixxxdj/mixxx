@@ -37,9 +37,9 @@ class EngineBufferScaleLinear : public EngineBufferScale  {
     CSAMPLE* m_bufferInt;
     SINT m_bufferIntSize;
 
-    mixxx::SampleBuffer m_floorSampleOld;
-    mixxx::SampleBuffer m_floorSample;
-    mixxx::SampleBuffer m_ceilSample;
+    muxxx::SampleBuffer m_floorSampleOld;
+    muxxx::SampleBuffer m_floorSample;
+    muxxx::SampleBuffer m_ceilSample;
 
     bool m_bClear;
     double m_dRate;

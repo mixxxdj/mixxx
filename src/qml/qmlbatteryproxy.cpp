@@ -2,7 +2,7 @@
 
 #include "moc_qmlbatteryproxy.cpp"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlBatteryProxy::QmlBatteryProxy(QObject* parent)
@@ -42,4 +42,4 @@ void QmlBatteryProxy::slotStateChanged() {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

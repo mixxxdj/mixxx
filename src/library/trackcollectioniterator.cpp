@@ -2,7 +2,7 @@
 
 #include "library/trackcollectionmanager.h"
 
-namespace mixxx {
+namespace muxxx {
 
 std::optional<TrackPointer> TrackByIdCollectionIterator::nextItem() {
     const auto nextTrackId =
@@ -18,4 +18,4 @@ std::optional<TrackPointer> TrackByIdCollectionIterator::nextItem() {
     return std::make_optional(trackPtr);
 }
 
-} // namespace mixxx
+} // namespace muxxx

@@ -35,8 +35,8 @@ class WSpinnyGLSL : public WSpinnyBase, private QOpenGLFunctions {
             const QColor& qual_color, const unsigned char* data) override;
     void drawVinylQuality();
 
-    mixxx::TextureShader m_textureShader;
-    mixxx::VinylQualityShader m_vinylQualityShader;
+    muxxx::TextureShader m_textureShader;
+    muxxx::VinylQualityShader m_vinylQualityShader;
     OpenGLTexture2D m_bgTexture;
     OpenGLTexture2D m_maskTexture;
     OpenGLTexture2D m_fgTextureScaled;

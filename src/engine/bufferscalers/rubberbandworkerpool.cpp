@@ -12,12 +12,12 @@ RubberBandWorkerPool::RubberBandWorkerPool(UserSettingsPointer pConfig)
                                       QStringLiteral("keylock_multithreading")),
                     false);
     m_channelPerWorker = multiThreadedOnStereo
-            ? mixxx::audio::ChannelCount::mono()
-            : mixxx::audio::ChannelCount::stereo();
-    DEBUG_ASSERT(mixxx::kMaxEngineChannelInputCount % m_channelPerWorker == 0);
+            ? muxxx::audio::ChannelCount::mono()
+            : muxxx::audio::ChannelCount::stereo();
+    DEBUG_ASSERT(muxxx::kMaxEngineChannelInputCount % m_channelPerWorker == 0);
 
     int numCore = QThread::idealThreadCount();
-    int numRBTasks = qMin(numCore, mixxx::kMaxEngineChannelInputCount / m_channelPerWorker);
+    int numRBTasks = qMin(numCore, muxxx::kMaxEngineChannelInputCount / m_channelPerWorker);
 
     qDebug() << "RubberBand will use" << numRBTasks << "tasks to scale the audio signal";
 

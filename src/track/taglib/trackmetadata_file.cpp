@@ -15,7 +15,7 @@
 #include "track/taglib/trackmetadata_common.h"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -198,7 +198,7 @@ bool readAudioPropertiesFromFile(
 
 } // namespace taglib
 
-} // namespace mixxx
+} // namespace muxxx
 
 #if defined(_MSC_VER)
 #pragma warning(pop)

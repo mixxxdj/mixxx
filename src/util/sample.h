@@ -21,7 +21,7 @@ class SampleUtil {
     Q_DECLARE_FLAGS(CLIP_STATUS, CLIP_FLAG);
 
     // The PlayPosition, Loops and Cue Points used in the Database and
-    // Mixxx CO interface are expressed as a floating point number of stereo samples.
+    // Muxxx CO interface are expressed as a floating point number of stereo samples.
     // This is some legacy, we cannot easily revert.
     static constexpr double kPlayPositionChannels = 2.0;
 
@@ -72,7 +72,7 @@ class SampleUtil {
         // memcpy() calls __memcpy_sse2() on 64 bit build only
         // (not available on Debian 32 bit builds)
         // However the Debian 32 bit memcpy() uses a SSE version of
-        // memcpy() when called directly from Mixxx source but this
+        // memcpy() when called directly from Muxxx source but this
         // requires some checks that can be omitted when inlining the
         // following vectorized loop. Btw.: memcpy() calls from the Qt
         // library are not using SSE istructions.
@@ -100,25 +100,25 @@ class SampleUtil {
     }
 
     inline static SINT roundPlayPosToFrameStart(
-            double playPos, mixxx::audio::ChannelCount numChannels) {
+            double playPos, muxxx::audio::ChannelCount numChannels) {
         SINT playPosFrames = static_cast<SINT>(round(playPos / numChannels));
         return playPosFrames * numChannels;
     }
 
     inline static SINT truncPlayPosToFrameStart(
-            double playPos, mixxx::audio::ChannelCount numChannels) {
+            double playPos, muxxx::audio::ChannelCount numChannels) {
         SINT playPosFrames = static_cast<SINT>(playPos / numChannels);
         return playPosFrames * numChannels;
     }
 
     inline static SINT floorPlayPosToFrameStart(
-            double playPos, mixxx::audio::ChannelCount numChannels) {
+            double playPos, muxxx::audio::ChannelCount numChannels) {
         SINT playPosFrames = static_cast<SINT>(floor(playPos / numChannels));
         return playPosFrames * numChannels;
     }
 
     inline static SINT ceilPlayPosToFrameStart(
-            double playPos, mixxx::audio::ChannelCount numChannels) {
+            double playPos, muxxx::audio::ChannelCount numChannels) {
         SINT playPosFrames = static_cast<SINT>(ceil(playPos / numChannels));
         return playPosFrames * numChannels;
     }
@@ -327,13 +327,13 @@ class SampleUtil {
     static void mixMultichannelToStereo(CSAMPLE* pDest,
             const CSAMPLE* pSrc,
             SINT numFrames,
-            mixxx::audio::ChannelCount numChannels,
+            muxxx::audio::ChannelCount numChannels,
             int excludeChannelMask);
     // Full downmix overload
     static void mixMultichannelToStereo(CSAMPLE* pDest,
             const CSAMPLE* pSrc,
             SINT numFrames,
-            mixxx::audio::ChannelCount numChannels);
+            muxxx::audio::ChannelCount numChannels);
 
     // In-place doubles the mono samples in pBuffer to dual mono samples.
     // (numFrames) samples will be read from pBuffer
@@ -371,7 +371,7 @@ class SampleUtil {
     // (numFrames * 2) samples will be written into pBuffer
     static void stripMultiToStereo(CSAMPLE* pBuffer,
             SINT numFrames,
-            mixxx::audio::ChannelCount numChannels);
+            muxxx::audio::ChannelCount numChannels);
 
     // Copies and strips interleaved multi-channel sample data in pSrc with
     // numChannels >= 2 down to stereo samples into pDest. Samples from
@@ -388,7 +388,7 @@ class SampleUtil {
     static void copyOneStereoFromMulti(CSAMPLE* pDest,
             const CSAMPLE* pSrc,
             SINT numFrames,
-            mixxx::audio::ChannelCount numChannels,
+            muxxx::audio::ChannelCount numChannels,
             int sourceChannel = 0);
 
     // Copies and strips interleaved stereo sample data in pSrc with
@@ -408,7 +408,7 @@ class SampleUtil {
     static void insertStereoToMulti(CSAMPLE* pDest,
             const CSAMPLE* pSrc,
             SINT numFrames,
-            mixxx::audio::ChannelCount numChannels,
+            muxxx::audio::ChannelCount numChannels,
             int channelOffset);
 
     // reverses stereo sample in place

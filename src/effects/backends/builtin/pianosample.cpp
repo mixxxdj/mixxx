@@ -39,7 +39,7 @@ constexpr Harmonic kHarmonics[] = {
 
 } // namespace
 
-std::vector<CSAMPLE> generatePianoSample(mixxx::audio::SampleRate sampleRate) {
+std::vector<CSAMPLE> generatePianoSample(muxxx::audio::SampleRate sampleRate) {
     const int fs = sampleRate.value();
     const std::size_t nSamples =
             static_cast<std::size_t>(fs * kDurationSeconds);

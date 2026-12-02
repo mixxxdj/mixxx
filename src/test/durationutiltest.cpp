@@ -12,16 +12,16 @@ class DurationUtilTest : public testing::Test {
   protected:
     static QString adjustPrecision(
             QString withMilliseconds,
-            mixxx::Duration::Precision precision) {
-        if (withMilliseconds == mixxx::DurationBase::kInvalidDurationString)
+            muxxx::Duration::Precision precision) {
+        if (withMilliseconds == muxxx::DurationBase::kInvalidDurationString)
         {
             return withMilliseconds;
         }
         switch (precision) {
-        case mixxx::Duration::Precision::SECONDS: {
+        case muxxx::Duration::Precision::SECONDS: {
             return withMilliseconds.left(withMilliseconds.length() - 4);
         }
-        case mixxx::Duration::Precision::CENTISECONDS: {
+        case muxxx::Duration::Precision::CENTISECONDS: {
             return withMilliseconds.left(withMilliseconds.length() - 1);
         }
         default:
@@ -31,76 +31,76 @@ class DurationUtilTest : public testing::Test {
 
     void formatTime(const QString& expectedMilliseconds, double dSeconds) {
         const QString actualSeconds =
-            mixxx::Duration::formatTime(dSeconds, mixxx::Duration::Precision::SECONDS);
+            muxxx::Duration::formatTime(dSeconds, muxxx::Duration::Precision::SECONDS);
         const QString expectedSeconds =
-                adjustPrecision(expectedMilliseconds, mixxx::Duration::Precision::SECONDS);
+                adjustPrecision(expectedMilliseconds, muxxx::Duration::Precision::SECONDS);
         EXPECT_EQ(expectedSeconds, actualSeconds);
         const QString expectedCentiseconds =
-                adjustPrecision(expectedMilliseconds, mixxx::Duration::Precision::CENTISECONDS);
+                adjustPrecision(expectedMilliseconds, muxxx::Duration::Precision::CENTISECONDS);
         const QString actualCentiseconds =
-            mixxx::Duration::formatTime(dSeconds, mixxx::Duration::Precision::CENTISECONDS);
+            muxxx::Duration::formatTime(dSeconds, muxxx::Duration::Precision::CENTISECONDS);
         EXPECT_EQ(expectedCentiseconds, actualCentiseconds);
         const QString actualMilliseconds =
-            mixxx::Duration::formatTime(dSeconds, mixxx::Duration::Precision::MILLISECONDS);
+            muxxx::Duration::formatTime(dSeconds, muxxx::Duration::Precision::MILLISECONDS);
         EXPECT_EQ(expectedMilliseconds, actualMilliseconds);
     }
 
     void formatSeconds(const QString& expectedMilliseconds, double dSeconds) {
         ASSERT_LE(4, expectedMilliseconds.length()); // 3 digits + 1 decimal point
         const QString actualSeconds =
-            mixxx::Duration::formatSeconds(dSeconds, mixxx::Duration::Precision::SECONDS);
+            muxxx::Duration::formatSeconds(dSeconds, muxxx::Duration::Precision::SECONDS);
         const QString expectedSeconds =
-                adjustPrecision(expectedMilliseconds, mixxx::Duration::Precision::SECONDS);
+                adjustPrecision(expectedMilliseconds, muxxx::Duration::Precision::SECONDS);
         EXPECT_EQ(expectedSeconds, actualSeconds);
         const QString expectedCentiseconds =
-                adjustPrecision(expectedMilliseconds, mixxx::Duration::Precision::CENTISECONDS);
+                adjustPrecision(expectedMilliseconds, muxxx::Duration::Precision::CENTISECONDS);
         const QString actualCentiseconds =
-            mixxx::Duration::formatSeconds(dSeconds, mixxx::Duration::Precision::CENTISECONDS);
+            muxxx::Duration::formatSeconds(dSeconds, muxxx::Duration::Precision::CENTISECONDS);
         EXPECT_EQ(expectedCentiseconds, actualCentiseconds);
         const QString actualMilliseconds =
-            mixxx::Duration::formatSeconds(dSeconds, mixxx::Duration::Precision::MILLISECONDS);
+            muxxx::Duration::formatSeconds(dSeconds, muxxx::Duration::Precision::MILLISECONDS);
         EXPECT_EQ(expectedMilliseconds, actualMilliseconds);
     }
 
     void formatSecondsLong(const QString& expectedMilliseconds, double dSeconds) {
         ASSERT_LE(4, expectedMilliseconds.length()); // 3 digits + 1 decimal point
         const QString actualSeconds =
-            mixxx::Duration::formatSecondsLong(dSeconds, mixxx::Duration::Precision::SECONDS);
+            muxxx::Duration::formatSecondsLong(dSeconds, muxxx::Duration::Precision::SECONDS);
         const QString expectedSeconds =
-                adjustPrecision(expectedMilliseconds, mixxx::Duration::Precision::SECONDS);
+                adjustPrecision(expectedMilliseconds, muxxx::Duration::Precision::SECONDS);
         EXPECT_EQ(expectedSeconds, actualSeconds);
         const QString expectedCentiseconds =
-                adjustPrecision(expectedMilliseconds, mixxx::Duration::Precision::CENTISECONDS);
+                adjustPrecision(expectedMilliseconds, muxxx::Duration::Precision::CENTISECONDS);
         const QString actualCentiseconds =
-            mixxx::Duration::formatSecondsLong(dSeconds, mixxx::Duration::Precision::CENTISECONDS);
+            muxxx::Duration::formatSecondsLong(dSeconds, muxxx::Duration::Precision::CENTISECONDS);
         EXPECT_EQ(expectedCentiseconds, actualCentiseconds);
         const QString actualMilliseconds =
-            mixxx::Duration::formatSecondsLong(dSeconds, mixxx::Duration::Precision::MILLISECONDS);
+            muxxx::Duration::formatSecondsLong(dSeconds, muxxx::Duration::Precision::MILLISECONDS);
         EXPECT_EQ(expectedMilliseconds, actualMilliseconds);
     }
 
     void formatKiloSeconds(const QString& expectedMilliseconds, double dSeconds) {
         ASSERT_LE(4, expectedMilliseconds.length()); // 3 digits + 1 decimal point
         const QString actualSeconds =
-            mixxx::Duration::formatKiloSeconds(dSeconds, mixxx::Duration::Precision::SECONDS);
+            muxxx::Duration::formatKiloSeconds(dSeconds, muxxx::Duration::Precision::SECONDS);
         const QString expectedSeconds =
-                adjustPrecision(expectedMilliseconds, mixxx::Duration::Precision::SECONDS);
+                adjustPrecision(expectedMilliseconds, muxxx::Duration::Precision::SECONDS);
         EXPECT_EQ(expectedSeconds, actualSeconds);
         const QString expectedCentiseconds =
-                adjustPrecision(expectedMilliseconds, mixxx::Duration::Precision::CENTISECONDS);
+                adjustPrecision(expectedMilliseconds, muxxx::Duration::Precision::CENTISECONDS);
         const QString actualCentiseconds =
-            mixxx::Duration::formatKiloSeconds(dSeconds, mixxx::Duration::Precision::CENTISECONDS);
+            muxxx::Duration::formatKiloSeconds(dSeconds, muxxx::Duration::Precision::CENTISECONDS);
         EXPECT_EQ(expectedCentiseconds, actualCentiseconds);
         const QString actualMilliseconds =
-            mixxx::Duration::formatKiloSeconds(dSeconds, mixxx::Duration::Precision::MILLISECONDS);
+            muxxx::Duration::formatKiloSeconds(dSeconds, muxxx::Duration::Precision::MILLISECONDS);
         EXPECT_EQ(expectedMilliseconds, actualMilliseconds);
     }
 };
 
 TEST_F(DurationUtilTest, FormatSecondsNegative) {
-    EXPECT_EQ("?", mixxx::Duration::formatTime(-1, mixxx::Duration::Precision::SECONDS));
-    EXPECT_EQ("?", mixxx::Duration::formatTime(-1, mixxx::Duration::Precision::CENTISECONDS));
-    EXPECT_EQ("?", mixxx::Duration::formatTime(-1, mixxx::Duration::Precision::MILLISECONDS));
+    EXPECT_EQ("?", muxxx::Duration::formatTime(-1, muxxx::Duration::Precision::SECONDS));
+    EXPECT_EQ("?", muxxx::Duration::formatTime(-1, muxxx::Duration::Precision::CENTISECONDS));
+    EXPECT_EQ("?", muxxx::Duration::formatTime(-1, muxxx::Duration::Precision::MILLISECONDS));
 }
 
 TEST_F(DurationUtilTest, formatTime) {

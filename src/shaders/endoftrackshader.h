@@ -2,11 +2,11 @@
 
 #include "shaders/shader.h"
 
-namespace mixxx {
+namespace muxxx {
 class EndOfTrackShader;
 }
 
-class mixxx::EndOfTrackShader : public mixxx::Shader {
+class muxxx::EndOfTrackShader : public muxxx::Shader {
   public:
     EndOfTrackShader() = default;
     ~EndOfTrackShader() = default;

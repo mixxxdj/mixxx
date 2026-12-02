@@ -1,7 +1,7 @@
 import QtQuick 2.5
 import '../Defines' as Defines
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 //----------------------------------------------------------------------------------------------------------------------
 //  Track Deck Model - provide data for the track deck view
@@ -11,7 +11,7 @@ Item {
     id: viewModel
 
     property string group: `[Channel${viewModel.deckId}]`
-    readonly property var deckPlayer: Mixxx.PlayerManager.getPlayer(viewModel.group)
+    readonly property var deckPlayer: Muxxx.PlayerManager.getPlayer(viewModel.group)
     readonly property var currentPlayer: viewModel.deckPlayer?.currentTrack
     readonly property string screenName: isLeftScreen(viewModel.deckId) ? "leftdeck" : "rightdeck"
 
@@ -217,7 +217,7 @@ Item {
     property int deckId: 1
     readonly property bool trackEndWarning: propTrackEndWarning.value
     readonly property bool shift: propShift.value
-    readonly property string artistString: isLoaded ? propArtist.value : "Mixxx"
+    readonly property string artistString: isLoaded ? propArtist.value : "Muxxx"
     readonly property string bpmString: isLoaded ? propBPM.value.toFixed(2).toString() : "0.00"
     readonly property string beats: 	 computeBeatCounterStringFromPosition(((propElapsedTime.value*1000-propGridOffset.value)*propMixerBpm.value)/60000.0)
     readonly property string beatSingle: computeBeatCounterStringFromPositionSingle(((propElapsedTime.value*1000-propGridOffset.value)*propMixerBpm.value)/60000.0)
@@ -277,17 +277,17 @@ Item {
         readonly property bool		is3Playing:			propIs3Playing.value
         readonly property bool		is4Playing:			propIs4Playing.value
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "track_samplerate"
             id: propSampleRate
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.leaderGroup
             key: "track_samplerate"
             id: propLeaderSampleRate
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             id: propTempoRange
             key: "rateRange"
@@ -308,31 +308,31 @@ Item {
             id: propDeckType
             property var value: 0
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "play"
             id: propIsPlaying
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[Channel1]"
             id: propIs1Leader
             key: "sync_mode"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[Channel2]"
             id: propIs2Leader
             key: "sync_mode"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[Channel3]"
             id: propIs3Leader
             key: "sync_mode"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[Channel4]"
             id: propIs4Leader
             key: "sync_mode"
@@ -340,22 +340,22 @@ Item {
 
         readonly property string leaderGroup: propIs1Leader.value >= 2 ? `[Channel1]` : propIs2Leader.value >= 2 ? `[Channel2]` : propIs3Leader.value >= 2 ? `[Channel3]` : propIs4Leader.value >= 2 ? `[Channel4]` : viewModel.group
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[Channel1]"
             key: "play"
             id: propIs1Playing
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[Channel2]"
             key: "play"
             id: propIs2Playing
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[Channel3]"
             key: "play"
             id: propIs3Playing
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[Channel4]"
             key: "play"
             id: propIs4Playing
@@ -369,13 +369,13 @@ Item {
             id: propArtist
             property var value: viewModel.currentPlayer?.artist || "Unknown"
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             id: propSongBPM
             key: "file_bpm"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             id: propKey
             key: "key"
@@ -426,7 +426,7 @@ Item {
             id: propFinalKeyId
             property var value: propKey.value
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.leaderGroup
             id: propMasterKeyId
             key: "key"
@@ -444,22 +444,22 @@ Item {
             property var value: 10000
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             id: propKeyLockOn
             key: "keylock"
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "bpm"
             id: propBPM
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: '[InternalClock]'
             key: "bpm"
             id: propMasterBPM
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "visual_bpm"
             id: propTempo
@@ -469,12 +469,12 @@ Item {
             property var value: 0
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "beat_closest"
             id: propBeatClosest
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "track_samples"
             id: propSample
@@ -491,12 +491,12 @@ Item {
             id: propBeat
             property var value: (propTrackPosition.value * propSample.value / 2) / propBeatSample.value
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.leaderGroup
             key: "beat_closest"
             id: propLeaderBeatClosest
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.leaderGroup
             key: "track_samples"
             id: propLeaderSample
@@ -517,12 +517,12 @@ Item {
             id: propPhase
             property var value: (propLeaderBeat.value-propBeat.value - 0.5) % 1 - 0.5
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "beatloop_size"
             id: propLoopSize
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propLoopActive
             group: viewModel.group
             key: "loop_enabled"
@@ -531,17 +531,17 @@ Item {
             id: proploopActive
             property var value: 0
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propTrackLength
             group: viewModel.group
             key: "duration"
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propTrackPosition
             group: viewModel.group
             key: "playposition"
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propLeaderTrackPosition
             group: viewModel.leaderGroup
             key: "playposition"
@@ -550,7 +550,7 @@ Item {
             id: propElapsedTime
             property var value: parseInt(propTrackPosition.value * propTrackLength.value)
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: `end_of_track`
             id: propTrackEndWarning
@@ -569,7 +569,7 @@ Item {
             property var value: "HeaderTextLong"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "stem_count"
             id: propIsStemDeck
@@ -589,7 +589,7 @@ Item {
             }
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "beats_translate_curpos"
             id: propBeatsTranslateCurpos
@@ -597,7 +597,7 @@ Item {
                 loopAdjust.running = true
             }
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "beats_adjust_faster"
             id: propBeatsAdjustFaster
@@ -605,7 +605,7 @@ Item {
                 loopAdjust.running = true
             }
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "beats_adjust_slower"
             id: propBeatsAdjustSlower
@@ -613,7 +613,7 @@ Item {
                 loopAdjust.running = true
             }
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "beats_translate_later"
             id: propBeatsTranslateLater
@@ -621,7 +621,7 @@ Item {
                 loopAdjust.running = true
             }
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "beats_translate_earlier"
             id: propBeatsTranslateEarlier
@@ -629,7 +629,7 @@ Item {
                 loopAdjust.running = true
             }
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: "rateRange"
             id: propRateRange
@@ -656,13 +656,13 @@ Item {
         property bool padsModeBank1: propPadsMode.value == 12
         property bool padsModeBank2: propPadsMode.value == 13
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propIsInSync
             group: root.group
             key: "sync_enabled"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propBrowser
             group: "[Skin]"
             key: "show_maximized_library"
@@ -674,7 +674,7 @@ Item {
             property bool value: false
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propZoom
 
             group: root.group
@@ -687,224 +687,224 @@ Item {
         readonly property int zoomLevel: propZoom.value
 
   //fx and overlays
-        property var fxModel: Mixxx.EffectsManager.visibleEffectsModel
+        property var fxModel: Muxxx.EffectsManager.visibleEffectsModel
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1]"
             key: "mix_mode"
             id: propFx1Type
         }
         readonly property int fx1Type:	propFx1Type.value
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2]"
             key: "mix_mode"
             id: propFx2Type
         }
         readonly property int fx2Type:	propFx2Type.value
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3]"
             key: "mix_mode"
             id: propFx3Type
         }
         readonly property int fx3Type:	propFx3Type.value
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit4]"
             key: "mix_mode"
             id: propFx4Type
         }
         readonly property int fx4Type:	propFx4Type.value
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1]"
             key: "mix"
             id: propFx1DryWet
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2]"
             key: "mix"
             id: propFx2DryWet
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1_Effect1]"
             key: `meta`
             id: propFx1Knob1
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1_Effect2]"
             key: `meta`
             id: propFx1Knob2
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1_Effect3]"
             key: `meta`
             id: propFx1Knob3
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2_Effect1]"
             key: `meta`
             id: propFx2Knob1
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2_Effect2]"
             key: `meta`
             id: propFx2Knob2
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2_Effect3]"
             key: `meta`
             id: propFx2Knob3
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx1Knob1Name
             group: "[EffectRack1_EffectUnit1_Effect1]"
             key: "loaded_effect"
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1_Effect2]"
             key: "loaded_effect"
             id: propFx1Knob2Name
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx1Knob3Name
             group: "[EffectRack1_EffectUnit1_Effect3]"
             key: "loaded_effect"
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx2Knob1Name
             group: "[EffectRack1_EffectUnit2_Effect1]"
             key: "loaded_effect"
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx2Knob2Name
             group: "[EffectRack1_EffectUnit2_Effect2]"
             key: "loaded_effect"
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx2Knob3Name
             group: "[EffectRack1_EffectUnit2_Effect3]"
             key: "loaded_effect"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1]"
             key: "enabled"
             id: propFx1Enabled
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2]"
             key: `enabled`
             id: propFx2Enabled
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1_Effect1]"
             key: `enabled`
             id: propFx1Button1
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1_Effect2]"
             key: `enabled`
             id: propFx1Button2
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1_Effect3]"
             key: `enabled`
             id: propFx1Button3
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2_Effect1]"
             key: `enabled`
             id: propFx2Button1
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2_Effect2]"
             key: `enabled`
             id: propFx2Button2
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2_Effect3]"
             key: `enabled`
             id: propFx2Button3
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1]"
             key: `group_[Channel1]_enable`
             id: propFx1Ch1
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1]"
             key: `group_[Channel2]_enable`
             id: propFx1Ch2
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1]"
             key: `group_[Channel3]_enable`
             id: propFx1Ch3
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1]"
             key: `group_[Channel4]_enable`
             id: propFx1Ch4
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2]"
             key: `group_[Channel1]_enable`
             id: propFx2Ch1
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2]"
             key: `group_[Channel2]_enable`
             id: propFx2Ch2
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2]"
             key: `group_[Channel3]_enable`
             id: propFx2Ch3
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2]"
             key: `group_[Channel4]_enable`
             id: propFx2Ch4
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3]"
             key: `group_[Channel1]_enable`
             id: propFx3Ch1
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3]"
             key: `group_[Channel2]_enable`
             id: propFx3Ch2
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3]"
             key: `group_[Channel3]_enable`
             id: propFx3Ch3
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3]"
             key: `group_[Channel4]_enable`
             id: propFx3Ch4
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit4]"
             key: `group_[Channel1]_enable`
             id: propFx4Ch1
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit4]"
             key: `group_[Channel2]_enable`
             id: propFx4Ch2
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit4]"
             key: `group_[Channel3]_enable`
             id: propFx4Ch3
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit4]"
             key: `group_[Channel4]_enable`
             id: propFx4Ch4
@@ -1012,114 +1012,114 @@ Item {
 
         property bool showBPMInfo:	 bpmTimer.showBPM && bpmTimer.running
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3]"
             key: "mix"
             id: propFx3DryWet
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit4]"
             key: "mix"
             id: propFx4DryWet
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3_Effect1]"
             key: `meta`
             id: propFx3Knob1
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3_Effect2]"
             key: `meta`
             id: propFx3Knob2
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3_Effect3]"
             key: `meta`
             id: propFx3Knob3
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx4Knob1
             group: "[EffectRack1_EffectUnit4_Effect1]"
             key: `meta`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx4Knob2
             group: "[EffectRack1_EffectUnit4_Effect2]"
             key: `meta`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx4Knob3
             group: "[EffectRack1_EffectUnit4_Effect3]"
             key: `meta`
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx3Knob1Name
             group: "[EffectRack1_EffectUnit3_Effect1]"
             key: "loaded_effect"
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx3Knob2Name
             group: "[EffectRack1_EffectUnit3_Effect2]"
             key: "loaded_effect"
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx3Knob3Name
             group: "[EffectRack1_EffectUnit3_Effect3]"
             key: "loaded_effect"
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx4Knob1Name
             group: "[EffectRack1_EffectUnit4_Effect1]"
             key: `loaded_effect`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx4Knob2Name
             group: "[EffectRack1_EffectUnit4_Effect2]"
             key: "loaded_effect"
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propFx4Knob3Name
             group: "[EffectRack1_EffectUnit4_Effect3]"
             key: `loaded_effect`
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3]"
             key: "enabled"
             id: propFx3Enabled
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit4]"
             key: "enabled"
             id: propFx4Enabled
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3_Effect1]"
             key: `enabled`
             id: propFx3Button1
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3_Effect2]"
             key: `enabled`
             id: propFx3Button2
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3_Effect3]"
             key: `enabled`
             id: propFx3Button3
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit4_Effect1]"
             key: `enabled`
             id: propFx4Button1
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit4_Effect2]"
             key: `enabled`
             id: propFx4Button2
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit4_Effect3]"
             key: `enabled`
             id: propFx4Button3
@@ -1190,22 +1190,22 @@ Item {
         onFx4Knob2NameChanged: {fx4Timer.running = true}
         onFx4Knob3NameChanged: {fx4Timer.running = true}
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit1]"
             key: `group_${viewModel.group}_enable`
             id: propfx1
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit2]"
             key: `group_${viewModel.group}_enable`
             id: propfx2
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit3]"
             key: `group_${viewModel.group}_enable`
             id: propfx3
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: "[EffectRack1_EffectUnit4]"
             key: `group_${viewModel.group}_enable`
             id: propfx4
@@ -1277,7 +1277,7 @@ Item {
         readonly property bool showFx3: fx3On && fx3Timer.blink
         readonly property bool showFx4: fx4On && fx4Timer.blink
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propView
             group: "[Skin]"
             key: "show_maximized_library"
@@ -1293,7 +1293,7 @@ Item {
         property bool hotcuePressed: false
         onHotcuePressedChanged: {hotcuePressed == false ? cueTimer.restart() : hotcuePressed = hotcuePressed }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: `hotcue_1_activate`
             id: propHotcue1Activated
@@ -1305,7 +1305,7 @@ Item {
                 viewModel.hotcueType = model?.isLoop ? 5 : 0;
             }
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: `hotcue_2_activate`
             id: propHotcue2Activated
@@ -1317,7 +1317,7 @@ Item {
                 viewModel.hotcueType = model?.isLoop ? 5 : 0;
             }
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: `hotcue_3_activate`
             id: propHotcue3Activated
@@ -1329,7 +1329,7 @@ Item {
                 viewModel.hotcueType = model?.isLoop ? 5 : 0;
             }
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: `hotcue_4_activate`
             id: propHotcue4Activated
@@ -1341,7 +1341,7 @@ Item {
                 viewModel.hotcueType = model?.isLoop ? 5 : 0;
             }
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: `hotcue_5_activate`
             id: propHotcue5Activated
@@ -1353,7 +1353,7 @@ Item {
                 viewModel.hotcueType = model?.isLoop ? 5 : 0;
             }
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: `hotcue_6_activate`
             id: propHotcue6Activated
@@ -1365,7 +1365,7 @@ Item {
                 viewModel.hotcueType = model?.isLoop ? 5 : 0;
             }
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: `hotcue_7_activate`
             id: propHotcue7Activated
@@ -1377,7 +1377,7 @@ Item {
                 viewModel.hotcueType = model?.isLoop ? 5 : 0;
             }
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: `hotcue_8_activate`
             id: propHotcue8Activated
@@ -1404,7 +1404,7 @@ Item {
   /////// Stem Deck properties //////////////////////
   ///////////////////////////////////////////////////
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             group: viewModel.group
             key: `stem_count`
             id: propStemCount
@@ -1427,106 +1427,106 @@ Item {
         readonly property int stemSelectedQuickFXId: isStemsActive ? [propStem1FX,propStem2FX,propStem3FX,propStem4FX][viewModel.stemSelectedIdx].value : 0
         readonly property real stemSelectedQuickFXValue: isStemsActive ? [propStem1FXValue,propStem2FXValue,propStem3FXValue,propStem4FXValue][viewModel.stemSelectedIdx].value : 0.0
         readonly property bool stemSelectedQuickFXOn: isStemsActive ? [propStem1FXOn,propStem2FXOn,propStem3FXOn,propStem4FXOn][viewModel.stemSelectedIdx].value : false
-        readonly property string stemSelectedQuickFXName: Mixxx.EffectsManager.quickChainPresetModel.get(viewModel.stemSelectedQuickFXId).display || "---"
+        readonly property string stemSelectedQuickFXName: Muxxx.EffectsManager.quickChainPresetModel.get(viewModel.stemSelectedQuickFXId).display || "---"
         readonly property color stemSelectedBrightColor: viewModel.currentPlayer?.stemsModel?.get(viewModel.stemSelectedIdx)?.color ?? "grey"
         readonly property color stemSelectedMidColor: isStemsActive ? stemSelectedBrightColor : "black"
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem1Volume
             group: `${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem1]`
             key: `volume`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem1Muted
             group: `${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem1]`
             key: `mute`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem1FX
             group: `[QuickEffectRack1_${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem1]]`
             key: `loaded_chain_preset`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem1FXOn
             group: `[QuickEffectRack1_${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem1]]`
             key: `enabled`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem1FXValue
             group: `[QuickEffectRack1_${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem1]]`
             key: `super1`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem2Volume
             group: `${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem2]`
             key: `volume`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem2Muted
             group: `${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem2]`
             key: `mute`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem2FX
             group: `[QuickEffectRack1_${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem2]]`
             key: `loaded_chain_preset`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem2FXOn
             group: `[QuickEffectRack1_${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem2]]`
             key: `enabled`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem2FXValue
             group: `[QuickEffectRack1_${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem2]]`
             key: `super1`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem3Volume
             group: `${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem3]`
             key: `volume`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem3Muted
             group: `${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem3]`
             key: `mute`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem3FX
             group: `[QuickEffectRack1_${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem3]]`
             key: `loaded_chain_preset`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem3FXOn
             group: `[QuickEffectRack1_${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem3]]`
             key: `enabled`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem3FXValue
             group: `[QuickEffectRack1_${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem3]]`
             key: `super1`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem4Volume
             group: `${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem4]`
             key: `volume`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem4Muted
             group: `${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem4]`
             key: `mute`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem4FX
             group: `[QuickEffectRack1_${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem4]]`
             key: `loaded_chain_preset`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem4FXOn
             group: `[QuickEffectRack1_${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem4]]`
             key: `enabled`
         }
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: propStem4FXValue
             group: `[QuickEffectRack1_${viewModel.group.substr(0, viewModel.group.length - 1)}_Stem4]]`
             key: `super1`

@@ -45,7 +45,7 @@ TrackPointer BaseExternalPlaylistModel::getTrack(const QModelIndex& index) const
             TrackRef::fromFilePath(location),
             &track_already_in_library);
 
-    // If this track was not in the Mixxx library it is now added and will be
+    // If this track was not in the Muxxx library it is now added and will be
     // saved with the metadata from iTunes. If it was already in the library
     // then we do not touch it so that we do not over-write the user's metadata.
     if (pTrack && !track_already_in_library) {

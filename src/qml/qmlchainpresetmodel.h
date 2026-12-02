@@ -7,13 +7,13 @@
 
 class EffectsManager;
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlChainPresetModel : public QAbstractListModel {
     Q_OBJECT
     QML_NAMED_ELEMENT(ChainPresetModel)
-    QML_UNCREATABLE("Only accessible via Mixxx.EffectsManager preset model properties")
+    QML_UNCREATABLE("Only accessible via Muxxx.EffectsManager preset model properties")
   public:
     enum class PresetType {
         Standard,
@@ -48,4 +48,4 @@ class QmlChainPresetModel : public QAbstractListModel {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

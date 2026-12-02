@@ -1,4 +1,4 @@
-// * Mixxx mapping script file for the Hercules DJControl Jogvision.
+// * Muxxx mapping script file for the Hercules DJControl Jogvision.
 // * Author: DJ Phatso (contributions by Kerrick Staley, and fully rewritten, completed and enhanced by David TV)
 // * Forum: https://www.mixxx.org/forums/viewtopic.php?f=7&t=12580
 // * Wiki: https://www.mixxx.org/wiki/doku.php/hercules_dj_control_jogvision
@@ -215,7 +215,7 @@ var DJCJV = {
             DJCJV.other.beatHelpTimer = engine.beginTimer(100, DJCJV.beatHelp);
         }
 
-        // Ask the controller to send all current knob/slider values over MIDI, which will update the corresponding GUI controls in MIXXX.
+        // Ask the controller to send all current knob/slider values over MIDI, which will update the corresponding GUI controls in MUXXX.
         midi.sendShortMsg(0xB0, 0x7F, DJCJV.other.on);
 
         print(id+": initialized");
@@ -331,7 +331,7 @@ var DJCJV = {
 
         // Also update the "track" led
         if (engine.getValue(group, "end_of_track")) {
-            return; // Let Mixxx manage the end_of_track (flashing red) status
+            return; // Let Muxxx manage the end_of_track (flashing red) status
         }
         // Depending on playPos value, turn "track" led to -----------------------------> DJCJV.colour.orange : DJCJV.colour.green
         midi.sendShortMsg(DJCJV.Channel[group].central, DJCJV.led.track, (playPos > 64) ? DJCJV.colour.orange : DJCJV.colour.green);

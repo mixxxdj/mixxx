@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../Controls" as Controls
 import "../LateNightTheme"
 
@@ -30,61 +30,61 @@ Controls.Panel {
     implicitWidth: 620
 
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showKeyControlsProxy
         group: "[Skin]"
         key: "show_key_controls"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showVinylControlsProxy
         group: "[Skin]"
         key: "show_vinylcontrol"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: show4EffectUnitsProxy
         group: "[Skin]"
         key: "show_4effectunits"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showHotcuesProxy
         group: "[Skin]"
         key: "show_hotcues"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: show8HotcuesProxy
         group: "[Skin]"
         key: "show_8_hotcues"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showIntroOutroCuesProxy
         group: "[Skin]"
         key: "show_intro_outro_cues"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showLoopControlsProxy
         group: "[Skin]"
         key: "show_loop_controls"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showBeatjumpControlsProxy
         group: "[Skin]"
         key: "show_beatjump_controls"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showRateControlsProxy
         group: "[Skin]"
         key: "show_rate_controls"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showRateControlButtonsProxy
         group: "[Skin]"
         key: "show_rate_control_buttons"

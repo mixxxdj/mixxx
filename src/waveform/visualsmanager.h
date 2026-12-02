@@ -75,7 +75,7 @@ class VisualsManager {
     }
 
     void process(double remainingTimeTriggerSeconds) {
-        if (m_cpuTimer.elapsed() >= mixxx::Duration::fromMillis(1000 / kUpdateRate)) {
+        if (m_cpuTimer.elapsed() >= muxxx::Duration::fromMillis(1000 / kUpdateRate)) {
             m_cpuTimer.restart();
             for (const auto& d: m_deckVisuals) {
                 d->process(remainingTimeTriggerSeconds);

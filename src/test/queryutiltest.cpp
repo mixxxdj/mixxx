@@ -1,9 +1,9 @@
 #include <gtest/gtest.h>
 
 #include "library/queryutil.h"
-#include "test/mixxxdbtest.h"
+#include "test/muxxxdbtest.h"
 
-class QueryUtilTest : public MixxxDbTest {};
+class QueryUtilTest : public MuxxxDbTest {};
 
 TEST_F(QueryUtilTest, FieldEscaperEscapesQuotes) {
     FieldEscaper fieldEscaper(dbConnection());

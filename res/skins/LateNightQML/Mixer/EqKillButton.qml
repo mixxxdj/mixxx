@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../LateNightTheme"
 
@@ -36,7 +36,7 @@ Item {
     TapHandler {
         onTapped: killControl.value = killControl.value > 0 ? 0 : 1
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: killControl
 
         group: root.group

@@ -10,7 +10,7 @@ var channelMode = [true, true, true, true]; //true=deck;false=fxChannel
 var faderMode = [true, true, true, true]; // true=super;false=rate (only affects fxMode Channels)
 
 var standardKnobBehavior = 0; // 0 = [High,Mid,Low,Quickeffect]; 1 = [Gain,High,Mid,Low]; 2 = [Effect1Meta,Effect2Meta,Effect3Meta,mix];
-var navEncoderScale = 5; // The amount of steps mixxx will scroll within the library while pressing the encoder;
+var navEncoderScale = 5; // The amount of steps muxxx will scroll within the library while pressing the encoder;
 
 
 //0x00 = orange; 0x01 = blue;

@@ -2,7 +2,7 @@
 
 #include "moc_qmllibrarytracklistcolumn.cpp"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlLibraryTrackListColumn::QmlLibraryTrackListColumn(QObject* parent,
@@ -24,4 +24,4 @@ QmlLibraryTrackListColumn::QmlLibraryTrackListColumn(QObject* parent,
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

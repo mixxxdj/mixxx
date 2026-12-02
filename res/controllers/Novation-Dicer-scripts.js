@@ -13,7 +13,7 @@ As longer effects are performed, it starts to drift slightly off of the correct
 place to resume playing.  I try to compensate for this a bit, but couldn't make it
 perfect.  Also, my compensation is based on trial and error, and may be incorrect
 on other people's machines.  YMMV.  It would be better if this capability were
-implemented in Mixxx itself so as to keep the correct time.
+implemented in Muxxx itself so as to keep the correct time.
 
 When an effect is released and pitch lock is on, there is a tiny silent pause
 before it resumes playing.  Once again, this doesn't appear to be fixable here.

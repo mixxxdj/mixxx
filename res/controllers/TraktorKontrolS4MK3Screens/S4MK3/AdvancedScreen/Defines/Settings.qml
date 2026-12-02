@@ -94,7 +94,7 @@ QtObject {
 	//BROWSER SETTINGS//
 	////////////////////
 
-	// NOTE the following setting are currently unused due to the lack of QML support for Mixxx library
+	// NOTE the following setting are currently unused due to the lack of QML support for Muxxx library
 
 	// //set to false to disable browser view and pads
     // readonly property bool 		enableBrowserMode: engine.getSetting('enableBrowserMode') || true

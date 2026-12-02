@@ -5,8 +5,8 @@ Currently this section is dedicated to show the remaining time as well as the be
 import QtQuick 2.14
 import QtQuick.Controls 2.15
 
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 
 Rectangle {
     id: root
@@ -36,25 +36,25 @@ Rectangle {
         font.pixelSize: 46
         color: fontColor
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: progression
             group: root.group
             key: "playposition"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: duration
             group: root.group
             key: "duration"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: beatjump
             group: root.group
             key: "beatjump_size"
         }
 
-        Mixxx.ControlProxy {
+        Muxxx.ControlProxy {
             id: endoftrack
             group: root.group
             key: "end_of_track"

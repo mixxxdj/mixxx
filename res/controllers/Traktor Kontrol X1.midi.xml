@@ -1,4 +1,4 @@
-<MixxxMIDIPreset schemaVersion="1" mixxxVersion="1.10.0+">
+<MuxxxMIDIPreset schemaVersion="1" muxxxVersion="1.10.0+">
   <info>
     <name>Native Instruments Traktor Kontrol X1</name>
     <author>Ilkka Tuohela &lt;hile@iki.fi&gt;</author>
@@ -108,4 +108,4 @@
 
   </controller>
 
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

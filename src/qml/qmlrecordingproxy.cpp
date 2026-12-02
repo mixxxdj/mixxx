@@ -5,7 +5,7 @@
 #include "moc_qmlrecordingproxy.cpp"
 #include "recording/recordingmanager.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 namespace {
@@ -59,4 +59,4 @@ void QmlRecordingProxy::slotRecordingActiveChanged(bool isRecording) {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

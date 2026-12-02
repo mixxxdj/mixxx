@@ -11,10 +11,10 @@ class LibraryHashDAO : public DAO {
   public:
     ~LibraryHashDAO() override = default;
 
-    QHash<QString, mixxx::cache_key_t> getDirectoryHashes();
-    mixxx::cache_key_t getDirectoryHash(const QString& dirPath);
-    void saveDirectoryHash(const QString& dirPath, mixxx::cache_key_t hash);
-    void updateDirectoryHash(const QString& dirPath, mixxx::cache_key_t newHash,
+    QHash<QString, muxxx::cache_key_t> getDirectoryHashes();
+    muxxx::cache_key_t getDirectoryHash(const QString& dirPath);
+    void saveDirectoryHash(const QString& dirPath, muxxx::cache_key_t hash);
+    void updateDirectoryHash(const QString& dirPath, muxxx::cache_key_t newHash,
                              int dir_deleted);
     void clearDirectoryHash(const QString& dirPath);
     void markAsExisting(const QString& dirPath);

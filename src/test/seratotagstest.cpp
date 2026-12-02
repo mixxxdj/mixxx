@@ -3,7 +3,7 @@
 #include <QDir>
 #include <QFile>
 
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "track/serato/tags.h"
 #include "util/color/predefinedcolorpalettes.h"
 
@@ -22,20 +22,20 @@ bool dumpToFile(const QString& filename, const QByteArray& data) {
 
 class SeratoTagsTest : public testing::Test {
   protected:
-    void trackColorRoundtrip(const mixxx::RgbColor::optional_t& displayedColor) {
-        mixxx::SeratoStoredTrackColor storedColor =
-                mixxx::SeratoStoredTrackColor::fromDisplayedColor(displayedColor);
-        mixxx::RgbColor::optional_t actualDisplayedColor = storedColor.toDisplayedColor();
+    void trackColorRoundtrip(const muxxx::RgbColor::optional_t& displayedColor) {
+        muxxx::SeratoStoredTrackColor storedColor =
+                muxxx::SeratoStoredTrackColor::fromDisplayedColor(displayedColor);
+        muxxx::RgbColor::optional_t actualDisplayedColor = storedColor.toDisplayedColor();
         EXPECT_EQ(displayedColor, actualDisplayedColor);
     }
     void trackColorRoundtripWithKnownStoredColor(
-            const mixxx::RgbColor::optional_t& displayedColor,
-            mixxx::SeratoStoredTrackColor storedColor) {
-        mixxx::SeratoStoredTrackColor actualStoredColor =
-                mixxx::SeratoStoredTrackColor::fromDisplayedColor(displayedColor);
+            const muxxx::RgbColor::optional_t& displayedColor,
+            muxxx::SeratoStoredTrackColor storedColor) {
+        muxxx::SeratoStoredTrackColor actualStoredColor =
+                muxxx::SeratoStoredTrackColor::fromDisplayedColor(displayedColor);
         EXPECT_EQ(actualStoredColor, storedColor);
 
-        mixxx::RgbColor::optional_t actualDisplayedColor =
+        muxxx::RgbColor::optional_t actualDisplayedColor =
                 storedColor.toDisplayedColor();
         EXPECT_EQ(displayedColor, actualDisplayedColor);
     }
@@ -43,77 +43,77 @@ class SeratoTagsTest : public testing::Test {
 
 TEST_F(SeratoTagsTest, TrackColorConversionRoundtripWithKnownStoredColor) {
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x993399), mixxx::SeratoStoredTrackColor(0xFF99FF));
+            muxxx::RgbColor::optional(0x993399), muxxx::SeratoStoredTrackColor(0xFF99FF));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x993377), mixxx::SeratoStoredTrackColor(0xFF99DD));
+            muxxx::RgbColor::optional(0x993377), muxxx::SeratoStoredTrackColor(0xFF99DD));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x993355), mixxx::SeratoStoredTrackColor(0xFF99BB));
+            muxxx::RgbColor::optional(0x993355), muxxx::SeratoStoredTrackColor(0xFF99BB));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x993333), mixxx::SeratoStoredTrackColor(0xFF9999));
+            muxxx::RgbColor::optional(0x993333), muxxx::SeratoStoredTrackColor(0xFF9999));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x995533), mixxx::SeratoStoredTrackColor(0xFFBB99));
+            muxxx::RgbColor::optional(0x995533), muxxx::SeratoStoredTrackColor(0xFFBB99));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x997733), mixxx::SeratoStoredTrackColor(0xFFDD99));
+            muxxx::RgbColor::optional(0x997733), muxxx::SeratoStoredTrackColor(0xFFDD99));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x999933), mixxx::SeratoStoredTrackColor(0xFFFF99));
+            muxxx::RgbColor::optional(0x999933), muxxx::SeratoStoredTrackColor(0xFFFF99));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x779933), mixxx::SeratoStoredTrackColor(0xDDFF99));
+            muxxx::RgbColor::optional(0x779933), muxxx::SeratoStoredTrackColor(0xDDFF99));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x559933), mixxx::SeratoStoredTrackColor(0xBBFF99));
+            muxxx::RgbColor::optional(0x559933), muxxx::SeratoStoredTrackColor(0xBBFF99));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x339933), mixxx::SeratoStoredTrackColor(0x99FF99));
+            muxxx::RgbColor::optional(0x339933), muxxx::SeratoStoredTrackColor(0x99FF99));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x339955), mixxx::SeratoStoredTrackColor(0x99FFBB));
+            muxxx::RgbColor::optional(0x339955), muxxx::SeratoStoredTrackColor(0x99FFBB));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x339977), mixxx::SeratoStoredTrackColor(0x99FFDD));
+            muxxx::RgbColor::optional(0x339977), muxxx::SeratoStoredTrackColor(0x99FFDD));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x339999), mixxx::SeratoStoredTrackColor(0x99FFFF));
+            muxxx::RgbColor::optional(0x339999), muxxx::SeratoStoredTrackColor(0x99FFFF));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x337799), mixxx::SeratoStoredTrackColor(0x99DDFF));
+            muxxx::RgbColor::optional(0x337799), muxxx::SeratoStoredTrackColor(0x99DDFF));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x335599), mixxx::SeratoStoredTrackColor(0x99BBFF));
+            muxxx::RgbColor::optional(0x335599), muxxx::SeratoStoredTrackColor(0x99BBFF));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x333399), mixxx::SeratoStoredTrackColor(0x9999FF));
+            muxxx::RgbColor::optional(0x333399), muxxx::SeratoStoredTrackColor(0x9999FF));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x553399), mixxx::SeratoStoredTrackColor(0xBB99FF));
+            muxxx::RgbColor::optional(0x553399), muxxx::SeratoStoredTrackColor(0xBB99FF));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x773399), mixxx::SeratoStoredTrackColor(0xDD99FF));
+            muxxx::RgbColor::optional(0x773399), muxxx::SeratoStoredTrackColor(0xDD99FF));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x333333), mixxx::SeratoStoredTrackColor(0x000000));
+            muxxx::RgbColor::optional(0x333333), muxxx::SeratoStoredTrackColor(0x000000));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x555555), mixxx::SeratoStoredTrackColor(0xBBBBBB));
+            muxxx::RgbColor::optional(0x555555), muxxx::SeratoStoredTrackColor(0xBBBBBB));
     trackColorRoundtripWithKnownStoredColor(
-            mixxx::RgbColor::optional(0x090909), mixxx::SeratoStoredTrackColor(0x999999));
+            muxxx::RgbColor::optional(0x090909), muxxx::SeratoStoredTrackColor(0x999999));
     trackColorRoundtripWithKnownStoredColor(
-            std::nullopt, mixxx::SeratoStoredTrackColor(0xFFFFFF));
+            std::nullopt, muxxx::SeratoStoredTrackColor(0xFFFFFF));
 }
 
 TEST_F(SeratoTagsTest, TrackColorConversionRoundtrip) {
-    trackColorRoundtrip(mixxx::RgbColor::optional(0xFF0000));
-    trackColorRoundtrip(mixxx::RgbColor::optional(0x00FF00));
-    trackColorRoundtrip(mixxx::RgbColor::optional(0x0000FF));
-    trackColorRoundtrip(mixxx::RgbColor::optional(0xFFFF00));
-    trackColorRoundtrip(mixxx::RgbColor::optional(0x00FFFF));
-    trackColorRoundtrip(mixxx::RgbColor::optional(0xFF00FF));
-    trackColorRoundtrip(mixxx::RgbColor::optional(0xFFFFFF));
-    trackColorRoundtrip(mixxx::RgbColor::optional(0x000000));
+    trackColorRoundtrip(muxxx::RgbColor::optional(0xFF0000));
+    trackColorRoundtrip(muxxx::RgbColor::optional(0x00FF00));
+    trackColorRoundtrip(muxxx::RgbColor::optional(0x0000FF));
+    trackColorRoundtrip(muxxx::RgbColor::optional(0xFFFF00));
+    trackColorRoundtrip(muxxx::RgbColor::optional(0x00FFFF));
+    trackColorRoundtrip(muxxx::RgbColor::optional(0xFF00FF));
+    trackColorRoundtrip(muxxx::RgbColor::optional(0xFFFFFF));
+    trackColorRoundtrip(muxxx::RgbColor::optional(0x000000));
 }
 
 TEST_F(SeratoTagsTest, SetTrackColor) {
-    mixxx::SeratoTags seratoTags;
+    muxxx::SeratoTags seratoTags;
     EXPECT_EQ(seratoTags.getTrackColor(), std::nullopt);
 
-    constexpr mixxx::RgbColor color1(0xFF8800);
+    constexpr muxxx::RgbColor color1(0xFF8800);
     seratoTags.setTrackColor(color1);
     EXPECT_EQ(seratoTags.getTrackColor(), color1);
 
-    constexpr mixxx::RgbColor color2(0x123456);
+    constexpr muxxx::RgbColor color2(0x123456);
     seratoTags.setTrackColor(color2);
     EXPECT_EQ(seratoTags.getTrackColor(), color2);
 }
 
 TEST_F(SeratoTagsTest, SetBpmLocked) {
-    mixxx::SeratoTags seratoTags;
+    muxxx::SeratoTags seratoTags;
     EXPECT_EQ(seratoTags.isBpmLocked(), false);
 
     seratoTags.setBpmLocked(true);
@@ -124,7 +124,7 @@ TEST_F(SeratoTagsTest, SetBpmLocked) {
 }
 
 TEST_F(SeratoTagsTest, SetCueInfos) {
-    mixxx::SeratoTags seratoTags;
+    muxxx::SeratoTags seratoTags;
     EXPECT_TRUE(seratoTags.getCueInfos().isEmpty());
 
     // To be able to compare the whole list easily, the reference CueInfo list
@@ -136,38 +136,38 @@ TEST_F(SeratoTagsTest, SetCueInfos) {
     //    7. Cue 7
     //    8. Loop 1
     //   14. Loop 9
-    const QList<mixxx::CueInfo> cueInfos = {
-            mixxx::CueInfo(mixxx::CueType::HotCue,
+    const QList<muxxx::CueInfo> cueInfos = {
+            muxxx::CueInfo(muxxx::CueType::HotCue,
                     0,
                     std::nullopt,
                     0,
                     QString(),
-                    mixxx::RgbColor(0xFF0000)),
-            mixxx::CueInfo(mixxx::CueType::HotCue,
+                    muxxx::RgbColor(0xFF0000)),
+            muxxx::CueInfo(muxxx::CueType::HotCue,
                     1337,
                     std::nullopt,
                     2,
                     QStringLiteral("Hello World!"),
-                    mixxx::RgbColor(0x123456)),
-            mixxx::CueInfo(mixxx::CueType::HotCue,
+                    muxxx::RgbColor(0x123456)),
+            muxxx::CueInfo(muxxx::CueType::HotCue,
                     2500,
                     std::nullopt,
                     3,
                     QStringLiteral("Foo"),
-                    mixxx::RgbColor(0x123456)),
-            mixxx::CueInfo(mixxx::CueType::HotCue,
+                    muxxx::RgbColor(0x123456)),
+            muxxx::CueInfo(muxxx::CueType::HotCue,
                     100,
                     std::nullopt,
                     7,
                     QStringLiteral("Bar"),
-                    mixxx::RgbColor(0x123456)),
-            mixxx::CueInfo(mixxx::CueType::Loop,
+                    muxxx::RgbColor(0x123456)),
+            muxxx::CueInfo(muxxx::CueType::Loop,
                     1000,
                     2000,
                     8,
                     QString(),
                     std::nullopt),
-            mixxx::CueInfo(mixxx::CueType::Loop,
+            muxxx::CueInfo(muxxx::CueType::Loop,
                     4000,
                     2000,
                     11,
@@ -181,74 +181,74 @@ TEST_F(SeratoTagsTest, SetCueInfos) {
 }
 
 TEST_F(SeratoTagsTest, SetIncompatibleCueInfos) {
-    mixxx::SeratoTags seratoTags;
+    muxxx::SeratoTags seratoTags;
     EXPECT_TRUE(seratoTags.getCueInfos().isEmpty());
 
     // These are invalid entries or entries not expressible in Serato
-    const QList<mixxx::CueInfo> cueInfos = {
+    const QList<muxxx::CueInfo> cueInfos = {
             // Invalid Loop Index
-            mixxx::CueInfo(mixxx::CueType::Loop,
+            muxxx::CueInfo(muxxx::CueType::Loop,
                     4444,
                     5555,
                     -2,
                     QStringLiteral("Hello World!"),
-                    mixxx::RgbColor(0x123456)),
+                    muxxx::RgbColor(0x123456)),
             // Invalid HotCue Index
-            mixxx::CueInfo(mixxx::CueType::HotCue,
+            muxxx::CueInfo(muxxx::CueType::HotCue,
                     100,
                     std::nullopt,
                     -1,
                     QStringLiteral("Bar"),
-                    mixxx::RgbColor(0x123456)),
+                    muxxx::RgbColor(0x123456)),
             // Hotcue without a start position
-            mixxx::CueInfo(mixxx::CueType::HotCue,
+            muxxx::CueInfo(muxxx::CueType::HotCue,
                     std::nullopt,
                     std::nullopt,
                     0,
                     QString(),
-                    mixxx::RgbColor(0xFF0000)),
+                    muxxx::RgbColor(0xFF0000)),
             // Incompatible cue type
-            mixxx::CueInfo(mixxx::CueType::MainCue,
+            muxxx::CueInfo(muxxx::CueType::MainCue,
                     100,
                     std::nullopt,
                     -1,
                     QStringLiteral("Bar"),
-                    mixxx::RgbColor(0x123456)),
+                    muxxx::RgbColor(0x123456)),
             // Loop at in the HotCue bank
-            mixxx::CueInfo(mixxx::CueType::Loop,
+            muxxx::CueInfo(muxxx::CueType::Loop,
                     1337,
                     2222,
                     2,
                     QStringLiteral("Hello World!"),
-                    mixxx::RgbColor(0x123456)),
+                    muxxx::RgbColor(0x123456)),
             // HotCue in the Loop bank
-            mixxx::CueInfo(mixxx::CueType::HotCue,
+            muxxx::CueInfo(muxxx::CueType::HotCue,
                     2500,
                     std::nullopt,
                     8,
                     QStringLiteral("Foo"),
-                    mixxx::RgbColor(0x123456)),
+                    muxxx::RgbColor(0x123456)),
             // Hotcue with out of range Index
-            mixxx::CueInfo(mixxx::CueType::Loop,
+            muxxx::CueInfo(muxxx::CueType::Loop,
                     4000,
                     2000,
                     16,
                     QStringLiteral("Some Loop"),
                     std::nullopt),
             // Hotcue with out of range Index
-            mixxx::CueInfo(mixxx::CueType::HotCue,
+            muxxx::CueInfo(muxxx::CueType::HotCue,
                     100,
                     std::nullopt,
                     17,
                     QStringLiteral("Bar"),
-                    mixxx::RgbColor(0x123456)),
+                    muxxx::RgbColor(0x123456)),
             // Hotcue without an index
-            mixxx::CueInfo(mixxx::CueType::HotCue,
+            muxxx::CueInfo(muxxx::CueType::HotCue,
                     1,
                     std::nullopt,
                     std::nullopt,
                     QString(),
-                    mixxx::RgbColor(0xFF0000)),
+                    muxxx::RgbColor(0xFF0000)),
     };
 
     seratoTags.setCueInfos(cueInfos);
@@ -256,28 +256,28 @@ TEST_F(SeratoTagsTest, SetIncompatibleCueInfos) {
 }
 
 TEST_F(SeratoTagsTest, CueColorConversionRoundtrip) {
-    for (const auto color : mixxx::PredefinedColorPalettes::
+    for (const auto color : muxxx::PredefinedColorPalettes::
                     kSeratoTrackMetadataHotcueColorPalette) {
-        const auto displayedColor = mixxx::SeratoStoredHotcueColor(color).toDisplayedColor();
-        const auto storedColor = mixxx::SeratoStoredHotcueColor::fromDisplayedColor(displayedColor);
+        const auto displayedColor = muxxx::SeratoStoredHotcueColor(color).toDisplayedColor();
+        const auto storedColor = muxxx::SeratoStoredHotcueColor::fromDisplayedColor(displayedColor);
         EXPECT_EQ(color, storedColor.toQRgb());
     }
 
-    for (const auto color : mixxx::PredefinedColorPalettes::kSeratoDJProHotcueColorPalette) {
-        const auto storedColor = mixxx::SeratoStoredHotcueColor::fromDisplayedColor(color);
+    for (const auto color : muxxx::PredefinedColorPalettes::kSeratoDJProHotcueColorPalette) {
+        const auto storedColor = muxxx::SeratoStoredHotcueColor::fromDisplayedColor(color);
         const auto displayedColor = storedColor.toDisplayedColor();
         EXPECT_EQ(color, displayedColor);
     }
 }
 
 TEST_F(SeratoTagsTest, MarkersParseDumpRoundtrip) {
-    const auto filetype = mixxx::taglib::FileType::MPEG;
-    QDir dir(MixxxTest::getOrInitTestDir().filePath(QStringLiteral("/serato/data/mp3/markers_/")));
+    const auto filetype = muxxx::taglib::FileType::MPEG;
+    QDir dir(MuxxxTest::getOrInitTestDir().filePath(QStringLiteral("/serato/data/mp3/markers_/")));
     dir.setFilter(QDir::Files);
     dir.setNameFilters(QStringList() << "*.octet-stream");
     const QFileInfoList fileList = dir.entryInfoList();
     for (const QFileInfo& fileInfo : fileList) {
-        mixxx::SeratoTags seratoTags;
+        muxxx::SeratoTags seratoTags;
         EXPECT_TRUE(seratoTags.getCueInfos().isEmpty());
 
         auto file = QFile(fileInfo.filePath());
@@ -306,13 +306,13 @@ TEST_F(SeratoTagsTest, MarkersParseDumpRoundtrip) {
 }
 
 TEST_F(SeratoTagsTest, Markers2RoundTrip) {
-    const auto filetype = mixxx::taglib::FileType::MPEG;
-    QDir dir(MixxxTest::getOrInitTestDir().filePath(QStringLiteral("serato/data/mp3/markers2/")));
+    const auto filetype = muxxx::taglib::FileType::MPEG;
+    QDir dir(MuxxxTest::getOrInitTestDir().filePath(QStringLiteral("serato/data/mp3/markers2/")));
     dir.setFilter(QDir::Files);
     dir.setNameFilters(QStringList() << "*.octet-stream");
     const QFileInfoList fileList = dir.entryInfoList();
     for (const QFileInfo& fileInfo : fileList) {
-        mixxx::SeratoTags seratoTags;
+        muxxx::SeratoTags seratoTags;
         EXPECT_TRUE(seratoTags.getCueInfos().isEmpty());
 
         auto file = QFile(fileInfo.filePath());

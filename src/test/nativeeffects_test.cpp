@@ -31,7 +31,7 @@ class EffectsBenchmarkTest : public BaseEffectTest {
 };
 
 template <class EffectType>
-void benchmarkBuiltInEffectDefaultParameters(const mixxx::EngineParameters& engineParameters,
+void benchmarkBuiltInEffectDefaultParameters(const muxxx::EngineParameters& engineParameters,
                                             benchmark::State* pState, EffectsManager* pEffectsManager) {
     EffectManifestPointer pManifest = EffectType::getManifest();
 
@@ -51,8 +51,8 @@ void benchmarkBuiltInEffectDefaultParameters(const mixxx::EngineParameters& engi
     GroupFeatureState featureState;
     EffectEnableState enableState = EffectEnableState::Enabled;
 
-    mixxx::SampleBuffer input(engineParameters.samplesPerBuffer());
-    mixxx::SampleBuffer output(engineParameters.samplesPerBuffer());
+    muxxx::SampleBuffer input(engineParameters.samplesPerBuffer());
+    muxxx::SampleBuffer output(engineParameters.samplesPerBuffer());
 
     while (pState->KeepRunning()) {
         effect.process(channel1, channel1, input.data(), output.data(),
@@ -72,8 +72,8 @@ void benchmarkBuiltInEffectDefaultParameters(const mixxx::EngineParameters& engi
         ControlPotmeter hiEqFrequency(                                               \
                 ConfigKey(kMixerProfile, kLowEqFrequency), 0., 22040);               \
         hiEqFrequency.setDefaultValue(2500.0);                                       \
-        mixxx::EngineParameters engineParameters(                                    \
-                mixxx::audio::SampleRate(44100),                                     \
+        muxxx::EngineParameters engineParameters(                                    \
+                muxxx::audio::SampleRate(44100),                                     \
                 state.range_x());                                                    \
         benchmarkBuiltInEffectDefaultParameters<EffectName>(                         \
                 engineParameters, &state, m_pEffectsManager);                        \

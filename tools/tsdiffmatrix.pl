@@ -10,9 +10,9 @@ Usage:
   Specify the list of .ts translation files to compare, e.g:
 
   $ cd res/translations/
-  $ perl ../../tools/tsdiffmatrix.pl mixxx_es*.ts
+  $ perl ../../tools/tsdiffmatrix.pl muxxx_es*.ts
 
-  $ for base in en es fr pt zh; do perl ../../tools/tsdiffmatrix.pl mixxx_\$base*.ts; done
+  $ for base in en es fr pt zh; do perl ../../tools/tsdiffmatrix.pl muxxx_\$base*.ts; done
 
 EOF
 exit(-1);
@@ -25,19 +25,19 @@ sub pad {
 
 help() if $#ARGV == -1;
 foreach $a (@ARGV) {
-    $a =~ m/mixxx.*_(\w+)\.ts/ || help("Unexpected argument $a");
+    $a =~ m/muxxx.*_(\w+)\.ts/ || help("Unexpected argument $a");
 }
 
 print pad("");
 foreach $a (@ARGV) {
-    if ($a =~ m/mixxx.*_(\w+)\.ts/) {
+    if ($a =~ m/muxxx.*_(\w+)\.ts/) {
         print pad($1);
     }
 }
 print "\n";
 
 foreach $b (@ARGV) {
-    $b =~ m/mixxx.*_(\w+)\./;
+    $b =~ m/muxxx.*_(\w+)\./;
     print pad($1);
     foreach $a (@ARGV) {
         $n = 0;

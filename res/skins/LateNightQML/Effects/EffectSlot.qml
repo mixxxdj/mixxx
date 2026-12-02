@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../../../qml/Effects" as SharedEffects
 import "../Controls" as LateNightControls
@@ -21,7 +21,7 @@ Item {
     property var parameterData: []
     property real parameterMinimumWidth: 0
     property var parameterWidths: []
-    readonly property Mixxx.EffectSlotProxy slot: Mixxx.EffectsManager.getEffectSlot(unitNumber, effectNumber)
+    readonly property Muxxx.EffectSlotProxy slot: Muxxx.EffectsManager.getEffectSlot(unitNumber, effectNumber)
     readonly property color unitArcColor: unitNumber < 3 ? LateNightTheme.effectsControllerColor12 : LateNightTheme.effectsControllerColor34
     required property color unitColor
     readonly property color unitDimColor: unitNumber < 3 ? LateNightTheme.effectsUnitDimColor12 : LateNightTheme.effectsUnitDimColor34
@@ -276,13 +276,13 @@ Item {
             }
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: focusedEffect
 
         group: root.unitGroup
         key: "focused_effect"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showFocus
 
         group: root.unitGroup

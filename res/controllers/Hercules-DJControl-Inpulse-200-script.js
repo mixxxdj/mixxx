@@ -1,7 +1,7 @@
 // DJControl_Inpulse_200_script.js
 //
 // ***************************************************************************
-// * Mixxx mapping script file for the Hercules DJControl Inpulse 200.
+// * Muxxx mapping script file for the Hercules DJControl Inpulse 200.
 // * Author: DJ Phatso, contributions by Kerrick Staley
 // * Version 1.2 (March 2020)
 // * Forum: https://www.mixxx.org/forums/viewtopic.php?f=7&t=12592
@@ -13,7 +13,7 @@
 // Changes to v1.1
 // - Fix seek-to-start and cue-master behavior.
 // - Tweak scratch, seek, and bend behavior.
-// - Controller knob/slider values are queried on startup, so MIXXX is synced.
+// - Controller knob/slider values are queried on startup, so MUXXX is synced.
 // - Fixed vinyl button behavior the first time it's pressed.
 //
 // v1.0 : Original forum release
@@ -82,7 +82,7 @@ DJCi200.init = function() {
     engine.setParameter("[EffectRack1_EffectUnit2]", "mix", 1);
 
     // Ask the controller to send all current knob/slider values over MIDI, which will update
-    // the corresponding GUI controls in MIXXX.
+    // the corresponding GUI controls in MUXXX.
     midi.sendShortMsg(0xB0, 0x7F, 0x7F);
 };
 

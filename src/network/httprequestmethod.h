@@ -1,6 +1,6 @@
 #pragma once
 
-namespace mixxx {
+namespace muxxx {
 
 namespace network {
 
@@ -14,4 +14,4 @@ enum class HttpRequestMethod {
 
 } // namespace network
 
-} // namespace mixxx
+} // namespace muxxx

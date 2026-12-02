@@ -4,7 +4,7 @@
 
 #include "track/beats.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlBeatsModel : public QAbstractListModel {
@@ -30,4 +30,4 @@ class QmlBeatsModel : public QAbstractListModel {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

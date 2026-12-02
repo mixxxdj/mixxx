@@ -1,6 +1,6 @@
 import ".." as Skin
 import "." as LibraryComponent
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 
 Item {
@@ -18,7 +18,7 @@ Item {
         Component.onCompleted: this.value = Skin.FocusedWidgetControl.WidgetKind.LibraryView
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Library]"
         key: "GoToItem"
         onValueChanged: (value) => {
@@ -27,7 +27,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Playlist]"
         key: "LoadSelectedIntoFirstStopped"
         onValueChanged: (value) => {
@@ -36,7 +36,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Playlist]"
         key: "SelectTrackKnob"
         onValueChanged: (value) => {
@@ -47,7 +47,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Playlist]"
         key: "SelectPrevTrack"
         onValueChanged: (value) => {
@@ -58,7 +58,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Playlist]"
         key: "SelectNextTrack"
         onValueChanged: (value) => {
@@ -69,7 +69,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Library]"
         key: "MoveVertical"
         onValueChanged: (value) => {
@@ -78,7 +78,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Library]"
         key: "MoveUp"
         onValueChanged: (value) => {
@@ -87,7 +87,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Library]"
         key: "MoveDown"
         onValueChanged: (value) => {
@@ -96,7 +96,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: numDecksControl
 
         group: "[App]"
@@ -117,7 +117,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: numPreviewDecksControl
 
         group: "[App]"
@@ -138,7 +138,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: numSamplersControl
 
         group: "[App]"

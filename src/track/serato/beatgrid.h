@@ -14,7 +14,7 @@
 #include "util/duration.h"
 #include "util/types.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class SeratoBeatGridNonTerminalMarker;
 class SeratoBeatGridTerminalMarker;
@@ -59,7 +59,7 @@ class SeratoBeatGridTerminalMarker final {
     }
 
     QByteArray dumpID3() const;
-    static mixxx::SeratoBeatGridTerminalMarkerPointer parseID3(const QByteArray&);
+    static muxxx::SeratoBeatGridTerminalMarkerPointer parseID3(const QByteArray&);
 
     float positionSecs() const {
         return m_positionSecs;
@@ -181,7 +181,7 @@ inline bool operator!=(const SeratoBeatGrid& lhs, const SeratoBeatGrid& rhs) {
 
 QDebug operator<<(QDebug dbg, const SeratoBeatGrid& arg);
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_TYPEINFO(mixxx::SeratoBeatGrid, Q_MOVABLE_TYPE);
-Q_DECLARE_METATYPE(mixxx::SeratoBeatGrid)
+Q_DECLARE_TYPEINFO(muxxx::SeratoBeatGrid, Q_MOVABLE_TYPE);
+Q_DECLARE_METATYPE(muxxx::SeratoBeatGrid)

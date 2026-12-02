@@ -3,7 +3,7 @@
 #include "util/fileinfo.h"
 #include "util/sandbox.h"
 
-namespace mixxx {
+namespace muxxx {
 
 /// Bundles `FileInfo` with the corresponding security token (if available).
 /// On systems with sandboxing the latter is required to actually access the
@@ -39,4 +39,4 @@ class FileAccess final {
     SecurityTokenPointer m_pSecurityToken;
 };
 
-} // namespace mixxx
+} // namespace muxxx

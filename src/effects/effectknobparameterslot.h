@@ -51,7 +51,7 @@ class EffectKnobParameterSlot : public EffectParameterSlotBase {
 
     SoftTakeover m_metaknobSoftTakeover;
 
-    // Control exposed to the rest of Mixxx
+    // Control exposed to the rest of Muxxx
     std::unique_ptr<ControlEffectKnob> m_pControlValue;
     std::unique_ptr<ControlPushButton> m_pControlLinkType;
     std::unique_ptr<ControlPushButton> m_pControlLinkInverse;

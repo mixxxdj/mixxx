@@ -2,9 +2,9 @@
 
 #include "util/assert.h"
 
-using namespace mixxx;
+using namespace muxxx;
 
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
 using GLShader = QOpenGLShader;
 #else
 using GLShader = QGLShader;

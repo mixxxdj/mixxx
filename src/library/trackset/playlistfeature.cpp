@@ -25,7 +25,7 @@ PlaylistFeature::PlaylistFeature(Library* pLibrary, UserSettingsPointer pConfig)
                   pConfig,
                   new PlaylistTableModel(nullptr,
                           pLibrary->trackCollectionManager(),
-                          "mixxx.db.model.playlist"),
+                          "muxxx.db.model.playlist"),
                   QStringLiteral("PLAYLISTHOME"),
                   QStringLiteral("playlist"),
                   QStringLiteral("PlaylistsCountsDurations")) {
@@ -137,9 +137,9 @@ bool PlaylistFeature::dropAcceptChild(
     // If a track is dropped onto a playlist's name, but the track isn't in the
     // library, then add the track to the library before adding it to the
     // playlist.
-    // pSource != nullptr it is a drop from inside Mixxx and indicates all
+    // pSource != nullptr it is a drop from inside Muxxx and indicates all
     // tracks already in the DB
-    const QList<mixxx::FileInfo> fileInfos =
+    const QList<muxxx::FileInfo> fileInfos =
             // collect all tracks, accept playlist files
             DragAndDropHelper::supportedTracksFromUrls(urls, false, true);
     const QList<TrackId> trackIds =
@@ -175,9 +175,9 @@ QList<BasePlaylistFeature::IdAndLabel> PlaylistFeature::createPlaylistLabels() {
             "  Playlists.id AS id, "
             "  Playlists.name AS name, "
             "  LOWER(Playlists.name) AS sort_name, "
-            "  COUNT(case library.mixxx_deleted when 0 then 1 else null end) "
+            "  COUNT(case library.muxxx_deleted when 0 then 1 else null end) "
             "    AS count, "
-            "  SUM(case library.mixxx_deleted "
+            "  SUM(case library.muxxx_deleted "
             "    when 0 then library.duration else 0 end) AS durationSeconds "
             "FROM Playlists "
             "LEFT JOIN PlaylistTracks "
@@ -190,7 +190,7 @@ QList<BasePlaylistFeature::IdAndLabel> PlaylistFeature::createPlaylistLabels() {
                                           QString::number(
                                                   PlaylistDAO::PLHT_NOT_HIDDEN));
     queryString.append(
-            mixxx::DbConnection::collateLexicographically(
+            muxxx::DbConnection::collateLexicographically(
                     " ORDER BY sort_name"));
     QSqlQuery query(database);
     if (!query.exec(queryString)) {
@@ -266,7 +266,7 @@ void PlaylistFeature::slotShufflePlaylist() {
         std::unique_ptr<PlaylistTableModel> pPlaylistTableModel =
                 std::make_unique<PlaylistTableModel>(this,
                         m_pLibrary->trackCollectionManager(),
-                        "mixxx.db.model.playlist_shuffle");
+                        "muxxx.db.model.playlist_shuffle");
         pPlaylistTableModel->selectPlaylist(playlistId);
         pPlaylistTableModel->setSort(
                 pPlaylistTableModel->fieldIndex(

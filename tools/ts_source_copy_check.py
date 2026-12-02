@@ -92,8 +92,8 @@ def check_copied_source_on_lines(rootdir, file_to_format, stylepath=None):
     filename = os.path.join(rootdir, file_to_format.filename)
 
     # Extract the language code from the filename
-    # (assuming format: mixxx_<lang_code>.ts)
-    match = re.search(r".*/mixxx_(\w+)\.ts", file_to_format.filename)
+    # (assuming format: muxxx_<lang_code>.ts)
+    match = re.search(r".*/muxxx_(\w+)\.ts", file_to_format.filename)
     if not match:
         return False
 

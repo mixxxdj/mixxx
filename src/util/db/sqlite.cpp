@@ -17,7 +17,7 @@ const QChar kGeneratedTimestampDateTimeSeparator = QChar(' ');
 
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 
 namespace sqlite {
 
@@ -55,4 +55,4 @@ QVariant writeGeneratedTimestamp(const QDateTime& value) {
 
 } // namespace sqlite
 
-} // namespace mixxx
+} // namespace muxxx

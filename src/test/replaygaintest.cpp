@@ -13,7 +13,7 @@ class ReplayGainTest : public testing::Test {
         //qDebug() << "ratioFromString" << inputValue << expectedResult << expectedValue;
 
         bool actualResult;
-        const double actualValue = mixxx::ReplayGain::ratioFromString(inputValue, &actualResult);
+        const double actualValue = muxxx::ReplayGain::ratioFromString(inputValue, &actualResult);
 
         EXPECT_EQ(expectedResult, actualResult);
         EXPECT_NEAR(expectedValue, actualValue, 0.005);
@@ -22,11 +22,11 @@ class ReplayGainTest : public testing::Test {
     }
 
     void normalizeRatio(double expectedResult) {
-        const double actualResult = mixxx::ReplayGain::normalizeRatio(expectedResult);
-        if (mixxx::ReplayGain::isValidRatio(expectedResult)) {
+        const double actualResult = muxxx::ReplayGain::normalizeRatio(expectedResult);
+        if (muxxx::ReplayGain::isValidRatio(expectedResult)) {
             EXPECT_EQ(expectedResult, actualResult);
         } else {
-            EXPECT_EQ(mixxx::ReplayGain::kRatioUndefined, actualResult);
+            EXPECT_EQ(muxxx::ReplayGain::kRatioUndefined, actualResult);
         }
     }
 
@@ -34,7 +34,7 @@ class ReplayGainTest : public testing::Test {
         //qDebug() << "peakFromString" << inputValue << expectedResult << expectedValue;
 
         bool actualResult;
-        const CSAMPLE actualValue = mixxx::ReplayGain::peakFromString(inputValue, &actualResult);
+        const CSAMPLE actualValue = muxxx::ReplayGain::peakFromString(inputValue, &actualResult);
 
         EXPECT_EQ(expectedResult, actualResult);
         EXPECT_FLOAT_EQ(expectedValue, actualValue);
@@ -43,47 +43,47 @@ class ReplayGainTest : public testing::Test {
     }
 
     void normalizePeak(CSAMPLE expectedResult) {
-        const CSAMPLE actualResult = mixxx::ReplayGain::normalizePeak(expectedResult);
-        if (mixxx::ReplayGain::isValidPeak(expectedResult)) {
+        const CSAMPLE actualResult = muxxx::ReplayGain::normalizePeak(expectedResult);
+        if (muxxx::ReplayGain::isValidPeak(expectedResult)) {
             EXPECT_EQ(expectedResult, actualResult);
         } else {
-            EXPECT_EQ(mixxx::ReplayGain::kPeakUndefined, actualResult);
+            EXPECT_EQ(muxxx::ReplayGain::kPeakUndefined, actualResult);
         }
     }
 };
 
 TEST_F(ReplayGainTest, hasRatio) {
-    mixxx::ReplayGain replayGain;
+    muxxx::ReplayGain replayGain;
     EXPECT_FALSE(replayGain.hasRatio());
-    replayGain.setRatio(mixxx::ReplayGain::kRatioUndefined);
+    replayGain.setRatio(muxxx::ReplayGain::kRatioUndefined);
     EXPECT_FALSE(replayGain.hasRatio());
-    replayGain.setRatio(mixxx::ReplayGain::kRatioMin); // exclusive
+    replayGain.setRatio(muxxx::ReplayGain::kRatioMin); // exclusive
     EXPECT_FALSE(replayGain.hasRatio());
-    replayGain.setRatio(mixxx::ReplayGain::kRatio0dB);
+    replayGain.setRatio(muxxx::ReplayGain::kRatio0dB);
     EXPECT_TRUE(replayGain.hasRatio());
     replayGain.resetRatio();
     EXPECT_FALSE(replayGain.hasRatio());
 }
 
 TEST_F(ReplayGainTest, hasPeak) {
-    mixxx::ReplayGain replayGain;
+    muxxx::ReplayGain replayGain;
     EXPECT_FALSE(replayGain.hasPeak());
-    replayGain.setPeak(mixxx::ReplayGain::kPeakUndefined);
+    replayGain.setPeak(muxxx::ReplayGain::kPeakUndefined);
     EXPECT_FALSE(replayGain.hasPeak());
-    replayGain.setPeak(mixxx::ReplayGain::kPeakMin);
+    replayGain.setPeak(muxxx::ReplayGain::kPeakMin);
     EXPECT_TRUE(replayGain.hasPeak());
-    replayGain.setPeak(mixxx::ReplayGain::kPeakClip);
+    replayGain.setPeak(muxxx::ReplayGain::kPeakClip);
     EXPECT_TRUE(replayGain.hasPeak());
     replayGain.resetPeak();
     EXPECT_FALSE(replayGain.hasPeak());
 }
 
 TEST_F(ReplayGainTest, RatioFromString0dB) {
-    ratioFromString("0 dB", true, mixxx::ReplayGain::kRatio0dB);
-    ratioFromString("0.0dB", true, mixxx::ReplayGain::kRatio0dB);
-    ratioFromString("0 DB", true, mixxx::ReplayGain::kRatio0dB);
-    ratioFromString("-0 Db", true, mixxx::ReplayGain::kRatio0dB);
-    ratioFromString("+0db", true, mixxx::ReplayGain::kRatio0dB);
+    ratioFromString("0 dB", true, muxxx::ReplayGain::kRatio0dB);
+    ratioFromString("0.0dB", true, muxxx::ReplayGain::kRatio0dB);
+    ratioFromString("0 DB", true, muxxx::ReplayGain::kRatio0dB);
+    ratioFromString("-0 Db", true, muxxx::ReplayGain::kRatio0dB);
+    ratioFromString("+0db", true, muxxx::ReplayGain::kRatio0dB);
 }
 
 TEST_F(ReplayGainTest, RatioFromStringValidRange) {
@@ -105,56 +105,56 @@ TEST_F(ReplayGainTest, RatioFromStringValidRange) {
 }
 
 TEST_F(ReplayGainTest, RatioFromStringInvalid) {
-    ratioFromString("", false, mixxx::ReplayGain::kRatioUndefined);
-    ratioFromString("abcde", false, mixxx::ReplayGain::kRatioUndefined);
-    ratioFromString("0 dBA", false, mixxx::ReplayGain::kRatioUndefined);
-    ratioFromString("--2 dB", false, mixxx::ReplayGain::kRatioUndefined);
-    ratioFromString("+-2 dB", false, mixxx::ReplayGain::kRatioUndefined);
-    ratioFromString("-+2 dB", false, mixxx::ReplayGain::kRatioUndefined);
-    ratioFromString("++2 dB", false, mixxx::ReplayGain::kRatioUndefined);
+    ratioFromString("", false, muxxx::ReplayGain::kRatioUndefined);
+    ratioFromString("abcde", false, muxxx::ReplayGain::kRatioUndefined);
+    ratioFromString("0 dBA", false, muxxx::ReplayGain::kRatioUndefined);
+    ratioFromString("--2 dB", false, muxxx::ReplayGain::kRatioUndefined);
+    ratioFromString("+-2 dB", false, muxxx::ReplayGain::kRatioUndefined);
+    ratioFromString("-+2 dB", false, muxxx::ReplayGain::kRatioUndefined);
+    ratioFromString("++2 dB", false, muxxx::ReplayGain::kRatioUndefined);
 }
 
 TEST_F(ReplayGainTest, NormalizeRatio) {
-    normalizeRatio(mixxx::ReplayGain::kRatioUndefined);
-    normalizeRatio(mixxx::ReplayGain::kRatioMin);
-    normalizeRatio(-mixxx::ReplayGain::kRatioMin);
-    normalizeRatio(mixxx::ReplayGain::kRatio0dB);
-    normalizeRatio(-mixxx::ReplayGain::kRatio0dB);
+    normalizeRatio(muxxx::ReplayGain::kRatioUndefined);
+    normalizeRatio(muxxx::ReplayGain::kRatioMin);
+    normalizeRatio(-muxxx::ReplayGain::kRatioMin);
+    normalizeRatio(muxxx::ReplayGain::kRatio0dB);
+    normalizeRatio(-muxxx::ReplayGain::kRatio0dB);
 }
 
 TEST_F(ReplayGainTest, PeakFromStringValid) {
-    peakFromString("0", true, mixxx::ReplayGain::kPeakMin);
-    peakFromString("+0", true, mixxx::ReplayGain::kPeakMin);
-    peakFromString("-0", true, mixxx::ReplayGain::kPeakMin);
-    peakFromString("0.0", true, mixxx::ReplayGain::kPeakMin);
-    peakFromString("+0.0", true, mixxx::ReplayGain::kPeakMin);
-    peakFromString("-0.0", true, mixxx::ReplayGain::kPeakMin);
-    peakFromString("1", true, mixxx::ReplayGain::kPeakClip);
-    peakFromString("+1", true, mixxx::ReplayGain::kPeakClip);
-    peakFromString("1.0", true, mixxx::ReplayGain::kPeakClip);
-    peakFromString("+1.0", true, mixxx::ReplayGain::kPeakClip);
+    peakFromString("0", true, muxxx::ReplayGain::kPeakMin);
+    peakFromString("+0", true, muxxx::ReplayGain::kPeakMin);
+    peakFromString("-0", true, muxxx::ReplayGain::kPeakMin);
+    peakFromString("0.0", true, muxxx::ReplayGain::kPeakMin);
+    peakFromString("+0.0", true, muxxx::ReplayGain::kPeakMin);
+    peakFromString("-0.0", true, muxxx::ReplayGain::kPeakMin);
+    peakFromString("1", true, muxxx::ReplayGain::kPeakClip);
+    peakFromString("+1", true, muxxx::ReplayGain::kPeakClip);
+    peakFromString("1.0", true, muxxx::ReplayGain::kPeakClip);
+    peakFromString("+1.0", true, muxxx::ReplayGain::kPeakClip);
     peakFromString("  0.12345  ", true, 0.12345f);
     peakFromString("  1.2345", true, 1.2345f);
 }
 
 TEST_F(ReplayGainTest, PeakFromStringInvalid) {
-    peakFromString("", false, mixxx::ReplayGain::kPeakUndefined);
-    peakFromString("-1", false, mixxx::ReplayGain::kPeakUndefined);
-    peakFromString("-0.12345", false, mixxx::ReplayGain::kPeakUndefined);
-    peakFromString("--1.0", false, mixxx::ReplayGain::kPeakUndefined);
-    peakFromString("+-1.0", false, mixxx::ReplayGain::kPeakUndefined);
-    peakFromString("-+1.0", false, mixxx::ReplayGain::kPeakUndefined);
-    peakFromString("++1.0", false, mixxx::ReplayGain::kPeakUndefined);
-    peakFromString("+abcde", false, mixxx::ReplayGain::kPeakUndefined);
+    peakFromString("", false, muxxx::ReplayGain::kPeakUndefined);
+    peakFromString("-1", false, muxxx::ReplayGain::kPeakUndefined);
+    peakFromString("-0.12345", false, muxxx::ReplayGain::kPeakUndefined);
+    peakFromString("--1.0", false, muxxx::ReplayGain::kPeakUndefined);
+    peakFromString("+-1.0", false, muxxx::ReplayGain::kPeakUndefined);
+    peakFromString("-+1.0", false, muxxx::ReplayGain::kPeakUndefined);
+    peakFromString("++1.0", false, muxxx::ReplayGain::kPeakUndefined);
+    peakFromString("+abcde", false, muxxx::ReplayGain::kPeakUndefined);
 }
 
 TEST_F(ReplayGainTest, NormalizePeak) {
-    normalizePeak(mixxx::ReplayGain::kPeakUndefined);
-    normalizePeak(mixxx::ReplayGain::kPeakMin);
-    normalizePeak(-mixxx::ReplayGain::kPeakMin);
-    normalizePeak(mixxx::ReplayGain::kPeakClip);
-    normalizePeak(-mixxx::ReplayGain::kPeakClip);
-    normalizePeak(mixxx::ReplayGain::kPeakClip + mixxx::ReplayGain::kPeakClip);
+    normalizePeak(muxxx::ReplayGain::kPeakUndefined);
+    normalizePeak(muxxx::ReplayGain::kPeakMin);
+    normalizePeak(-muxxx::ReplayGain::kPeakMin);
+    normalizePeak(muxxx::ReplayGain::kPeakClip);
+    normalizePeak(-muxxx::ReplayGain::kPeakClip);
+    normalizePeak(muxxx::ReplayGain::kPeakClip + muxxx::ReplayGain::kPeakClip);
 }
 
 class AdjustReplayGainTest : public MockedEngineBackendTest {};
@@ -169,7 +169,7 @@ TEST_F(AdjustReplayGainTest, AdjustReplayGainUpdatesPregain) {
     ASSERT_TRUE(loadTrack(m_pMixerDeck2.get(), pTrack));
 
     // Initialize fake track replaygain so it's not zero.
-    mixxx::ReplayGain replayGain;
+    muxxx::ReplayGain replayGain;
     replayGain.setRatio(1.0);
     pTrack->setReplayGain(replayGain);
     // Because of this artificial process we have to manually set the replaygain CO for the second

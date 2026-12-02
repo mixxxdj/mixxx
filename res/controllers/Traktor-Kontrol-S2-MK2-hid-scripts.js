@@ -4,7 +4,7 @@
 /*      Copyright (C) 2017, z411 <z411@omaera.org>              */
 /*      Based on:                                               */
 /*      Traktor Kontrol S4 MK2 HID controller script v1.00      */
-/*      Copyright (C) 2015, the Mixxx Team                      */
+/*      Copyright (C) 2015, the Muxxx Team                      */
 /*      but feel free to tweak this to your heart's content!    */
 /****************************************************************/
 
@@ -123,7 +123,7 @@ TraktorS2MK2.registerInputPackets = function() {
 
     // Values in the short message are all buttons, except the jog wheels.
     // An exclamation point indicates a specially-handled function.  Everything else is a standard
-    // Mixxx control object name.
+    // Muxxx control object name.
 
     MessageShort.addControl("[Channel1]", "!top_encoder_press", 0x0D, "B", 0x40, false, this.topEncoderPress);
     MessageShort.addControl("[Channel1]", "!shift", 0x0B, "B", 0x08, false, this.shift);

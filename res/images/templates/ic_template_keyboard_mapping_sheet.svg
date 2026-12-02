@@ -7,7 +7,7 @@
    id="svg1180"
    sodipodi:docname="ic_template_keyboard_mapping_sheet.svg"
    inkscape:version="1.4.2 (ebf0e94, 2025-05-08)"
-   inkscape:export-filename="../../Mixxx-Keyboard-Shortcuts.pdf"
+   inkscape:export-filename="../../Muxxx-Keyboard-Shortcuts.pdf"
    inkscape:export-xdpi="148.322"
    inkscape:export-ydpi="148.322"
    xml:space="preserve"
@@ -37,7 +37,7 @@
      inkscape:window-maximized="1"
      inkscape:current-layer="a589"
      showguides="true" /><title
-     id="title1">Mixxx Keyboard mapping sheet template</title><defs
+     id="title1">Muxxx Keyboard mapping sheet template</title><defs
      id="defs37"><linearGradient
        id="h"
        x2="1"
@@ -2351,7 +2351,7 @@
            style="line-height:1"
            id="tspan383"> * for en-us keyboard layout</tspan></text></g></g><metadata
      id="metadata1180"><rdf:RDF><cc:Work
-         rdf:about=""><dc:title>Mixxx Keyboard mapping sheet template</dc:title></cc:Work></rdf:RDF></metadata><g
+         rdf:about=""><dc:title>Muxxx Keyboard mapping sheet template</dc:title></cc:Work></rdf:RDF></metadata><g
      inkscape:groupmode="layer"
      id="layer2"
      inkscape:label="bg+title"
@@ -2455,7 +2455,7 @@
          font-size="12px"
          font-weight="bold"
          style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:12px;line-height:1.25;font-family:'Open Sans';-inkscape-font-specification:'Open Sans, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal"
-         id="tspan595">Mixxx default keyboard mapping </tspan></text></g><g
+         id="tspan595">Muxxx default keyboard mapping </tspan></text></g><g
      inkscape:groupmode="layer"
      id="layer3"
      inkscape:label="keys_unused"
@@ -8366,7 +8366,7 @@
          y="302.38998"
          id="tspan47"><tspan
    style="font-weight:bold"
-   id="tspan52">Mixxx-Keyboard-Shortcuts.pdf</tspan> (embed fonts).</tspan></text><text
+   id="tspan52">Muxxx-Keyboard-Shortcuts.pdf</tspan> (embed fonts).</tspan></text><text
        xml:space="preserve"
        style="font-size:12px;line-height:1.25;font-family:'Open Sans';-inkscape-font-specification:'Open Sans, Normal';letter-spacing:0px;word-spacing:0px"
        x="-369.61801"
@@ -8537,7 +8537,7 @@
            onclick="http://mixxx.org/manual/latest/chapters/advanced_topics.html#making-a-custom-keyboard-mapping"
            xml:space="preserve"
            id="text587"><desc
-             id="desc586">Each control inside Mixxx is identified by a unique string. These strings are used in the keyboard mappings, the MIDI mappings, and inside Mixxx to gain access to the controls. The following is a list of controls that can be used in any of the above contexts.</desc><tspan
+             id="desc586">Each control inside Muxxx is identified by a unique string. These strings are used in the keyboard mappings, the MIDI mappings, and inside Muxxx to gain access to the controls. The following is a list of controls that can be used in any of the above contexts.</desc><tspan
              x="218.57895"
              y="458.6861"
              fill="#005c94"
@@ -8569,7 +8569,7 @@
            onclick="http://mixxx.org/manual/latest/chapters/advanced_topics.html#making-a-custom-keyboard-mapping"
            xml:space="preserve"
            id="text589"><desc
-             id="desc588">Each control inside Mixxx is identified by a unique string. These strings are used in the keyboard mappings, the MIDI mappings, and inside Mixxx to gain access to the controls. The following is a list of controls that can be used in any of the above contexts.</desc><tspan
+             id="desc588">Each control inside Muxxx is identified by a unique string. These strings are used in the keyboard mappings, the MIDI mappings, and inside Muxxx to gain access to the controls. The following is a list of controls that can be used in any of the above contexts.</desc><tspan
              x="218.57895"
              y="458.6861"
              fill="#005c94"
@@ -8593,7 +8593,7 @@
                onclick="http://www.mixxx.org/wiki/doku.php/mixxxcontrols"
                xml:space="preserve"
                id="text590"><desc
-                 id="desc589">Each control inside Mixxx is identified by a unique string. These strings are used in the keyboard mappings, the MIDI mappings, and inside Mixxx to gain access to the controls. The following is a list of controls that can be used in any of the above contexts.</desc><tspan
+                 id="desc589">Each control inside Muxxx is identified by a unique string. These strings are used in the keyboard mappings, the MIDI mappings, and inside Muxxx to gain access to the controls. The following is a list of controls that can be used in any of the above contexts.</desc><tspan
                  x="218.57895"
                  y="498.31989"
                  fill="#005c94"
@@ -8627,7 +8627,7 @@
            font-size="10px"
            font-weight="normal"
            style="line-height:1.25"
-           id="tspan593">Custom keyboard mappings can be shared with others in the Mixxx user customizations forum:</tspan></text><a
+           id="tspan593">Custom keyboard mappings can be shared with others in the Muxxx user customizations forum:</tspan></text><a
          transform="translate(-66.700618,46.83607)"
          xlink:href="https://mixxx.discourse.group/c/keyboard-mappings/12"
          id="a594"><text
@@ -8637,7 +8637,7 @@
            onclick="http://www.mixxx.org/wiki/doku.php/mixxxcontrols"
            xml:space="preserve"
            id="text594"><desc
-             id="desc593">Each control inside Mixxx is identified by a unique string. These strings are used in the keyboard mappings, the MIDI mappings, and inside Mixxx to gain access to the controls. The following is a list of controls that can be used in any of the above contexts.</desc><tspan
+             id="desc593">Each control inside Muxxx is identified by a unique string. These strings are used in the keyboard mappings, the MIDI mappings, and inside Muxxx to gain access to the controls. The following is a list of controls that can be used in any of the above contexts.</desc><tspan
              x="218.57895"
              y="538.31989"
              fill="#005c94"
@@ -8662,7 +8662,7 @@
          y="-67.786705"
          text-align="center"
          style="line-height:1.25"
-         id="tspan597">Mixxx default keyboard mapping sheet *</tspan><tspan
+         id="tspan597">Muxxx default keyboard mapping sheet *</tspan><tspan
          x="394.76688"
          y="-42.786705"
          text-align="center"

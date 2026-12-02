@@ -74,7 +74,7 @@ DlgHidden::DlgHidden(
             [=, this](TrackPointer track, const QString& group) {
                 emit loadTrackToPlayer(track, group,
 #ifdef __STEM__
-                        mixxx::StemChannelSelection(),
+                        muxxx::StemChannelSelection(),
 #endif
                         false);
             });

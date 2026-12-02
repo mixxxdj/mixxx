@@ -75,7 +75,7 @@ if(TARGET unofficial::sqlite3::sqlite3)
     # Use an IMPORTED INTERFACE target instead of ALIAS so that vcpkg's
     # vcpkg-cmake-wrapper.cmake can call set_target_properties() on it.
     # ALIAS targets do not support set_target_properties(), which causes
-    # the Android (and potentially other) vcpkg builds to fail.
+    # other vcpkg builds to fail.
     add_library(SQLite::SQLite3 INTERFACE IMPORTED GLOBAL)
     target_link_libraries(
       SQLite::SQLite3
@@ -91,7 +91,7 @@ if(TARGET unofficial::sqlite3::sqlite3)
       unofficial::sqlite3::sqlite3
       INTERFACE_LINK_LIBRARIES
     )
-    # _sqlite3_libs should contain the actual library, but on Android (static linked build) it may not.
+    # _sqlite3_libs should contain the actual library, but for static builds it may not.
     # Force linking the real library if needed.
     if(_sqlite3_libs)
       target_link_libraries(SQLite::SQLite3 INTERFACE ${_sqlite3_libs})

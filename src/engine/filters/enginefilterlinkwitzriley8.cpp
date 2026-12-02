@@ -8,11 +8,11 @@ constexpr char kFidSpecHighPassButterworth4[] = "HpBu4";
 } // namespace
 
 EngineFilterLinkwitzRiley8Low::EngineFilterLinkwitzRiley8Low(
-        mixxx::audio::SampleRate sampleRate, double freqCorner1) {
+        muxxx::audio::SampleRate sampleRate, double freqCorner1) {
     setFrequencyCorners(sampleRate, freqCorner1);
 }
 
-void EngineFilterLinkwitzRiley8Low::setFrequencyCorners(mixxx::audio::SampleRate sampleRate,
+void EngineFilterLinkwitzRiley8Low::setFrequencyCorners(muxxx::audio::SampleRate sampleRate,
         double freqCorner1) {
     // Copy the old coefficients into m_oldCoef
     setCoefs2(sampleRate,
@@ -30,11 +30,11 @@ void EngineFilterLinkwitzRiley8Low::setFrequencyCorners(mixxx::audio::SampleRate
 }
 
 EngineFilterLinkwitzRiley8High::EngineFilterLinkwitzRiley8High(
-        mixxx::audio::SampleRate sampleRate, double freqCorner1) {
+        muxxx::audio::SampleRate sampleRate, double freqCorner1) {
     setFrequencyCorners(sampleRate, freqCorner1);
 }
 
-void EngineFilterLinkwitzRiley8High::setFrequencyCorners(mixxx::audio::SampleRate sampleRate,
+void EngineFilterLinkwitzRiley8High::setFrequencyCorners(muxxx::audio::SampleRate sampleRate,
         double freqCorner1) {
     setCoefs2(sampleRate,
             4,

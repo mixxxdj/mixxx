@@ -94,7 +94,7 @@ void EngineBufferScaleST::onSignalChanged() {
     if (m_bufferBack.size() == backBufferSize) {
         m_bufferBack.clear();
     } else {
-        m_bufferBack = mixxx::SampleBuffer(backBufferSize);
+        m_bufferBack = muxxx::SampleBuffer(backBufferSize);
     }
     if (!getOutputSignal().isValid()) {
         return;

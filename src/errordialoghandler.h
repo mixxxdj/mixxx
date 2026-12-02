@@ -21,7 +21,7 @@ typedef enum {
 
 class ErrorDialogProperties {
   public:
-    /** Set the window title. ("Mixxx" is always prepended.) */
+    /** Set the window title. ("Muxxx" is always prepended.) */
     void setTitle(const QString& title);
 
     /** Set a key to prevent multiple dialogs until the first is closed */
@@ -55,7 +55,7 @@ class ErrorDialogProperties {
         m_modal = modal;
     }
 
-    /** Set whether Mixxx should quit after the user acknowledges the error. */
+    /** Set whether Muxxx should quit after the user acknowledges the error. */
     inline void setShouldQuit(bool shouldQuit) {
         m_shouldQuit = shouldQuit;
     }
@@ -127,7 +127,7 @@ class ErrorDialogHandler : public QObject {
 
     // Any thread may call either of these to emit a signal to display the
     // requested message box. They return false if a dialog with the same key
-    // (or title if no key) is already displayed. If shouldQuit is true, Mixxx
+    // (or title if no key) is already displayed. If shouldQuit is true, Muxxx
     // will shut down.
     bool requestErrorDialog(DialogType type, const QString& message, bool shouldQuit = false);
     bool requestErrorDialog(ErrorDialogProperties* props);

@@ -1,6 +1,6 @@
 import "." as Skin
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 import Qt5Compat.GraphicalEffects
 import QtQuick 2.12
 import QtQuick.Layouts
@@ -23,7 +23,7 @@ Item {
     }
 
     readonly property var currentTrack: deckPlayer.currentTrack
-    property var deckPlayer: Mixxx.PlayerManager.getPlayer(group)
+    property var deckPlayer: Muxxx.PlayerManager.getPlayer(group)
     property bool editMode: false
     required property string group
     property bool minimized: false
@@ -49,7 +49,7 @@ Item {
     Drag.dragType: Drag.Automatic
     Drag.mimeData: {
         let data = {
-            "mixxx/player": group
+            "muxxx/player": group
         };
         const trackLocationUrl = currentTrack.trackLocationUrl;
         if (trackLocationUrl)
@@ -174,7 +174,7 @@ Item {
     Skin.SectionBackground {
         anchors.fill: parent
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedControl
 
         group: root.group
@@ -466,7 +466,7 @@ Item {
             model: minimizedItemModel
         }
     }
-    Mixxx.PlayerDropArea {
+    Muxxx.PlayerDropArea {
         property var candidate: null
 
         function handleCardinalityEast(drag, modelRef, child, i, sourceIdx) {
@@ -623,7 +623,7 @@ Item {
             candidate = null;
         }
         onPositionChanged: drag => {
-            if (drag.formats.includes("mixxx/player")) {
+            if (drag.formats.includes("muxxx/player")) {
                 return;
             }
 

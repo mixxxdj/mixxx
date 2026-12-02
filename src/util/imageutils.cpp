@@ -8,7 +8,7 @@ constexpr QCryptographicHash::Algorithm kImageHashAlgorithm = QCryptographicHash
 
 } // anonymous namespace
 
-namespace mixxx {
+namespace muxxx {
 
 ImageDigest digestImage(const QImage& image) {
     if (image.isNull()) {
@@ -37,4 +37,4 @@ QColor extractImageBackgroundColor(const QImage& image) {
     return singlePixelImage.pixelColor(0, 0);
 }
 
-} // namespace mixxx
+} // namespace muxxx

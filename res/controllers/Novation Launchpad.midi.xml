@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <!--
-  Novation Launchpad MIDI mapping for Mixxx
+  Novation Launchpad MIDI mapping for Muxxx
 
   This file is generated. Do not edit directly.
   Instead, edit the source file and regenerate it.
@@ -9,11 +9,11 @@
   Commit tag: v3.1.1-4-g4acd883-dirty
   Commit hash: 4acd8832e0e93fef400055f7938c9f919036b7d6
 -->
-<MixxxControllerPreset mixxxVersion="1.11+" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="1.11+" schemaVersion="1">
     <info>
         <name>Novation Launchpad</name>
         <author>Midiparse</author>
-        <description>Novation Launchpad MK1 mapping for Mixxx</description>
+        <description>Novation Launchpad MK1 mapping for Muxxx</description>
         <forums>https://github.com/dszakallas/mixxx-launchpad</forums>
     </info>
     <controller id="Novation Launchpad">
@@ -664,4 +664,4 @@
         </controls>
         <outputs/>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

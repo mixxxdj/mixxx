@@ -14,10 +14,10 @@
 #include "util/math.h"
 
 namespace {
-const mixxx::Logger kLogger("BpmControl");
+const muxxx::Logger kLogger("BpmControl");
 
 constexpr double kBpmRangeMin = 1.0;
-// TODO(XXX): Change to mixxx::Bpm::kValueMax? This would affect mappings!
+// TODO(XXX): Change to muxxx::Bpm::kValueMax? This would affect mappings!
 constexpr double kBpmRangeMax = 200.0;
 constexpr double kBpmRangeStep = 1.0;
 constexpr double kBpmRangeSmallStep = 0.1;
@@ -28,7 +28,7 @@ constexpr double kBpmTapRounding = 1 / 12.0;
 
 // Maximum allowed interval between beats (calculated from kBpmTapMin).
 constexpr double kBpmTapMin = 30.0;
-const mixxx::Duration kBpmTapMaxInterval = mixxx::Duration::fromMillis(
+const muxxx::Duration kBpmTapMaxInterval = muxxx::Duration::fromMillis(
         static_cast<qint64>(1000.0 * (60.0 / kBpmTapMin)));
 constexpr int kBpmTapFilterLength = 80;
 
@@ -40,11 +40,11 @@ constexpr int kLocalBpmSpan = 4;
 // of the next beat.
 constexpr double kPastBeatMatchThreshold = 1 / 8.0;
 
-mixxx::Bpm averageBpmRoundedWithinRange(double averageLength, double rateRatio) {
+muxxx::Bpm averageBpmRoundedWithinRange(double averageLength, double rateRatio) {
     // (60 seconds per minute) * (1000 milliseconds per second) /
     //   (X millis per beat)
     // = Y beats/minute
-    auto averageBpm = mixxx::Bpm(60.0 * 1000.0 / averageLength / rateRatio);
+    auto averageBpm = muxxx::Bpm(60.0 * 1000.0 / averageLength / rateRatio);
     averageBpm = BeatUtils::roundBpmWithinRange(averageBpm - kBpmTapRounding,
             averageBpm,
             averageBpm + kBpmTapRounding);
@@ -131,7 +131,7 @@ BpmControl::BpmControl(const QString& group,
             this,
             [this](int value) {
                 if (value > 0) {
-                    slotScaleBpm(mixxx::Beats::BpmScale::Halve);
+                    slotScaleBpm(muxxx::Beats::BpmScale::Halve);
                 }
             });
     m_pBeatsTwoThirds = std::make_unique<ControlPushButton>(
@@ -141,7 +141,7 @@ BpmControl::BpmControl(const QString& group,
             this,
             [this](int value) {
                 if (value > 0) {
-                    slotScaleBpm(mixxx::Beats::BpmScale::TwoThirds);
+                    slotScaleBpm(muxxx::Beats::BpmScale::TwoThirds);
                 }
             });
     m_pBeatsThreeFourths = std::make_unique<ControlPushButton>(
@@ -151,7 +151,7 @@ BpmControl::BpmControl(const QString& group,
             this,
             [this](int value) {
                 if (value > 0) {
-                    slotScaleBpm(mixxx::Beats::BpmScale::ThreeFourths);
+                    slotScaleBpm(muxxx::Beats::BpmScale::ThreeFourths);
                 }
             });
     m_pBeatsFourFifths = std::make_unique<ControlPushButton>(
@@ -161,7 +161,7 @@ BpmControl::BpmControl(const QString& group,
             this,
             [this](int value) {
                 if (value > 0) {
-                    slotScaleBpm(mixxx::Beats::BpmScale::FourFifths);
+                    slotScaleBpm(muxxx::Beats::BpmScale::FourFifths);
                 }
             });
     m_pBeatsFiveFourths = std::make_unique<ControlPushButton>(
@@ -171,7 +171,7 @@ BpmControl::BpmControl(const QString& group,
             this,
             [this](int value) {
                 if (value > 0) {
-                    slotScaleBpm(mixxx::Beats::BpmScale::FiveFourths);
+                    slotScaleBpm(muxxx::Beats::BpmScale::FiveFourths);
                 }
             });
     m_pBeatsFourThirds = std::make_unique<ControlPushButton>(
@@ -181,7 +181,7 @@ BpmControl::BpmControl(const QString& group,
             this,
             [this](int value) {
                 if (value > 0) {
-                    slotScaleBpm(mixxx::Beats::BpmScale::FourThirds);
+                    slotScaleBpm(muxxx::Beats::BpmScale::FourThirds);
                 }
             });
     m_pBeatsThreeHalves = std::make_unique<ControlPushButton>(
@@ -191,7 +191,7 @@ BpmControl::BpmControl(const QString& group,
             this,
             [this](int value) {
                 if (value > 0) {
-                    slotScaleBpm(mixxx::Beats::BpmScale::ThreeHalves);
+                    slotScaleBpm(muxxx::Beats::BpmScale::ThreeHalves);
                 }
             });
     m_pBeatsDouble = std::make_unique<ControlPushButton>(
@@ -201,7 +201,7 @@ BpmControl::BpmControl(const QString& group,
             this,
             [this](int value) {
                 if (value > 0) {
-                    slotScaleBpm(mixxx::Beats::BpmScale::Double);
+                    slotScaleBpm(muxxx::Beats::BpmScale::Double);
                 }
             });
 
@@ -268,7 +268,7 @@ BpmControl::BpmControl(const QString& group,
 
     m_pBpmLock = std::make_unique<ControlPushButton>(
             ConfigKey(group, "bpmlock"), false);
-    m_pBpmLock->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pBpmLock->setButtonMode(muxxx::control::ButtonMode::Toggle);
     m_pBpmLock->connectValueChangeRequest(
             this,
             &BpmControl::slotToggleBpmLock,
@@ -287,8 +287,8 @@ BpmControl::BpmControl(const QString& group,
     m_pBeatsUndoPossible->setReadOnly();
 }
 
-mixxx::Bpm BpmControl::getBpm() const {
-    return mixxx::Bpm(m_pEngineBpm->get());
+muxxx::Bpm BpmControl::getBpm() const {
+    return muxxx::Bpm(m_pEngineBpm->get());
 }
 
 void BpmControl::adjustBeatsBpm(double deltaBpm) {
@@ -296,18 +296,18 @@ void BpmControl::adjustBeatsBpm(double deltaBpm) {
     if (!pTrack) {
         return;
     }
-    const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+    const muxxx::BeatsPointer pBeats = pTrack->getBeats();
     if (!pBeats) {
         return;
     }
 
-    const mixxx::Bpm bpm = pBeats->getBpmInRange(
-            mixxx::audio::kStartFramePos, frameInfo().trackEndPosition);
+    const muxxx::Bpm bpm = pBeats->getBpmInRange(
+            muxxx::audio::kStartFramePos, frameInfo().trackEndPosition);
     if (!bpm.isValid()) {
         return;
     }
-    const auto centerBpm = mixxx::Bpm(math_max(kBpmAdjustMin, bpm.value() + deltaBpm));
-    mixxx::Bpm adjustedBpm = BeatUtils::roundBpmWithinRange(
+    const auto centerBpm = muxxx::Bpm(math_max(kBpmAdjustMin, bpm.value() + deltaBpm));
+    muxxx::Bpm adjustedBpm = BeatUtils::roundBpmWithinRange(
             centerBpm - kBpmAdjustStep / 2, centerBpm, centerBpm + kBpmAdjustStep / 2);
     const auto newBeats = pBeats->trySetBpm(adjustedBpm);
     if (!newBeats) {
@@ -353,7 +353,7 @@ void BpmControl::slotTranslateBeatsHalf(double v) {
     if (!pTrack) {
         return;
     }
-    const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+    const muxxx::BeatsPointer pBeats = pTrack->getBeats();
     if (!pBeats) {
         return;
     }
@@ -373,12 +373,12 @@ void BpmControl::slotTranslateBeatsMove(double v) {
     if (!pTrack) {
         return;
     }
-    const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+    const muxxx::BeatsPointer pBeats = pTrack->getBeats();
     if (pBeats) {
         // TODO(rryan): Track::frameInfo is possibly inaccurate!
         const double sampleOffset = frameInfo().sampleRate * v * 0.01;
-        const mixxx::audio::FrameDiff_t frameOffset =
-                sampleOffset / mixxx::kEngineChannelOutputCount;
+        const muxxx::audio::FrameDiff_t frameOffset =
+                sampleOffset / muxxx::kEngineChannelOutputCount;
         const auto translatedBeats = pBeats->tryTranslate(frameOffset);
         if (translatedBeats) {
             pTrack->trySetBeats(*translatedBeats);
@@ -416,7 +416,7 @@ void BpmControl::slotBpmTapFilter(double averageLength, int numSamples) {
     if (!pTrack) {
         return;
     }
-    const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+    const muxxx::BeatsPointer pBeats = pTrack->getBeats();
     if (!pBeats) {
         return;
     }
@@ -461,12 +461,12 @@ void BpmControl::slotTempoTapFilter(double averageLength, int numSamples) {
     slotUpdateRateSlider(averageBpm.value());
 }
 
-void BpmControl::slotScaleBpm(mixxx::Beats::BpmScale bpmScale) {
+void BpmControl::slotScaleBpm(muxxx::Beats::BpmScale bpmScale) {
     const TrackPointer pTrack = getEngineBuffer()->getLoadedTrack();
     if (!pTrack) {
         return;
     }
-    const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+    const muxxx::BeatsPointer pBeats = pTrack->getBeats();
     if (!pBeats) {
         return;
     }
@@ -531,10 +531,10 @@ double BpmControl::calcSyncedRate(double userTweak) {
     }
 
     const auto prevBeatPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_prevBeat.get());
     const auto nextBeatPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_nextBeat.get());
 
     if (!prevBeatPosition.isValid() || !nextBeatPosition.isValid()) {
@@ -548,10 +548,10 @@ double BpmControl::calcSyncedRate(double userTweak) {
     // current loop is.  If we are in a <1 beat loop, don't worry about offset.
     if (m_loopEnabled.toBool()) {
         const auto loopStartPosition =
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         m_loopStartPosition.get());
         const auto loopEndPosition =
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         m_loopEndPosition.get());
         // This should always be true when a loop is enabled, but we check it
         // anyway to prevent race conditions.
@@ -649,7 +649,7 @@ double BpmControl::calcSyncAdjustment(bool userTweakingSync) {
     return adjustment;
 }
 
-double BpmControl::getBeatDistance(mixxx::audio::FramePos thisPosition) const {
+double BpmControl::getBeatDistance(muxxx::audio::FramePos thisPosition) const {
     // We have to adjust our reported beat distance by the user offset to
     // preserve comparisons of beat distances.  Specifically, this beat distance
     // is used in synccontrol to update the internal clock beat distance, and if
@@ -660,18 +660,18 @@ double BpmControl::getBeatDistance(mixxx::audio::FramePos thisPosition) const {
                         << "thisPosition:"
                         << thisPosition;
     }
-    mixxx::audio::FramePos prevBeatPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    muxxx::audio::FramePos prevBeatPosition =
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_prevBeat.get());
-    mixxx::audio::FramePos nextBeatPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    muxxx::audio::FramePos nextBeatPosition =
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_nextBeat.get());
 
     if (!prevBeatPosition.isValid() || !nextBeatPosition.isValid()) {
         return 0.0 - m_dUserOffset.getValue();
     }
 
-    const mixxx::audio::FrameDiff_t beatLengthFrames = nextBeatPosition - prevBeatPosition;
+    const muxxx::audio::FrameDiff_t beatLengthFrames = nextBeatPosition - prevBeatPosition;
     double beatPercentage = (beatLengthFrames == 0.0)
             ? 0.0
             : (thisPosition - prevBeatPosition) / beatLengthFrames;
@@ -699,18 +699,18 @@ double BpmControl::getBeatDistance(mixxx::audio::FramePos thisPosition) const {
 
 // static
 bool BpmControl::getBeatContext(
-        const mixxx::BeatsPointer& pBeats,
-        mixxx::audio::FramePos position,
-        mixxx::audio::FramePos* pPrevBeatPosition,
-        mixxx::audio::FramePos* pNextBeatPosition,
-        mixxx::audio::FrameDiff_t* pBeatLengthFrames,
+        const muxxx::BeatsPointer& pBeats,
+        muxxx::audio::FramePos position,
+        muxxx::audio::FramePos* pPrevBeatPosition,
+        muxxx::audio::FramePos* pNextBeatPosition,
+        muxxx::audio::FrameDiff_t* pBeatLengthFrames,
         double* pBeatPercentage) {
     if (!pBeats) {
         return false;
     }
 
-    mixxx::audio::FramePos prevBeatPosition;
-    mixxx::audio::FramePos nextBeatPosition;
+    muxxx::audio::FramePos prevBeatPosition;
+    muxxx::audio::FramePos nextBeatPosition;
     if (!pBeats->findPrevNextBeats(position, &prevBeatPosition, &nextBeatPosition, false)) {
         return false;
     }
@@ -732,16 +732,16 @@ bool BpmControl::getBeatContext(
 
 // static
 bool BpmControl::getBeatContextNoLookup(
-        mixxx::audio::FramePos position,
-        mixxx::audio::FramePos prevBeatPosition,
-        mixxx::audio::FramePos nextBeatPosition,
-        mixxx::audio::FrameDiff_t* pBeatLengthFrames,
+        muxxx::audio::FramePos position,
+        muxxx::audio::FramePos prevBeatPosition,
+        muxxx::audio::FramePos nextBeatPosition,
+        muxxx::audio::FrameDiff_t* pBeatLengthFrames,
         double* pBeatPercentage) {
     if (!prevBeatPosition.isValid() || !nextBeatPosition.isValid()) {
         return false;
     }
 
-    const mixxx::audio::FrameDiff_t beatLengthFrames = nextBeatPosition - prevBeatPosition;
+    const muxxx::audio::FrameDiff_t beatLengthFrames = nextBeatPosition - prevBeatPosition;
     if (pBeatLengthFrames != nullptr) {
         *pBeatLengthFrames = beatLengthFrames;
     }
@@ -755,10 +755,10 @@ bool BpmControl::getBeatContextNoLookup(
     return true;
 }
 
-mixxx::audio::FramePos BpmControl::getNearestPositionInPhase(
-        mixxx::audio::FramePos thisPosition, bool respectLoops, bool playing) {
+muxxx::audio::FramePos BpmControl::getNearestPositionInPhase(
+        muxxx::audio::FramePos thisPosition, bool respectLoops, bool playing) {
     // Without a beatgrid, we don't know the phase offset.
-    const mixxx::BeatsPointer pBeats = m_pBeats;
+    const muxxx::BeatsPointer pBeats = m_pBeats;
     if (!pBeats) {
         return thisPosition;
     }
@@ -766,13 +766,13 @@ mixxx::audio::FramePos BpmControl::getNearestPositionInPhase(
     SyncMode syncMode = getSyncMode();
 
     // Get the current position of this deck.
-    mixxx::audio::FramePos thisPrevBeatPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    muxxx::audio::FramePos thisPrevBeatPosition =
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_prevBeat.get());
-    mixxx::audio::FramePos thisNextBeatPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    muxxx::audio::FramePos thisNextBeatPosition =
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_nextBeat.get());
-    mixxx::audio::FrameDiff_t thisBeatLengthFrames;
+    muxxx::audio::FrameDiff_t thisBeatLengthFrames;
     if (!thisPrevBeatPosition.isValid() || !thisNextBeatPosition.isValid() ||
             thisPosition > thisNextBeatPosition ||
             thisPosition < thisPrevBeatPosition) {
@@ -822,8 +822,8 @@ mixxx::audio::FramePos BpmControl::getNearestPositionInPhase(
         }
 
         TrackPointer otherTrack = pOtherEngineBuffer->getLoadedTrack();
-        mixxx::BeatsPointer otherBeats =
-                otherTrack ? otherTrack->getBeats() : mixxx::BeatsPointer();
+        muxxx::BeatsPointer otherBeats =
+                otherTrack ? otherTrack->getBeats() : muxxx::BeatsPointer();
 
         // If either track does not have beats, then we can't adjust the phase.
         if (!otherBeats) {
@@ -862,7 +862,7 @@ mixxx::audio::FramePos BpmControl::getNearestPositionInPhase(
     // infinite beatgrids because the assumption that findNthBeat(-2) always
     // works will be wrong then.
 
-    mixxx::audio::FramePos newPlayPosition;
+    muxxx::audio::FramePos newPlayPosition;
     if (thisNearNextBeat == otherNearNextBeat) {
         newPlayPosition = thisPrevBeatPosition;
     } else if (thisNearNextBeat && !otherNearNextBeat) {
@@ -880,10 +880,10 @@ mixxx::audio::FramePos BpmControl::getNearestPositionInPhase(
     // We might be seeking outside the loop.
     const bool loopEnabled = m_loopEnabled.toBool();
     const auto loopStartPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_loopStartPosition.get());
     const auto loopEndPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_loopEndPosition.get());
 
     // Cases for sanity:
@@ -906,8 +906,8 @@ mixxx::audio::FramePos BpmControl::getNearestPositionInPhase(
         return newPlayPosition;
     }
 
-    const mixxx::audio::FrameDiff_t loopLengthFrames = loopEndPosition - loopStartPosition;
-    const mixxx::audio::FrameDiff_t endDeltaFrames = newPlayPosition - loopEndPosition;
+    const muxxx::audio::FrameDiff_t loopLengthFrames = loopEndPosition - loopStartPosition;
+    const muxxx::audio::FrameDiff_t endDeltaFrames = newPlayPosition - loopEndPosition;
 
     // Syncing to after the loop end.
     if (endDeltaFrames > 0 && loopLengthFrames > 0) {
@@ -925,8 +925,8 @@ mixxx::audio::FramePos BpmControl::getNearestPositionInPhase(
     return newPlayPosition;
 }
 
-mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
-        mixxx::audio::FramePos thisPosition, bool respectLoops, bool playing) {
+muxxx::audio::FramePos BpmControl::getBeatMatchPosition(
+        muxxx::audio::FramePos thisPosition, bool respectLoops, bool playing) {
     // Without a beatgrid, we don't know the phase offset.
     if (!m_pBeats) {
         return thisPosition;
@@ -961,13 +961,13 @@ mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
     }
 
     // Get the current position of this deck.
-    mixxx::audio::FramePos thisPrevBeatPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    muxxx::audio::FramePos thisPrevBeatPosition =
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_prevBeat.get());
-    mixxx::audio::FramePos thisNextBeatPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    muxxx::audio::FramePos thisNextBeatPosition =
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_nextBeat.get());
-    mixxx::audio::FrameDiff_t thisBeatLengthFrames;
+    muxxx::audio::FrameDiff_t thisBeatLengthFrames;
 
     // Look up the next beat and beat length for the new position
     if (!thisNextBeatPosition.isValid() || !thisPrevBeatPosition.isValid() ||
@@ -1007,15 +1007,15 @@ mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
     }
 
     TrackPointer otherTrack = pOtherEngineBuffer->getLoadedTrack();
-    mixxx::BeatsPointer otherBeats = otherTrack ? otherTrack->getBeats() : mixxx::BeatsPointer();
+    muxxx::BeatsPointer otherBeats = otherTrack ? otherTrack->getBeats() : muxxx::BeatsPointer();
 
     // If either track does not have beats, then we can't adjust the phase.
     if (!otherBeats) {
         return thisPosition;
     }
 
-    const mixxx::audio::FramePos otherPosition = pOtherEngineBuffer->getExactPlayPos();
-    const mixxx::audio::SampleRate thisSampleRate = m_pBeats->getSampleRate();
+    const muxxx::audio::FramePos otherPosition = pOtherEngineBuffer->getExactPlayPos();
+    const muxxx::audio::SampleRate thisSampleRate = m_pBeats->getSampleRate();
 
     // Seek our next beat to the other next beat near our beat.
     // This is the only thing we can do if the track has different BPM,
@@ -1026,14 +1026,14 @@ mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
             thisSampleRate * pOtherEngineBuffer->getRateRatio() / thisRateRatio;
     // subtract first to avoid a rounding issue, because lower double values
     // have a smaller minimum step width
-    const mixxx::audio::FrameDiff_t otherToThisOffset =
+    const muxxx::audio::FrameDiff_t otherToThisOffset =
             otherPosition - thisPosition * framesTransposeFactor;
-    const mixxx::audio::FramePos otherPositionOfThisNextBeat =
+    const muxxx::audio::FramePos otherPositionOfThisNextBeat =
             thisNextBeatPosition * framesTransposeFactor + otherToThisOffset;
 
-    mixxx::audio::FramePos otherPrevBeatPosition;
-    mixxx::audio::FramePos otherNextBeatPosition;
-    mixxx::audio::FrameDiff_t otherBeatLengthFrames = -1;
+    muxxx::audio::FramePos otherPrevBeatPosition;
+    muxxx::audio::FramePos otherNextBeatPosition;
+    muxxx::audio::FrameDiff_t otherBeatLengthFrames = -1;
     double otherBeatFraction = -1;
     if (!BpmControl::getBeatContext(
                 otherBeats,
@@ -1079,7 +1079,7 @@ mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
             seekMatch += thisBeatLengthFrames;
         }
     }
-    mixxx::audio::FramePos newPlayPosition = thisPosition + seekMatch;
+    muxxx::audio::FramePos newPlayPosition = thisPosition + seekMatch;
 
     if (!respectLoops) {
         return newPlayPosition;
@@ -1088,10 +1088,10 @@ mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
     // We might be seeking outside the loop.
     const bool loopEnabled = m_loopEnabled.toBool();
     const auto loopStartPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_loopStartPosition.get());
     const auto loopEndPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_loopEndPosition.get());
 
     // Cases for sanity:
@@ -1114,8 +1114,8 @@ mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
         return newPlayPosition;
     }
 
-    const mixxx::audio::FrameDiff_t loopLengthFrames = loopEndPosition - loopStartPosition;
-    const mixxx::audio::FrameDiff_t endDeltaFrames = newPlayPosition - loopEndPosition;
+    const muxxx::audio::FrameDiff_t loopLengthFrames = loopEndPosition - loopStartPosition;
+    const muxxx::audio::FrameDiff_t endDeltaFrames = newPlayPosition - loopEndPosition;
 
     // Syncing to after the loop end.
     if (endDeltaFrames > 0 && loopLengthFrames > 0) {
@@ -1133,9 +1133,9 @@ mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
     return newPlayPosition;
 }
 
-mixxx::audio::FrameDiff_t BpmControl::getPhaseOffset(mixxx::audio::FramePos thisPosition) {
+muxxx::audio::FrameDiff_t BpmControl::getPhaseOffset(muxxx::audio::FramePos thisPosition) {
     // This does not respect looping
-    const mixxx::audio::FramePos position = getNearestPositionInPhase(thisPosition, false, false);
+    const muxxx::audio::FramePos position = getNearestPositionInPhase(thisPosition, false, false);
     return position - thisPosition;
 }
 
@@ -1171,20 +1171,20 @@ void BpmControl::slotUpdateRateSlider(double value) {
 
 // called from an engine worker thread
 void BpmControl::trackLoaded(TrackPointer pNewTrack) {
-    mixxx::BeatsPointer pBeats;
+    muxxx::BeatsPointer pBeats;
     if (pNewTrack) {
         pBeats = pNewTrack->getBeats();
     }
     trackBeatsUpdated(pBeats);
 }
 
-void BpmControl::trackBeatsUpdated(mixxx::BeatsPointer pBeats) {
+void BpmControl::trackBeatsUpdated(muxxx::BeatsPointer pBeats) {
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "trackBeatsUpdated" << getGroup()
                         << (pBeats ? pBeats->getBpmInRange(
-                                             mixxx::audio::kStartFramePos,
+                                             muxxx::audio::kStartFramePos,
                                              frameInfo().trackEndPosition)
-                                   : mixxx::Bpm());
+                                   : muxxx::Bpm());
     }
     m_pBeats = pBeats;
     updateLocalBpm();
@@ -1204,7 +1204,7 @@ void BpmControl::trackBpmLockChanged(bool locked) {
     }
 }
 
-void BpmControl::notifySeek(mixxx::audio::FramePos position) {
+void BpmControl::notifySeek(muxxx::audio::FramePos position) {
     updateBeatDistance(position);
 }
 
@@ -1216,11 +1216,11 @@ void BpmControl::slotBeatsTranslate(double v) {
     if (!pTrack) {
         return;
     }
-    const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+    const muxxx::BeatsPointer pBeats = pTrack->getBeats();
     if (pBeats) {
         const auto currentPosition = frameInfo().currentPosition.toLowerFrameBoundary();
         const auto closestBeat = pBeats->findClosestBeat(currentPosition);
-        const mixxx::audio::FrameDiff_t frameOffset = currentPosition - closestBeat;
+        const muxxx::audio::FrameDiff_t frameOffset = currentPosition - closestBeat;
         const auto translatedBeats = pBeats->tryTranslate(frameOffset);
         if (translatedBeats) {
             pTrack->trySetBeats(*translatedBeats);
@@ -1236,13 +1236,13 @@ void BpmControl::slotBeatsTranslateMatchAlignment(double v) {
     if (!pTrack) {
         return;
     }
-    const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+    const muxxx::BeatsPointer pBeats = pTrack->getBeats();
     if (pBeats) {
         // Must reset the user offset *before* calling getPhaseOffset(),
         // otherwise it will always return 0 if sync lock is active.
         m_dUserOffset.setValue(0.0);
 
-        const mixxx::audio::FrameDiff_t frameOffset = -getPhaseOffset(frameInfo().currentPosition);
+        const muxxx::audio::FrameDiff_t frameOffset = -getPhaseOffset(frameInfo().currentPosition);
         const auto translatedBeats = pBeats->tryTranslate(frameOffset);
         if (translatedBeats) {
             pTrack->trySetBeats(*translatedBeats);
@@ -1262,17 +1262,17 @@ void BpmControl::slotToggleBpmLock(double v) {
     // by calling trackBpmLockChanged()
 }
 
-mixxx::Bpm BpmControl::updateLocalBpm() {
-    mixxx::Bpm prevLocalBpm = mixxx::Bpm(m_pLocalBpm->get());
-    mixxx::Bpm localBpm;
-    const mixxx::BeatsPointer pBeats = m_pBeats;
+muxxx::Bpm BpmControl::updateLocalBpm() {
+    muxxx::Bpm prevLocalBpm = muxxx::Bpm(m_pLocalBpm->get());
+    muxxx::Bpm localBpm;
+    const muxxx::BeatsPointer pBeats = m_pBeats;
     const FrameInfo info = frameInfo();
     if (pBeats) {
         if (info.currentPosition.isValid() && info.currentPosition != kInitialPlayPosition) {
             localBpm = pBeats->getBpmAroundPosition(info.currentPosition, kLocalBpmSpan);
             if (!localBpm.isValid()) {
                 localBpm = pBeats->getBpmInRange(
-                        mixxx::audio::kStartFramePos, info.trackEndPosition);
+                        muxxx::audio::kStartFramePos, info.trackEndPosition);
             }
         }
     }
@@ -1280,7 +1280,7 @@ mixxx::Bpm BpmControl::updateLocalBpm() {
         if (kLogger.traceEnabled()) {
             kLogger.trace() << "updateLocalBpm" << getGroup() << localBpm;
         }
-        double localBpmValue = mixxx::Bpm::kValueUndefined;
+        double localBpmValue = muxxx::Bpm::kValueUndefined;
         if (localBpm.isValid()) {
             localBpmValue = localBpm.value();
         }
@@ -1294,7 +1294,7 @@ double BpmControl::updateBeatDistance() {
     return updateBeatDistance(frameInfo().currentPosition);
 }
 
-double BpmControl::updateBeatDistance(mixxx::audio::FramePos playpos) {
+double BpmControl::updateBeatDistance(muxxx::audio::FramePos playpos) {
     double beatDistance = getBeatDistance(playpos);
     m_pThisBeatDistance.set(beatDistance);
     if (!isSynchronized() && m_dUserOffset.getValue() != 0.0) {
@@ -1336,13 +1336,13 @@ void BpmControl::collectFeatures(GroupFeatureState* pGroupFeatures, double speed
     }
 
     // Get the current position of this deck.
-    mixxx::audio::FramePos prevBeatPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    muxxx::audio::FramePos prevBeatPosition =
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_prevBeat.get());
-    mixxx::audio::FramePos nextBeatPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+    muxxx::audio::FramePos nextBeatPosition =
+            muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_nextBeat.get());
-    mixxx::audio::FrameDiff_t beatLengthFrames;
+    muxxx::audio::FrameDiff_t beatLengthFrames;
     double beatFraction;
     if (getBeatContextNoLookup(info.currentPosition,
                 prevBeatPosition,

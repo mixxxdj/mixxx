@@ -58,23 +58,23 @@ void WNumberPos::setValue(double dValue) {
 
 void WNumberPos::slotSetTimeElapsed(double dTimeElapsed) {
     double dTimeRemaining = m_pTimeRemaining->get();
-    QString (*timeFormat)(double dSeconds, mixxx::Duration::Precision precision);
+    QString (*timeFormat)(double dSeconds, muxxx::Duration::Precision precision);
 
     if (m_displayFormat == TrackTime::DisplayFormat::KILO_SECONDS) {
-        timeFormat = &mixxx::Duration::formatKiloSeconds;
+        timeFormat = &muxxx::Duration::formatKiloSeconds;
     } else if (m_displayFormat == TrackTime::DisplayFormat::SECONDS_LONG) {
-        timeFormat = &mixxx::Duration::formatSecondsLong;
+        timeFormat = &muxxx::Duration::formatSecondsLong;
     } else if (m_displayFormat == TrackTime::DisplayFormat::SECONDS) {
-       timeFormat = &mixxx::Duration::formatSeconds;
+       timeFormat = &muxxx::Duration::formatSeconds;
     } else {
-        timeFormat = &mixxx::Duration::formatTime;
+        timeFormat = &muxxx::Duration::formatTime;
     }
 
-    mixxx::Duration::Precision precision;
+    muxxx::Duration::Precision precision;
     if (m_displayFormat != TrackTime::DisplayFormat::TRADITIONAL_COARSE) {
-        precision = mixxx::Duration::Precision::CENTISECONDS;
+        precision = muxxx::Duration::Precision::CENTISECONDS;
     } else {
-        precision = mixxx::Duration::Precision::SECONDS;
+        precision = muxxx::Duration::Precision::SECONDS;
     }
 
     if (m_displayMode == TrackTime::DisplayMode::ELAPSED) {

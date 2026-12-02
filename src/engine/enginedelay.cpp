@@ -10,7 +10,7 @@
 namespace {
 constexpr double kdMaxDelayPot = 500;
 const int kiMaxDelay = static_cast<int>((kdMaxDelayPot + 8) / 1000 *
-        mixxx::audio::SampleRate::kValueMax * mixxx::kEngineChannelOutputCount);
+        muxxx::audio::SampleRate::kValueMax * muxxx::kEngineChannelOutputCount);
 const QString kAppGroup = QStringLiteral("[App]");
 } // anonymous namespace
 

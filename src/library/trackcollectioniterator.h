@@ -7,7 +7,7 @@
 
 class TrackCollectionManager;
 
-namespace mixxx {
+namespace muxxx {
 
 /// Iterate over selected and valid(!) track pointers in a TrackModel.
 /// Invalid (= nullptr) track pointers are skipped silently.
@@ -38,4 +38,4 @@ class TrackByIdCollectionIterator final
     TrackIdListIterator m_trackIdListIter;
 };
 
-} // namespace mixxx
+} // namespace muxxx

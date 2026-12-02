@@ -3,7 +3,7 @@
 #include "sources/audiosourceproxy.h"
 #include "track/track_decl.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class TrackPointerHolder {
   public:
@@ -44,4 +44,4 @@ class AudioSourceTrackProxy : private TrackPointerHolder,
     }
 };
 
-} // namespace mixxx
+} // namespace muxxx

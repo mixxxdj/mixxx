@@ -3,7 +3,7 @@
 #include "moc_qmldlgpreferencesproxy.cpp"
 #include "util/assert.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlDlgPreferencesProxy::QmlDlgPreferencesProxy(
@@ -48,4 +48,4 @@ QmlDlgPreferencesProxy* QmlDlgPreferencesProxy::create(
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

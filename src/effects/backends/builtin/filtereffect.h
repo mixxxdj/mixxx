@@ -9,12 +9,12 @@ class EngineFilterBiquad1Low;
 class EngineFilterBiquad1High;
 
 struct FilterGroupState : public EffectState {
-    FilterGroupState(const mixxx::EngineParameters& engineParameters);
+    FilterGroupState(const muxxx::EngineParameters& engineParameters);
     ~FilterGroupState() override;
 
-    void setFilters(mixxx::audio::SampleRate sampleRate, double lowFreq, double highFreq);
+    void setFilters(muxxx::audio::SampleRate sampleRate, double lowFreq, double highFreq);
 
-    mixxx::SampleBuffer m_buffer;
+    muxxx::SampleBuffer m_buffer;
     EngineFilterBiquad1Low* m_pLowFilter;
     EngineFilterBiquad1High* m_pHighFilter;
 
@@ -38,7 +38,7 @@ class FilterEffect : public EffectProcessorImpl<FilterGroupState> {
             FilterGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

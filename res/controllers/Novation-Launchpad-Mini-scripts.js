@@ -1,6 +1,6 @@
 /****************************************************************/
 /*      Novation Launchpad Mini Mapping                         */
-/*      For Mixxx version 1.12                                  */
+/*      For Muxxx version 1.12                                  */
 /*      Author: marczis based on zestoi's work                  */
 /****************************************************************/
 

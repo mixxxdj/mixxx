@@ -7,17 +7,17 @@
 #include "util/logger.h"
 #include "util/thread_affinity.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace network {
 
 namespace {
 
-const Logger kLogger("mixxx::network::NetworkTask");
+const Logger kLogger("muxxx::network::NetworkTask");
 
 // count = even number (ctor + dtor)
 // sum = 0 (no memory leaks)
-Counter s_instanceCounter(QStringLiteral("mixxx::network::NetworkTask"));
+Counter s_instanceCounter(QStringLiteral("muxxx::network::NetworkTask"));
 
 } // anonymous namespace
 
@@ -70,4 +70,4 @@ void NetworkTask::emitAborted(
 
 } // namespace network
 
-} // namespace mixxx
+} // namespace muxxx

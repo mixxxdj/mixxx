@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import ".." as Skin
 import "../Theme"
 
@@ -12,7 +12,7 @@ Category {
     property bool hasChanges: router.hasChanges
 
     function load() {
-        const manager = Mixxx.SoundManager;
+        const manager = Muxxx.SoundManager;
         mainMixEnabled.selected = mainMixEnabled.options[mainEnabled.value ? 0 : 1];
         mainOutputMode.selected = mainOutputMode.options[monoMix.value ? 0 : 1];
         soundClock.selected = soundClock.options[manager.getForceNetworkClock() ? 1 : 0];
@@ -46,7 +46,7 @@ Category {
         });
     }
     function save() {
-        const manager = Mixxx.SoundManager;
+        const manager = Muxxx.SoundManager;
         mainEnabled.value = mainMixEnabled.options.indexOf(mainMixEnabled.selected);
         monoMix.value = !mainOutputMode.options.indexOf(mainOutputMode.selected);
         manager.setForceNetworkClock(soundClock.options[1] == soundClock.selected);
@@ -153,49 +153,49 @@ Category {
         load();
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: mainEnabled
 
         group: "[Master]"
         key: "enabled"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: headEnabled
 
         group: "[Master]"
         key: "headEnabled"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: boothEnabled
 
         group: "[Master]"
         key: "booth_enabled"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: mainDelay
 
         group: "[Master]"
         key: "delay"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: headDelay
 
         group: "[Master]"
         key: "headDelay"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: boothDelay
 
         group: "[Master]"
         key: "boothDelay"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: monoMix
 
         group: "[Master]"
         key: "mono_mixdown"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: micMonitorMode
 
         group: "[Master]"
@@ -213,7 +213,7 @@ Category {
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.selectedIndex == 0 ? engine.height : delays.height
 
-                Mixxx.SettingGroup {
+                Muxxx.SettingGroup {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     label: "Engine"
@@ -241,7 +241,7 @@ Category {
                                     font.pixelSize: 14
                                     text: "Main Mix"
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         label: "Main Mix"
                                     }
                                 }
@@ -263,7 +263,7 @@ Category {
                                     font.pixelSize: 14
                                     text: "Main Output Mode"
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         label: "Main Output Mode"
                                     }
                                 }
@@ -286,7 +286,7 @@ Category {
                                     font.pixelSize: 14
                                     text: "Sound Clock"
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         label: "Sound Clock"
                                     }
                                 }
@@ -314,7 +314,7 @@ Category {
                                     function update() {
                                         let options = [];
                                         let tooltips = [];
-                                        for (let engine of Mixxx.SoundManager.getKeylockEngines()) {
+                                        for (let engine of Muxxx.SoundManager.getKeylockEngines()) {
                                             switch (engine) {
                                             case 0:
                                                 options.push(qsTr("Soundtouch"));
@@ -343,7 +343,7 @@ Category {
                                         root.hasChanges = true;
                                     }
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         label: "Keylock engine"
                                     }
                                 }
@@ -371,7 +371,7 @@ Category {
                                         sampleRate.update(soundApi.selected);
                                     }
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         label: "Sound API"
                                     }
                                 }
@@ -383,7 +383,7 @@ Category {
                                     font.pixelSize: 14
                                     text: "Sample Rate"
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         label: "Sample Rate"
                                     }
                                 }
@@ -392,7 +392,7 @@ Category {
 
                                     function update(api) {
                                         let data = [];
-                                        for (let sampleRate of Mixxx.SoundManager.getSampleRates(api)) {
+                                        for (let sampleRate of Muxxx.SoundManager.getSampleRates(api)) {
                                             data.push(qsTr("%1 Hz").arg(sampleRate));
                                         }
                                         sampleRate.options = data;
@@ -422,7 +422,7 @@ Category {
                                     font.pixelSize: 14
                                     text: "Audio Buffer"
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         label: "Audio Buffer"
                                     }
                                 }
@@ -458,10 +458,10 @@ Category {
                                     Layout.fillWidth: true
                                     color: Theme.white
                                     font.pixelSize: 14
-                                    opacity: Mixxx.SoundManager.hasMicInputs() ? 1.0 : 0.5
+                                    opacity: Muxxx.SoundManager.hasMicInputs() ? 1.0 : 0.5
                                     text: "Microphone Monitor Mode"
 
-                                    Mixxx.SettingParameter {
+                                    Muxxx.SettingParameter {
                                         label: "Microphone Monitor Mode"
                                     }
                                 }
@@ -482,7 +482,7 @@ Category {
                         }
                     }
                 }
-                Mixxx.SettingGroup {
+                Muxxx.SettingGroup {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     label: "Delays"
@@ -509,7 +509,7 @@ Category {
                             opacity: enabled ? 1 : 0.5
                             text: "Main Output"
 
-                            Mixxx.SettingParameter {
+                            Muxxx.SettingParameter {
                                 label: "Main Output"
                             }
                         }
@@ -535,7 +535,7 @@ Category {
                             opacity: enabled ? 1 : 0.5
                             text: "Booth Output"
 
-                            Mixxx.SettingParameter {
+                            Muxxx.SettingParameter {
                                 label: "Booth Output"
                             }
                         }
@@ -563,7 +563,7 @@ Category {
                             opacity: enabled ? 1 : 0.5
                             text: "Headphone Output"
 
-                            Mixxx.SettingParameter {
+                            Muxxx.SettingParameter {
                                 label: "Headphone Output"
                             }
                         }
@@ -583,7 +583,7 @@ Category {
                         }
                     }
                 }
-                Mixxx.SettingGroup {
+                Muxxx.SettingGroup {
                     label: "Stats"
                     visible: root.selectedIndex == 2
 
@@ -591,7 +591,7 @@ Category {
                         root.selectedIndex = 2;
                     }
 
-                    Mixxx.SettingParameter {
+                    Muxxx.SettingParameter {
                         label: "A white square"
 
                         Rectangle {
@@ -602,7 +602,7 @@ Category {
                     }
                 }
             }
-            Mixxx.SettingGroup {
+            Muxxx.SettingGroup {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
                 Layout.minimumHeight: Math.max(router.mode == AudioRouter.Mode.Advanced ? 450 : 250, scrollView.height - tabSection.height - buttons.height - 15)
@@ -682,6 +682,6 @@ Category {
             root.load();
         }
 
-        target: Mixxx.SoundManager
+        target: Muxxx.SoundManager
     }
 }

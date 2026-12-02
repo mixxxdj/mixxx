@@ -26,7 +26,7 @@ private:
     friend class GlobalTrackCache;
     // Try to determine and return the relocated file info
     // or otherwise return just the provided file info.
-    virtual mixxx::FileAccess relocateCachedTrack(TrackId trackId) = 0;
+    virtual muxxx::FileAccess relocateCachedTrack(TrackId trackId) = 0;
 
   protected:
     virtual ~GlobalTrackCacheRelocator() = default;
@@ -37,7 +37,7 @@ typedef void (*deleteTrackFn_t)(Track*);
 class GlobalTrackCacheEntry final {
     // We need to hold two shared pointers, the deletingPtr is
     // responsible for the lifetime of the Track object itself.
-    // The second one counts the references outside Mixxx, if it
+    // The second one counts the references outside Muxxx, if it
     // is not longer referenced, the track is saved and evicted
     // from the cache.
   public:
@@ -124,10 +124,10 @@ public:
 class GlobalTrackCacheResolver final: public GlobalTrackCacheLocker {
 public:
   GlobalTrackCacheResolver(
-          mixxx::FileAccess fileAccess,
+          muxxx::FileAccess fileAccess,
           bool temporary = false);
   GlobalTrackCacheResolver(
-          mixxx::FileAccess fileAccess,
+          muxxx::FileAccess fileAccess,
           TrackId trackId);
   GlobalTrackCacheResolver(const GlobalTrackCacheResolver&) = delete;
   GlobalTrackCacheResolver() = delete;
@@ -247,12 +247,12 @@ class GlobalTrackCache : public QObject {
 
     void resolve(
             GlobalTrackCacheResolver* /*in/out*/ pCacheResolver,
-            mixxx::FileAccess fileAccess,
+            muxxx::FileAccess fileAccess,
             TrackId trackId);
 
     void resolveTemporary(
             GlobalTrackCacheResolver* /*in/out*/ pCacheResolver,
-            mixxx::FileAccess fileAccess);
+            muxxx::FileAccess fileAccess);
 
     TrackRef initTrackId(
             const TrackPointer& strongPtr,

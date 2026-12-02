@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import ".." as Skin
 import "../Theme"
 
@@ -9,10 +9,10 @@ Skin.ComboBox {
     id: root
 
     property bool canDisable: false
-    readonly property var currentPalette: Mixxx.Config.colorPalette(root.displayText)
+    readonly property var currentPalette: Muxxx.Config.colorPalette(root.displayText)
 
-    implicitWidth: Math.max.apply(null, model.map(palette => fontMetrics.advanceWidth(palette) + 30 + Mixxx.Config.colorPalette(palette).length * 8 + indicator.width))
-    model: Mixxx.Config.paletteNames()
+    implicitWidth: Math.max.apply(null, model.map(palette => fontMetrics.advanceWidth(palette) + 30 + Muxxx.Config.colorPalette(palette).length * 8 + indicator.width))
+    model: Muxxx.Config.paletteNames()
 
     contentItem: RowLayout {
         anchors.fill: parent
@@ -73,7 +73,7 @@ Skin.ComboBox {
                 anchors.topMargin: 5
 
                 Repeater {
-                    model: Mixxx.Config.colorPalette(itemDlgt.text)
+                    model: Muxxx.Config.colorPalette(itemDlgt.text)
 
                     Rectangle {
                         required property color modelData

@@ -24,7 +24,7 @@ inline QString recentFilter(unsigned int days) {
 AnalysisLibraryTableModel::AnalysisLibraryTableModel(
         QObject* parent,
         TrackCollectionManager* pTrackCollectionManager)
-        : LibraryTableModel(parent, pTrackCollectionManager, "mixxx.db.model.prepare"),
+        : LibraryTableModel(parent, pTrackCollectionManager, "muxxx.db.model.prepare"),
           m_recentDays(kDefaultRecentDays) {
     // Default to showing recent tracks.
     setExtraFilter(recentFilter(m_recentDays));

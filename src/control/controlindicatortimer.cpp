@@ -9,7 +9,7 @@ const QString kAppGroup = QStringLiteral("[App]");
 const QString kLegacyGroup = QStringLiteral("[Master]");
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 
 ControlIndicatorTimer::ControlIndicatorTimer(QObject* pParent)
         : QObject(pParent),
@@ -75,4 +75,4 @@ void ControlIndicatorTimer::slotGuiTick50ms(double cpuTime) {
     slotTimeout();
 }
 
-} // namespace mixxx
+} // namespace muxxx

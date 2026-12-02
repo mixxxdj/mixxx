@@ -18,7 +18,7 @@ class DirectoryDAO : public DAO {
 
     void repairDatabase(const QSqlDatabase& database);
 
-    QList<mixxx::FileInfo> loadAllDirectories(
+    QList<muxxx::FileInfo> loadAllDirectories(
             bool skipInvalidOrMissing = false) const;
     /// Same as loadAllDirectories() just with paths info as RootDirectoryInfo.
     /// See DlgPrefLibrary::populateDirList() for info.
@@ -31,14 +31,14 @@ class DirectoryDAO : public DAO {
         UnreadableDirectory,
         SqlError,
     };
-    AddResult addDirectory(const mixxx::FileInfo& newDir) const;
+    AddResult addDirectory(const muxxx::FileInfo& newDir) const;
 
     enum class RemoveResult {
         Ok,
         NotFound,
         SqlError,
     };
-    RemoveResult removeDirectory(const mixxx::FileInfo& oldDir) const;
+    RemoveResult removeDirectory(const muxxx::FileInfo& oldDir) const;
 
     enum class RelocateResult {
         Ok,

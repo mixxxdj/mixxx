@@ -202,7 +202,7 @@ const QList<int>& BrowseTableModel::searchColumns() const {
     return m_searchColumns;
 }
 
-void BrowseTableModel::setPath(mixxx::FileAccess path) {
+void BrowseTableModel::setPath(muxxx::FileAccess path) {
     VERIFY_OR_DEBUG_ASSERT(m_pBrowseThread) {
         return;
     }
@@ -225,9 +225,9 @@ TrackPointer BrowseTableModel::getTrackByRef(const TrackRef& trackRef) const {
             m_pRecordingManager->getRecordingLocation() ==
                     trackRef.getLocation()) {
         QMessageBox::critical(nullptr,
-                tr("Mixxx Library"),
+                tr("Muxxx Library"),
                 tr("Could not load the following file because it is in use by "
-                   "Mixxx or another application.") +
+                   "Muxxx or another application.") +
                         "\n" + trackRef.getLocation());
         return TrackPointer();
     }
@@ -328,8 +328,8 @@ void BrowseTableModel::copyTracks(const QModelIndexList& indices) const {
     Clipboard::finish();
 
     // TODO Investigate if we can also implement cut and paste (via QFile
-    // operations) so mixxx could manage files in the filesystem, rather than
-    // having to go switch between mixxx and the system file browser.
+    // operations) so muxxx could manage files in the filesystem, rather than
+    // having to go switch between muxxx and the system file browser.
 }
 
 void BrowseTableModel::removeTracks(const QModelIndexList&) {
@@ -369,7 +369,7 @@ void BrowseTableModel::slotClear(BrowseTableModel* caller_object) {
 
 void BrowseTableModel::slotInsert(const BrowseTableItems& rows,
         BrowseTableModel* caller_object) {
-    // There exists more than one BrowseTableModel in Mixxx and we only want to
+    // There exists more than one BrowseTableModel in Muxxx and we only want to
     // receive items this object has 'ordered' from the BrowseThread (singleton)
     if (caller_object == this) {
         emit saveModelState();

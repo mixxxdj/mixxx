@@ -119,7 +119,7 @@ void StatsManager::writeTimeline(const QString& filename) {
     // Sort by time.
     std::sort(m_events.begin(), m_events.end(), OrderByTime());
 
-    mixxx::Duration last_time = m_events[0].m_time;
+    muxxx::Duration last_time = m_events[0].m_time;
 
     QMap<QString, qint64> startTimes;
     QMap<QString, qint64> endTimes;
@@ -230,7 +230,7 @@ void StatsManager::processIncomingStatReports() {
                 Event event;
                 event.m_tag = tag;
                 event.m_type = report.type;
-                event.m_time = mixxx::Duration::fromNanos(report.time);
+                event.m_time = muxxx::Duration::fromNanos(report.time);
                 m_events.append(event);
             }
         }

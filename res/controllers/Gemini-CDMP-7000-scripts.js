@@ -1,6 +1,6 @@
 /**
  * Gemini CDMP-7000 controller script v1.2
- * For Mixxx 1.11.0
+ * For Muxxx 1.11.0
  * Written by djtrinidad
  * Copyright 2014
 **/
@@ -25,7 +25,7 @@
 // Song title to LCD (doesn't look possible with 1.11)
 // Elapsed time to LCD
 // implement engine connects
-// Work towards port to Mixxx 1.12 later
+// Work towards port to Muxxx 1.12 later
 
 
 // ------------------------------------------
@@ -103,7 +103,7 @@ engine.connectControl(cdmp7000.secondDeckGroup,"rate","cdmp7000.rate_d2");
     midi.sendSysexMsg(cdmp7000.sysex.concat([0x3C, 0x62, 0x79, 0x65, 0x3E, 0xF7]),9);
 
 // send welcome message
-    message = "<artist><title>MIXXX<album><genre><length>20<index>0";
+    message = "<artist><title>MUXXX<album><genre><length>20<index>0";
     midi.sendSysexMsg(cdmp7000.sysex.concat(message.toInt(), 0xF7),4+message.length);   // sendto lcd song name slot
 
 }

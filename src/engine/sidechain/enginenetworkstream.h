@@ -13,7 +13,7 @@ class EngineNetworkStream {
             int numInputChannels);
     virtual ~EngineNetworkStream();
 
-    void startStream(mixxx::audio::SampleRate sampleRate);
+    void startStream(muxxx::audio::SampleRate sampleRate);
     void stopStream();
 
     int getReadExpected();
@@ -22,11 +22,11 @@ class EngineNetworkStream {
     qint64 getInputStreamTimeUs();
     qint64 getInputStreamTimeFrames();
 
-    mixxx::audio::ChannelCount getNumOutputChannels() {
+    muxxx::audio::ChannelCount getNumOutputChannels() {
         return m_numOutputChannels;
     }
 
-    mixxx::audio::ChannelCount getNumInputChannels() {
+    muxxx::audio::ChannelCount getNumInputChannels() {
         return m_numInputChannels;
     }
 
@@ -45,9 +45,9 @@ class EngineNetworkStream {
     void debugOutputSlots();
 
     FIFO<CSAMPLE>* m_pInputFifo;
-    mixxx::audio::ChannelCount m_numOutputChannels;
-    mixxx::audio::ChannelCount m_numInputChannels;
-    mixxx::audio::SampleRate m_sampleRate;
+    muxxx::audio::ChannelCount m_numOutputChannels;
+    muxxx::audio::ChannelCount m_numInputChannels;
+    muxxx::audio::SampleRate m_sampleRate;
     qint64 m_inputStreamStartTimeUs;
     qint64 m_inputStreamFramesRead;
 

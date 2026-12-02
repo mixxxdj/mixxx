@@ -8,7 +8,7 @@
 
 class TremoloState : public EffectState {
   public:
-    TremoloState(const mixxx::EngineParameters& engineParameters)
+    TremoloState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters),
               gain(0),
               currentFrame(0),
@@ -37,7 +37,7 @@ class TremoloEffect : public EffectProcessorImpl<TremoloState> {
             TremoloState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

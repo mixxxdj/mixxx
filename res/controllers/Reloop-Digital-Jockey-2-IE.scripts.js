@@ -43,9 +43,9 @@ RDJ2.MIDI_JOG_DELTA_BIAS = 0x40; // center value of relative movements
 RDJ2.MIDI_JOG_DELTA_RANGE = 0x3F; // both forward (= positive) and reverse (= negative)
 
 
-// Mixxx constants
-RDJ2.MIXXX_JOG_RANGE = 3.0;
-RDJ2.MIXXX_LOOP_POSITION_UNDEFINED = -1;
+// Muxxx constants
+RDJ2.MUXXX_JOG_RANGE = 3.0;
+RDJ2.MUXXX_LOOP_POSITION_UNDEFINED = -1;
 
 
 ////////////////////////////////////////////////////////////////////////
@@ -184,7 +184,7 @@ RDJ2.LoopInButton.prototype = new components.Button({
         this.inKey = "loop_start_position";
         this.input = function(channel, control, value, status) {
             if (this.isPress(channel, control, value, status)) {
-                this.inSetValue(RDJ2.MIXXX_LOOP_POSITION_UNDEFINED);
+                this.inSetValue(RDJ2.MUXXX_LOOP_POSITION_UNDEFINED);
             }
         };
     },
@@ -205,7 +205,7 @@ RDJ2.LoopOutButton.prototype = new components.Button({
         this.inKey = "loop_end_position";
         this.input = function(channel, control, value, status) {
             if (this.isPress(channel, control, value, status)) {
-                this.inSetValue(RDJ2.MIXXX_LOOP_POSITION_UNDEFINED);
+                this.inSetValue(RDJ2.MUXXX_LOOP_POSITION_UNDEFINED);
             }
         };
     },
@@ -600,7 +600,7 @@ RDJ2.Deck.prototype.onJogSpin = function(channel, control, value) {
             scaledDeltaAbs = scaledDelta;
         }
         var scaledDeltaPow = direction * Math.pow(scaledDeltaAbs, jogExponent);
-        var jogValue = RDJ2.MIXXX_JOG_RANGE * scaledDeltaPow;
+        var jogValue = RDJ2.MUXXX_JOG_RANGE * scaledDeltaPow;
         this.setValue("jog", jogValue);
     } else {
         RDJ2.logError("onJogSpin unknown mode error!");
@@ -748,7 +748,7 @@ RDJ2.Trax.prototype = new components.ComponentContainer();
 
 
 ////////////////////////////////////////////////////////////////////////
-// Mixxx Callback Functions                                           //
+// Muxxx Callback Functions                                           //
 ////////////////////////////////////////////////////////////////////////
 
 RDJ2.init = function(id, debug) {

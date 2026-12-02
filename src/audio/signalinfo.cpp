@@ -1,6 +1,6 @@
 #include "audio/signalinfo.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace audio {
 
@@ -22,4 +22,4 @@ operator<<(QDebug dbg, const SignalInfo& arg) {
 
 } // namespace audio
 
-} // namespace mixxx
+} // namespace muxxx

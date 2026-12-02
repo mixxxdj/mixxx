@@ -16,37 +16,37 @@ DlgPrefKey::DlgPrefKey(QWidget* parent, UserSettingsPointer pConfig)
           m_stemStrategy(KeyDetectionSettings::StemStrategy::Disabled) {
     setupUi(this);
 
-    m_keyLineEdits.insert(mixxx::track::io::key::C_MAJOR, c_major_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::D_FLAT_MAJOR, d_flat_major_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::D_MAJOR, d_major_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::E_FLAT_MAJOR, e_flat_major_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::E_MAJOR, e_major_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::F_MAJOR, f_major_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::F_SHARP_MAJOR, f_sharp_major_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::G_MAJOR, g_major_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::A_FLAT_MAJOR, a_flat_major_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::A_MAJOR, a_major_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::B_FLAT_MAJOR, b_flat_major_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::B_MAJOR, b_major_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::C_MINOR, c_minor_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::C_SHARP_MINOR, c_sharp_minor_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::D_MINOR, d_minor_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::E_FLAT_MINOR, e_flat_minor_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::E_MINOR, e_minor_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::F_MINOR, f_minor_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::F_SHARP_MINOR, f_sharp_minor_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::G_MINOR, g_minor_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::G_SHARP_MINOR, g_sharp_minor_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::A_MINOR, a_minor_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::B_FLAT_MINOR, b_flat_minor_edit);
-    m_keyLineEdits.insert(mixxx::track::io::key::B_MINOR, b_minor_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::C_MAJOR, c_major_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::D_FLAT_MAJOR, d_flat_major_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::D_MAJOR, d_major_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::E_FLAT_MAJOR, e_flat_major_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::E_MAJOR, e_major_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::F_MAJOR, f_major_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::F_SHARP_MAJOR, f_sharp_major_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::G_MAJOR, g_major_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::A_FLAT_MAJOR, a_flat_major_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::A_MAJOR, a_major_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::B_FLAT_MAJOR, b_flat_major_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::B_MAJOR, b_major_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::C_MINOR, c_minor_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::C_SHARP_MINOR, c_sharp_minor_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::D_MINOR, d_minor_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::E_FLAT_MINOR, e_flat_minor_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::E_MINOR, e_minor_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::F_MINOR, f_minor_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::F_SHARP_MINOR, f_sharp_minor_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::G_MINOR, g_minor_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::G_SHARP_MINOR, g_sharp_minor_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::A_MINOR, a_minor_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::B_FLAT_MINOR, b_flat_minor_edit);
+    m_keyLineEdits.insert(muxxx::track::io::key::B_MINOR, b_minor_edit);
 
     m_availablePlugins = AnalyzerKey::availablePlugins();
     for (const auto& info : std::as_const(m_availablePlugins)) {
         plugincombo->addItem(info.name(), info.id());
     }
 
-    m_pKeyNotation = new ControlProxy(mixxx::library::prefs::kKeyNotationConfigKey, this);
+    m_pKeyNotation = new ControlProxy(muxxx::library::prefs::kKeyNotationConfigKey, this);
 
     loadSettings();
 
@@ -103,7 +103,7 @@ DlgPrefKey::~DlgPrefKey() {
 }
 
 QUrl DlgPrefKey::helpUrl() const {
-    return QUrl(MIXXX_MANUAL_KEY_URL);
+    return QUrl(MUXXX_MANUAL_KEY_URL);
 }
 
 void DlgPrefKey::loadSettings() {
@@ -116,7 +116,7 @@ void DlgPrefKey::loadSettings() {
 
     KeyUtils::KeyNotation notation_type =
             KeyUtils::keyNotationFromString(m_keySettings.getKeyNotation());
-    QMap<mixxx::track::io::key::ChromaticKey, QString> notation;
+    QMap<muxxx::track::io::key::ChromaticKey, QString> notation;
     if (notation_type == KeyUtils::KeyNotation::Custom) {
         radioNotationCustom->setChecked(true);
         // Read the custom notation from the config and store it in a temp QMap
@@ -244,7 +244,7 @@ void DlgPrefKey::slotApply() {
 
     QString notation_name;
     KeyUtils::KeyNotation notation_type;
-    QMap<mixxx::track::io::key::ChromaticKey, QString> notation;
+    QMap<muxxx::track::io::key::ChromaticKey, QString> notation;
     if (radioNotationCustom->isChecked()) {
         notation_name = KEY_NOTATION_CUSTOM;
         notation_type = KeyUtils::KeyNotation::Custom;

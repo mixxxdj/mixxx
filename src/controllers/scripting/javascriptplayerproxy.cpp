@@ -7,7 +7,7 @@
 JavascriptPlayerProxy::JavascriptPlayerProxy(BaseTrackPlayer* pTrackPlayer, QObject* parent)
         : QObject(parent),
           m_pTrackPlayer(pTrackPlayer),
-          m_keyNotation(mixxx::library::prefs::kKeyNotationConfigKey, this) {
+          m_keyNotation(muxxx::library::prefs::kKeyNotationConfigKey, this) {
     if (m_pTrackPlayer && m_pTrackPlayer->getLoadedTrack()) {
         slotTrackLoaded(pTrackPlayer->getLoadedTrack());
     }

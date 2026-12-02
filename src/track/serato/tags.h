@@ -9,7 +9,7 @@
 #include "track/serato/markers.h"
 #include "track/serato/markers2.h"
 
-namespace mixxx {
+namespace muxxx {
 
 /// DTO for storing information from the SeratoMarkers_/2 tags used by the
 /// Serato DJ Pro software.
@@ -146,7 +146,7 @@ inline QDebug operator<<(QDebug dbg, const SeratoTags& arg) {
     return dbg << "SeratoTags";
 }
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_TYPEINFO(mixxx::SeratoTags, Q_MOVABLE_TYPE);
-Q_DECLARE_METATYPE(mixxx::SeratoTags)
+Q_DECLARE_TYPEINFO(muxxx::SeratoTags, Q_MOVABLE_TYPE);
+Q_DECLARE_METATYPE(muxxx::SeratoTags)

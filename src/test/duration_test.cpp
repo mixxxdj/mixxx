@@ -1,9 +1,9 @@
 #include <gtest/gtest.h>
 
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/duration.h"
 
-namespace mixxx {
+namespace muxxx {
 
 TEST(DurationTest, Nanos) {
     Duration d = Duration::fromNanos(255);
@@ -167,4 +167,4 @@ TEST(DurationTest, Format) {
     EXPECT_QSTRING_EQ("1000000000 ns", d.formatNanosWithUnit());
 }
 
-}  // namespace mixxx
+}  // namespace muxxx

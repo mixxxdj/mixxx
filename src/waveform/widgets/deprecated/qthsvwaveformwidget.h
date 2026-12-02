@@ -24,7 +24,7 @@ class QtHSVWaveformWidget : public GLWaveformWidgetAbstract {
   protected:
     virtual void castToQWidget();
     virtual void paintEvent(QPaintEvent* event);
-    virtual mixxx::Duration render();
+    virtual muxxx::Duration render();
 
   private:
     QtHSVWaveformWidget(const QString& group, QWidget* parent);

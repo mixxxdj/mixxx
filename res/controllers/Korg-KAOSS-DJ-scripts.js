@@ -1,4 +1,4 @@
-// Korg KAOSS DJ controller mapping for Mixxx
+// Korg KAOSS DJ controller mapping for Muxxx
 // Seb Dooris, Fayaaz Ahmed, Lee Arromba, Raphael Quast
 
 // Using `const`/`let` causes ReferenceError: KAOSSDJ is not defined
@@ -90,7 +90,7 @@ KAOSSDJ.init = function(_id, _debugging) {
     KAOSSDJ.sendAllButtonLeds(MIDI_OFF);
 
     // This message was copied from communication with Serato DJ Intro & Midi Monitor
-    // It should setup mixxx from the controller defaults
+    // It should setup muxxx from the controller defaults
     const ControllerStatusSysex = [0xF0, 0x42, 0x40, 0x00, 0x01, 0x28, 0x00, 0x1F, 0x70, 0x01, 0xF7];
     midi.sendSysexMsg(ControllerStatusSysex, ControllerStatusSysex.length);
 };

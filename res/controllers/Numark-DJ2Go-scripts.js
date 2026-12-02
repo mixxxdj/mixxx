@@ -90,7 +90,7 @@ NumarkDJ2Go.deck = function(deckNum) {
 		var yesno = (engine.getValue(this.group, "track_samples") > 0)?true:false;
 		return yesno;
 	};
-	//Brake effect introduced in Mixxx 1.11
+	//Brake effect introduced in Muxxx 1.11
 	this.brakeOn = function(factor) {
         	engine.brake(this.deckNum, true, factor);
 		this.braked= true;
@@ -138,7 +138,7 @@ NumarkDJ2Go.deck = function(deckNum) {
 	this.pitchTimer= 0;
 	//The alternative mode to scratching for the jog wheel.
 	this.pitchBend = function(forwards) {
-		//For some reason the ramping pitchbend option in Mixxx menu together with temp_rate_up/down doesn't seem
+		//For some reason the ramping pitchbend option in Muxxx menu together with temp_rate_up/down doesn't seem
 		//to work for the jog wheel. So this function allows the pitch bend to ramp the faster/more
 		//revolutions of the wheel.
 		if (this.pitchTimer !== 0)
@@ -540,8 +540,8 @@ NumarkDJ2Go.sync =function (channel, midino, value, status, group) {
 
 
 
-//Light functions. These are connected to Mixxx controls in the 'init'
-//part of the script (see top) and are called whenever the Mixxx control
+//Light functions. These are connected to Muxxx controls in the 'init'
+//part of the script (see top) and are called whenever the Muxxx control
 //changes, e.g. play value changes from 1 to 0. The lights are handled this
 //way so that they activate both when using the controller and when
 //using the mouse on screen.
@@ -612,8 +612,8 @@ NumarkDJ2Go.playLights = function(value, group, key) {
 		};
 };
 
-//Mixxx's sync feature is not the same as VDJ, where syncing appears to
-//be continuously going on. Therefore less relevance with Mixxx to having a sync button
+//Muxxx's sync feature is not the same as VDJ, where syncing appears to
+//be continuously going on. Therefore less relevance with Muxxx to having a sync button
 //that illuminates. Have set it so that it flashes twice when pressed.
 NumarkDJ2Go.syncLights = function(value, group, key) {
 	var deck = NumarkDJ2Go.decks["D" + group.substring(8,9)];

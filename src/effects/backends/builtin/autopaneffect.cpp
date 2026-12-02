@@ -8,7 +8,7 @@ constexpr float kPositionRampingThreshold = 0.002f;
 
 // static
 QString AutoPanEffect::getId() {
-    return "org.mixxx.effects.autopan";
+    return "org.muxxx.effects.autopan";
 }
 
 // static
@@ -17,7 +17,7 @@ EffectManifestPointer AutoPanEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Autopan"));
     pManifest->setShortName(QObject::tr("Autopan"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr(
             "Bounce the sound left and right across the stereo field"));
@@ -77,7 +77,7 @@ void AutoPanEffect::processChannel(
         AutoPanGroupState* pGroupState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     if (enableState == EffectEnableState::Disabled) {

@@ -5,7 +5,7 @@
 #include <QTemporaryDir>
 #include <QtDebug>
 
-namespace mixxx {
+namespace muxxx {
 
 class FileInfoTest : public testing::Test {
   protected:
@@ -86,7 +86,7 @@ TEST_F(FileInfoTest, freshCanonicalFileInfo) {
 
     // Note: Qt (5.14.x) doesn't seem to invalidate the canonical location
     // after it has been set once, even when refreshing the QFileInfo. This
-    // is what the remaining part of the test validates, although Mixxx does
+    // is what the remaining part of the test validates, although Muxxx does
     // NOT rely on this behavior! Just to get notified when this behavior
     // changes for some future Qt version and for ensuring that the behavior
     // is identical on all platforms.
@@ -98,4 +98,4 @@ TEST_F(FileInfoTest, freshCanonicalFileInfo) {
     EXPECT_FALSE(fileInfo.resolveCanonicalLocation().isEmpty());
 }
 
-} // namespace mixxx
+} // namespace muxxx

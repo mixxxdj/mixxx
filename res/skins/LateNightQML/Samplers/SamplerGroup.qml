@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Layouts
 import "../LateNightTheme"
@@ -39,7 +39,7 @@ Item {
         visible: root.showingExpandedContent
         width: root.width
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: expandControl
 
         group: "[Skin]"

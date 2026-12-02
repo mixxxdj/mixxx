@@ -2,16 +2,16 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../Controls" as Controls
 import "../LateNightTheme"
-import "../../../qml/Mixxx/Controls" as MixxxControls
+import "../../../qml/Muxxx/Controls" as MuxxxControls
 
 Controls.Panel {
     id: root
 
-    readonly property Mixxx.Track currentTrack: deckPlayer?.currentTrack
-    readonly property Mixxx.Player deckPlayer: Mixxx.PlayerManager.getPlayer(root.group)
+    readonly property Muxxx.Track currentTrack: deckPlayer?.currentTrack
+    readonly property Muxxx.Player deckPlayer: Muxxx.PlayerManager.getPlayer(root.group)
     readonly property color deckTextColor: secondaryDeck ? LateNightTheme.secondaryDeckTextColor : LateNightTheme.primaryDeckTextColor
     required property string group
     readonly property bool hasTrackColor: root.isLoaded && trackColor?.valid
@@ -22,8 +22,8 @@ Controls.Panel {
     readonly property bool secondaryDeck: root.group === "[Channel3]" || root.group === "[Channel4]"
     readonly property var trackColor: currentTrack?.color
     readonly property color waveformColor: secondaryDeck ? LateNightTheme.secondaryWaveformSignalColor : LateNightTheme.primaryWaveformSignalColor
-    readonly property string miniKeyText: root.isLoaded ? Mixxx.KeyUtils.keyToString(keyProxy.value, keyNotationProxy.value) : ""
-    readonly property bool showMiniKeyColorStrip: Mixxx.Config.configKeyColorsEnabled && root.miniKeyText.length > 0
+    readonly property string miniKeyText: root.isLoaded ? Muxxx.KeyUtils.keyToString(keyProxy.value, keyNotationProxy.value) : ""
+    readonly property bool showMiniKeyColorStrip: Muxxx.Config.configKeyColorsEnabled && root.miniKeyText.length > 0
 
     signal toggleFocus
 
@@ -36,37 +36,37 @@ Controls.Panel {
     implicitHeight: LateNightTheme.miniDeckHeight
     implicitWidth: 620
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: durationProxy
 
         group: root.group
         key: "duration"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: playpositionProxy
 
         group: root.group
         key: "playposition"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: bpmProxy
 
         group: root.group
         key: "bpm"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: keyProxy
 
         group: root.group
         key: "key"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: keyNotationProxy
 
         group: "[Library]"
         key: "key_notation"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: overviewTypeProxy
 
         group: "[Waveform]"
@@ -116,7 +116,7 @@ Controls.Panel {
             border.color: LateNightTheme.overviewBorderTopColor
             color: root.overviewColor
 
-            MixxxControls.WaveformOverview {
+            MuxxxControls.WaveformOverview {
                 anchors.fill: parent
                 anchors.margins: 1
                 colorHigh: root.overviewType === 0 ? root.waveformColor : "#ff0000"
@@ -124,10 +124,10 @@ Controls.Panel {
                 colorMid: root.overviewType === 0 ? root.waveformColor : "#00ff00"
                 group: root.group
                 renderer: root.overviewType === 0
-                        ? Mixxx.WaveformOverview.Renderer.Filtered
+                        ? Muxxx.WaveformOverview.Renderer.Filtered
                         : root.overviewType === 1
-                        ? Mixxx.WaveformOverview.Renderer.HSV
-                        : Mixxx.WaveformOverview.Renderer.RGB
+                        ? Muxxx.WaveformOverview.Renderer.HSV
+                        : Muxxx.WaveformOverview.Renderer.RGB
                 analyzerStatusColor: root.waveformColor
                 showAnalyzerStatus: true
             }
@@ -196,7 +196,7 @@ Controls.Panel {
                     Layout.maximumWidth: 42
                     spacing: 0
 
-                    MixxxControls.KeyColorIndicator {
+                    MuxxxControls.KeyColorIndicator {
                         Layout.alignment: Qt.AlignVCenter
                         fallbackColor: LateNightTheme.accentColor
                         Layout.minimumWidth: root.showMiniKeyColorStrip ? 4 : 0

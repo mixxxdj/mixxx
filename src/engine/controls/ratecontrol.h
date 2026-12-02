@@ -17,7 +17,7 @@ class ControlProxy;
 class PositionScratchController;
 
 // RateControl is an EngineControl that is in charge of managing the rate of
-// playback of a given channel of audio in the Mixxx engine. Using input from
+// playback of a given channel of audio in the Muxxx engine. Using input from
 // various controls, RateControl will calculate the current rate.
 class RateControl : public EngineControl {
     Q_OBJECT
@@ -74,9 +74,9 @@ public:
   // ReadAheadManager::getNextSamples() notifies us each time the play position
   // wrapped around during one buffer process (beatloop or track repeat) so
   // PositionScratchController can correctly interpret the sample position delta.
-  void notifyWrapAround(mixxx::audio::FramePos triggerPos,
-          mixxx::audio::FramePos targetPos);
-  void notifySeek(mixxx::audio::FramePos position) override;
+  void notifyWrapAround(muxxx::audio::FramePos triggerPos,
+          muxxx::audio::FramePos targetPos);
+  void notifySeek(muxxx::audio::FramePos position) override;
   void resetPositionScratchController();
 
 public slots:
@@ -157,8 +157,8 @@ private:
   static ControlValueAtomic<double> m_dPermanentRateChangeFine;
 
   int m_wrapAroundCount;
-  mixxx::audio::FramePos m_jumpPos;
-  mixxx::audio::FramePos m_targetPos;
+  muxxx::audio::FramePos m_jumpPos;
+  muxxx::audio::FramePos m_targetPos;
 
   // This is true if we've already started to ramp the rate
   bool m_bTempStarted;

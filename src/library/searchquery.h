@@ -254,13 +254,13 @@ class BpmFilterNode : public QueryNode {
 
 class KeyFilterNode : public QueryNode {
   public:
-    KeyFilterNode(mixxx::track::io::key::ChromaticKey key, bool fuzzy);
+    KeyFilterNode(muxxx::track::io::key::ChromaticKey key, bool fuzzy);
 
     bool match(const TrackPointer& pTrack) const override;
     QString toSql() const override;
 
   private:
-    QList<mixxx::track::io::key::ChromaticKey> m_matchKeys;
+    QList<muxxx::track::io::key::ChromaticKey> m_matchKeys;
 };
 
 class SqlNode : public QueryNode {

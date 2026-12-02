@@ -10,8 +10,8 @@
 namespace {
 
 inline std::optional<double> positionFramesToMillis(
-        mixxx::audio::FramePos position,
-        mixxx::audio::SampleRate sampleRate) {
+        muxxx::audio::FramePos position,
+        muxxx::audio::SampleRate sampleRate) {
     VERIFY_OR_DEBUG_ASSERT(sampleRate.isValid()) {
         return std::nullopt;
     }
@@ -22,18 +22,18 @@ inline std::optional<double> positionFramesToMillis(
     return (position.value() * 1000) / sampleRate;
 }
 
-inline mixxx::audio::FramePos positionMillisToFrames(
+inline muxxx::audio::FramePos positionMillisToFrames(
         std::optional<double> positionMillis,
-        mixxx::audio::SampleRate sampleRate) {
+        muxxx::audio::SampleRate sampleRate) {
     VERIFY_OR_DEBUG_ASSERT(sampleRate.isValid()) {
-        return mixxx::audio::kInvalidFramePos;
+        return muxxx::audio::kInvalidFramePos;
     }
 
     if (!positionMillis) {
-        return mixxx::audio::kInvalidFramePos;
+        return muxxx::audio::kInvalidFramePos;
     }
 
-    return mixxx::audio::FramePos((*positionMillis * sampleRate) / 1000);
+    return muxxx::audio::FramePos((*positionMillis * sampleRate) / 1000);
 }
 } // namespace
 
@@ -46,12 +46,12 @@ void CuePointer::deleteLater(Cue* pCue) {
 
 Cue::Cue(
         DbId id,
-        mixxx::CueType type,
-        mixxx::audio::FramePos position,
-        mixxx::audio::FrameDiff_t length,
+        muxxx::CueType type,
+        muxxx::audio::FramePos position,
+        muxxx::audio::FrameDiff_t length,
         int hotCue,
         const QString& label,
-        mixxx::RgbColor color)
+        muxxx::RgbColor color)
         : m_bDirty(false), // clear flag after loading from database
           m_dbId(id),
           m_type(type),
@@ -64,14 +64,14 @@ Cue::Cue(
         if (position.isValid()) {
             m_endPosition = position + length;
         } else {
-            m_endPosition = mixxx::audio::kStartFramePos + length;
+            m_endPosition = muxxx::audio::kStartFramePos + length;
         }
     }
 }
 
 Cue::Cue(
-        const mixxx::CueInfo& cueInfo,
-        mixxx::audio::SampleRate sampleRate,
+        const muxxx::CueInfo& cueInfo,
+        muxxx::audio::SampleRate sampleRate,
         bool setDirty)
         : m_bDirty(setDirty),
           m_type(cueInfo.getType()),
@@ -85,32 +85,32 @@ Cue::Cue(
                           sampleRate)),
           m_iHotCue(cueInfo.getHotCueIndex().value_or(kNoHotCue)),
           m_label(cueInfo.getLabel()),
-          m_color(cueInfo.getColor().value_or(mixxx::PredefinedColorPalettes::kDefaultCueColor)) {
+          m_color(cueInfo.getColor().value_or(muxxx::PredefinedColorPalettes::kDefaultCueColor)) {
     DEBUG_ASSERT(!m_dbId.isValid());
 }
 
 /// Initialize new cue points
 Cue::Cue(
-        mixxx::CueType type,
+        muxxx::CueType type,
         int hotCueIndex,
-        mixxx::audio::FramePos startPosition,
-        mixxx::audio::FramePos endPosition,
-        mixxx::RgbColor color)
+        muxxx::audio::FramePos startPosition,
+        muxxx::audio::FramePos endPosition,
+        muxxx::RgbColor color)
         : m_bDirty(true), // not yet in database, needs to be saved
           m_type(type),
           m_startPosition(startPosition),
           m_endPosition(endPosition),
           m_iHotCue(hotCueIndex),
           m_color(color) {
-    DEBUG_ASSERT(m_iHotCue == kNoHotCue || m_iHotCue >= mixxx::kFirstHotCueIndex);
+    DEBUG_ASSERT(m_iHotCue == kNoHotCue || m_iHotCue >= muxxx::kFirstHotCueIndex);
     DEBUG_ASSERT(m_startPosition.isValid() || m_endPosition.isValid());
     DEBUG_ASSERT(!m_dbId.isValid());
 }
 
-mixxx::CueInfo Cue::getCueInfo(
-        mixxx::audio::SampleRate sampleRate) const {
+muxxx::CueInfo Cue::getCueInfo(
+        muxxx::audio::SampleRate sampleRate) const {
     const auto lock = QMutexLocker(&m_mutex);
-    return mixxx::CueInfo(
+    return muxxx::CueInfo(
             m_type,
             positionFramesToMillis(m_startPosition, sampleRate),
             positionFramesToMillis(m_endPosition, sampleRate),
@@ -135,12 +135,12 @@ void Cue::setId(DbId cueId) {
     // in Serato marker tags!!
 }
 
-mixxx::CueType Cue::getType() const {
+muxxx::CueType Cue::getType() const {
     const auto lock = QMutexLocker(&m_mutex);
     return m_type;
 }
 
-void Cue::setType(mixxx::CueType type) {
+void Cue::setType(muxxx::CueType type) {
     auto lock = QMutexLocker(&m_mutex);
     if (m_type == type) {
         return;
@@ -151,12 +151,12 @@ void Cue::setType(mixxx::CueType type) {
     emit updated();
 }
 
-mixxx::audio::FramePos Cue::getPosition() const {
+muxxx::audio::FramePos Cue::getPosition() const {
     const auto lock = QMutexLocker(&m_mutex);
     return m_startPosition;
 }
 
-void Cue::setStartPosition(mixxx::audio::FramePos position) {
+void Cue::setStartPosition(muxxx::audio::FramePos position) {
     auto lock = QMutexLocker(&m_mutex);
     if (m_startPosition == position) {
         return;
@@ -167,7 +167,7 @@ void Cue::setStartPosition(mixxx::audio::FramePos position) {
     emit updated();
 }
 
-void Cue::setEndPosition(mixxx::audio::FramePos position) {
+void Cue::setEndPosition(muxxx::audio::FramePos position) {
     auto lock = QMutexLocker(&m_mutex);
     if (m_endPosition == position) {
         return;
@@ -179,8 +179,8 @@ void Cue::setEndPosition(mixxx::audio::FramePos position) {
 }
 
 void Cue::setStartAndEndPosition(
-        mixxx::audio::FramePos startPosition,
-        mixxx::audio::FramePos endPosition) {
+        muxxx::audio::FramePos startPosition,
+        muxxx::audio::FramePos endPosition) {
     auto lock = QMutexLocker(&m_mutex);
     if (m_startPosition == startPosition &&
             m_endPosition == endPosition) {
@@ -198,7 +198,7 @@ Cue::StartAndEndPositions Cue::getStartAndEndPosition() const {
     return {m_startPosition, m_endPosition};
 }
 
-void Cue::shiftPositionFrames(mixxx::audio::FrameDiff_t frameOffset) {
+void Cue::shiftPositionFrames(muxxx::audio::FrameDiff_t frameOffset) {
     auto lock = QMutexLocker(&m_mutex);
     if (m_startPosition.isValid()) {
         m_startPosition += frameOffset;
@@ -211,7 +211,7 @@ void Cue::shiftPositionFrames(mixxx::audio::FrameDiff_t frameOffset) {
     emit updated();
 }
 
-mixxx::audio::FrameDiff_t Cue::getLengthFrames() const {
+muxxx::audio::FrameDiff_t Cue::getLengthFrames() const {
     const auto lock = QMutexLocker(&m_mutex);
     if (!m_endPosition.isValid()) {
         return 0;
@@ -223,7 +223,7 @@ mixxx::audio::FrameDiff_t Cue::getLengthFrames() const {
 }
 
 void Cue::setHotCue(int n) {
-    VERIFY_OR_DEBUG_ASSERT(n >= mixxx::kFirstHotCueIndex) {
+    VERIFY_OR_DEBUG_ASSERT(n >= muxxx::kFirstHotCueIndex) {
         return;
     }
     const auto lock = QMutexLocker(&m_mutex);
@@ -254,12 +254,12 @@ void Cue::setLabel(const QString& label) {
     emit updated();
 }
 
-mixxx::RgbColor Cue::getColor() const {
+muxxx::RgbColor Cue::getColor() const {
     const auto lock = QMutexLocker(&m_mutex);
     return m_color;
 }
 
-void Cue::setColor(mixxx::RgbColor color) {
+void Cue::setColor(muxxx::RgbColor color) {
     auto lock = QMutexLocker(&m_mutex);
     if (m_color == color) {
         return;
@@ -280,7 +280,7 @@ void Cue::setDirty(bool dirty) {
     m_bDirty = dirty;
 }
 
-mixxx::audio::FramePos Cue::getEndPosition() const {
+muxxx::audio::FramePos Cue::getEndPosition() const {
     const auto lock = QMutexLocker(&m_mutex);
     return m_endPosition;
 }

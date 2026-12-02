@@ -5,7 +5,7 @@
 #include "util/fpclassify.h"
 #include "util/math.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // DTO for storing BPM information.
 class Bpm final {
@@ -199,5 +199,5 @@ inline bool operator>=(Bpm bpm1, Bpm bpm2) {
 QDebug operator<<(QDebug dbg, Bpm arg);
 }
 
-Q_DECLARE_TYPEINFO(mixxx::Bpm, Q_MOVABLE_TYPE);
-Q_DECLARE_METATYPE(mixxx::Bpm)
+Q_DECLARE_TYPEINFO(muxxx::Bpm, Q_MOVABLE_TYPE);
+Q_DECLARE_METATYPE(muxxx::Bpm)

@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <!-- Numark Mixtrack (Pro) 3 MIDI preset v2.3 -->
-<MixxxControllerPreset mixxxVersion="2.1.0+" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.1.0+" schemaVersion="1">
     <info>
         <name>Numark Mixtrack (Pro) 3</name>
         <author>Stéphane Morin</author>
@@ -17,7 +17,7 @@
             <value label="Classic">classic</value>
             <description>
                 In Focus mode the Browse encoder affects the library widget which currently has keyboard focus.
-                This requires the Mixxx window to have focus and allows to control the searchbar, too.
+                This requires the Muxxx window to have focus and allows to control the searchbar, too.
 
                 In Classic mode the Browse encoder can select items in the sidebar and tracks table only, but independent
                 of keyboard focus.
@@ -1006,4 +1006,4 @@
         </controls>
         <outputs/>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

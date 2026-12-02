@@ -5,7 +5,7 @@ import QtQuick.Dialogs
 import Qt.labs.qmlmodels
 import QtCore
 import Qt5Compat.GraphicalEffects
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "." as Setting
 import "." as SettingComponents
 import ".." as Skin
@@ -21,44 +21,44 @@ Category {
         integrationRepeater.model = [
             {
                 service: "Rhythmbox",
-                enabled: Mixxx.Config.libraryRhythmboxEnabled
+                enabled: Muxxx.Config.libraryRhythmboxEnabled
             },
             {
                 service: "Banshee",
-                enabled: Mixxx.Config.libraryBansheeEnabled
+                enabled: Muxxx.Config.libraryBansheeEnabled
             },
             {
                 service: "iTunes",
-                enabled: Mixxx.Config.libraryITunesEnabled
+                enabled: Muxxx.Config.libraryITunesEnabled
             },
             {
                 service: "Traktor",
-                enabled: Mixxx.Config.libraryTraktorEnabled
+                enabled: Muxxx.Config.libraryTraktorEnabled
             },
             {
                 service: "Rekordbox",
-                enabled: Mixxx.Config.libraryRekordboxEnabled
+                enabled: Muxxx.Config.libraryRekordboxEnabled
             },
             {
                 service: "Serato",
-                enabled: Mixxx.Config.librarySeratoEnabled
+                enabled: Muxxx.Config.librarySeratoEnabled
             },
         ];
-        metadataSynchroniseEnabled.selected = Mixxx.Config.librarySyncTrackMetadataExport ? "on" : "off";
-        metadataSynchroniseSeratoEnabled.selected = Mixxx.Config.librarySeratoMetadataExport ? "on" : "off";
-        metadataRelativePathEnabled.selected = Mixxx.Config.libraryUseRelativePathOnExport ? "on" : "off";
-        searchCompletionEnabled.selected = Mixxx.Config.librarySearchCompletionsEnable ? "on" : "off";
-        searchHistoryKeyboardEnabled.selected = Mixxx.Config.librarySearchHistoryShortcutsEnable ? "on" : "off";
-        historyDuplicateDistanceInput.value = Mixxx.Config.libraryHistoryTrackDuplicateDistance;
-        historyDeleteLessThanInput.value = Mixxx.Config.libraryHistoryMinTracksToKeep;
-        searchAsYouTypeTimeoutInput.setValue(Mixxx.Config.librarySearchDebouncingTimeout / 1000);
-        pitchSliderFuzzBPMInput.setValue(Mixxx.Config.librarySearchBpmFuzzyRange);
+        metadataSynchroniseEnabled.selected = Muxxx.Config.librarySyncTrackMetadataExport ? "on" : "off";
+        metadataSynchroniseSeratoEnabled.selected = Muxxx.Config.librarySeratoMetadataExport ? "on" : "off";
+        metadataRelativePathEnabled.selected = Muxxx.Config.libraryUseRelativePathOnExport ? "on" : "off";
+        searchCompletionEnabled.selected = Muxxx.Config.librarySearchCompletionsEnable ? "on" : "off";
+        searchHistoryKeyboardEnabled.selected = Muxxx.Config.librarySearchHistoryShortcutsEnable ? "on" : "off";
+        historyDuplicateDistanceInput.value = Muxxx.Config.libraryHistoryTrackDuplicateDistance;
+        historyDeleteLessThanInput.value = Muxxx.Config.libraryHistoryMinTracksToKeep;
+        searchAsYouTypeTimeoutInput.setValue(Muxxx.Config.librarySearchDebouncingTimeout / 1000);
+        pitchSliderFuzzBPMInput.setValue(Muxxx.Config.librarySearchBpmFuzzyRange);
         root.dirty = false;
         errorMessage.text = "";
     }
     function loadSources() {
         let rootDirs = [];
-        for (let source of Object.values(Mixxx.Library.sources)) {
+        for (let source of Object.values(Muxxx.Library.sources)) {
             rootDirs.push({
                 path: source.path,
                 trackCount: source.trackCount,
@@ -76,40 +76,40 @@ Category {
         for (let source of requestedDirs) {
             if (source.trackCount === undefined) {
                 // Handle addition
-                switch (Mixxx.Library.addSource(source.path)) {
-                case Mixxx.Library.AddResult.AlreadyWatching:
+                switch (Muxxx.Library.addSource(source.path)) {
+                case Muxxx.Library.AddResult.AlreadyWatching:
                     errorMessage.text = qsTr("This or a parent directory is already in your library.");
                     return;
-                case Mixxx.Library.AddResult.InvalidOrMissingDirectory:
+                case Muxxx.Library.AddResult.InvalidOrMissingDirectory:
                     errorMessage.text = qsTr("This or a listed directory does not exist or is inaccessible.\nAborting the operation to avoid library inconsistencies");
                     return;
-                case Mixxx.Library.AddResult.UnreadableDirectory:
+                case Muxxx.Library.AddResult.UnreadableDirectory:
                     errorMessage.text = qsTr("This directory can not be read.");
                     return;
-                case Mixxx.Library.AddResult.SqlError:
+                case Muxxx.Library.AddResult.SqlError:
                     errorMessage.text = qsTr("An unknown error occurred.\nAborting the operation to avoid library inconsistencies");
                     return;
                 }
             } else if (source.deleting !== undefined) {
                 // Handle removal
-                switch (Mixxx.Library.removeSource(source.path, source.deleting)) {
-                case Mixxx.Library.RemoveResult.NotFound:
+                switch (Muxxx.Library.removeSource(source.path, source.deleting)) {
+                case Muxxx.Library.RemoveResult.NotFound:
                     errorMessage.text = qsTr("This directory can not be found.");
                     return;
-                case Mixxx.Library.RemoveResult.SqlError:
+                case Muxxx.Library.RemoveResult.SqlError:
                     errorMessage.text = qsTr("An unknown error occurred.\nAborting the operation to avoid library inconsistencies");
                     return;
                 }
             } else if (source.relink) {
                 // Handle relinking
-                switch (Mixxx.Library.relinkSource(source.path, source.relink)) {
-                case Mixxx.Library.RelocateResult.InvalidOrMissingDirectory:
+                switch (Muxxx.Library.relinkSource(source.path, source.relink)) {
+                case Muxxx.Library.RelocateResult.InvalidOrMissingDirectory:
                     errorMessage.text = qsTr("This or a listed directory does not exist or is inaccessible.\nAborting the operation to avoid library inconsistencies");
                     return;
-                case Mixxx.Library.RelocateResult.UnreadableDirectory:
+                case Muxxx.Library.RelocateResult.UnreadableDirectory:
                     errorMessage.text = qsTr("This directory can not be read.");
                     return;
-                case Mixxx.Library.RelocateResult.SqlError:
+                case Muxxx.Library.RelocateResult.SqlError:
                     errorMessage.text = qsTr("An unknown error occurred.\nAborting the operation to avoid library inconsistencies");
                     return;
                 }
@@ -120,28 +120,28 @@ Category {
         }
 
         if (changed) {
-            Mixxx.Library.scanner.start();
+            Muxxx.Library.scanner.start();
         }
 
         let integrations = {};
         for (let i = 0; i < integrationRepeater.count; i++) {
             integrations[integrationRepeater.itemAt(i).modelData.service] = integrationRepeater.itemAt(i).enabled;
         }
-        Mixxx.Config.libraryRhythmboxEnabled = integrations.Rhythmbox;
-        Mixxx.Config.libraryBansheeEnabled = integrations.Banshee;
-        Mixxx.Config.libraryITunesEnabled = integrations.iTunes;
-        Mixxx.Config.libraryTraktorEnabled = integrations.Traktor;
-        Mixxx.Config.libraryRekordboxEnabled = integrations.Rekordbox;
-        Mixxx.Config.librarySeratoEnabled = integrations.Serato;
-        Mixxx.Config.librarySyncTrackMetadataExport = metadataSynchroniseEnabled.enabled;
-        Mixxx.Config.librarySeratoMetadataExport = metadataSynchroniseSeratoEnabled.enabled;
-        Mixxx.Config.libraryUseRelativePathOnExport = metadataRelativePathEnabled.enabled;
-        Mixxx.Config.librarySearchCompletionsEnable = searchCompletionEnabled.enabled;
-        Mixxx.Config.librarySearchHistoryShortcutsEnable = searchHistoryKeyboardEnabled.enabled;
-        Mixxx.Config.libraryHistoryTrackDuplicateDistance = historyDuplicateDistanceInput.value;
-        Mixxx.Config.libraryHistoryMinTracksToKeep = historyDeleteLessThanInput.value;
-        Mixxx.Config.librarySearchDebouncingTimeout = searchAsYouTypeTimeoutInput.value * 1000;
-        Mixxx.Config.librarySearchBpmFuzzyRange = pitchSliderFuzzBPMInput.value;
+        Muxxx.Config.libraryRhythmboxEnabled = integrations.Rhythmbox;
+        Muxxx.Config.libraryBansheeEnabled = integrations.Banshee;
+        Muxxx.Config.libraryITunesEnabled = integrations.iTunes;
+        Muxxx.Config.libraryTraktorEnabled = integrations.Traktor;
+        Muxxx.Config.libraryRekordboxEnabled = integrations.Rekordbox;
+        Muxxx.Config.librarySeratoEnabled = integrations.Serato;
+        Muxxx.Config.librarySyncTrackMetadataExport = metadataSynchroniseEnabled.enabled;
+        Muxxx.Config.librarySeratoMetadataExport = metadataSynchroniseSeratoEnabled.enabled;
+        Muxxx.Config.libraryUseRelativePathOnExport = metadataRelativePathEnabled.enabled;
+        Muxxx.Config.librarySearchCompletionsEnable = searchCompletionEnabled.enabled;
+        Muxxx.Config.librarySearchHistoryShortcutsEnable = searchHistoryKeyboardEnabled.enabled;
+        Muxxx.Config.libraryHistoryTrackDuplicateDistance = historyDuplicateDistanceInput.value;
+        Muxxx.Config.libraryHistoryMinTracksToKeep = historyDeleteLessThanInput.value;
+        Muxxx.Config.librarySearchDebouncingTimeout = searchAsYouTypeTimeoutInput.value * 1000;
+        Muxxx.Config.librarySearchBpmFuzzyRange = pitchSliderFuzzBPMInput.value;
         load();
     }
 
@@ -174,7 +174,7 @@ Category {
                     text: qsTr("Sources")
                 }
             }
-            Mixxx.SettingGroup {
+            Muxxx.SettingGroup {
                 Layout.bottomMargin: 6
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -328,7 +328,7 @@ Category {
                                                 backgroundColor: "#3F3F3F"
                                                 opacity: enabled ? 1.0 : 0.5
                                                 text: modelData.relink ? qsTr("Save to proceed") : qsTr("Relink")
-                                                visible: selected && modelData.trackCount !== undefined && !Mixxx.Library.scanner.running
+                                                visible: selected && modelData.trackCount !== undefined && !Muxxx.Library.scanner.running
 
                                                 onPressed: {
                                                     relinkDialog.open();
@@ -342,7 +342,7 @@ Category {
                                                 clip: true
                                                 implicitHeight: Math.max(actionButton.implicitHeight, removeModeSelector.implicitHeight)
                                                 implicitWidth: removeButton.confirming ? removeModeSelector.implicitWidth : actionButton.implicitWidth
-                                                visible: selected && !Mixxx.Library.scanner.running
+                                                visible: selected && !Muxxx.Library.scanner.running
 
                                                 Behavior on implicitWidth {
                                                     PropertyAnimation {
@@ -362,7 +362,7 @@ Category {
                                                     onPressed: {
                                                         if (modelData.trackCount == 0) {
                                                             let model = sourceListView.model;
-                                                            model[mouse.index].deleting = Mixxx.Library.PurgeTracks;
+                                                            model[mouse.index].deleting = Muxxx.Library.PurgeTracks;
                                                             root.dirty = true;
                                                             sourceListView.model = model;
                                                         } else {
@@ -384,13 +384,13 @@ Category {
                                                         let model = sourceListView.model;
                                                         switch (options.indexOf(selected)) {
                                                         case 0:
-                                                            model[mouse.index].deleting = Mixxx.Library.KeepTracks;
+                                                            model[mouse.index].deleting = Muxxx.Library.KeepTracks;
                                                             break;
                                                         case 1:
-                                                            model[mouse.index].deleting = Mixxx.Library.HideTracks;
+                                                            model[mouse.index].deleting = Muxxx.Library.HideTracks;
                                                             break;
                                                         case 2:
-                                                            model[mouse.index].deleting = Mixxx.Library.PurgeTracks;
+                                                            model[mouse.index].deleting = Muxxx.Library.PurgeTracks;
                                                             break;
                                                         default:
                                                             console.warn(`unknown value deletion mode ${selected}. Ignoring.`);
@@ -422,7 +422,7 @@ Category {
                                                         return qsTr('Save to import new folder');
                                                     }
                                                 }
-                                                visible: !selected && !Mixxx.Library.scanner.running
+                                                visible: !selected && !Muxxx.Library.scanner.running
                                             }
                                         }
                                     }
@@ -432,7 +432,7 @@ Category {
                         Rectangle {
                             anchors.fill: parent
                             color: Qt.alpha('black', 0.4)
-                            visible: Mixxx.Library.scanner.running
+                            visible: Muxxx.Library.scanner.running
 
                             MouseArea {
                                 anchors.fill: parent
@@ -454,17 +454,17 @@ Category {
                                         scanProgress.text = qsTr(`File scanning: ${currentPath}`);
                                     }
 
-                                    target: Mixxx.Library.scanner
+                                    target: Muxxx.Library.scanner
                                 }
                             }
                             SettingComponents.FormButton {
                                 activeColor: "#999999"
-                                backgroundColor: Mixxx.Library.scanner.cancelling ? "#999999" : "#3a60be"
-                                enabled: !Mixxx.Library.scanner.cancelling
+                                backgroundColor: Muxxx.Library.scanner.cancelling ? "#999999" : "#3a60be"
+                                enabled: !Muxxx.Library.scanner.cancelling
                                 text: qsTr("Cancel")
 
                                 onPressed: {
-                                    Mixxx.Library.scanner.cancel();
+                                    Muxxx.Library.scanner.cancel();
                                 }
 
                                 anchors {
@@ -502,7 +502,7 @@ Category {
 
                                         Layout.preferredWidth: sourcePane.width * 0.5
 
-                                        Mixxx.SettingParameter {
+                                        Muxxx.SettingParameter {
                                             Layout.fillWidth: true
                                             label: modelData.service
 
@@ -535,7 +535,7 @@ Category {
                     }
                 }
             }
-            Mixxx.SettingGroup {
+            Muxxx.SettingGroup {
                 Layout.bottomMargin: 6
                 Layout.topMargin: 40
                 anchors.left: parent.left
@@ -581,7 +581,7 @@ Category {
                             RowLayout {
                                 Layout.preferredWidth: metadataPane.width / metadataPane.columns
 
-                                Mixxx.SettingParameter {
+                                Muxxx.SettingParameter {
                                     Layout.fillWidth: true
                                     label: qsTr("Synchronise metadata with file")
 
@@ -610,7 +610,7 @@ Category {
                             RowLayout {
                                 Layout.preferredWidth: metadataPane.width / metadataPane.columns
 
-                                Mixxx.SettingParameter {
+                                Muxxx.SettingParameter {
                                     Layout.fillWidth: true
                                     label: qsTr("Synchronise metadata with Serato library")
 
@@ -639,7 +639,7 @@ Category {
                             RowLayout {
                                 Layout.preferredWidth: metadataPane.width / metadataPane.columns
 
-                                Mixxx.SettingParameter {
+                                Muxxx.SettingParameter {
                                     Layout.fillWidth: true
                                     label: qsTr("Prefer relative path on playlist export")
 
@@ -669,7 +669,7 @@ Category {
                     }
                 }
             }
-            Mixxx.SettingGroup {
+            Muxxx.SettingGroup {
                 Layout.bottomMargin: 6
                 Layout.topMargin: 40
                 anchors.left: parent.left
@@ -715,7 +715,7 @@ Category {
                             RowLayout {
                                 Layout.preferredWidth: historyPane.width / historyPane.columns
 
-                                Mixxx.SettingParameter {
+                                Muxxx.SettingParameter {
                                     Layout.fillWidth: true
                                     label: qsTr("Track duplicate distance")
 
@@ -747,7 +747,7 @@ Category {
                             RowLayout {
                                 Layout.preferredWidth: historyPane.width / historyPane.columns
 
-                                Mixxx.SettingParameter {
+                                Muxxx.SettingParameter {
                                     Layout.fillWidth: true
                                     label: qsTr("Delete history playlist with less than")
 
@@ -780,7 +780,7 @@ Category {
                     }
                 }
             }
-            Mixxx.SettingGroup {
+            Muxxx.SettingGroup {
                 Layout.bottomMargin: 6
                 Layout.topMargin: 40
                 anchors.left: parent.left
@@ -826,7 +826,7 @@ Category {
                             RowLayout {
                                 Layout.preferredWidth: searchPane.width * 0.5
 
-                                Mixxx.SettingParameter {
+                                Muxxx.SettingParameter {
                                     Layout.fillWidth: true
                                     label: qsTr("Search completion")
 
@@ -855,7 +855,7 @@ Category {
                             RowLayout {
                                 Layout.preferredWidth: searchPane.width * 0.5
 
-                                Mixxx.SettingParameter {
+                                Muxxx.SettingParameter {
                                     Layout.fillWidth: true
                                     label: qsTr("Search history keyboard shortcuts")
 
@@ -884,7 +884,7 @@ Category {
                             RowLayout {
                                 Layout.preferredWidth: searchPane.width * 0.5
 
-                                Mixxx.SettingParameter {
+                                Muxxx.SettingParameter {
                                     Layout.fillWidth: true
                                     label: qsTr("Search-as-you-type timeout")
 
@@ -915,7 +915,7 @@ Category {
                             RowLayout {
                                 Layout.preferredWidth: searchPane.width * 0.5
 
-                                Mixxx.SettingParameter {
+                                Muxxx.SettingParameter {
                                     Layout.fillWidth: true
                                     label: qsTr("Pitch slider for fuzz BPM search")
 
@@ -1006,11 +1006,11 @@ Category {
     }
     Connections {
         function onRunningChanged(running) {
-            if (!Mixxx.Library.scanner.running) {
+            if (!Muxxx.Library.scanner.running) {
                 root.loadSources();
             }
         }
 
-        target: Mixxx.Library.scanner
+        target: Muxxx.Library.scanner
     }
 }

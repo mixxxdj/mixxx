@@ -11,7 +11,7 @@
 #include "moc_bansheefeature.cpp"
 #include "track/track.h"
 
-const QString BansheeFeature::BANSHEE_MOUNT_KEY = "mixxx.BansheeFeature.mount";
+const QString BansheeFeature::BANSHEE_MOUNT_KEY = "muxxx.BansheeFeature.mount";
 QString BansheeFeature::m_databaseFile;
 
 BansheeFeature::BansheeFeature(Library* pLibrary, UserSettingsPointer pConfig)
@@ -74,7 +74,7 @@ void BansheeFeature::activate() {
             qDebug() << m_databaseFile << "does not exist";
         }
 
-        mixxx::FileInfo fileInfo(m_databaseFile);
+        muxxx::FileInfo fileInfo(m_databaseFile);
         if (!Sandbox::askForAccess(&fileInfo) ||
                 !m_connection.open(m_databaseFile)) {
             QMessageBox::warning(

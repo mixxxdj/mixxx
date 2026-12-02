@@ -8,7 +8,7 @@
 	<key>Application Version</key><string>1.3.5.3</string>
 	<key>Features</key><integer>5</integer>
 	<key>Show Content Ratings</key><true/>
-	<key>Music Folder</key><string>file:///Users/mixxxtest/Test%20Library/Media.localized/</string>
+	<key>Music Folder</key><string>file:///Users/muxxxtest/Test%20Library/Media.localized/</string>
 	<key>Library Persistent ID</key><string>6DC25EC7224B4943</string>
 	<key>Tracks</key>
 	<dict>
@@ -42,7 +42,7 @@
 			<key>Persistent ID</key><string>C7BBCE8A598C5E0B</string>
 			<key>Track Type</key><string>File</string>
 			<key>Purchased</key><true/>
-			<key>Location</key><string>file:///Users/mixxxtest/Test%20Library/Media.localized/Music/Compilations/In%20the%20Summertime/01%20In%20the%20Summertime.m4a</string>
+			<key>Location</key><string>file:///Users/muxxxtest/Test%20Library/Media.localized/Music/Compilations/In%20the%20Summertime/01%20In%20the%20Summertime.m4a</string>
 			<key>File Folder Count</key><integer>5</integer>
 			<key>Library Folder Count</key><integer>1</integer>
 		</dict>
@@ -76,7 +76,7 @@
 			<key>Persistent ID</key><string>F5DD2A5AF43460FC</string>
 			<key>Track Type</key><string>File</string>
 			<key>Purchased</key><true/>
-			<key>Location</key><string>file:///Users/mixxxtest/Test%20Library/Media.localized/Music/The%20Rolling%20Stones/Sweet%20Summer%20Sun,%20Live%20in%20Hyde%20Park%202013%20(Live)%20-%20Single/01%20Beast%20of%20Burden%20(Live).m4a</string>
+			<key>Location</key><string>file:///Users/muxxxtest/Test%20Library/Media.localized/Music/The%20Rolling%20Stones/Sweet%20Summer%20Sun,%20Live%20in%20Hyde%20Park%202013%20(Live)%20-%20Single/01%20Beast%20of%20Burden%20(Live).m4a</string>
 			<key>File Folder Count</key><integer>5</integer>
 			<key>Library Folder Count</key><integer>1</integer>
 		</dict>
@@ -108,7 +108,7 @@
 			<key>Persistent ID</key><string>6B15F4E7DAF366C7</string>
 			<key>Track Type</key><string>File</string>
 			<key>Purchased</key><true/>
-			<key>Location</key><string>file:///Users/mixxxtest/Test%20Library/Media.localized/Music/Ray%20Charles/What%20I'd%20Say/01%20What%20I'd%20Say.m4a</string>
+			<key>Location</key><string>file:///Users/muxxxtest/Test%20Library/Media.localized/Music/Ray%20Charles/What%20I'd%20Say/01%20What%20I'd%20Say.m4a</string>
 			<key>File Folder Count</key><integer>5</integer>
 			<key>Library Folder Count</key><integer>1</integer>
 		</dict>
@@ -141,7 +141,7 @@
 			<key>Persistent ID</key><string>0358C36EFB35699F</string>
 			<key>Track Type</key><string>File</string>
 			<key>Purchased</key><true/>
-			<key>Location</key><string>file:///Users/mixxxtest/Test%20Library/Media.localized/Music/Jet/Are%20You%20Gonna%20Be%20My%20Girl%20-%20Single/01%20Are%20You%20Gonna%20Be%20My%20Girl.m4a</string>
+			<key>Location</key><string>file:///Users/muxxxtest/Test%20Library/Media.localized/Music/Jet/Are%20You%20Gonna%20Be%20My%20Girl%20-%20Single/01%20Are%20You%20Gonna%20Be%20My%20Girl.m4a</string>
 			<key>File Folder Count</key><integer>5</integer>
 			<key>Library Folder Count</key><integer>1</integer>
 		</dict>
@@ -174,7 +174,7 @@
 			<key>Persistent ID</key><string>AA472ACC8CCF0EDE</string>
 			<key>Track Type</key><string>File</string>
 			<key>Purchased</key><true/>
-			<key>Location</key><string>file:///Users/mixxxtest/Test%20Library/Media.localized/Music/AC_DC/Highway%20to%20Hell/01%20Highway%20to%20Hell.m4a</string>
+			<key>Location</key><string>file:///Users/muxxxtest/Test%20Library/Media.localized/Music/AC_DC/Highway%20to%20Hell/01%20Highway%20to%20Hell.m4a</string>
 			<key>File Folder Count</key><integer>5</integer>
 			<key>Library Folder Count</key><integer>1</integer>
 		</dict>
@@ -207,7 +207,7 @@
 			<key>Persistent ID</key><string>001E38A54546DD36</string>
 			<key>Track Type</key><string>File</string>
 			<key>Purchased</key><true/>
-			<key>Location</key><string>file:///Users/mixxxtest/Test%20Library/Media.localized/Music/AC_DC/Rock%20or%20Bust/02%20Play%20Ball.m4a</string>
+			<key>Location</key><string>file:///Users/muxxxtest/Test%20Library/Media.localized/Music/AC_DC/Rock%20or%20Bust/02%20Play%20Ball.m4a</string>
 			<key>File Folder Count</key><integer>5</integer>
 			<key>Library Folder Count</key><integer>1</integer>
 		</dict>

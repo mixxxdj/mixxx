@@ -21,7 +21,7 @@ AnalysisDao::AnalysisDao(UserSettingsPointer pConfig)
         : m_pConfig(pConfig) {
     QDir storagePath = getAnalysisStoragePath();
     if (!QDir().mkpath(storagePath.absolutePath())) {
-        qDebug() << "WARNING: Could not create analysis storage path. Mixxx will be unable to store analyses.";
+        qDebug() << "WARNING: Could not create analysis storage path. Muxxx will be unable to store analyses.";
     }
 }
 

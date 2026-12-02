@@ -20,7 +20,7 @@ class ScannerTask : public QObject, public QRunnable {
     void taskDone(bool success);
     void queueTask(ScannerTask* pTask);
     void directoryHashedAndScanned(const QString& directoryPath,
-                                   bool newDirectory, mixxx::cache_key_t hash);
+                                   bool newDirectory, muxxx::cache_key_t hash);
     void directoryUnchanged(const QString& directoryPath,
             const QStringList& presentTrackLocations);
     void trackExists(const QString& filePath);

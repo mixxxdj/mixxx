@@ -6,7 +6,7 @@
 #include "sources/soundsourceprovider.h"
 #include "util/samplebuffer.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class SoundSourceOpus final : public SoundSource {
   public:
@@ -52,4 +52,4 @@ class SoundSourceProviderOpus : public SoundSourceProvider {
     }
 };
 
-} // namespace mixxx
+} // namespace muxxx

@@ -6,7 +6,7 @@
 #include <QtDebug>
 #include <memory>
 
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "track/beats.h"
 #include "track/serato/beatgrid.h"
 #include "track/serato/beatsimporter.h"
@@ -18,16 +18,16 @@ constexpr double kEpsilon = 1;
 
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 
 class SeratoBeatGridTest : public testing::Test {
   protected:
     bool parseBeatGridData(const QByteArray& inputValue,
             bool valid,
-            mixxx::taglib::FileType fileType,
+            muxxx::taglib::FileType fileType,
             QByteArray* output = nullptr) {
-        mixxx::SeratoBeatGrid seratoBeatGrid;
-        bool parseOk = mixxx::SeratoBeatGrid::parse(
+        muxxx::SeratoBeatGrid seratoBeatGrid;
+        bool parseOk = muxxx::SeratoBeatGrid::parse(
                 &seratoBeatGrid, inputValue, fileType);
         EXPECT_EQ(valid, parseOk);
         if (!parseOk) {
@@ -46,7 +46,7 @@ class SeratoBeatGridTest : public testing::Test {
     }
 
     void parseBeatGridDataInDirectory(
-            QDir dir, mixxx::taglib::FileType fileType) {
+            QDir dir, muxxx::taglib::FileType fileType) {
         EXPECT_TRUE(dir.exists());
         dir.setFilter(QDir::Files);
         dir.setNameFilters(QStringList() << "*.octet-stream");
@@ -75,10 +75,10 @@ class SeratoBeatGridTest : public testing::Test {
         }
     }
 
-    void parseEmptyBeatGridData(mixxx::taglib::FileType fileType) {
+    void parseEmptyBeatGridData(muxxx::taglib::FileType fileType) {
         QByteArray inputValue;
-        mixxx::SeratoBeatGrid seratoBeatGrid;
-        mixxx::SeratoBeatGrid::parse(&seratoBeatGrid, inputValue, fileType);
+        muxxx::SeratoBeatGrid seratoBeatGrid;
+        muxxx::SeratoBeatGrid::parse(&seratoBeatGrid, inputValue, fileType);
         QByteArray outputValue = seratoBeatGrid.dump(fileType);
         EXPECT_EQ(inputValue, outputValue);
     }
@@ -86,48 +86,48 @@ class SeratoBeatGridTest : public testing::Test {
 
 TEST_F(SeratoBeatGridTest, ParseBeatGridDataMP3) {
     parseBeatGridDataInDirectory(
-            QDir(MixxxTest::getOrInitTestDir().filePath(
+            QDir(MuxxxTest::getOrInitTestDir().filePath(
                     QStringLiteral("serato/data/mp3/beatgrid"))),
-            mixxx::taglib::FileType::MPEG);
+            muxxx::taglib::FileType::MPEG);
 }
 
 TEST_F(SeratoBeatGridTest, ParseEmptyDataMP3) {
-    parseEmptyBeatGridData(mixxx::taglib::FileType::MPEG);
+    parseEmptyBeatGridData(muxxx::taglib::FileType::MPEG);
 }
 
 TEST_F(SeratoBeatGridTest, ParseBeatGridDataMP4) {
     parseBeatGridDataInDirectory(
-            QDir(MixxxTest::getOrInitTestDir().filePath(
+            QDir(MuxxxTest::getOrInitTestDir().filePath(
                     QStringLiteral("serato/data/mp4/beatgrid"))),
-            mixxx::taglib::FileType::MP4);
+            muxxx::taglib::FileType::MP4);
 }
 
 TEST_F(SeratoBeatGridTest, ParseEmptyDataMP4) {
-    parseEmptyBeatGridData(mixxx::taglib::FileType::MP4);
+    parseEmptyBeatGridData(muxxx::taglib::FileType::MP4);
 }
 
 TEST_F(SeratoBeatGridTest, ParseBeatGridDataFLAC) {
-    parseBeatGridDataInDirectory(QDir(MixxxTest::getOrInitTestDir().filePath(
+    parseBeatGridDataInDirectory(QDir(MuxxxTest::getOrInitTestDir().filePath(
                                          "serato/data/flac/beatgrid")),
-            mixxx::taglib::FileType::FLAC);
+            muxxx::taglib::FileType::FLAC);
 }
 
 TEST_F(SeratoBeatGridTest, ParseEmptyDataFLAC) {
-    parseEmptyBeatGridData(mixxx::taglib::FileType::FLAC);
+    parseEmptyBeatGridData(muxxx::taglib::FileType::FLAC);
 }
 
 TEST_F(SeratoBeatGridTest, SerializeBeatgrid) {
     // Create a const beatgrid at 120 BPM
-    constexpr mixxx::Bpm bpm(120.0);
-    const auto sampleRate = mixxx::audio::SampleRate(44100);
+    constexpr muxxx::Bpm bpm(120.0);
+    const auto sampleRate = muxxx::audio::SampleRate(44100);
     EXPECT_EQ(sampleRate.isValid(), true);
-    const auto pBeats = mixxx::Beats::fromConstTempo(
-            sampleRate, mixxx::audio::kStartFramePos, bpm);
-    const auto signalInfo = mixxx::audio::SignalInfo(mixxx::audio::ChannelCount(2), sampleRate);
-    const auto duration = mixxx::Duration::fromSeconds<int>(300);
+    const auto pBeats = muxxx::Beats::fromConstTempo(
+            sampleRate, muxxx::audio::kStartFramePos, bpm);
+    const auto signalInfo = muxxx::audio::SignalInfo(muxxx::audio::ChannelCount(2), sampleRate);
+    const auto duration = muxxx::Duration::fromSeconds<int>(300);
 
     // Serialize that beatgrid into Serato BeatGrid data and check if it's correct
-    mixxx::SeratoBeatGrid seratoBeatGrid;
+    muxxx::SeratoBeatGrid seratoBeatGrid;
     seratoBeatGrid.setBeats(pBeats, signalInfo, duration, 0);
     EXPECT_EQ(seratoBeatGrid.nonTerminalMarkers().size(), 0);
     EXPECT_NE(seratoBeatGrid.terminalMarker(), nullptr);
@@ -137,16 +137,16 @@ TEST_F(SeratoBeatGridTest, SerializeBeatgrid) {
 TEST_F(SeratoBeatGridTest, SerializeBeatMap) {
     // Create a non-const beatmap
     constexpr double timingOffsetMillis = -10;
-    constexpr mixxx::Bpm bpm(120);
-    const auto sampleRate = mixxx::audio::SampleRate(44100);
-    const auto signalInfo = mixxx::audio::SignalInfo(mixxx::audio::ChannelCount(2), sampleRate);
-    const auto duration = mixxx::Duration::fromSeconds<int>(300);
-    const mixxx::audio::FrameDiff_t framesPerMinute = signalInfo.getSampleRate() * 60;
-    const mixxx::audio::FrameDiff_t framesPerBeat = framesPerMinute / bpm.value();
-    const mixxx::audio::FrameDiff_t initialFrameOffset = framesPerBeat / 2;
+    constexpr muxxx::Bpm bpm(120);
+    const auto sampleRate = muxxx::audio::SampleRate(44100);
+    const auto signalInfo = muxxx::audio::SignalInfo(muxxx::audio::ChannelCount(2), sampleRate);
+    const auto duration = muxxx::Duration::fromSeconds<int>(300);
+    const muxxx::audio::FrameDiff_t framesPerMinute = signalInfo.getSampleRate() * 60;
+    const muxxx::audio::FrameDiff_t framesPerBeat = framesPerMinute / bpm.value();
+    const muxxx::audio::FrameDiff_t initialFrameOffset = framesPerBeat / 2;
 
-    QVector<mixxx::audio::FramePos> beatPositionsFrames;
-    mixxx::audio::FramePos beatPositionFrames = mixxx::audio::FramePos(initialFrameOffset);
+    QVector<muxxx::audio::FramePos> beatPositionsFrames;
+    muxxx::audio::FramePos beatPositionFrames = muxxx::audio::FramePos(initialFrameOffset);
 
     constexpr int kNumBeats120BPM = 4;
     qInfo() << "Step 1: Add" << kNumBeats120BPM << "beats at 100 bpm to the beatgrid";
@@ -158,22 +158,22 @@ TEST_F(SeratoBeatGridTest, SerializeBeatMap) {
 
     // Check the const beatmap
     {
-        const auto pBeats = mixxx::Beats::fromBeatPositions(sampleRate, beatPositionsFrames);
+        const auto pBeats = muxxx::Beats::fromBeatPositions(sampleRate, beatPositionsFrames);
         // Check that the first section's BPM is 100
         EXPECT_EQ(pBeats->getBpmAroundPosition(
-                          mixxx::audio::FramePos(initialFrameOffset +
+                          muxxx::audio::FramePos(initialFrameOffset +
                                   framesPerBeat * kNumBeats120BPM / 2),
                           1),
                 bpm);
 
-        mixxx::SeratoBeatGrid seratoBeatGrid;
+        muxxx::SeratoBeatGrid seratoBeatGrid;
         seratoBeatGrid.setBeats(pBeats, signalInfo, duration, timingOffsetMillis);
         EXPECT_EQ(seratoBeatGrid.nonTerminalMarkers().size(), 0);
         EXPECT_NE(seratoBeatGrid.terminalMarker(), nullptr);
         EXPECT_FLOAT_EQ(seratoBeatGrid.terminalMarker()->bpm(), static_cast<float>(bpm.value()));
 
         // Check if the beats can be re-imported losslessly
-        mixxx::SeratoBeatsImporter beatsImporter(
+        muxxx::SeratoBeatsImporter beatsImporter(
                 seratoBeatGrid.nonTerminalMarkers(),
                 seratoBeatGrid.terminalMarker());
         const auto pImportedBeats =
@@ -199,22 +199,22 @@ TEST_F(SeratoBeatGridTest, SerializeBeatMap) {
     ASSERT_EQ(beatPositionsFrames.size(), kNumBeats120BPM + kNumBeats60BPM);
 
     {
-        const auto pBeats = mixxx::Beats::fromBeatPositions(sampleRate, beatPositionsFrames);
+        const auto pBeats = muxxx::Beats::fromBeatPositions(sampleRate, beatPositionsFrames);
         // Check that the first section'd BPM is 100
         EXPECT_EQ(pBeats->getBpmAroundPosition(
-                          mixxx::audio::FramePos(initialFrameOffset +
+                          muxxx::audio::FramePos(initialFrameOffset +
                                   framesPerBeat * kNumBeats120BPM / 2),
                           1),
                 bpm);
         // Check that the second section'd BPM is 50
         EXPECT_EQ(pBeats->getBpmAroundPosition(
-                          mixxx::audio::FramePos(initialFrameOffset +
+                          muxxx::audio::FramePos(initialFrameOffset +
                                   framesPerBeat * kNumBeats120BPM +
                                   framesPerBeat * kNumBeats60BPM / 2),
                           1),
                 bpm / 2);
 
-        mixxx::SeratoBeatGrid seratoBeatGrid;
+        muxxx::SeratoBeatGrid seratoBeatGrid;
         seratoBeatGrid.setBeats(pBeats, signalInfo, duration, timingOffsetMillis);
         ASSERT_EQ(seratoBeatGrid.nonTerminalMarkers().size(), 2);
         ASSERT_EQ(seratoBeatGrid.nonTerminalMarkers()[0]->beatsTillNextMarker(), kNumBeats120BPM);
@@ -225,7 +225,7 @@ TEST_F(SeratoBeatGridTest, SerializeBeatMap) {
                 static_cast<float>(bpm.value() / 2));
 
         // Check if the beats can be re-imported losslessly
-        mixxx::SeratoBeatsImporter beatsImporter(
+        muxxx::SeratoBeatsImporter beatsImporter(
                 seratoBeatGrid.nonTerminalMarkers(),
                 seratoBeatGrid.terminalMarker());
         const auto pImportedBeats =
@@ -253,29 +253,29 @@ TEST_F(SeratoBeatGridTest, SerializeBeatMap) {
     beatPositionsFrames.append(beatPositionFrames);
 
     {
-        const auto pBeats = mixxx::Beats::fromBeatPositions(sampleRate, beatPositionsFrames);
+        const auto pBeats = muxxx::Beats::fromBeatPositions(sampleRate, beatPositionsFrames);
         // Check that the first section's BPM is 100
         EXPECT_EQ(pBeats->getBpmAroundPosition(
-                          mixxx::audio::FramePos(initialFrameOffset +
+                          muxxx::audio::FramePos(initialFrameOffset +
                                   framesPerBeat * kNumBeats120BPM / 2),
                           1),
                 bpm);
         // Check that the second section's BPM is 50
         EXPECT_EQ(pBeats->getBpmAroundPosition(
-                          mixxx::audio::FramePos(initialFrameOffset +
+                          muxxx::audio::FramePos(initialFrameOffset +
                                   framesPerBeat * kNumBeats120BPM +
                                   framesPerBeat * kNumBeats60BPM / 2),
                           1),
                 bpm / 2);
         // Check that the third section's BPM is 100
         EXPECT_EQ(pBeats->getBpmAroundPosition(
-                          mixxx::audio::FramePos(initialFrameOffset +
+                          muxxx::audio::FramePos(initialFrameOffset +
                                   framesPerBeat * kNumBeats120BPM * 1.5 +
                                   framesPerBeat * kNumBeats60BPM),
                           1),
                 bpm / 2);
 
-        mixxx::SeratoBeatGrid seratoBeatGrid;
+        muxxx::SeratoBeatGrid seratoBeatGrid;
         seratoBeatGrid.setBeats(pBeats, signalInfo, duration, timingOffsetMillis);
         ASSERT_EQ(seratoBeatGrid.nonTerminalMarkers().size(), 3);
         ASSERT_EQ(seratoBeatGrid.nonTerminalMarkers()[0]->beatsTillNextMarker(), kNumBeats120BPM);
@@ -285,7 +285,7 @@ TEST_F(SeratoBeatGridTest, SerializeBeatMap) {
         EXPECT_FLOAT_EQ(seratoBeatGrid.terminalMarker()->bpm(), static_cast<float>(bpm.value()));
 
         // Check if the beats can be re-imported losslessly
-        mixxx::SeratoBeatsImporter beatsImporter(
+        muxxx::SeratoBeatsImporter beatsImporter(
                 seratoBeatGrid.nonTerminalMarkers(),
                 seratoBeatGrid.terminalMarker());
         const auto pImportedBeats =
@@ -303,4 +303,4 @@ TEST_F(SeratoBeatGridTest, SerializeBeatMap) {
     }
 }
 
-} // namespace mixxx
+} // namespace muxxx

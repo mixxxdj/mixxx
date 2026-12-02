@@ -5,12 +5,12 @@
 #include <gtest/gtest.h>
 #include <QScopedPointer>
 
-#include "mixxxtest.h"
+#include "muxxxtest.h"
 #include "control/controlobject.h"
 #include "control/controlpushbutton.h"
 #include "control/controlproxy.h"
 
-class WWidgetStackTest : public MixxxTest {
+class WWidgetStackTest : public MuxxxTest {
   public:
     WWidgetStackTest()
           : m_pGroup("[Channel1]") {

@@ -16,9 +16,9 @@
 
 namespace {
 
-mixxx::Logger kLogger("OverviewCache");
+muxxx::Logger kLogger("OverviewCache");
 
-QString pixmapCacheKey(TrackId trackId, QSize size, mixxx::OverviewType type) {
+QString pixmapCacheKey(TrackId trackId, QSize size, muxxx::OverviewType type) {
     return QString("Overview_%1_%2_%3_%4")
             .arg(QString::number(static_cast<int>(type)),
                     trackId.toString(),
@@ -35,7 +35,7 @@ inline QImage resizeImageSize(const QImage& image, QSize size) {
 } // anonymous namespace
 
 OverviewCache::OverviewCache(UserSettingsPointer pConfig,
-        mixxx::DbConnectionPoolPtr pDbConnectionPool)
+        muxxx::DbConnectionPoolPtr pDbConnectionPool)
         : m_pConfig(pConfig),
           m_pDbConnectionPool(std::move(pDbConnectionPool)) {
 }
@@ -65,7 +65,7 @@ void OverviewCache::onTrackSummaryChanged(TrackId trackId) {
 }
 
 QPixmap OverviewCache::requestCachedOverview(
-        mixxx::OverviewType type,
+        muxxx::OverviewType type,
         TrackId trackId,
         const QObject* pRequester,
         QSize desiredSize) {
@@ -91,7 +91,7 @@ QPixmap OverviewCache::requestCachedOverview(
 }
 
 QPixmap OverviewCache::requestUncachedOverview(
-        mixxx::OverviewType type,
+        muxxx::OverviewType type,
         const WaveformSignalColors& signalColors,
         TrackId trackId,
         const QObject* pRequester,
@@ -142,8 +142,8 @@ QPixmap OverviewCache::requestUncachedOverview(
 // static
 OverviewCache::FutureResult OverviewCache::prepareOverview(
         const UserSettingsPointer pConfig,
-        const mixxx::DbConnectionPoolPtr pDbConnectionPool,
-        mixxx::OverviewType type,
+        const muxxx::DbConnectionPoolPtr pDbConnectionPool,
+        muxxx::OverviewType type,
         const WaveformSignalColors& signalColors,
         TrackId trackId,
         const QObject* pRequester,
@@ -160,10 +160,10 @@ OverviewCache::FutureResult OverviewCache::prepareOverview(
         return result;
     }
 
-    mixxx::DbConnectionPooler dbConnectionPooler(pDbConnectionPool);
+    muxxx::DbConnectionPooler dbConnectionPooler(pDbConnectionPool);
 
     AnalysisDao analysisDao(pConfig);
-    analysisDao.initialize(mixxx::DbConnectionPooled(pDbConnectionPool));
+    analysisDao.initialize(muxxx::DbConnectionPooled(pDbConnectionPool));
 
     QList<AnalysisDao::AnalysisInfo> analyses =
             analysisDao.getAnalysesForTrackByType(

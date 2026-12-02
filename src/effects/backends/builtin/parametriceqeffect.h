@@ -18,10 +18,10 @@
 
 class ParametricEQEffectGroupState final : public EffectState {
   public:
-    ParametricEQEffectGroupState(const mixxx::EngineParameters& engineParameters);
+    ParametricEQEffectGroupState(const muxxx::EngineParameters& engineParameters);
     ~ParametricEQEffectGroupState() override = default;
 
-    void setFilters(mixxx::audio::SampleRate sampleRate);
+    void setFilters(muxxx::audio::SampleRate sampleRate);
 
     // These containers are only appended in the constructor which is called on
     // the main thread, so there is no risk of allocation in the audio thread.
@@ -30,7 +30,7 @@ class ParametricEQEffectGroupState final : public EffectState {
     QList<double> m_oldCenter;
     QList<double> m_oldQ;
 
-    mixxx::audio::SampleRate m_oldSampleRate;
+    muxxx::audio::SampleRate m_oldSampleRate;
 
     QList<CSAMPLE*> m_pBufs;
 };
@@ -50,7 +50,7 @@ class ParametricEQEffect : public EffectProcessorImpl<ParametricEQEffectGroupSta
             ParametricEQEffectGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatureState) override;
 
@@ -65,7 +65,7 @@ class ParametricEQEffect : public EffectProcessorImpl<ParametricEQEffectGroupSta
     QList<EngineEffectParameterPointer> m_pPotQ;
     QList<EngineEffectParameterPointer> m_pPotCenter;
 
-    mixxx::audio::SampleRate m_oldSampleRate;
+    muxxx::audio::SampleRate m_oldSampleRate;
 
     DISALLOW_COPY_AND_ASSIGN(ParametricEQEffect);
 };

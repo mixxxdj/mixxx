@@ -1,5 +1,5 @@
 import "." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 import QtQuick.Controls
 import QtQuick.Window 2.12
@@ -8,7 +8,7 @@ import "Theme"
 ApplicationWindow {
     id: root
 
-    readonly property bool isMobile: Qt.platform.os === "android" || Qt.platform.os === "ios"
+    readonly property bool isMobile: Qt.platform.os === "ios"
     readonly property int designWidth: 1792
     readonly property int designHeight: 1008
 
@@ -21,16 +21,16 @@ ApplicationWindow {
     width: isMobile ? Screen.width : designWidth
 
     function updateVisibility() {
-        if (!Mixxx.Core.ready) {
+        if (!Muxxx.Core.ready) {
             return;
         }
-        root.visibility = Mixxx.Config.configStartInFullscreenKey || isMobile
+        root.visibility = Muxxx.Config.configStartInFullscreenKey || isMobile
                 ? Window.FullScreen
                 : Window.Windowed;
     }
 
     Connections {
-        target: Mixxx.Core
+        target: Muxxx.Core
         function onReadyChanged() {
             root.updateVisibility();
         }
@@ -43,11 +43,11 @@ ApplicationWindow {
 
         anchors.fill: parent
 
-        active: Mixxx.Core.ready
+        active: Muxxx.Core.ready
         asynchronous: true
         onStatusChanged: {
             if (status === Loader.Error) {
-                console.error("Failed to load the Mixxx main window")
+                console.error("Failed to load the Muxxx main window")
                 Qt.quit()
             }
         }
@@ -90,7 +90,7 @@ ApplicationWindow {
         Image {
             id: logo
             anchors.horizontalCenter: parent.horizontalCenter
-            source: "qrc:/images/mixxx-icon-logo-symbolic.svg"
+            source: "qrc:/images/muxxx-icon-logo-symbolic.svg"
             // height: 64
             opacity: 0
             y: root.height / 2

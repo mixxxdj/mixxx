@@ -4,7 +4,7 @@
 
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -101,7 +101,7 @@ SoundSource::OpenResult SoundSourceWV::tryOpen(
     initChannelCountOnce(WavpackGetReducedChannels(static_cast<WavpackContext*>(m_wpc)));
     initSampleRateOnce(WavpackGetSampleRate(static_cast<WavpackContext*>(m_wpc)));
     initFrameIndexRangeOnce(
-            mixxx::IndexRange::forward(
+            muxxx::IndexRange::forward(
                     0,
                     WavpackGetNumSamples(static_cast<WavpackContext*>(m_wpc))));
 
@@ -273,4 +273,4 @@ int32_t SoundSourceWV::WriteBytesCallback(void* id, void* data, int32_t bcount) 
     return (int32_t)pFile->write((char*)data, bcount);
 }
 
-} // namespace mixxx
+} // namespace muxxx

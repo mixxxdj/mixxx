@@ -2,10 +2,10 @@
 
 #import <UIKit/UIKit.h>
 
-namespace mixxx {
+namespace muxxx {
 
 void setIdleTimerDisabled(bool disabled) {
     [[UIApplication sharedApplication] setIdleTimerDisabled:disabled];
 }
 
-}; // namespace mixxx
+}; // namespace muxxx

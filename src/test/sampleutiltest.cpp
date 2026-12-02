@@ -382,7 +382,7 @@ TEST_F(SampleUtilTest, copyReverseStereo) {
         source[i] = i * 0.1f;
     }
 
-    SampleUtil::copyReverse(destination, source, 10, mixxx::audio::ChannelCount::stereo());
+    SampleUtil::copyReverse(destination, source, 10, muxxx::audio::ChannelCount::stereo());
 
     // check if right channel remains at odd index
     EXPECT_FLOAT_EQ(destination[0], 0.8f);
@@ -405,7 +405,7 @@ TEST_F(SampleUtilTest, copyReverseStem) {
         source[i] = i * 0.1f;
     }
 
-    SampleUtil::copyReverse(destination, source, 16, mixxx::audio::ChannelCount::stem());
+    SampleUtil::copyReverse(destination, source, 16, muxxx::audio::ChannelCount::stem());
 
     // check if multi channel remains in the same order
     EXPECT_FLOAT_EQ(destination[0], 0.8f);
@@ -434,7 +434,7 @@ TEST_F(SampleUtilTest, mixMultichannelToStereo) {
         source[i] = i * 0.1f;
     }
 
-    SampleUtil::mixMultichannelToStereo(destination, source, 2, mixxx::audio::ChannelCount::stem());
+    SampleUtil::mixMultichannelToStereo(destination, source, 2, muxxx::audio::ChannelCount::stem());
 
     EXPECT_FLOAT_EQ(destination[0], 0.0f + 0.2f + 0.4f + 0.6f);
     EXPECT_FLOAT_EQ(destination[1], 0.1f + 0.3f + 0.5f + 0.7f);
@@ -442,7 +442,7 @@ TEST_F(SampleUtilTest, mixMultichannelToStereo) {
     EXPECT_FLOAT_EQ(destination[3], 0.9f + 1.1f + 1.3f + 1.5f);
 
     SampleUtil::mixMultichannelToStereo(
-            destination, source, 2, mixxx::audio::ChannelCount::stem(), 0b0100);
+            destination, source, 2, muxxx::audio::ChannelCount::stem(), 0b0100);
 
     EXPECT_FLOAT_EQ(destination[0], 0.0f + 0.2f + /*0.4f +*/ 0.6f);
     EXPECT_FLOAT_EQ(destination[1], 0.1f + 0.3f + /*0.5f +*/ 0.7f);
@@ -450,7 +450,7 @@ TEST_F(SampleUtilTest, mixMultichannelToStereo) {
     EXPECT_FLOAT_EQ(destination[3], 0.9f + 1.1f + /*1.3f +*/ 1.5f);
 
     SampleUtil::mixMultichannelToStereo(
-            destination, source, 2, mixxx::audio::ChannelCount::stem(), 0b0101);
+            destination, source, 2, muxxx::audio::ChannelCount::stem(), 0b0101);
 
     EXPECT_FLOAT_EQ(destination[0], /*0.0f +*/ 0.2f + /*0.4f +*/ 0.6f);
     EXPECT_FLOAT_EQ(destination[1], /*0.1f +*/ 0.3f + /*0.5f +*/ 0.7f);
@@ -458,7 +458,7 @@ TEST_F(SampleUtilTest, mixMultichannelToStereo) {
     EXPECT_FLOAT_EQ(destination[3], /*0.9f +*/ 1.1f + /*1.3f +*/ 1.5f);
 
     SampleUtil::mixMultichannelToStereo(
-            destination, source, 2, mixxx::audio::ChannelCount::stem(), 0b1000);
+            destination, source, 2, muxxx::audio::ChannelCount::stem(), 0b1000);
 
     EXPECT_FLOAT_EQ(destination[0], 0.0f + 0.2f + 0.4f /* + 0.6f*/);
     EXPECT_FLOAT_EQ(destination[1], 0.1f + 0.3f + 0.5f /* + 0.7f*/);

@@ -7,39 +7,39 @@
 #include "track/beats.h"
 #include "track/track.h"
 
-using namespace mixxx;
+using namespace muxxx;
 
 namespace {
 
-constexpr auto kSampleRate = mixxx::audio::SampleRate(44100);
+constexpr auto kSampleRate = muxxx::audio::SampleRate(44100);
 const double kMaxBeatError = 1e-9;
 
-TrackPointer newTrack(mixxx::audio::SampleRate sampleRate) {
+TrackPointer newTrack(muxxx::audio::SampleRate sampleRate) {
     TrackPointer pTrack(Track::newTemporary());
     pTrack->setAudioProperties(
-            mixxx::audio::ChannelCount(2),
+            muxxx::audio::ChannelCount(2),
             sampleRate,
-            mixxx::audio::Bitrate(),
-            mixxx::Duration::fromSeconds(180));
+            muxxx::audio::Bitrate(),
+            muxxx::Duration::fromSeconds(180));
     return pTrack;
 }
 
 TEST(BeatGridTest, TranslateBeats) {
     TrackPointer pTrack = newTrack(kSampleRate);
-    constexpr mixxx::Bpm bpm(60.0);
+    constexpr muxxx::Bpm bpm(60.0);
     pTrack->trySetBpm(bpm.value());
     auto pBeat = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos,
-            mixxx::Bpm(bpm));
+            muxxx::audio::kStartFramePos,
+            muxxx::Bpm(bpm));
     BeatsPointer pQuarterBeat = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos + 0.25 * kSampleRate,
-            mixxx::Bpm(bpm));
+            muxxx::audio::kStartFramePos + 0.25 * kSampleRate,
+            muxxx::Bpm(bpm));
     BeatsPointer pHalfBeat = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos + 0.5 * kSampleRate,
-            mixxx::Bpm(bpm));
+            muxxx::audio::kStartFramePos + 0.5 * kSampleRate,
+            muxxx::Bpm(bpm));
     BeatsPointer pOneBeat = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos + kSampleRate,
-            mixxx::Bpm(bpm));
+            muxxx::audio::kStartFramePos + kSampleRate,
+            muxxx::Bpm(bpm));
 
     // Test nothing happens for xBeats=0.0
     EXPECT_EQ(*pBeat, **pBeat->tryTranslateBeats(0.0));
@@ -64,12 +64,12 @@ TEST(BeatGridTest, TranslateBeats) {
 TEST(BeatGridTest, Scale) {
     TrackPointer pTrack = newTrack(kSampleRate);
 
-    constexpr mixxx::Bpm bpm(60.0);
+    constexpr muxxx::Bpm bpm(60.0);
     pTrack->trySetBpm(bpm.value());
 
     auto pGrid = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos,
-            mixxx::Bpm(bpm));
+            muxxx::audio::kStartFramePos,
+            muxxx::Bpm(bpm));
     const auto trackEndPosition = audio::FramePos{pTrack->getDuration() * pGrid->getSampleRate()};
 
     EXPECT_DOUBLE_EQ(bpm.value(),
@@ -82,56 +82,56 @@ TEST(BeatGridTest, Scale) {
                     .value());
 
     pGrid = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos,
-            mixxx::Bpm(bpm));
+            muxxx::audio::kStartFramePos,
+            muxxx::Bpm(bpm));
     pGrid = *pGrid->tryScale(Beats::BpmScale::TwoThirds);
     EXPECT_DOUBLE_EQ(bpm.value() * 2 / 3,
             pGrid->getBpmInRange(audio::kStartFramePos, trackEndPosition)
                     .value());
 
     pGrid = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos,
-            mixxx::Bpm(bpm));
+            muxxx::audio::kStartFramePos,
+            muxxx::Bpm(bpm));
     pGrid = *pGrid->tryScale(Beats::BpmScale::ThreeFourths);
     EXPECT_DOUBLE_EQ(bpm.value() * 3 / 4,
             pGrid->getBpmInRange(audio::kStartFramePos, trackEndPosition)
                     .value());
 
     pGrid = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos,
-            mixxx::Bpm(bpm));
+            muxxx::audio::kStartFramePos,
+            muxxx::Bpm(bpm));
     pGrid = *pGrid->tryScale(Beats::BpmScale::FourFifths);
     EXPECT_DOUBLE_EQ(bpm.value() * 4 / 5,
             pGrid->getBpmInRange(audio::kStartFramePos, trackEndPosition)
                     .value());
 
     pGrid = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos,
-            mixxx::Bpm(bpm));
+            muxxx::audio::kStartFramePos,
+            muxxx::Bpm(bpm));
     pGrid = *pGrid->tryScale(Beats::BpmScale::FiveFourths);
     EXPECT_DOUBLE_EQ(bpm.value() * 5 / 4,
             pGrid->getBpmInRange(audio::kStartFramePos, trackEndPosition)
                     .value());
 
     pGrid = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos,
-            mixxx::Bpm(bpm));
+            muxxx::audio::kStartFramePos,
+            muxxx::Bpm(bpm));
     pGrid = *pGrid->tryScale(Beats::BpmScale::FourThirds);
     EXPECT_DOUBLE_EQ(bpm.value() * 4 / 3,
             pGrid->getBpmInRange(audio::kStartFramePos, trackEndPosition)
                     .value());
 
     pGrid = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos,
-            mixxx::Bpm(bpm));
+            muxxx::audio::kStartFramePos,
+            muxxx::Bpm(bpm));
     pGrid = *pGrid->tryScale(Beats::BpmScale::ThreeHalves);
     EXPECT_DOUBLE_EQ(bpm.value() * 3 / 2,
             pGrid->getBpmInRange(audio::kStartFramePos, trackEndPosition)
                     .value());
 
     pGrid = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos,
-            mixxx::Bpm(bpm));
+            muxxx::audio::kStartFramePos,
+            muxxx::Bpm(bpm));
     pGrid = *pGrid->tryScale(Beats::BpmScale::Double);
     EXPECT_DOUBLE_EQ(bpm.value() * 2,
             pGrid->getBpmInRange(audio::kStartFramePos, trackEndPosition)
@@ -143,13 +143,13 @@ TEST(BeatGridTest, TestNthBeatWhenOnBeat) {
 
     constexpr double bpm = 60.1;
     pTrack->trySetBpm(bpm);
-    constexpr mixxx::audio::FrameDiff_t beatLengthFrames = 60.0 * kSampleRate / bpm;
+    constexpr muxxx::audio::FrameDiff_t beatLengthFrames = 60.0 * kSampleRate / bpm;
 
     auto pGrid = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos,
-            mixxx::Bpm(bpm));
+            muxxx::audio::kStartFramePos,
+            muxxx::Bpm(bpm));
     // Pretend we're on the 20th beat;
-    constexpr mixxx::audio::FramePos position(beatLengthFrames * 20);
+    constexpr muxxx::audio::FramePos position(beatLengthFrames * 20);
 
     // The spec dictates that a value of 0 is always invalid and returns an invalid position
     EXPECT_FALSE(pGrid->findNthBeat(position, 0).isValid());
@@ -166,7 +166,7 @@ TEST(BeatGridTest, TestNthBeatWhenOnBeat) {
     }
 
     // Also test prev/next beat calculation.
-    mixxx::audio::FramePos prevBeat, nextBeat;
+    muxxx::audio::FramePos prevBeat, nextBeat;
     pGrid->findPrevNextBeats(position, &prevBeat, &nextBeat, true);
     EXPECT_NEAR(position.value(), prevBeat.value(), kMaxBeatError);
     EXPECT_NEAR((position + beatLengthFrames).value(), nextBeat.value(), kMaxBeatError);
@@ -184,18 +184,18 @@ TEST(BeatGridTest, TestNthBeatWhenOnBeat) {
 TEST(BeatGridTest, TestNthBeatWhenNotOnBeat) {
     TrackPointer pTrack = newTrack(kSampleRate);
 
-    constexpr mixxx::Bpm bpm(60.1);
+    constexpr muxxx::Bpm bpm(60.1);
     pTrack->trySetBpm(bpm.value());
-    const mixxx::audio::FrameDiff_t beatLengthFrames = 60.0 * kSampleRate / bpm.value();
+    const muxxx::audio::FrameDiff_t beatLengthFrames = 60.0 * kSampleRate / bpm.value();
 
     auto pGrid = Beats::fromConstTempo(pTrack->getSampleRate(),
-            mixxx::audio::kStartFramePos,
+            muxxx::audio::kStartFramePos,
             bpm);
 
     // Pretend we're half way between the 20th and 21st beat
-    const mixxx::audio::FramePos previousBeat(beatLengthFrames * 20.0);
-    const mixxx::audio::FramePos nextBeat(beatLengthFrames * 21.0);
-    const mixxx::audio::FramePos position = previousBeat + (nextBeat - previousBeat) / 2.0;
+    const muxxx::audio::FramePos previousBeat(beatLengthFrames * 20.0);
+    const muxxx::audio::FramePos nextBeat(beatLengthFrames * 21.0);
+    const muxxx::audio::FramePos position = previousBeat + (nextBeat - previousBeat) / 2.0;
 
     // The spec dictates that a value of 0 is always invalid and returns an invalid position
     EXPECT_FALSE(pGrid->findNthBeat(position, 0).isValid());
@@ -212,7 +212,7 @@ TEST(BeatGridTest, TestNthBeatWhenNotOnBeat) {
     }
 
     // Also test prev/next beat calculation
-    mixxx::audio::FramePos foundPrevBeat, foundNextBeat;
+    muxxx::audio::FramePos foundPrevBeat, foundNextBeat;
     pGrid->findPrevNextBeats(position, &foundPrevBeat, &foundNextBeat, true);
     EXPECT_NEAR(previousBeat.value(), foundPrevBeat.value(), kMaxBeatError);
     EXPECT_NEAR(nextBeat.value(), foundNextBeat.value(), kMaxBeatError);
@@ -226,7 +226,7 @@ TEST(BeatGridTest, TestNthBeatWhenNotOnBeat) {
 TEST(BeatGridTest, FromMetadata) {
     TrackPointer pTrack = newTrack(kSampleRate);
 
-    constexpr mixxx::Bpm bpm(60.1);
+    constexpr muxxx::Bpm bpm(60.1);
     ASSERT_TRUE(pTrack->trySetBpm(bpm.value()));
     EXPECT_DOUBLE_EQ(pTrack->getBpm(), bpm.value());
 
@@ -239,7 +239,7 @@ TEST(BeatGridTest, FromMetadata) {
 
     // Invalid bpm resets the bpm
     ASSERT_TRUE(pTrack->trySetBpm(-60.1));
-    EXPECT_DOUBLE_EQ(pTrack->getBpm(), mixxx::Bpm::kValueUndefined);
+    EXPECT_DOUBLE_EQ(pTrack->getBpm(), muxxx::Bpm::kValueUndefined);
 
     pBeats = pTrack->getBeats();
     EXPECT_EQ(nullptr, pBeats);
@@ -256,8 +256,8 @@ TEST(BeatGridTest, BpmLockRejectsBeatsForTrackWithoutBeats) {
 
     const auto pBeats = Beats::fromConstTempo(
             kSampleRate,
-            mixxx::audio::kStartFramePos,
-            mixxx::Bpm(120.0));
+            muxxx::audio::kStartFramePos,
+            muxxx::Bpm(120.0));
     ASSERT_TRUE(pBeats);
 
     EXPECT_FALSE(pTrack->trySetBeats(pBeats));

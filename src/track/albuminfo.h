@@ -8,21 +8,21 @@
 #include "util/macros.h"
 
 
-namespace mixxx {
+namespace muxxx {
 
 class AlbumInfo final {
     // Properties in alphabetical order
-    MIXXX_DECL_PROPERTY(QString, artist, Artist)
+    MUXXX_DECL_PROPERTY(QString, artist, Artist)
 #if defined(__EXTRA_METADATA__)
-    MIXXX_DECL_PROPERTY(QString, copyright, Copyright)
-    MIXXX_DECL_PROPERTY(QString, license, License)
-    MIXXX_DECL_PROPERTY(QUuid, musicBrainzArtistId, MusicBrainzArtistId)
-    MIXXX_DECL_PROPERTY(QUuid, musicBrainzReleaseGroupId, MusicBrainzReleaseGroupId)
-    MIXXX_DECL_PROPERTY(QUuid, musicBrainzReleaseId, MusicBrainzReleaseId)
-    MIXXX_DECL_PROPERTY(QString, recordLabel, RecordLabel)
-    MIXXX_DECL_PROPERTY(ReplayGain, replayGain, ReplayGain)
+    MUXXX_DECL_PROPERTY(QString, copyright, Copyright)
+    MUXXX_DECL_PROPERTY(QString, license, License)
+    MUXXX_DECL_PROPERTY(QUuid, musicBrainzArtistId, MusicBrainzArtistId)
+    MUXXX_DECL_PROPERTY(QUuid, musicBrainzReleaseGroupId, MusicBrainzReleaseGroupId)
+    MUXXX_DECL_PROPERTY(QUuid, musicBrainzReleaseId, MusicBrainzReleaseId)
+    MUXXX_DECL_PROPERTY(QString, recordLabel, RecordLabel)
+    MUXXX_DECL_PROPERTY(ReplayGain, replayGain, ReplayGain)
 #endif // __EXTRA_METADATA__
-    MIXXX_DECL_PROPERTY(QString, title, Title)
+    MUXXX_DECL_PROPERTY(QString, title, Title)
 
   public:
     AlbumInfo() = default;
@@ -51,6 +51,6 @@ bool operator!=(const AlbumInfo& lhs, const AlbumInfo& rhs) {
 
 QDebug operator<<(QDebug dbg, const AlbumInfo& arg);
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_METATYPE(mixxx::AlbumInfo)
+Q_DECLARE_METATYPE(muxxx::AlbumInfo)

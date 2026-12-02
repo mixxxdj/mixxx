@@ -7,7 +7,7 @@
 #include <QUrl>
 #include <QProcess>
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if defined(Q_OS_LINUX)
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QFileInfo>
@@ -24,9 +24,6 @@ QString getSelectInFileBrowserCommand() {
     return "open -R";
 #elif defined(Q_OS_WIN)
     return "explorer.exe /select,";
-#elif defined(Q_OS_ANDROID)
-    // TODO emit android intent
-    return "";
 #elif defined(Q_OS_LINUX)
     QProcess proc;
     QString output;
@@ -61,7 +58,7 @@ QString removeChildDir(const QString& path) {
     return path.left(index);
 }
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if defined(Q_OS_LINUX)
 bool selectInFreedesktop(const QString& path) {
     const QUrl fileurl = QUrl::fromLocalFile(path);
     const QStringList args(fileurl.toString());
@@ -109,7 +106,7 @@ void selectViaCommand(const QString& path) {
 } // anonymous namespace
 
 
-namespace mixxx {
+namespace muxxx {
 
 void DesktopHelper::openInFileBrowser(const QStringList& paths) {
     if (sSelectInFileBrowserCommand.isNull()) {
@@ -128,7 +125,7 @@ void DesktopHelper::openInFileBrowser(const QStringList& paths) {
 
         if (fileInfo.exists()) {
             // Tryto select the file
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if defined(Q_OS_LINUX)
             if (sSelectInFileBrowserCommand == kSelectInFreedesktop) {
                 if (selectInFreedesktop(path)) {
                     openedDirs.insert(dirPath);
@@ -193,4 +190,4 @@ bool DesktopHelper::openUrl(const QUrl& url) {
 #endif
 }
 
-} // namespace mixxx
+} // namespace muxxx

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxMIDIPreset mixxxVersion="1.10.0" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.10.0" schemaVersion="1">
     <info>
         <name>Denon MC3000 v0.995</name>
-        <author>BeMixxx</author>
+        <author>BeMuxxx</author>
         <description>Optimized for Denon MC3000 - Default Midi Channel</description>
         <manual>denon_mc3000</manual>
     </info>
@@ -1430,4 +1430,4 @@
         <outputs></outputs>
 
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

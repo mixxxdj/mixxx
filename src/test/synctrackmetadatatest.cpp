@@ -36,13 +36,13 @@ class TempFileSystem {
             : m_fileInfo(m_tempDir.filePath(testFile.fileName())) {
         EXPECT_TRUE(m_tempDir.isValid());
         EXPECT_FALSE(m_fileInfo.exists());
-        mixxxtest::copyFile(
+        muxxxtest::copyFile(
                 testFile.absoluteFilePath(),
                 m_fileInfo.location());
         EXPECT_TRUE(m_fileInfo.exists());
     }
 
-    const mixxx::FileInfo& fileInfo() const {
+    const muxxx::FileInfo& fileInfo() const {
         return m_fileInfo;
     }
 
@@ -87,7 +87,7 @@ class TempFileSystem {
 
   private:
     const QTemporaryDir m_tempDir;
-    const mixxx::FileInfo m_fileInfo;
+    const muxxx::FileInfo m_fileInfo;
 };
 
 class SyncTrackMetadataConfigScope final {
@@ -97,19 +97,19 @@ class SyncTrackMetadataConfigScope final {
             : m_pConfig(std::move(pConfig)),
               m_syncTrackMetadataBackup(
                       m_pConfig->getValue(
-                              mixxx::library::prefs::kSyncTrackMetadataConfigKey,
+                              muxxx::library::prefs::kSyncTrackMetadataConfigKey,
                               false)) {
     }
     ~SyncTrackMetadataConfigScope() {
         // Restore config
         m_pConfig->setValue(
-                mixxx::library::prefs::kSyncTrackMetadataConfigKey,
+                muxxx::library::prefs::kSyncTrackMetadataConfigKey,
                 m_syncTrackMetadataBackup);
     }
 
     void setConfig(bool syncTrackMetadata) const {
         m_pConfig->setValue(
-                mixxx::library::prefs::kSyncTrackMetadataConfigKey,
+                muxxx::library::prefs::kSyncTrackMetadataConfigKey,
                 syncTrackMetadata);
     }
 
@@ -154,7 +154,7 @@ class SyncTrackMetadataTest : public LibraryTest {
 
     void verifySourceSyncStatusOfTrack(
             const Track& track,
-            mixxx::TrackRecord::SourceSyncStatus expectedSourceSyncStatus) const {
+            muxxx::TrackRecord::SourceSyncStatus expectedSourceSyncStatus) const {
         const auto trackRecord = track.getRecord();
         EXPECT_EQ(expectedSourceSyncStatus,
                 trackRecord.checkSourceSyncStatus(track.getFileInfo()));
@@ -163,22 +163,22 @@ class SyncTrackMetadataTest : public LibraryTest {
         const auto sourceSynchronizedAt = trackRecord.getSourceSynchronizedAt();
         const auto fileLastModified = m_tempFileSystem.fileLastModified();
         switch (expectedSourceSyncStatus) {
-        case mixxx::TrackRecord::SourceSyncStatus::Void:
-        case mixxx::TrackRecord::SourceSyncStatus::Synchronized:
+        case muxxx::TrackRecord::SourceSyncStatus::Void:
+        case muxxx::TrackRecord::SourceSyncStatus::Synchronized:
             EXPECT_TRUE(sourceSynchronizedAt.isValid());
             EXPECT_TRUE(fileLastModified.isValid());
             EXPECT_EQ(fileLastModified, sourceSynchronizedAt);
             break;
-        case mixxx::TrackRecord::SourceSyncStatus::Outdated:
+        case muxxx::TrackRecord::SourceSyncStatus::Outdated:
             EXPECT_TRUE(sourceSynchronizedAt.isValid());
             EXPECT_TRUE(fileLastModified.isValid());
             EXPECT_GT(fileLastModified, sourceSynchronizedAt);
             break;
-        case mixxx::TrackRecord::SourceSyncStatus::Unknown:
+        case muxxx::TrackRecord::SourceSyncStatus::Unknown:
             EXPECT_FALSE(sourceSynchronizedAt.isValid());
             // Independent of if the file is accessible or not
             break;
-        case mixxx::TrackRecord::SourceSyncStatus::Undefined:
+        case muxxx::TrackRecord::SourceSyncStatus::Undefined:
             EXPECT_TRUE(sourceSynchronizedAt.isValid());
             EXPECT_FALSE(fileLastModified.isValid());
             break;
@@ -188,7 +188,7 @@ class SyncTrackMetadataTest : public LibraryTest {
     }
 
     TrackPointer reloadTrackFromDatabaseAndVerifySourceSyncStatus(
-            mixxx::TrackRecord::SourceSyncStatus expectedSourceSyncStatus) const {
+            muxxx::TrackRecord::SourceSyncStatus expectedSourceSyncStatus) const {
         const auto syncTrackMetadataConfigScope =
                 SyncTrackMetadataConfigScope(m_pConfig);
 
@@ -244,13 +244,13 @@ class SyncTrackMetadataTest : public LibraryTest {
             EXPECT_EQ(fileLastModifiedAfter, fileLastModifiedBefore);
         }
 
-        mixxx::MetadataSource::ImportResult expectedImportResult;
+        muxxx::MetadataSource::ImportResult expectedImportResult;
         switch (fileType) {
         case FileType::WithMetadata:
-            expectedImportResult = mixxx::MetadataSource::ImportResult::Succeeded;
+            expectedImportResult = muxxx::MetadataSource::ImportResult::Succeeded;
             break;
         case FileType::WithoutMetadata:
-            expectedImportResult = mixxx::MetadataSource::ImportResult::Unavailable;
+            expectedImportResult = muxxx::MetadataSource::ImportResult::Unavailable;
             break;
         default:
             DEBUG_ASSERT(!"unreachable");
@@ -258,18 +258,18 @@ class SyncTrackMetadataTest : public LibraryTest {
 
         auto expectedSourceSyncStatusAfter = sourceSyncStatusBefore;
         switch (sourceSyncStatusBefore) {
-        case mixxx::TrackRecord::SourceSyncStatus::Unknown:
-        case mixxx::TrackRecord::SourceSyncStatus::Outdated:
+        case muxxx::TrackRecord::SourceSyncStatus::Unknown:
+        case muxxx::TrackRecord::SourceSyncStatus::Outdated:
             if (syncTrackMetadata &&
                     fileType == FileType::WithMetadata) {
-                expectedSourceSyncStatusAfter = mixxx::TrackRecord::SourceSyncStatus::Synchronized;
+                expectedSourceSyncStatusAfter = muxxx::TrackRecord::SourceSyncStatus::Synchronized;
             }
             break;
-        case mixxx::TrackRecord::SourceSyncStatus::Void:
-        case mixxx::TrackRecord::SourceSyncStatus::Undefined:
-            expectedImportResult = mixxx::MetadataSource::ImportResult::Unavailable;
+        case muxxx::TrackRecord::SourceSyncStatus::Void:
+        case muxxx::TrackRecord::SourceSyncStatus::Undefined:
+            expectedImportResult = muxxx::MetadataSource::ImportResult::Unavailable;
             break;
-        case mixxx::TrackRecord::SourceSyncStatus::Synchronized:
+        case muxxx::TrackRecord::SourceSyncStatus::Synchronized:
             break;
         default:
             DEBUG_ASSERT(!"unreachable");
@@ -279,7 +279,7 @@ class SyncTrackMetadataTest : public LibraryTest {
                 !fileLastModifiedAfter.isValid()) {
             // The source sync timestamp should be reset if the track
             // metadata export failed due to an inaccessible file.
-            expectedSourceSyncStatusAfter = mixxx::TrackRecord::SourceSyncStatus::Unknown;
+            expectedSourceSyncStatusAfter = muxxx::TrackRecord::SourceSyncStatus::Unknown;
         }
 
         // Verify that the modified metadata is still present after
@@ -290,7 +290,7 @@ class SyncTrackMetadataTest : public LibraryTest {
         const auto trackRecordAfter = pTrack->getRecord();
 
         // Reimport metadata from the file
-        mixxx::TrackMetadata importedTrackMetadata;
+        muxxx::TrackMetadata importedTrackMetadata;
         // TODO: Test both use cases, i.e. also with resetMissingTagMetadata = true.
         // Currently this option is disabled and not configurable in the UI.
         constexpr auto resetMissingTagMetadata = false;
@@ -312,7 +312,7 @@ class SyncTrackMetadataTest : public LibraryTest {
                 // before continuing with the verification.
                 trackRecordBefore.refMetadata().refStreamInfo() =
                         trackRecordAfter.getMetadata().getStreamInfo();
-                if (importResult == mixxx::MetadataSource::ImportResult::Succeeded) {
+                if (importResult == muxxx::MetadataSource::ImportResult::Succeeded) {
                     importedTrackMetadata.refStreamInfo() =
                             trackRecordAfter.getMetadata().getStreamInfo();
                     // Verify that the metadata in the file has been modified.
@@ -344,7 +344,7 @@ class SyncTrackMetadataTest : public LibraryTest {
             EXPECT_EQ(
                     trackRecordAfter.getSourceSynchronizedAt(),
                     trackRecordBefore.getSourceSynchronizedAt());
-            if (importResult == mixxx::MetadataSource::ImportResult::Succeeded) {
+            if (importResult == muxxx::MetadataSource::ImportResult::Succeeded) {
                 // Verify that the metadata in the file has not been modified.
                 EXPECT_EQ(fileLastModifiedBefore, sourceSynchronizedAt);
                 EXPECT_EQ(trackRecordBefore.getMetadata(), importedTrackMetadata);
@@ -371,11 +371,11 @@ class SyncTrackMetadataTest : public LibraryTest {
     virtual TrackPointer prepareTestTrack() const = 0;
 
     void checkTrackRecordSourceSyncStatus(
-            mixxx::TrackRecord::SourceSyncStatus expectedSourceSyncStatus) const {
+            muxxx::TrackRecord::SourceSyncStatus expectedSourceSyncStatus) const {
         const auto pTrack = prepareTestTrack();
         ASSERT_NE(nullptr, pTrack);
-        const mixxx::TrackRecord emptyTrackRecord;
-        EXPECT_EQ(mixxx::TrackRecord::SourceSyncStatus::Void,
+        const muxxx::TrackRecord emptyTrackRecord;
+        EXPECT_EQ(muxxx::TrackRecord::SourceSyncStatus::Void,
                 emptyTrackRecord.checkSourceSyncStatus(pTrack->getFileInfo()));
         const auto trackRecordOfTestTrack = pTrack->getRecord();
         EXPECT_EQ(expectedSourceSyncStatus,
@@ -395,12 +395,12 @@ class SyncTrackMetadataStatusSynchronizedTest : public SyncTrackMetadataTest {
 
     TrackPointer prepareTestTrack() const override {
         return reloadTrackFromDatabaseAndVerifySourceSyncStatus(
-                mixxx::TrackRecord::SourceSyncStatus::Synchronized);
+                muxxx::TrackRecord::SourceSyncStatus::Synchronized);
     }
 
     void checkTrackRecordSourceSyncStatus() const {
         SyncTrackMetadataTest::checkTrackRecordSourceSyncStatus(
-                mixxx::TrackRecord::SourceSyncStatus::Synchronized);
+                muxxx::TrackRecord::SourceSyncStatus::Synchronized);
     }
 };
 
@@ -459,12 +459,12 @@ class SyncTrackMetadataStatusOutdatedTest : public SyncTrackMetadataTest {
         // have the previous synchronization time stamp. It should then
         // be detected as outdated.
         return reloadTrackFromDatabaseAndVerifySourceSyncStatus(
-                mixxx::TrackRecord::SourceSyncStatus::Outdated);
+                muxxx::TrackRecord::SourceSyncStatus::Outdated);
     }
 
     void checkTrackRecordSourceSyncStatus() const {
         SyncTrackMetadataTest::checkTrackRecordSourceSyncStatus(
-                mixxx::TrackRecord::SourceSyncStatus::Outdated);
+                muxxx::TrackRecord::SourceSyncStatus::Outdated);
     }
 };
 
@@ -488,7 +488,7 @@ TEST_F(LibraryFileWithMetadataSyncStatusOutdatedTest, saveTrackMetadataWithSyncD
 }
 
 TEST_F(LibraryFileWithMetadataSyncStatusOutdatedTest, reimportTrackMetadataWithSyncEnabled) {
-    const mixxx::TrackRecord outdatedTrackRecord =
+    const muxxx::TrackRecord outdatedTrackRecord =
             prepareTestTrack()->getRecord();
 
     const auto syncTrackMetadataConfigScope =
@@ -501,14 +501,14 @@ TEST_F(LibraryFileWithMetadataSyncStatusOutdatedTest, reimportTrackMetadataWithS
     EXPECT_TRUE(pTrack);
     const auto importedTrackRecord = pTrack->getRecord();
     verifySourceSyncStatusOfTrack(
-            *pTrack, mixxx::TrackRecord::SourceSyncStatus::Synchronized);
+            *pTrack, muxxx::TrackRecord::SourceSyncStatus::Synchronized);
     EXPECT_LT(
             outdatedTrackRecord.getSourceSynchronizedAt(),
             importedTrackRecord.getSourceSynchronizedAt());
 }
 
 TEST_F(LibraryFileWithMetadataSyncStatusOutdatedTest, doNotReimportTrackMetadataWithSyncDisabled) {
-    const mixxx::TrackRecord outdatedTrackRecord =
+    const muxxx::TrackRecord outdatedTrackRecord =
             prepareTestTrack()->getRecord();
 
     const auto syncTrackMetadataConfigScope =
@@ -521,7 +521,7 @@ TEST_F(LibraryFileWithMetadataSyncStatusOutdatedTest, doNotReimportTrackMetadata
     EXPECT_TRUE(pTrack);
     const auto loadedTrackRecord = pTrack->getRecord();
     verifySourceSyncStatusOfTrack(
-            *pTrack, mixxx::TrackRecord::SourceSyncStatus::Outdated);
+            *pTrack, muxxx::TrackRecord::SourceSyncStatus::Outdated);
     EXPECT_EQ(outdatedTrackRecord, loadedTrackRecord);
 }
 
@@ -555,7 +555,7 @@ class SyncTrackMetadataStatusUnknownTest : public SyncTrackMetadataTest {
     TrackPointer prepareTestTrack() const override {
         TrackPointer pTrack =
                 reloadTrackFromDatabaseAndVerifySourceSyncStatus(
-                        mixxx::TrackRecord::SourceSyncStatus::Synchronized);
+                        muxxx::TrackRecord::SourceSyncStatus::Synchronized);
         EXPECT_NE(nullptr, pTrack);
 
         const auto syncTrackMetadataConfigScope =
@@ -578,12 +578,12 @@ class SyncTrackMetadataStatusUnknownTest : public SyncTrackMetadataTest {
         EXPECT_EQ(fileLastModifiedAfter, fileLastModifiedBefore);
 
         return reloadTrackFromDatabaseAndVerifySourceSyncStatus(
-                mixxx::TrackRecord::SourceSyncStatus::Unknown);
+                muxxx::TrackRecord::SourceSyncStatus::Unknown);
     }
 
     void checkTrackRecordSourceSyncStatus() const {
         SyncTrackMetadataTest::checkTrackRecordSourceSyncStatus(
-                mixxx::TrackRecord::SourceSyncStatus::Unknown);
+                muxxx::TrackRecord::SourceSyncStatus::Unknown);
     }
 };
 
@@ -636,12 +636,12 @@ class SyncTrackMetadataStatusUndefinedTest : public SyncTrackMetadataTest {
         removeFile();
 
         return reloadTrackFromDatabaseAndVerifySourceSyncStatus(
-                mixxx::TrackRecord::SourceSyncStatus::Undefined);
+                muxxx::TrackRecord::SourceSyncStatus::Undefined);
     }
 
     void checkTrackRecordSourceSyncStatus() const {
         SyncTrackMetadataTest::checkTrackRecordSourceSyncStatus(
-                mixxx::TrackRecord::SourceSyncStatus::Undefined);
+                muxxx::TrackRecord::SourceSyncStatus::Undefined);
     }
 };
 

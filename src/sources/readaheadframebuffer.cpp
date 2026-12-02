@@ -14,7 +14,7 @@
 #define DEBUG_ASSERT_ON_DISCONTINUITIES false
 #endif
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -440,4 +440,4 @@ WritableSampleFrames ReadAheadFrameBuffer::consumeAndFillBuffer(
                     m_signalInfo.frames2samples(outputRange.length())));
 }
 
-} // namespace mixxx
+} // namespace muxxx

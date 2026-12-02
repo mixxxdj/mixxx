@@ -28,9 +28,9 @@ QMutex s_mutexLogfile;
 /// Mutex guarding stderr.
 QMutex s_mutexStdErr;
 
-// The file handle for Mixxx's log file.
+// The file handle for Muxxx's log file.
 QFile s_logfile;
-qint64 s_logMaxFileSize = mixxx::kLogMaxFileSizeDefault;
+qint64 s_logMaxFileSize = muxxx::kLogMaxFileSizeDefault;
 std::atomic<bool> s_logMaxFileSizeReached = false;
 
 QLoggingCategory::CategoryFilter oldCategoryFilter = nullptr;
@@ -68,8 +68,8 @@ void controllerDebugCategoryFilter(QLoggingCategory* category) {
 bool s_debugAssertBreak = false;
 
 // Note:
-// you can customize this pattern by starting Mixxx with
-// QT_MESSAGE_PATTERN="%{message}" mixxx
+// you can customize this pattern by starting Muxxx with
+// QT_MESSAGE_PATTERN="%{message}" muxxx
 // For debugging timing related issues
 // QT_MESSAGE_PATTERN="%{time yyyyMMdd h:mm:ss.zzz} %{type} [{{threadname}}] %{message}"
 // Or for for finding the origin (in Debug builds)
@@ -233,12 +233,12 @@ QString rotateLogFilesAndGetFilePath(const QString& logDirPath) {
     QString logFilePath;
     // Rotate old logfiles.
     for (int i = 9; i >= 0; --i) {
-        const QString logFileName = (i == 0) ? QString("mixxx.log")
-                                             : QString("mixxx.log.%1").arg(i);
+        const QString logFileName = (i == 0) ? QString("muxxx.log")
+                                             : QString("muxxx.log.%1").arg(i);
         logFilePath = logDir.absoluteFilePath(logFileName);
         if (QFileInfo::exists(logFilePath)) {
             QString olderLogFilePath =
-                    logDir.absoluteFilePath(QString("mixxx.log.%1").arg(i + 1));
+                    logDir.absoluteFilePath(QString("muxxx.log.%1").arg(i + 1));
             // This should only happen with number 10
             if (QFileInfo::exists(olderLogFilePath)) {
                 QFile::remove(olderLogFilePath);
@@ -279,7 +279,7 @@ inline void writeToLog(
 
 } // anonymous namespace
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -366,12 +366,12 @@ void handleMessage(
         }
         // If debug assertions are non-fatal, we will fall through to the normal
         // writeToLog case below.
-#ifdef MIXXX_DEBUG_ASSERTIONS_FATAL
+#ifdef MUXXX_DEBUG_ASSERTIONS_FATAL
         // re-send as fatal.
         // The "%s" is intentional. See -Werror=format-security.
         qFatal("%s", input.toLocal8Bit().constData());
         return;
-#endif // MIXXX_DEBUG_ASSERTIONS_FATAL
+#endif // MUXXX_DEBUG_ASSERTIONS_FATAL
     }
 
     writeToLog(type, context, input, writeFlags);
@@ -483,4 +483,4 @@ void Logging::flushLogFile() {
     }
 }
 
-} // namespace mixxx
+} // namespace muxxx

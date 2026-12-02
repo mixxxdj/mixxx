@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 
 Item {
@@ -92,21 +92,21 @@ Item {
         return root.valueText;
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: valueProxy
 
         group: root.group
         key: root.key
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: decrementControl
 
         group: root.group
         key: root.decrementKey.length > 0 ? root.decrementKey : root.key
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: incrementControl
 
         group: root.group

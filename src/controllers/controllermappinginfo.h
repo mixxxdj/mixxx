@@ -53,8 +53,8 @@ class MappingInfo {
     inline const QString& getName() const {
         return m_name;
     }
-    inline const QVersionNumber& getMixxxVersion() const {
-        return m_mixxxVersion;
+    inline const QVersionNumber& getMuxxxVersion() const {
+        return m_muxxxVersion;
     }
     inline const QString& getDescription() const {
         return m_description;
@@ -92,7 +92,7 @@ class MappingInfo {
     bool m_valid = false;
     QString m_path;
     QString m_dirPath;
-    QVersionNumber m_mixxxVersion;
+    QVersionNumber m_muxxxVersion;
     QString m_name;
     QString m_author;
     QString m_description;

@@ -137,7 +137,7 @@ class WorkerThread : public QThread {
     const QString m_name;
     const QThread::Priority m_priority;
 
-    const mixxx::Logger m_logger;
+    const muxxx::Logger m_logger;
 
     std::atomic<bool> m_suspend;
     std::atomic<bool> m_stop;

@@ -74,7 +74,7 @@ class EffectParameterSlotBase : public QObject {
     EffectManifestParameterPointer m_pManifestParameter;
     EffectParameterType m_parameterType;
 
-    // Controls exposed to the rest of Mixxx
+    // Controls exposed to the rest of Muxxx
     std::unique_ptr<ControlObject> m_pControlLoaded;
     std::unique_ptr<ControlObject> m_pControlType;
     double m_dChainParameter;

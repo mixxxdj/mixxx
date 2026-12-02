@@ -1,6 +1,6 @@
-<!--Numark MixTrack Mixxx Mapping v0.1 1/11/2010 Matteo matteo@magm3.com
+<!--Numark MixTrack Muxxx Mapping v0.1 1/11/2010 Matteo matteo@magm3.com
 Modify by Darío José Freije 06/27/2012-->
-<MixxxMIDIPreset mixxxVersion="1.11.0+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.11.0+" schemaVersion="1">
     <info>
       <name>Numark MixTrack Pro</name>
       <author>Matteo (matteo@magm3.com), James Ralston, and D. J. Freije (dario2004@gmail.com)</author>
@@ -843,4 +843,4 @@ Modify by Darío José Freije 06/27/2012-->
             </output>
         </outputs>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

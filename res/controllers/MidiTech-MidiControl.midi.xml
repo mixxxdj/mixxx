@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxMIDIPreset schemaVersion="1" mixxxVersion="1.6.2+">
+<MuxxxMIDIPreset schemaVersion="1" muxxxVersion="1.6.2+">
   <info>
     <name>MidiTech MidiControl</name>
     <author></author>
@@ -364,4 +364,4 @@
       </control>
     </controls>
   </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

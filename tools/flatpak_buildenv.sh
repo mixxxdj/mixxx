@@ -1,5 +1,5 @@
 #!/bin/bash
-# This is a cross-distribution script that sets up a Flatpak build environment for Mixxx.
+# This is a cross-distribution script that sets up a Flatpak build environment for Muxxx.
 set -o pipefail
 
 # Script filename
@@ -59,7 +59,7 @@ while [[ $# -gt 0 ]]; do
             ;;
 
         -h | --help)
-            echo "Flatpak build environment script for Mixxx."
+            echo "Flatpak build environment script for Muxxx."
             print_usage
             exit 0
             ;;

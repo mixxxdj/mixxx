@@ -111,7 +111,7 @@ bool EffectChainPresetManager::importPreset() {
     QStringList fileNames = QFileDialog::getOpenFileNames(nullptr,
             tr("Import effect chain preset"),
             QDir::homePath(),
-            tr("Mixxx Effect Chain Presets") + QStringLiteral(" (*") +
+            tr("Muxxx Effect Chain Presets") + QStringLiteral(" (*") +
                     kXmlFileExtension + QStringLiteral(")"));
 
     bool presetsImported = false;
@@ -213,11 +213,11 @@ void EffectChainPresetManager::exportPreset(const QString& chainPresetName) {
             nullptr,
             tr("Export effect chain preset"),
             QString(),
-            tr("Mixxx Effect Chain Presets") + QStringLiteral(" (*") +
+            tr("Muxxx Effect Chain Presets") + QStringLiteral(" (*") +
                     kXmlFileExtension + QStringLiteral(")"));
     saveFileDialog.setDefaultSuffix(kXmlFileExtension);
     saveFileDialog.setAcceptMode(QFileDialog::AcceptSave);
-    saveFileDialog.selectFile(mixxx::filename::sanitize(pPreset->name()) + kXmlFileExtension);
+    saveFileDialog.selectFile(muxxx::filename::sanitize(pPreset->name()) + kXmlFileExtension);
     QString fileName;
     if (saveFileDialog.exec()) {
         fileName = saveFileDialog.selectedFiles().at(0);
@@ -309,7 +309,7 @@ bool EffectChainPresetManager::renamePreset(const QString& oldName) {
 
     QString directoryPath = m_pConfig->getSettingsPath() + kEffectChainPresetDirectory;
     QFile oldFile(directoryPath + kFolderDelimiter +
-            mixxx::filename::sanitize(oldName) + kXmlFileExtension);
+            muxxx::filename::sanitize(oldName) + kXmlFileExtension);
     if (!oldFile.remove()) {
         QMessageBox msgBox;
         msgBox.setText(tr("Error removing old effect chain preset"));
@@ -360,7 +360,7 @@ bool EffectChainPresetManager::deletePreset(const QString& chainPresetName) {
     }
 
     QFile file(m_pConfig->getSettingsPath() + kEffectChainPresetDirectory +
-            kFolderDelimiter + mixxx::filename::sanitize(chainPresetName) + kXmlFileExtension);
+            kFolderDelimiter + muxxx::filename::sanitize(chainPresetName) + kXmlFileExtension);
     if (!file.remove()) {
         QMessageBox msgBox;
         msgBox.setText(tr("Error deleting effect chain preset"));
@@ -580,9 +580,9 @@ void EffectChainPresetManager::generateDefaultQuickEffectPresets() {
     for (const auto& presetName : std::as_const(m_effectChainPresetsSorted)) {
         m_quickEffectChainPresetsSorted.append(presetName);
     }
-    // On first run of Mixxx, generate QuickEffect chain presets for every
+    // On first run of Muxxx, generate QuickEffect chain presets for every
     // effect with a default metaknob linking. These are generated rather
-    // than included with Mixxx in res/effects/chains so the translated
+    // than included with Muxxx in res/effects/chains so the translated
     // names are used.
     QVector<EffectManifestPointer> manifestList;
     for (const auto& pManifest : m_pBackendManager->getManifests()) {
@@ -607,7 +607,7 @@ void EffectChainPresetManager::prependRemainingPresetsToLists() {
 
     // If there are any preset files in the user settings folder that are not
     // in either preset list, the user has placed them there since the last
-    // time Mixxx was run. Prepend these presets to the lists for both the
+    // time Muxxx was run. Prepend these presets to the lists for both the
     // regular effect units and QuickEffects.
     for (const EffectChainPresetPointer& pPreset : std::as_const(m_effectChainPresets)) {
         if (!m_effectChainPresetsSorted.contains(pPreset) &&
@@ -653,7 +653,7 @@ bool EffectChainPresetManager::savePresetXml(EffectChainPresetPointer pPreset) {
     // is safely stored in the UTF8 document, regardless of what the filesystem
     // supports for file names.
     QFile file(path + kFolderDelimiter +
-            mixxx::filename::sanitize(pPreset->name()) + kXmlFileExtension);
+            muxxx::filename::sanitize(pPreset->name()) + kXmlFileExtension);
     if (!file.open(QIODevice::Truncate | QIODevice::WriteOnly)) {
         QMessageBox msgBox;
         msgBox.setText(tr("Error saving effect chain preset"));
@@ -771,9 +771,9 @@ EffectsXmlData EffectChainPresetManager::readEffectsXml(
     }
 
     if (m_effectChainPresetsSorted.isEmpty()) {
-        // On first run of Mixxx, copy chain presets from the resource folder to the
+        // On first run of Muxxx, copy chain presets from the resource folder to the
         // user settings folder. This allows us to ship default chain presets with
-        // Mixxx while letting the user delete our defaults if they do not want them.
+        // Muxxx while letting the user delete our defaults if they do not want them.
         // The user can always copy the files again manually or use the Import
         // button in DlgPrefEffects.
         importDefaultPresets();

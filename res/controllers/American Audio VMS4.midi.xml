@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxMIDIPreset schemaVersion="1" mixxxVersion="2.0.0">
+<MuxxxMIDIPreset schemaVersion="1" muxxxVersion="2.0.0">
    <info>
       <name>American Audio VMS4/4.1</name>
       <author>Anders Gunnarsson &amp; Sean M. Pappalardo</author>
-      <description>2-deck control/4-deck mixer preset for Mixxx 2.1.
+      <description>2-deck control/4-deck mixer preset for Muxxx 2.1.
 Assumes "Post EQ" mode. (See Wiki for full setup instructions.)</description>
       <manual>american_audio_vms4</manual>
    </info>
@@ -2311,4 +2311,4 @@ Assumes "Post EQ" mode. (See Wiki for full setup instructions.)</description>
         </output>
       </outputs>
    </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

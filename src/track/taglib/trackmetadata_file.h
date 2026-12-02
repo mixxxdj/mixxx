@@ -9,7 +9,7 @@
 
 #include <QFile>
 
-namespace mixxx {
+namespace muxxx {
 
 // Forward declaration
 class TrackMetadata;
@@ -76,4 +76,4 @@ bool readAudioPropertiesFromFile(
 
 } // namespace taglib
 
-} // namespace mixxx
+} // namespace muxxx

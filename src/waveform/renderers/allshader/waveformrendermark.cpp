@@ -63,7 +63,7 @@ class WaveformMarkNode : public rendergraph::GeometryNode {
             float yOffset,
             int labelBoxIdx,
             qreal devicePixelRatio) {
-#ifdef MIXXX_DEBUG_ASSERTIONS_ENABLED
+#ifdef MUXXX_DEBUG_ASSERTIONS_ENABLED
         const float epsilon = 1e-6f;
         auto roundToPixel = createFunctionRoundToPixel(static_cast<float>(devicePixelRatio));
         DEBUG_ASSERT(std::abs(x - roundToPixel(x)) < epsilon);
@@ -367,7 +367,7 @@ void allshader::WaveformRenderMark::update() {
 #endif
 
     const float breadth = m_pWaveformRenderer->getBreadth();
-    const int numBoxes = (splitStemTracks && slipActive) ? mixxx::kMaxSupportedStems : 1;
+    const int numBoxes = (splitStemTracks && slipActive) ? muxxx::kMaxSupportedStems : 1;
     const float boxBreadth = breadth / static_cast<float>(numBoxes);
     const float markBreadth = slipActive ? (boxBreadth / 2.f) : boxBreadth;
     const float yOffset = !m_isSlipRenderer && slipActive
@@ -747,20 +747,20 @@ void allshader::WaveformRenderMark::updateUntilMark(
                 remainingTime * remainingSamples / remainingTrackSamples);
     } else if (trackInfo->getSampleRate() > 0) {
         const double remainingFrames =
-                mixxx::audio::FramePos::fromEngineSamplePos(remainingSamples).value();
+                muxxx::audio::FramePos::fromEngineSamplePos(remainingSamples).value();
         m_timeUntilMark = std::max(
                 0.0, remainingFrames / trackInfo->getSampleRate());
     }
 
-    mixxx::BeatsPointer trackBeats = trackInfo->getBeats();
+    muxxx::BeatsPointer trackBeats = trackInfo->getBeats();
     if (!trackBeats) {
         return;
     }
 
     auto itA = trackBeats->iteratorFrom(
-            mixxx::audio::FramePos::fromEngineSamplePos(playPosition));
+            muxxx::audio::FramePos::fromEngineSamplePos(playPosition));
     auto itB = trackBeats->iteratorFrom(
-            mixxx::audio::FramePos::fromEngineSamplePos(nextMarkPosition));
+            muxxx::audio::FramePos::fromEngineSamplePos(nextMarkPosition));
 
     // itB is the beat at or after the nextMarkPosition.
     if (itB->toEngineSamplePos() > nextMarkPosition) {

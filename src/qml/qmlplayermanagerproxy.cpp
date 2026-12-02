@@ -14,7 +14,7 @@
 #include "util/fileinfo.h"
 #include "util/sandbox.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlPlayerManagerProxy::QmlPlayerManagerProxy(
@@ -55,7 +55,7 @@ QmlPlayerProxy* QmlPlayerManagerProxy::getPlayer(const QString& group) {
             this,
             [this, group](TrackPointer track,
 #ifdef __STEM__
-                    mixxx::StemChannelSelection stemSelection,
+                    muxxx::StemChannelSelection stemSelection,
 #endif
                     bool play) {
                 loadTrackToPlayer(track, group,
@@ -94,7 +94,7 @@ void QmlPlayerManagerProxy::loadLocationUrlToDeck(
                    << "is not a local file!";
         return;
     }
-    mixxx::FileInfo fileInfo(locationUrl.toLocalFile());
+    muxxx::FileInfo fileInfo(locationUrl.toLocalFile());
     Sandbox::createSecurityToken(&fileInfo);
     m_pPlayerManager->slotLoadToDeck(fileInfo.location(), deck);
 }
@@ -107,7 +107,7 @@ void QmlPlayerManagerProxy::loadLocationToPlayer(
 void QmlPlayerManagerProxy::loadTrackToPlayer(TrackPointer track,
         const QString& group,
 #ifdef __STEM__
-        mixxx::StemChannelSelection stemSelection,
+        muxxx::StemChannelSelection stemSelection,
 #endif
         bool play) {
     m_pPlayerManager->slotLoadTrackToPlayer(track, group,
@@ -134,7 +134,7 @@ QUrl QmlPlayerManagerProxy::initialTrackDirectoryUrl() const {
     const UserSettingsPointer pConfig = QmlConfigProxy::get();
     return pConfig
             ? QUrl::fromLocalFile(pConfig->getValueString(
-                      mixxx::library::prefs::kLegacyDirectoryConfigKey))
+                      muxxx::library::prefs::kLegacyDirectoryConfigKey))
             : QUrl();
 }
 
@@ -154,4 +154,4 @@ QmlPlayerManagerProxy* QmlPlayerManagerProxy::create(QQmlEngine* pQmlEngine, QJS
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

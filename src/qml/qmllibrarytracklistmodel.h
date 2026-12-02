@@ -6,14 +6,14 @@
 #include "qml/qmllibrarytracklistcolumn.h"
 #include "qml/qmltrackproxy.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlLibraryTrackListModel : public QIdentityProxyModel {
     Q_OBJECT
     QML_NAMED_ELEMENT(LibraryTrackListModel)
-    Q_PROPERTY(QQmlListProperty<mixxx::qml::QmlLibraryTrackListColumn> columns READ columns FINAL)
-    QML_UNCREATABLE("Only accessible via Mixxx.Library")
+    Q_PROPERTY(QQmlListProperty<muxxx::qml::QmlLibraryTrackListColumn> columns READ columns FINAL)
+    QML_UNCREATABLE("Only accessible via Muxxx.Library")
 
   public:
     enum Roles {
@@ -55,7 +55,7 @@ class QmlLibraryTrackListModel : public QIdentityProxyModel {
             QObject* pParent = nullptr);
     ~QmlLibraryTrackListModel() = default;
 
-    QQmlListProperty<mixxx::qml::QmlLibraryTrackListColumn> columns() {
+    QQmlListProperty<muxxx::qml::QmlLibraryTrackListColumn> columns() {
         return {this,
                 &m_columns,
                 parent_qlist_append,
@@ -67,7 +67,7 @@ class QmlLibraryTrackListModel : public QIdentityProxyModel {
     QVariant data(const QModelIndex& index, int role) const override;
     int columnCount(const QModelIndex& index = QModelIndex()) const override;
     Q_INVOKABLE QUrl getUrl(int row) const;
-    Q_INVOKABLE mixxx::qml::QmlTrackProxy* getTrack(int row) const;
+    Q_INVOKABLE muxxx::qml::QmlTrackProxy* getTrack(int row) const;
     Q_INVOKABLE TrackModel::Capabilities getCapabilities() const;
     Q_INVOKABLE bool hasCapabilities(TrackModel::Capabilities caps) const;
     Q_INVOKABLE void search(const QString& searchText);
@@ -107,6 +107,6 @@ class QmlLibraryTrackListModel : public QIdentityProxyModel {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_METATYPE(mixxx::qml::QmlLibraryTrackListModel*)
+Q_DECLARE_METATYPE(muxxx::qml::QmlLibraryTrackListModel*)

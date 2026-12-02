@@ -5,7 +5,7 @@
 #include "util/db/dbconnectionpool.h"
 
 
-namespace mixxx {
+namespace muxxx {
 
 // Dynamically provides thread-local database connections from
 // the pool.
@@ -37,4 +37,4 @@ class DbConnectionPooled final {
     DbConnectionPoolPtr m_pDbConnectionPool;
 };
 
-} // namespace mixxx
+} // namespace muxxx

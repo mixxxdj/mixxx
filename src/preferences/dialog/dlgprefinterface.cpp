@@ -23,8 +23,8 @@
 #include "util/widgethelper.h"
 #include "waveform/waveformwidgetfactory.h"
 
-using mixxx::skin::SkinManifest;
-using mixxx::skin::SkinPointer;
+using muxxx::skin::SkinManifest;
+using muxxx::skin::SkinPointer;
 
 namespace {
 
@@ -41,7 +41,7 @@ const QString kMultiSamplingKey = QStringLiteral("multi_sampling");
 const QString kForceHardwareAccelerationKey = QStringLiteral("force_hardware_acceleration");
 const QString kHideMenuBarKey = QStringLiteral("hide_menubar");
 
-// TODO move these to a common *_defs.h file, some are also used by e.g. MixxxMainWindow
+// TODO move these to a common *_defs.h file, some are also used by e.g. MuxxxMainWindow
 const bool kStartInFullscreenDefault = false;
 const bool kHideMenuBarDefault = true;
 
@@ -49,8 +49,8 @@ const bool kHideMenuBarDefault = true;
 
 DlgPrefInterface::DlgPrefInterface(
         QWidget* parent,
-        std::shared_ptr<mixxx::ScreensaverManager> pScreensaverManager,
-        std::shared_ptr<mixxx::skin::SkinLoader> pSkinLoader,
+        std::shared_ptr<muxxx::ScreensaverManager> pScreensaverManager,
+        std::shared_ptr<muxxx::skin::SkinLoader> pSkinLoader,
         UserSettingsPointer pConfig)
         : DlgPreferencePage(parent),
           m_pConfig(pConfig),
@@ -74,17 +74,17 @@ DlgPrefInterface::DlgPrefInterface(
         qWarning() << "Translations directory does not exist" << translationsDir.absolutePath();
     }
 
-    QStringList fileNames = translationsDir.entryList(QStringList("mixxx_*.qm"));
+    QStringList fileNames = translationsDir.entryList(QStringList("muxxx_*.qm"));
     // Add source language as a fake value
-    DEBUG_ASSERT(!fileNames.contains(QStringLiteral("mixxx_en_US.qm")));
-    fileNames.push_back(QStringLiteral("mixxx_en_US.qm"));
+    DEBUG_ASSERT(!fileNames.contains(QStringLiteral("muxxx_en_US.qm")));
+    fileNames.push_back(QStringLiteral("muxxx_en_US.qm"));
 
     for (const auto& fileName : std::as_const(fileNames)) {
         // Extract locale name from file name
         QString localeName = fileName;
         // Strip prefix
-        DEBUG_ASSERT(localeName.startsWith(QStringLiteral("mixxx_")));
-        localeName.remove(0, QStringLiteral("mixxx_").length());
+        DEBUG_ASSERT(localeName.startsWith(QStringLiteral("muxxx_")));
+        localeName.remove(0, QStringLiteral("muxxx_").length());
         // Strip file extension
         localeName.truncate(localeName.lastIndexOf('.'));
         // Convert to QLocale name format. Unfortunately the translation files
@@ -154,33 +154,33 @@ DlgPrefInterface::DlgPrefInterface(
     // Screensaver mode
     comboBoxScreensaver->clear();
     comboBoxScreensaver->addItem(tr("Allow screensaver to run"),
-            QVariant::fromValue(mixxx::preferences::ScreenSaver::Off));
+            QVariant::fromValue(muxxx::preferences::ScreenSaver::Off));
     comboBoxScreensaver->addItem(tr("Prevent screensaver from running"),
-            QVariant::fromValue((mixxx::preferences::ScreenSaver::On)));
+            QVariant::fromValue((muxxx::preferences::ScreenSaver::On)));
     comboBoxScreensaver->addItem(tr("Prevent screensaver while playing"),
-            QVariant::fromValue(mixxx::preferences::ScreenSaver::OnPlay));
+            QVariant::fromValue(muxxx::preferences::ScreenSaver::OnPlay));
 
     comboBoxScreensaver->setCurrentIndex(comboBoxScreensaver->findData(
             QVariant::fromValue(m_pScreensaverManager->status())));
 
     // Multi-Sampling
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (CmdlineArgs::Instance().isQml()) {
         multiSamplingComboBox->clear();
         multiSamplingComboBox->addItem(tr("Disabled"),
-                QVariant::fromValue(mixxx::preferences::MultiSamplingMode::Disabled));
+                QVariant::fromValue(muxxx::preferences::MultiSamplingMode::Disabled));
         multiSamplingComboBox->addItem(tr("2x MSAA"),
-                QVariant::fromValue(mixxx::preferences::MultiSamplingMode::Two));
+                QVariant::fromValue(muxxx::preferences::MultiSamplingMode::Two));
         multiSamplingComboBox->addItem(tr("4x MSAA"),
-                QVariant::fromValue(mixxx::preferences::MultiSamplingMode::Four));
+                QVariant::fromValue(muxxx::preferences::MultiSamplingMode::Four));
         multiSamplingComboBox->addItem(tr("8x MSAA"),
-                QVariant::fromValue(mixxx::preferences::MultiSamplingMode::Eight));
+                QVariant::fromValue(muxxx::preferences::MultiSamplingMode::Eight));
         multiSamplingComboBox->addItem(tr("16x MSAA"),
-                QVariant::fromValue(mixxx::preferences::MultiSamplingMode::Sixteen));
+                QVariant::fromValue(muxxx::preferences::MultiSamplingMode::Sixteen));
 
-        m_multiSampling = m_pConfig->getValue<mixxx::preferences::MultiSamplingMode>(
+        m_multiSampling = m_pConfig->getValue<muxxx::preferences::MultiSamplingMode>(
                 ConfigKey(kPreferencesGroup, kMultiSamplingKey),
-                mixxx::preferences::MultiSamplingMode::Four);
+                muxxx::preferences::MultiSamplingMode::Four);
         m_forceHardwareAcceleration = m_pConfig->getValue<bool>(
                 ConfigKey(kPreferencesGroup, kForceHardwareAccelerationKey),
                 false);
@@ -191,14 +191,14 @@ DlgPrefInterface::DlgPrefInterface(
         } else {
             multiSamplingComboBox->setCurrentIndex(0); // Disabled
             m_pConfig->setValue(ConfigKey(kPreferencesGroup, kMultiSamplingKey),
-                    mixxx::preferences::MultiSamplingMode::Disabled);
+                    muxxx::preferences::MultiSamplingMode::Disabled);
         }
         checkBoxForceHardwareAcceleration->setChecked(m_forceHardwareAcceleration);
     } else
 #endif
     {
-#ifdef MIXXX_USE_QML
-        m_multiSampling = mixxx::preferences::MultiSamplingMode::Disabled;
+#ifdef MUXXX_USE_QML
+        m_multiSampling = muxxx::preferences::MultiSamplingMode::Disabled;
         m_forceHardwareAcceleration = false;
 #endif
         multiSamplingLabel->hide();
@@ -221,7 +221,7 @@ DlgPrefInterface::DlgPrefInterface(
 }
 
 QScreen* DlgPrefInterface::getScreen() const {
-    QScreen* pScreen = mixxx::widgethelper::getScreenForWidgetOrApplication(*this);
+    QScreen* pScreen = muxxx::widgethelper::getScreenForWidgetOrApplication(*this);
     DEBUG_ASSERT(pScreen);
     return pScreen;
 }
@@ -289,7 +289,7 @@ void DlgPrefInterface::slotUpdateSkins() {
     QIcon systemSkinIcon;
     if (ComboBoxSkinconf->count() > 0) {
         ComboBoxSkinconf->insertSeparator(index);
-        systemSkinIcon = QIcon(iconsPath.filePath("ic_mixxx_symbolic.svg"));
+        systemSkinIcon = QIcon(iconsPath.filePath("ic_muxxx_symbolic.svg"));
         index++;
     }
 
@@ -367,7 +367,7 @@ void DlgPrefInterface::slotUpdate() {
     m_localeOnUpdate = m_pConfig->getValue(ConfigKey(kConfigGroup, kLocaleKey));
     ComboBoxLocale->setCurrentIndex(ComboBoxLocale->findData(m_localeOnUpdate));
 
-    // The spinbox shows a percentage but Mixxx stores a multiplication factor
+    // The spinbox shows a percentage but Muxxx stores a multiplication factor
     // with 1.00 as no scaling, so multiply the stored value by 100.
     m_dScaleFactor = m_pConfig->getValue(
             ConfigKey(kConfigGroup, kScaleFactorKey), m_dScaleFactor);
@@ -410,12 +410,12 @@ void DlgPrefInterface::slotResetToDefaults() {
 
     // Inhibit the screensaver
     comboBoxScreensaver->setCurrentIndex(comboBoxScreensaver->findData(
-            QVariant::fromValue(mixxx::preferences::ScreenSaver::On)));
+            QVariant::fromValue(muxxx::preferences::ScreenSaver::On)));
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     multiSamplingComboBox->setCurrentIndex(
             multiSamplingComboBox->findData(QVariant::fromValue(
-                    mixxx::preferences::MultiSamplingMode::Four))); // 4x MSAA
+                    muxxx::preferences::MultiSamplingMode::Four))); // 4x MSAA
     checkBoxForceHardwareAcceleration->setChecked(
             false);
 #endif
@@ -430,28 +430,28 @@ void DlgPrefInterface::slotResetToDefaults() {
 }
 
 void DlgPrefInterface::slotSetTooltips() {
-    m_tooltipMode = mixxx::preferences::Tooltips::On;
+    m_tooltipMode = muxxx::preferences::Tooltips::On;
     if (radioButtonTooltipsOff->isChecked()) {
-        m_tooltipMode = mixxx::preferences::Tooltips::Off;
+        m_tooltipMode = muxxx::preferences::Tooltips::Off;
     } else if (radioButtonTooltipsLibrary->isChecked()) {
-        m_tooltipMode = mixxx::preferences::Tooltips::OnlyInLibrary;
+        m_tooltipMode = muxxx::preferences::Tooltips::OnlyInLibrary;
     } else if (radioButtonTooltipsOnlyKbdShortcuts->isChecked()) {
-        m_tooltipMode = mixxx::preferences::Tooltips::OnlyKbdShortcuts;
+        m_tooltipMode = muxxx::preferences::Tooltips::OnlyKbdShortcuts;
     }
 }
 
 void DlgPrefInterface::notifyRebootNecessary() {
-    // make the fact that you have to restart mixxx more obvious
+    // make the fact that you have to restart muxxx more obvious
     QMessageBox::information(this,
             tr("Information"),
-            tr("Mixxx must be restarted before the new locale, scaling or multi-sampling "
+            tr("Muxxx must be restarted before the new locale, scaling or multi-sampling "
                "settings will take effect."));
 }
 
 void DlgPrefInterface::notifyExperimentalQmlSkinRestartNecessary() {
     QMessageBox::information(this,
             tr("Information"),
-            tr("Mixxx must be restarted with the --developer command line option "
+            tr("Muxxx must be restarted with the --developer command line option "
                "to use the experimental LateNight QML skin."));
 }
 
@@ -546,17 +546,17 @@ void DlgPrefInterface::slotApply() {
 
     // screensaver mode update
     const auto screensaverComboBoxState =
-            comboBoxScreensaver->currentData().value<mixxx::preferences::ScreenSaver>();
+            comboBoxScreensaver->currentData().value<muxxx::preferences::ScreenSaver>();
     const auto screensaverConfiguredState = m_pScreensaverManager->status();
     if (screensaverComboBoxState != screensaverConfiguredState) {
         m_pScreensaverManager->setStatus(screensaverComboBoxState);
     }
 
-#ifdef MIXXX_USE_QML
-    mixxx::preferences::MultiSamplingMode multiSampling =
+#ifdef MUXXX_USE_QML
+    muxxx::preferences::MultiSamplingMode multiSampling =
             multiSamplingComboBox->currentData()
-                    .value<mixxx::preferences::MultiSamplingMode>();
-    m_pConfig->setValue<mixxx::preferences::MultiSamplingMode>(
+                    .value<muxxx::preferences::MultiSamplingMode>();
+    m_pConfig->setValue<muxxx::preferences::MultiSamplingMode>(
             ConfigKey(kPreferencesGroup, kMultiSamplingKey), multiSampling);
     bool forceHardwareAcceleration = checkBoxForceHardwareAcceleration->isChecked();
     if (m_pConfig->exists(
@@ -569,7 +569,7 @@ void DlgPrefInterface::slotApply() {
 #endif
 
     if (locale != m_localeOnUpdate || scaleFactor != m_dScaleFactor
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
             || multiSampling != m_multiSampling ||
             forceHardwareAcceleration != m_forceHardwareAcceleration
 #endif
@@ -578,7 +578,7 @@ void DlgPrefInterface::slotApply() {
         // hack to prevent showing the notification when pressing "Okay" after "Apply"
         m_localeOnUpdate = locale;
         m_dScaleFactor = scaleFactor;
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
         m_multiSampling = multiSampling;
         m_forceHardwareAcceleration = forceHardwareAcceleration;
 #endif
@@ -588,15 +588,15 @@ void DlgPrefInterface::slotApply() {
     if (m_pSkin &&
             (m_pSkin->name() != m_skinNameOnUpdate ||
                     m_colorScheme != m_colorSchemeOnUpdate)) {
-        if (m_pSkin->type() == mixxx::skin::SkinType::QML) {
+        if (m_pSkin->type() == muxxx::skin::SkinType::QML) {
             if (m_pSkin->name() != m_skinNameOnUpdate) {
                 notifyExperimentalQmlSkinRestartNecessary();
                 m_skinNameOnUpdate = m_pSkin->name();
                 m_colorSchemeOnUpdate = m_colorScheme;
                 return;
             } else {
-                if (mixxx::qml::QmlConfigProxyBase::s_pInstance) {
-                    mixxx::qml::QmlConfigProxyBase::s_pInstance->setConfigScheme(m_colorScheme);
+                if (muxxx::qml::QmlConfigProxyBase::s_pInstance) {
+                    muxxx::qml::QmlConfigProxyBase::s_pInstance->setConfigScheme(m_colorScheme);
                 }
                 m_colorSchemeOnUpdate = m_colorScheme;
             }
@@ -616,24 +616,24 @@ void DlgPrefInterface::slotApply() {
 }
 
 void DlgPrefInterface::loadTooltipPreferenceFromConfig() {
-    const auto tooltipMode = m_pConfig->getValue<mixxx::preferences::Tooltips>(
+    const auto tooltipMode = m_pConfig->getValue<muxxx::preferences::Tooltips>(
             ConfigKey(kControlsGroup, kTooltipsKey),
 #ifdef Q_OS_IOS
-            mixxx::preferences::Tooltips::Off);
+            muxxx::preferences::Tooltips::Off);
 #else
-            mixxx::preferences::Tooltips::On);
+            muxxx::preferences::Tooltips::On);
 #endif
     switch (tooltipMode) {
-    case mixxx::preferences::Tooltips::Off:
+    case muxxx::preferences::Tooltips::Off:
         radioButtonTooltipsOff->setChecked(true);
         break;
-    case mixxx::preferences::Tooltips::OnlyInLibrary:
+    case muxxx::preferences::Tooltips::OnlyInLibrary:
         radioButtonTooltipsLibrary->setChecked(true);
         break;
-    case mixxx::preferences::Tooltips::OnlyKbdShortcuts:
+    case muxxx::preferences::Tooltips::OnlyKbdShortcuts:
         radioButtonTooltipsOnlyKbdShortcuts->setChecked(true);
         break;
-    case mixxx::preferences::Tooltips::On:
+    case muxxx::preferences::Tooltips::On:
     default:
         radioButtonTooltipsLibraryAndSkin->setChecked(true);
         break;

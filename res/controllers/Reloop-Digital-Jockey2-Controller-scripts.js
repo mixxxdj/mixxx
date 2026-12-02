@@ -2,7 +2,7 @@
 /*      Reloop Digital Jockey 2 controller script v 1.0         */
 /*          Copyright (C) 2010, Tobias Rafreider  		*/
 /*      but feel free to tweak this to your heart's content!    */
-/*      For Mixxx version 1.8.x                                 */
+/*      For Muxxx version 1.8.x                                 */
 /****************************************************************/
 
 function DigitalJockey2Controller() {}
@@ -663,7 +663,7 @@ DigitalJockey2Controller.SelectNextTrack_or_prevTrack = function (channel, contr
 
 }
 /*
- * Toggles LED status light on/off if you press kill buttons through Mixxx
+ * Toggles LED status light on/off if you press kill buttons through Muxxx
  */
 DigitalJockey2Controller.OnFilterHigh_KillButton2 = function (value){
 	if(value == 1)

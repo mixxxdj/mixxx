@@ -56,7 +56,7 @@ CmdlineArgs::CmdlineArgs()
           m_controllerAbortOnWarning(false),
           m_developer(false),
           m_stats(false),
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
           m_qml(false),
 #endif
           m_safeMode(false),
@@ -67,13 +67,13 @@ CmdlineArgs::CmdlineArgs()
           m_scaleFactor(1.0),
           m_useColors(calcUseColorsAuto()),
           m_parseForUserFeedbackRequired(false),
-          m_logLevel(mixxx::kLogLevelDefault),
-          m_logFlushLevel(mixxx::kLogFlushLevelDefault),
-          m_logMaxFileSize(mixxx::kLogMaxFileSizeDefault),
-// We are not ready to switch to XDG folders under Linux, so keeping $HOME/.mixxx as preferences folder. see #8090
+          m_logLevel(muxxx::kLogLevelDefault),
+          m_logFlushLevel(muxxx::kLogFlushLevelDefault),
+          m_logMaxFileSize(muxxx::kLogMaxFileSizeDefault),
+// We are not ready to switch to XDG folders under Linux, so keeping $HOME/.muxxx as preferences folder. see #8090
 #if defined(__LINUX__) || defined(__BSD__)
-#ifdef MIXXX_SETTINGS_PATH
-          m_settingsPath(QDir::homePath().append("/").append(MIXXX_SETTINGS_PATH))
+#ifdef MUXXX_SETTINGS_PATH
+          m_settingsPath(QDir::homePath().append("/").append(MUXXX_SETTINGS_PATH))
 #else
 #error "We are not ready to switch to XDG folders under Linux"
 #endif
@@ -82,17 +82,17 @@ CmdlineArgs::CmdlineArgs()
           // documents directory rather than the default app data directory. Specifically
           // we use
           //
-          //     <sandbox home>/Documents/Library/Application Support/Mixxx
+          //     <sandbox home>/Documents/Library/Application Support/Muxxx
           //
           // instead of the default (and hidden)
           //
-          //     <sandbox home>/Library/Application Support/Mixxx
+          //     <sandbox home>/Library/Application Support/Muxxx
           //
-          // This lets the user back up their mixxxdb, add custom controller mappings,
+          // This lets the user back up their muxxxdb, add custom controller mappings,
           // potentially diagnose issues by accessing logs etc. via the native iOS files app.
           m_settingsPath(
                   QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)
-                          .append("/Library/Application Support/Mixxx"))
+                          .append("/Library/Application Support/Muxxx"))
 #else
 
           // TODO(XXX) Trailing slash not needed anymore as we switches from String::append
@@ -107,17 +107,17 @@ CmdlineArgs::CmdlineArgs()
 namespace {
 bool parseLogLevel(
         const QString& logLevel,
-        mixxx::LogLevel* pLogLevel) {
+        muxxx::LogLevel* pLogLevel) {
     if (logLevel.compare(QLatin1String("trace"), Qt::CaseInsensitive) == 0) {
-        *pLogLevel = mixxx::LogLevel::Trace;
+        *pLogLevel = muxxx::LogLevel::Trace;
     } else if (logLevel.compare(QLatin1String("debug"), Qt::CaseInsensitive) == 0) {
-        *pLogLevel = mixxx::LogLevel::Debug;
+        *pLogLevel = muxxx::LogLevel::Debug;
     } else if (logLevel.compare(QLatin1String("info"), Qt::CaseInsensitive) == 0) {
-        *pLogLevel = mixxx::LogLevel::Info;
+        *pLogLevel = muxxx::LogLevel::Info;
     } else if (logLevel.compare(QLatin1String("warning"), Qt::CaseInsensitive) == 0) {
-        *pLogLevel = mixxx::LogLevel::Warning;
+        *pLogLevel = muxxx::LogLevel::Warning;
     } else if (logLevel.compare(QLatin1String("critical"), Qt::CaseInsensitive) == 0) {
-        *pLogLevel = mixxx::LogLevel::Critical;
+        *pLogLevel = muxxx::LogLevel::Critical;
     } else {
         return false;
     }
@@ -130,7 +130,7 @@ bool CmdlineArgs::parse(int argc, char** argv) {
     // The QCoreApplication is initialized.
     DEBUG_ASSERT(!QCoreApplication::instance());
     if (argc == 1) {
-        // Mixxx was run with the binary name only, nothing to do
+        // Muxxx was run with the binary name only, nothing to do
         return true;
     }
     QStringList arguments;
@@ -165,15 +165,15 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
     if (forUserFeedback) {
         parser.setApplicationDescription(
                 QCoreApplication::translate("CmdlineArgs",
-                        "Mixxx is an open source DJ software. For more "
+                        "Muxxx is an open source DJ software. For more "
                         "information, see: ") +
-                MIXXX_MANUAL_COMMANDLINEOPTIONS_URL);
+                MUXXX_MANUAL_COMMANDLINEOPTIONS_URL);
     }
     // add options
     const QCommandLineOption fullScreen(
             QStringList({QStringLiteral("f"), QStringLiteral("full-screen")}),
             forUserFeedback ? QCoreApplication::translate(
-                                      "CmdlineArgs", "Starts Mixxx in full-screen mode")
+                                      "CmdlineArgs", "Starts Muxxx in full-screen mode")
                             : QString());
     QCommandLineOption fullScreenDeprecated(QStringLiteral("fullScreen"));
     fullScreenDeprecated.setFlags(QCommandLineOption::HiddenFromHelp);
@@ -190,20 +190,20 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
 
     const QCommandLineOption startAutoDJ(QStringLiteral("start-autodj"),
             forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
-                                      "Starts Auto DJ when Mixxx is launched.")
+                                      "Starts Auto DJ when Muxxx is launched.")
                             : QString());
     parser.addOption(startAutoDJ);
 
     const QCommandLineOption rescanLibrary(QStringLiteral("rescan-library"),
             forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
-                                      "Rescans the library when Mixxx is launched.")
+                                      "Rescans the library when Muxxx is launched.")
                             : QString());
     parser.addOption(rescanLibrary);
 
     // An option with a value
     const QCommandLineOption settingsPath(QStringLiteral("settings-path"),
             forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
-                                      "Top-level directory where Mixxx should look for settings. "
+                                      "Top-level directory where Muxxx should look for settings. "
                                       "Default is: ") +
                             QDir::toNativeSeparators(getSettingsPath())
                             : QString(),
@@ -217,7 +217,7 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
 
     QCommandLineOption resourcePath(QStringLiteral("resource-path"),
             forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
-                                      "Top-level directory where Mixxx should look for its "
+                                      "Top-level directory where Muxxx should look for its "
                                       "resource files such as MIDI mappings, overriding the "
                                       "default installation location.")
                             : QString(),
@@ -255,7 +255,7 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
 
     const QCommandLineOption controllerDebug(QStringLiteral("controller-debug"),
             forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
-                                      "Causes Mixxx to display/log all of the controller data it "
+                                      "Causes Muxxx to display/log all of the controller data it "
                                       "receives and script functions it loads")
                             : QString());
     QCommandLineOption controllerDebugDeprecated(
@@ -289,11 +289,11 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
                             : QString());
     parser.addOption(stats);
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     const QCommandLineOption qml(QStringLiteral("new-ui"),
             forUserFeedback
                     ? QCoreApplication::translate("CmdlineArgs",
-                              "Loads the highly unstable 3.0 Mixxx interface, "
+                              "Loads the highly unstable 3.0 Muxxx interface, "
                               "based on QML. You need to use a new setting "
                               "profile, or run with "
                               "'allow-dangerous-data-corruption-risk' to use "
@@ -309,7 +309,7 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
             QStringLiteral("allow-dangerous-data-corruption-risk"),
             forUserFeedback
                     ? QCoreApplication::translate("CmdlineArgs",
-                              "Force Mixxx to load an unstable version with an "
+                              "Force Muxxx to load an unstable version with an "
                               "existing user profile from a stable version")
                     : QString());
     parser.addOption(awareOfRisk);
@@ -317,7 +317,7 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
     const QCommandLineOption safeMode(QStringLiteral("safe-mode"),
             forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
                                       "Enables safe-mode. Disables OpenGL waveforms, and "
-                                      "spinning vinyl widgets. Try this option if Mixxx is "
+                                      "spinning vinyl widgets. Try this option if Muxxx is "
                                       "crashing on startup.")
                             : QString());
     QCommandLineOption safeModeDeprecated(QStringLiteral("safeMode"), safeMode.description());
@@ -352,7 +352,7 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
     const QCommandLineOption logFlushLevel(QStringLiteral("log-flush-level"),
             forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
                                       "Sets the the logging level at which the log buffer is "
-                                      "flushed to mixxx.log. <level> is one of the values defined "
+                                      "flushed to muxxx.log. <level> is one of the values defined "
                                       "at --log-level above.")
                             : QString(),
             QStringLiteral("level"));
@@ -366,7 +366,7 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
     const QCommandLineOption logMaxFileSize(QStringLiteral("log-max-file-size"),
             forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
                                       "Sets the maximum file size of the "
-                                      "mixxx.log file in bytes. "
+                                      "muxxx.log file in bytes. "
                                       "Use -1 for unlimited. The default is "
                                       "100 MB as 1e5 or 100000000.")
                             : QString(),
@@ -377,7 +377,7 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
 
     QCommandLineOption debugAssertBreak(QStringLiteral("debug-assert-break"),
             forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
-                                      "Breaks (SIGINT) Mixxx, if a DEBUG_ASSERT evaluates to "
+                                      "Breaks (SIGINT) Muxxx, if a DEBUG_ASSERT evaluates to "
                                       "false. Under a debugger you can continue afterwards.")
                             : QString());
     QCommandLineOption debugAssertBreakDeprecated(
@@ -476,7 +476,7 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
     m_controllerAbortOnWarning = parser.isSet(controllerAbortOnWarning);
     m_developer = parser.isSet(developer);
     m_stats = parser.isSet(stats);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     m_qml = parser.isSet(qml);
     if (parser.isSet(qmlDeprecated)) {
         m_qml |= true;
@@ -493,31 +493,31 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
     if (parser.isSet(logLevel)) {
         if (!parseLogLevel(parser.value(logLevel), &m_logLevel)) {
             fputs("\nlog-level wasn't 'trace', 'debug', 'info', 'warning', or 'critical'!\n"
-                  "Mixxx will only print warnings and critical messages to the console.\n",
+                  "Muxxx will only print warnings and critical messages to the console.\n",
                     stdout);
         }
     } else if (parser.isSet(logLevelDeprecated)) {
         if (!parseLogLevel(parser.value(logLevelDeprecated), &m_logLevel)) {
             fputs("\nlogLevel wasn't 'trace', 'debug', 'info', 'warning', or 'critical'!\n"
-                  "Mixxx will only print warnings and critical messages to the console.\n",
+                  "Muxxx will only print warnings and critical messages to the console.\n",
                     stdout);
         }
     } else {
         if (m_developer) {
-            m_logLevel = mixxx::LogLevel::Debug;
+            m_logLevel = muxxx::LogLevel::Debug;
         }
     }
 
     if (parser.isSet(logFlushLevel)) {
         if (!parseLogLevel(parser.value(logFlushLevel), &m_logFlushLevel)) {
             fputs("\nlog-flush-level wasn't 'trace', 'debug', 'info', 'warning', or 'critical'!\n"
-                  "Mixxx will only flush output after a critical message.\n",
+                  "Muxxx will only flush output after a critical message.\n",
                     stdout);
         }
     } else if (parser.isSet(logFlushLevelDeprecated)) {
         if (!parseLogLevel(parser.value(logFlushLevelDeprecated), &m_logFlushLevel)) {
             fputs("\nlogFlushLevel wasn't 'trace', 'debug', 'info', 'warning', or 'critical'!\n"
-                  "Mixxx will only flush output after a critical message.\n",
+                  "Muxxx will only flush output after a critical message.\n",
                     stdout);
         }
     }

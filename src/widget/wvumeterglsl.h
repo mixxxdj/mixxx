@@ -18,7 +18,7 @@ class WVuMeterGLSL : public WVuMeterBase, private QOpenGLFunctions {
   private:
     OpenGLTexture2D m_textureBack;
     OpenGLTexture2D m_textureVu;
-    mixxx::TextureShader m_textureShader;
+    muxxx::TextureShader m_textureShader;
 
     void draw() override;
     void initializeGL() override;

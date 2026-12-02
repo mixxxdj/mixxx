@@ -3,7 +3,7 @@
 #include <QLocale>
 #include <QMetaEnum>
 #include <QtGlobal>
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include <QQuickWindow>
 #include <QSGRendererInterface>
 #endif
@@ -18,7 +18,7 @@
 #include "waveform/overviewtype.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "waveform/waveformwidgetfactory.h"
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include "qml/qmlconfigproxy.h"
 #endif
 
@@ -27,7 +27,7 @@ const QString kWaveformGroup(QStringLiteral("[Waveform]"));
 const ConfigKey kOverviewTypeCfgKey(kWaveformGroup,
         QStringLiteral("WaveformOverviewType"));
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 QString quickGraphicsApiName() {
     switch (QQuickWindow::graphicsApi()) {
     case QSGRendererInterface::OpenGL:
@@ -58,7 +58,7 @@ bool isQtQuickWaveformRenderActive() {
 } // namespace
 
 // for OverviewType
-using namespace mixxx;
+using namespace muxxx;
 
 DlgPrefWaveform::DlgPrefWaveform(
         QWidget* pParent,
@@ -70,7 +70,7 @@ DlgPrefWaveform::DlgPrefWaveform(
     setupUi(this);
     frameRateAverage->setText(tr("Measuring…"));
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (isQtQuickWaveformRenderActive()) {
         // Qt Quick owns scene-graph frame scheduling, so the legacy QWidget
         // frame-rate controls do not apply to QML waveforms.
@@ -160,7 +160,7 @@ DlgPrefWaveform::DlgPrefWaveform(
     requiresGLSLLabel2->setText(requiresGLSLLabel->text());
 
     // The GUI is not fully setup so connecting signals before calling
-    // slotUpdate can generate rebootMixxxView calls.
+    // slotUpdate can generate rebootMuxxxView calls.
     // TODO(XXX): Improve this awkwardness.
     slotUpdate();
 
@@ -346,7 +346,7 @@ void DlgPrefWaveform::slotSetWaveformOptions(
 void DlgPrefWaveform::slotUpdate() {
     auto* pFactory = WaveformWidgetFactory::instance();
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (isQtQuickWaveformRenderActive()) {
         // The QML settings page writes directly through QmlConfigProxy. Reload the
         // shared factory before presenting the legacy page so both preference
@@ -394,7 +394,7 @@ void DlgPrefWaveform::slotUpdate() {
 
     updateWaveformAcceleration(type);
     updateWaveformTypeOptions(useWaveform);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (isQtQuickWaveformRenderActive()) {
         // The scene-graph renderer currently ignores the legacy textured/high
         // detail option. Keep the control visible for parity, but make its
@@ -576,9 +576,9 @@ void DlgPrefWaveform::slotResetToDefaults() {
 }
 
 void DlgPrefWaveform::notifyQmlWaveformSettingsChanged() {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (isQtQuickWaveformRenderActive()) {
-        mixxx::qml::QmlConfigProxy::notifyWaveformSettingsChanged();
+        muxxx::qml::QmlConfigProxy::notifyWaveformSettingsChanged();
     }
 #endif
 }
@@ -657,7 +657,7 @@ void DlgPrefWaveform::updateWaveformAcceleration(WaveformWidgetType::Type type) 
 
     useAccelerationCheckBox->blockSignals(true);
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (isQtQuickWaveformRenderActive()) {
         useAccelerationCheckBox->setChecked(type != WaveformWidgetType::Empty);
         useAccelerationCheckBox->setEnabled(false);
@@ -684,11 +684,11 @@ void DlgPrefWaveform::updateWaveformTypeOptions(bool useWaveform) {
     splitLeftRightCheckBox->blockSignals(true);
     highDetailCheckBox->blockSignals(true);
 
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     auto* pFactory = WaveformWidgetFactory::instance();
 
     auto type = static_cast<WaveformWidgetType::Type>(waveformTypeComboBox->currentData().toInt());
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     const bool qmlMode = isQtQuickWaveformRenderActive();
 #else
     constexpr bool qmlMode = false;
@@ -725,7 +725,7 @@ void DlgPrefWaveform::updateWaveformTypeOptions(bool useWaveform) {
 }
 
 void DlgPrefWaveform::updateEnableUntilMark() {
-#ifndef MIXXX_USE_QOPENGL
+#ifndef MUXXX_USE_QOPENGL
     const bool enabled = false;
 #else
     auto* pFactory = WaveformWidgetFactory::instance();
@@ -763,7 +763,7 @@ void DlgPrefWaveform::updateWaveformGeneralOptionsEnabled() {
 }
 
 void DlgPrefWaveform::updateStemOptionsEnabled() {
-#if defined(MIXXX_USE_QOPENGL) && defined(__STEM__)
+#if defined(MUXXX_USE_QOPENGL) && defined(__STEM__)
     auto* pFactory = WaveformWidgetFactory::instance();
     const bool stemsSupported =
             pFactory->widgetTypeSupportsStems() &&
@@ -879,7 +879,7 @@ void DlgPrefWaveform::slotWaveformMeasured(float frameRate, int droppedFrames) {
 
 void DlgPrefWaveform::slotClearCachedWaveforms() {
     AnalysisDao analysisDao(m_pConfig);
-    QSqlDatabase dbConnection = mixxx::DbConnectionPooled(m_pLibrary->dbConnectionPool());
+    QSqlDatabase dbConnection = muxxx::DbConnectionPooled(m_pLibrary->dbConnectionPool());
     analysisDao.deleteAnalysesByType(dbConnection, AnalysisDao::TYPE_WAVEFORM);
     analysisDao.deleteAnalysesByType(dbConnection, AnalysisDao::TYPE_WAVESUMMARY);
     calculateCachedWaveformDiskUsage();
@@ -951,7 +951,7 @@ void DlgPrefWaveform::slotStemDisplayMode(int index) {
 
 void DlgPrefWaveform::calculateCachedWaveformDiskUsage() {
     AnalysisDao analysisDao(m_pConfig);
-    QSqlDatabase dbConnection = mixxx::DbConnectionPooled(m_pLibrary->dbConnectionPool());
+    QSqlDatabase dbConnection = muxxx::DbConnectionPooled(m_pLibrary->dbConnectionPool());
     size_t numBytes = analysisDao.getDiskUsageInBytes(dbConnection, AnalysisDao::TYPE_WAVEFORM) +
             analysisDao.getDiskUsageInBytes(dbConnection, AnalysisDao::TYPE_WAVESUMMARY);
 

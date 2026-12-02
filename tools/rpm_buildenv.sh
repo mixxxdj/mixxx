@@ -20,10 +20,10 @@ case "$1" in
         fi
 
         # Install the build dependencies.
-        # This list is largely identical to what `dnf builddep mixxx` would
+        # This list is largely identical to what `dnf builddep muxxx` would
         # install, with the exception of replacing Qt 5 with Qt 6 (once 2.5 is
         # released, we could install `dnf-command(builddep)` and then use `dnf
-        # builddep mixxx`).
+        # builddep muxxx`).
         sudo dnf install -y \
             appstream \
             ccache \

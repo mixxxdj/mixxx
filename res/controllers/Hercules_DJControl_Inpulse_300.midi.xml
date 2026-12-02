@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<MixxxMIDIPreset mixxxVersion="2.4" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="2.4" schemaVersion="1">
 	<info>
 		<name>Hercules DJControl Inpulse 300</name>
 			<author>DJ Phatso for Hercules Technical Support</author>
@@ -9,7 +9,7 @@
 	</info>
 	<controller id="DJControl Inpulse 300">
 		<scriptfiles>
-			<file filename="lodash.mixxx.js" />
+			<file filename="lodash.muxxx.js" />
 			<file filename="midi-components-0.0.js" />
 			<file functionprefix="DJCi300" filename="Hercules-DJControl-Inpulse-300-script.js" />
 		</scriptfiles>
@@ -4440,4 +4440,4 @@
 			</output>
 		</outputs>
 	</controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

@@ -6,7 +6,7 @@
 
 // static
 QString ReverbEffect::getId() {
-    return "org.mixxx.effects.reverb";
+    return "org.muxxx.effects.reverb";
 }
 
 // static
@@ -17,7 +17,7 @@ EffectManifestPointer ReverbEffect::getManifest() {
 
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Reverb"));
-    pManifest->setAuthor("The Mixxx Team, CAPS Plugins");
+    pManifest->setAuthor("The Muxxx Team, CAPS Plugins");
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr(
             "Emulates the sound of the signal bouncing off the walls of a room"));
@@ -81,7 +81,7 @@ void ReverbEffect::processChannel(
         ReverbGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

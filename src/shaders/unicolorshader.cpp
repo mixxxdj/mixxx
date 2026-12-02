@@ -1,6 +1,6 @@
 #include "shaders/unicolorshader.h"
 
-using namespace mixxx;
+using namespace muxxx;
 
 void UnicolorShader::init() {
     QString vertexShaderCode = QStringLiteral(R"--(

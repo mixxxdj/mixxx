@@ -2,7 +2,7 @@
 //      Numark V7 control script      //
 //    CopyLeft 2012, Mike Bucceroni   //
 // ^that means do what ever you want^ //
-//       made for Mixxx 1.11.x        //
+//       made for Muxxx 1.11.x        //
 ////////////////////////////////////////
 
 function NumarkV7() {}

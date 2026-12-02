@@ -15,16 +15,16 @@ namespace {
 // Store hash values as a signed 64-bit integer. Otherwise values greater
 // than 2^63-1 would be converted into a floating point numbers while
 // losing precision!!
-inline constexpr mixxx::cache_key_signed_t dbHash(mixxx::cache_key_t hash) {
-    return mixxx::signedCacheKey(hash);
+inline constexpr muxxx::cache_key_signed_t dbHash(muxxx::cache_key_t hash) {
+    return muxxx::signedCacheKey(hash);
 }
 
 } // anonymous namespace
 
-QHash<QString, mixxx::cache_key_t> LibraryHashDAO::getDirectoryHashes() {
+QHash<QString, muxxx::cache_key_t> LibraryHashDAO::getDirectoryHashes() {
     QSqlQuery query(m_database);
     query.prepare("SELECT hash, directory_path FROM LibraryHashes");
-    QHash<QString, mixxx::cache_key_t> hashes;
+    QHash<QString, muxxx::cache_key_t> hashes;
     if (!query.exec()) {
         LOG_FAILED_QUERY(query);
     }
@@ -39,9 +39,9 @@ QHash<QString, mixxx::cache_key_t> LibraryHashDAO::getDirectoryHashes() {
     return hashes;
 }
 
-mixxx::cache_key_t LibraryHashDAO::getDirectoryHash(const QString& dirPath) {
+muxxx::cache_key_t LibraryHashDAO::getDirectoryHash(const QString& dirPath) {
     //qDebug() << "LibraryHashDAO::getDirectoryHash" << QThread::currentThread() << m_database.connectionName();
-    mixxx::cache_key_t hash = mixxx::invalidCacheKey();
+    muxxx::cache_key_t hash = muxxx::invalidCacheKey();
 
     QSqlQuery query(m_database);
     query.prepare("SELECT hash FROM LibraryHashes "
@@ -62,7 +62,7 @@ mixxx::cache_key_t LibraryHashDAO::getDirectoryHash(const QString& dirPath) {
     return hash;
 }
 
-void LibraryHashDAO::saveDirectoryHash(const QString& dirPath, mixxx::cache_key_t hash) {
+void LibraryHashDAO::saveDirectoryHash(const QString& dirPath, muxxx::cache_key_t hash) {
     //qDebug() << "LibraryHashDAO::saveDirectoryHash" << QThread::currentThread() << m_database.connectionName();
     QSqlQuery query(m_database);
     query.prepare("INSERT INTO LibraryHashes (directory_path, hash, directory_deleted) "
@@ -78,7 +78,7 @@ void LibraryHashDAO::saveDirectoryHash(const QString& dirPath, mixxx::cache_key_
 }
 
 void LibraryHashDAO::updateDirectoryHash(const QString& dirPath,
-                                         mixxx::cache_key_t newHash,
+                                         muxxx::cache_key_t newHash,
                                          int dir_deleted) {
     //qDebug() << "LibraryHashDAO::updateDirectoryHash" << QThread::currentThread() << m_database.connectionName();
     QSqlQuery query(m_database);
@@ -110,7 +110,7 @@ void LibraryHashDAO::clearDirectoryHash(const QString& dirPath) {
             "SET hash=:hash, needs_verification=1 "
             "WHERE directory_path=:directory_path");
     query.bindValue(":directory_path", dirPath);
-    query.bindValue(":hash", mixxx::invalidCacheKey());
+    query.bindValue(":hash", muxxx::invalidCacheKey());
 
     if (!query.exec()) {
         LOG_FAILED_QUERY(query) << "Clearing existing dirhash for" << dirPath << "failed.";

@@ -65,7 +65,7 @@ const QString kCrate = QStringLiteral(CLM_CRATE);
 } // namespace
 
 BansheePlaylistModel::BansheePlaylistModel(QObject* pParent, TrackCollectionManager* pTrackCollectionManager, BansheeDbConnection* pConnection)
-        : BaseSqlTableModel(pParent, pTrackCollectionManager, "mixxx.db.model.banshee_playlist"),
+        : BaseSqlTableModel(pParent, pTrackCollectionManager, "muxxx.db.model.banshee_playlist"),
           m_pConnection(pConnection),
           m_playlistId(kInvalidPlaylistId) {
     m_tempTableName = BANSHEE_TABLE + QString::number(sTableNumber.fetchAndAddAcquire(1));
@@ -260,7 +260,7 @@ TrackId BansheePlaylistModel::doGetTrackId(const TrackPointer& pTrack) const {
         for (int row = 0; row < rowCount(); ++row) {
             const QUrl rowUrl(getFieldString(index(row, 0),
                     ColumnCache::COLUMN_TRACKLOCATIONSTABLE_LOCATION));
-            if (mixxx::FileInfo::fromQUrl(rowUrl) == pTrack->getFileInfo()) {
+            if (muxxx::FileInfo::fromQUrl(rowUrl) == pTrack->getFileInfo()) {
                 return TrackId(getFieldVariant(index(row, 0), CLM_VIEW_ORDER));
             }
         }
@@ -281,7 +281,7 @@ TrackPointer BansheePlaylistModel::getTrack(const QModelIndex& index) const {
             TrackRef::fromFilePath(location),
             &track_already_in_library);
 
-    // If this track was not in the Mixxx library it is now added and will be
+    // If this track was not in the Muxxx library it is now added and will be
     // saved with the metadata from Banshee. If it was already in the library
     // then we do not touch it so that we do not over-write the user's metadata.
     if (pTrack && !track_already_in_library) {
@@ -331,7 +331,7 @@ QString BansheePlaylistModel::getTrackLocation(const QModelIndex& index) const {
     }
 
     if (url.isLocalFile()) {
-        const QString location = mixxx::FileInfo::fromQUrl(url).location();
+        const QString location = muxxx::FileInfo::fromQUrl(url).location();
         if (!location.isEmpty()) {
             return location;
         }

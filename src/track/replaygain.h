@@ -3,7 +3,7 @@
 
 #include "util/types.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // DTO for storing replay gain information.
 //
@@ -120,7 +120,7 @@ QDebug operator<<(QDebug dbg, const ReplayGain& arg) {
     return dbg << "ratio =" << arg.getRatio() << "/" << "peak =" << arg.getPeak();
 }
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_TYPEINFO(mixxx::ReplayGain, Q_MOVABLE_TYPE);
-Q_DECLARE_METATYPE(mixxx::ReplayGain)
+Q_DECLARE_TYPEINFO(muxxx::ReplayGain, Q_MOVABLE_TYPE);
+Q_DECLARE_METATYPE(muxxx::ReplayGain)

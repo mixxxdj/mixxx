@@ -121,7 +121,7 @@ class EngineFilterPan : public EngineObjectConstIn {
     int m_leftDelayFrames;
     int m_oldLeftDelayFrames;
     int m_delayFrame;
-    CSAMPLE m_buf[SIZE * mixxx::kEngineChannelOutputCount];
+    CSAMPLE m_buf[SIZE * muxxx::kEngineChannelOutputCount];
     bool m_doRamping;
     bool m_doStart;
 };

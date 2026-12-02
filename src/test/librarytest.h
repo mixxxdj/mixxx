@@ -3,15 +3,15 @@
 #include <memory>
 
 #include "control/controlobject.h"
-#include "database/mixxxdb.h"
+#include "database/muxxxdb.h"
 #include "library/trackcollection.h"
 #include "library/trackcollectionmanager.h"
-#include "test/mixxxdbtest.h"
+#include "test/muxxxdbtest.h"
 #include "test/soundsourceproviderregistration.h"
 #include "util/db/dbconnectionpooled.h"
 #include "util/db/dbconnectionpooler.h"
 
-class LibraryTest : public MixxxDbTest, SoundSourceProviderRegistration {
+class LibraryTest : public MuxxxDbTest, SoundSourceProviderRegistration {
   protected:
     LibraryTest();
     ~LibraryTest() override;

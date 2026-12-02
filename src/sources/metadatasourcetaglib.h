@@ -2,7 +2,7 @@
 
 #include "sources/metadatasource.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // Universal default implementation of IMetadataSource using TagLib.
 class MetadataSourceTagLib : public MetadataSource {
@@ -30,4 +30,4 @@ class MetadataSourceTagLib : public MetadataSource {
     taglib::FileType m_fileType;
 };
 
-} // namespace mixxx
+} // namespace muxxx

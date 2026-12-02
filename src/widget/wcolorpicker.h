@@ -28,24 +28,24 @@ class WColorPicker : public QWidget {
     explicit WColorPicker(Options options, const ColorPalette& palette, QWidget* parent = nullptr);
 
     void resetSelectedColor();
-    void setSelectedColor(const mixxx::RgbColor::optional_t& color);
+    void setSelectedColor(const muxxx::RgbColor::optional_t& color);
     void setColorPalette(const ColorPalette& palette);
 
   signals:
-    void colorPicked(const mixxx::RgbColor::optional_t& color);
+    void colorPicked(const muxxx::RgbColor::optional_t& color);
 
   private slots:
-    void slotColorPicked(const mixxx::RgbColor::optional_t& color);
+    void slotColorPicked(const muxxx::RgbColor::optional_t& color);
 
   private:
-    void setColorButtonChecked(const mixxx::RgbColor::optional_t& color, bool checked);
+    void setColorButtonChecked(const muxxx::RgbColor::optional_t& color, bool checked);
     void addColorButtons();
     void removeColorButtons();
-    void addColorButton(mixxx::RgbColor color, QGridLayout* pLayout, int row, int column);
+    void addColorButton(muxxx::RgbColor color, QGridLayout* pLayout, int row, int column);
     void addNoColorButton(QGridLayout* pLayout, int row, int column);
     void addCustomColorButton(QGridLayout* pLayout, int row, int column);
     Options m_options;
-    mixxx::RgbColor::optional_t m_selectedColor;
+    muxxx::RgbColor::optional_t m_selectedColor;
     ColorPalette m_palette;
     QPushButton* m_pNoColorButton;
     QPushButton* m_pCustomColorButton;

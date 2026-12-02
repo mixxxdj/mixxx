@@ -68,7 +68,10 @@ lib/hidapi/**/Makefile*
 # Legacy compilation artifacts that are obsolete starting with 2.3
 # TODO: Delete after 2.2 with SCons has been abandoned. Developers
 # are supposed to clean their project directory!
-src/mixxx.rc.include
-src/mixxx.res
+src/muxxx.rc.include
+src/muxxx.res
 src/test/**/*.actual
-res/qrc_mixxx.cc
+res/qrc_muxxx.cc
+
+# Agents
+.claude/

@@ -1,6 +1,6 @@
 import QtQuick 2.15
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 import '../Defines' as Defines
 import '../Defines' as Defines
@@ -30,7 +30,7 @@ Item {
 
   //--------------------------------------------------------------------------------------------------------------------
 
-    readonly property var deckPlayer: Mixxx.PlayerManager.getPlayer(`[Channel${deckId}]`)
+    readonly property var deckPlayer: Muxxx.PlayerManager.getPlayer(`[Channel${deckId}]`)
     readonly property var currentPlayer: deckPlayer.currentPlayer
 
     function indicatorY(index) {
@@ -59,12 +59,12 @@ Item {
                 height: indicatorHeight[index]
                 color: "black"
             }
-            Mixxx.ControlProxy {
+            Muxxx.ControlProxy {
                 group: `[Channel${view.deckId}_Stem${indicator.index+1}]`
                 key: "volume"
                 id: stemVolume
             }
-            Mixxx.ControlProxy {
+            Muxxx.ControlProxy {
                 group: `[Channel${view.deckId}_Stem${indicator.index+1}]`
                 key: "mute"
                 id: stemMute

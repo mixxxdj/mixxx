@@ -1,6 +1,6 @@
 import ".." as Skin
 import "." as LibraryComponent
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import Qt.labs.qmlmodels
 import QtQml
 import QtQuick
@@ -168,14 +168,14 @@ Rectangle {
             if (urls.length == 0)
                 return;
 
-            Mixxx.PlayerManager.getPlayer(group).loadTrackFromLocationUrl(urls[0], play);
+            Muxxx.PlayerManager.getPlayer(group).loadTrackFromLocationUrl(urls[0], play);
         }
         function loadSelectedTrackIntoNextAvailableDeck(play) {
             const urls = this.selectionModel.selectedTrackUrls();
             if (urls.length == 0)
                 return;
 
-            Mixxx.PlayerManager.loadLocationUrlIntoNextAvailableDeck(urls[0], play);
+            Muxxx.PlayerManager.loadLocationUrlIntoNextAvailableDeck(urls[0], play);
         }
         function updateColumnSize() {
             const oldUsedWidth = usedWidth;
@@ -241,7 +241,7 @@ Rectangle {
             Loader {
                 id: loader
 
-                property var capabilities: root.model ? root.model.getCapabilities() : Mixxx.LibraryTrackListModel.Capability.None
+                property var capabilities: root.model ? root.model.getCapabilities() : Muxxx.LibraryTrackListModel.Capability.None
                 property url cover_art: item.cover_art
                 property color decoration: item.decoration
                 property var display: item.display
@@ -258,13 +258,13 @@ Rectangle {
                 onLoaded:
                 // Workaround needed for WaveformOverview column to load the data
                 //     if (track)
-                //         Mixxx.Library.analyze(track)
+                //         Muxxx.Library.analyze(track)
                 {}
             }
             // Workaround needed for WaveformOverview column to load the data
             // TableView.onReused: {
             //     if (track)
-            //         Mixxx.Library.analyze(track)
+            //         Muxxx.Library.analyze(track)
             // }
         }
         selectionModel: ItemSelectionModel {
@@ -282,7 +282,7 @@ Rectangle {
                     this.clear();
                     return;
                 }
-                const newRow = Mixxx.MathUtils.positiveModulo(row, rowCount);
+                const newRow = Muxxx.MathUtils.positiveModulo(row, rowCount);
                 this.select(this.model.index(newRow, 0), ItemSelectionModel.Rows | ItemSelectionModel.Select | ItemSelectionModel.Clear | ItemSelectionModel.Current);
             }
             function selectedTrackUrls() {

@@ -17,14 +17,14 @@ constexpr double kMaxDelay = 2.0;
 
 class GlitchGroupState : public EffectState {
   public:
-    GlitchGroupState(const mixxx::EngineParameters& engineParameters)
+    GlitchGroupState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters) {
         audioParametersChanged(engineParameters);
         clear();
     }
 
-    void audioParametersChanged(const mixxx::EngineParameters& engineParameters) {
-        repeat_buf = mixxx::SampleBuffer(engineParameters.samplesPerBuffer());
+    void audioParametersChanged(const muxxx::EngineParameters& engineParameters) {
+        repeat_buf = muxxx::SampleBuffer(engineParameters.samplesPerBuffer());
     };
 
     void clear() {
@@ -32,7 +32,7 @@ class GlitchGroupState : public EffectState {
         sample_count = 0;
     };
 
-    mixxx::SampleBuffer repeat_buf;
+    muxxx::SampleBuffer repeat_buf;
     long long sample_count;
 };
 
@@ -50,7 +50,7 @@ class GlitchEffect : public EffectProcessorImpl<GlitchGroupState> {
             GlitchGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

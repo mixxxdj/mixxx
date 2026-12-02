@@ -4,9 +4,6 @@
 #include <QThread>
 #include <optional>
 
-#ifdef Q_OS_ANDROID
-#include <QJniObject>
-#endif
 
 #include "controllers/controller.h"
 #include "controllers/hid/legacyhidcontrollermapping.h"
@@ -29,7 +26,7 @@ class BulkReader : public QThread {
     void stop();
 
   signals:
-    void incomingData(const QByteArray& data, mixxx::Duration timestamp);
+    void incomingData(const QByteArray& data, muxxx::Duration timestamp);
 
   protected:
     void run() override;
@@ -61,15 +58,10 @@ class BulkReader : public QThread {
 class BulkController : public Controller {
     Q_OBJECT
   public:
-#ifndef Q_OS_ANDROID
     BulkController(
             libusb_context* pContext,
             libusb_device_handle* pHandle,
             struct libusb_device_descriptor* pDesc);
-#else
-    BulkController(
-            const QJniObject& usbDevice);
-#endif
     ~BulkController() override;
 
     QString mappingExtension() override;
@@ -78,7 +70,7 @@ class BulkController : public Controller {
 
     QList<LegacyControllerMapping::ScriptFileInfo> getMappingScriptFiles() override;
     QList<std::shared_ptr<AbstractLegacyControllerSetting>> getMappingSettings() override;
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     QList<LegacyControllerMapping::QMLModuleInfo> getMappingModules() override;
     QList<LegacyControllerMapping::ScreenInfo> getMappingInfoScreens() override;
 #endif
@@ -140,10 +132,6 @@ class BulkController : public Controller {
 
     libusb_context* m_pContext;
     libusb_device_handle* m_pHandle;
-#ifdef Q_OS_ANDROID
-    QJniObject m_androidUsbDevice;
-    QJniObject m_androidConnection;
-#endif
 
     // Local copies of things we need from desc
 

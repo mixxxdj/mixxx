@@ -2,8 +2,8 @@
 
 #include "track/keys.h"
 
-using mixxx::track::io::key::ChromaticKey;
-using mixxx::track::io::key::KeyMap;
+using muxxx::track::io::key::ChromaticKey;
+using muxxx::track::io::key::KeyMap;
 
 Keys::Keys(const QByteArray* pByteArray) {
     if (nullptr != pByteArray) {

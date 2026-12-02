@@ -25,7 +25,7 @@ class GLVSyncTestWidget : public GLWaveformWidgetAbstract {
   protected:
     void castToQWidget() override;
     void paintEvent(QPaintEvent* event) override;
-    mixxx::Duration render() override;
+    muxxx::Duration render() override;
 
   private:
     friend class WaveformWidgetFactory;

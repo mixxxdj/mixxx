@@ -3,7 +3,7 @@ import QtQuick 2.15
 import '../Widgets' as Widgets
 import '../Defines' as Defines
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 //--------------------------------------------------------------------------------------------------------------------
 //  FX CONTROLS
@@ -21,7 +21,7 @@ Item {
     property int deckId: 1
 
   // AppProperty { id: waveZoomProp; path: "app.traktor.decks." + deckId + ".track.waveform_zoom" }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: `[Channel${deckId}]`
         key: "waveform_zoom"
         id: waveZoomProp
@@ -32,7 +32,7 @@ Item {
         property string description: "Description"
         property var value: 0
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: `[Channel${deckId}]`
         id: range
         key: "rateRange"

@@ -54,12 +54,12 @@ RhythmboxFeature::RhythmboxFeature(Library* pLibrary, UserSettingsPointer pConfi
 
     m_pRhythmboxTrackModel = new BaseExternalTrackModel(this,
             pLibrary->trackCollectionManager(),
-            "mixxx.db.model.rhythmbox",
+            "muxxx.db.model.rhythmbox",
             "rhythmbox_library",
             m_trackSource);
     m_pRhythmboxPlaylistModel = new BaseExternalPlaylistModel(this,
             pLibrary->trackCollectionManager(),
-            "mixxx.db.model.rhythmbox_playlist",
+            "muxxx.db.model.rhythmbox_playlist",
             "rhythmbox_playlists",
             "rhythmbox_playlist_tracks",
             m_trackSource);
@@ -103,7 +103,7 @@ RhythmboxFeature::createPlaylistModelForPlaylist(const QVariant& playlist_name) 
     }
     auto pModel = std::make_unique<BaseExternalPlaylistModel>(this,
             m_pLibrary->trackCollectionManager(),
-            "mixxx.db.model.rhythmbox_playlist",
+            "muxxx.db.model.rhythmbox_playlist",
             "rhythmbox_playlists",
             "rhythmbox_playlist_tracks",
             m_trackSource);
@@ -162,7 +162,7 @@ TreeItem* RhythmboxFeature::importMusicCollection() {
         }
     }
 
-    mixxx::FileInfo fileInfo(db);
+    muxxx::FileInfo fileInfo(db);
     if (!Sandbox::askForAccess(&fileInfo) ||
             !db.open(QIODevice::ReadOnly)) {
         qWarning() << "Could not open Rhythmbox db at" << db.fileName() << db.errorString();
@@ -349,11 +349,11 @@ void RhythmboxFeature::importTrack(QXmlStreamReader &xml, QSqlQuery &query) {
         }
     }
 
-    const auto fileInfo = mixxx::FileInfo::fromQUrl(locationUrl);
+    const auto fileInfo = muxxx::FileInfo::fromQUrl(locationUrl);
     QString location = fileInfo.location();
     if (location.isEmpty()) {
         // here in case of smb:// location
-        // TODO(XXX) QUrl does not support SMB:// locations does Mixxx?
+        // TODO(XXX) QUrl does not support SMB:// locations does Muxxx?
         // use ~/.gvfs location instead
         return;
     }
@@ -389,7 +389,7 @@ void RhythmboxFeature::importPlaylist(QXmlStreamReader &xml,
         //read next XML element
         xml.readNext();
         if (xml.isStartElement() && xml.name() == QLatin1String("location")) {
-            const auto fileInfo = mixxx::FileInfo::fromQUrl(xml.readElementText());
+            const auto fileInfo = muxxx::FileInfo::fromQUrl(xml.readElementText());
 
             //get the ID of the file in the rhythmbox_library table
             int track_id = -1;

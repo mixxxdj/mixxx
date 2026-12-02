@@ -4,7 +4,7 @@
 
 #include "track/steminfo.h"
 
-namespace mixxx {
+namespace muxxx {
 
 /// Importer class for StemInfo objects that contains metadata about the stems of a track.
 class StemInfoImporter {
@@ -18,4 +18,4 @@ class StemInfoImporter {
     static bool isStemMimeType(const QMimeType& mimeType);
 };
 
-} // namespace mixxx
+} // namespace muxxx

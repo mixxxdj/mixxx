@@ -2,11 +2,11 @@
 
 #include "shaders/shader.h"
 
-namespace mixxx {
+namespace muxxx {
 class UnicolorShader;
 }
 
-class mixxx::UnicolorShader final : public mixxx::Shader {
+class muxxx::UnicolorShader final : public muxxx::Shader {
   public:
     UnicolorShader() = default;
     ~UnicolorShader() = default;

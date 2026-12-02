@@ -10,18 +10,18 @@
 class QDir;
 class QScreen;
 
-namespace mixxx {
+namespace muxxx {
 namespace skin {
 namespace qml {
 
-class QmlSkin : public mixxx::skin::Skin {
+class QmlSkin : public muxxx::skin::Skin {
   public:
     explicit QmlSkin(const QFileInfo& path);
 
     static SkinPointer fromDirectory(const QDir& dir);
 
-    mixxx::skin::SkinType type() const override {
-        return mixxx::skin::SkinType::QML;
+    muxxx::skin::SkinType type() const override {
+        return muxxx::skin::SkinType::QML;
     }
     bool isValid() const override;
     QFileInfo path() const override;
@@ -37,7 +37,7 @@ class QmlSkin : public mixxx::skin::Skin {
     QWidget* loadSkin(QWidget* pParent,
             UserSettingsPointer pConfig,
             QSet<ControlObject*>* pSkinCreatedControls,
-            mixxx::CoreServices* pCoreServices) const override;
+            muxxx::CoreServices* pCoreServices) const override;
 
     QString mainQmlFilePath() const override;
 
@@ -49,4 +49,4 @@ class QmlSkin : public mixxx::skin::Skin {
 
 } // namespace qml
 } // namespace skin
-} // namespace mixxx
+} // namespace muxxx

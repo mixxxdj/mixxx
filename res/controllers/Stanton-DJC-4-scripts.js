@@ -1,5 +1,5 @@
 /**
- * Stanton DJC.4 controller script v1.0 for Mixxx v2.2.3
+ * Stanton DJC.4 controller script v1.0 for Muxxx v2.2.3
  *
  * Written by Martin Bruset Solberg
  * Adopted for v2.2.3 by Christoph Zimmermann

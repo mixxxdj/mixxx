@@ -94,7 +94,7 @@
 #include "widget/wwidgetgroup.h"
 #include "widget/wwidgetstack.h"
 
-using mixxx::skin::SkinManifest;
+using muxxx::skin::SkinManifest;
 
 /// This QSet allows to make use of the implicit sharing
 /// of QString instead of every widget keeping its own copy.
@@ -126,14 +126,14 @@ ControlObject* LegacySkinParser::controlFromConfigKey(
     // Since the usual behavior here is to create a skin-defined push
     // button, actually make it a push button and set it to toggle.
     ControlPushButton* controlButton = new ControlPushButton(key, bPersist);
-    controlButton->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    controlButton->setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     if (pCreated) {
         *pCreated = true;
     }
 
     // If we created this control, add it to the set of skin-created
-    // controls, so that it can be deleted when the MixxxMainWindow is
+    // controls, so that it can be deleted when the MuxxxMainWindow is
     // destroyed.
     VERIFY_OR_DEBUG_ASSERT(m_pSkinCreatedControls) {
         qWarning() << "Can't add skin-created control" << key << "to set, control will be leaked!";
@@ -428,7 +428,7 @@ QWidget* LegacySkinParser::parseSkin(const QString& skinPath, QWidget* pParent) 
     // don't parent till here so the first opengl waveform doesn't screw
     // up --bkgood
     // I'm disregarding this return value because I want to return the
-    // created parent so MixxxMainWindow can use it for various purposes
+    // created parent so MuxxxMainWindow can use it for various purposes
     // (fullscreen mostly) --bkgood
     m_pParent = pParent;
     QList<QWidget*> widgets = parseNode(skinDocument);
@@ -464,7 +464,7 @@ LaunchImage* LegacySkinParser::parseLaunchImage(const QString& skinPath, QWidget
     }
 
     // This allows image urls like
-    // url(skin:/style/mixxx-icon-logo-symbolic.svg);
+    // url(skin:/style/muxxx-icon-logo-symbolic.svg);
     QStringList skinPaths(skinPath);
     QDir::setSearchPaths("skin", skinPaths);
 
@@ -496,8 +496,8 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
     }
     // Root of the document
     if (nodeName == "skin") {
-        // Parent all the skin widgets to an inner QWidget (this was MixxxView
-        // in <=1.8, MixxxView was a subclass of QWidget), and then wrap it in
+        // Parent all the skin widgets to an inner QWidget (this was MuxxxView
+        // in <=1.8, MuxxxView was a subclass of QWidget), and then wrap it in
         // an outer widget. The Background parser parents the background image
         // to the inner widget but then sets the fill color of the outer widget
         // so that fullscreen will expand with the right color to fill in the
@@ -1063,7 +1063,7 @@ QWidget* LegacySkinParser::parseBpmEditor(const QDomElement& node) {
 }
 
 QWidget* LegacySkinParser::parseOverview(const QDomElement& node) {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (CmdlineArgs::Instance().isQml()) {
         return nullptr;
     }
@@ -1106,7 +1106,7 @@ QWidget* LegacySkinParser::parseOverview(const QDomElement& node) {
 }
 
 QWidget* LegacySkinParser::parseVisual(const QDomElement& node) {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (CmdlineArgs::Instance().isQml()) {
         return nullptr;
     }
@@ -1411,14 +1411,14 @@ QWidget* LegacySkinParser::parseRecordingDuration(const QDomElement& node) {
 }
 
 QWidget* LegacySkinParser::parseSpinny(const QDomElement& node) {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (CmdlineArgs::Instance().isQml()) {
         return nullptr;
     }
 #endif
     if (CmdlineArgs::Instance().getSafeMode()) {
         WLabel* dummy = new WLabel(m_pParent);
-        //: Shown when Mixxx is running in safe mode.
+        //: Shown when Muxxx is running in safe mode.
         dummy->setText(tr("Safe Mode Enabled"));
         return dummy;
     }
@@ -1447,7 +1447,7 @@ QWidget* LegacySkinParser::parseSpinny(const QDomElement& node) {
     // during on shutdown. This has been tested with Qt 5.12.8 and 5.15.3
     QWidget* pParent = (qApp->platformName() == QLatin1String("xcb")) ? nullptr : m_pParent;
     WSpinnyBase* pSpinny;
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     if (pWaveformWidgetFactory->isOpenGlShaderAvailable() &&
             !CmdlineArgs::Instance().getUseLegacySpinny()) {
         pSpinny = new WSpinnyGLSL(pParent, group, m_pConfig, m_pVCManager, pPlayer);
@@ -1489,7 +1489,7 @@ QWidget* LegacySkinParser::parseSpinny(const QDomElement& node) {
 }
 
 QWidget* LegacySkinParser::parseVuMeter(const QDomElement& node) {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (CmdlineArgs::Instance().isQml()) {
         return nullptr;
     }
@@ -1508,7 +1508,7 @@ QWidget* LegacySkinParser::parseVuMeter(const QDomElement& node) {
 
     if (CmdlineArgs::Instance().getSafeMode()) {
         WLabel* dummy = new WLabel(m_pParent);
-        //: Shown when Mixxx is running in safe mode.
+        //: Shown when Muxxx is running in safe mode.
         dummy->setText(tr("Safe Mode Enabled"));
         return dummy;
     }
@@ -1528,7 +1528,7 @@ QWidget* LegacySkinParser::parseVuMeter(const QDomElement& node) {
     // during on shutdown. This has been tested with Qt 5.12.8 and 5.15.3
     QWidget* pParent = (qApp->platformName() == QLatin1String("xcb")) ? nullptr : m_pParent;
     WVuMeterBase* pVuMeterWidget;
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     if (pWaveformWidgetFactory->isOpenGlShaderAvailable()) {
         pVuMeterWidget = new WVuMeterGLSL(pParent);
     } else
@@ -1560,7 +1560,7 @@ QWidget* LegacySkinParser::parseSearchBox(const QDomElement& node) {
     // to changes in the configuration.
     const auto searchDebouncingTimeoutMillis =
             m_pConfig->getValue(
-                    mixxx::library::prefs::kSearchDebouncingTimeoutMillisConfigKey,
+                    muxxx::library::prefs::kSearchDebouncingTimeoutMillisConfigKey,
                     WSearchLineEdit::kDefaultDebouncingTimeoutMillis);
     WSearchLineEdit::setDebouncingTimeoutMillis(searchDebouncingTimeoutMillis);
 
@@ -1676,7 +1676,7 @@ QWidget* LegacySkinParser::parseLibrary(const QDomElement& node) {
 
     const auto bpmColumnPrecision =
             m_pConfig->getValue(
-                    mixxx::library::prefs::kBpmColumnPrecisionConfigKey,
+                    muxxx::library::prefs::kBpmColumnPrecisionConfigKey,
                     BaseTrackTableModel::kBpmColumnPrecisionDefault);
     BaseTrackTableModel::setBpmColumnPrecision(bpmColumnPrecision);
 
@@ -1692,13 +1692,13 @@ QWidget* LegacySkinParser::parseLibrary(const QDomElement& node) {
 
     const auto applyPlayedTrackColor =
             m_pConfig->getValue(
-                    mixxx::library::prefs::kApplyPlayedTrackColorConfigKey,
+                    muxxx::library::prefs::kApplyPlayedTrackColorConfigKey,
                     BaseTrackTableModel::kApplyPlayedTrackColorDefault);
     BaseTrackTableModel::setApplyPlayedTrackColor(applyPlayedTrackColor);
 
     const auto applyTrackColor =
             m_pConfig->getValue(
-                    mixxx::library::prefs::kApplyTrackColorConfigKey,
+                    muxxx::library::prefs::kApplyTrackColorConfigKey,
                     BaseTrackTableModel::kApplyTrackColorDefault);
     BaseTrackTableModel::setApplyTrackColor(applyTrackColor);
 
@@ -2374,7 +2374,7 @@ QString LegacySkinParser::getStyleFromNode(const QDomNode& node) {
         style = styleElement.text();
     }
 
-    // Legacy fixes: In Mixxx <1.12.0 we used QGroupBox for WWidgetGroup. Some
+    // Legacy fixes: In Muxxx <1.12.0 we used QGroupBox for WWidgetGroup. Some
     // skin writers used QGroupBox for styling. In 1.12.0 onwards, we have
     // switched to QFrame and there should be no reason we would ever use a
     // QGroupBox in a skin. To support legacy skins, we rewrite QGroupBox

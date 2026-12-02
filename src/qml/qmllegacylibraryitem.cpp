@@ -52,7 +52,7 @@
 #include "widget/wtracktableview.h"
 #include "widget/wtracktableviewheader.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 namespace {
@@ -347,11 +347,11 @@ void QmlLegacyLibraryItem::componentComplete() {
 namespace {
 constexpr int kHeaderResizeCursorMargin = 4;
 constexpr const char* kColorDelegateBridgeProperty =
-        "mixxxColorDelegateUseRowBackgroundForColorCell";
+        "muxxxColorDelegateUseRowBackgroundForColorCell";
 constexpr const char* kColorPickerButtonBridgeProperty =
-        "mixxxQmlLegacyColorPickerButtonBridge";
+        "muxxxQmlLegacyColorPickerButtonBridge";
 constexpr const char* kScrollEditorSyncConnectedProperty =
-        "mixxxQmlScrollEditorSyncConnected";
+        "muxxxQmlScrollEditorSyncConnected";
 
 QPointF widgetScenePos(QWidget* pTarget, QWidget* pRoot, const QPoint& rootPos) {
     return QPointF(pTarget->mapFrom(pRoot, rootPos));
@@ -685,9 +685,9 @@ void QmlLegacyLibraryItem::showPendingToolTip() {
 
     const auto toolTipsMode = QmlConfigProxy::get()->getValue(
             ConfigKey(QStringLiteral("[Controls]"), QStringLiteral("Tooltips")),
-            mixxx::preferences::Tooltips::On);
-    if (toolTipsMode == mixxx::preferences::Tooltips::Off ||
-            toolTipsMode == mixxx::preferences::Tooltips::OnlyKbdShortcuts) {
+            muxxx::preferences::Tooltips::On);
+    if (toolTipsMode == muxxx::preferences::Tooltips::Off ||
+            toolTipsMode == muxxx::preferences::Tooltips::OnlyKbdShortcuts) {
         return;
     }
 
@@ -1037,7 +1037,7 @@ void QmlLegacyLibraryItem::applyLegacyScrollbarStyle(QScrollBar* pScrollBar) {
     }
 
     const SchemeStyle scheme = getActiveSchemeStyle();
-    const QString scrollBarStyle = QStringLiteral(R"MIXXXQSS(
+    const QString scrollBarStyle = QStringLiteral(R"MUXXXQSS(
 QScrollBar {
   border: 0px solid #585858;
   background: #000;
@@ -1090,7 +1090,7 @@ QScrollBar::add-line, QScrollBar::sub-line {
   height: 0px;
   border: 0px;
 }
-)MIXXXQSS")
+)MUXXXQSS")
                                            .arg(scheme.scrollbarVerticalStyle,
                                                    scheme.scrollbarHandleStyle);
 
@@ -1479,7 +1479,7 @@ void QmlLegacyLibraryItem::applyLegacySearchBoxSkinConfiguration() {
     UserSettingsPointer pConfig = QmlConfigProxy::get();
     const auto searchDebouncingTimeoutMillis =
             pConfig->getValue(
-                    mixxx::library::prefs::kSearchDebouncingTimeoutMillisConfigKey,
+                    muxxx::library::prefs::kSearchDebouncingTimeoutMillisConfigKey,
                     WSearchLineEdit::kDefaultDebouncingTimeoutMillis);
     WSearchLineEdit::setDebouncingTimeoutMillis(searchDebouncingTimeoutMillis);
 
@@ -1643,12 +1643,12 @@ void QmlLegacyLibraryItem::initializeOverviewTypeControl() {
 
     m_pOverviewTypeControl = std::make_unique<ControlPushButton>(overviewTypeCfgKey);
     m_pOverviewTypeControl->setStates(
-            QMetaEnum::fromType<mixxx::OverviewType>().keyCount());
+            QMetaEnum::fromType<muxxx::OverviewType>().keyCount());
     m_pOverviewTypeControl->setReadOnly();
 
     // Seed from config, defaulting to RGB.
-    mixxx::OverviewType overviewType = pConfig->getValue<mixxx::OverviewType>(
-            overviewTypeCfgKey, mixxx::OverviewType::RGB);
+    muxxx::OverviewType overviewType = pConfig->getValue<muxxx::OverviewType>(
+            overviewTypeCfgKey, muxxx::OverviewType::RGB);
     m_pOverviewTypeControl->forceSet(static_cast<double>(overviewType));
 }
 
@@ -1695,7 +1695,7 @@ bool QmlLegacyLibraryItem::eventFilter(QObject* pWatched, QEvent* pEvent) {
 }
 
 constexpr const char* kEventFilterInstalledProperty =
-        "mixxxQmlLegacyEventFilterInstalled";
+        "muxxxQmlLegacyEventFilterInstalled";
 
 void QmlLegacyLibraryItem::installEmbeddedWidgetEventFilters() {
     if (!m_pRootWidget) {
@@ -1866,4 +1866,4 @@ void QmlLegacyLibraryItem::connectEmbeddedWidgetUpdateSignals() {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

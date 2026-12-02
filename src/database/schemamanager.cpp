@@ -12,7 +12,7 @@
 #include "util/xml.h"
 
 namespace {
-mixxx::Logger kLogger("SchemaManager");
+muxxx::Logger kLogger("SchemaManager");
 
 constexpr int INITIAL_VERSION = 0;
 
@@ -21,9 +21,9 @@ constexpr int INITIAL_VERSION = 0;
 // be reapplied without any data loss.
 constexpr int MIN_REAPPLY_VERSION = 35;
 
-const QString SETTINGS_VERSION_KEY = QStringLiteral("mixxx.schema.version");
-const QString SETTINGS_LASTUSED_VERSION_KEY = QStringLiteral("mixxx.schema.last_used_version");
-const QString SETTINGS_MINCOMPATIBLE_KEY = QStringLiteral("mixxx.schema.min_compatible_version");
+const QString SETTINGS_VERSION_KEY = QStringLiteral("muxxx.schema.version");
+const QString SETTINGS_LASTUSED_VERSION_KEY = QStringLiteral("muxxx.schema.last_used_version");
+const QString SETTINGS_MINCOMPATIBLE_KEY = QStringLiteral("muxxx.schema.min_compatible_version");
 
 std::optional<int> readSchemaVersion(
         const SettingsDAO& settings,
@@ -78,7 +78,7 @@ int SchemaManager::readMinBackwardsCompatibleVersion() const {
     const auto currentVersion = readCurrentVersion();
     if (currentVersion <= 7) {
         // rryan 11/2010 We just added the backwards compatible flags, and some
-        // people using the Mixxx trunk are already on schema version 7. This
+        // people using the Muxxx trunk are already on schema version 7. This
         // special case is for them. Schema version 7 is backwards compatible
         // with schema version 3.
         return math_min(currentVersion, 3);

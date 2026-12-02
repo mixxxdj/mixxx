@@ -26,12 +26,12 @@ void WaveformWidgetAbstract::release() {
     }
 }
 
-mixxx::Duration WaveformWidgetAbstract::render() {
+muxxx::Duration WaveformWidgetAbstract::render() {
     if (m_pWidget) {
         m_pWidget->repaint(); // Repaints the widget directly by calling paintEvent()
     }
     // Time for Painter setup, unknown in this case
-    return mixxx::Duration();
+    return muxxx::Duration();
 }
 
 void WaveformWidgetAbstract::resize(int width, int height) {

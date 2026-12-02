@@ -33,7 +33,7 @@ class OpacityNode;
 class TreeNode;
 } // namespace rendergraph
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlPlayerProxy;
@@ -48,7 +48,7 @@ class QmlWaveformDisplay : public QQuickItem, VSyncTimeProvider, public Waveform
     Q_PROPERTY(QString group READ getGroup WRITE setGroup NOTIFY groupChanged)
     Q_PROPERTY(QmlTrackProxy* track READ getTrack WRITE setStaticTrack NOTIFY trackChanged)
     Q_PROPERTY(double position READ getPosition WRITE setPosition NOTIFY positionChanged)
-    Q_PROPERTY(QQmlListProperty<mixxx::qml::QmlWaveformRendererFactory> renderers READ renderers)
+    Q_PROPERTY(QQmlListProperty<muxxx::qml::QmlWaveformRendererFactory> renderers READ renderers)
     Q_PROPERTY(double zoom READ getZoom WRITE setZoom NOTIFY zoomChanged)
     Q_PROPERTY(int frameRate READ getFrameRate WRITE setFrameRate NOTIFY
                     frameRateChanged)
@@ -119,16 +119,16 @@ class QmlWaveformDisplay : public QQuickItem, VSyncTimeProvider, public Waveform
 
     void componentComplete() override;
 
-    QQmlListProperty<mixxx::qml::QmlWaveformRendererFactory> renderers();
+    QQmlListProperty<muxxx::qml::QmlWaveformRendererFactory> renderers();
     static void renderers_append(
-            QQmlListProperty<mixxx::qml::QmlWaveformRendererFactory>* property,
-            mixxx::qml::QmlWaveformRendererFactory* value);
+            QQmlListProperty<muxxx::qml::QmlWaveformRendererFactory>* property,
+            muxxx::qml::QmlWaveformRendererFactory* value);
     static qsizetype renderers_count(
-            QQmlListProperty<mixxx::qml::QmlWaveformRendererFactory>* property);
-    static mixxx::qml::QmlWaveformRendererFactory* renderers_at(
-            QQmlListProperty<mixxx::qml::QmlWaveformRendererFactory>* property, qsizetype index);
+            QQmlListProperty<muxxx::qml::QmlWaveformRendererFactory>* property);
+    static muxxx::qml::QmlWaveformRendererFactory* renderers_at(
+            QQmlListProperty<muxxx::qml::QmlWaveformRendererFactory>* property, qsizetype index);
     static void renderers_clear(
-            QQmlListProperty<mixxx::qml::QmlWaveformRendererFactory>* property);
+            QQmlListProperty<muxxx::qml::QmlWaveformRendererFactory>* property);
 
     WaveformRendererSignalBaseOptions options() const {
         return m_options;
@@ -156,10 +156,10 @@ class QmlWaveformDisplay : public QQuickItem, VSyncTimeProvider, public Waveform
     void zoomChanged();
     void frameRateChanged();
     void groupChanged(const QString& group);
-    void trackChanged(mixxx::qml::QmlTrackProxy* track);
+    void trackChanged(muxxx::qml::QmlTrackProxy* track);
     void positionChanged(double);
     void backgroundColorChanged();
-    void optionsChanged(mixxx::qml::WaveformRendererSignalBaseOptions);
+    void optionsChanged(muxxx::qml::WaveformRendererSignalBaseOptions);
 
   private:
     void setCurrentTrack(TrackPointer pTrack);
@@ -192,4 +192,4 @@ class QmlWaveformDisplay : public QQuickItem, VSyncTimeProvider, public Waveform
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

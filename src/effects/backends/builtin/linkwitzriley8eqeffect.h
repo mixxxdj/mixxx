@@ -12,10 +12,10 @@ class EngineFilterLinkwitzRiley8Low;
 
 class LinkwitzRiley8EQEffectGroupState : public EffectState {
   public:
-    LinkwitzRiley8EQEffectGroupState(const mixxx::EngineParameters& engineParameters);
+    LinkwitzRiley8EQEffectGroupState(const muxxx::EngineParameters& engineParameters);
     ~LinkwitzRiley8EQEffectGroupState() override;
 
-    void setFilters(mixxx::audio::SampleRate sampleRate, int lowFreq, int highFreq);
+    void setFilters(muxxx::audio::SampleRate sampleRate, int lowFreq, int highFreq);
 
     EngineFilterLinkwitzRiley8Low* m_low1;
     EngineFilterLinkwitzRiley8High* m_high1;
@@ -30,7 +30,7 @@ class LinkwitzRiley8EQEffectGroupState : public EffectState {
     CSAMPLE* m_pMidBuf;
     CSAMPLE* m_pHighBuf;
 
-    mixxx::audio::SampleRate m_oldSampleRate;
+    muxxx::audio::SampleRate m_oldSampleRate;
     int m_loFreq;
     int m_hiFreq;
 };
@@ -50,7 +50,7 @@ class LinkwitzRiley8EQEffect : public EffectProcessorImpl<LinkwitzRiley8EQEffect
             LinkwitzRiley8EQEffectGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatureState) override;
 

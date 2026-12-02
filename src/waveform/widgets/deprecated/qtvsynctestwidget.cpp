@@ -31,10 +31,10 @@ void QtVSyncTestWidget::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event);
 }
 
-mixxx::Duration QtVSyncTestWidget::render() {
+muxxx::Duration QtVSyncTestWidget::render() {
     PerformanceTimer timer;
-    mixxx::Duration t1;
-    // mixxx::Duration t2, t3;
+    muxxx::Duration t1;
+    // muxxx::Duration t2, t3;
     timer.start();
     // QPainter makes QGLContext::currentContext() == context()
     // this may delayed until previous buffer swap finished

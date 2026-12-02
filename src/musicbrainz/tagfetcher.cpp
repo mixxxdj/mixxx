@@ -123,25 +123,25 @@ void TagFetcher::slotFingerprintReady() {
 
     emit fetchProgress(tr("Identifying track through AcoustID"));
     DEBUG_ASSERT(!m_pAcoustIdTask);
-    m_pAcoustIdTask = make_parented<mixxx::AcoustIdLookupTask>(
+    m_pAcoustIdTask = make_parented<muxxx::AcoustIdLookupTask>(
             &m_network,
             fingerprint,
             m_pTrack->getDurationSecondsInt(),
             this);
     connect(m_pAcoustIdTask,
-            &mixxx::AcoustIdLookupTask::succeeded,
+            &muxxx::AcoustIdLookupTask::succeeded,
             this,
             &TagFetcher::slotAcoustIdTaskSucceeded);
     connect(m_pAcoustIdTask,
-            &mixxx::AcoustIdLookupTask::failed,
+            &muxxx::AcoustIdLookupTask::failed,
             this,
             &TagFetcher::slotAcoustIdTaskFailed);
     connect(m_pAcoustIdTask,
-            &mixxx::AcoustIdLookupTask::aborted,
+            &muxxx::AcoustIdLookupTask::aborted,
             this,
             &TagFetcher::slotAcoustIdTaskAborted);
     connect(m_pAcoustIdTask,
-            &mixxx::AcoustIdLookupTask::networkError,
+            &muxxx::AcoustIdLookupTask::networkError,
             this,
             &TagFetcher::slotAcoustIdTaskNetworkError);
     m_pAcoustIdTask->invokeStart(
@@ -153,11 +153,11 @@ void TagFetcher::slotAcoustIdTaskSucceeded(
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
     auto* const pAcoustIdTask = m_pAcoustIdTask.get();
     VERIFY_OR_DEBUG_ASSERT(pAcoustIdTask ==
-            qobject_cast<mixxx::AcoustIdLookupTask*>(sender())) {
+            qobject_cast<muxxx::AcoustIdLookupTask*>(sender())) {
         return;
     }
     m_pAcoustIdTask = nullptr;
-    const auto taskDeleter = mixxx::ScopedDeleteLater(pAcoustIdTask);
+    const auto taskDeleter = muxxx::ScopedDeleteLater(pAcoustIdTask);
     pAcoustIdTask->disconnect(this);
 
     if (recordingIds.isEmpty()) {
@@ -175,28 +175,28 @@ void TagFetcher::slotAcoustIdTaskSucceeded(
     emit numberOfRecordingsFoundFromAcoustId(recordingIds.size());
 
     DEBUG_ASSERT(!m_pMusicBrainzTask);
-    m_pMusicBrainzTask = make_parented<mixxx::MusicBrainzRecordingsTask>(
+    m_pMusicBrainzTask = make_parented<muxxx::MusicBrainzRecordingsTask>(
             &m_network,
             std::move(recordingIds),
             this);
     connect(m_pMusicBrainzTask,
-            &mixxx::MusicBrainzRecordingsTask::succeeded,
+            &muxxx::MusicBrainzRecordingsTask::succeeded,
             this,
             &TagFetcher::slotMusicBrainzTaskSucceeded);
     connect(m_pMusicBrainzTask,
-            &mixxx::MusicBrainzRecordingsTask::failed,
+            &muxxx::MusicBrainzRecordingsTask::failed,
             this,
             &TagFetcher::slotMusicBrainzTaskFailed);
     connect(m_pMusicBrainzTask,
-            &mixxx::MusicBrainzRecordingsTask::aborted,
+            &muxxx::MusicBrainzRecordingsTask::aborted,
             this,
             &TagFetcher::slotMusicBrainzTaskAborted);
     connect(m_pMusicBrainzTask,
-            &mixxx::MusicBrainzRecordingsTask::networkError,
+            &muxxx::MusicBrainzRecordingsTask::networkError,
             this,
             &TagFetcher::slotMusicBrainzTaskNetworkError);
     connect(m_pMusicBrainzTask,
-            &mixxx::MusicBrainzRecordingsTask::currentRecordingFetchedFromMusicBrainz,
+            &muxxx::MusicBrainzRecordingsTask::currentRecordingFetchedFromMusicBrainz,
             this,
             &TagFetcher::currentRecordingFetchedFromMusicBrainz);
     m_pMusicBrainzTask->invokeStart(
@@ -204,7 +204,7 @@ void TagFetcher::slotAcoustIdTaskSucceeded(
 }
 
 void TagFetcher::slotAcoustIdTaskFailed(
-        const mixxx::network::JsonWebResponse& response) {
+        const muxxx::network::JsonWebResponse& response) {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
     if (m_pAcoustIdTask.get() != sender()) {
         // stray call from an already aborted try
@@ -231,7 +231,7 @@ void TagFetcher::slotAcoustIdTaskAborted() {
 void TagFetcher::slotAcoustIdTaskNetworkError(
         QNetworkReply::NetworkError errorCode,
         const QString& errorString,
-        const mixxx::network::WebResponseWithContent& responseWithContent) {
+        const muxxx::network::WebResponseWithContent& responseWithContent) {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
     if (m_pAcoustIdTask.get() != sender()) {
         // stray call from an already aborted try
@@ -258,7 +258,7 @@ void TagFetcher::slotMusicBrainzTaskAborted() {
 void TagFetcher::slotMusicBrainzTaskNetworkError(
         QNetworkReply::NetworkError errorCode,
         const QString& errorString,
-        const mixxx::network::WebResponseWithContent& responseWithContent) {
+        const muxxx::network::WebResponseWithContent& responseWithContent) {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
     if (m_pMusicBrainzTask.get() != sender()) {
         // stray call from an already aborted try
@@ -274,7 +274,7 @@ void TagFetcher::slotMusicBrainzTaskNetworkError(
 }
 
 void TagFetcher::slotMusicBrainzTaskFailed(
-        const mixxx::network::WebResponse& response,
+        const muxxx::network::WebResponse& response,
         int errorCode,
         const QString& errorMessage) {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
@@ -292,7 +292,7 @@ void TagFetcher::slotMusicBrainzTaskFailed(
 }
 
 void TagFetcher::slotMusicBrainzTaskSucceeded(
-        const QList<mixxx::musicbrainz::TrackRelease>& guessedTrackReleases) {
+        const QList<muxxx::musicbrainz::TrackRelease>& guessedTrackReleases) {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
     if (m_pMusicBrainzTask.get() != sender()) {
         // stray call from an already aborted try
@@ -321,25 +321,25 @@ void TagFetcher::startFetchCoverArtLinks(
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
     terminate();
 
-    m_pCoverArtArchiveLinksTask = make_parented<mixxx::CoverArtArchiveLinksTask>(
+    m_pCoverArtArchiveLinksTask = make_parented<muxxx::CoverArtArchiveLinksTask>(
             &m_network,
             std::move(albumReleaseId),
             this);
 
     connect(m_pCoverArtArchiveLinksTask,
-            &mixxx::CoverArtArchiveLinksTask::succeeded,
+            &muxxx::CoverArtArchiveLinksTask::succeeded,
             this,
             &TagFetcher::slotCoverArtArchiveLinksTaskSucceeded);
     connect(m_pCoverArtArchiveLinksTask,
-            &mixxx::CoverArtArchiveLinksTask::failed,
+            &muxxx::CoverArtArchiveLinksTask::failed,
             this,
             &TagFetcher::slotCoverArtArchiveLinksTaskFailed);
     connect(m_pCoverArtArchiveLinksTask,
-            &mixxx::CoverArtArchiveLinksTask::aborted,
+            &muxxx::CoverArtArchiveLinksTask::aborted,
             this,
             &TagFetcher::slotCoverArtArchiveLinksTaskAborted);
     connect(m_pCoverArtArchiveLinksTask,
-            &mixxx::CoverArtArchiveLinksTask::networkError,
+            &muxxx::CoverArtArchiveLinksTask::networkError,
             this,
             &TagFetcher::slotCoverArtArchiveLinksTaskNetworkError);
 
@@ -360,7 +360,7 @@ void TagFetcher::slotCoverArtArchiveLinksTaskAborted() {
 void TagFetcher::slotCoverArtArchiveLinksTaskNetworkError(
         QNetworkReply::NetworkError errorCode,
         const QString& errorString,
-        const mixxx::network::WebResponseWithContent& responseWithContent) {
+        const muxxx::network::WebResponseWithContent& responseWithContent) {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
     if (m_pCoverArtArchiveLinksTask.get() != sender()) {
         // stray call from an already aborted try
@@ -381,7 +381,7 @@ void TagFetcher::slotCoverArtArchiveLinksTaskNetworkError(
 }
 
 void TagFetcher::slotCoverArtArchiveLinksTaskFailed(
-        const mixxx::network::JsonWebResponse& response) {
+        const muxxx::network::JsonWebResponse& response) {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
     if (m_pCoverArtArchiveLinksTask.get() != sender()) {
         // stray call from an already aborted try
@@ -414,26 +414,26 @@ void TagFetcher::slotCoverArtArchiveLinksTaskSucceeded(const QUuid& albumRelease
 
 void TagFetcher::startFetchCoverArtImage(const QUuid& albumReleaseId,
         const QString& coverArtUrl) {
-    m_pCoverArtArchiveImageTask = make_parented<mixxx::CoverArtArchiveImageTask>(
+    m_pCoverArtArchiveImageTask = make_parented<muxxx::CoverArtArchiveImageTask>(
             &m_network,
             coverArtUrl,
             albumReleaseId,
             this);
 
     connect(m_pCoverArtArchiveImageTask,
-            &mixxx::CoverArtArchiveImageTask::succeeded,
+            &muxxx::CoverArtArchiveImageTask::succeeded,
             this,
             &TagFetcher::slotCoverArtArchiveImageTaskSucceeded);
     connect(m_pCoverArtArchiveImageTask,
-            &mixxx::CoverArtArchiveImageTask::failed,
+            &muxxx::CoverArtArchiveImageTask::failed,
             this,
             &TagFetcher::slotCoverArtArchiveImageTaskFailed);
     connect(m_pCoverArtArchiveImageTask,
-            &mixxx::CoverArtArchiveImageTask::aborted,
+            &muxxx::CoverArtArchiveImageTask::aborted,
             this,
             &TagFetcher::slotCoverArtArchiveImageTaskAborted);
     connect(m_pCoverArtArchiveImageTask,
-            &mixxx::CoverArtArchiveImageTask::networkError,
+            &muxxx::CoverArtArchiveImageTask::networkError,
             this,
             &TagFetcher::slotCoverArtArchiveImageTaskNetworkError);
 
@@ -466,7 +466,7 @@ void TagFetcher::slotCoverArtArchiveImageTaskAborted() {
 }
 
 void TagFetcher::slotCoverArtArchiveImageTaskFailed(
-        const mixxx::network::WebResponse& response,
+        const muxxx::network::WebResponse& response,
         int errorCode,
         const QString& errorMessage) {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
@@ -487,7 +487,7 @@ void TagFetcher::slotCoverArtArchiveImageTaskFailed(
 void TagFetcher::slotCoverArtArchiveImageTaskNetworkError(
         QNetworkReply::NetworkError errorCode,
         const QString& errorString,
-        const mixxx::network::WebResponseWithContent& responseWithContent) {
+        const muxxx::network::WebResponseWithContent& responseWithContent) {
     Q_UNUSED(responseWithContent);
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
     if (m_pCoverArtArchiveImageTask.get() != sender()) {
@@ -498,7 +498,7 @@ void TagFetcher::slotCoverArtArchiveImageTaskNetworkError(
     terminate();
 
     emit networkError(
-            mixxx::network::kHttpStatusCodeInvalid,
+            muxxx::network::kHttpStatusCodeInvalid,
             QStringLiteral("CoverArtArchive"),
             errorString,
             errorCode);

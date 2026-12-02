@@ -13,7 +13,7 @@ inline CSAMPLE tanh_approx(CSAMPLE input) {
 
 // static
 QString GainEffect::getId() {
-    return "org.mixxx.effects.gain";
+    return "org.muxxx.effects.gain";
 }
 
 // static
@@ -22,7 +22,7 @@ EffectManifestPointer GainEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Gain"));
     pManifest->setShortName(QObject::tr("Gain"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr("Amplifies audio by gain amount"));
     pManifest->setEffectRampsFromDry(true);
@@ -60,7 +60,7 @@ void GainEffect::processChannel(
         GainGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

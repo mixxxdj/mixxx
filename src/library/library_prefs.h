@@ -2,7 +2,7 @@
 
 #include "preferences/configobject.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace library {
 
@@ -72,4 +72,4 @@ extern const ConfigKey kSidebarHoverExpandDelayConfigKey;
 
 } // namespace library
 
-} // namespace mixxx
+} // namespace muxxx

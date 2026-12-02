@@ -10,25 +10,25 @@ TEST_F(BeatsTranslateTest, SimpleTranslateMatch) {
     ControlObject::set(ConfigKey(m_sGroup1, QStringLiteral("quantize")), 0);
     ControlObject::set(ConfigKey(m_sGroup2, QStringLiteral("quantize")), 0);
     // Set up BeatGrids for decks 1 and 2.
-    const auto bpm = mixxx::Bpm(60.0);
-    constexpr auto firstBeat = mixxx::audio::kStartFramePos;
-    auto grid1 = mixxx::Beats::fromConstTempo(
+    const auto bpm = muxxx::Bpm(60.0);
+    constexpr auto firstBeat = muxxx::audio::kStartFramePos;
+    auto grid1 = muxxx::Beats::fromConstTempo(
             m_pTrack1->getSampleRate(), firstBeat, bpm);
     m_pTrack1->trySetBeats(grid1);
     ASSERT_DOUBLE_EQ(firstBeat.value(),
-            grid1->findClosestBeat(mixxx::audio::kStartFramePos).value());
+            grid1->findClosestBeat(muxxx::audio::kStartFramePos).value());
 
-    auto grid2 = mixxx::Beats::fromConstTempo(
+    auto grid2 = muxxx::Beats::fromConstTempo(
             m_pTrack2->getSampleRate(), firstBeat, bpm);
     m_pTrack2->trySetBeats(grid2);
     ASSERT_DOUBLE_EQ(firstBeat.value(),
-            grid2->findClosestBeat(mixxx::audio::kStartFramePos).value());
+            grid2->findClosestBeat(muxxx::audio::kStartFramePos).value());
 
     // Seek deck 1 forward a bit.
-    const auto seekPosition = mixxx::audio::FramePos{1111.0};
+    const auto seekPosition = muxxx::audio::FramePos{1111.0};
     m_pChannel1->getEngineBuffer()->seekAbs(seekPosition);
     ProcessBuffer();
-    EXPECT_TRUE(m_pChannel1->getEngineBuffer()->getExactPlayPos() > mixxx::audio::kStartFramePos);
+    EXPECT_TRUE(m_pChannel1->getEngineBuffer()->getExactPlayPos() > muxxx::audio::kStartFramePos);
 
     // Make both decks playing.
     ControlObject::getControl(m_sGroup1, "play")->set(1.0);
@@ -51,17 +51,17 @@ TEST_F(BeatsTranslateTest, SimpleTranslateMatch) {
     // Deck 1 is +seekPosition away from its closest beat (which is at 0).
     // Deck 2 was left at 0. We translated grid 2 so that it is also +seekPosition
     // away from its closest beat, so that beat should be at -seekPosition.
-    mixxx::BeatsPointer pBeats = m_pTrack2->getBeats();
-    EXPECT_FRAMEPOS_EQ(seekPosition * -1, pBeats->findClosestBeat(mixxx::audio::kStartFramePos));
+    muxxx::BeatsPointer pBeats = m_pTrack2->getBeats();
+    EXPECT_FRAMEPOS_EQ(seekPosition * -1, pBeats->findClosestBeat(muxxx::audio::kStartFramePos));
 }
 
 TEST_F(BeatsTranslateTest, BeatsUndoTest) {
-    const auto bpm60 = mixxx::Bpm(60.0);
-    const auto origin123 = mixxx::audio::FramePos{123.0};
-    auto grid = mixxx::Beats::fromConstTempo(
-            m_pTrack1->getSampleRate(), mixxx::audio::kStartFramePos, bpm60);
+    const auto bpm60 = muxxx::Bpm(60.0);
+    const auto origin123 = muxxx::audio::FramePos{123.0};
+    auto grid = muxxx::Beats::fromConstTempo(
+            m_pTrack1->getSampleRate(), muxxx::audio::kStartFramePos, bpm60);
     m_pTrack1->trySetBeats(grid);
-    EXPECT_FRAMEPOS_EQ(mixxx::audio::kStartFramePos, mixxx::audio::kStartFramePos);
+    EXPECT_FRAMEPOS_EQ(muxxx::audio::kStartFramePos, muxxx::audio::kStartFramePos);
 
     auto pBpm = std::make_unique<ControlProxy>(m_sGroup1, "bpm");
     auto pBeatsTranslateCurPos =
@@ -97,7 +97,7 @@ TEST_F(BeatsTranslateTest, BeatsUndoTest) {
 
     // We should be at 148 now
     newSeekPosition = m_pChannel1->getEngineBuffer()->getExactPlayPos();
-    const auto pos148 = mixxx::audio::FramePos{148.0};
+    const auto pos148 = muxxx::audio::FramePos{148.0};
     EXPECT_FRAMEPOS_EQ(newSeekPosition, pos148);
 
     // Sleep to keep the current state in the undo stack.
@@ -113,16 +113,16 @@ TEST_F(BeatsTranslateTest, BeatsUndoTest) {
     }
     // After this quick sequence we're at frame 173.
     newSeekPosition = m_pChannel1->getEngineBuffer()->getExactPlayPos();
-    EXPECT_FRAMEPOS_EQ(newSeekPosition, mixxx::audio::FramePos{173.0});
+    EXPECT_FRAMEPOS_EQ(newSeekPosition, muxxx::audio::FramePos{173.0});
 
     pBeatsUndo->set(1.0);
     pBeatsUndo->set(0.0);
-    mixxx::BeatsPointer pBeats = m_pTrack1->getBeats();
-    EXPECT_FRAMEPOS_EQ(pos148, pBeats->findClosestBeat(mixxx::audio::kStartFramePos));
+    muxxx::BeatsPointer pBeats = m_pTrack1->getBeats();
+    EXPECT_FRAMEPOS_EQ(pos148, pBeats->findClosestBeat(muxxx::audio::kStartFramePos));
 
     // Undo once more to get back to 123.
     pBeatsUndo->set(1.0);
     pBeatsUndo->set(0.0);
     pBeats = m_pTrack1->getBeats();
-    EXPECT_FRAMEPOS_EQ(origin123, pBeats->findClosestBeat(mixxx::audio::kStartFramePos));
+    EXPECT_FRAMEPOS_EQ(origin123, pBeats->findClosestBeat(muxxx::audio::kStartFramePos));
 }

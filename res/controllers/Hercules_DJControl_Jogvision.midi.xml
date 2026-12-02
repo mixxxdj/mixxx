@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<MixxxMIDIPreset mixxxVersion="2.2" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="2.2" schemaVersion="1">
   <info>
     <name>Hercules DJControl Jogvision</name>
     <author>DJ Phatso for Hercules Technical Support</author>
@@ -9,7 +9,7 @@
   </info>
   <controller id="Hercules DJControl Jogvision">
     <scriptfiles>
-      <file filename="lodash.mixxx.js" />
+      <file filename="lodash.muxxx.js" />
       <file filename="midi-components-0.0.js" />
       <file functionprefix="DJCJV" filename="Hercules_DJControl_Jogvision-scripts.js" />
     </scriptfiles>
@@ -2178,4 +2178,4 @@
       </output>
     </outputs>
   </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

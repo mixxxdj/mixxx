@@ -39,9 +39,9 @@
 // Many Linux distros ship with the system tick set to 250Hz so 1ms timer
 // reportedly causes CPU hosage. See https://github.com/mixxxdj/mixxx/issues/6383
 // rryan 6/2012
-const mixxx::Duration ControllerManager::kPollInterval = mixxx::Duration::fromMillis(5);
+const muxxx::Duration ControllerManager::kPollInterval = muxxx::Duration::fromMillis(5);
 #else
-const mixxx::Duration ControllerManager::kPollInterval = mixxx::Duration::fromMillis(1);
+const muxxx::Duration ControllerManager::kPollInterval = muxxx::Duration::fromMillis(1);
 #endif
 
 namespace {
@@ -381,7 +381,7 @@ void ControllerManager::slotPollDevices() {
     // then desired, if it is called endless loop like.
     //
     // This especially happens if a controller like the 3x Speed
-    // Stanton SCS.1D emits more massages than Mixxx is able to handle
+    // Stanton SCS.1D emits more massages than Muxxx is able to handle
     // or a controller like Hercules RMX2 goes wild. In such a case the
     // receive buffer is stacked up every call to insane values > 500 messages.
     //
@@ -402,14 +402,14 @@ void ControllerManager::slotPollDevices() {
         return;
     }
 
-    mixxx::Duration start = mixxx::Time::elapsed();
+    muxxx::Duration start = muxxx::Time::elapsed();
     for (Controller* pDevice : std::as_const(m_controllers)) {
         if (pDevice->isOpen() && pDevice->isPolling()) {
             pDevice->poll();
         }
     }
 
-    mixxx::Duration duration = mixxx::Time::elapsed() - start;
+    muxxx::Duration duration = muxxx::Time::elapsed() - start;
     if (duration > kPollInterval) {
         m_skipPoll = true;
     }

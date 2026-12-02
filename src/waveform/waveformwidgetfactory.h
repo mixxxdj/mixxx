@@ -29,13 +29,13 @@ class WaveformWidgetAbstractHandle {
     WaveformWidgetAbstractHandle();
     WaveformWidgetAbstractHandle(WaveformWidgetType::Type type,
             QList<WaveformWidgetBackend> backends
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
             ,
             int supportedOptions
 #endif
             )
             : m_type(type), m_backends(std::move(backends))
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
               ,
               m_supportedOption(supportedOptions)
 #endif
@@ -50,7 +50,7 @@ class WaveformWidgetAbstractHandle {
         for (auto backend : m_backends) {
             if (backend == WaveformWidgetBackend::GL ||
                     backend == WaveformWidgetBackend::GLSL
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
                     || backend == WaveformWidgetBackend::AllShader
 #endif
             ) {
@@ -63,7 +63,7 @@ class WaveformWidgetAbstractHandle {
         return m_backends.contains(WaveformWidgetBackend::None);
     }
 
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     WaveformRendererSignalBase::Options supportedOptions(
             WaveformWidgetBackend backend) const {
         return backend == WaveformWidgetBackend::AllShader
@@ -78,7 +78,7 @@ class WaveformWidgetAbstractHandle {
   private:
     WaveformWidgetType::Type m_type;
     QList<WaveformWidgetBackend> m_backends;
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     // Only relevant for Allshader (accelerated) backend. Other backends don't implement options
     WaveformRendererSignalBase::Options m_supportedOption;
 #endif
@@ -114,7 +114,7 @@ class WaveformWidgetFactory : public QObject,
   public:
     bool setConfig(UserSettingsPointer config);
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     static void setQmlMode(bool enabled) {
         s_qmlMode = enabled;
     }
@@ -137,12 +137,12 @@ class WaveformWidgetFactory : public QObject,
     void setEndOfTrackWarningTime(int endTime);
     int getEndOfTrackWarningTime() const { return m_endOfTrackWarningTime;}
 
-    /// Returns whether Mixxx has started with Open GL support. In this case
+    /// Returns whether Muxxx has started with Open GL support. In this case
     /// isOpenGlesAvailable() returns false.
-    /// Note: The Macro MIXXX_USE_QOPENGL selects the Qt6 openGL implementation
-    /// Of Qt inside the Mixxx source.
+    /// Note: The Macro MUXXX_USE_QOPENGL selects the Qt6 openGL implementation
+    /// Of Qt inside the Muxxx source.
     bool isOpenGlAvailable() const { return m_openGlAvailable;}
-    /// Returns whether Mixxx has started with Open GLES support. In this case
+    /// Returns whether Muxxx has started with Open GLES support. In this case
     /// isOpenGlAvailable() returns false. It may also happen that
     bool isOpenGlesAvailable() const { return m_openGlesAvailable;}
     QString getOpenGLVersion() const { return m_openGLVersion;}
@@ -371,7 +371,7 @@ class WaveformWidgetFactory : public QObject,
     //Currently in use widgets/visual/node
     std::vector<WaveformWidgetHolder> m_waveformWidgetHolders;
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     static inline bool s_qmlMode{false};
 #endif
 
@@ -402,7 +402,7 @@ class WaveformWidgetFactory : public QObject,
     std::unique_ptr<ControlObject> m_pStemSplitTracksControl;
 #endif
     bool m_openGlAvailable;
-#ifdef MIXXX_USE_QOPENGL
+#ifdef MUXXX_USE_QOPENGL
     bool m_openGlesAvailable;
 #endif
     QString m_openGLVersion;

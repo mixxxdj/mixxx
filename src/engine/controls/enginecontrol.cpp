@@ -11,16 +11,16 @@ EngineControl::EngineControl(const QString& group,
           m_pConfig(pConfig),
           m_pEngineMixer(nullptr),
           m_pEngineBuffer(nullptr) {
-    setFrameInfo(mixxx::audio::kStartFramePos,
-            mixxx::audio::kInvalidFramePos,
-            mixxx::audio::SampleRate());
+    setFrameInfo(muxxx::audio::kStartFramePos,
+            muxxx::audio::kInvalidFramePos,
+            muxxx::audio::SampleRate());
 }
 
 EngineControl::~EngineControl() {
 }
 
 void EngineControl::process(const double rate,
-        mixxx::audio::FramePos currentPosition,
+        muxxx::audio::FramePos currentPosition,
         const std::size_t bufferSize) {
     Q_UNUSED(rate);
     Q_UNUSED(currentPosition);
@@ -31,7 +31,7 @@ void EngineControl::trackLoaded(TrackPointer pNewTrack) {
     Q_UNUSED(pNewTrack);
 }
 
-void EngineControl::trackBeatsUpdated(mixxx::BeatsPointer pBeats) {
+void EngineControl::trackBeatsUpdated(muxxx::BeatsPointer pBeats) {
     Q_UNUSED(pBeats);
 }
 
@@ -46,9 +46,9 @@ void EngineControl::setEngineBuffer(EngineBuffer* pEngineBuffer) {
     m_pEngineBuffer = pEngineBuffer;
 }
 
-void EngineControl::setFrameInfo(mixxx::audio::FramePos currentPosition,
-        mixxx::audio::FramePos trackEndPosition,
-        mixxx::audio::SampleRate sampleRate) {
+void EngineControl::setFrameInfo(muxxx::audio::FramePos currentPosition,
+        muxxx::audio::FramePos trackEndPosition,
+        muxxx::audio::SampleRate sampleRate) {
     m_frameInfo.setValue(FrameInfo{currentPosition, trackEndPosition, sampleRate});
 }
 
@@ -68,27 +68,27 @@ EngineBuffer* EngineControl::getEngineBuffer() {
     return m_pEngineBuffer;
 }
 
-void EngineControl::setBeatLoop(mixxx::audio::FramePos startPosition, bool enabled) {
+void EngineControl::setBeatLoop(muxxx::audio::FramePos startPosition, bool enabled) {
     if (m_pEngineBuffer) {
         m_pEngineBuffer->setBeatLoop(startPosition, enabled);
     }
 }
 
-void EngineControl::setLoop(mixxx::audio::FramePos startPosition,
-        mixxx::audio::FramePos endPosition,
+void EngineControl::setLoop(muxxx::audio::FramePos startPosition,
+        muxxx::audio::FramePos endPosition,
         bool enabled) {
     if (m_pEngineBuffer) {
         m_pEngineBuffer->setLoop(startPosition, endPosition, enabled);
     }
 }
 
-void EngineControl::seekAbs(mixxx::audio::FramePos position) {
+void EngineControl::seekAbs(muxxx::audio::FramePos position) {
     if (m_pEngineBuffer) {
         m_pEngineBuffer->seekAbs(position);
     }
 }
 
-void EngineControl::seekExact(mixxx::audio::FramePos position) {
+void EngineControl::seekExact(muxxx::audio::FramePos position) {
     if (m_pEngineBuffer) {
         m_pEngineBuffer->seekExact(position);
     }

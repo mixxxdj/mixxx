@@ -33,11 +33,11 @@ class TrackCollectionManager;
 class QMimeData;
 class RecordingManager;
 
-namespace mixxx {
+namespace muxxx {
 
 class FileAccess;
 
-} // namespace mixxx
+} // namespace muxxx
 
 // The BrowseTable models displays tracks
 // of given directory on the HDD.
@@ -57,7 +57,7 @@ class BrowseTableModel final : public QStandardItemModel, public virtual TrackMo
     virtual ~BrowseTableModel();
 
     // initiate table population, store path
-    void setPath(mixxx::FileAccess path);
+    void setPath(muxxx::FileAccess path);
 
     /// Stop the BrowseThread, potentially still running and population
     /// the model, by setting an empty path in order to avoid its update

@@ -81,7 +81,7 @@ void EngineMicrophone::process(CSAMPLE* pOut, const std::size_t bufferSize) {
                     m_pEffectsManager->getMainHandle(),
                     pOut,
                     bufferSize,
-                    mixxx::audio::SampleRate::fromDouble(m_sampleRate.get()));
+                    muxxx::audio::SampleRate::fromDouble(m_sampleRate.get()));
         }
     } else {
         SampleUtil::clear(pOut, bufferSize);

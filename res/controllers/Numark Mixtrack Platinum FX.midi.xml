@@ -1,14 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset mixxxVersion="2.4.0" schemaVersion="1">
+<MuxxxControllerPreset muxxxVersion="2.4.0" schemaVersion="1">
     <info>
         <name>Numark Mixtrack Platinum FX</name>
-        <author>Evoixmr mixxx 2.4 version updated from - QGazQ tweaks of Octopussy based on mapping from h67ma, bad1dea5, photoenix, Matthew Nicholson, Ending, Kaj Bostrom</author>
+        <author>Evoixmr muxxx 2.4 version updated from - QGazQ tweaks of Octopussy based on mapping from h67ma, bad1dea5, photoenix, Matthew Nicholson, Ending, Kaj Bostrom</author>
         <description>Mapping for the Numark Mixtrack Platinum FX.</description>
         <forums>https://mixxx.discourse.group/t/numark-mixtrack-platinum-fx-mapping/19985</forums>
     </info>
     <controller id="MixTrack">
         <scriptfiles>
-            <file filename="lodash.mixxx.js" functionprefix=""/>
+            <file filename="lodash.muxxx.js" functionprefix=""/>
             <file filename="midi-components-0.0.js" functionprefix=""/>
             <file filename="Numark-Mixtrack-Platinum-FX-scripts.js" functionprefix="MixtrackPlatinumFX"/>
         </scriptfiles>
@@ -3872,4 +3872,4 @@
             </output>
         </outputs>
     </controller>
-</MixxxControllerPreset>
+</MuxxxControllerPreset>

@@ -31,18 +31,9 @@
 #include "waveform/overviewtype.h"
 #include "waveform/visualsmanager.h"
 #include "waveform/waveformwidgetfactory.h"
-#if defined(Q_OS_ANDROID)
-#include <android/api-level.h>
-#include <android/log.h>
-#include <android/performance_hint.h>
 
-#include <QDir>
-#include <QFile>
-#include <QJniObject>
-#endif
-
-Q_IMPORT_QML_PLUGIN(MixxxPlugin)
-Q_IMPORT_QML_PLUGIN(Mixxx_ControlsPlugin)
+Q_IMPORT_QML_PLUGIN(MuxxxPlugin)
+Q_IMPORT_QML_PLUGIN(Muxxx_ControlsPlugin)
 
 namespace {
 const QString kMainQmlFileName = QStringLiteral("qml/main.qml");
@@ -63,48 +54,9 @@ auto lambda_to_singleton_type_factory_ptr(F&& f) {
         return fn(pEngine, pScriptEngine);
     };
 }
-#if defined(Q_OS_ANDROID)
-// Directories under res/qml/ that are compiled into the binary as QML modules
-// and should not be copied to external storage.
-const QStringList kSkipQmlDirs = {
-        QStringLiteral("Mixxx"),
-};
-
-bool canWriteToExternalStorage() {
-    // API 30+ (Android 11+) requires MANAGE_EXTERNAL_STORAGE.
-    // Older: WRITE_EXTERNAL_STORAGE is granted at install time.
-    if (android_get_device_api_level() >= 30) {
-        return QJniObject::callStaticMethod<jboolean>(
-                "android/os/Environment", "isExternalStorageManager");
-    }
-    return true;
-}
-
-void copyAssetDir(const QString& src, const QString& dst) {
-    QDir().mkpath(dst);
-
-    QDir srcDir(src);
-    const QStringList files = srcDir.entryList(QDir::Files);
-    for (const QString& file : files) {
-        QFile srcFile(srcDir.absoluteFilePath(file));
-        QFile dstFile(dst + '/' + file);
-        if (srcFile.open(QIODevice::ReadOnly) && dstFile.open(QIODevice::WriteOnly)) {
-            dstFile.write(srcFile.readAll());
-        }
-    }
-
-    const QStringList dirs = srcDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
-    for (const QString& dir : dirs) {
-        if (kSkipQmlDirs.contains(dir)) {
-            continue;
-        }
-        copyAssetDir(src + '/' + dir, dst + '/' + dir);
-    }
-}
-#endif
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlApplication::QmlApplication(
@@ -119,22 +71,12 @@ QmlApplication::QmlApplication(
                           : mainQmlFilePath),
           m_pAppEngine(nullptr),
           m_loadSucceeded(false),
-#if defined(Q_OS_ANDROID)
-          m_perfSession(nullptr),
-#endif
           m_autoReload() {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     WaveformWidgetFactory::setQmlMode(true);
 #endif
     QQuickStyle::setStyle("Basic");
 
-#if defined(Q_OS_ANDROID)
-    if (canWriteToExternalStorage()) {
-        const QString externalQmlDir = QStringLiteral("/storage/emulated/0/Mixxx/qml");
-        copyAssetDir(QStringLiteral("assets:/qml"), externalQmlDir);
-        m_mainFilePath = externalQmlDir + QStringLiteral("/main.qml");
-    }
-#endif
 
     const QString colorScheme = m_pCoreServices->getSettings()->getValueString(
             ConfigKey("[Config]", "Scheme"));
@@ -148,11 +90,11 @@ QmlApplication::QmlApplication(
             QStringLiteral("[Waveform]"),
             QStringLiteral("WaveformOverviewType"));
     m_pWaveformOverviewType = std::make_unique<ControlPushButton>(overviewTypeKey);
-    m_pWaveformOverviewType->setStates(QMetaEnum::fromType<mixxx::OverviewType>().keyCount());
+    m_pWaveformOverviewType->setStates(QMetaEnum::fromType<muxxx::OverviewType>().keyCount());
     m_pWaveformOverviewType->setReadOnly();
-    const auto overviewType = m_pCoreServices->getSettings()->getValue<mixxx::OverviewType>(
+    const auto overviewType = m_pCoreServices->getSettings()->getValue<muxxx::OverviewType>(
             overviewTypeKey,
-            mixxx::OverviewType::RGB);
+            muxxx::OverviewType::RGB);
     m_pWaveformOverviewType->forceSet(static_cast<double>(overviewType));
 
     m_loadSucceeded = loadQml(m_mainFilePath);
@@ -179,7 +121,7 @@ QmlApplication::QmlApplication(
     QString configVersion = m_pCoreServices->getSettings()->getValue(
             ConfigKey("[Config]", "Version"), "");
 
-    // The risk check guards against Mixxx 3.0 potentially running different
+    // The risk check guards against Muxxx 3.0 potentially running different
     // database upgrade paths that could corrupt 2.x profiles.
     //
     // When a QML skin is auto-detected from preferences (--developer, no
@@ -205,11 +147,11 @@ QmlApplication::QmlApplication(
         msgBox.setIcon(QMessageBox::Critical);
         msgBox.setWindowTitle(tr("Existing user profile detected"));
         msgBox.setText(
-                tr("Trying to run Mixxx 3.0 with an existing %0 user profile! "
+                tr("Trying to run Muxxx 3.0 with an existing %0 user profile! "
                    "<br><br>There is <b>serious risks</b> of data loss and "
                    "corruption.<br>We recommend using a test profile folder "
                    "with the '--settings-path' argument. <br><br>If you want "
-                   "to continue at your own risk, run Mixxx with the argument "
+                   "to continue at your own risk, run Muxxx with the argument "
                    "'--allow-dangerous-data-corruption-risk'.")
                         .arg(configVersion));
 
@@ -224,9 +166,7 @@ QmlApplication::QmlApplication(
     if (result != SoundDeviceStatus::Ok) {
         const int reInt = static_cast<int>(result);
         qCritical() << "Error setting up sound devices:" << reInt;
-#ifndef Q_OS_ANDROID
         exit(reInt);
-#endif
     }
 
     setupSpinnyCoverControls();
@@ -360,21 +300,6 @@ QmlApplication::QmlApplication(
                 }
             });
 
-#if defined(Q_OS_ANDROID)
-    APerformanceHintManager* manager = APerformanceHint_getManager();
-    VERIFY_OR_DEBUG_ASSERT(manager) {
-        return;
-    }
-    int32_t thread32 = gettid();
-    m_perfSession = APerformanceHint_createSession(manager, &thread32, 1, 1e9 / 60);
-    VERIFY_OR_DEBUG_ASSERT(m_perfSession) {
-        __android_log_print(ANDROID_LOG_WARN, "mixxx", "unable to create a ADPF session!");
-    }
-    else {
-        APerformanceHint_setPreferPowerEfficiency(m_perfSession, false);
-        __android_log_print(ANDROID_LOG_VERBOSE, "mixxx", "ADPF session ready");
-    }
-#endif
 }
 
 void QmlApplication::slotWindowChanged(QQuickWindow* window) {
@@ -385,27 +310,14 @@ void QmlApplication::slotWindowChanged(QQuickWindow* window) {
                 &QmlApplication::slotFrameSwapped,
                 Qt::UniqueConnection);
     }
-#if defined(Q_OS_ANDROID)
-    m_frameTimer.restart();
-#endif
 }
 
 void QmlApplication::slotFrameSwapped() {
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (WaveformWidgetFactory::isCreated() &&
             WaveformWidgetFactory::instance()->reportQmlFrame()) {
         QmlConfigProxy::notifyWaveformAverageFrameRateChanged();
     }
-#endif
-#if defined(Q_OS_ANDROID)
-    VERIFY_OR_DEBUG_ASSERT(m_perfSession) {
-        return;
-    }
-    auto lastFrameDurationNs = m_frameTimer.elapsed().toIntegerNanos();
-    auto t = std::chrono::steady_clock::now() - std::chrono::steady_clock::time_point{};
-    APerformanceHint_reportActualWorkDuration(m_perfSession,
-            lastFrameDurationNs);
-    m_frameTimer.restart();
 #endif
 }
 
@@ -421,7 +333,7 @@ QmlApplication::~QmlApplication() {
     if (m_ownsWaveformWidgetFactory) {
         WaveformWidgetFactory::destroy();
     }
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     WaveformWidgetFactory::setQmlMode(false);
 #endif
     m_visualsManager.reset();
@@ -435,21 +347,21 @@ void QmlApplication::setupSpinnyCoverControls() {
     m_pShowCover = make_parented<ControlProxy>("[Skin]", "show_coverart", this);
     m_pSelectBigSpinnyCover = std::make_unique<ControlPushButton>(
             ConfigKey("[Skin]", "select_big_spinny_or_cover"), true);
-    m_pSelectBigSpinnyCover->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pSelectBigSpinnyCover->setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     m_pShowSpinnyAndOrCover = std::make_unique<ControlPushButton>(
             ConfigKey("[Skin]", "show_spinny_or_cover"));
-    m_pShowSpinnyAndOrCover->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pShowSpinnyAndOrCover->setButtonMode(muxxx::control::ButtonMode::Toggle);
     m_pShowSpinnyAndOrCover->setReadOnly();
 
     m_pShowSmallSpinnyCover = std::make_unique<ControlPushButton>(
             ConfigKey("[Skin]", "show_small_spinny_or_cover"));
-    m_pShowSmallSpinnyCover->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pShowSmallSpinnyCover->setButtonMode(muxxx::control::ButtonMode::Toggle);
     m_pShowSmallSpinnyCover->setReadOnly();
 
     m_pShowBigSpinnyCover = std::make_unique<ControlPushButton>(
             ConfigKey("[Skin]", "show_big_spinny_or_cover"));
-    m_pShowBigSpinnyCover->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_pShowBigSpinnyCover->setButtonMode(muxxx::control::ButtonMode::Toggle);
     m_pShowBigSpinnyCover->setReadOnly();
 
     m_pShowSpinny->connectValueChanged(this, &QmlApplication::updateSpinnyCoverControls);
@@ -521,4 +433,4 @@ void QmlApplication::registerImageProvider() {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

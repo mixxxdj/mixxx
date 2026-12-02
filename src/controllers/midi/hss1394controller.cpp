@@ -16,7 +16,7 @@ DeviceChannelListener::~DeviceChannelListener() {
 void DeviceChannelListener::Process(const hss1394::uint8 *pBuffer, hss1394::uint uBufferSize) {
     unsigned int i = 0;
 
-    mixxx::Duration timestamp = mixxx::Time::elapsed();
+    muxxx::Duration timestamp = muxxx::Time::elapsed();
 
     // If multiple three-byte messages arrive right next to each other, handle them all
     while (i < uBufferSize) {
@@ -79,7 +79,7 @@ int Hss1394Controller::open(const QString& resourcePath) {
         return -1;
     }
 
-    if (getName() == MIXXX_HSS1394_NO_DEVICE_STRING) {
+    if (getName() == MUXXX_HSS1394_NO_DEVICE_STRING) {
         return -1;
     }
 
@@ -114,7 +114,7 @@ int Hss1394Controller::open(const QString& resourcePath) {
         m_pChannel = NULL;
     }
 
-    // TODO(XXX): Should be done in script, not in Mixxx
+    // TODO(XXX): Should be done in script, not in Muxxx
     if (getName().contains("SCS.1d",Qt::CaseInsensitive)) {
         // If we are an SCS.1d, set the record encoder event timer to fire at 1ms intervals
         //  to match the 1ms scratch timer in the controller engine

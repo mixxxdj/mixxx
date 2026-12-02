@@ -99,7 +99,7 @@ bool Controller::applyMapping(const QString& resourcePath) {
     m_pScriptEngineLegacy->setScriptFiles(scriptFiles);
 
     m_pScriptEngineLegacy->setSettings(getMappingSettings());
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     m_pScriptEngineLegacy->setModulePaths(getMappingModules());
     m_pScriptEngineLegacy->setInfoScreens(getMappingInfoScreens());
     m_pScriptEngineLegacy->setResourcePath(resourcePath);
@@ -137,12 +137,12 @@ void Controller::send(const QList<int>& data, unsigned int length) {
 void Controller::triggerActivity() {
     // Inhibit Updates for 1000 milliseconds
     if (m_userActivityInhibitTimer.elapsed() > 1000) {
-        mixxx::ScreenSaverHelper::triggerUserActivity();
+        muxxx::ScreenSaverHelper::triggerUserActivity();
         m_userActivityInhibitTimer.start();
     }
 }
 
-void Controller::receive(const QByteArray& data, mixxx::Duration timestamp) {
+void Controller::receive(const QByteArray& data, muxxx::Duration timestamp) {
     if (!m_pScriptEngineLegacy) {
         //qWarning() << "Controller::receive called with no active engine!";
         // Don't complain, since this will always show after closing a device as

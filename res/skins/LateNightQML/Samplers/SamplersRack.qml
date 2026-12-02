@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import "../LateNightTheme"
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Layouts
 
@@ -60,19 +60,19 @@ Rectangle {
         visible: root.mode !== 0
         width: root.width
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: numSamplersControl
 
         group: "[App]"
         key: "num_samplers"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: samplerRowsControl
 
         group: "[Skin]"
         key: "sampler_rows"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: show4SamplersControl
 
         group: "[Skin]"
@@ -84,7 +84,7 @@ Rectangle {
                 root.selectMode(0);
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: show8SamplersControl
 
         group: "[Skin]"
@@ -96,7 +96,7 @@ Rectangle {
                 root.selectMode(1);
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: show16SamplersControl
 
         group: "[Skin]"
@@ -108,7 +108,7 @@ Rectangle {
                 root.selectMode(2);
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: show32SamplersControl
 
         group: "[Skin]"
@@ -120,7 +120,7 @@ Rectangle {
                 root.selectMode(3);
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: show48SamplersControl
 
         group: "[Skin]"
@@ -132,7 +132,7 @@ Rectangle {
                 root.selectMode(4);
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: show64SamplersControl
 
         group: "[Skin]"
@@ -144,13 +144,13 @@ Rectangle {
                 root.selectMode(5);
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: show8HotcuesControl
 
         group: "[Skin]"
         key: "show_8_hotcues"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showSamplerFxControl
 
         group: "[Skin]"

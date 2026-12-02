@@ -6,7 +6,7 @@
 
 #include "util/assert.h"
 
-namespace mixxx {
+namespace muxxx {
 
 /// Common utility functions for safely converting and consistently
 /// displaying date time values.
@@ -63,4 +63,4 @@ inline QString displayLocalDateTime(
     return formatDateTime(dt, format);
 }
 
-} // namespace mixxx
+} // namespace muxxx

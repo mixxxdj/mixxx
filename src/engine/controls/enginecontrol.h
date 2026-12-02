@@ -18,14 +18,14 @@ struct GroupFeatureState;
 
 constexpr int kNoTrigger = -1;
 static_assert(
-        mixxx::audio::FramePos::kLegacyInvalidEnginePosition == kNoTrigger,
+        muxxx::audio::FramePos::kLegacyInvalidEnginePosition == kNoTrigger,
         "Invalid engine position value mismatch");
 
 // This value is used to make sure the initial seek after loading a track is
 // not omitted. Therefore this value must be different for 0.0 or any likely
 // value for the main cue
 constexpr auto kInitialPlayPosition =
-        mixxx::audio::FramePos::fromEngineSamplePos(
+        muxxx::audio::FramePos::fromEngineSamplePos(
                 std::numeric_limits<double>::lowest());
 
 /**
@@ -53,7 +53,7 @@ class EngineControl : public QObject {
     /// An EngineControl can perform any upkeep operations necessary here.
     /// @param dRate current playback rate in audio frames per second
     virtual void process(const double rate,
-            mixxx::audio::FramePos currentPosition,
+            muxxx::audio::FramePos currentPosition,
             const std::size_t bufferSize);
 
     /// hintReader allows the EngineControl to provide hints to the reader
@@ -63,14 +63,14 @@ class EngineControl : public QObject {
 
     virtual void setEngineMixer(EngineMixer* pEngineMixer);
     void setEngineBuffer(EngineBuffer* pEngineBuffer);
-    virtual void setFrameInfo(mixxx::audio::FramePos currentPosition,
-            mixxx::audio::FramePos trackEndPosition,
-            mixxx::audio::SampleRate sampleRate);
+    virtual void setFrameInfo(muxxx::audio::FramePos currentPosition,
+            muxxx::audio::FramePos trackEndPosition,
+            muxxx::audio::SampleRate sampleRate);
     QString getGroup() const;
 
-    void setBeatLoop(mixxx::audio::FramePos startPosition, bool enabled);
-    void setLoop(mixxx::audio::FramePos startPosition,
-            mixxx::audio::FramePos endPosition,
+    void setBeatLoop(muxxx::audio::FramePos startPosition, bool enabled);
+    void setLoop(muxxx::audio::FramePos startPosition,
+            muxxx::audio::FramePos endPosition,
             bool enabled);
 
     /// Collect player features for effects processing.
@@ -79,32 +79,32 @@ class EngineControl : public QObject {
     }
 
     /// Called whenever a seek occurs to allow the EngineControl to respond.
-    virtual void notifySeek(mixxx::audio::FramePos position) {
+    virtual void notifySeek(muxxx::audio::FramePos position) {
         Q_UNUSED(position);
     };
 
     virtual void trackLoaded(TrackPointer pNewTrack);
-    virtual void trackBeatsUpdated(mixxx::BeatsPointer pBeats);
+    virtual void trackBeatsUpdated(muxxx::BeatsPointer pBeats);
 
   protected:
     struct FrameInfo {
         /// The current playback position. Guaranteed to be valid. If no track
-        /// is loaded, this equals `mixxx::audio::kStartFramePos`.
-        mixxx::audio::FramePos currentPosition;
+        /// is loaded, this equals `muxxx::audio::kStartFramePos`.
+        muxxx::audio::FramePos currentPosition;
         /// The track's end position (a.k.a. the length of the track in frames).
         /// This may be invalid if no track is loaded.
-        mixxx::audio::FramePos trackEndPosition;
+        muxxx::audio::FramePos trackEndPosition;
         /// The track's sample rate.  This may be invalid if no track is loaded.
-        mixxx::audio::SampleRate sampleRate;
+        muxxx::audio::SampleRate sampleRate;
     };
 
     FrameInfo frameInfo() const {
         return m_frameInfo.getValue();
     }
-    void seekAbs(mixxx::audio::FramePos position);
+    void seekAbs(muxxx::audio::FramePos position);
     /// Seek to an exact frame, no quantizing
     /// virtual only for tests!
-    virtual void seekExact(mixxx::audio::FramePos position);
+    virtual void seekExact(muxxx::audio::FramePos position);
     /// Return an EngineBuffer to target for syncing. Returns nullptr if none found.
     EngineBuffer* pickSyncTarget();
 

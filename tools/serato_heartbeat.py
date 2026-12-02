@@ -21,7 +21,7 @@ just add somethink like this to your JavaScript controller mapping:
         midi.sendShortMsg(0xBF, 0x64, 0x00);
     });
 
-Optionally, you can also supply a Mixxx XML mapping file to this script. It
+Optionally, you can also supply a Muxxx XML mapping file to this script. It
 will use that information to present information about available MIDI messages.
 """
 import argparse
@@ -99,7 +99,7 @@ def main(argv=None):
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("port", metavar="PORT", help="MIDI output port name")
-    parser.add_argument("-f", "--xmlfile", help="Mixxx XML file")
+    parser.add_argument("-f", "--xmlfile", help="Muxxx XML file")
     args = parser.parse_args(argv)
 
     portname = None

@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 
 Item {
@@ -135,28 +135,28 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: control
 
         group: root.group
         key: root.key
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: rightControl
 
         group: root.group
         key: root.rightClickKey.length > 0 ? root.rightClickKey : root.key
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: holdControl
 
         group: root.group
         key: root.pressAndHoldKey.length > 0 ? root.pressAndHoldKey : root.key
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: displayControl
 
         group: root.group

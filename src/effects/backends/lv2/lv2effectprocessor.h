@@ -10,7 +10,7 @@
 // Refer to EffectProcessor for documentation
 class LV2EffectGroupState final : public EffectState {
   public:
-    LV2EffectGroupState(const mixxx::EngineParameters& engineParameters)
+    LV2EffectGroupState(const muxxx::EngineParameters& engineParameters)
             : EffectState(engineParameters),
               m_pInstance(nullptr) {
     }
@@ -23,7 +23,7 @@ class LV2EffectGroupState final : public EffectState {
     }
 
     LilvInstance* lilvInstance(const LilvPlugin* pPlugin,
-            const mixxx::EngineParameters& engineParameters) {
+            const muxxx::EngineParameters& engineParameters) {
         if (!m_pInstance) {
             m_pInstance = lilv_plugin_instantiate(
                     pPlugin, engineParameters.sampleRate(), nullptr);
@@ -47,13 +47,13 @@ class LV2EffectProcessor final : public EffectProcessorImpl<LV2EffectGroupState>
             LV2EffectGroupState* channelState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 
   private:
     LV2EffectGroupState* createSpecificState(
-            const mixxx::EngineParameters& engineParameters) override;
+            const muxxx::EngineParameters& engineParameters) override;
 
     LV2EffectManifestPointer m_pManifest;
     QList<EngineEffectParameterPointer> m_engineEffectParameters;

@@ -46,21 +46,21 @@ const createDataView = function(bufferLike) {
  * Callback function to call when, data for specified filed in the packet is updated.
  * @callback fieldChangeCallback
  * @param {packetField|bitObject} Object that describes a field/bit inside of a packet, which can often
- *     mapped to a Mixxx control.
+ *     mapped to a Muxxx control.
  */
 
 /**
  * Callback function, which will be called every time, the value of the connected control changes.
  * @callback controlCallback
  * @param {number} value New value of the control
- * @param {string} group Mixxx control group name e.g. "[Channel1]"
- * @param {string} name Mixxx control name "pregain"
+ * @param {string} group Muxxx control group name e.g. "[Channel1]"
+ * @param {string} name Muxxx control name "pregain"
  * @returns {any} Value
  */
 
 /**
  * In almost every case, a HID controller sends data values with input fields which are not directly
- * suitable for Mixxx control values. To solve this issue, HIDController contains function to scale
+ * suitable for Muxxx control values. To solve this issue, HIDController contains function to scale
  * the input value to suitable range automatically before calling any field processing functions.
  * Scalers can be registered with HIDController.setScaler.
  *
@@ -88,8 +88,8 @@ const createDataView = function(bufferLike) {
  * @property {string} id Group and control name separated by a dot
  * @property {string} group
  * @property {string} name
- * @property {string} mapped_group Mapped group, must be a valid Mixxx control group name e.g. "[Channel1]"
- * @property {string} mapped_name Name of mapped control, must be a valid Mixxx control name "vu_meter"
+ * @property {string} mapped_group Mapped group, must be a valid Muxxx control group name e.g. "[Channel1]"
+ * @property {string} mapped_name Name of mapped control, must be a valid Muxxx control name "vu_meter"
  * @property {controlCallback} mapped_callback
  * @property {string} pack Control packing format for unpack(), one of b/B, h/H, i/I
  * @property {number} offset Position of the first byte in the packet in bytes (first byte is 0)
@@ -120,8 +120,8 @@ const createDataView = function(bufferLike) {
  * @property {string} id Group and control name separated by a dot
  * @property {string} group
  * @property {string} name
- * @property {string} mapped_group Mapped group, must be a valid Mixxx control group name e.g. "[Channel1]"
- * @property {string} mapped_name Name of mapped control, must be a valid Mixxx control name "cue_indicator"
+ * @property {string} mapped_group Mapped group, must be a valid Muxxx control group name e.g. "[Channel1]"
+ * @property {string} mapped_name Name of mapped control, must be a valid Muxxx control name "cue_indicator"
  * @property {controlCallback} mapped_callback
  * @property {number} bitmask
  * @property {number} bit_offset
@@ -379,7 +379,7 @@ class HIDPacket {
      * @todo Implement multi byte bit vector outputs
      * @param {Uint8Array} data Data to be send as OutputReport to the device
      * @param {packetField} field Object that describes a field inside of a packet, which can often
-     *     mapped to a Mixxx control.
+     *     mapped to a Muxxx control.
      */
     pack(data, field) {
         if (!(field.pack in this.packSizes)) {
@@ -441,7 +441,7 @@ class HIDPacket {
      * - I       unsigned integer
      * @param {number[] | ArrayBuffer | Int8Array | Uint8Array | Uint8ClampedArray | Int16Array | Uint16Array | Int32Array | Uint32Array} data Data received as InputReport from the device
      * @param {packetField} field Object that describes a field inside of a packet, which can often
-     *     mapped to a Mixxx control.
+     *     mapped to a Muxxx control.
      * @returns {number} Value for the field in data, represented according the fields packing type
      */
     unpack(data, field) {
@@ -619,7 +619,7 @@ class HIDPacket {
     /**
      * Register a numeric value to parse from input packet
      *
-     * 'group' and 'name' form the ID of the field, if it matches a valid Mixxx control name,
+     * 'group' and 'name' form the ID of the field, if it matches a valid Muxxx control name,
      * the system attempts to attach it directly to the correct field.
      * @param {string} group Control group name e.g. "[Channel1]"
      * @param {string} name Control name e.g. "play"
@@ -929,7 +929,7 @@ class HIDPacket {
     /**
      * Parse bitvector field values, returning object with the named bits set.
      * @param {packetField} field Object that describes a field inside of a packet, which can often
-     *     mapped to a Mixxx control.
+     *     mapped to a Muxxx control.
      * @param {number} value Value must be a valid unsigned byte to parse, with enough bits.
      * @returns {Object.<string, bitObject>} List of modified bits (delta),
      *                                       referred by a string of group and control name separated by a dot
@@ -1328,7 +1328,7 @@ class HIDController {
     }
     /**
      * Map virtual deck names ("deck, "deck1", "deck2") to real deck group. If group is already a
-     * real mixxx group value, just return it as it without mapping.
+     * real muxxx group value, just return it as it without mapping.
      * @param {string} group Control group name e.g. "[Channel1]" or "deck" or "deck1".
      * @returns {string} Channel
      */
@@ -1360,8 +1360,8 @@ class HIDController {
     }
     /**
      * Find Output control matching give group and name
-     * @param {string} m_group Mapped group, must be a valid Mixxx control group name e.g. "[Channel1]"
-     * @param {string} m_name Name of mapped control, must be a valid Mixxx control name "vu_meter"
+     * @param {string} m_group Mapped group, must be a valid Muxxx control group name e.g. "[Channel1]"
+     * @param {string} m_name Name of mapped control, must be a valid Muxxx control name "vu_meter"
      * @returns {bitObject|packetField} Bit or bytewise field - Returns undefined if output field
      *     can't be found.
      */
@@ -1479,11 +1479,11 @@ class HIDController {
     }
 
     /**
-     * Link a previously declared HID control to actual mixxx control
+     * Link a previously declared HID control to actual muxxx control
      * @param {string} group Control group name
      * @param {string} name Control name
-     * @param {string} m_group Mapped group, must be a valid Mixxx control group name e.g. "[Channel1]"
-     * @param {string} m_name Name of mapped control, must be a valid Mixxx control name "pregain"
+     * @param {string} m_group Mapped group, must be a valid Muxxx control group name e.g. "[Channel1]"
+     * @param {string} m_name Name of mapped control, must be a valid Muxxx control name "pregain"
      * @param {fieldChangeCallback} callback Callback function for the control
      */
     linkControl(group, name, m_group, m_name, callback) {
@@ -1518,8 +1518,8 @@ class HIDController {
     }
     /**
      * @todo Implement unlinking of controls
-     * @param {string} _group Mixxx control group name e.g. "[Channel1]"
-     * @param {string} _name  Mixxx control name "pregain"
+     * @param {string} _group Muxxx control group name e.g. "[Channel1]"
+     * @param {string} _name  Muxxx control name "pregain"
      */
     unlinkControl(_group, _name) {}
     /**
@@ -1616,10 +1616,10 @@ class HIDController {
             let packet = this.InputPackets[InputPacketsKeyArr[InputPacketsIdx]];
 
             // When the device uses ReportIDs to enumerate the reports, hidapi
-            // prepends the report ID to the data sent to Mixxx. If the device
+            // prepends the report ID to the data sent to Muxxx. If the device
             // only has a single report type, the HIDPacket constructor sets the
             // reportId as 0. In this case, hidapi only sends the data of the
-            // report to Mixxx without a report ID.
+            // report to Muxxx without a report ID.
             if (packet.reportId !== 0 && packet.reportId !== data[0]) {
                 continue;
             }
@@ -1666,7 +1666,7 @@ class HIDController {
      * - Sets modifiers from buttons
      * - Calls button callbacks, if defined
      * - Finally tries to run matching engine.setValue() function for buttons
-     * in default mixxx groups, honoring toggleButtons and other button
+     * in default muxxx groups, honoring toggleButtons and other button
      * details. Not done if a callback was defined for button.
      *
      * Control (Numeric value) field processing
@@ -1675,7 +1675,7 @@ class HIDController {
      * field delta instead of raw value.
      * - Calls callback functions for control fields, if defined for field
      * - Finally tries run matching engine.setValue() function for control
-     * fields in default mixxx groups. Not done if a callback was defined.
+     * fields in default muxxx groups. Not done if a callback was defined.
      * @param {any} packet Unused
      * @param {Object.<string, packetField | bitObject>} delta
      */
@@ -1704,7 +1704,7 @@ class HIDController {
     /**
      * Get active group for this field
      * @param {packetField|bitObject} field Object that describes a field inside of a packet, which can often
-     *     mapped to a Mixxx control.
+     *     mapped to a Muxxx control.
      * @returns {string} Group
      */
     getActiveFieldGroup(field) {
@@ -1720,7 +1720,7 @@ class HIDController {
     /**
      * Get active control name from field
      * @param {packetField|bitObject} field Object that describes a field inside of a packet, which can often
-     *     mapped to a Mixxx control.
+     *     mapped to a Muxxx control.
      * @returns {string} Name of field
      */
     getActiveFieldControl(field) {
@@ -1733,7 +1733,7 @@ class HIDController {
     /**
      * Process given button field, triggering events
      * @param {bitObject} field Object that describes a field inside of a packet, which can often
-     *     mapped to a Mixxx control.
+     *     mapped to a Muxxx control.
      */
     processButton(field) {
         const group = this.getActiveFieldGroup(field);
@@ -1803,7 +1803,7 @@ class HIDController {
     /**
      * Process given control field, triggering events
      * @param {packetField} field Object that describes a field inside of a packet, which can often
-     *     mapped to a Mixxx control.
+     *     mapped to a Muxxx control.
      */
     processControl(field) {
         const group = this.getActiveFieldGroup(field);
@@ -1832,7 +1832,7 @@ class HIDController {
             this.jog_wheel(field);
             return;
         }
-        // Call value scaler if defined and send mixxx signal
+        // Call value scaler if defined and send muxxx signal
         let value = field.value;
         const scaler = this.getScaler(control);
         if (field.isEncoder) {
@@ -1872,7 +1872,7 @@ class HIDController {
      * Toggle play/pause state
      * @param {string} group Control group name e.g. "[Channel1]"
      * @param {packetField} field Object that describes a field inside of a packet, which can often
-     *     mapped to a Mixxx control.
+     *     mapped to a Muxxx control.
      */
     togglePlay(group, field) {
         if (field.value === this.buttonStates.released) {
@@ -1923,22 +1923,22 @@ class HIDController {
     }
     /**
      * Default jog scratching function. Used to handle jog move events from special
-     * input control field called 'jog_wheel'. Handles both 'scratch' and 'jog' mixxx
+     * input control field called 'jog_wheel'. Handles both 'scratch' and 'jog' muxxx
      * functions, depending on isScratchEnabled value above (see enableScratch())
      *
      * Since most controllers require value scaling for jog and scratch functions,
      * you are warned if following scaling function names are not registered:
      *
      * jog
-     * Scaling function from 'jog_wheel' for rate bend events with mixxx 'jog'
+     * Scaling function from 'jog_wheel' for rate bend events with muxxx 'jog'
      * function. Should return value range suitable for 'jog', whatever you
      * wish it to do.
      * jog_scratch
-     * Scaling function from 'jog_wheel' for scratch movements with mixxx
+     * Scaling function from 'jog_wheel' for scratch movements with muxxx
      * 'scratchTick' function. Should return -1,0,1 or small ranges of integers
      * both negative and positive values.
      * @param {packetField} field Object that describes a field inside of a packet, which can often
-     *     mapped to a Mixxx control.
+     *     mapped to a Muxxx control.
      */
     jog_wheel(field) {
         const active_group = this.getActiveFieldGroup(field);
@@ -2129,11 +2129,11 @@ class HIDController {
         }
     }
     /**
-     * Link a virtual HID Output to mixxx control
+     * Link a virtual HID Output to muxxx control
      * @param {string} group Control group name
      * @param {string} name  Control name
-     * @param {string} m_group Mapped group, must be a valid Mixxx control group name e.g. "[Channel1]"
-     * @param {string} m_name Name of mapped control, must be a valid Mixxx control name "vu_meter"
+     * @param {string} m_group Mapped group, must be a valid Muxxx control group name e.g. "[Channel1]"
+     * @param {string} m_name Name of mapped control, must be a valid Muxxx control name "vu_meter"
      * @param {controlCallback} callback Callback function for the control
      */
     linkOutput(group, name, m_group, m_name, callback) {
@@ -2161,9 +2161,9 @@ class HIDController {
         }
     }
     /**
-     * Unlink a virtual HID Output from mixxx control
-     * @param {string} group Mixxx control group name e.g. "[Channel1]"
-     * @param {string} name Mixxx control name "vu_meter"
+     * Unlink a virtual HID Output from muxxx control
+     * @param {string} group Muxxx control group name e.g. "[Channel1]"
+     * @param {string} name Muxxx control name "vu_meter"
      * @param {controlCallback} callback Callback function for the control
      */
     unlinkOutput(group, name, callback) {

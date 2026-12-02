@@ -1,11 +1,11 @@
 #include "colorpalette.h"
 
-mixxx::RgbColor ColorPalette::nextColor(mixxx::RgbColor color) const {
+muxxx::RgbColor ColorPalette::nextColor(muxxx::RgbColor color) const {
     //  Return first color if color not in palette ((-1 + 1) % size)
     return at((indexOf(color) + 1) % size());
 }
 
-mixxx::RgbColor::optional_t ColorPalette::nextColor(mixxx::RgbColor::optional_t color) const {
+muxxx::RgbColor::optional_t ColorPalette::nextColor(muxxx::RgbColor::optional_t color) const {
     if (color) {
         // If color is the last element in the palette, return no color
         if (indexOf(*color) == size() - 1) {
@@ -16,7 +16,7 @@ mixxx::RgbColor::optional_t ColorPalette::nextColor(mixxx::RgbColor::optional_t 
     return at(0);
 }
 
-mixxx::RgbColor ColorPalette::previousColor(mixxx::RgbColor color) const {
+muxxx::RgbColor ColorPalette::previousColor(muxxx::RgbColor color) const {
     int iIndex = indexOf(color);
     if (iIndex < 0) {
         // Return last color if color not in palette
@@ -27,7 +27,7 @@ mixxx::RgbColor ColorPalette::previousColor(mixxx::RgbColor color) const {
     return at(iIndex);
 }
 
-mixxx::RgbColor::optional_t ColorPalette::previousColor(mixxx::RgbColor::optional_t color) const {
+muxxx::RgbColor::optional_t ColorPalette::previousColor(muxxx::RgbColor::optional_t color) const {
     if (color) {
         // If color is the first element in the palette, return no color
         if (indexOf(*color) == 0) {
@@ -38,7 +38,7 @@ mixxx::RgbColor::optional_t ColorPalette::previousColor(mixxx::RgbColor::optiona
     return at(size() - 1);
 }
 
-mixxx::RgbColor ColorPalette::colorForHotcueIndex(unsigned int hotcueIndex) const {
+muxxx::RgbColor ColorPalette::colorForHotcueIndex(unsigned int hotcueIndex) const {
     int colorIndex;
     if (m_colorIndicesByHotcue.isEmpty()) {
         colorIndex = hotcueIndex;

@@ -232,7 +232,7 @@
   </layout>
  </widget>
  <resources>
-  <include location="../../../res/mixxx.qrc"/>
+  <include location="../../../res/muxxx.qrc"/>
  </resources>
  <connections/>
 </ui>

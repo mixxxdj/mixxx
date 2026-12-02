@@ -14,16 +14,16 @@
 #include "track/track.h"
 
 // static
-QList<mixxx::AnalyzerPluginInfo> AnalyzerBeats::availablePlugins() {
-    QList<mixxx::AnalyzerPluginInfo> plugins;
+QList<muxxx::AnalyzerPluginInfo> AnalyzerBeats::availablePlugins() {
+    QList<muxxx::AnalyzerPluginInfo> plugins;
     // First one below is the default
-    plugins.append(mixxx::AnalyzerQueenMaryBeats::pluginInfo());
-    plugins.append(mixxx::AnalyzerSoundTouchBeats::pluginInfo());
+    plugins.append(muxxx::AnalyzerQueenMaryBeats::pluginInfo());
+    plugins.append(muxxx::AnalyzerSoundTouchBeats::pluginInfo());
     return plugins;
 }
 
 // static
-mixxx::AnalyzerPluginInfo AnalyzerBeats::defaultPlugin() {
+muxxx::AnalyzerPluginInfo AnalyzerBeats::defaultPlugin() {
     const auto plugins = availablePlugins();
     DEBUG_ASSERT(!plugins.isEmpty());
     return plugins.at(0);
@@ -41,8 +41,8 @@ AnalyzerBeats::AnalyzerBeats(UserSettingsPointer pConfig, bool enforceBpmDetecti
 }
 
 bool AnalyzerBeats::initialize(const AnalyzerTrack& track,
-        mixxx::audio::SampleRate sampleRate,
-        mixxx::audio::ChannelCount channelCount,
+        muxxx::audio::SampleRate sampleRate,
+        muxxx::audio::ChannelCount channelCount,
         SINT frameLength) {
     if (frameLength <= 0) {
         return false;
@@ -92,7 +92,7 @@ bool AnalyzerBeats::initialize(const AnalyzerTrack& track,
     // kFastAnalysisSecondsToAnalyze seconds are analyzed.
     if (m_bPreferencesFastAnalysis) {
         m_maxFramesToProcess =
-                mixxx::kFastAnalysisSecondsToAnalyze * m_sampleRate;
+                muxxx::kFastAnalysisSecondsToAnalyze * m_sampleRate;
     } else {
         m_maxFramesToProcess = frameLength;
     }
@@ -103,10 +103,10 @@ bool AnalyzerBeats::initialize(const AnalyzerTrack& track,
 
     DEBUG_ASSERT(!m_pPlugin);
     if (bShouldAnalyze) {
-        if (m_pluginId == mixxx::AnalyzerQueenMaryBeats::pluginInfo().id()) {
-            m_pPlugin = std::make_unique<mixxx::AnalyzerQueenMaryBeats>();
-        } else if (m_pluginId == mixxx::AnalyzerSoundTouchBeats::pluginInfo().id()) {
-            m_pPlugin = std::make_unique<mixxx::AnalyzerSoundTouchBeats>();
+        if (m_pluginId == muxxx::AnalyzerQueenMaryBeats::pluginInfo().id()) {
+            m_pPlugin = std::make_unique<muxxx::AnalyzerQueenMaryBeats>();
+        } else if (m_pluginId == muxxx::AnalyzerSoundTouchBeats::pluginInfo().id()) {
+            m_pPlugin = std::make_unique<muxxx::AnalyzerSoundTouchBeats>();
         } else {
             // This must not happen, because we have already verified above
             // that the PlugInId is valid
@@ -142,12 +142,12 @@ bool AnalyzerBeats::shouldAnalyze(TrackPointer pTrack) const {
 
     // If the track already has a Beats object then we need to decide whether to
     // analyze this track or not.
-    const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+    const muxxx::BeatsPointer pBeats = pTrack->getBeats();
     if (!pBeats) {
         return true;
     }
-    if (!pBeats->getBpmInRange(mixxx::audio::kStartFramePos,
-                       mixxx::audio::FramePos{
+    if (!pBeats->getBpmInRange(muxxx::audio::kStartFramePos,
+                       muxxx::audio::FramePos{
                                pTrack->getDuration() * pBeats->getSampleRate()})
                     .isValid()) {
         // Tracks with an invalid bpm <= 0 should be re-analyzed,
@@ -160,12 +160,12 @@ bool AnalyzerBeats::shouldAnalyze(TrackPointer pTrack) const {
     }
 
     QString subVersion = pBeats->getSubVersion();
-    if (subVersion == mixxx::rekordboxconstants::beatsSubversion) {
+    if (subVersion == muxxx::rekordboxconstants::beatsSubversion) {
         return m_bPreferencesReanalyzeImported;
     }
 
-    if (subVersion.isEmpty() && pBeats->firstBeat() <= mixxx::audio::kStartFramePos &&
-            m_pluginId != mixxx::AnalyzerSoundTouchBeats::pluginInfo().id()) {
+    if (subVersion.isEmpty() && pBeats->firstBeat() <= muxxx::audio::kStartFramePos &&
+            m_pluginId != muxxx::AnalyzerSoundTouchBeats::pluginInfo().id()) {
         // This happens if the beat grid was created from the metadata BPM value.
         qDebug() << "First beat is 0 for grid so analyzing track to find first beat.";
         return true;
@@ -188,7 +188,7 @@ bool AnalyzerBeats::shouldAnalyze(TrackPointer pTrack) const {
     // Beat grid exists but version and settings differ
     if (!m_bPreferencesReanalyzeOldBpm) {
         qDebug() << "Beat calculation skips analyzing because the track has"
-                << "a BPM computed by a previous Mixxx version and user"
+                << "a BPM computed by a previous Muxxx version and user"
                 << "preferences indicate we should not change it.";
         return false;
     }
@@ -205,14 +205,14 @@ bool AnalyzerBeats::processSamples(const CSAMPLE* pIn, SINT count) {
     const CSAMPLE* pBeatInput = pIn;
     CSAMPLE* pDrumChannel = nullptr;
 
-    if (m_channelCount == mixxx::audio::ChannelCount::stem()) {
+    if (m_channelCount == muxxx::audio::ChannelCount::stem()) {
         // We have an 8 channel soundsource. The only implemented soundsource with
         // 8ch is the NI STEM file format.
         // TODO: If we add other soundsources with 8ch, we need to rework this condition.
         //
         // For NI STEM we mix all the stems together except the first one,
         // which contains drums or beats by convention.
-        count = numFrames * mixxx::audio::ChannelCount::stereo();
+        count = numFrames * muxxx::audio::ChannelCount::stereo();
         pDrumChannel = SampleUtil::alloc(count);
 
         VERIFY_OR_DEBUG_ASSERT(pDrumChannel) {
@@ -226,7 +226,7 @@ bool AnalyzerBeats::processSamples(const CSAMPLE* pIn, SINT count) {
         }
 
         pBeatInput = pDrumChannel;
-    } else if (m_channelCount > mixxx::audio::ChannelCount::stereo()) {
+    } else if (m_channelCount > muxxx::audio::ChannelCount::stereo()) {
         DEBUG_ASSERT(!"Unsupported channel count");
         return false;
     }
@@ -257,9 +257,9 @@ void AnalyzerBeats::storeResults(TrackPointer pTrack) {
         return;
     }
 
-    mixxx::BeatsPointer pBeats;
+    muxxx::BeatsPointer pBeats;
     if (m_pPlugin->supportsBeatTracking()) {
-        QVector<mixxx::audio::FramePos> beats = m_pPlugin->getBeats();
+        QVector<muxxx::audio::FramePos> beats = m_pPlugin->getBeats();
         QHash<QString, QString> extraVersionInfo = getExtraVersionInfo(
                 m_pluginId, m_bPreferencesFastAnalysis);
         pBeats = BeatFactory::makePreferredBeats(
@@ -270,15 +270,15 @@ void AnalyzerBeats::storeResults(TrackPointer pTrack) {
         qDebug() << "AnalyzerBeats plugin detected" << beats.size()
                  << "beats. Predominant BPM:"
                  << (pBeats ? pBeats->getBpmInRange(
-                                      mixxx::audio::kStartFramePos,
-                                      mixxx::audio::FramePos{
+                                      muxxx::audio::kStartFramePos,
+                                      muxxx::audio::FramePos{
                                               pTrack->getDuration() *
                                               pBeats->getSampleRate()})
-                            : mixxx::Bpm());
+                            : muxxx::Bpm());
     } else {
-        mixxx::Bpm bpm = m_pPlugin->getBpm();
+        muxxx::Bpm bpm = m_pPlugin->getBpm();
         qDebug() << "AnalyzerBeats plugin detected constant BPM: " << bpm;
-        pBeats = mixxx::Beats::fromConstTempo(m_sampleRate, mixxx::audio::kStartFramePos, bpm);
+        pBeats = muxxx::Beats::fromConstTempo(m_sampleRate, muxxx::audio::kStartFramePos, bpm);
     }
 
     pTrack->trySetBeats(pBeats);

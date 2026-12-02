@@ -1,7 +1,7 @@
 /*
 This module is used to define markers element as render over the the overview waveform.
-When this is written, Mixxx QML doesn't have waveform overview marker ready to be used, so this
-is an attempt to provide fully functional markers for the controller screen, while the Mixxx QML
+When this is written, Muxxx QML doesn't have waveform overview marker ready to be used, so this
+is an attempt to provide fully functional markers for the controller screen, while the Muxxx QML
 interface is still being worked on.
 Consider replacing this with native overview marker in the future.
 */
@@ -11,7 +11,7 @@ import QtQuick.Window 2.15
 
 import QtQuick.Controls 2.15
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 Item {
     required property real position

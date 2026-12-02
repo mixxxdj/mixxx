@@ -1,5 +1,5 @@
 import ".." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import Qt5Compat.GraphicalEffects
 import QtQuick 2.12
 import QtQuick.Shapes
@@ -20,7 +20,7 @@ Rectangle {
         color: Theme.deckBeatjumpLabelColor
         text: "Beatjump"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: trackLoadedControl
 
         group: root.group

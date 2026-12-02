@@ -16,7 +16,7 @@ class EngineEffect;
 /// EngineEffectChain is the audio thread counterpart of EffectChain.
 /// The lifetime of EngineEffectChain corresponds to the lifetime of
 /// its EffectChain counterpart; EngineEffectChains are neither created
-/// nor destroyed apart from Mixxx startup and shutdown.
+/// nor destroyed apart from Muxxx startup and shutdown.
 ///
 /// EngineEffectChain processes a list of EngineEffects in series.
 /// EngineEffectChain manages the input channel routing switches,
@@ -41,7 +41,7 @@ class EngineEffectChain final : public EffectsRequestHandler {
             CSAMPLE* pIn,
             CSAMPLE* pOut,
             const std::size_t numSamples,
-            const mixxx::audio::SampleRate sampleRate,
+            const muxxx::audio::SampleRate sampleRate,
             const GroupFeatureState& groupFeatures,
             bool fadeout);
 
@@ -70,8 +70,8 @@ class EngineEffectChain final : public EffectsRequestHandler {
     EffectChainMixMode::Type m_mixMode;
     CSAMPLE m_dMix;
     QList<EngineEffect*> m_effects;
-    mixxx::SampleBuffer m_buffer1;
-    mixxx::SampleBuffer m_buffer2;
+    muxxx::SampleBuffer m_buffer1;
+    muxxx::SampleBuffer m_buffer2;
     ChannelHandleMap<ChannelStatus> m_outputChannelMap;
     ChannelHandleMap<ChannelHandleMap<ChannelStatus>> m_chainStatusForChannelMatrix;
     EngineEffectsDelay m_effectsDelay;

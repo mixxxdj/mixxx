@@ -8,17 +8,17 @@
 
 class BalanceGroupState : public EffectState {
   public:
-    BalanceGroupState(const mixxx::EngineParameters& engineParameters);
+    BalanceGroupState(const muxxx::EngineParameters& engineParameters);
     ~BalanceGroupState() override = default;
 
-    void setFilters(mixxx::audio::SampleRate sampleRate, double freq);
+    void setFilters(muxxx::audio::SampleRate sampleRate, double freq);
 
     std::unique_ptr<EngineFilterLinkwitzRiley4Low> m_low;
     std::unique_ptr<EngineFilterLinkwitzRiley4High> m_high;
 
-    mixxx::SampleBuffer m_pHighBuf;
+    muxxx::SampleBuffer m_pHighBuf;
 
-    mixxx::audio::SampleRate m_oldSampleRate;
+    muxxx::audio::SampleRate m_oldSampleRate;
     double m_freq;
 
     CSAMPLE m_oldBalance;
@@ -45,7 +45,7 @@ class BalanceEffect : public EffectProcessorImpl<BalanceGroupState> {
             BalanceGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatures) override;
 

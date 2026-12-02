@@ -18,7 +18,7 @@ class LegacyControllerMapping;
 class AbstractLegacyControllerSetting;
 class Controller;
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlControllerScreenElement : public QObject {
@@ -98,7 +98,7 @@ class QmlControllerSettingItem : public QmlControllerSettingElement {
     Q_PROPERTY(LegacyControllerSettingsLayoutContainer::Disposition
                     preferredOrientation READ preferredOrientation CONSTANT)
     QML_ANONYMOUS
-    QML_UNCREATABLE("Use Mixxx.ControllerSettingElement to get devices")
+    QML_UNCREATABLE("Use Muxxx.ControllerSettingElement to get devices")
   public:
     explicit QmlControllerSettingItem(
             const LegacyControllerSettingsLayoutItem* pInternal,
@@ -123,7 +123,7 @@ class QmlControllerSettingContainer : public QmlControllerSettingElement {
     Q_PROPERTY(LegacyControllerSettingsLayoutContainer::Disposition
                     widgetOrientation READ widgetOrientation CONSTANT)
     QML_ANONYMOUS
-    QML_UNCREATABLE("Use Mixxx.ControllerSettingElement to get devices")
+    QML_UNCREATABLE("Use Muxxx.ControllerSettingElement to get devices")
   public:
     explicit QmlControllerSettingContainer(
             const LegacyControllerSettingsLayoutContainer* pInternal,
@@ -146,7 +146,7 @@ class QmlControllerSettingGroup : public QmlControllerSettingElement {
     Q_OBJECT
     Q_PROPERTY(QString label READ label CONSTANT)
     QML_ANONYMOUS
-    QML_UNCREATABLE("Use Mixxx.ControllerSettingElement to get devices")
+    QML_UNCREATABLE("Use Muxxx.ControllerSettingElement to get devices")
   public:
     explicit QmlControllerSettingGroup(
             const LegacyControllerSettingsGroup* pInternal, QObject* parent);
@@ -175,7 +175,7 @@ class QmlControllerMappingProxy : public QObject {
     Q_PROPERTY(bool hasSettings READ hasSettings CONSTANT)
     Q_PROPERTY(bool hasScreens READ hasScreens CONSTANT)
     QML_NAMED_ELEMENT(SoundDevice)
-    QML_UNCREATABLE("Use Mixxx.ControllerManager to get devices")
+    QML_UNCREATABLE("Use Muxxx.ControllerManager to get devices")
   public:
     enum class Type {
         HID,
@@ -184,15 +184,15 @@ class QmlControllerMappingProxy : public QObject {
     Q_ENUM(Type)
     explicit QmlControllerMappingProxy(const MappingInfo& mapping, QObject* parent);
 
-    Q_INVOKABLE mixxx::qml::QmlControllerSettingElement* loadSettings(
-            const mixxx::qml::QmlConfigProxy* pConfig,
-            mixxx::qml::QmlControllerDeviceProxy* pController);
+    Q_INVOKABLE muxxx::qml::QmlControllerSettingElement* loadSettings(
+            const muxxx::qml::QmlConfigProxy* pConfig,
+            muxxx::qml::QmlControllerDeviceProxy* pController);
 
-    Q_INVOKABLE mixxx::qml::QmlControllerScreenElementList loadScreens(
-            const mixxx::qml::QmlConfigProxy* pConfig,
-            mixxx::qml::QmlControllerDeviceProxy* pController);
+    Q_INVOKABLE muxxx::qml::QmlControllerScreenElementList loadScreens(
+            const muxxx::qml::QmlConfigProxy* pConfig,
+            muxxx::qml::QmlControllerDeviceProxy* pController);
 
-    Q_INVOKABLE void resetSettings(mixxx::qml::QmlControllerDeviceProxy* pController);
+    Q_INVOKABLE void resetSettings(muxxx::qml::QmlControllerDeviceProxy* pController);
 
     QString getName() const;
     QString getAuthor() const;
@@ -207,7 +207,7 @@ class QmlControllerMappingProxy : public QObject {
     const MappingInfo& definition() const {
         return m_mappingDefinition;
     }
-    Q_INVOKABLE bool isUserMapping(const mixxx::qml::QmlConfigProxy* pConfig) const;
+    Q_INVOKABLE bool isUserMapping(const muxxx::qml::QmlConfigProxy* pConfig) const;
 
   signals:
     // This signal gets emitted when the mapping cannot be read anymore. This
@@ -232,7 +232,7 @@ class QmlControllerDeviceProxy : public QObject {
     Q_PROPERTY(QString vendor READ vendor CONSTANT)
     Q_PROPERTY(QString product READ product CONSTANT)
     Q_PROPERTY(QString serialNumber READ serialNumber CONSTANT)
-    Q_PROPERTY(mixxx::qml::QmlControllerDeviceProxy::Type type READ getType CONSTANT)
+    Q_PROPERTY(muxxx::qml::QmlControllerDeviceProxy::Type type READ getType CONSTANT)
 
     Q_PROPERTY(QString name READ getName WRITE setName NOTIFY nameChanged)
     Q_PROPERTY(QUrl visualUrl READ getVisualUrl WRITE setVisualUrl NOTIFY visualUrlChanged)
@@ -243,7 +243,7 @@ class QmlControllerDeviceProxy : public QObject {
     Q_PROPERTY(QmlControllerMappingProxy* mapping READ getMapping WRITE
                     setMapping NOTIFY mappingChanged)
     QML_NAMED_ELEMENT(ControllerDevice)
-    QML_UNCREATABLE("Use Mixxx.ControllerManager to get devices")
+    QML_UNCREATABLE("Use Muxxx.ControllerManager to get devices")
   public:
     enum class Type {
         MIDI,
@@ -255,7 +255,7 @@ class QmlControllerDeviceProxy : public QObject {
             const std::optional<ProductInfo>& productInfo,
             const QSet<QmlControllerMappingProxy*>& mappings,
             QObject* parent);
-    mixxx::qml::QmlControllerDeviceProxy::Type getType() const;
+    muxxx::qml::QmlControllerDeviceProxy::Type getType() const;
     QString getName() const;
     void setName(const QString& name);
     QString getSinceVersion() const;
@@ -286,7 +286,7 @@ class QmlControllerDeviceProxy : public QObject {
     QString vendor() const;
     QString product() const;
     QString serialNumber() const;
-    Q_INVOKABLE bool save(const mixxx::qml::QmlConfigProxy* pConfig);
+    Q_INVOKABLE bool save(const muxxx::qml::QmlConfigProxy* pConfig);
     Q_INVOKABLE void clear();
 
     Controller* internal() const {
@@ -307,9 +307,9 @@ class QmlControllerDeviceProxy : public QObject {
             std::shared_ptr<LegacyControllerMapping> pMapping,
             bool bEnabled);
 
-    void mappingCreated(mixxx::qml::QmlControllerDeviceProxy::Type type,
+    void mappingCreated(muxxx::qml::QmlControllerDeviceProxy::Type type,
             const MappingInfo& mapping);
-    void mappingUpdated(mixxx::qml::QmlControllerMappingProxy* pMapping,
+    void mappingUpdated(muxxx::qml::QmlControllerMappingProxy* pMapping,
             const MappingInfo& mapping);
     void deviceLearned();
 
@@ -349,8 +349,8 @@ class QmlControllerManagerProxy : public QObject {
 
     std::shared_ptr<ControllerManager> internal() const;
 
-    Q_INVOKABLE mixxx::qml::QmlControllerMappingProxyList mappings(
-            mixxx::qml::QmlControllerDeviceProxy::Type type) const {
+    Q_INVOKABLE muxxx::qml::QmlControllerMappingProxyList mappings(
+            muxxx::qml::QmlControllerDeviceProxy::Type type) const {
         return m_knownMappings.value(type);
     }
 
@@ -364,9 +364,9 @@ class QmlControllerManagerProxy : public QObject {
   private slots:
     void refreshKnownDevices();
     void refreshMappings();
-    void loadNewMapping(mixxx::qml::QmlControllerDeviceProxy::Type type,
+    void loadNewMapping(muxxx::qml::QmlControllerDeviceProxy::Type type,
             const MappingInfo& mapping);
-    void updateExistingMapping(mixxx::qml::QmlControllerMappingProxy* pMapping,
+    void updateExistingMapping(muxxx::qml::QmlControllerMappingProxy* pMapping,
             const MappingInfo& mapping);
 
   signals:
@@ -388,4 +388,4 @@ class QmlControllerManagerProxy : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

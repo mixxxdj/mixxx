@@ -56,13 +56,13 @@ DlgPrefDeck::DlgPrefDeck(QWidget* parent, UserSettingsPointer pConfig)
     slotNumSamplersChanged(m_pNumSamplers->get(), true);
 
     // Set default value in config file and control objects, if not present
-    // Default is "0" = Mixxx Mode
+    // Default is "0" = Muxxx Mode
     int cueDefaultValue = m_pConfig->getValue(
             ConfigKey(kControlsGroup, QStringLiteral("CueDefault")), 0);
 
     // Update combo box
-    ComboBoxCueMode->addItem(tr("Mixxx mode"), static_cast<int>(CueMode::Mixxx));
-    ComboBoxCueMode->addItem(tr("Mixxx mode (no blinking)"), static_cast<int>(CueMode::MixxxNoBlinking));
+    ComboBoxCueMode->addItem(tr("Muxxx mode"), static_cast<int>(CueMode::Muxxx));
+    ComboBoxCueMode->addItem(tr("Muxxx mode (no blinking)"), static_cast<int>(CueMode::MuxxxNoBlinking));
     ComboBoxCueMode->addItem(tr("Pioneer mode"), static_cast<int>(CueMode::Pioneer));
     ComboBoxCueMode->addItem(tr("Denon mode"), static_cast<int>(CueMode::Denon));
     ComboBoxCueMode->addItem(tr("Numark mode"), static_cast<int>(CueMode::Numark));
@@ -118,7 +118,7 @@ DlgPrefDeck::DlgPrefDeck(QWidget* parent, UserSettingsPointer pConfig)
     comboBoxTimeFormat->clear();
 
     comboBoxTimeFormat->addItem(tr("mm:ss%1zz - Traditional")
-                                .arg(mixxx::DurationBase::kDecimalSeparator),
+                                .arg(muxxx::DurationBase::kDecimalSeparator),
                                 static_cast<int>
                                 (TrackTime::DisplayFormat::TRADITIONAL));
 
@@ -127,18 +127,18 @@ DlgPrefDeck::DlgPrefDeck(QWidget* parent, UserSettingsPointer pConfig)
                                 (TrackTime::DisplayFormat::TRADITIONAL_COARSE));
 
     comboBoxTimeFormat->addItem(tr("s%1zz - Seconds")
-                                .arg(mixxx::DurationBase::kDecimalSeparator),
+                                .arg(muxxx::DurationBase::kDecimalSeparator),
                                 static_cast<int>
                                 (TrackTime::DisplayFormat::SECONDS));
 
     comboBoxTimeFormat->addItem(tr("sss%1zz - Seconds (Long)")
-                                .arg(mixxx::DurationBase::kDecimalSeparator),
+                                .arg(muxxx::DurationBase::kDecimalSeparator),
                                 static_cast<int>
                                 (TrackTime::DisplayFormat::SECONDS_LONG));
 
     comboBoxTimeFormat->addItem(tr("s%1sss%2zz - Kiloseconds")
-                                .arg(QString(mixxx::DurationBase::kDecimalSeparator),
-                                     QString(mixxx::DurationBase::kKiloGroupSeparator)),
+                                .arg(QString(muxxx::DurationBase::kDecimalSeparator),
+                                     QString(muxxx::DurationBase::kKiloGroupSeparator)),
                                 static_cast<int>
                                 (TrackTime::DisplayFormat::KILO_SECONDS));
 
@@ -192,7 +192,7 @@ DlgPrefDeck::DlgPrefDeck(QWidget* parent, UserSettingsPointer pConfig)
             this,
             &DlgPrefDeck::slotLoadWhenDeckPlayingIndexChanged);
 
-    // This option was introduced in Mixxx 2.3 with the intro & outro cues.
+    // This option was introduced in Muxxx 2.3 with the intro & outro cues.
     // If the user has set main cue points with the intention of starting tracks
     // from those points, enable this option. With Denon and Numark CueModes,
     // it is not safe to assume that the user wants to start tracks from the
@@ -208,7 +208,7 @@ DlgPrefDeck::DlgPrefDeck(QWidget* parent, UserSettingsPointer pConfig)
             introStartMoveDefault);
     // This is an ugly hack to ensure AnalyzerSilence gets the correct default
     // value because ConfigValue::getValue does not set the value of the ConfigValue
-    // in case no value had been set previously (when mixxx.cfg is empty).
+    // in case no value had been set previously (when muxxx.cfg is empty).
     m_pConfig->setValue(
             ConfigKey(kControlsGroup, QStringLiteral("SetIntroStartAtMainCue")),
             m_bSetIntroStartAtMainCue);
@@ -310,7 +310,7 @@ DlgPrefDeck::DlgPrefDeck(QWidget* parent, UserSettingsPointer pConfig)
             coloredLinkString(
                     m_pLinkColor,
                     QStringLiteral("(?)"),
-                    MIXXX_MANUAL_CUE_MODES_URL));
+                    MUXXX_MANUAL_CUE_MODES_URL));
 
     // Sync Mode
     // Add "(?)" with a manual link to the label
@@ -318,7 +318,7 @@ DlgPrefDeck::DlgPrefDeck(QWidget* parent, UserSettingsPointer pConfig)
             coloredLinkString(
                     m_pLinkColor,
                     QStringLiteral("(?)"),
-                    MIXXX_MANUAL_SYNC_MODES_URL));
+                    MUXXX_MANUAL_SYNC_MODES_URL));
 
     // Speed / Pitch reset configuration
     // Update "reset speed" and "reset pitch" check boxes
@@ -536,7 +536,7 @@ void DlgPrefDeck::slotResetToDefaults() {
     // Clone decks by double-tapping Load button.
     checkBoxCloneDeckOnLoadDoubleTap->setChecked(kDefaultCloneDeckOnLoad);
 
-    // Mixxx cue mode
+    // Muxxx cue mode
     ComboBoxCueMode->setCurrentIndex(0);
 
     // What to do if someone loads into a playing deck

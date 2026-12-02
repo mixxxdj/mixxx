@@ -4,11 +4,11 @@
 #include <memory>
 
 #include "control/controlobject.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 namespace {
 
-class ControlObjectTest : public MixxxTest {
+class ControlObjectTest : public MuxxxTest {
   protected:
     void SetUp() override {
         ck1 = ConfigKey("[Channel1]", "co1");

@@ -63,7 +63,7 @@ bool WaveformRenderBeat::preprocessInner() {
     auto positionType = m_isSlipRenderer ? ::WaveformRendererAbstract::Slip
                                          : ::WaveformRendererAbstract::Play;
 
-    mixxx::BeatsPointer trackBeats = trackInfo->getBeats();
+    muxxx::BeatsPointer trackBeats = trackInfo->getBeats();
     if (!trackBeats) {
         return false;
     }
@@ -93,9 +93,9 @@ bool WaveformRenderBeat::preprocessInner() {
     const double lastDisplayedPosition =
             m_pWaveformRenderer->getLastDisplayedPosition(positionType);
 
-    const auto startPosition = mixxx::audio::FramePos::fromEngineSamplePos(
+    const auto startPosition = muxxx::audio::FramePos::fromEngineSamplePos(
             firstDisplayedPosition * trackSamples);
-    const auto endPosition = mixxx::audio::FramePos::fromEngineSamplePos(
+    const auto endPosition = muxxx::audio::FramePos::fromEngineSamplePos(
             lastDisplayedPosition * trackSamples);
 
     if (!startPosition.isValid() || !endPosition.isValid()) {
@@ -118,7 +118,7 @@ bool WaveformRenderBeat::preprocessInner() {
     }
 
     const int numBoxesPerBeat = (m_isSlipRenderer && splitStemTracks)
-            ? mixxx::kMaxSupportedStems
+            ? muxxx::kMaxSupportedStems
             : 1;
     const int reserved = numBeatsInRange * numVerticesPerLine * numBoxesPerBeat;
     geometry().allocate(reserved);
@@ -126,7 +126,7 @@ bool WaveformRenderBeat::preprocessInner() {
     VertexUpdater vertexUpdater{geometry().vertexDataAs<Geometry::Point2D>()};
 
     const float boxBreadth = splitStemTracks
-            ? rendererBreadth / static_cast<float>(mixxx::kMaxSupportedStems)
+            ? rendererBreadth / static_cast<float>(muxxx::kMaxSupportedStems)
             : rendererBreadth;
 
     for (auto it = trackBeats->iteratorFrom(startPosition);
@@ -143,7 +143,7 @@ bool WaveformRenderBeat::preprocessInner() {
         const float x2 = x1 + 1.f;
 
         if (m_isSlipRenderer && splitStemTracks) {
-            for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; ++stemIdx) {
+            for (int stemIdx = 0; stemIdx < muxxx::kMaxSupportedStems; ++stemIdx) {
                 const float posy1 = stemIdx * boxBreadth;
                 const float posy2 = posy1 + boxBreadth / 2.f;
                 vertexUpdater.addRectangle({x1, posy1}, {x2, posy2});

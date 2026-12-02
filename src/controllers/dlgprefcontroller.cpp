@@ -13,12 +13,12 @@
 #include "controllers/controllermappinginfoenumerator.h"
 #include "controllers/controlleroutputmappingtablemodel.h"
 #include "controllers/controlpickermenu.h"
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include "controllers/controllerscreenpreview.h"
 #endif
 #include "controllers/defs_controllers.h"
 #include "controllers/dlgcontrollerlearning.h"
-#if defined(__HID__) && !defined(Q_OS_ANDROID)
+#if defined(__HID__)
 #include "controllers/hid/hidcontroller.h"
 #endif
 #include "controllers/legacycontrollermappingfilehandler.h"
@@ -92,7 +92,7 @@ DlgPrefController::DlgPrefController(
           m_outputMappingsTabIndex(-1),
           m_settingsTabIndex(-1),
           m_screensTabIndex(-1)
-#if defined(__HID__) && !defined(Q_OS_ANDROID)
+#if defined(__HID__)
           ,
           m_hidReportTabsManager(nullptr) {
     qRegisterMetaType<const hid::reportDescriptor::Control*>();
@@ -205,7 +205,7 @@ DlgPrefController::DlgPrefController(
         m_ui.labelUsbInterfaceNumberValue->setVisible(false);
     }
 
-#if defined(__HID__) && !defined(Q_OS_ANDROID)
+#if defined(__HID__)
     // Display HID UsagePage and Usage if the controller is an HidController
     if (auto* hidController = qobject_cast<HidController*>(m_pController)) {
         m_ui.labelHidUsagePageValue->setText(QStringLiteral("%1 (%2)")
@@ -244,9 +244,9 @@ DlgPrefController::DlgPrefController(
             "may not work correctly. "
             "Please select another mapping or disable the "
             "controller.</b></font><br><br>"
-            "This mapping was designed for a newer Mixxx Controller Engine "
-            "and cannot be used on your current Mixxx installation.<br>"
-            "Your Mixxx installation has Controller Engine version %1. "
+            "This mapping was designed for a newer Muxxx Controller Engine "
+            "and cannot be used on your current Muxxx installation.<br>"
+            "Your Muxxx installation has Controller Engine version %1. "
             "This mapping requires a Controller Engine version >= %2.<br><br>"
             "For more information visit the wiki page on "
             "<a "
@@ -280,7 +280,7 @@ DlgPrefController::DlgPrefController(
             &ControllerManager::mappingApplied,
             this,
             &DlgPrefController::enableWizardAndIOTabs);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     if (CmdlineArgs::Instance()
                     .getControllerPreviewScreens()) {
         connect(m_pController,
@@ -298,7 +298,7 @@ DlgPrefController::DlgPrefController(
     connect(m_ui.labelMappingScriptFileLinks,
             &QLabel::linkActivated,
             [](const QString& path) {
-                mixxx::DesktopHelper::openUrl(QUrl::fromLocalFile(path));
+                muxxx::DesktopHelper::openUrl(QUrl::fromLocalFile(path));
             });
 
     // Input mappings
@@ -502,7 +502,7 @@ QString DlgPrefController::mappingSupportLinks(
     if (!forumLink.isEmpty()) {
         linkList << coloredLinkString(
                 m_pLinkColor,
-                "Mixxx&nbsp;Forums",
+                "Muxxx&nbsp;Forums",
                 forumLink);
     }
 
@@ -510,7 +510,7 @@ QString DlgPrefController::mappingSupportLinks(
     if (!wikiLink.isEmpty()) {
         linkList << coloredLinkString(
                 m_pLinkColor,
-                "Mixxx&nbsp;Wiki",
+                "Muxxx&nbsp;Wiki",
                 wikiLink);
     }
 
@@ -518,7 +518,7 @@ QString DlgPrefController::mappingSupportLinks(
     if (!manualLink.isEmpty()) {
         linkList << coloredLinkString(
                 m_pLinkColor,
-                "Mixxx&nbsp;Manual",
+                "Muxxx&nbsp;Manual",
                 manualLink);
     }
 
@@ -527,7 +527,7 @@ QString DlgPrefController::mappingSupportLinks(
     linkList << coloredLinkString(
             m_pLinkColor,
             tr("Troubleshooting"),
-            MIXXX_WIKI_MIDI_SCRIPTING_URL);
+            MUXXX_WIKI_MIDI_SCRIPTING_URL);
     // Without &nbsp; would be rendered as regular whitespace (thin, &ensp;)
     return QString(linkList.join("&emsp;&nbsp;"));
 }
@@ -549,7 +549,7 @@ QString DlgPrefController::mappingFileLinks(
                 script.name,
                 QFileInfo(script.file.absoluteFilePath())));
     }
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     for (const auto& qmlLibrary : pMapping->getModules()) {
         auto fileInfo = QFileInfo(qmlLibrary.dirinfo.absoluteFilePath());
         linkList.append(formatFilePath(m_pConfig, m_pLinkColor, fileInfo.fileName(), fileInfo));
@@ -597,7 +597,7 @@ void DlgPrefController::enumerateMappings(const QString& selectedMappingPath) {
     m_ui.comboBoxMapping->insertSeparator(m_ui.comboBoxMapping->count());
 
     // Enumerate system mappings
-    QIcon systemMappingIcon(iconsPath.filePath("ic_mixxx_symbolic.svg"));
+    QIcon systemMappingIcon(iconsPath.filePath("ic_muxxx_symbolic.svg"));
     MappingInfo systemMappingsMatch = enumerateMappingsFromEnumerator(
             m_pControllerManager->getMainThreadSystemMappingEnumerator(),
             systemMappingIcon);
@@ -661,7 +661,7 @@ void DlgPrefController::slotUpdate() {
     }
 
     // enumerateMappings() calls slotMappingSelected() which will tick the 'Enabled'
-    // checkbox if there is a valid mapping saved in the mixxx.cfg file.
+    // checkbox if there is a valid mapping saved in the muxxx.cfg file.
     // However, the checkbox should only be checked if the device is currently enabled.
     // TODO fix in slotMappingSelected()?
     m_ui.chkEnabledDevice->setChecked(m_pController->isOpen());
@@ -747,7 +747,7 @@ void DlgPrefController::slotApply() {
 }
 
 QUrl DlgPrefController::helpUrl() const {
-    return QUrl(MIXXX_MANUAL_CONTROLLERS_URL);
+    return QUrl(MUXXX_MANUAL_CONTROLLERS_URL);
 }
 
 void DlgPrefController::keyPressEvent(QKeyEvent* pEvent) {
@@ -947,7 +947,7 @@ bool DlgPrefController::saveMapping() {
     }
 
     // Ask for a mapping name when
-    // * initially saving a modified Mixxx mapping to the user folder
+    // * initially saving a modified Muxxx mapping to the user folder
     // * saving a user mapping with a new name.
     // The name will be used as display name and file name.
     if (!saveAsNew) {
@@ -1045,7 +1045,7 @@ void DlgPrefController::initTableView(QTableView* pTable) {
     pTable->setAlternatingRowColors(true);
 }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 void DlgPrefController::slotShowPreviewScreens(
         const ControllerScriptEngineLegacy* scriptEngine) {
     QLayoutItem* pItem;
@@ -1188,7 +1188,7 @@ void DlgPrefController::showMapping(std::shared_ptr<LegacyControllerMapping> pMa
         m_pMapping = pMapping;
     }
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     // Add the screens tab if there are screens
     if (pMapping && CmdlineArgs::Instance().getControllerPreviewScreens()) {
         auto screens = pMapping->getInfoScreens();
@@ -1202,7 +1202,7 @@ void DlgPrefController::showMapping(std::shared_ptr<LegacyControllerMapping> pMa
 #endif
         m_ui.controllerTabs->setTabVisible(m_screensTabIndex, false);
         m_ui.controllerTabs->setTabEnabled(m_screensTabIndex, false);
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
     }
 #endif
 

@@ -14,7 +14,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("CoverArtDelegate");
+const muxxx::Logger kLogger("CoverArtDelegate");
 
 inline TrackModel* asTrackModel(
         QTableView* pTableView) {
@@ -109,7 +109,7 @@ void CoverArtDelegate::slotCoverFound(
     if (pRequester != this) {
         return;
     }
-    mixxx::cache_key_t requestedImageHash = coverInfo.cacheKey();
+    muxxx::cache_key_t requestedImageHash = coverInfo.cacheKey();
     QList<int> refreshRows = m_pendingCacheRows.values(requestedImageHash);
     m_pendingCacheRows.remove(requestedImageHash);
     if (pixmap.isNull()) {
@@ -165,7 +165,7 @@ void CoverArtDelegate::paintItem(
     // color may even be set manually without having a cover image.
     if (!drewPixmap) {
         if (coverInfo.color) {
-            painter->fillRect(option.rect, mixxx::RgbColor::toQColor(coverInfo.color));
+            painter->fillRect(option.rect, muxxx::RgbColor::toQColor(coverInfo.color));
         } else {
             paintItemBackground(painter, option, index);
         }

@@ -1038,7 +1038,7 @@ class TraktorS2MK1Class {
     registerInputPackets() {
         // Values in input report 0x01 are all buttons, except the jog wheels.
         // An exclamation point indicates a specially-handled function.  Everything else is a standard
-        // Mixxx control object name.
+        // Muxxx control object name.
         const InputReport0x01 = new HIDPacket("InputReport0x01", 0x01, this.inputReport0x01Callback.bind(this));
         // Most items in the input report 0x02 are controls that go from 0-4095.
         // There are also some 4 bit encoders.

@@ -6,17 +6,17 @@
 class ControlPushButton : public ControlObject {
     Q_OBJECT
   public:
-    static QString buttonModeToString(mixxx::control::ButtonMode buttonMode) {
+    static QString buttonModeToString(muxxx::control::ButtonMode buttonMode) {
         switch (buttonMode) {
-        case mixxx::control::ButtonMode::Push:
+        case muxxx::control::ButtonMode::Push:
             return QStringLiteral("Push");
-        case mixxx::control::ButtonMode::Toggle:
+        case muxxx::control::ButtonMode::Toggle:
             return QStringLiteral("Toggle");
-        case mixxx::control::ButtonMode::PowerWindow:
+        case muxxx::control::ButtonMode::PowerWindow:
             return QStringLiteral("PowerWindow");
-        case mixxx::control::ButtonMode::LongPressLatching:
+        case muxxx::control::ButtonMode::LongPressLatching:
             return QStringLiteral("LongPressLatching");
-        case mixxx::control::ButtonMode::Trigger:
+        case muxxx::control::ButtonMode::Trigger:
             return QStringLiteral("Trigger");
         }
         DEBUG_ASSERT(false);
@@ -26,15 +26,15 @@ class ControlPushButton : public ControlObject {
     ControlPushButton(const ConfigKey& key, bool bPersist = false, double defaultValue = 0.0);
     virtual ~ControlPushButton();
 
-    inline mixxx::control::ButtonMode getButtonMode() const {
+    inline muxxx::control::ButtonMode getButtonMode() const {
         return m_buttonMode;
     }
-    void setButtonMode(mixxx::control::ButtonMode mode);
+    void setButtonMode(muxxx::control::ButtonMode mode);
     void setStates(int num_states);
-    void setBehavior(mixxx::control::ButtonMode mode, int num_states);
+    void setBehavior(muxxx::control::ButtonMode mode, int num_states);
 
   private:
     void updateBehavior();
-    enum mixxx::control::ButtonMode m_buttonMode;
+    enum muxxx::control::ButtonMode m_buttonMode;
     int m_iNoStates;
 };

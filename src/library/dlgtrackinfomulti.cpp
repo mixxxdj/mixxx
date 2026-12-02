@@ -67,7 +67,7 @@ QString validEditText(QComboBox* pBox) {
     // We have a new text.
     // Remove trailing whitespaces. Keep Leading whitespaces to be consistent
     // with the track table's inline editor.
-    return mixxx::removeTrailingWhitespaces(currText);
+    return muxxx::removeTrailingWhitespaces(currText);
 }
 
 /// Sets the text of a QLabel, either the only/common value or the 'various' string.
@@ -115,7 +115,7 @@ DlgTrackInfoMulti::DlgTrackInfoMulti(UserSettingsPointer pUserSettings)
           m_starRatingModified(false),
           m_newRating(0),
           m_colorChanged(false),
-          m_newColor(mixxx::RgbColor::nullopt()),
+          m_newColor(muxxx::RgbColor::nullopt()),
           m_pColorPicker(make_parented<WColorPickerAction>(
                   WColorPicker::Option::AllowNoColor |
                           // TODO(xxx) remove this once the preferences are themed via QSS
@@ -128,7 +128,7 @@ DlgTrackInfoMulti::DlgTrackInfoMulti(UserSettingsPointer pUserSettings)
 
 void DlgTrackInfoMulti::init() {
     setupUi(this);
-    setWindowIcon(QIcon(MIXXX_ICON_PATH));
+    setWindowIcon(QIcon(MUXXX_ICON_PATH));
 
     // Store tag edit widget pointers to allow focusing a specific widgets when
     // this is opened by double-clicking a WTrackProperty label.
@@ -342,7 +342,7 @@ void DlgTrackInfoMulti::focusField(const QString& property) {
 void DlgTrackInfoMulti::updateFromTracks() {
     const QSignalBlocker signalBlocker(this);
 
-    QList<mixxx::TrackRecord> trackRecords;
+    QList<muxxx::TrackRecord> trackRecords;
     trackRecords.reserve(m_pLoadedTracks.size());
     for (const auto& pTrack : std::as_const(m_pLoadedTracks)) {
         const auto rec = pTrack.get()->getRecord();
@@ -365,11 +365,11 @@ void DlgTrackInfoMulti::updateFromTracks() {
     m_starRatingModified = false;
 
     // Same procedure for the track color
-    mixxx::RgbColor::optional_t commonColor = m_trackRecords.first().getColor();
+    muxxx::RgbColor::optional_t commonColor = m_trackRecords.first().getColor();
     bool multipleColors = false;
     for (const auto& rec : std::as_const(m_trackRecords)) {
         if (commonColor != rec.getColor()) {
-            commonColor = mixxx::RgbColor::nullopt();
+            commonColor = muxxx::RgbColor::nullopt();
             multipleColors = true;
             break;
         }
@@ -378,7 +378,7 @@ void DlgTrackInfoMulti::updateFromTracks() {
     // Paints a rainbow gardient in case of multiple colors.
     trackColorDialogSetColorStyleButton(commonColor, multipleColors);
     m_colorChanged = false;
-    m_newColor = mixxx::RgbColor::nullopt();
+    m_newColor = muxxx::RgbColor::nullopt();
 
     // And the track directory
     QSet<QString> dirs;
@@ -399,7 +399,7 @@ void DlgTrackInfoMulti::updateFromTracks() {
     updateCoverArtFromTracks();
 }
 
-void DlgTrackInfoMulti::replaceTrackRecords(const QList<mixxx::TrackRecord>& trackRecords) {
+void DlgTrackInfoMulti::replaceTrackRecords(const QList<muxxx::TrackRecord>& trackRecords) {
     // Signals are already blocked
     m_trackRecords = std::move(trackRecords);
 
@@ -443,7 +443,7 @@ void DlgTrackInfoMulti::updateTrackMetadataFields() {
         comments.insert(rec.getMetadata().getTrackInfo().getComment());
 
         auto bpm = rec.getMetadata().getTrackInfo().getBpm();
-        bpms.insert(bpm.isValid() ? bpm.value() : mixxx::Bpm::kValueMin);
+        bpms.insert(bpm.isValid() ? bpm.value() : muxxx::Bpm::kValueMin);
 
         auto bitrate = rec.getMetadata().getStreamInfo().getBitrate();
         bitrates.insert(bitrate.isValid() ? bitrate.value() : 0);
@@ -485,7 +485,7 @@ void DlgTrackInfoMulti::updateTrackMetadataFields() {
                 QString("%1").arg(bpmList.last(), 3, 'f', 1));
     } else { // we have at least one value, might be invalid (0)
         double bpm = *bpms.constBegin();
-        if (bpm == mixxx::Bpm::kValueMin) {
+        if (bpm == muxxx::Bpm::kValueMin) {
             txtBpm->clear();
         } else {
             txtBpm->setText(QString::number(bpm));
@@ -502,7 +502,7 @@ void DlgTrackInfoMulti::updateTrackMetadataFields() {
     } else { // we have at least one value, though 0 is not necessarily invalid
         bitrate = QString::number(*bitrates.constBegin());
     }
-    txtBitrate->setText(bitrate + QChar(' ') + mixxx::audio::Bitrate::unit());
+    txtBitrate->setText(bitrate + QChar(' ') + muxxx::audio::Bitrate::unit());
 
     setCommonValueOrVariousStringAndFormatFont(txtSamplerate,
             samplerates,
@@ -514,11 +514,11 @@ void DlgTrackInfoMulti::updateTrackMetadataFields() {
     if (durations.size() > 1) {
         QList<double> durList = durations.values();
         std::sort(durList.begin(), durList.end());
-        txtDuration->setText(mixxx::Duration::formatTime(durList.first()) +
+        txtDuration->setText(muxxx::Duration::formatTime(durList.first()) +
                 QChar('-') +
-                mixxx::Duration::formatTime(durList.last()));
+                muxxx::Duration::formatTime(durList.last()));
     } else {
-        txtDuration->setText(mixxx::Duration::formatTime(*durations.constBegin()));
+        txtDuration->setText(muxxx::Duration::formatTime(*durations.constBegin()));
     }
 }
 
@@ -844,7 +844,7 @@ void DlgTrackInfoMulti::saveTracks() {
     if ((txtCommentBox->count() > 0 && txtComment->placeholderText().isNull()) ||
             (txtCommentBox->count() == 0 && currText != origText)) {
         // Remove trailing whitespaces.
-        comment = mixxx::removeTrailingWhitespaces(currText);
+        comment = muxxx::removeTrailingWhitespaces(currText);
     }
 
     for (auto& rec : m_trackRecords) {
@@ -875,7 +875,7 @@ void DlgTrackInfoMulti::saveTracks() {
         if (!key.isNull()) {
             rec.updateGlobalKeyNormalizeText(
                     key,
-                    mixxx::track::io::key::USER);
+                    muxxx::track::io::key::USER);
         }
         if (!num.isNull()) {
             rec.refMetadata().refTrackInfo().setTrackNumber(num);
@@ -940,22 +940,22 @@ void DlgTrackInfoMulti::slotImportMetadataFromFiles() {
     // In addition we need to preserve all other track properties
     // that are stored in TrackRecord, which serves as the underlying
     // model for this dialog.
-    QList<mixxx::TrackRecord> trackRecords;
+    QList<muxxx::TrackRecord> trackRecords;
     trackRecords.reserve(m_pLoadedTracks.size());
     for (const auto& pTrack : std::as_const(m_pLoadedTracks)) {
         auto trackRecord = pTrack->getRecord();
         auto trackMetadata = trackRecord.getMetadata();
         QImage coverImage;
         const auto resetMissingTagMetadata = m_pUserSettings->getValue<bool>(
-                mixxx::library::prefs::kResetMissingTagMetadataOnImportConfigKey);
+                muxxx::library::prefs::kResetMissingTagMetadataOnImportConfigKey);
         const auto [importResult, sourceSynchronizedAt] =
                 SoundSourceProxy(pTrack)
                         .importTrackMetadataAndCoverImage(
                                 &trackMetadata, &coverImage, resetMissingTagMetadata);
         // Skip tracks that don't have metadata (Unavailable) or where retrieval failed
         // for other reasons (Failed). For fails user feedback would be good.
-        if (importResult != mixxx::MetadataSource::ImportResult::Succeeded) {
-            if (importResult == mixxx::MetadataSource::ImportResult::Failed) {
+        if (importResult != muxxx::MetadataSource::ImportResult::Succeeded) {
+            if (importResult == muxxx::MetadataSource::ImportResult::Failed) {
                 qWarning() << "DlgTrackInfoMulti::slotImportMetadataFromFiles: "
                               "failed to load metadata from file for track"
                            << pTrack->getId() << pTrack->getLocation();
@@ -982,7 +982,7 @@ void DlgTrackInfoMulti::slotOpenInFileBrowser() {
         return;
     }
     auto pFirstTrack = m_pLoadedTracks.constBegin().value();
-    mixxx::DesktopHelper::openInFileBrowser(QStringList(pFirstTrack->getLocation()));
+    muxxx::DesktopHelper::openInFileBrowser(QStringList(pFirstTrack->getLocation()));
 }
 
 void DlgTrackInfoMulti::slotTrackChanged(TrackId trackId) {
@@ -1128,9 +1128,9 @@ void DlgTrackInfoMulti::slotKeyTextChanged() {
     QString newKeyText;
     // Empty text is not a valid key but indicates we want to clear the key.
     if (!newTextInput.isEmpty()) {
-        mixxx::track::io::key::ChromaticKey newKey =
+        muxxx::track::io::key::ChromaticKey newKey =
                 KeyUtils::guessKeyFromText(newTextInput);
-        if (newKey != mixxx::track::io::key::INVALID) {
+        if (newKey != muxxx::track::io::key::INVALID) {
             newKeyText = KeyUtils::keyToString(newKey);
         }
     }
@@ -1160,21 +1160,21 @@ void DlgTrackInfoMulti::slotColorButtonClicked() {
     btnColorPicker->showMenu();
 }
 
-void DlgTrackInfoMulti::slotColorPicked(const mixxx::RgbColor::optional_t& newColor) {
+void DlgTrackInfoMulti::slotColorPicked(const muxxx::RgbColor::optional_t& newColor) {
     m_colorChanged = true;
     m_newColor = newColor;
     trackColorDialogSetColorStyleButton(newColor);
 }
 
 void DlgTrackInfoMulti::trackColorDialogSetColorStyleButton(
-        const mixxx::RgbColor::optional_t& newColor,
+        const muxxx::RgbColor::optional_t& newColor,
         bool variousColors) {
     btnColorPicker->menu()->close();
 
     QString styleSheet;
     btnColorPicker->setText("");
     if (newColor) {
-        const QColor ccolor = mixxx::RgbColor::toQColor(newColor);
+        const QColor ccolor = muxxx::RgbColor::toQColor(newColor);
         styleSheet = QStringLiteral(
                 "QPushButton { background-color: %1; color: %2; }")
                              .arg(ccolor.name(QColor::HexRgb),
@@ -1203,7 +1203,7 @@ void DlgTrackInfoMulti::trackColorDialogSetColorStyleButton(
 }
 
 void DlgTrackInfoMulti::slotStarRatingChanged(int rating) {
-    if (!m_pLoadedTracks.isEmpty() && mixxx::TrackRecord::isValidRating(rating)) {
+    if (!m_pLoadedTracks.isEmpty() && muxxx::TrackRecord::isValidRating(rating)) {
         m_starRatingModified = true;
         m_pWStarRating->slotSetRating(rating);
         m_newRating = rating;

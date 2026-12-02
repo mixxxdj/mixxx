@@ -5,7 +5,7 @@
 #include "util/samplebuffer.h"
 
 
-namespace mixxx {
+namespace muxxx {
 
 // A FIFO sample buffer with fixed capacity and range checking.
 //
@@ -119,13 +119,13 @@ class ReadAheadSampleBuffer final {
     IndexRange m_readableRange;
 };
 
-} // namespace mixxx
+} // namespace muxxx
 
 namespace std {
 
 // Template specialization of std::swap() for ReadAheadSampleBuffer
 template<>
-inline void swap(::mixxx::ReadAheadSampleBuffer& lhs, ::mixxx::ReadAheadSampleBuffer& rhs) {
+inline void swap(::muxxx::ReadAheadSampleBuffer& lhs, ::muxxx::ReadAheadSampleBuffer& rhs) {
     lhs.swap(rhs);
 }
 

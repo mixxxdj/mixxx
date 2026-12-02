@@ -5,7 +5,7 @@
 #include "preferences/usersettings.h"
 #include "util/screensaver.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class ScreensaverManager : public QObject {
     Q_OBJECT
@@ -13,9 +13,9 @@ class ScreensaverManager : public QObject {
     ScreensaverManager(UserSettingsPointer pConfig, QObject* pParent = nullptr);
     ~ScreensaverManager();
 
-    void setStatus(mixxx::preferences::ScreenSaver status);
+    void setStatus(muxxx::preferences::ScreenSaver status);
 
-    mixxx::preferences::ScreenSaver status() {
+    muxxx::preferences::ScreenSaver status() {
         return m_inhibitScreensaver;
     }
   public slots:
@@ -23,7 +23,7 @@ class ScreensaverManager : public QObject {
 
   private:
     const UserSettingsPointer m_pConfig;
-    mixxx::preferences::ScreenSaver m_inhibitScreensaver;
+    muxxx::preferences::ScreenSaver m_inhibitScreensaver;
 };
 
-} // namespace mixxx
+} // namespace muxxx

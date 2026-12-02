@@ -5,22 +5,22 @@
 #include <gsl/pointers>
 
 #include "control/controlpotmeter.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/time.h"
 
 namespace {
 
 using namespace std::chrono_literals;
 
-class SoftTakeoverTest : public MixxxTest {
+class SoftTakeoverTest : public MuxxxTest {
   protected:
     void SetUp() override {
-        mixxx::Time::setTestMode(true);
-        mixxx::Time::addTestTime(10ms);
+        muxxx::Time::setTestMode(true);
+        muxxx::Time::addTestTime(10ms);
     }
 
     void TearDown() override {
-        mixxx::Time::setTestMode(false);
+        muxxx::Time::setTestMode(false);
     }
 };
 
@@ -66,14 +66,14 @@ TEST_F(SoftTakeoverTest, SuperFastPrevEqCurrent) {
     // First is always ignored.
     EXPECT_TRUE(st_control.ignore(&co, co.getParameterForValue(-250)));
     // This can happen any time afterwards, so we test 10 seconds
-    mixxx::Time::addTestTime(10s);
+    muxxx::Time::addTestTime(10s);
     EXPECT_FALSE(st_control.ignore(&co, co.getParameterForValue(200)));
 
     // From the top
     co.set(250);
     EXPECT_FALSE(st_control.ignore(&co, co.getParameterForValue(250)));
     // This can happen any time afterwards, so we test 10 seconds
-    mixxx::Time::addTestTime(10s);
+    muxxx::Time::addTestTime(10s);
     EXPECT_FALSE(st_control.ignore(&co, co.getParameterForValue(-200)));
 }
 
@@ -89,7 +89,7 @@ TEST_F(SoftTakeoverTest, DISABLED_SuperFastNotSame) {
     // First is always ignored.
     EXPECT_TRUE(st_control.ignore(&co, co.getParameterForValue(249)));
     // This can happen any time afterwards, so we test 10 seconds
-    mixxx::Time::addTestTime(10s);
+    muxxx::Time::addTestTime(10s);
     EXPECT_TRUE(st_control.ignore(&co, co.getParameterForValue(-200)));
 }
 

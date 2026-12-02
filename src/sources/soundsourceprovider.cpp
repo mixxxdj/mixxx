@@ -1,6 +1,6 @@
 #include "sources/soundsourceprovider.h"
 
-namespace mixxx {
+namespace muxxx {
 
 QDebug operator<<(QDebug dbg, SoundSourceProviderPriority arg) {
     switch (arg) {
@@ -20,4 +20,4 @@ QDebug operator<<(QDebug dbg, SoundSourceProviderPriority arg) {
     }
 }
 
-} // namespace mixxx
+} // namespace muxxx

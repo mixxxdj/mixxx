@@ -131,13 +131,13 @@ class ControlPushButtonBehavior : public ControlNumericBehavior {
     static const int kPowerWindowTimeMillis;
     static const int kLongPressLatchingTimeMillis;
 
-    ControlPushButtonBehavior(mixxx::control::ButtonMode buttonMode, int iNumStates);
+    ControlPushButtonBehavior(muxxx::control::ButtonMode buttonMode, int iNumStates);
     void setValueFromMidi(
             MidiOpCode o, double dParam, ControlDoublePrivate* pControl)
                 override;
 
   private:
-    // We create many hundreds of push buttons at Mixxx startup and most of them
+    // We create many hundreds of push buttons at Muxxx startup and most of them
     // never use their timer. Delay creation of the timer until it's needed.
     QTimer* getTimer() {
         if (m_pushTimer.isNull()) {
@@ -145,7 +145,7 @@ class ControlPushButtonBehavior : public ControlNumericBehavior {
         }
         return m_pushTimer.data();
     }
-    mixxx::control::ButtonMode m_buttonMode;
+    muxxx::control::ButtonMode m_buttonMode;
     int m_iNumStates;
     QScopedPointer<QTimer> m_pushTimer;
 };

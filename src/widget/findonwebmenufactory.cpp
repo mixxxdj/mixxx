@@ -7,7 +7,7 @@
 #include "findonwebmenuservices/findonwebmenusoundcloud.h"
 #include "util/parented_ptr.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace library {
 
@@ -21,4 +21,4 @@ void createFindOnWebSubmenus(const QPointer<QMenu>& pFindOnWebMenu,
 
 } // namespace library
 
-} // namespace mixxx
+} // namespace muxxx

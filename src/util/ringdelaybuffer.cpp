@@ -97,7 +97,7 @@ SINT RingDelayBuffer::read(std::span<CSAMPLE> destinationBuffer, const SINT dela
         readPos = readPos + m_buffer.size();
     }
 
-    return copyRing(mixxx::spanutil::spanFromPtrLen(m_buffer.data(), m_buffer.size()),
+    return copyRing(muxxx::spanutil::spanFromPtrLen(m_buffer.data(), m_buffer.size()),
             readPos,
             destinationBuffer,
             0,
@@ -126,7 +126,7 @@ SINT RingDelayBuffer::write(std::span<const CSAMPLE> sourceBuffer) {
         } else {
             return copyRing(sourceBuffer,
                     0,
-                    mixxx::spanutil::spanFromPtrLen(m_buffer.data(), m_buffer.size()),
+                    muxxx::spanutil::spanFromPtrLen(m_buffer.data(), m_buffer.size()),
                     m_writePos,
                     itemsToWrite);
         }

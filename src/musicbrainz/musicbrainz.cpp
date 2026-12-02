@@ -2,7 +2,7 @@
 
 #include <mutex> // std::once_flag/call_once
 
-namespace mixxx {
+namespace muxxx {
 
 namespace musicbrainz {
 
@@ -23,4 +23,4 @@ void registerMetaTypesOnce() {
 
 } // namespace musicbrainz
 
-} // namespace mixxx
+} // namespace muxxx

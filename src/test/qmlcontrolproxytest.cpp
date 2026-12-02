@@ -7,14 +7,14 @@
 
 #include "control/controlobject.h"
 #include "qml/qmlcontrolproxy.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
-using namespace mixxx::qml;
+using namespace muxxx::qml;
 using ::testing::ElementsAre;
 
 namespace {
 
-class QmlControlProxyTest : public MixxxTest {
+class QmlControlProxyTest : public MuxxxTest {
   protected:
     void SetUp() override {
         // Use a unique key for this test
@@ -38,7 +38,7 @@ class QmlControlProxyTest : public MixxxTest {
 };
 
 TEST_F(QmlControlProxyTest, TriggerEmitsValueChanged1Then0) {
-    QSignalSpy valueSpy(m_proxy.get(), &mixxx::qml::QmlControlProxy::valueChanged);
+    QSignalSpy valueSpy(m_proxy.get(), &muxxx::qml::QmlControlProxy::valueChanged);
 
     // Initial value should be 0
     EXPECT_DOUBLE_EQ(m_proxy->getValue(), 0.0);

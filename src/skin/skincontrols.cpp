@@ -43,18 +43,18 @@ SkinControls::SkinControls()
           m_showVinylControl(ConfigKey(kSkinGroup, QStringLiteral("show_vinylcontrol")),
                   true,
                   false) {
-    m_showEffectRack.setButtonMode(mixxx::control::ButtonMode::Toggle);
-    m_showLibraryCoverArt.setButtonMode(mixxx::control::ButtonMode::Toggle);
-    m_showMicrophones.setButtonMode(mixxx::control::ButtonMode::Toggle);
-    m_showPreviewDecks.setButtonMode(mixxx::control::ButtonMode::Toggle);
-    m_showSamplers.setButtonMode(mixxx::control::ButtonMode::Toggle);
-    m_show4EffectUnits.setButtonMode(mixxx::control::ButtonMode::Toggle);
-    m_showCoverArt.setButtonMode(mixxx::control::ButtonMode::Toggle);
-    m_showMaximizedLibrary.setButtonMode(mixxx::control::ButtonMode::Toggle);
-    m_showMixer.setButtonMode(mixxx::control::ButtonMode::Toggle);
-    m_showSettings.setButtonMode(mixxx::control::ButtonMode::Toggle);
-    m_showSpinnies.setButtonMode(mixxx::control::ButtonMode::Toggle);
-    m_showVinylControl.setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_showEffectRack.setButtonMode(muxxx::control::ButtonMode::Toggle);
+    m_showLibraryCoverArt.setButtonMode(muxxx::control::ButtonMode::Toggle);
+    m_showMicrophones.setButtonMode(muxxx::control::ButtonMode::Toggle);
+    m_showPreviewDecks.setButtonMode(muxxx::control::ButtonMode::Toggle);
+    m_showSamplers.setButtonMode(muxxx::control::ButtonMode::Toggle);
+    m_show4EffectUnits.setButtonMode(muxxx::control::ButtonMode::Toggle);
+    m_showCoverArt.setButtonMode(muxxx::control::ButtonMode::Toggle);
+    m_showMaximizedLibrary.setButtonMode(muxxx::control::ButtonMode::Toggle);
+    m_showMixer.setButtonMode(muxxx::control::ButtonMode::Toggle);
+    m_showSettings.setButtonMode(muxxx::control::ButtonMode::Toggle);
+    m_showSpinnies.setButtonMode(muxxx::control::ButtonMode::Toggle);
+    m_showVinylControl.setButtonMode(muxxx::control::ButtonMode::Toggle);
 
     m_showEffectRack.addAlias(ConfigKey(QStringLiteral("[EffectRack1]"), QStringLiteral("show")));
     m_showLibraryCoverArt.addAlias(ConfigKey(

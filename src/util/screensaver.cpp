@@ -26,10 +26,6 @@ https://github.com/awjackson/bsnes-classic/blob/038e2e051ffc8abe7c56a3bf27e3016c
 #  include "util/mac.h"
 #elif defined(Q_OS_IOS)
 #include "util/screensaverios.h"
-#elif defined(Q_OS_ANDROID)
-#include <android/api-level.h>
-#include <android/log.h>
-#define HAS_XWINDOW_SCREENSAVER 0
 #elif defined(_WIN32)
 #  include <windows.h>
 #elif defined(__LINUX__)
@@ -49,7 +45,7 @@ https://github.com/awjackson/bsnes-classic/blob/038e2e051ffc8abe7c56a3bf27e3016c
 #  undef Window
 #endif
 
-namespace mixxx {
+namespace muxxx {
 
 bool ScreenSaverHelper::s_enabled = false;
 
@@ -80,7 +76,7 @@ void ScreenSaverHelper::triggerUserActivity()
     if (&IOPMAssertionDeclareUserActivity)
     {
         CFStringRef reasonForActivity = CFStringCreateWithCString(kCFAllocatorDefault, 
-                "Mixxx digital DJ software", kCFStringEncodingUTF8);
+                "Muxxx digital DJ software", kCFStringEncodingUTF8);
         IOReturn success = IOPMAssertionDeclareUserActivity(reasonForActivity,
                                          kIOPMUserActiveLocal,
                                          &s_userActivityAssertionID);
@@ -104,7 +100,7 @@ void ScreenSaverHelper::inhibitInternal()
 
     IOReturn success;
     CFStringRef reasonForActivity = CFStringCreateWithCString(kCFAllocatorDefault, 
-            "Mixxx digital DJ software", kCFStringEncodingUTF8);
+            "Muxxx digital DJ software", kCFStringEncodingUTF8);
     success = IOPMAssertionCreateWithName(kIOPMAssertionTypeNoDisplaySleep, kIOPMAssertionLevelOn, 
             reasonForActivity, &s_systemSleepAssertionID);
     CFRelease(reasonForActivity);
@@ -251,7 +247,7 @@ void ScreenSaverHelper::inhibitInternal()
         QDBusInterface iface(SCREENSAVERS[i][0], SCREENSAVERS[i][1], SCREENSAVERS[i][2], 
             QDBusConnection::sessionBus());
         if (iface.isValid()) {
-            QDBusReply<uint32_t> reply = iface.call(SCREENSAVERS[i][3], "org.mixxxdj","Mixxx active");
+            QDBusReply<uint32_t> reply = iface.call(SCREENSAVERS[i][3], "org.mixxxdj","Muxxx active");
             if (reply.isValid()) {
                 s_cookie = reply.value();
                 s_saverindex = i;
@@ -351,52 +347,6 @@ void ScreenSaverHelper::inhibitInternal() {
 }
 void ScreenSaverHelper::uninhibitInternal() {
 }
-#elif defined(Q_OS_ANDROID)
-
-QJniObject ScreenSaverHelper::s_wakeLock = {};
-// Screensavers are not supported
-void ScreenSaverHelper::triggerUserActivity() {
-}
-void ScreenSaverHelper::inhibitInternal() {
-    if (!ScreenSaverHelper::s_wakeLock.isValid()) {
-        QJniObject context = QNativeInterface::QAndroidApplication::context();
-        QJniObject POWER_SERVICE =
-                QJniObject::getStaticObjectField(
-                        "android/content/Context",
-                        "POWER_SERVICE",
-                        "Ljava/lang/String;");
-        auto powerService = context.callObjectMethod("getSystemService",
-                "(Ljava/lang/String;)Ljava/lang/Object;",
-                POWER_SERVICE.object());
-        if (!powerService.isValid()) {
-            qDebug() << "powerService invalid";
-            return;
-        }
-
-        jint FULL_WAKE_LOCK =
-                QJniObject::getStaticField<jint>(
-                        "android/os/PowerManager",
-                        "FULL_WAKE_LOCK");
-        ScreenSaverHelper::s_wakeLock =
-                powerService.callObjectMethod("newWakeLock",
-                        "(ILjava/lang/String;)Landroid/os/PowerManager$WakeLock;",
-                        FULL_WAKE_LOCK,
-                        QJniObject::fromString("Mixxx").object<jstring>());
-        if (!ScreenSaverHelper::s_wakeLock.isValid()) {
-            __android_log_print(ANDROID_LOG_WARN, "mixxx", "powerService wakeLock invalid");
-            qWarning() << "ScreenSaverHelper::inhibitInternal - wakeLock invalid";
-            return;
-        }
-    }
-    ScreenSaverHelper::s_wakeLock.callMethod<void>("acquire");
-}
-void ScreenSaverHelper::uninhibitInternal() {
-    // QNativeInterface::QAndroidApplication::runOnAndroidMainThread([]() {
-    if (ScreenSaverHelper::s_wakeLock.isValid()) {
-        ScreenSaverHelper::s_wakeLock.callMethod<void>("release");
-    }
-    // }).waitForFinished();
-}
 #else
 void ScreenSaverHelper::triggerUserActivity()
 {
@@ -412,4 +362,4 @@ void ScreenSaverHelper::uninhibitInternal()
 }
 #endif // Q_OS_MACOS
 
-} // namespace mixxx
+} // namespace muxxx

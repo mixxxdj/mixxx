@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import "../LateNightTheme"
 import "../../../qml" as Shared
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -298,7 +298,7 @@ Rectangle {
         height: 1
         width: parent.width
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: toolbarDefaultsControl
 
         group: "[Skin]"
@@ -311,7 +311,7 @@ Rectangle {
             root.initializeToolbarDefaults();
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showMixerControl
 
         group: "[Skin]"
@@ -321,7 +321,7 @@ Rectangle {
             showMixerButton.checked = value > 0;
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showWaveformsControl
 
         group: "[Skin]"
@@ -331,7 +331,7 @@ Rectangle {
             showWaveformsButton.checked = value > 0;
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showEffectRackControl
 
         group: "[Skin]"
@@ -341,7 +341,7 @@ Rectangle {
             showEffectsButton.checked = value > 0;
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showSamplersControl
 
         group: "[Skin]"
@@ -351,7 +351,7 @@ Rectangle {
             showSamplersButton.checked = value > 0;
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showMicAuxControl
 
         group: "[Skin]"
@@ -361,7 +361,7 @@ Rectangle {
             showMicAuxButton.checked = value > 0;
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: show4DecksControl
 
         group: "[Skin]"
@@ -371,7 +371,7 @@ Rectangle {
             root.syncShow4Decks(value > 0);
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showMaximizedLibraryControl
 
         group: "[Skin]"
@@ -381,7 +381,7 @@ Rectangle {
             maximizeLibraryButton.checked = value > 0;
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: maxLibraryDecksControl
 
         group: "[Skin]"
@@ -394,7 +394,7 @@ Rectangle {
             maxLibraryDecksButton.checked = value > 0;
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: deckSizeControl
 
         group: "[Skin]"
@@ -409,254 +409,254 @@ Rectangle {
             root.deckSizeWithoutMixer = Math.max(Toolbar.Mini, Math.min(Toolbar.Full, Math.round(value)));
         }
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showHotcuesControl
 
         group: "[Skin]"
         key: "show_hotcues"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: show8HotcuesControl
 
         group: "[Skin]"
         key: "show_8_hotcues"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showIntroOutroCuesControl
 
         group: "[Skin]"
         key: "show_intro_outro_cues"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showLoopControlsControl
 
         group: "[Skin]"
         key: "show_loop_controls"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showLoopControlsCompactControl
 
         group: "[Skin]"
         key: "show_loop_controls_compact"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showBeatjumpControlsControl
 
         group: "[Skin]"
         key: "show_beatjump_controls"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showBeatjumpControlsCompactControl
 
         group: "[Skin]"
         key: "show_beatjump_controls_compact"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showRateControlsControl
 
         group: "[Skin]"
         key: "show_rate_controls"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showRateControlsCompactControl
 
         group: "[Skin]"
         key: "show_rate_controls_compact"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showSyncButtonCompactControl
 
         group: "[Skin]"
         key: "latenight_show_sync_button_compact"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showRateControlButtonsControl
 
         group: "[Skin]"
         key: "show_rate_control_buttons"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showKeyControlsControl
 
         group: "[Skin]"
         key: "show_key_controls"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showKeyControlsCompactControl
 
         group: "[Skin]"
         key: "show_key_controls_compact"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showVuMetersCompactControl
 
         group: "[Skin]"
         key: "show_vumeters_compact"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showVinylControlsControl
 
         group: "[Skin]"
         key: "show_vinylcontrol"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showSpinniesControl
 
         group: "[Skin]"
         key: "show_spinnies"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showCoverArtControl
 
         group: "[Skin]"
         key: "show_coverart"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: selectBigSpinnyOrCoverControl
 
         group: "[Skin]"
         key: "select_big_spinny_or_cover"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: eqKnobsControl
 
         group: "[Skin]"
         key: "show_eq_knobs"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: eqKillsControl
 
         group: "[Skin]"
         key: "show_eq_kill_buttons"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: crossfaderControl
 
         group: "[Skin]"
         key: "show_xfader"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: mainHeadMixerControl
 
         group: "[Skin]"
         key: "show_main_head_mixer"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: equalWaveformHeightsControl
 
         group: "[Skin]"
         key: "equal_4deck_waveforms"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: hotcueTimingShiftControl
 
         group: "[Skin]"
         key: "timing_shift_buttons"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: show4EffectUnitsControl
 
         group: "[Skin]"
         key: "show_4effectunits"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showSuperKnobsControl
 
         group: "[Skin]"
         key: "show_superknobs"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showPreviewDecksControl
 
         group: "[Skin]"
         key: "show_preview_decks"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showLibraryCoverArtControl
 
         group: "[Skin]"
         key: "show_library_coverart"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: samplerRowsControl
 
         group: "[Skin]"
         key: "sampler_rows"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: expandSamplers14Control
 
         group: "[Skin]"
         key: "expand_samplers_1-4"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: expandSamplers18Control
 
         group: "[Skin]"
         key: "expand_samplers_1-8"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: expandSamplers916Control
 
         group: "[Skin]"
         key: "expand_samplers_9-16"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showSamplerFxControl
 
         group: "[Skin]"
         key: "show_sampler_fx"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: loadSamplerBankControl
 
         group: "[Sampler]"
         key: "LoadSamplerBank"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: saveSamplerBankControl
 
         group: "[Sampler]"
         key: "SaveSamplerBank"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: latencyUsageControl
 
         group: "[App]"
         key: "audio_latency_usage"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: latencyOverloadControl
 
         group: "[App]"
         key: "audio_latency_overload"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: recordingStatusControl
 
         group: "[Recording]"
         key: "status"
 
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: recordingToggleControl
 
         group: "[Recording]"
         key: "toggle_recording"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: broadcastEnabledControl
 
         group: "[Shoutcast]"
         key: "enabled"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: broadcastStatusControl
 
         group: "[Shoutcast]"
         key: "status"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: autoDjControl
 
         group: "[AutoDJ]"
@@ -948,13 +948,13 @@ Rectangle {
             Layout.preferredWidth: 7
         }
         BatteryIndicator {
-            visible: Mixxx.Battery.isBatteryAvailable
+            visible: Muxxx.Battery.isBatteryAvailable
         }
         Item {
             Layout.preferredWidth: 9
         }
         RecordingIndicator {
-            durationText: Mixxx.Recording.durationText
+            durationText: Muxxx.Recording.durationText
             pulseOpacity: pulseDriver.opacity
             status: recordingStatusControl.value
 
@@ -975,7 +975,7 @@ Rectangle {
             Layout.preferredHeight: 24
             Layout.preferredWidth: 74
             fillMode: Image.PreserveAspectFit
-            source: LateNightTheme.lateNightAsset("style", "mixxx_logo_small.svg")
+            source: LateNightTheme.lateNightAsset("style", "muxxx_logo_small.svg")
         }
     }
     ToolbarSettingsPopup {
@@ -1006,7 +1006,7 @@ Rectangle {
                 id: appMenuTabsColumn
 
                 Layout.alignment: Qt.AlignTop
-                Layout.preferredWidth: Math.max(fileAppMenuTab.implicitWidth, libraryAppMenuTab.implicitWidth, viewAppMenuTab.implicitWidth, optionsAppMenuTab.implicitWidth, helpAppMenuTab.implicitWidth, Mixxx.Application.developerMode ? developerAppMenuTab.implicitWidth : 0)
+                Layout.preferredWidth: Math.max(fileAppMenuTab.implicitWidth, libraryAppMenuTab.implicitWidth, viewAppMenuTab.implicitWidth, optionsAppMenuTab.implicitWidth, helpAppMenuTab.implicitWidth, Muxxx.Application.developerMode ? developerAppMenuTab.implicitWidth : 0)
                 spacing: 0
 
                 ToolbarAppMenuTab {
@@ -1059,7 +1059,7 @@ Rectangle {
                     section: "Developer"
                     selected: root.activeAppMenuSection === "Developer"
                     text: root.menuText(qsTranslate("WMainMenuBar", "&Developer"))
-                    visible: Mixxx.Application.developerMode
+                    visible: Muxxx.Application.developerMode
 
                     onTriggered: {
                         root.selectedAppMenuSection = "Developer";
@@ -2501,7 +2501,7 @@ Rectangle {
         id: sectionToggle
         property bool showTitle: true
         required property string title
-        required property Mixxx.ControlProxy control
+        required property Muxxx.ControlProxy control
 
         Layout.fillWidth: true
         Layout.bottomMargin: 7
@@ -2565,7 +2565,7 @@ Rectangle {
         id: menuToggle
 
         property bool checked: control ? control.value > 0 : false
-        required property Mixxx.ControlProxy control
+        required property Muxxx.ControlProxy control
         property int indent: 0
         property string text: ""
 

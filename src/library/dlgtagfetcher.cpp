@@ -58,7 +58,7 @@ constexpr int kOriginalTrackIndex = -1;
 
 QStringList trackColumnValues(
         const Track& track) {
-    const mixxx::TrackMetadata trackMetadata = track.getMetadata();
+    const muxxx::TrackMetadata trackMetadata = track.getMetadata();
     const QString trackNumberAndTotal = TrackNumbers::joinAsString(
             trackMetadata.getTrackInfo().getTrackNumber(),
             trackMetadata.getTrackInfo().getTrackTotal());
@@ -75,7 +75,7 @@ QStringList trackColumnValues(
 }
 
 QStringList trackReleaseColumnValues(
-        const mixxx::musicbrainz::TrackRelease& trackRelease) {
+        const muxxx::musicbrainz::TrackRelease& trackRelease) {
     const QString trackNumberAndTotal = TrackNumbers::joinAsString(
             trackRelease.trackNumber,
             trackRelease.trackTotal);
@@ -125,7 +125,7 @@ void addDivider(const QString& text, QTreeWidget* pParent) {
 }
 
 void updateOriginalTag(const Track& track, QTreeWidget* pParent) {
-    const mixxx::TrackMetadata trackMetadata = track.getMetadata();
+    const muxxx::TrackMetadata trackMetadata = track.getMetadata();
     const QString trackNumberAndTotal = TrackNumbers::joinAsString(
             trackMetadata.getTrackInfo().getTrackNumber(),
             trackMetadata.getTrackInfo().getTrackTotal());
@@ -155,7 +155,7 @@ DlgTagFetcher::DlgTagFetcher(UserSettingsPointer pConfig, const TrackModel* pTra
 
 void DlgTagFetcher::init() {
     setupUi(this);
-    setWindowIcon(QIcon(MIXXX_ICON_PATH));
+    setWindowIcon(QIcon(MUXXX_ICON_PATH));
 
     currentCoverArtLayout->insertWidget(0, m_pWCurrentCoverArtLabel.get());
     fetchedCoverArtLayout->insertWidget(0, m_pWFetchedCoverArtLabel.get());
@@ -192,8 +192,8 @@ void DlgTagFetcher::init() {
 
     btnRetry->setDisabled(true);
 
-    int iApplyTags = m_pConfig->getValue(mixxx::library::prefs::kTagFetcherApplyTagsConfigKey, 1);
-    int iApplyCover = m_pConfig->getValue(mixxx::library::prefs::kTagFetcherApplyCoverConfigKey, 1);
+    int iApplyTags = m_pConfig->getValue(muxxx::library::prefs::kTagFetcherApplyTagsConfigKey, 1);
+    int iApplyCover = m_pConfig->getValue(muxxx::library::prefs::kTagFetcherApplyCoverConfigKey, 1);
     checkBoxTags->setChecked(iApplyTags == 1);
     checkBoxCover->setChecked(iApplyCover == 1);
 
@@ -317,9 +317,9 @@ void DlgTagFetcher::applyTags() {
         return;
     }
     DEBUG_ASSERT(tagIndex < m_data.m_tags.size());
-    const mixxx::musicbrainz::TrackRelease& trackRelease =
+    const muxxx::musicbrainz::TrackRelease& trackRelease =
             m_data.m_tags[tagIndex];
-    mixxx::TrackMetadata trackMetadata = m_pTrack->getMetadata();
+    muxxx::TrackMetadata trackMetadata = m_pTrack->getMetadata();
     if (!trackRelease.artist.isEmpty()) {
         trackMetadata.refTrackInfo().setArtist(
                 trackRelease.artist);
@@ -454,9 +454,9 @@ void DlgTagFetcher::reject() {
 }
 
 void DlgTagFetcher::saveCheckBoxState() {
-    m_pConfig->set(mixxx::library::prefs::kTagFetcherApplyTagsConfigKey,
+    m_pConfig->set(muxxx::library::prefs::kTagFetcherApplyTagsConfigKey,
             ConfigValue(checkBoxTags->isChecked()));
-    m_pConfig->set(mixxx::library::prefs::kTagFetcherApplyCoverConfigKey,
+    m_pConfig->set(muxxx::library::prefs::kTagFetcherApplyCoverConfigKey,
             ConfigValue(checkBoxCover->isChecked()));
 }
 
@@ -484,7 +484,7 @@ void DlgTagFetcher::setPercentOfEachRecordings(int totalRecordingsFound) {
 
 void DlgTagFetcher::fetchTagFinished(
         TrackPointer pTrack,
-        const QList<mixxx::musicbrainz::TrackRelease>& guessedTrackReleases,
+        const QList<muxxx::musicbrainz::TrackRelease>& guessedTrackReleases,
         const QString& whyEmptyMessage) {
     VERIFY_OR_DEBUG_ASSERT(pTrack == m_pTrack) {
         return;
@@ -583,7 +583,7 @@ void DlgTagFetcher::tagSelected() {
     m_pWFetchedCoverArtLabel->setCoverInfoAndPixmap(CoverInfo{},
             QPixmap(CoverArtUtils::defaultCoverLocation()));
 
-    const mixxx::musicbrainz::TrackRelease& trackRelease = m_data.m_tags[tagIndex];
+    const muxxx::musicbrainz::TrackRelease& trackRelease = m_data.m_tags[tagIndex];
     QUuid selectedTagAlbumId = trackRelease.albumReleaseId;
 
     // Check if we already fetched the cover for this release earlier
@@ -619,7 +619,7 @@ void DlgTagFetcher::slotCoverFound(
 void DlgTagFetcher::slotStartFetchCoverArt(const QUuid& albumReleaseId,
         const QList<QString>& allUrls) {
     const int fetcherQuality = m_pConfig->getValue(
-            mixxx::library::prefs::kCoverArtFetcherQualityConfigKey,
+            muxxx::library::prefs::kCoverArtFetcherQualityConfigKey,
             static_cast<int>(DlgPrefLibrary::CoverArtFetcherQuality::Medium));
 
     // Cover art links task can retrieve us variable number of links with different cover art sizes

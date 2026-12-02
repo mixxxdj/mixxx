@@ -437,7 +437,7 @@ active_deck_number=1
 midi.sendShortMsg(0x90,0x67,0x7F);// deck- button led on
 midi.sendShortMsg(0x80,0x68,0x7F);// deck+ button led off
 
-// TODO SOFTTAKEOVER does not work(mixxbug) , AUTOLOOP LEDs, LOOP BEHAVIOUR with keylock on(mixxxbug) , cue shuffle mode,loopmove mode?
+// TODO SOFTTAKEOVER does not work(mixxbug) , AUTOLOOP LEDs, LOOP BEHAVIOUR with keylock on(muxxxbug) , cue shuffle mode,loopmove mode?
 engine.softTakeover("[Channel1]", "rate", true); // wtf does not work
 
 currentCue1=1;

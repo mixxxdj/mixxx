@@ -11,7 +11,7 @@
 
 #include "util/assert.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // The default comparison of strings for sorting.
 class StringCollator {
@@ -96,7 +96,7 @@ inline QString removeTrailingWhitespaces(QString str) {
     return str;
 }
 
-} // namespace mixxx
+} // namespace muxxx
 
 // Helper to create html link strings to be used for ui files, mostly in
 // Preferences dialogs.

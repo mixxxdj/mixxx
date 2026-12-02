@@ -2,7 +2,7 @@
 
 #include <QMetaType>
 
-namespace mixxx {
+namespace muxxx {
 
 namespace network {
 
@@ -59,6 +59,6 @@ inline bool HttpStatusCode_isValid(
 
 } // namespace network
 
-} // namespace mixxx
+} // namespace muxxx
 
-Q_DECLARE_METATYPE(mixxx::network::HttpStatusCode);
+Q_DECLARE_METATYPE(muxxx::network::HttpStatusCode);

@@ -9,7 +9,7 @@
 
 namespace {
 
-const mixxx::Logger kLogger("SoundSourceMediaFoundation");
+const muxxx::Logger kLogger("SoundSourceMediaFoundation");
 
 constexpr SINT kUnknownFrameIndex = -1;
 
@@ -42,7 +42,7 @@ static void safeRelease(T** ppT) {
 
 } // anonymous namespace
 
-namespace mixxx {
+namespace muxxx {
 
 //static
 const QString SoundSourceProviderMediaFoundation::kDisplayName =
@@ -316,7 +316,7 @@ ReadableSampleFrames SoundSourceMediaFoundation::readSampleFramesClamped(
                     << writableSampleFrames.frameIndexRange();
             // Abort
             return ReadableSampleFrames(
-                    mixxx::IndexRange::between(
+                    muxxx::IndexRange::between(
                             m_currentFrameIndex,
                             m_currentFrameIndex));
         }
@@ -666,7 +666,7 @@ bool configureMediaType(
     kLogger.debug() << "Number of channels in input stream" << numChannels;
     if (params.getSignalInfo().getChannelCount().isValid()) {
         numChannels = std::min(params.getSignalInfo().getChannelCount(),
-                mixxx::kMaxEngineChannelInputCount);
+                muxxx::kMaxEngineChannelInputCount);
         hr = pAudioType->SetUINT32(
                 MF_MT_AUDIO_NUM_CHANNELS, numChannels);
         if (FAILED(hr)) {
@@ -843,7 +843,7 @@ bool SoundSourceMediaFoundation::readProperties() {
         return false;
     }
     initFrameIndexRangeOnce(
-            mixxx::IndexRange::forward(
+            muxxx::IndexRange::forward(
                     0,
                     m_streamUnitConverter.toFrameIndex(prop.hVal.QuadPart)));
     kLogger.debug() << "Frame index range" << frameIndexRange();
@@ -852,4 +852,4 @@ bool SoundSourceMediaFoundation::readProperties() {
     return true;
 }
 
-} // namespace mixxx
+} // namespace muxxx

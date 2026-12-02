@@ -740,7 +740,7 @@ KANE_QuNeo.verticalSliderMove = function (slider, value, resetFlag) {
     else // else get normal values
     var values = KANE_QuNeo.getReverseValues(value);
 
-    // make sliders interact with mixxx based on mode and slider touched
+    // make sliders interact with muxxx based on mode and slider touched
     switch (KANE_QuNeo.sliderMode) {
     case 0: // mode 0
     switch (slider) {

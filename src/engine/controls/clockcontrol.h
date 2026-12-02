@@ -20,11 +20,11 @@ class ClockControl: public EngineControl {
     ~ClockControl() override;
 
     void updateIndicators(const double dRate,
-            mixxx::audio::FramePos currentPosition,
-            mixxx::audio::SampleRate sampleRate);
+            muxxx::audio::FramePos currentPosition,
+            muxxx::audio::SampleRate sampleRate);
 
     void trackLoaded(TrackPointer pNewTrack) override;
-    void trackBeatsUpdated(mixxx::BeatsPointer pBeats) override;
+    void trackBeatsUpdated(muxxx::BeatsPointer pBeats) override;
 
   private:
     std::unique_ptr<ControlObject> m_pCOBeatActive;
@@ -37,10 +37,10 @@ class ClockControl: public EngineControl {
     // True is forward direction, False is reverse
     bool m_lastPlayDirectionWasForwards;
 
-    mixxx::audio::FramePos m_lastEvaluatedPosition;
-    mixxx::audio::FramePos m_prevBeatPosition;
-    mixxx::audio::FramePos m_nextBeatPosition;
-    mixxx::audio::FrameDiff_t m_blinkIntervalFrames;
+    muxxx::audio::FramePos m_lastEvaluatedPosition;
+    muxxx::audio::FramePos m_prevBeatPosition;
+    muxxx::audio::FramePos m_nextBeatPosition;
+    muxxx::audio::FrameDiff_t m_blinkIntervalFrames;
 
     enum class StateMachine : int {
         afterBeatDirectionChanged =
@@ -58,5 +58,5 @@ class ClockControl: public EngineControl {
     StateMachine m_internalState;
 
     // m_pBeats is written from an engine worker thread
-    mixxx::BeatsPointer m_pBeats;
+    muxxx::BeatsPointer m_pBeats;
 };

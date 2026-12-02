@@ -12,8 +12,8 @@
 #include "library/proxytrackmodel.h"
 #include "preferences/usersettings.h"
 
-#define QUICK_LINK_NODE "::mixxx_quick_lnk_node::"
-#define DEVICE_NODE "::mixxx_device_node::"
+#define QUICK_LINK_NODE "::muxxx_quick_lnk_node::"
+#define DEVICE_NODE "::muxxx_device_node::"
 
 class Library;
 class TrackCollection;

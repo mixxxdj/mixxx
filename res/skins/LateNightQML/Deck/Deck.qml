@@ -1,5 +1,5 @@
 import QtQuick
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 Item {
     id: root
@@ -36,7 +36,7 @@ Item {
             }
         }
     }
-    Mixxx.PlayerDropArea {
+    Muxxx.PlayerDropArea {
         anchors.fill: parent
         group: root.group
     }

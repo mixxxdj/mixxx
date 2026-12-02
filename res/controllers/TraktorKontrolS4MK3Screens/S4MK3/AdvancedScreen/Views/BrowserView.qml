@@ -1,6 +1,6 @@
 import QtQuick 2.15
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 import '../Browser' as BrowserView
 import '../Widgets' as Widgets
@@ -43,14 +43,14 @@ Item {
         LibraryView
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: focusWidget
 
         group: "[Library]"
         key: "focused_widget"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Playlist]"
         key: "SelectTrackKnob"
         onValueChanged: (value) => {
@@ -62,7 +62,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Playlist]"
         key: "SelectPrevTrack"
         onValueChanged: (value) => {
@@ -74,7 +74,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Playlist]"
         key: "SelectNextTrack"
         onValueChanged: (value) => {
@@ -86,7 +86,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Library]"
         key: "MoveVertical"
         onValueChanged: (value) => {
@@ -96,7 +96,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Library]"
         key: "MoveUp"
         onValueChanged: (value) => {
@@ -106,7 +106,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         group: "[Library]"
         key: "MoveDown"
         onValueChanged: (value) => {
@@ -124,7 +124,7 @@ Item {
         if (rowCount == 0)
             return ;
 
-        browser.currentIndex = Mixxx.MathUtils.positiveModulo(browser.currentIndex + value, rowCount);
+        browser.currentIndex = Muxxx.MathUtils.positiveModulo(browser.currentIndex + value, rowCount);
     }
 
   //--------------------------------------------------------------------------------------------------------------------
@@ -189,7 +189,7 @@ Item {
         property bool changeCurrentIndex: false
         property int currentIndex: 0
         property bool currentPath: false
-        property var dataSet: Mixxx.Library.model
+        property var dataSet: Muxxx.Library.model
         property bool enterNode: false
         property bool exitNode: false
         property bool iconId: false

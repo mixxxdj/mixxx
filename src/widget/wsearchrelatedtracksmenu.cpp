@@ -77,7 +77,7 @@ void WSearchRelatedTracksMenu::addTriggerSearchAction(
                     elidableTextSuffix);
 
     auto pCheckBox = make_parented<WSearchRelatedCheckBox>(
-            mixxx::escapeTextPropertyWithoutShortcuts(elidedActionText),
+            muxxx::escapeTextPropertyWithoutShortcuts(elidedActionText),
             this);
     pCheckBox->setProperty("query", searchQuery);
     connect(pCheckBox.get(),

@@ -39,7 +39,7 @@ QString WFindOnWebMenu::composeSearchQuery(
 }
 
 void WFindOnWebMenu::openInBrowser(const QUrl& url) {
-    if (!mixxx::DesktopHelper::openUrl(url)) {
+    if (!muxxx::DesktopHelper::openUrl(url)) {
         qWarning() << "DesktopHelper::openUrl() failed for " << url;
         DEBUG_ASSERT(false);
     }

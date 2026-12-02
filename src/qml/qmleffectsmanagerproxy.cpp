@@ -7,7 +7,7 @@
 #include "moc_qmleffectsmanagerproxy.cpp"
 #include "qml/qmlchainpresetmodel.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlEffectsManagerProxy::QmlEffectsManagerProxy(
@@ -87,4 +87,4 @@ QmlEffectsManagerProxy* QmlEffectsManagerProxy::create(
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

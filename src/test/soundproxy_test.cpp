@@ -9,7 +9,7 @@
 #include "analyzer/analyzersilence.h"
 #include "sources/audiosourcestereoproxy.h"
 #include "sources/soundsourceproxy.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "test/soundsourceproviderregistration.h"
 #include "track/taglib/trackmetadata_file.h"
 #include "track/track.h"
@@ -91,7 +91,7 @@ std::vector<std::string> supportedFileNameSuffixes() {
 
 } // anonymous namespace
 
-class SoundSourceProxyTest : public MixxxTest, SoundSourceProviderRegistration {
+class SoundSourceProxyTest : public MuxxxTest, SoundSourceProviderRegistration {
   protected:
     static QStringList getFileNameSuffixes() {
         QStringList fileNameSuffixes;
@@ -110,22 +110,22 @@ class SoundSourceProxyTest : public MixxxTest, SoundSourceProviderRegistration {
         return filePaths;
     }
 
-    static mixxx::AudioSourcePointer openAudioSource(
+    static muxxx::AudioSourcePointer openAudioSource(
             const QString& filePath,
-            const mixxx::SoundSourceProviderPointer& pProvider = nullptr) {
+            const muxxx::SoundSourceProviderPointer& pProvider = nullptr) {
         auto pTrack = Track::newTemporary(filePath);
         SoundSourceProxy proxy(pTrack, pProvider);
 
         // All test files are mono, but we are requesting a stereo signal
         // to test the upscaling of channels
-        mixxx::AudioSource::OpenParams openParams;
-        const auto channelCount = mixxx::audio::ChannelCount::stereo();
+        muxxx::AudioSource::OpenParams openParams;
+        const auto channelCount = muxxx::audio::ChannelCount::stereo();
         openParams.setChannelCount(channelCount);
         auto pAudioSource = proxy.openAudioSource(openParams);
         if (pAudioSource) {
             if (pAudioSource->getSignalInfo().getChannelCount() != channelCount) {
                 // Wrap into proxy object
-                pAudioSource = mixxx::AudioSourceStereoProxy::create(
+                pAudioSource = muxxx::AudioSourceStereoProxy::create(
                         pAudioSource,
                         kMaxReadFrameCount);
             }
@@ -181,14 +181,14 @@ class SoundSourceProxyTest : public MixxxTest, SoundSourceProviderRegistration {
         }
     }
 
-    mixxx::IndexRange skipSampleFrames(
-            mixxx::AudioSourcePointer pAudioSource,
-            mixxx::IndexRange skipRange) {
-        mixxx::IndexRange skippedRange;
+    muxxx::IndexRange skipSampleFrames(
+            muxxx::AudioSourcePointer pAudioSource,
+            muxxx::IndexRange skipRange) {
+        muxxx::IndexRange skippedRange;
         while (skippedRange.length() < skipRange.length()) {
             // Seek in forward direction by decoding and discarding samples
             const auto nextRange =
-                    mixxx::IndexRange::forward(
+                    muxxx::IndexRange::forward(
                             skippedRange.empty() ? skipRange.start() : skippedRange.end(),
                             math_min(
                                     skipRange.length() - skippedRange.length(),
@@ -196,9 +196,9 @@ class SoundSourceProxyTest : public MixxxTest, SoundSourceProviderRegistration {
             EXPECT_FALSE(nextRange.empty());
             EXPECT_TRUE(nextRange.isSubrangeOf(skipRange));
             const auto readRange = pAudioSource->readSampleFrames(
-                    mixxx::WritableSampleFrames(
+                    muxxx::WritableSampleFrames(
                             nextRange,
-                            mixxx::SampleBuffer::WritableSlice(
+                            muxxx::SampleBuffer::WritableSlice(
                                     m_skipSampleBuffer.data(),
                                     m_skipSampleBuffer.size()))).frameIndexRange();
             if (readRange.empty()) {
@@ -221,7 +221,7 @@ class SoundSourceProxyTest : public MixxxTest, SoundSourceProviderRegistration {
     }
 
   private:
-    mixxx::SampleBuffer m_skipSampleBuffer;
+    muxxx::SampleBuffer m_skipSampleBuffer;
 };
 
 // Runs a test for a single test file. This keeps the tests that decode
@@ -265,7 +265,7 @@ TEST_F(SoundSourceProxyTest, open) {
         const auto providerRegistrations =
                 SoundSourceProxy::allProviderRegistrationsForUrl(fileUrl);
         for (const auto& providerRegistration : providerRegistrations) {
-            mixxx::AudioSourcePointer pAudioSource = openAudioSource(
+            muxxx::AudioSourcePointer pAudioSource = openAudioSource(
                     filePath,
                     providerRegistration.getProvider());
             // Obtaining an AudioSource may fail for unsupported file formats,
@@ -376,10 +376,10 @@ TEST_F(SoundSourceProxyTest, TOAL_TPE2) {
     auto pTrack = Track::newTemporary(
             getTestDir().filePath(QStringLiteral("id3-test-data/TOAL_TPE2.mp3")));
     SoundSourceProxy proxy(pTrack);
-    mixxx::TrackMetadata trackMetadata;
+    muxxx::TrackMetadata trackMetadata;
     // Both resetMissingTagMetadata = false/true have the same effect
     constexpr auto resetMissingTagMetadata = false;
-    EXPECT_EQ(mixxx::MetadataSource::ImportResult::Succeeded,
+    EXPECT_EQ(muxxx::MetadataSource::ImportResult::Succeeded,
             proxy.importTrackMetadataAndCoverImage(
                          &trackMetadata, nullptr, resetMissingTagMetadata)
                     .first);
@@ -401,7 +401,7 @@ TEST_P(SoundSourceProxyFileTest, seekForwardBackward) {
     const auto providerRegistrations =
             SoundSourceProxy::allProviderRegistrationsForUrl(fileUrl);
     for (const auto& providerRegistration : providerRegistrations) {
-        mixxx::AudioSourcePointer pContReadSource = openAudioSource(
+        muxxx::AudioSourcePointer pContReadSource = openAudioSource(
                 filePath,
                 providerRegistration.getProvider());
 
@@ -412,23 +412,23 @@ TEST_P(SoundSourceProxyFileTest, seekForwardBackward) {
             // skip test file
             continue;
         }
-        mixxx::SampleBuffer contReadData(
+        muxxx::SampleBuffer contReadData(
                 pContReadSource->getSignalInfo().frames2samples(kReadFrameCount));
-        mixxx::SampleBuffer seekReadData(
+        muxxx::SampleBuffer seekReadData(
                 pContReadSource->getSignalInfo().frames2samples(kReadFrameCount));
 
         SINT contFrameIndex = pContReadSource->frameIndexMin();
         while (pContReadSource->frameIndexRange().containsIndex(contFrameIndex)) {
             const auto readFrameIndexRange =
-                    mixxx::IndexRange::forward(contFrameIndex, kReadFrameCount);
+                    muxxx::IndexRange::forward(contFrameIndex, kReadFrameCount);
             qDebug() << "Seeking and reading" << readFrameIndexRange;
 
             // Read next chunk of frames for Cont source without seeking
             const auto contSampleFrames =
                     pContReadSource->readSampleFrames(
-                            mixxx::WritableSampleFrames(
+                            muxxx::WritableSampleFrames(
                                     readFrameIndexRange,
-                                    mixxx::SampleBuffer::WritableSlice(contReadData)));
+                                    muxxx::SampleBuffer::WritableSlice(contReadData)));
             ASSERT_FALSE(contSampleFrames.frameIndexRange().empty());
             ASSERT_TRUE(contSampleFrames.frameIndexRange().isSubrangeOf(readFrameIndexRange));
             ASSERT_EQ(contSampleFrames.frameIndexRange().start(), readFrameIndexRange.start());
@@ -437,7 +437,7 @@ TEST_P(SoundSourceProxyFileTest, seekForwardBackward) {
             const SINT sampleCount =
                     pContReadSource->getSignalInfo().frames2samples(contSampleFrames.frameLength());
 
-            mixxx::AudioSourcePointer pSeekReadSource = openAudioSource(
+            muxxx::AudioSourcePointer pSeekReadSource = openAudioSource(
                     filePath,
                     providerRegistration.getProvider());
 
@@ -450,9 +450,9 @@ TEST_P(SoundSourceProxyFileTest, seekForwardBackward) {
             // Seek source to next chunk and read it
             auto seekSampleFrames =
                     pSeekReadSource->readSampleFrames(
-                            mixxx::WritableSampleFrames(
+                            muxxx::WritableSampleFrames(
                                     readFrameIndexRange,
-                                    mixxx::SampleBuffer::WritableSlice(seekReadData)));
+                                    muxxx::SampleBuffer::WritableSlice(seekReadData)));
 
             // Both buffers should be equal
             ASSERT_EQ(contSampleFrames.frameIndexRange(), seekSampleFrames.frameIndexRange());
@@ -465,9 +465,9 @@ TEST_P(SoundSourceProxyFileTest, seekForwardBackward) {
             // Seek backwards to beginning of chunk and read again
             seekSampleFrames =
                     pSeekReadSource->readSampleFrames(
-                            mixxx::WritableSampleFrames(
+                            muxxx::WritableSampleFrames(
                                     readFrameIndexRange,
-                                    mixxx::SampleBuffer::WritableSlice(seekReadData)));
+                                    muxxx::SampleBuffer::WritableSlice(seekReadData)));
 
             // Both buffers should again be equal
             ASSERT_EQ(contSampleFrames.frameIndexRange(), seekSampleFrames.frameIndexRange());
@@ -490,7 +490,7 @@ TEST_P(SoundSourceProxyFileTest, skipAndRead) {
         const auto providerRegistrations =
                 SoundSourceProxy::allProviderRegistrationsForUrl(fileUrl);
         for (const auto& providerRegistration : providerRegistrations) {
-            mixxx::AudioSourcePointer pContReadSource = openAudioSource(
+            muxxx::AudioSourcePointer pContReadSource = openAudioSource(
                     filePath,
                     providerRegistration.getProvider());
             // Obtaining an AudioSource may fail for unsupported file formats,
@@ -502,7 +502,7 @@ TEST_P(SoundSourceProxyFileTest, skipAndRead) {
             }
             SINT contFrameIndex = pContReadSource->frameIndexMin();
 
-            mixxx::AudioSourcePointer pSkipReadSource = openAudioSource(
+            muxxx::AudioSourcePointer pSkipReadSource = openAudioSource(
                     filePath,
                     providerRegistration.getProvider());
             ASSERT_FALSE(!pSkipReadSource);
@@ -512,9 +512,9 @@ TEST_P(SoundSourceProxyFileTest, skipAndRead) {
             ASSERT_EQ(pContReadSource->frameIndexRange(), pSkipReadSource->frameIndexRange());
             SINT skipFrameIndex = pSkipReadSource->frameIndexMin();
 
-            mixxx::SampleBuffer contReadData(
+            muxxx::SampleBuffer contReadData(
                     pContReadSource->getSignalInfo().frames2samples(kReadFrameCount));
-            mixxx::SampleBuffer skipReadData(
+            muxxx::SampleBuffer skipReadData(
                     pSkipReadSource->getSignalInfo().frames2samples(kReadFrameCount));
 
             SINT minFrameIndex = pContReadSource->frameIndexMin();
@@ -526,21 +526,21 @@ TEST_P(SoundSourceProxyFileTest, skipAndRead) {
                 qDebug() << "Skipping to:" << minFrameIndex;
 
                 const auto readFrameIndexRange =
-                        mixxx::IndexRange::forward(minFrameIndex, kReadFrameCount);
+                        muxxx::IndexRange::forward(minFrameIndex, kReadFrameCount);
 
                 // Read (and discard samples) until reaching the desired frame index
                 // and read next chunk
                 ASSERT_LE(contFrameIndex, minFrameIndex);
                 while (contFrameIndex < minFrameIndex) {
                     auto skippingFrameIndexRange =
-                            mixxx::IndexRange::forward(
+                            muxxx::IndexRange::forward(
                                     contFrameIndex,
                                     std::min(minFrameIndex - contFrameIndex, kReadFrameCount));
                     auto const skippedSampleFrames =
                             pContReadSource->readSampleFrames(
-                                    mixxx::WritableSampleFrames(
+                                    muxxx::WritableSampleFrames(
                                             skippingFrameIndexRange,
-                                            mixxx::SampleBuffer::WritableSlice(contReadData)));
+                                            muxxx::SampleBuffer::WritableSlice(contReadData)));
                     ASSERT_FALSE(skippedSampleFrames.frameIndexRange().empty());
                     ASSERT_EQ(skippedSampleFrames.frameIndexRange().start(), contFrameIndex);
                     contFrameIndex += skippedSampleFrames.frameLength();
@@ -548,9 +548,9 @@ TEST_P(SoundSourceProxyFileTest, skipAndRead) {
                 ASSERT_EQ(minFrameIndex, contFrameIndex);
                 const auto contSampleFrames =
                         pContReadSource->readSampleFrames(
-                                mixxx::WritableSampleFrames(
+                                muxxx::WritableSampleFrames(
                                         readFrameIndexRange,
-                                        mixxx::SampleBuffer::WritableSlice(contReadData)));
+                                        muxxx::SampleBuffer::WritableSlice(contReadData)));
                 ASSERT_FALSE(contSampleFrames.frameIndexRange().empty());
                 ASSERT_TRUE(contSampleFrames.frameIndexRange()
                                 .isSubrangeOf(readFrameIndexRange));
@@ -567,7 +567,7 @@ TEST_P(SoundSourceProxyFileTest, skipAndRead) {
                 while (skipFrameIndex < minFrameIndex) {
                     auto const skippedFrameIndexRange =
                             skipSampleFrames(pSkipReadSource,
-                                    mixxx::IndexRange::between(skipFrameIndex, minFrameIndex));
+                                    muxxx::IndexRange::between(skipFrameIndex, minFrameIndex));
                     ASSERT_FALSE(skippedFrameIndexRange.empty());
                     ASSERT_EQ(skippedFrameIndexRange.start(), skipFrameIndex);
                     skipFrameIndex += skippedFrameIndexRange.length();
@@ -575,9 +575,9 @@ TEST_P(SoundSourceProxyFileTest, skipAndRead) {
                 ASSERT_EQ(minFrameIndex, skipFrameIndex);
                 const auto skippedSampleFrames =
                         pSkipReadSource->readSampleFrames(
-                                mixxx::WritableSampleFrames(
+                                muxxx::WritableSampleFrames(
                                         readFrameIndexRange,
-                                        mixxx::SampleBuffer::WritableSlice(skipReadData)));
+                                        muxxx::SampleBuffer::WritableSlice(skipReadData)));
 
                 skipFrameIndex += skippedSampleFrames.frameLength();
 
@@ -606,7 +606,7 @@ TEST_P(SoundSourceProxyFileTest, seekBoundaries) {
     const auto providerRegistrations =
             SoundSourceProxy::allProviderRegistrationsForUrl(fileUrl);
     for (const auto& providerRegistration : providerRegistrations) {
-        mixxx::AudioSourcePointer pSeekReadSource = openAudioSource(
+        muxxx::AudioSourcePointer pSeekReadSource = openAudioSource(
                 filePath,
                 providerRegistration.getProvider());
         // Obtaining an AudioSource may fail for unsupported file formats,
@@ -616,7 +616,7 @@ TEST_P(SoundSourceProxyFileTest, seekBoundaries) {
             // skip test file
             continue;
         }
-        mixxx::SampleBuffer seekReadData(
+        muxxx::SampleBuffer seekReadData(
                 pSeekReadSource->getSignalInfo().frames2samples(kReadFrameCount));
 
         std::vector<SINT> seekFrameIndices;
@@ -653,14 +653,14 @@ TEST_P(SoundSourceProxyFileTest, seekBoundaries) {
         // Read and verify results
         for (SINT seekFrameIndex : seekFrameIndices) {
             const auto readFrameIndexRange =
-                    mixxx::IndexRange::forward(seekFrameIndex, kReadFrameCount);
+                    muxxx::IndexRange::forward(seekFrameIndex, kReadFrameCount);
             qDebug() << "Reading and verifying" << readFrameIndexRange;
 
             const auto expectedFrameIndexRange = intersect(
                     readFrameIndexRange,
                     pSeekReadSource->frameIndexRange());
 
-            mixxx::AudioSourcePointer pContReadSource = openAudioSource(
+            muxxx::AudioSourcePointer pContReadSource = openAudioSource(
                     filePath,
                     providerRegistration.getProvider());
             ASSERT_FALSE(!pContReadSource);
@@ -670,25 +670,25 @@ TEST_P(SoundSourceProxyFileTest, seekBoundaries) {
             ASSERT_EQ(pSeekReadSource->frameIndexRange(), pContReadSource->frameIndexRange());
             const auto skipFrameIndexRange =
                     skipSampleFrames(pContReadSource,
-                            mixxx::IndexRange::between(
+                            muxxx::IndexRange::between(
                                     pContReadSource->frameIndexMin(),
                                     seekFrameIndex));
             ASSERT_TRUE(skipFrameIndexRange.empty() ||
                     (skipFrameIndexRange.end() == seekFrameIndex));
-            mixxx::SampleBuffer contReadData(
+            muxxx::SampleBuffer contReadData(
                     pContReadSource->getSignalInfo().frames2samples(kReadFrameCount));
             const auto contSampleFrames =
                     pContReadSource->readSampleFrames(
-                            mixxx::WritableSampleFrames(
+                            muxxx::WritableSampleFrames(
                                     readFrameIndexRange,
-                                    mixxx::SampleBuffer::WritableSlice(contReadData)));
+                                    muxxx::SampleBuffer::WritableSlice(contReadData)));
             ASSERT_EQ(expectedFrameIndexRange, contSampleFrames.frameIndexRange());
 
             const auto seekSampleFrames =
                     pSeekReadSource->readSampleFrames(
-                            mixxx::WritableSampleFrames(
+                            muxxx::WritableSampleFrames(
                                     readFrameIndexRange,
-                                    mixxx::SampleBuffer::WritableSlice(seekReadData)));
+                                    muxxx::SampleBuffer::WritableSlice(seekReadData)));
             ASSERT_EQ(expectedFrameIndexRange, seekSampleFrames.frameIndexRange());
 
             if (seekSampleFrames.frameIndexRange().empty()) {
@@ -722,7 +722,7 @@ TEST_F(SoundSourceProxyTest, readBeyondEnd) {
         const auto providerRegistrations =
                 SoundSourceProxy::allProviderRegistrationsForUrl(fileUrl);
         for (const auto& providerRegistration : providerRegistrations) {
-            mixxx::AudioSourcePointer pAudioSource = openAudioSource(
+            muxxx::AudioSourcePointer pAudioSource = openAudioSource(
                     filePath,
                     providerRegistration.getProvider());
             // Obtaining an AudioSource may fail for unsupported file formats,
@@ -739,36 +739,36 @@ TEST_F(SoundSourceProxyTest, readBeyondEnd) {
             ASSERT_GT(remainingFrames, 0);
             ASSERT_LT(remainingFrames, kReadFrameCount);
 
-            mixxx::SampleBuffer readBuffer(
+            muxxx::SampleBuffer readBuffer(
                     pAudioSource->getSignalInfo().frames2samples(kReadFrameCount));
 
             // Read beyond the end, starting within the valid range
-            EXPECT_EQ(mixxx::IndexRange::forward(seekIndex, remainingFrames),
+            EXPECT_EQ(muxxx::IndexRange::forward(seekIndex, remainingFrames),
                     pAudioSource
-                            ->readSampleFrames(mixxx::WritableSampleFrames(
-                                    mixxx::IndexRange::forward(
+                            ->readSampleFrames(muxxx::WritableSampleFrames(
+                                    muxxx::IndexRange::forward(
                                             seekIndex, kReadFrameCount),
-                                    mixxx::SampleBuffer::WritableSlice(
+                                    muxxx::SampleBuffer::WritableSlice(
                                             readBuffer)))
                             .frameIndexRange());
 
             // Read beyond the end, starting at the upper boundary of the valid range
-            EXPECT_EQ(mixxx::IndexRange::forward(pAudioSource->frameIndexMax(), 0),
+            EXPECT_EQ(muxxx::IndexRange::forward(pAudioSource->frameIndexMax(), 0),
                     pAudioSource
-                            ->readSampleFrames(mixxx::WritableSampleFrames(
-                                    mixxx::IndexRange::forward(
+                            ->readSampleFrames(muxxx::WritableSampleFrames(
+                                    muxxx::IndexRange::forward(
                                             pAudioSource->frameIndexMax(), kReadFrameCount),
-                                    mixxx::SampleBuffer::WritableSlice(
+                                    muxxx::SampleBuffer::WritableSlice(
                                             readBuffer)))
                             .frameIndexRange());
 
             // Read beyond the end, starting beyond the upper boundary of the valid range
-            EXPECT_EQ(mixxx::IndexRange::forward(pAudioSource->frameIndexMax() + 1, 0),
+            EXPECT_EQ(muxxx::IndexRange::forward(pAudioSource->frameIndexMax() + 1, 0),
                     pAudioSource
-                            ->readSampleFrames(mixxx::WritableSampleFrames(
-                                    mixxx::IndexRange::forward(
+                            ->readSampleFrames(muxxx::WritableSampleFrames(
+                                    muxxx::IndexRange::forward(
                                             pAudioSource->frameIndexMax() + 1, kReadFrameCount),
-                                    mixxx::SampleBuffer::WritableSlice(
+                                    muxxx::SampleBuffer::WritableSlice(
                                             readBuffer)))
                             .frameIndexRange());
         }
@@ -789,7 +789,7 @@ TEST_F(SoundSourceProxyTest, regressionTestCachingReaderChunkJumpForward) {
             const auto providerRegistrations =
                     SoundSourceProxy::allProviderRegistrationsForUrl(fileUrl);
             for (const auto& providerRegistration : providerRegistrations) {
-                mixxx::AudioSourcePointer pAudioSource = openAudioSource(
+                muxxx::AudioSourcePointer pAudioSource = openAudioSource(
                         filePath,
                         providerRegistration.getProvider());
                 // Obtaining an AudioSource may fail for unsupported file formats,
@@ -800,22 +800,22 @@ TEST_F(SoundSourceProxyTest, regressionTestCachingReaderChunkJumpForward) {
                     continue;
                 }
 
-                mixxx::SampleBuffer readBuffer(
+                muxxx::SampleBuffer readBuffer(
                         pAudioSource->getSignalInfo().frames2samples(kReadFrameCount));
 
                 // Read chunk from beginning
-                auto firstChunkRange = mixxx::IndexRange::forward(
+                auto firstChunkRange = muxxx::IndexRange::forward(
                         pAudioSource->frameIndexMin(), kReadFrameCount);
                 EXPECT_EQ(
                         firstChunkRange,
                         pAudioSource->readSampleFrames(
-                                            mixxx::WritableSampleFrames(
+                                            muxxx::WritableSampleFrames(
                                                     firstChunkRange,
-                                                    mixxx::SampleBuffer::WritableSlice(readBuffer)))
+                                                    muxxx::SampleBuffer::WritableSlice(readBuffer)))
                                 .frameIndexRange());
 
                 // Read chunk from near the end, rounded to chunk boundary
-                auto secondChunkRange = mixxx::IndexRange::forward(
+                auto secondChunkRange = muxxx::IndexRange::forward(
                         ((pAudioSource->frameIndexMax() - 2 * kReadFrameCount) /
                                 kReadFrameCount) *
                                 kReadFrameCount,
@@ -823,9 +823,9 @@ TEST_F(SoundSourceProxyTest, regressionTestCachingReaderChunkJumpForward) {
                 EXPECT_EQ(
                         secondChunkRange,
                         pAudioSource->readSampleFrames(
-                                            mixxx::WritableSampleFrames(
+                                            muxxx::WritableSampleFrames(
                                                     secondChunkRange,
-                                                    mixxx::SampleBuffer::WritableSlice(readBuffer)))
+                                                    muxxx::SampleBuffer::WritableSlice(readBuffer)))
                                 .frameIndexRange());
             }
         }
@@ -910,7 +910,7 @@ TEST_F(SoundSourceProxyTest, firstSoundTest) {
         const auto providerRegistrations =
                 SoundSourceProxy::allProviderRegistrationsForUrl(fileUrl);
         for (const auto& providerRegistration : providerRegistrations) {
-            mixxx::AudioSourcePointer pContReadSource = openAudioSource(
+            muxxx::AudioSourcePointer pContReadSource = openAudioSource(
                     filePath,
                     providerRegistration.getProvider());
 
@@ -921,19 +921,19 @@ TEST_F(SoundSourceProxyTest, firstSoundTest) {
                 // skip test file
                 continue;
             }
-            mixxx::SampleBuffer contReadData(
+            muxxx::SampleBuffer contReadData(
                     pContReadSource->getSignalInfo().frames2samples(kReadFrameCount));
 
             SINT contFrameIndex = pContReadSource->frameIndexMin();
             while (pContReadSource->frameIndexRange().containsIndex(contFrameIndex)) {
                 const auto readFrameIndexRange =
-                        mixxx::IndexRange::forward(contFrameIndex, kReadFrameCount);
+                        muxxx::IndexRange::forward(contFrameIndex, kReadFrameCount);
                 // Read next chunk of frames for Cont source without seeking
                 const auto contSampleFrames =
                         pContReadSource->readSampleFrames(
-                                mixxx::WritableSampleFrames(
+                                muxxx::WritableSampleFrames(
                                         readFrameIndexRange,
-                                        mixxx::SampleBuffer::WritableSlice(contReadData)));
+                                        muxxx::SampleBuffer::WritableSlice(contReadData)));
                 ASSERT_FALSE(contSampleFrames.frameIndexRange().empty());
                 ASSERT_TRUE(contSampleFrames.frameIndexRange().isSubrangeOf(readFrameIndexRange));
                 ASSERT_EQ(contSampleFrames.frameIndexRange().start(), readFrameIndexRange.start());
@@ -978,30 +978,30 @@ TEST_F(SoundSourceProxyTest, getTypeFromFile) {
 
     // Create the temporary files by copying an existing file
     const QString validFilePath = getTestDir().filePath(QStringLiteral("id3-test-data/empty.mp3"));
-    mixxxtest::copyFile(validFilePath, filePathWithoutSuffix);
-    mixxxtest::copyFile(validFilePath, filePathWithEmptySuffix);
-    mixxxtest::copyFile(validFilePath, filePathWithUnknownSuffix);
-    mixxxtest::copyFile(validFilePath, filePathWithWrongSuffix);
-    mixxxtest::copyFile(validFilePath, filePathWithUppercaseAndLeadingTrailingWhitespaceSuffix);
+    muxxxtest::copyFile(validFilePath, filePathWithoutSuffix);
+    muxxxtest::copyFile(validFilePath, filePathWithEmptySuffix);
+    muxxxtest::copyFile(validFilePath, filePathWithUnknownSuffix);
+    muxxxtest::copyFile(validFilePath, filePathWithWrongSuffix);
+    muxxxtest::copyFile(validFilePath, filePathWithUppercaseAndLeadingTrailingWhitespaceSuffix);
 
     ASSERT_STREQ(qPrintable("mp3"),
-            qPrintable(mixxx::SoundSource::getTypeFromFile(
+            qPrintable(muxxx::SoundSource::getTypeFromFile(
                     QFileInfo(validFilePath))));
 
     EXPECT_STREQ(qPrintable("mp3"),
-            qPrintable(mixxx::SoundSource::getTypeFromFile(
+            qPrintable(muxxx::SoundSource::getTypeFromFile(
                     QFileInfo(filePathWithoutSuffix))));
     EXPECT_STREQ(qPrintable("mp3"),
-            qPrintable(mixxx::SoundSource::getTypeFromFile(
+            qPrintable(muxxx::SoundSource::getTypeFromFile(
                     QFileInfo(filePathWithEmptySuffix))));
     EXPECT_STREQ(qPrintable("mp3"),
-            qPrintable(mixxx::SoundSource::getTypeFromFile(
+            qPrintable(muxxx::SoundSource::getTypeFromFile(
                     QFileInfo(filePathWithUnknownSuffix))));
     EXPECT_STREQ(qPrintable("mp3"),
-            qPrintable(mixxx::SoundSource::getTypeFromFile(
+            qPrintable(muxxx::SoundSource::getTypeFromFile(
                     QFileInfo(filePathWithWrongSuffix))));
     EXPECT_STREQ(qPrintable("mp3"),
-            qPrintable(mixxx::SoundSource::getTypeFromFile(
+            qPrintable(muxxx::SoundSource::getTypeFromFile(
                     QFileInfo(filePathWithUppercaseAndLeadingTrailingWhitespaceSuffix))));
 }
 
@@ -1014,7 +1014,7 @@ TEST_F(SoundSourceProxyTest, getTypeFromMissingFile) {
     ASSERT_FALSE(missingFileWithUppercaseSuffix.exists());
 
     EXPECT_STREQ(qPrintable("aiff"),
-            qPrintable(mixxx::SoundSource::getTypeFromFile(
+            qPrintable(muxxx::SoundSource::getTypeFromFile(
                     QFileInfo(missingFileWithUppercaseSuffix))));
 }
 
@@ -1027,7 +1027,7 @@ TEST_F(SoundSourceProxyTest, getTypeFromMissingNIStemFile) {
 
     // The missing file doesn't contain a STEM atom, so use the file extension
     EXPECT_STREQ(qPrintable("stem.mp4"),
-            qPrintable(mixxx::SoundSource::getTypeFromFile(
+            qPrintable(muxxx::SoundSource::getTypeFromFile(
                     QFileInfo(missingFileWithUppercaseSuffix))));
 }
 #endif
@@ -1044,16 +1044,16 @@ TEST_F(SoundSourceProxyTest, getTypeFromAiffFile) {
 
     ASSERT_TRUE(QFileInfo::exists(aiffFilePath));
     ASSERT_STREQ(qPrintable("aiff"),
-            qPrintable(mixxx::SoundSource::getTypeFromFile(
+            qPrintable(muxxx::SoundSource::getTypeFromFile(
                     QFileInfo(aiffFilePath))));
 
     const QString aiffFilePathWithShortenedSuffix =
             tempDir.filePath(QStringLiteral("cover-test.aif"));
-    mixxxtest::copyFile(aiffFilePath, aiffFilePathWithShortenedSuffix);
+    muxxxtest::copyFile(aiffFilePath, aiffFilePathWithShortenedSuffix);
     ASSERT_TRUE(QFileInfo::exists(aiffFilePathWithShortenedSuffix));
 
     EXPECT_STREQ(qPrintable("aiff"),
-            qPrintable(mixxx::SoundSource::getTypeFromFile(
+            qPrintable(muxxx::SoundSource::getTypeFromFile(
                     QFileInfo(aiffFilePathWithShortenedSuffix))));
 }
 
@@ -1085,7 +1085,7 @@ TEST_F(SoundSourceProxyTest, handleWrongFileSuffix) {
 
     const QString contentFileTypePath = getTestFile(QStringLiteral("-png.mp3"));
     const QString wrongFileTypePath = tempDir.filePath(QStringLiteral("cover-test.aiff"));
-    mixxxtest::copyFile(contentFileTypePath, wrongFileTypePath);
+    muxxxtest::copyFile(contentFileTypePath, wrongFileTypePath);
 
     auto pTrack = Track::newTemporary(wrongFileTypePath);
     ASSERT_TRUE(pTrack->getType().isEmpty());
@@ -1182,7 +1182,7 @@ TEST_F(SoundSourceProxyTest, freeModeGarbage) {
     const auto providerRegistrations =
             SoundSourceProxy::allProviderRegistrationsForUrl(fileUrl);
     for (const auto& providerRegistration : providerRegistrations) {
-        mixxx::AudioSourcePointer pContReadSource = openAudioSource(
+        muxxx::AudioSourcePointer pContReadSource = openAudioSource(
                 filePath,
                 providerRegistration.getProvider());
         ASSERT_TRUE(pContReadSource != nullptr);
@@ -1196,8 +1196,8 @@ TEST_F(SoundSourceProxyTest, taglibStringToEnumFileType) {
         qDebug() << fileType;
         if (fileType != "okt" &&     // Oktalyzer
                 fileType != "stm") { // "Scream Tracker";
-            ASSERT_NE(mixxx::taglib::stringToEnumFileType(fileType),
-                    mixxx::taglib::FileType::Unknown);
+            ASSERT_NE(muxxx::taglib::stringToEnumFileType(fileType),
+                    muxxx::taglib::FileType::Unknown);
         }
     }
 }

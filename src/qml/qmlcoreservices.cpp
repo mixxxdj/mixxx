@@ -6,7 +6,7 @@
 
 #include "moc_qmlcoreservices.cpp"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 void QmlCoreServices::setReady() {
@@ -37,4 +37,4 @@ QmlCoreServices* QmlCoreServices::create(QQmlEngine*, QJSEngine*) {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

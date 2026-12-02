@@ -1,7 +1,7 @@
 //
 // Nintendo Wii Remote Game Controller HID mapping
 // Copyright (C) 2012, Ilkka Tuohela
-// For Mixxx version 1.11.x
+// For Muxxx version 1.11.x
 //
 // Details for Wiimote HID packet data can be found in:
 // http://wiibrew.org/wiki/Wiimote
@@ -391,7 +391,7 @@ function WiimoteController() {
 // WiiMoteController is defined in Wiimote.hid.js
 Wiimote = new WiimoteController();
 
-// Mandatory function for mixxx controllers
+// Mandatory function for muxxx controllers
 Wiimote.init = function(id) {
     Wiimote.id = id;
     Wiimote.continuousReporting = true;
@@ -422,7 +422,7 @@ Wiimote.init = function(id) {
     HIDDebug("Wiimote controller initialized: " + Wiimote.id);
 }
 
-// Mandatory function for mixxx controllers
+// Mandatory function for muxxx controllers
 Wiimote.shutdown = function() {
     Wiimote.controller.close();
     HIDDebug("Wiimote controller shutdown: " + Wiimote.id);

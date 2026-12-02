@@ -7,7 +7,7 @@
 
 class QUuid;
 
-namespace mixxx {
+namespace muxxx {
 
 class AcoustIdLookupTask : public network::JsonWebTask {
     Q_OBJECT
@@ -41,4 +41,4 @@ class AcoustIdLookupTask : public network::JsonWebTask {
     const QUrlQuery m_urlQuery;
 };
 
-} // namespace mixxx
+} // namespace muxxx

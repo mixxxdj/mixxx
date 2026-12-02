@@ -26,12 +26,12 @@ constexpr int kNetworkLatencyFrames = 8192; // 185 ms @ 44100 Hz
 // Related chunk sizes:
 // Mp3 frames = 1152 samples
 // Ogg frames = 64 to 8192 samples.
-// In Mixxx 1.11 we transmit every decoder-frames at once,
+// In Muxxx 1.11 we transmit every decoder-frames at once,
 // Which results in case of ogg in a dynamic latency from 0.14 ms to to 185 ms
 // Now we have switched to a fixed latency of 8192 frames (stereo samples) =
-// which is 185 @ 44100 ms and twice the maximum of the max mixxx audio buffer
+// which is 185 @ 44100 ms and twice the maximum of the max muxxx audio buffer
 
-const mixxx::Logger kLogger("SoundDeviceNetwork");
+const muxxx::Logger kLogger("SoundDeviceNetwork");
 
 const QString kAppGroup = QStringLiteral("[App]");
 
@@ -65,7 +65,7 @@ SoundDeviceNetwork::SoundDeviceNetwork(
           m_targetTime(0) {
     // Setting parent class members:
     m_hostAPI = "Network stream";
-    m_sampleRate = SoundManagerConfig::kMixxxDefaultSampleRate;
+    m_sampleRate = SoundManagerConfig::kMuxxxDefaultSampleRate;
     m_deviceId.name = kNetworkDeviceInternalName;
     m_strDisplayName = QObject::tr("Network stream");
     m_numInputChannels = pNetworkStream->getNumInputChannels();
@@ -81,11 +81,11 @@ SoundDeviceStatus SoundDeviceNetwork::open(bool isClkRefDevice, int syncBuffers)
 
     // Sample rate
     if (!m_sampleRate.isValid()) {
-        m_sampleRate = SoundManagerConfig::kMixxxDefaultSampleRate;
+        m_sampleRate = SoundManagerConfig::kMuxxxDefaultSampleRate;
     }
 
     const SINT framesPerBuffer = m_configFramesPerBuffer;
-    const auto requestedBufferTime = mixxx::Duration::fromSeconds(
+    const auto requestedBufferTime = muxxx::Duration::fromSeconds(
             framesPerBuffer / m_sampleRate.toDouble());
 
     // Feed the network device buffer directly from the
@@ -147,8 +147,8 @@ SoundDeviceStatus SoundDeviceNetwork::close() {
     return SoundDeviceStatus::Ok;
 }
 
-mixxx::audio::SampleRate SoundDeviceNetwork::getDefaultSampleRate() const {
-    return SoundManagerConfig::kMixxxDefaultSampleRate;
+muxxx::audio::SampleRate SoundDeviceNetwork::getDefaultSampleRate() const {
+    return SoundManagerConfig::kMuxxxDefaultSampleRate;
 }
 
 QString SoundDeviceNetwork::getError() const {
@@ -570,7 +570,7 @@ void SoundDeviceNetwork::updateAudioLatencyUsage(SINT framesPerBuffer) {
         double secInAudioCb = m_timeInAudioCallback.toDoubleSeconds();
         m_audioLatencyUsage.set(secInAudioCb /
                 (m_framesSinceAudioLatencyUsageUpdate / m_sampleRate.toDouble()));
-        m_timeInAudioCallback = mixxx::Duration::empty();
+        m_timeInAudioCallback = muxxx::Duration::empty();
         m_framesSinceAudioLatencyUsageUpdate = 0;
         // qDebug() << m_audioLatencyUsage->get();
     }

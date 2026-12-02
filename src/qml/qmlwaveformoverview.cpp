@@ -14,7 +14,7 @@ namespace {
 constexpr double kDesiredChannelHeight = 255;
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlWaveformOverview::QmlWaveformOverview(QQuickItem* parent)
@@ -450,4 +450,4 @@ QColor QmlWaveformOverview::getRgbPenColor(
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

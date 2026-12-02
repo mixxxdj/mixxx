@@ -9,7 +9,7 @@
 #include "effects/effectknobparameterslot.h"
 #include "effects/effectslot.h"
 #include "effects/specialeffectchainslots.h"
-#include "mixxxtest.h"
+#include "muxxxtest.h"
 #include "test/baseeffecttest.h"
 #include "util/time.h"
 
@@ -20,7 +20,7 @@ class MetaLinkTest : public BaseEffectTest {
     MetaLinkTest()
             : m_main(m_factory.getOrCreateHandle("[Master]"), "[Master]"),
               m_headphone(m_factory.getOrCreateHandle("[Headphone]"), "[Headphone]") {
-        mixxx::Time::setTestMode(true);
+        muxxx::Time::setTestMode(true);
         m_pEffectsManager->registerInputChannel(m_main);
         m_pEffectsManager->registerInputChannel(m_headphone);
         registerTestBackend();
@@ -36,7 +36,7 @@ class MetaLinkTest : public BaseEffectTest {
                 iChainNumber, iEffectNumber);
 
         EffectManifestPointer pManifest(new EffectManifest());
-        pManifest->setId("org.mixxx.test.effect");
+        pManifest->setId("org.muxxx.test.effect");
         pManifest->setName("Test Effect");
         pManifest->setMetaknobDefault(0.0);
 
@@ -199,7 +199,7 @@ TEST_F(MetaLinkTest, HalfLinkTakeover) {
     // 0 or 1.
     QString group = StandardEffectChainSlot::formatEffectSlotGroup(0, 0);
     EffectManifestPointer pManifest(new EffectManifest());
-    pManifest->setId("org.mixxx.test.effect2");
+    pManifest->setId("org.muxxx.test.effect2");
     pManifest->setName("Test Effect2");
     EffectManifestParameterPointer low = pManifest->addParameter();
     low->setId("low");

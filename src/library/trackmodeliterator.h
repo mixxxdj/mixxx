@@ -9,7 +9,7 @@
 
 class TrackModel;
 
-namespace mixxx {
+namespace muxxx {
 
 /// Iterate over selected, valid track ids in a TrackModel.
 /// Invalid track ids are skipped silently.
@@ -69,4 +69,4 @@ class TrackPointerModelIterator final
     ListItemIterator<QModelIndex> m_modelIndexListIter;
 };
 
-} // namespace mixxx
+} // namespace muxxx

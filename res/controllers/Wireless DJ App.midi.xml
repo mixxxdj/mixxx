@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxMIDIPreset mixxxVersion="1.8.0+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.8.0+" schemaVersion="1">
     <info>
 		<name>Wireless DJ App</name>
 		<author>Evgen Bodunov / Ilya Birman</author>
@@ -375,4 +375,4 @@
             </control>
         </controls>
      </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

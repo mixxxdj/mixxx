@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxMIDIPreset schemaVersion="1" mixxxVersion="2.0.0+">
+<MuxxxMIDIPreset schemaVersion="1" muxxxVersion="2.0.0+">
   <info>
     <name>Vestax Typhoon Enhanced</name>
     <author>bestdani</author>
-    <description>bestdani's customized controller mapping for Vestax Typhoon in Mixxx 2.0+ and script. The controller actions differ from the description on the console. Therefore it enables more controls such as hotcues, relative pitch movements, slip mode and much more. Some elements are taken from Bill Good's original mapping.</description>
+    <description>bestdani's customized controller mapping for Vestax Typhoon in Muxxx 2.0+ and script. The controller actions differ from the description on the console. Therefore it enables more controls such as hotcues, relative pitch movements, slip mode and much more. Some elements are taken from Bill Good's original mapping.</description>
     <forums>https://mixxx.discourse.group/t/vestax-typhoon-mapping-for-mixxx-2-0/12551/1#p14494</forums>
     <manual>vestax_typhoon</manual>
   </info>
@@ -585,4 +585,4 @@
       </output>
 	</outputs>
   </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

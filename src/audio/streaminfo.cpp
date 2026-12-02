@@ -1,6 +1,6 @@
 #include "audio/streaminfo.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace audio {
 
@@ -24,4 +24,4 @@ operator<<(QDebug dbg, const StreamInfo& arg) {
 
 } // namespace audio
 
-} // namespace mixxx
+} // namespace muxxx

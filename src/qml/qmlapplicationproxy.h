@@ -12,7 +12,7 @@
 class KeyboardEventFilter;
 class VinylControlManager;
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlApplicationProxy : public QObject {
@@ -101,4 +101,4 @@ class QmlApplicationProxy : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

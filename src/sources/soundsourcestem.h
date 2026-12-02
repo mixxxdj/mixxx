@@ -3,7 +3,7 @@
 #include "sources/soundsourceprovider.h"
 #include "util/samplebuffer.h"
 
-namespace mixxx {
+namespace muxxx {
 
 class SoundSourceFFmpeg;
 
@@ -23,7 +23,7 @@ class SoundSourceSTEM : public SoundSource {
     std::vector<std::unique_ptr<SoundSourceFFmpeg>> m_pStereoStreams;
     SampleBuffer m_buffer;
 
-    mixxx::audio::ChannelCount m_requestedChannelCount;
+    muxxx::audio::ChannelCount m_requestedChannelCount;
 
   protected:
     OpenResult tryOpen(
@@ -56,4 +56,4 @@ class SoundSourceProviderSTEM : public SoundSourceProvider {
     QString getVersionString() const;
 };
 
-} // namespace mixxx
+} // namespace muxxx

@@ -36,7 +36,7 @@ declare namespace midi {
     type InputCallback = (channel: string, control: string, value: number, status: number) => void;
 
     /**
-     * Calls the provided callback whenever Mixxx receives a MIDI signal with the first two bytes matching the
+     * Calls the provided callback whenever Muxxx receives a MIDI signal with the first two bytes matching the
      * provided status and midino argument.
      * @param status
      * @param midino

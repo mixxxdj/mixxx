@@ -14,12 +14,12 @@ LibraryScannerDlg::LibraryScannerDlg(QWidget* pParent)
           m_tasksDone(0),
           m_tasksTotal(0),
           m_showNoTasksQueuedWarning(true) {
-    setWindowIcon(QIcon(MIXXX_ICON_PATH));
+    setWindowIcon(QIcon(MUXXX_ICON_PATH));
     setWindowTitle(tr("Library Scanner"));
 
     // This is the widest item initially so it sets the dialog's minimum width.
     auto pLabel = make_parented<QLabel>(
-            tr("It's taking Mixxx a minute to scan your music library, please wait..."),
+            tr("It's taking Muxxx a minute to scan your music library, please wait..."),
             this);
 
     // Add some margin between label and progress bar
@@ -108,7 +108,7 @@ void LibraryScannerDlg::updateProgressBar() {
 void LibraryScannerDlg::slotUpdate(const QString& path) {
     // qDebug() << "LibraryScannerDlg slotUpdate" <<
     // m_timer.elapsed().formatMillisWithUnit() << path;
-    if (!m_bCancelled && m_timer.elapsed() > mixxx::Duration::fromSeconds(2)) {
+    if (!m_bCancelled && m_timer.elapsed() > muxxx::Duration::fromSeconds(2)) {
        setVisible(true);
     }
 
@@ -122,7 +122,7 @@ void LibraryScannerDlg::slotUpdate(const QString& path) {
 
 void LibraryScannerDlg::slotUpdateCover(const QString& path) {
     // qDebug() << "LibraryScannerDlg slotUpdate" << m_timer.elapsed() << path;
-    if (!m_bCancelled && m_timer.elapsed() > mixxx::Duration::fromSeconds(2)) {
+    if (!m_bCancelled && m_timer.elapsed() > muxxx::Duration::fromSeconds(2)) {
         setVisible(true);
     }
 
@@ -137,7 +137,7 @@ void LibraryScannerDlg::slotUpdateCover(const QString& path) {
 
 void LibraryScannerDlg::slotUpdateSubstitute(const QString& path) {
     // qDebug() << "LibraryScannerDlg slotUpdateSubstitute" << m_timer.elapsed() << path;
-    if (!m_bCancelled && m_timer.elapsed() > mixxx::Duration::fromSeconds(2)) {
+    if (!m_bCancelled && m_timer.elapsed() > muxxx::Duration::fromSeconds(2)) {
         setVisible(true);
     }
 

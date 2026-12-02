@@ -53,7 +53,7 @@ class OverviewDelegate : public TableItemDelegate {
   private:
     void emitOverviewRowsChanged(QSet<TrackId>&& trackIds);
     OverviewCache* const m_pCache;
-    mixxx::OverviewType m_type;
+    muxxx::OverviewType m_type;
     bool m_inhibitLazyLoading;
     parented_ptr<ControlProxy> m_pTypeControl;
     WaveformSignalColors m_signalColors;

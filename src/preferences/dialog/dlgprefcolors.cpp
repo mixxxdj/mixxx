@@ -101,7 +101,7 @@ void DlgPrefColors::slotUpdate() {
     checkboxKeyColorsEnabled->setChecked(
             m_pConfig->getValue(kKeyColorsEnabledConfigKey,
                     BaseTrackTableModel::kKeyColorsEnabledDefault));
-    for (const auto& palette : std::as_const(mixxx::PredefinedColorPalettes::kPalettes)) {
+    for (const auto& palette : std::as_const(muxxx::PredefinedColorPalettes::kPalettes)) {
         QString paletteName = palette.getName();
         QString translatedName = QCoreApplication::translate(
                 "PredefinedColorPalettes", qPrintable(paletteName));
@@ -213,24 +213,24 @@ void DlgPrefColors::slotResetToDefaults() {
     comboBoxHotcueColors->setCurrentText(QCoreApplication::translate(
             "PredefinedColorPalettes",
             qPrintable(
-                    mixxx::PredefinedColorPalettes::kDefaultHotcueColorPalette
+                    muxxx::PredefinedColorPalettes::kDefaultHotcueColorPalette
                             .getName())));
     comboBoxTrackColors->setCurrentText(QCoreApplication::translate(
             "PredefinedColorPalettes",
-            qPrintable(mixxx::PredefinedColorPalettes::kDefaultTrackColorPalette
+            qPrintable(muxxx::PredefinedColorPalettes::kDefaultTrackColorPalette
                                .getName())));
     comboBoxKeyColors->setCurrentText(QCoreApplication::translate(
             "PredefinedColorPalettes",
-            qPrintable(mixxx::PredefinedColorPalettes::kDefaultKeyColorPalette
+            qPrintable(muxxx::PredefinedColorPalettes::kDefaultKeyColorPalette
                                .getName())));
     comboBoxHotcueDefaultColor->setCurrentIndex(
-            mixxx::PredefinedColorPalettes::kDefaultHotcueColorPalette.size());
+            muxxx::PredefinedColorPalettes::kDefaultHotcueColorPalette.size());
     comboBoxLoopDefaultColor->setCurrentIndex(
-            mixxx::PredefinedColorPalettes::kDefaultHotcueColorPalette.size() - 1);
+            muxxx::PredefinedColorPalettes::kDefaultHotcueColorPalette.size() - 1);
     checkboxKeyColorsEnabled->setChecked(BaseTrackTableModel::kKeyColorsEnabledDefault);
     updateKeyColorsCombobox();
     comboBoxJumpDefaultColor->setCurrentIndex(
-            mixxx::PredefinedColorPalettes::kDefaultTrackColorPalette.size() - 2);
+            muxxx::PredefinedColorPalettes::kDefaultTrackColorPalette.size() - 2);
 }
 
 // Apply and save any changes made in the dialog
@@ -243,7 +243,7 @@ void DlgPrefColors::slotApply() {
     bool bKeyColorPaletteFound = false;
 
     for (const auto& palette :
-            std::as_const(mixxx::PredefinedColorPalettes::kPalettes)) {
+            std::as_const(muxxx::PredefinedColorPalettes::kPalettes)) {
         if (!bHotcueColorPaletteFound &&
                 hotcueColorPaletteName == palette.getName()) {
             m_colorPaletteSettings.setHotcueColorPalette(palette);
@@ -324,14 +324,14 @@ void DlgPrefColors::slotReplaceCueColorClicked() {
     if (savedDefaultColorIndex < 0) {
         savedDefaultColorIndex = 0;
     }
-    mixxx::RgbColor savedDefaultColor =
+    muxxx::RgbColor savedDefaultColor =
             savedPalette.at(savedDefaultColorIndex % savedPalette.size());
 
     int newDefaultColorIndex = comboBoxHotcueDefaultColor->currentIndex() - 1;
     if (newDefaultColorIndex < 0) {
         newDefaultColorIndex = 0;
     }
-    mixxx::RgbColor newDefaultColor = newPalette.at(newDefaultColorIndex % newPalette.size());
+    muxxx::RgbColor newDefaultColor = newPalette.at(newDefaultColorIndex % newPalette.size());
 
     m_pReplaceCueColorDlg->setCurrentColor(savedDefaultColor);
     if (savedDefaultColor != newDefaultColor) {
@@ -352,8 +352,8 @@ QPixmap DlgPrefColors::drawPalettePreview(const QString& paletteName) {
         int widthPerColor = static_cast<int>(ceil(pixmap.width() / static_cast<float>(count)));
         QPainter painter(&pixmap);
         for (int i = 0; i < palette.size(); ++i) {
-            painter.setPen(mixxx::RgbColor::toQColor(palette.at(i)));
-            painter.setBrush(mixxx::RgbColor::toQColor(palette.at(i)));
+            painter.setPen(muxxx::RgbColor::toQColor(palette.at(i)));
+            painter.setBrush(muxxx::RgbColor::toQColor(palette.at(i)));
             painter.drawRect(i * widthPerColor, 0, widthPerColor, pixmap.height());
         }
         return pixmap;
@@ -369,7 +369,7 @@ QIcon DlgPrefColors::drawHotcueColorByPaletteIcon(const QString& paletteName) {
     ColorPalette palette = m_colorPaletteSettings.getHotcueColorPalette(paletteName);
     if (paletteName == palette.getName()) {
         for (int i = 0; i < 4; ++i) {
-            QColor color = mixxx::RgbColor::toQColor(
+            QColor color = muxxx::RgbColor::toQColor(
                     palette.colorForHotcueIndex(i));
             painter.setPen(color);
             painter.setBrush(color);
@@ -407,7 +407,7 @@ void DlgPrefColors::slotHotcuePaletteIndexChanged(int paletteIndex) {
 
     QPixmap pixmap(16, 16);
     for (int i = 0; i < palette.size(); ++i) {
-        QColor color = mixxx::RgbColor::toQColor(palette.at(i));
+        QColor color = muxxx::RgbColor::toQColor(palette.at(i));
         pixmap.fill(color);
         QIcon icon(pixmap);
         QString item = tr("Color") + QStringLiteral(" ") +

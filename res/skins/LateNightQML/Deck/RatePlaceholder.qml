@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../../../qml" as Skin
 import "../LateNightTheme"
 
@@ -10,7 +10,7 @@ Item {
     required property string group
     property bool showRateControlButtons: true
 
-    readonly property var deckPlayer: Mixxx.PlayerManager.getPlayer(root.group)
+    readonly property var deckPlayer: Muxxx.PlayerManager.getPlayer(root.group)
     readonly property bool isLoaded: deckPlayer?.isLoaded ?? false
 
     implicitWidth: 90
@@ -42,37 +42,37 @@ Item {
 
     property real previousSyncEnabledValue: syncEnabledProxy.value
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: bpmProxy
         group: root.group
         key: "bpm"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: rateRatioProxy
         group: root.group
         key: "rate_ratio"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: rateDirProxy
         group: root.group
         key: "rate_dir"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: rateRangeProxy
         group: root.group
         key: "rateRange"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: rateSetDefaultProxy
         group: root.group
         key: "rate_set_default"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: syncEnabledProxy
 
         group: root.group
@@ -86,7 +86,7 @@ Item {
         }
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: syncLeaderProxy
         group: root.group
         key: "sync_leader"

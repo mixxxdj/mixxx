@@ -10,7 +10,7 @@
 #include "effects/effectslot.h"
 #include "moc_qmleffectslotparametersmodel.cpp"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 namespace {
 const QHash<int, QByteArray> kRoleNames = {
@@ -170,4 +170,4 @@ QVariant QmlEffectSlotParametersModel::get(int row) const {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

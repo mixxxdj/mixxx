@@ -20,7 +20,7 @@ var toggleEffectUnitsWithDecks = false;
 var dryWetKnobAsPregain = false;
 
 /**
- * Hercules P32 DJ controller script for Mixxx 2.1
+ * Hercules P32 DJ controller script for Muxxx 2.1
  * Thanks to Hercules for supporting the development of this mapping by providing a controller
  * Refer to http://mixxx.org/wiki/doku.php/hercules_p32_dj for instructions on how to use this mapping
  *
@@ -198,7 +198,7 @@ P32.Deck = function(deckNumbers, channel) {
                         // loop size LED.
                         engine.setValue(this.group, "beatloop_size", loopSize / 2);
                     } else if (value < 64 && loopSize < 32) { // turn right
-                        // Mixxx supports loops longer than 32 beats, but there is no way
+                        // Muxxx supports loops longer than 32 beats, but there is no way
                         // to show 64 with a dot on the loop size LED.
                         engine.setValue(this.group, "beatloop_size", loopSize * 2);
                     }

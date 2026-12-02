@@ -3,7 +3,7 @@
 #include <QDomElement>
 #include <QString>
 #include <memory>
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
 #include <QImage>
 #include <QMap>
 #include <bit>
@@ -51,7 +51,7 @@ class LegacyControllerMappingFileHandler {
             std::shared_ptr<LegacyControllerMapping> mapping) const;
 
     /// @brief Parse the setting definition block from the root node if any.
-    /// @param root The root node (MixxxControllerPreset)
+    /// @param root The root node (MuxxxControllerPreset)
     /// @param mapping The mapping object to populate with the gathered data
     void parseMappingSettings(const QDomElement& root,
             LegacyControllerMapping* mapping) const;
@@ -78,7 +78,7 @@ class LegacyControllerMappingFileHandler {
   private:
     /// @brief Recursively parse setting definition and layout information
     /// within a setting node
-    /// @param current The setting node (MixxxControllerPreset.settings) or any
+    /// @param current The setting node (MuxxxControllerPreset.settings) or any
     /// children nodes
     /// @param mapping The mapping object to populate with the gathered data
     /// @param layout The currently active layout, on which new setting item
@@ -92,7 +92,7 @@ class LegacyControllerMappingFileHandler {
             const QString& filePath,
             const QDir& systemMappingPath) = 0;
 
-#ifdef MIXXX_USE_QML
+#ifdef MUXXX_USE_QML
   public:
     static QMap<QString, QImage::Format> kSupportedPixelFormat;
     static QMap<QString, LegacyControllerMapping::ScreenInfo::ColorEndian> kEndianFormat;

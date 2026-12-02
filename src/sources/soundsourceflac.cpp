@@ -4,7 +4,7 @@
 #include "util/math.h"
 #include "util/sample.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -429,7 +429,7 @@ FLAC__StreamDecoderWriteStatus SoundSourceFLAC::flacWrite(
     VERIFY_OR_DEBUG_ASSERT(frame->header.channels > 0) {
         return FLAC__STREAM_DECODER_WRITE_STATUS_ABORT;
     }
-    const auto channelCount = mixxx::audio::ChannelCount::fromInt(frame->header.channels);
+    const auto channelCount = muxxx::audio::ChannelCount::fromInt(frame->header.channels);
     if (getSignalInfo().getChannelCount() > channelCount) {
         kLogger.warning()
                 << "Corrupt or unsupported FLAC file:"
@@ -440,7 +440,7 @@ FLAC__StreamDecoderWriteStatus SoundSourceFLAC::flacWrite(
     VERIFY_OR_DEBUG_ASSERT(frame->header.sample_rate > 0) {
         return FLAC__STREAM_DECODER_WRITE_STATUS_ABORT;
     }
-    const auto sampleRate = mixxx::audio::SampleRate(frame->header.sample_rate);
+    const auto sampleRate = muxxx::audio::SampleRate(frame->header.sample_rate);
     if (getSignalInfo().getSampleRate() != sampleRate) {
         kLogger.warning()
                 << "Corrupt or unsupported FLAC file:"
@@ -458,7 +458,7 @@ FLAC__StreamDecoderWriteStatus SoundSourceFLAC::flacWrite(
     }
 
     // According to the API docs the decoder will always report the current
-    // position in "FLAC samples" (= "Mixxx frames") for convenience
+    // position in "FLAC samples" (= "Muxxx frames") for convenience
     DEBUG_ASSERT(frame->header.number_type == FLAC__FRAME_NUMBER_TYPE_SAMPLE_NUMBER);
     m_curFrameIndex = frame->header.number.sample_number;
 
@@ -603,4 +603,4 @@ void SoundSourceFLAC::flacError(FLAC__StreamDecoderErrorStatus status) {
     // will bail. libFLAC docs say to not close the decoder here -- bkgood
 }
 
-} // namespace mixxx
+} // namespace muxxx

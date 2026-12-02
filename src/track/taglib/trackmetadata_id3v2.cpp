@@ -15,7 +15,7 @@
 #include "track/tracknumbers.h"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -783,7 +783,7 @@ void importTrackMetadataFromTag(
             // Only log an informational message if the TIT1 frames carry
             // meaningful data that differs from the GRP1 data. This might
             // be fine if the TIT1 frames stores the "work" field that is not
-            // yet supported by Mixxx (see __EXTRA_METADATA__).
+            // yet supported by Muxxx (see __EXTRA_METADATA__).
             qInfo() << "ID3v2: Discarding content of TIT1" << traditionalGrouping
                     << "in favor of GRP1" << appleGrouping
                     << "for grouping (content group) field";
@@ -1093,7 +1093,7 @@ bool exportTrackMetadataIntoTag(TagLib::ID3v2::Tag* pTag,
     // not work as expected when using TagLib 1.9.1 and must
     // be skipped! Otherwise special purpose comment fields
     // with a description like "iTunSMPB" might be overwritten.
-    // Mixxx implements a special case handling for ID3v2 comment
+    // Muxxx implements a special case handling for ID3v2 comment
     // frames (see below)
     taglib::exportTrackMetadataIntoTag(
             pTag,
@@ -1335,7 +1335,7 @@ bool exportTrackMetadataIntoTag(TagLib::ID3v2::Tag* pTag,
             trackMetadata.getTrackInfo().getEncoderSettings());
 #endif // __EXTRA_METADATA__
 
-    // Export of Serato markers is disabled, because Mixxx
+    // Export of Serato markers is disabled, because Muxxx
     // does not modify them.
     // Serato tags
     if (trackMetadata.getTrackInfo().getSeratoTags().status() != SeratoTags::ParserStatus::Failed) {
@@ -1360,4 +1360,4 @@ bool exportTrackMetadataIntoTag(TagLib::ID3v2::Tag* pTag,
 
 } // namespace taglib
 
-} // namespace mixxx
+} // namespace muxxx

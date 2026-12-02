@@ -11,7 +11,7 @@
 
 class TrackCollectionManager;
 
-namespace mixxx {
+namespace muxxx {
 
 /// Processes a selection of tracks in the foreground.
 ///
@@ -132,4 +132,4 @@ class ModalTrackBatchOperationProcessor
     const Mode m_mode;
 };
 
-} // namespace mixxx
+} // namespace muxxx

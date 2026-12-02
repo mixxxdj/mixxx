@@ -9,7 +9,7 @@
 #define DEFAULT_OUTPUT_OFF 0x00
 
 namespace {
-const mixxx::Logger kLogger("LegacyMidiControllerMappingFileHandler");
+const muxxx::Logger kLogger("LegacyMidiControllerMappingFileHandler");
 } // namespace
 
 std::shared_ptr<LegacyControllerMapping>

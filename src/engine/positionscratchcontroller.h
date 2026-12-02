@@ -23,8 +23,8 @@ class PositionScratchController : public QObject {
             std::size_t bufferSize,
             double baseSampleRate,
             int wrappedAround,
-            mixxx::audio::FramePos trigger,
-            mixxx::audio::FramePos target);
+            muxxx::audio::FramePos trigger,
+            muxxx::audio::FramePos target);
     bool isEnabled() const {
         // TODO return true only if m_rate is valid.
         return m_isScratching;
@@ -32,7 +32,7 @@ class PositionScratchController : public QObject {
     double getRate() const {
         return m_rate;
     }
-    void notifySeek(mixxx::audio::FramePos position);
+    void notifySeek(muxxx::audio::FramePos position);
     void reset();
 
   private slots:
@@ -48,7 +48,7 @@ class PositionScratchController : public QObject {
     bool m_isScratching;
     bool m_inertiaEnabled;
     double m_prevSamplePos;
-    mixxx::audio::FramePos m_seekFramePos;
+    muxxx::audio::FramePos m_seekFramePos;
     double m_samplePosDeltaSum;
     double m_scratchTargetDelta;
     double m_scratchStartPos;

@@ -11,7 +11,7 @@
 #include "library/coverart.h"
 #include "library/trackcollectionmanager.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class AsyncImageResponse : public QQuickImageResponse, public QRunnable {
@@ -51,4 +51,4 @@ class AsyncImageProvider : public QQuickAsyncImageProvider {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

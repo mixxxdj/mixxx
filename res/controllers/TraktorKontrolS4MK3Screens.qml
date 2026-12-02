@@ -9,12 +9,12 @@ import QtQuick.Window 2.15
 import Qt5Compat.GraphicalEffects
 
 import "." as Skin
-import Mixxx 1.0 as Mixxx
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx 1.0 as Muxxx
+import Muxxx.Controls 1.0 as MuxxxControls
 
 import S4MK3 as S4MK3
 
-Mixxx.ControllerScreen {
+Muxxx.ControllerScreen {
     id: root
 
     required property string screenId

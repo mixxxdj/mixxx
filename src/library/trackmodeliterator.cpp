@@ -2,7 +2,7 @@
 
 #include "library/trackmodel.h"
 
-namespace mixxx {
+namespace muxxx {
 
 std::optional<TrackId> TrackIdModelIterator::nextItem() {
     const auto nextModelIndex =
@@ -32,4 +32,4 @@ std::optional<TrackPointer> TrackPointerModelIterator::nextItem() {
     return std::make_optional(trackPtr);
 }
 
-} // namespace mixxx
+} // namespace muxxx

@@ -22,7 +22,7 @@ HidIoGlobalOutputReportFifo::HidIoGlobalOutputReportFifo()
 
 void HidIoGlobalOutputReportFifo::addReportDatasetToFifo(const quint8 reportId,
         const QByteArray& reportData,
-        const mixxx::hid::DeviceInfo& deviceInfo,
+        const muxxx::hid::DeviceInfo& deviceInfo,
         const RuntimeLoggingCategory& logOutput) {
     // First byte must always be the ReportID-Byte
     QByteArray report(reportData);
@@ -47,9 +47,9 @@ void HidIoGlobalOutputReportFifo::addReportDatasetToFifo(const quint8 reportId,
 
 bool HidIoGlobalOutputReportFifo::sendNextReportDataset(QMutex* pHidDeviceAndPollMutex,
         hid_device* pHidDevice,
-        const mixxx::hid::DeviceInfo& deviceInfo,
+        const muxxx::hid::DeviceInfo& deviceInfo,
         const RuntimeLoggingCategory& logOutput) {
-    auto startOfHidWrite = mixxx::Time::elapsed();
+    auto startOfHidWrite = muxxx::Time::elapsed();
 
     QByteArray* pFront = m_fifoQueue.front();
 
@@ -76,7 +76,7 @@ bool HidIoGlobalOutputReportFifo::sendNextReportDataset(QMutex* pHidDeviceAndPol
             qCWarning(logOutput)
                     << "Unable to send data to" << deviceInfo.formatName()
                     << ":"
-                    << mixxx::convertWCStringToQString(
+                    << muxxx::convertWCStringToQString(
                                hid_error(pHidDevice), kMaxHidErrorMessageSize)
                     << "Note that, this message is only logged once and may "
                        "not appear again until all hid_read errors have "
@@ -96,7 +96,7 @@ bool HidIoGlobalOutputReportFifo::sendNextReportDataset(QMutex* pHidDeviceAndPol
                            << " " << result << "bytes (including ReportID of"
                            << static_cast<quint8>(reportToSend[0])
                            << ") sent from non-skipping FIFO - Needed: "
-                           << (mixxx::Time::elapsed() - startOfHidWrite)
+                           << (muxxx::Time::elapsed() - startOfHidWrite)
                                       .formatMicrosWithUnit();
     }
 

@@ -13,20 +13,20 @@ class TrackRef final {
   public:
     /// Converts a file path and an optional TrackId into a TrackRef.
     ///
-    /// This involves and intermediate creation of mixxx::FileInfo
+    /// This involves and intermediate creation of muxxx::FileInfo
     /// and accessing the file system!
     static TrackRef fromFilePath(
             const QString& filePath,
             TrackId id = TrackId()) {
-        return fromFileInfo(mixxx::FileInfo(filePath), id);
+        return fromFileInfo(muxxx::FileInfo(filePath), id);
     }
 
-    /// Converts a mixxx::FileInfo and an optional TrackId into a TrackRef.
+    /// Converts a muxxx::FileInfo and an optional TrackId into a TrackRef.
     ///
     /// This involves obtaining the file-related track properties from
     /// the file info and might involve accessing the file system!
     static TrackRef fromFileInfo(
-            mixxx::FileInfo fileInfo,
+            muxxx::FileInfo fileInfo,
             TrackId id = TrackId()) {
         // The conditional refresh ensures that files that were previously
         // unavailable (e.g. file system volume not mounted before) are
@@ -43,7 +43,7 @@ class TrackRef final {
     static TrackRef fromUrl(
             const QUrl& url,
             TrackId id = TrackId()) {
-        const auto fileInfo = mixxx::FileInfo::fromQUrl(url);
+        const auto fileInfo = muxxx::FileInfo::fromQUrl(url);
         return TrackRef::fromFileInfo(fileInfo, id);
     }
 
@@ -62,7 +62,7 @@ class TrackRef final {
         DEBUG_ASSERT(verifyConsistency());
     }
 
-    // The human-readable identifier of a track in Mixxx. The location is
+    // The human-readable identifier of a track in Muxxx. The location is
     // immutable and the starting point for accessing a track's file.
     const QString& getLocation() const {
         return m_location;
@@ -81,7 +81,7 @@ class TrackRef final {
         return !getCanonicalLocation().isEmpty();
     }
 
-    // The primary key of a track in the Mixxx library. The id must only
+    // The primary key of a track in the Muxxx library. The id must only
     // be set once after inserting into or after loading from the database.
     // Tracks that have not been stored in the database don't have an id.
     const TrackId& getId() const {

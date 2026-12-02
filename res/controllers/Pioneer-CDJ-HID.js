@@ -2,7 +2,7 @@
 // Pioneer CDJ cd player HID script v0.9
 // Copyright (C) 2012, Ilkka Tuohela, Sean M. Pappalardo
 // but feel free to tweak this to your heart's content!
-// For Mixxx version 1.11.x
+// For Muxxx version 1.11.x
 //
 
 function PioneerCDJController() {
@@ -273,7 +273,7 @@ PioneerCDJHID.init = function(id) {
     controller.activeDeck = 1;
     controller.enableScratchCallback = PioneerCDJHID.enableScratchCallback;
 
-    // Map beatloop sizes to actual mixxx values
+    // Map beatloop sizes to actual muxxx values
     PioneerCDJHID.beatLoopSizeMap = {
         beatloop_2: "16", beatloop_2_shift: "1",      beatloop_2_hotcue: "4",
         beatloop_4: "8",  beatloop_4_shift: "0.5",    beatloop_4_hotcue: "3",
@@ -325,7 +325,7 @@ PioneerCDJHID.incomingData = function(data,length) {
     PioneerCDJHID.controller.parsePacket(data,length);
 }
 
-// Link virtual HID naming of input and Output controls to mixxx
+// Link virtual HID naming of input and Output controls to muxxx
 // Note: HID specification has more fields than we map here.
 PioneerCDJHID.registerCallbacks = function() {
     var controller = PioneerCDJHID.controller;
@@ -385,7 +385,7 @@ PioneerCDJHID.registerCallbacks = function() {
     controller.setScaler("jog",PioneerCDJHID.jogScaler);
     controller.setScaler("jog_scratch",PioneerCDJHID.jogPositionDelta);
 
-    // Misuse some buttons for something more useful in mixxx
+    // Misuse some buttons for something more useful in muxxx
     controller.linkControl("hid","cue_previous","deck","loop_halve");
     controller.linkControl("hid","cue_next","deck","loop_double");
     controller.linkControl("hid","master_tempo","deck","beatsync");
@@ -760,7 +760,7 @@ PioneerCDJHID.resetrate = function (field) {
     )
 }
 
-// Adjust deck touch/release rate: note, since mixxx doesn't yet have function
+// Adjust deck touch/release rate: note, since muxxx doesn't yet have function
 // to adjust scratch2 ramp rate, we just have a stub waiting for this call
 PioneerCDJHID.touchrelease = function (field) {
     var controller = PioneerCDJHID.controller;

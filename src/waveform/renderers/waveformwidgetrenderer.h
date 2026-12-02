@@ -187,7 +187,7 @@ class WaveformWidgetRenderer {
     }
 
 #ifdef __STEM__
-    void selectStem(mixxx::StemChannelSelection stemMask);
+    void selectStem(muxxx::StemChannelSelection stemMask);
 #endif
 
     void addRenderer(WaveformRendererAbstract* renderer) {

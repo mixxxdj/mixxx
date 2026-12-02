@@ -1,7 +1,7 @@
 // Tests for engineeffectsdelay.cpp
 
-// Premise: internal Mixxx structure works with a stereo signal.
-// If the mixxx::kEngineChannelOutputCount wouldn't be a stereo in the future,
+// Premise: internal Muxxx structure works with a stereo signal.
+// If the muxxx::kEngineChannelOutputCount wouldn't be a stereo in the future,
 // tests have to be updated.
 
 #include "engine/effects/engineeffectsdelay.h"
@@ -13,7 +13,7 @@
 #include <QtDebug>
 
 #include "engine/engine.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/sample.h"
 #include "util/samplebuffer.h"
 #include "util/span.h"
@@ -26,10 +26,10 @@
 
 namespace {
 
-static_assert(mixxx::kEngineChannelOutputCount == mixxx::audio::ChannelCount::stereo(),
+static_assert(muxxx::kEngineChannelOutputCount == muxxx::audio::ChannelCount::stereo(),
         "EngineEffectsDelayTest requires stereo input signal.");
 
-class EngineEffectsDelayTest : public MixxxTest {
+class EngineEffectsDelayTest : public MuxxxTest {
   protected:
     void AssertIdenticalBufferEquals(const std::span<CSAMPLE> buffer,
             const std::span<const CSAMPLE> referenceBuffer) {
@@ -45,7 +45,7 @@ class EngineEffectsDelayTest : public MixxxTest {
 
 //Test's purpose is to test clamping of the delay value in setter (lower bound).
 TEST_F(EngineEffectsDelayTest, NegativeDelayValue) {
-#ifdef MIXXX_DEBUG_ASSERTIONS_ENABLED
+#ifdef MUXXX_DEBUG_ASSERTIONS_ENABLED
     // Set thread safe for EXPECT_DEATH.
     GTEST_FLAG_SET(death_test_style, "threadsafe");
 
@@ -63,7 +63,7 @@ TEST_F(EngineEffectsDelayTest, NegativeDelayValue) {
     const CSAMPLE inputBuffer[] = {-100.0, 100.0, -99.0, 99.0};
     const CSAMPLE expectedResult[] = {-100.0, 100.0, -99.0, 99.0};
 
-    mixxx::SampleBuffer pInOut(numSamples);
+    muxxx::SampleBuffer pInOut(numSamples);
     SampleUtil::copy(pInOut.data(), inputBuffer, numSamples);
 
     m_effectsDelay.process(pInOut.data(), numSamples);
@@ -73,9 +73,9 @@ TEST_F(EngineEffectsDelayTest, NegativeDelayValue) {
 
 //Test's purpose is to test clamping of the delay value in setter (upper bound).
 TEST_F(EngineEffectsDelayTest, DelayGreaterThanDelayBufferSize) {
-    const SINT numDelayFrames = mixxx::audio::SampleRate::kValueMax + 2;
+    const SINT numDelayFrames = muxxx::audio::SampleRate::kValueMax + 2;
 
-#ifdef MIXXX_DEBUG_ASSERTIONS_ENABLED
+#ifdef MUXXX_DEBUG_ASSERTIONS_ENABLED
     // Set thread safe for EXPECT_DEATH.
     GTEST_FLAG_SET(death_test_style, "threadsafe");
 
@@ -93,7 +93,7 @@ TEST_F(EngineEffectsDelayTest, DelayGreaterThanDelayBufferSize) {
     const CSAMPLE inputBuffer[] = {-100.0, 100.0, -99.0, 99.0};
     const CSAMPLE expectedResult[] = {-100.0, 75.0, -49.5, 24.75};
 
-    mixxx::SampleBuffer pInOut(numSamples);
+    muxxx::SampleBuffer pInOut(numSamples);
     SampleUtil::copy(pInOut.data(), inputBuffer, numSamples);
 
     m_effectsDelay.process(pInOut.data(), numSamples);
@@ -115,7 +115,7 @@ TEST_F(EngineEffectsDelayTest, WholeBufferDelay) {
     const CSAMPLE secondExpectedResult[] = {-100.0, 100.0, -99.0, 99.0};
     const CSAMPLE thirdExpectedResult[] = {0.0, 0.0, 0.0, 0.0};
 
-    mixxx::SampleBuffer pInOut(numSamples);
+    muxxx::SampleBuffer pInOut(numSamples);
 
     SampleUtil::copy(pInOut.data(), inputBuffer, numSamples);
     m_effectsDelay.process(pInOut.data(), numSamples);
@@ -143,7 +143,7 @@ TEST_F(EngineEffectsDelayTest, HalfBufferDelay) {
     const CSAMPLE secondExpectedResult[] = {-99.0, 99.0, -100.0, 100.0};
     const CSAMPLE thirdExpectedResult[] = {-99.0, 99.0, 0.0, 0.0};
 
-    mixxx::SampleBuffer pInOut(numSamples);
+    muxxx::SampleBuffer pInOut(numSamples);
 
     SampleUtil::copy(pInOut.data(), inputBuffer, numSamples);
     m_effectsDelay.process(pInOut.data(), numSamples);
@@ -177,7 +177,7 @@ TEST_F(EngineEffectsDelayTest, MisalignedDelayAccordingToBuffer) {
     const CSAMPLE thirdExpectedResult[] = {
             -99.0, 99.0, -98.0, 98.0, -97.0, 97.0, 0.0, 0.0};
 
-    mixxx::SampleBuffer pInOut(numSamples);
+    muxxx::SampleBuffer pInOut(numSamples);
 
     SampleUtil::copy(pInOut.data(), inputBuffer, numSamples);
     m_effectsDelay.process(pInOut.data(), numSamples);
@@ -211,7 +211,7 @@ TEST_F(EngineEffectsDelayTest, CrossfadeBetweenTwoNonZeroDelays) {
     const CSAMPLE fourthExpectedResult[] = {
             -100.0, 100.0, -99.0, 99.0, -98.0, 98.0, -97.0, 97.0};
 
-    mixxx::SampleBuffer pInOut(numSamples);
+    muxxx::SampleBuffer pInOut(numSamples);
 
     SampleUtil::copy(pInOut.data(), inputBuffer, numSamples);
     m_effectsDelay.process(pInOut.data(), numSamples);
@@ -252,7 +252,7 @@ TEST_F(EngineEffectsDelayTest, CrossfadeSecondDelayGreaterThanInputBufferSize) {
     const CSAMPLE fourthExpectedResult[] = {
             -99.0, 99.0, -98.0, 98.0, -97.0, 97.0, -100.0, 100.0};
 
-    mixxx::SampleBuffer pInOut(numSamples);
+    muxxx::SampleBuffer pInOut(numSamples);
 
     SampleUtil::copy(pInOut.data(), inputBuffer, numSamples);
     m_effectsDelay.process(pInOut.data(), numSamples);
@@ -297,7 +297,7 @@ TEST_F(EngineEffectsDelayTest, CrossfadeBetweenThreeNonZeroDelays) {
     const CSAMPLE sixthExpectedResult[] = {
             -99.0, 99.0, -98.0, 98.0, -97.0, 97.0, -100.0, 100.0};
 
-    mixxx::SampleBuffer pInOut(numSamples);
+    muxxx::SampleBuffer pInOut(numSamples);
 
     SampleUtil::copy(pInOut.data(), inputBuffer, numSamples);
     m_effectsDelay.process(pInOut.data(), numSamples);
@@ -339,7 +339,7 @@ TEST_F(EngineEffectsDelayTest, CopyWholeBufferForZeroDelay) {
     const CSAMPLE firstExpectedResult[] = {-100.0, 100.0, -99.0, 99.0};
     const CSAMPLE secondExpectedResult[] = {0.0, 0.0, 0.0, 0.0};
 
-    mixxx::SampleBuffer pInOut(numSamples);
+    muxxx::SampleBuffer pInOut(numSamples);
 
     SampleUtil::copy(pInOut.data(), inputBuffer, numSamples);
     m_effectsDelay.process(pInOut.data(), numSamples);
@@ -355,7 +355,7 @@ static void BM_ZeroDelay(benchmark::State& state) {
 
     EngineEffectsDelay effectsDelay;
 
-    mixxx::SampleBuffer pInOut(bufferSizeInSamples);
+    muxxx::SampleBuffer pInOut(bufferSizeInSamples);
     SampleUtil::fill(pInOut.data(), 0.0f, bufferSizeInSamples);
 
     for (auto _ : state) {
@@ -366,14 +366,14 @@ BENCHMARK(BM_ZeroDelay)->Range(64, 4 << 10);
 
 static void BM_DelaySmallerThanBufferSize(benchmark::State& state) {
     const SINT bufferSizeInSamples = static_cast<SINT>(state.range(0));
-    const SINT bufferSizeInFrames = bufferSizeInSamples / mixxx::kEngineChannelOutputCount;
+    const SINT bufferSizeInFrames = bufferSizeInSamples / muxxx::kEngineChannelOutputCount;
 
     // The delay is half of the buffer size.
     const SINT delayFrames = bufferSizeInFrames / 2;
 
     EngineEffectsDelay effectsDelay;
 
-    mixxx::SampleBuffer pInOut(bufferSizeInSamples);
+    muxxx::SampleBuffer pInOut(bufferSizeInSamples);
     SampleUtil::fill(pInOut.data(), 0.0f, bufferSizeInSamples);
 
     effectsDelay.setDelayFrames(delayFrames);
@@ -386,14 +386,14 @@ BENCHMARK(BM_DelaySmallerThanBufferSize)->Range(64, 4 << 10);
 
 static void BM_DelayGreaterThanBufferSize(benchmark::State& state) {
     const SINT bufferSizeInSamples = static_cast<SINT>(state.range(0));
-    const SINT bufferSizeInFrames = bufferSizeInSamples / mixxx::kEngineChannelOutputCount;
+    const SINT bufferSizeInFrames = bufferSizeInSamples / muxxx::kEngineChannelOutputCount;
 
     // The delay is the same as twice of buffer size.
     const SINT delayFrames = bufferSizeInFrames * 2;
 
     EngineEffectsDelay effectsDelay;
 
-    mixxx::SampleBuffer pInOut(bufferSizeInSamples);
+    muxxx::SampleBuffer pInOut(bufferSizeInSamples);
     SampleUtil::fill(pInOut.data(), 0.0f, bufferSizeInSamples);
 
     effectsDelay.setDelayFrames(delayFrames);
@@ -406,7 +406,7 @@ BENCHMARK(BM_DelayGreaterThanBufferSize)->Range(64, 4 << 10);
 
 static void BM_DelayCrossfading(benchmark::State& state) {
     const SINT bufferSizeInSamples = static_cast<SINT>(state.range(0));
-    const SINT bufferSizeInFrames = bufferSizeInSamples / mixxx::kEngineChannelOutputCount;
+    const SINT bufferSizeInFrames = bufferSizeInSamples / muxxx::kEngineChannelOutputCount;
 
     // The first delay is half of the buffer size.
     const SINT firstDelayFrames = bufferSizeInFrames / 2;
@@ -416,7 +416,7 @@ static void BM_DelayCrossfading(benchmark::State& state) {
 
     EngineEffectsDelay effectsDelay;
 
-    mixxx::SampleBuffer pInOut(bufferSizeInSamples);
+    muxxx::SampleBuffer pInOut(bufferSizeInSamples);
     SampleUtil::fill(pInOut.data(), 0.0f, bufferSizeInSamples);
 
     for (auto _ : state) {
@@ -430,14 +430,14 @@ BENCHMARK(BM_DelayCrossfading)->Range(64, 4 << 10);
 
 static void BM_DelayNoCrossfading(benchmark::State& state) {
     const SINT bufferSizeInSamples = static_cast<SINT>(state.range(0));
-    const SINT bufferSizeInFrames = bufferSizeInSamples / mixxx::kEngineChannelOutputCount;
+    const SINT bufferSizeInFrames = bufferSizeInSamples / muxxx::kEngineChannelOutputCount;
 
     // The delay is half of the buffer size.
     const SINT delayFrames = bufferSizeInFrames / 2;
 
     EngineEffectsDelay effectsDelay;
 
-    mixxx::SampleBuffer pInOut(bufferSizeInSamples);
+    muxxx::SampleBuffer pInOut(bufferSizeInSamples);
     SampleUtil::fill(pInOut.data(), 0.0f, bufferSizeInSamples);
 
     for (auto _ : state) {

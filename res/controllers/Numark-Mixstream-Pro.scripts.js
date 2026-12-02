@@ -8,7 +8,7 @@ const SETTINGS = Object.freeze({
     // Produces a lot of MIDI traffic that makes it difficult to debug
     enableVUMeter: true,
     // Enable backspinning (or forward spinning) when you lift your finger off the platter
-    // Not compatible with Mixxx versions below 2.6
+    // Not compatible with Muxxx versions below 2.6
     backspin: engine.getSetting("backspin"),
     // Amount of values to smooth jog speed over. Raising this makes it lag behind
     //  your movement and lowering it makes it sound warbly
@@ -867,7 +867,7 @@ MixstreamPro.performancePad = function(_channel, control, value, status, group) 
                         engine.stopTimer(deckState.padButton.blinktimer);
                         deckState.padButton.blinktimer = 0;
                         ledOn(deckState.midiStatus, control);
-                        // Small delay before activating loop to ensure Mixxx has processed loop_out
+                        // Small delay before activating loop to ensure Muxxx has processed loop_out
                         engine.beginTimer(100, function() {
                             engine.setValue(group, `hotcue_${loopNum}_activateloop`, 1);
                         }, 1);
@@ -906,7 +906,7 @@ MixstreamPro.performancePad = function(_channel, control, value, status, group) 
         } else if (value === 0) {
             engine.setValue(group, "beatlooproll_activate", false);
             ledDim(status, control);
-            // Restore slip mode after beatloop roll deactivates (Mixxx disables it automatically)
+            // Restore slip mode after beatloop roll deactivates (Muxxx disables it automatically)
             if (deckState.jogWheel.scratchMode === SCRATCH_MODE.smart) {
                 engine.beginTimer(10, function() {
                     engine.setValue(group, "slip_enabled", true);

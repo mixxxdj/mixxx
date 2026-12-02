@@ -19,23 +19,23 @@ WaveformFactory::VersionClass WaveformFactory::waveformVersionToVersionClass(con
     }
 
     if (version == WAVEFORM_4_VERSION) {
-        // Used in Mixxx 1.12 beta, suffers Bug #7776
+        // Used in Muxxx 1.12 beta, suffers Bug #7776
         return VC_REMOVE;
     }
 
     if (version == WAVEFORM_2_VERSION) {
-        // keep for use with old Mixxx versions
+        // keep for use with old Muxxx versions
         return VC_KEEP;
     }
 
     if (version == WAVEFORM_3_VERSION) {
-        // Used in Mixxx 1.11 beta, suffers Bug #6748
+        // Used in Muxxx 1.11 beta, suffers Bug #6748
         return VC_REMOVE;
     }
 
 #ifdef __STEM__
     if (version == WAVEFORM_6_0_VERSION) {
-        // Used in Mixxx 2.6 beta, introducing stem data but later replaced with
+        // Used in Muxxx 2.6 beta, introducing stem data but later replaced with
         // the signal scale removal
         return VC_REMOVE;
     }
@@ -53,17 +53,17 @@ WaveformFactory::VersionClass WaveformFactory::waveformSummaryVersionToVersionCl
     }
 
     if (version == WAVEFORMSUMMARY_4_VERSION) {
-        // Used in Mixxx 1.12 beta, suffers Bug #7776
+        // Used in Muxxx 1.12 beta, suffers Bug #7776
         return VC_REMOVE;
     }
 
     if (version == WAVEFORMSUMMARY_2_VERSION) {
-        // keep for use with old Mixxx versions
+        // keep for use with old Muxxx versions
         return VC_KEEP;
     }
 
     if (version == WAVEFORMSUMMARY_3_VERSION) {
-        // Used in Mixxx 1.11 beta, suffers Bug #6744
+        // Used in Muxxx 1.11 beta, suffers Bug #6744
         return VC_REMOVE;
     }
 

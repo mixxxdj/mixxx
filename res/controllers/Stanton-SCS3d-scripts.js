@@ -2,7 +2,7 @@
 /*      Stanton SCS.3d MIDI controller script v1.90             */
 /*          Copyright (C) 2009-2016, Sean M. Pappalardo         */
 /*      but feel free to tweak this to your heart's content!    */
-/*      For Mixxx version 2.0.x                                 */
+/*      For Muxxx version 2.0.x                                 */
 /****************************************************************/
 
 function StantonSCS3d() {}
@@ -321,7 +321,7 @@ StantonSCS3d.stopTimers = function () {
     }
 }
 
-// (Dis)connects the appropriate Mixxx control signals to/from functions based on the currently controlled deck and what mode the controller is in
+// (Dis)connects the appropriate Muxxx control signals to/from functions based on the currently controlled deck and what mode the controller is in
 StantonSCS3d.connectSurfaceSignals = function (channel, disconnect) {
 
     var signalList = StantonSCS3d.modeSignals[StantonSCS3d.mode_store["[Channel"+StantonSCS3d.deck+"]"]];
@@ -358,7 +358,7 @@ StantonSCS3d.connectSurfaceSignals = function (channel, disconnect) {
     }
 }
 
-// (Dis)connects the mode-independent Mixxx control signals to/from functions based on the currently controlled virtual deck
+// (Dis)connects the mode-independent Muxxx control signals to/from functions based on the currently controlled virtual deck
 StantonSCS3d.connectDeckSignals = function (channel, disconnect, list) {
     var signalList;
     switch (list) {
@@ -1537,7 +1537,7 @@ StantonSCS3d.S4touch = function (channel, control, value, status) {
                 break;
             case "vinyl3":  // Load the song
                 // If the deck is playing and the cross-fader is not completely toward the other deck...
-                // TODO: Check L/C/R CF assignment or just ask Mixxx itself if this deck is playing to the master
+                // TODO: Check L/C/R CF assignment or just ask Muxxx itself if this deck is playing to the master
                 if (engine.getValue("[Channel"+StantonSCS3d.deck+"]","play")==1 &&
                     ((StantonSCS3d.deck % 2 != 0 && engine.getValue("[Master]","crossfader")<1.0) ||
                     (StantonSCS3d.deck % 2 == 0 && engine.getValue("[Master]","crossfader")>-1.0))) {
@@ -1570,7 +1570,7 @@ StantonSCS3d.S4touch = function (channel, control, value, status) {
             StantonSCS3d.sliderButtonLight(channel,"S4",false);
             if (StantonSCS3d.jogOnLoad) {   // Auto-change to vinyl jog mode on track load
                 // ...only if we actually loaded a track.
-                // TODO: Check L/C/R CF assignment or just ask Mixxx itself if this deck is playing to the master
+                // TODO: Check L/C/R CF assignment or just ask Muxxx itself if this deck is playing to the master
                 if (engine.getValue("[Channel"+StantonSCS3d.deck+"]","play")==1 &&
                     ((StantonSCS3d.deck % 2 != 0 && engine.getValue("[Master]","crossfader")<1.0) ||
                     (StantonSCS3d.deck % 2 == 0 && engine.getValue("[Master]","crossfader")>-1.0))) {

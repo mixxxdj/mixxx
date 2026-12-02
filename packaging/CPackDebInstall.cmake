@@ -41,18 +41,18 @@ file(
 )
 
 file(
-  COPY ${CPACK_DEBIAN_SOURCE_DIR}/res/linux/mixxx-usb-uaccess.rules
+  COPY ${CPACK_DEBIAN_SOURCE_DIR}/res/linux/muxxx-usb-uaccess.rules
   DESTINATION ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian
 )
 file(
   RENAME
-  ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian/mixxx-usb-uaccess.rules
-  ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian/mixxx.mixxx-usb-uaccess.udev
+  ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian/muxxx-usb-uaccess.rules
+  ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian/muxxx.muxxx-usb-uaccess.udev
 )
 
 execute_process(
-  COMMAND ${CPACK_DEBIAN_DOCBOOK_TO_MAN} debian/mixxx.sgml
-  OUTPUT_FILE mixxx.1
+  COMMAND ${CPACK_DEBIAN_DOCBOOK_TO_MAN} debian/muxxx.sgml
+  OUTPUT_FILE muxxx.1
   WORKING_DIRECTORY ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}
   COMMAND_ERROR_IS_FATAL ANY
 )
@@ -104,11 +104,11 @@ run_dh(dh_testroot)
 run_dh(dh_installdocs)
 run_dh(dh_installchangelogs)
 run_dh(dh_installman)
-run_dh(dh_installudev --name=mixxx-usb-uaccess --priority=69)
+run_dh(dh_installudev --name=muxxx-usb-uaccess --priority=69)
 
 # Remove temporary files only needed by debhelpers
 file(
   REMOVE_RECURSE
   ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian
 )
-file(REMOVE ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/mixxx.1)
+file(REMOVE ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/muxxx.1)

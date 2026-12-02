@@ -39,23 +39,23 @@ DlgPrefVinyl::DlgPrefVinyl(
             ComboBoxVinylType3,
             ComboBoxVinylType4};
     for (auto* box : std::as_const(m_vcTypeBoxes)) {
-        box->addItem(MIXXX_VINYL_ALGORIDDIMA);
-        box->addItem(MIXXX_VINYL_ALGORIDDIMB);
-        box->addItem(MIXXX_VINYL_MIXVIBES7INCH);
-        box->addItem(MIXXX_VINYL_MIXVIBESDVS);
-        box->addItem(MIXXX_VINYL_PIONEERA);
-        box->addItem(MIXXX_VINYL_PIONEERB);
-        box->addItem(MIXXX_VINYL_SERATOCD);
-        box->addItem(MIXXX_VINYL_SERATOCV02VINYLSIDEA);
-        box->addItem(MIXXX_VINYL_SERATOCV02VINYLSIDEB);
-        box->addItem(MIXXX_VINYL_TRAKTORSCRATCHMK1SIDEA);
-        box->addItem(MIXXX_VINYL_TRAKTORSCRATCHMK1SIDEB);
-        box->addItem(MIXXX_VINYL_TRAKTORSCRATCHMK2CD);
-        box->addItem(MIXXX_VINYL_TRAKTORSCRATCHMK2SIDEA);
-        box->addItem(MIXXX_VINYL_TRAKTORSCRATCHMK2SIDEB);
+        box->addItem(MUXXX_VINYL_ALGORIDDIMA);
+        box->addItem(MUXXX_VINYL_ALGORIDDIMB);
+        box->addItem(MUXXX_VINYL_MIXVIBES7INCH);
+        box->addItem(MUXXX_VINYL_MIXVIBESDVS);
+        box->addItem(MUXXX_VINYL_PIONEERA);
+        box->addItem(MUXXX_VINYL_PIONEERB);
+        box->addItem(MUXXX_VINYL_SERATOCD);
+        box->addItem(MUXXX_VINYL_SERATOCV02VINYLSIDEA);
+        box->addItem(MUXXX_VINYL_SERATOCV02VINYLSIDEB);
+        box->addItem(MUXXX_VINYL_TRAKTORSCRATCHMK1SIDEA);
+        box->addItem(MUXXX_VINYL_TRAKTORSCRATCHMK1SIDEB);
+        box->addItem(MUXXX_VINYL_TRAKTORSCRATCHMK2CD);
+        box->addItem(MUXXX_VINYL_TRAKTORSCRATCHMK2SIDEA);
+        box->addItem(MUXXX_VINYL_TRAKTORSCRATCHMK2SIDEB);
 
         // Use Serato as initial constructor value. Gets overwritten by config in slotUpdate()
-        box->setCurrentText(MIXXX_VINYL_SERATOCV02VINYLSIDEA);
+        box->setCurrentText(MUXXX_VINYL_SERATOCV02VINYLSIDEA);
         connect(box,
                 &QComboBox::currentTextChanged,
                 this,
@@ -67,8 +67,8 @@ DlgPrefVinyl::DlgPrefVinyl(
             ComboBoxVinylSpeed3,
             ComboBoxVinylSpeed4};
     for (auto* box : std::as_const(m_vcSpeedBoxes)) {
-        box->addItem(MIXXX_VINYL_SPEED_33);
-        box->addItem(MIXXX_VINYL_SPEED_45);
+        box->addItem(MUXXX_VINYL_SPEED_33);
+        box->addItem(MUXXX_VINYL_SPEED_45);
     }
 
     m_vcPitchEstimatorBoxes = {ComboBoxPitchEstimator1,
@@ -76,8 +76,8 @@ DlgPrefVinyl::DlgPrefVinyl(
             ComboBoxPitchEstimator3,
             ComboBoxPitchEstimator4};
     for (auto* box : std::as_const(m_vcPitchEstimatorBoxes)) {
-        box->addItem(MIXXX_VINYL_PITCH_FILTER_KALMAN);
-        box->addItem(MIXXX_VINYL_PITCH_FILTER_LEGACY);
+        box->addItem(MUXXX_VINYL_PITCH_FILTER_KALMAN);
+        box->addItem(MUXXX_VINYL_PITCH_FILTER_LEGACY);
     }
 
     m_vcLeadInBoxes = {LeadinTime1, LeadinTime2, LeadinTime3, LeadinTime4};
@@ -95,7 +95,7 @@ DlgPrefVinyl::DlgPrefVinyl(
         VinylControlSignalWidget* widget = new VinylControlSignalWidget();
         m_signalWidgets.push_back(widget);
         widget->setVinylInput(i);
-        widget->setSize(MIXXX_VINYL_SCOPE_SIZE);
+        widget->setSize(MUXXX_VINYL_SCOPE_SIZE);
         signalQualityLayout->addWidget(widget);
     }
 
@@ -103,7 +103,7 @@ DlgPrefVinyl::DlgPrefVinyl(
             m_pLinkColor,
             // QStringLiteral("Troubleshooting") fails to compile on Fedora 36 with GCC 12.0.x
             "Troubleshooting",
-            MIXXX_MANUAL_VINYL_TROUBLESHOOTING_URL));
+            MUXXX_MANUAL_VINYL_TROUBLESHOOTING_URL));
 
     connect(SliderVinylGain, &QSlider::sliderReleased, this, &DlgPrefVinyl::slotVinylGainApply);
     connect(SliderVinylGain,
@@ -174,12 +174,12 @@ void DlgPrefVinyl::slotHide() {
 void DlgPrefVinyl::slotResetToDefaults() {
     // Default to Serato Side A.
     for (auto* pBox : std::as_const(m_vcTypeBoxes)) {
-        pBox->setCurrentText(MIXXX_VINYL_SERATOCV02VINYLSIDEA);
+        pBox->setCurrentText(MUXXX_VINYL_SERATOCV02VINYLSIDEA);
     }
 
     // Default to 33 RPM.
     for (auto* pBox : std::as_const(m_vcSpeedBoxes)) {
-        pBox->setCurrentText(MIXXX_VINYL_SPEED_33);
+        pBox->setCurrentText(MUXXX_VINYL_SPEED_33);
     }
 
     // Default to Kalman pitch filter.
@@ -188,7 +188,7 @@ void DlgPrefVinyl::slotResetToDefaults() {
     }
 
     for (auto* pBox : std::as_const(m_vcLeadInBoxes)) {
-        pBox->setValue(MIXXX_VINYL_SERATOCV02VINYLSIDEA_LEADIN);
+        pBox->setValue(MUXXX_VINYL_SERATOCV02VINYLSIDEA_LEADIN);
     }
 
     SignalQualityEnable->setChecked(true);
@@ -254,34 +254,34 @@ void DlgPrefVinyl::verifyAndSaveLeadInTime(
 }
 
 int DlgPrefVinyl::getDefaultLeadIn(const QString& vinyl_type) const {
-    if (vinyl_type == MIXXX_VINYL_ALGORIDDIMA) {
-        return MIXXX_VINYL_ALGORIDDIMA_LEADIN;
-    } else if (vinyl_type == MIXXX_VINYL_ALGORIDDIMB) {
-        return MIXXX_VINYL_ALGORIDDIMB_LEADIN;
-    } else if (vinyl_type == MIXXX_VINYL_MIXVIBES7INCH) {
-        return MIXXX_VINYL_MIXVIBES7INCH_LEADIN;
-    } else if (vinyl_type == MIXXX_VINYL_MIXVIBESDVS) {
-        return MIXXX_VINYL_MIXVIBESDVS_LEADIN;
-    } else if (vinyl_type == MIXXX_VINYL_PIONEERA) {
-        return MIXXX_VINYL_PIONEERA_LEADIN;
-    } else if (vinyl_type == MIXXX_VINYL_PIONEERB) {
-        return MIXXX_VINYL_PIONEERB_LEADIN;
-    } else if (vinyl_type == MIXXX_VINYL_SERATOCD) {
-        return MIXXX_VINYL_SERATOCD_LEADIN;
-    } else if (vinyl_type == MIXXX_VINYL_SERATOCV02VINYLSIDEA) {
-        return MIXXX_VINYL_SERATOCV02VINYLSIDEA_LEADIN;
-    } else if (vinyl_type == MIXXX_VINYL_SERATOCV02VINYLSIDEB) {
-        return MIXXX_VINYL_SERATOCV02VINYLSIDEB_LEADIN;
-    } else if (vinyl_type == MIXXX_VINYL_TRAKTORSCRATCHMK1SIDEA) {
-        return MIXXX_VINYL_TRAKTORSCRATCHMK1SIDEA_LEADIN;
-    } else if (vinyl_type == MIXXX_VINYL_TRAKTORSCRATCHMK1SIDEB) {
-        return MIXXX_VINYL_TRAKTORSCRATCHMK1SIDEB_LEADIN;
-    } else if (vinyl_type == MIXXX_VINYL_TRAKTORSCRATCHMK2CD) {
-        return MIXXX_VINYL_TRAKTORSCRATCHMK2CD_LEADIN;
-    } else if (vinyl_type == MIXXX_VINYL_TRAKTORSCRATCHMK2SIDEA) {
-        return MIXXX_VINYL_TRAKTORSCRATCHMK2SIDEA_LEADIN;
-    } else if (vinyl_type == MIXXX_VINYL_TRAKTORSCRATCHMK2SIDEB) {
-        return MIXXX_VINYL_TRAKTORSCRATCHMK2SIDEB_LEADIN;
+    if (vinyl_type == MUXXX_VINYL_ALGORIDDIMA) {
+        return MUXXX_VINYL_ALGORIDDIMA_LEADIN;
+    } else if (vinyl_type == MUXXX_VINYL_ALGORIDDIMB) {
+        return MUXXX_VINYL_ALGORIDDIMB_LEADIN;
+    } else if (vinyl_type == MUXXX_VINYL_MIXVIBES7INCH) {
+        return MUXXX_VINYL_MIXVIBES7INCH_LEADIN;
+    } else if (vinyl_type == MUXXX_VINYL_MIXVIBESDVS) {
+        return MUXXX_VINYL_MIXVIBESDVS_LEADIN;
+    } else if (vinyl_type == MUXXX_VINYL_PIONEERA) {
+        return MUXXX_VINYL_PIONEERA_LEADIN;
+    } else if (vinyl_type == MUXXX_VINYL_PIONEERB) {
+        return MUXXX_VINYL_PIONEERB_LEADIN;
+    } else if (vinyl_type == MUXXX_VINYL_SERATOCD) {
+        return MUXXX_VINYL_SERATOCD_LEADIN;
+    } else if (vinyl_type == MUXXX_VINYL_SERATOCV02VINYLSIDEA) {
+        return MUXXX_VINYL_SERATOCV02VINYLSIDEA_LEADIN;
+    } else if (vinyl_type == MUXXX_VINYL_SERATOCV02VINYLSIDEB) {
+        return MUXXX_VINYL_SERATOCV02VINYLSIDEB_LEADIN;
+    } else if (vinyl_type == MUXXX_VINYL_TRAKTORSCRATCHMK1SIDEA) {
+        return MUXXX_VINYL_TRAKTORSCRATCHMK1SIDEA_LEADIN;
+    } else if (vinyl_type == MUXXX_VINYL_TRAKTORSCRATCHMK1SIDEB) {
+        return MUXXX_VINYL_TRAKTORSCRATCHMK1SIDEB_LEADIN;
+    } else if (vinyl_type == MUXXX_VINYL_TRAKTORSCRATCHMK2CD) {
+        return MUXXX_VINYL_TRAKTORSCRATCHMK2CD_LEADIN;
+    } else if (vinyl_type == MUXXX_VINYL_TRAKTORSCRATCHMK2SIDEA) {
+        return MUXXX_VINYL_TRAKTORSCRATCHMK2SIDEA_LEADIN;
+    } else if (vinyl_type == MUXXX_VINYL_TRAKTORSCRATCHMK2SIDEB) {
+        return MUXXX_VINYL_TRAKTORSCRATCHMK2SIDEB_LEADIN;
     }
 
     qWarning() << "Unknown vinyl type " << vinyl_type;
@@ -311,9 +311,9 @@ void DlgPrefVinyl::slotApply() {
     // retrieved quickly on the fly. (eg. WSpinny needs to know how fast to spin)
     for (auto* co : std::as_const(m_COSpeeds)) {
         int i = m_COSpeeds.indexOf(co);
-        double speed = m_vcSpeedBoxes[i]->currentText() == MIXXX_VINYL_SPEED_33
-                ? MIXXX_VINYL_SPEED_33_NUM
-                : MIXXX_VINYL_SPEED_45_NUM;
+        double speed = m_vcSpeedBoxes[i]->currentText() == MUXXX_VINYL_SPEED_33
+                ? MUXXX_VINYL_SPEED_33_NUM
+                : MUXXX_VINYL_SPEED_45_NUM;
         co->set(speed);
     }
 
@@ -342,7 +342,7 @@ void DlgPrefVinyl::slotUpdateVinylGain() {
 }
 
 QUrl DlgPrefVinyl::helpUrl() const {
-    return QUrl(MIXXX_MANUAL_VINYL_URL);
+    return QUrl(MUXXX_MANUAL_VINYL_URL);
 }
 
 void DlgPrefVinyl::setDeckWidgetsVisible(int deck, bool visible) {

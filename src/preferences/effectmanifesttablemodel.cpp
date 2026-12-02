@@ -155,7 +155,7 @@ bool EffectManifestTableModel::removeRows(int row, int count, const QModelIndex&
     }
     VERIFY_OR_DEBUG_ASSERT(count > 0 && row >= 0 &&
             row + count <= m_manifests.size()) {
-        // If this is violated, Mixxx will crash with a qt_assert()
+        // If this is violated, Muxxx will crash with a qt_assert()
         // https://github.com/mixxxdj/mixxx/issues/11454
         return false;
     }

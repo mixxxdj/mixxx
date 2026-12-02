@@ -10,7 +10,7 @@
 #endif
 #include <sndfile.h>
 
-namespace mixxx {
+namespace muxxx {
 
 class SoundSourceSndFile final : public SoundSource {
   public:
@@ -56,4 +56,4 @@ class SoundSourceProviderSndFile : public SoundSourceProvider {
     const QStringList m_supportedFileTypes;
 };
 
-} // namespace mixxx
+} // namespace muxxx

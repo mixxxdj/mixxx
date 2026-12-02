@@ -8,13 +8,13 @@
 #include "util/logger.h"
 #include "util/thread_affinity.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace network {
 
 namespace {
 
-const Logger kLogger("mixxx::network::WebTask");
+const Logger kLogger("muxxx::network::WebTask");
 
 constexpr int kInvalidTimerId = -1;
 
@@ -53,7 +53,7 @@ int readStatusCode(
 } // anonymous namespace
 
 /*static*/ void WebResponse::registerMetaType() {
-    qRegisterMetaType<WebResponse>("mixxx::network::WebResponse");
+    qRegisterMetaType<WebResponse>("muxxx::network::WebResponse");
 }
 
 QDebug operator<<(QDebug dbg, const WebResponse& arg) {
@@ -66,7 +66,7 @@ QDebug operator<<(QDebug dbg, const WebResponse& arg) {
 }
 
 /*static*/ void WebResponseWithContent::registerMetaType() {
-    qRegisterMetaType<WebResponseWithContent>("mixxx::network::WebResponseWithContent");
+    qRegisterMetaType<WebResponseWithContent>("muxxx::network::WebResponseWithContent");
 }
 
 QDebug operator<<(QDebug dbg, const WebResponseWithContent& arg) {
@@ -419,4 +419,4 @@ void WebTask::onNetworkError(
 
 } // namespace network
 
-} // namespace mixxx
+} // namespace muxxx

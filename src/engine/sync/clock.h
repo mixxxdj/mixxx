@@ -8,6 +8,6 @@ class Clock {
     virtual double getBeatDistance() const = 0;
     virtual void updateLeaderBeatDistance(double beatDistance) = 0;
 
-    virtual mixxx::Bpm getBpm() const = 0;
-    virtual void updateLeaderBpm(mixxx::Bpm bpm) = 0;
+    virtual muxxx::Bpm getBpm() const = 0;
+    virtual void updateLeaderBpm(muxxx::Bpm bpm) = 0;
 };

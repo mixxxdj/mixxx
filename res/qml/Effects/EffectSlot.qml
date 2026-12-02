@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import ".." as Skin
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import "../Theme"
 
@@ -14,7 +14,7 @@ Item {
     readonly property string group: slot.group
     property real maxSelectorWidth: 300
     readonly property int maximumParametersPerType: 8
-    property Mixxx.EffectSlotProxy slot: Mixxx.EffectsManager.getEffectSlot(unitNumber, effectNumber)
+    property Muxxx.EffectSlotProxy slot: Muxxx.EffectsManager.getEffectSlot(unitNumber, effectNumber)
     required property int unitNumber
 
     height: 50
@@ -107,8 +107,8 @@ Item {
 
                 required property string controlKey
                 required property int index
-                readonly property bool isButton: type === Mixxx.EffectSlotParametersModel.Button
-                readonly property bool isKnob: type === Mixxx.EffectSlotParametersModel.Knob
+                readonly property bool isButton: type === Muxxx.EffectSlotParametersModel.Button
+                readonly property bool isKnob: type === Muxxx.EffectSlotParametersModel.Knob
                 readonly property string label: shortName || name
                 required property bool loaded
                 required property string name
@@ -201,7 +201,7 @@ Item {
                         TapHandler {
                             onTapped: linkTypeControl.value = (Math.round(linkTypeControl.value) + 1) % 5
                         }
-                        Mixxx.ControlProxy {
+                        Muxxx.ControlProxy {
                             id: linkTypeControl
 
                             group: root.group

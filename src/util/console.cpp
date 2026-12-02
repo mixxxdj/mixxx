@@ -21,9 +21,9 @@ Console::Console()
     // Unlike Linux and MacOS Windows does not support windows and console
     // applications at the same time.
     //
-    // We link Mixxx win with the /subsystem:windows flag, to avoid a new
+    // We link Muxxx win with the /subsystem:windows flag, to avoid a new
     // console popping up when the program is started by a double-click.
-    // If Mixxx is started from a command line like cmd.exe the output is not
+    // If Muxxx is started from a command line like cmd.exe the output is not
     // shown by default.
     // Here we fixing that by detecting the console case and redirect to output
     // to it if not already redirected.

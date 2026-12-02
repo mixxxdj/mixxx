@@ -4,7 +4,7 @@
 #include <QtDebug>
 #include <atomic>
 
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "track/track.h"
 
 namespace {
@@ -68,7 +68,7 @@ void deleteTrack(Track* pTrack) {
 
 } // anonymous namespace
 
-class GlobalTrackCacheTest: public MixxxTest, public virtual GlobalTrackCacheSaver {
+class GlobalTrackCacheTest: public MuxxxTest, public virtual GlobalTrackCacheSaver {
   public:
     void saveEvictedTrack(Track* pTrack) noexcept override {
         ASSERT_FALSE(pTrack == nullptr);
@@ -92,8 +92,8 @@ TEST_F(GlobalTrackCacheTest, resolveByFileInfo) {
 
     TrackPointer pTrack;
     { // resolver scope
-        auto testFileAccess = mixxx::FileAccess(
-                mixxx::FileInfo(getTestFile(QStringLiteral(".flac"))));
+        auto testFileAccess = muxxx::FileAccess(
+                muxxx::FileInfo(getTestFile(QStringLiteral(".flac"))));
         auto resolver = GlobalTrackCacheResolver(testFileAccess);
         pTrack = resolver.getTrack();
         EXPECT_TRUE(static_cast<bool>(pTrack));
@@ -145,7 +145,7 @@ TEST_F(GlobalTrackCacheTest, concurrentDelete) {
     TrackTitleThread workerThread;
     workerThread.start();
 
-    const auto testFile = mixxx::FileInfo(getTestFile(QStringLiteral(".flac")));
+    const auto testFile = muxxx::FileInfo(getTestFile(QStringLiteral(".flac")));
 
     // #9097: A decent number of iterations is needed to reliably
     // reveal potential race conditions while evicting tracks from
@@ -172,7 +172,7 @@ TEST_F(GlobalTrackCacheTest, concurrentDelete) {
 
         TrackPointer track;
         {
-            auto testFileAccess = mixxx::FileAccess(testFile);
+            auto testFileAccess = muxxx::FileAccess(testFile);
             auto resolver = GlobalTrackCacheResolver(testFileAccess);
             track = resolver.getTrack();
             EXPECT_TRUE(static_cast<bool>(track));
@@ -215,12 +215,12 @@ TEST_F(GlobalTrackCacheTest, evictWhileMoving) {
     ASSERT_TRUE(GlobalTrackCacheLocker().isEmpty());
 
     TrackPointer track1 = GlobalTrackCacheResolver(
-            mixxx::FileAccess(mixxx::FileInfo(getTestFile(QStringLiteral(".flac")))))
+            muxxx::FileAccess(muxxx::FileInfo(getTestFile(QStringLiteral(".flac")))))
                                   .getTrack();
     EXPECT_TRUE(static_cast<bool>(track1));
 
     TrackPointer track2 = GlobalTrackCacheResolver(
-            mixxx::FileAccess(mixxx::FileInfo(getTestFile(QStringLiteral(".ogg")))))
+            muxxx::FileAccess(muxxx::FileInfo(getTestFile(QStringLiteral(".ogg")))))
                                   .getTrack();
     EXPECT_TRUE(static_cast<bool>(track2));
 

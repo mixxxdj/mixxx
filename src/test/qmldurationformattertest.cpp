@@ -15,22 +15,22 @@ namespace {
 
 QString formatDuration(double seconds, TrackTime::DisplayFormat format) {
     const auto precision = format == TrackTime::DisplayFormat::TRADITIONAL_COARSE
-            ? mixxx::Duration::Precision::SECONDS
-            : mixxx::Duration::Precision::CENTISECONDS;
+            ? muxxx::Duration::Precision::SECONDS
+            : muxxx::Duration::Precision::CENTISECONDS;
 
     switch (format) {
     case TrackTime::DisplayFormat::SECONDS:
-        return mixxx::Duration::formatSeconds(seconds, precision);
+        return muxxx::Duration::formatSeconds(seconds, precision);
     case TrackTime::DisplayFormat::SECONDS_LONG:
-        return mixxx::Duration::formatSecondsLong(seconds, precision);
+        return muxxx::Duration::formatSecondsLong(seconds, precision);
     case TrackTime::DisplayFormat::KILO_SECONDS:
-        return mixxx::Duration::formatKiloSeconds(seconds, precision);
+        return muxxx::Duration::formatKiloSeconds(seconds, precision);
     case TrackTime::DisplayFormat::TRADITIONAL:
     case TrackTime::DisplayFormat::TRADITIONAL_COARSE:
     case TrackTime::DisplayFormat::HECTO_SECONDS:
-        return mixxx::Duration::formatTime(seconds, precision);
+        return muxxx::Duration::formatTime(seconds, precision);
     }
-    return mixxx::Duration::kInvalidDurationString;
+    return muxxx::Duration::kInvalidDurationString;
 }
 
 class QmlDurationFormatterTest : public testing::Test {
@@ -41,16 +41,16 @@ class QmlDurationFormatterTest : public testing::Test {
         QQmlComponent component(&m_engine);
         component.setData(R"(
 import QtQml 2.12
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "Deck" as DeckComponents
 
 QtObject {
-    readonly property int traditional: Mixxx.DurationFormatter.Mode.Traditional
-    readonly property int traditionalCoarse: Mixxx.DurationFormatter.Mode.TraditionalCoarse
-    readonly property int seconds: Mixxx.DurationFormatter.Mode.Seconds
-    readonly property int secondsLong: Mixxx.DurationFormatter.Mode.SecondsLong
-    readonly property int kiloSeconds: Mixxx.DurationFormatter.Mode.KiloSeconds
-    readonly property int hectoSeconds: Mixxx.DurationFormatter.Mode.HectoSeconds
+    readonly property int traditional: Muxxx.DurationFormatter.Mode.Traditional
+    readonly property int traditionalCoarse: Muxxx.DurationFormatter.Mode.TraditionalCoarse
+    readonly property int seconds: Muxxx.DurationFormatter.Mode.Seconds
+    readonly property int secondsLong: Muxxx.DurationFormatter.Mode.SecondsLong
+    readonly property int kiloSeconds: Muxxx.DurationFormatter.Mode.KiloSeconds
+    readonly property int hectoSeconds: Muxxx.DurationFormatter.Mode.HectoSeconds
     readonly property int trackTimeTraditional: DeckComponents.TrackTime.Mode.Traditional
     readonly property int trackTimeTraditionalCoarse: DeckComponents.TrackTime.Mode.TraditionalCoarse
     readonly property int trackTimeSeconds: DeckComponents.TrackTime.Mode.Seconds
@@ -62,7 +62,7 @@ QtObject {
     readonly property int trackTimeBoth: DeckComponents.TrackTime.Display.Both
 
     function formatDuration(value, mode) {
-        return Mixxx.DurationFormatter.format(value, mode);
+        return Muxxx.DurationFormatter.format(value, mode);
     }
 }
 )",

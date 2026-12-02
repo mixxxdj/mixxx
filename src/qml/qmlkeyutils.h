@@ -6,7 +6,7 @@
 
 #include "track/keyutils.h"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlKeyUtils : public QObject {
@@ -27,4 +27,4 @@ class QmlKeyUtils : public QObject {
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

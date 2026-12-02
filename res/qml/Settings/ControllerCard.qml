@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -13,7 +13,7 @@ import "../Theme"
 Item {
     id: root
 
-    readonly property bool editable: !knownDevice || root.modelData.mapping?.isUserMapping(Mixxx.Config)
+    readonly property bool editable: !knownDevice || root.modelData.mapping?.isUserMapping(Muxxx.Config)
     property bool focused
     property bool knownDevice: false
     property alias mappings: mappingsCombobox
@@ -24,8 +24,8 @@ Item {
     signal select
 
     function loadSettingLayout() {
-        root.settings = root.modelData.mapping?.loadSettings(Mixxx.Config, modelData)?.children;
-        root.screens = Mixxx.ControllerManager.showControllerScreen ? root.modelData.mapping?.loadScreens(Mixxx.Config, modelData) : [];
+        root.settings = root.modelData.mapping?.loadSettings(Muxxx.Config, modelData)?.children;
+        root.screens = Muxxx.ControllerManager.showControllerScreen ? root.modelData.mapping?.loadScreens(Muxxx.Config, modelData) : [];
     }
     function saveSettingLayout() {
         root.modelData.mapping?.saveSettingTree(root.settings);
@@ -46,7 +46,7 @@ Item {
 
         target: modelData
     }
-    Mixxx.SettingParameter {
+    Muxxx.SettingParameter {
         label: modelData.name
     }
     Rectangle {
@@ -240,11 +240,11 @@ Item {
                             font.pixelSize: 12
                             text: {
                                 switch (modelData.type) {
-                                case Mixxx.ControllerDevice.Type.MIDI:
+                                case Muxxx.ControllerDevice.Type.MIDI:
                                     return "MIDI";
-                                case Mixxx.ControllerDevice.Type.HID:
+                                case Muxxx.ControllerDevice.Type.HID:
                                     return "HID";
-                                case Mixxx.ControllerDevice.Type.BULK:
+                                case Muxxx.ControllerDevice.Type.BULK:
                                     return "BULK";
                                 }
                                 return "N/A";
@@ -460,7 +460,7 @@ Item {
             ]
             implicitHeight: 32
             indicator.width: 0
-            model: Mixxx.ControllerManager.mappings(modelData.type)
+            model: Muxxx.ControllerManager.mappings(modelData.type)
             popupMaxItem: showAllMappings ? 6 : matchingMappings?.length + 1
             spacing: 2
             width: 180
@@ -522,7 +522,7 @@ Item {
                                 Layout.maximumWidth: 280
                                 color: Theme.white
                                 font.pixelSize: 12
-                                text: (root.modelData.mapping?.author || 'N/A') + (root.modelData.mapping?.isUserMapping(Mixxx.Config) ? ' (edited by you)' : '')
+                                text: (root.modelData.mapping?.author || 'N/A') + (root.modelData.mapping?.isUserMapping(Muxxx.Config) ? ' (edited by you)' : '')
                                 wrapMode: Text.WordWrap
                             }
                             Text {
@@ -600,7 +600,7 @@ Item {
                     Image {
                         height: 18
                         source: "../images/work@2x.png"
-                        visible: modelData.isUserMapping(Mixxx.Config)
+                        visible: modelData.isUserMapping(Muxxx.Config)
                         width: 18
 
                         anchors {

@@ -1,4 +1,4 @@
-<MixxxMIDIPreset mixxxVersion="1.10.0-beta1+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="1.10.0-beta1+" schemaVersion="1">
     <info>
         <name>American Audio Radius 2000 CH2</name>
         <author>Markus Steinbauer</author>
@@ -301,4 +301,4 @@
         </controls>
         <outputs/>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

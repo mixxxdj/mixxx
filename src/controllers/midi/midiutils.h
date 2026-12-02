@@ -62,10 +62,10 @@ class MidiUtils {
             unsigned char value,
             unsigned char channel,
             MidiOpCode opCode,
-            mixxx::Duration timestamp = mixxx::Duration::fromMillis(0));
+            muxxx::Duration timestamp = muxxx::Duration::fromMillis(0));
     static QString formatSysexMessage(const QString& controllerName,
                               const QByteArray& data,
-                              mixxx::Duration timestamp = mixxx::Duration::fromMillis(0));
+                              muxxx::Duration timestamp = muxxx::Duration::fromMillis(0));
 
     template<class... Ts>
     struct overloaded : Ts... {

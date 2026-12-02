@@ -2,7 +2,7 @@
 
 #include "util/types.h"
 
-namespace mixxx {
+namespace muxxx {
 
 // The legacy API that has been deprecated.
 // Only required for SoundSourceCoreAudio.
@@ -34,4 +34,4 @@ class LegacyAudioSource {
             CSAMPLE* sampleBuffer) = 0;
 };
 
-} // namespace mixxx
+} // namespace muxxx

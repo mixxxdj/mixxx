@@ -1,5 +1,5 @@
 import QtQuick
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import "../LateNightTheme"
 
 Item {
@@ -18,14 +18,14 @@ Item {
     implicitWidth: 68
     implicitHeight: 26
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: previewProxy
 
         group: root.group
         key: "play"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: indicatorProxy
 
         group: root.group

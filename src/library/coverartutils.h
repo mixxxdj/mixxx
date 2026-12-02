@@ -12,12 +12,12 @@
 
 class CoverInfoRelative;
 
-namespace mixxx {
+namespace muxxx {
 
 class FileInfo;
 class FileAccess;
 
-} // namespace mixxx
+} // namespace muxxx
 
 class CoverArtUtils {
   public:
@@ -27,7 +27,7 @@ class CoverArtUtils {
 
     // Extracts the first cover art image embedded within the file.
     static QImage extractEmbeddedCover(
-            mixxx::FileAccess trackFileAccess);
+            muxxx::FileAccess trackFileAccess);
     static QImage extractEmbeddedCover(
             TrackPointer pTrack);
 
@@ -60,7 +60,7 @@ class CoverArtUtils {
     // files. Assumes a SecurityTokenPointer is held by the caller for all files
     // in 'covers'.
     static CoverInfoRelative selectCoverArtForTrack(
-            const mixxx::FileInfo& trackFile,
+            const muxxx::FileInfo& trackFile,
             const QString& albumName,
             const QList<QFileInfo>& covers);
 };
@@ -72,7 +72,7 @@ class CoverInfoGuesser {
     // Guesses the cover art for the provided track.
     // An embedded cover must be extracted beforehand and provided.
     CoverInfoRelative guessCoverInfo(
-            const mixxx::FileInfo& trackFile,
+            const muxxx::FileInfo& trackFile,
             const QString& albumName,
             const QImage& embeddedCover);
 

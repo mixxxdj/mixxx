@@ -4,7 +4,7 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import Qt.labs.qmlmodels
 import Qt5Compat.GraphicalEffects
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import ".." as Skin
 import "../Theme"
 
@@ -13,7 +13,7 @@ Category {
 
     property bool dirty: false
     property var editedControllers: new Set()
-    property var manager: Mixxx.ControllerManager
+    property var manager: Muxxx.ControllerManager
     property bool processing: false
     property var selectedController: null
 
@@ -27,7 +27,7 @@ Category {
     }
     function save() {
         for (let controller of root.editedControllers) {
-            controller.save(Mixxx.Config);
+            controller.save(Muxxx.Config);
         }
         root.selectedController = null;
         root.load();
@@ -144,11 +144,11 @@ Category {
                                 font.weight: Font.Medium
                                 text: {
                                     switch (modelData.type) {
-                                    case Mixxx.ControllerDevice.Type.MIDI:
+                                    case Muxxx.ControllerDevice.Type.MIDI:
                                         return "MIDI";
-                                    case Mixxx.ControllerDevice.Type.HID:
+                                    case Muxxx.ControllerDevice.Type.HID:
                                         return "HID";
-                                    case Mixxx.ControllerDevice.Type.BULK:
+                                    case Muxxx.ControllerDevice.Type.BULK:
                                         return "BULK";
                                     }
                                     return "UNKN";

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Alternative lp2gh JSON Importer for Mixxx issue migration
+Alternative lp2gh JSON Importer for Muxxx issue migration
 
 You can install this like this:
 
@@ -13,14 +13,14 @@ To use it, you first need to obtain a bugs and milestone json file from lp2gh:
     https://github.com/Swiftb0y/lp2gh/blob/mixxx-import-fork/docs/moving_issues.rst#exporting-your-bugs
     https://github.com/Swiftb0y/lp2gh/blob/mixxx-import-fork/docs/moving_issues.rst#exporting-your-milestones
 
-Its important you are using my Fork with the `mixxx-import-fork` branch as I
+Its important you are using my Fork with the `muxxx-import-fork` branch as I
 made some slight modifications to add features.
 
 You can use it like this:
 
-    $ python json2github.py --repo Holzhaus/mixxx-gh-issue-migration \
-      --token mytoken --output-file=mixxx_bugs.json \
-      mixxx_bugs.json mixxx_milestones.json
+    $ python json2github.py --repo Holzhaus/muxxx-gh-issue-migration \
+      --token mytoken --output-file=muxxx_bugs.json \
+      muxxx_bugs.json muxxx_milestones.json
 
 """
 import argparse
@@ -649,7 +649,7 @@ class LaunchpadImporter:
                 original = lp_issues.get(duplicate_of)
                 if original is None:
                     # Bug this is marked as a duplicate of does not
-                    # belong to mixxxx
+                    # belong to muxxxx
                     # so link to the original on launchpad
                     original = (
                         f"[lp:{duplicate_of}]"

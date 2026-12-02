@@ -9,7 +9,7 @@
 #include "effects/presets/effectpresetmanager.h"
 #include "moc_qmleffectslotproxy.cpp"
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 QmlEffectSlotProxy::QmlEffectSlotProxy(
@@ -174,4 +174,4 @@ void QmlEffectSlotProxy::saveDefaultSnapshot() {
 }
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

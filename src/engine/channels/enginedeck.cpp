@@ -33,7 +33,7 @@ EngineDeck::EngineDeck(
           m_pPassing(new ControlPushButton(ConfigKey(getGroup(), "passthrough"))) {
     m_pInputConfigured->setReadOnly();
     // Set up passthrough utilities and fields
-    m_pPassing->setButtonMode(mixxx::control::ButtonMode::PowerWindow);
+    m_pPassing->setButtonMode(muxxx::control::ButtonMode::PowerWindow);
     m_bPassthroughIsActive = false;
     m_bPassthroughWasActive = false;
 
@@ -49,11 +49,11 @@ EngineDeck::EngineDeck(
             this,
             pMixingEngine,
 #ifdef __STEM__
-            primaryDeck ? mixxx::audio::ChannelCount::stem()
-                        : mixxx::audio::ChannelCount::stereo()
+            primaryDeck ? muxxx::audio::ChannelCount::stem()
+                        : muxxx::audio::ChannelCount::stereo()
 
 #else
-            mixxx::audio::ChannelCount::stereo()
+            muxxx::audio::ChannelCount::stereo()
 #endif
     );
 
@@ -67,10 +67,10 @@ EngineDeck::EngineDeck(
     m_pStemCount = std::make_unique<ControlObject>(ConfigKey(getGroup(), "stem_count"));
     m_pStemCount->setReadOnly();
 
-    m_stemGain.reserve(mixxx::kMaxSupportedStems);
-    m_stemMute.reserve(mixxx::kMaxSupportedStems);
-    m_stemVuMeter.reserve(mixxx::kMaxSupportedStems);
-    for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; stemIdx++) {
+    m_stemGain.reserve(muxxx::kMaxSupportedStems);
+    m_stemMute.reserve(muxxx::kMaxSupportedStems);
+    m_stemVuMeter.reserve(muxxx::kMaxSupportedStems);
+    for (int stemIdx = 0; stemIdx < muxxx::kMaxSupportedStems; stemIdx++) {
         m_stemGain.emplace_back(std::make_unique<ControlPotmeter>(
                 ConfigKey(getGroupForStem(getGroup(), stemIdx), QStringLiteral("volume"))));
         // The default value is ignored and override with the medium value by
@@ -80,7 +80,7 @@ EngineDeck::EngineDeck(
         m_stemGain.back()->setDefaultValue(1.0);
         auto pMuteButton = std::make_unique<ControlPushButton>(
                 ConfigKey(getGroupForStem(getGroup(), stemIdx), QStringLiteral("mute")));
-        pMuteButton->setButtonMode(mixxx::control::ButtonMode::PowerWindow);
+        pMuteButton->setButtonMode(muxxx::control::ButtonMode::PowerWindow);
         m_stemMute.push_back(std::move(pMuteButton));
 
         m_stemVuMeter.emplace_back(std::make_unique<EngineVuMeter>(
@@ -98,7 +98,7 @@ void EngineDeck::slotTrackLoaded(TrackPointer pNewTrack,
     if (m_pConfig->getValue(
                 ConfigKey("[Mixer Profile]", "stem_auto_reset"), true) &&
             !m_stemClonedState) {
-        for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; stemIdx++) {
+        for (int stemIdx = 0; stemIdx < muxxx::kMaxSupportedStems; stemIdx++) {
             m_stemGain[stemIdx]->set(1.0);
             m_stemMute[stemIdx]->set(0.0);
         }
@@ -129,8 +129,8 @@ void EngineDeck::addStemHandle(const ChannelHandleAndGroup& stemHandleGroup) {
 }
 
 void EngineDeck::processStem(CSAMPLE* pOut, const std::size_t bufferSize) {
-    mixxx::audio::ChannelCount chCount = m_pBuffer->getChannelCount();
-    unsigned int stemCount = chCount / mixxx::kEngineChannelOutputCount;
+    muxxx::audio::ChannelCount chCount = m_pBuffer->getChannelCount();
+    unsigned int stemCount = chCount / muxxx::kEngineChannelOutputCount;
     VERIFY_OR_DEBUG_ASSERT(stemCount <= m_stems.size() &&
             stemCount <= m_stemVuMeter.size() && stemCount <= m_stemMute.size() &&
             stemCount <= m_stemGain.size()) {
@@ -139,10 +139,10 @@ void EngineDeck::processStem(CSAMPLE* pOut, const std::size_t bufferSize) {
         SampleUtil::clear(pOut, bufferSize);
         return;
     };
-    SINT numFrames = bufferSize / mixxx::kEngineChannelOutputCount;
+    SINT numFrames = bufferSize / muxxx::kEngineChannelOutputCount;
     std::size_t allChannelBufferSize = bufferSize * stemCount;
     if (m_stemBuffer.size() < static_cast<SINT>(allChannelBufferSize)) {
-        m_stemBuffer = mixxx::SampleBuffer(allChannelBufferSize);
+        m_stemBuffer = muxxx::SampleBuffer(allChannelBufferSize);
     }
     m_pBuffer->process(m_stemBuffer.data(), allChannelBufferSize);
 
@@ -165,7 +165,7 @@ void EngineDeck::processStem(CSAMPLE* pOut, const std::size_t bufferSize) {
     // orientation gains have been applied as well. This keeps the effect tails
     // audible when the deck is faded out or paused (post-fader, issue #16718).
     for (unsigned int stemIdx = 0; stemIdx < stemCount; stemIdx++) {
-        int chOffset = stemIdx * mixxx::audio::ChannelCount::stereo();
+        int chOffset = stemIdx * muxxx::audio::ChannelCount::stereo();
         float stemGain = m_stemMute[stemIdx]->toBool()
                 ? 0.0f
                 : static_cast<float>(m_stemGain[stemIdx]->get());
@@ -195,7 +195,7 @@ void EngineDeck::processStem(CSAMPLE* pOut, const std::size_t bufferSize) {
                 chOffset);
     }
 
-    // Mixxx all the stem tracks together into the dry deck output. This is
+    // Muxxx all the stem tracks together into the dry deck output. This is
     // used for the VU meter, the deck output and as a fallback in the mixing
     // passes; ChannelMixer rebuilds the post-fader mix from the single stems.
     SampleUtil::mixMultichannelToStereo(pOut, pIn, numFrames, chCount);
@@ -211,13 +211,13 @@ void EngineDeck::cloneStemState(const EngineDeck* deckToClone) {
     if (!isPrimaryDeck() || !deckToClone->isPrimaryDeck()) {
         return;
     }
-    VERIFY_OR_DEBUG_ASSERT(m_stemGain.size() == mixxx::kMaxSupportedStems &&
-            m_stemMute.size() == mixxx::kMaxSupportedStems &&
-            deckToClone->m_stemGain.size() == mixxx::kMaxSupportedStems &&
-            deckToClone->m_stemMute.size() == mixxx::kMaxSupportedStems) {
+    VERIFY_OR_DEBUG_ASSERT(m_stemGain.size() == muxxx::kMaxSupportedStems &&
+            m_stemMute.size() == muxxx::kMaxSupportedStems &&
+            deckToClone->m_stemGain.size() == muxxx::kMaxSupportedStems &&
+            deckToClone->m_stemMute.size() == muxxx::kMaxSupportedStems) {
         return;
     }
-    for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; stemIdx++) {
+    for (int stemIdx = 0; stemIdx < muxxx::kMaxSupportedStems; stemIdx++) {
         m_stemGain[stemIdx]->set(deckToClone->m_stemGain[stemIdx]->get());
         m_stemMute[stemIdx]->set(deckToClone->m_stemMute[stemIdx]->get());
     }
@@ -235,12 +235,12 @@ void EngineDeck::copySubChannel(CSAMPLE* pDest, int index, std::size_t numSample
     VERIFY_OR_DEBUG_ASSERT(index >= 0 && index < m_activeStemCount) {
         return;
     }
-    const auto numFrames = static_cast<SINT>(numSamples / mixxx::kEngineChannelOutputCount);
+    const auto numFrames = static_cast<SINT>(numSamples / muxxx::kEngineChannelOutputCount);
     SampleUtil::copyOneStereoFromMulti(pDest,
             m_stemBuffer.data(),
             numFrames,
             m_pBuffer->getChannelCount(),
-            index * mixxx::audio::ChannelCount::stereo());
+            index * muxxx::audio::ChannelCount::stereo());
 }
 #endif
 
@@ -271,7 +271,7 @@ void EngineDeck::process(CSAMPLE* pOut, const std::size_t bufferSize) {
 
 #ifdef __STEM__
         // Process the raw audio
-        if (m_pBuffer->getChannelCount() <= mixxx::kEngineChannelOutputCount) {
+        if (m_pBuffer->getChannelCount() <= muxxx::kEngineChannelOutputCount) {
             // Process a single mono or stereo channel
             m_pBuffer->process(pOut, bufferSize);
             m_pPregain->setSpeedAndScratching(
@@ -307,7 +307,7 @@ void EngineDeck::process(CSAMPLE* pOut, const std::size_t bufferSize) {
                     m_pEffectsManager->getMainHandle(),
                     pOut,
                     bufferSize,
-                    mixxx::audio::SampleRate::fromDouble(m_sampleRate.get()));
+                    muxxx::audio::SampleRate::fromDouble(m_sampleRate.get()));
         }
     }
 

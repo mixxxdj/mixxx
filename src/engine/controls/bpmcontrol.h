@@ -23,9 +23,9 @@ class BpmControl : public EngineControl {
   public:
     BpmControl(const QString& group, UserSettingsPointer pConfig);
 
-    mixxx::Bpm getBpm() const;
-    mixxx::Bpm getLocalBpm() const {
-        return m_pLocalBpm ? mixxx::Bpm(m_pLocalBpm->get()) : mixxx::Bpm();
+    muxxx::Bpm getBpm() const;
+    muxxx::Bpm getLocalBpm() const {
+        return m_pLocalBpm ? muxxx::Bpm(m_pLocalBpm->get()) : muxxx::Bpm();
     }
 
     // When in sync lock mode, ratecontrol calls calcSyncedRate to figure out
@@ -37,18 +37,18 @@ class BpmControl : public EngineControl {
     // out of sync.
     double calcSyncedRate(double userTweak);
     // Get the phase offset from the specified position.
-    mixxx::audio::FramePos getNearestPositionInPhase(
-            mixxx::audio::FramePos thisPosition,
+    muxxx::audio::FramePos getNearestPositionInPhase(
+            muxxx::audio::FramePos thisPosition,
             bool respectLoops,
             bool playing);
-    mixxx::audio::FramePos getBeatMatchPosition(
-            mixxx::audio::FramePos thisPosition,
+    muxxx::audio::FramePos getBeatMatchPosition(
+            muxxx::audio::FramePos thisPosition,
             bool respectLoops,
             bool playing);
-    double getPhaseOffset(mixxx::audio::FramePos thisPosition);
+    double getPhaseOffset(muxxx::audio::FramePos thisPosition);
     /// getBeatDistance is adjusted to include the user offset so it's
     /// transparent to other decks.
-    double getBeatDistance(mixxx::audio::FramePos thisPosition) const;
+    double getBeatDistance(muxxx::audio::FramePos thisPosition) const;
     double getUserOffset() const {
         return m_dUserOffset.getValue();
     }
@@ -56,14 +56,14 @@ class BpmControl : public EngineControl {
     void setTargetBeatDistance(double beatDistance);
     void updateInstantaneousBpm(double instantaneousBpm);
     void resetSyncAdjustment();
-    mixxx::Bpm updateLocalBpm();
+    muxxx::Bpm updateLocalBpm();
     /// Updates the beat distance based on the current play position.
     /// This override is called on every engine callback to update the
     /// beatposition based on the new current playposition.
     double updateBeatDistance();
     /// Updates the beat distance based on the provided play position. This
     /// override is used for seeks.
-    double updateBeatDistance(mixxx::audio::FramePos playpos);
+    double updateBeatDistance(muxxx::audio::FramePos playpos);
 
     void collectFeatures(GroupFeatureState* pGroupFeatures, double speed) const;
 
@@ -71,19 +71,19 @@ class BpmControl : public EngineControl {
     // next beat, the current beat length, and the beat ratio (how far dPosition
     // lies within the current beat). Returns false if a previous or next beat
     // does not exist. NULL arguments are safe and ignored.
-    static bool getBeatContext(const mixxx::BeatsPointer& pBeats,
-            mixxx::audio::FramePos position,
-            mixxx::audio::FramePos* pPrevBeatPosition,
-            mixxx::audio::FramePos* pNextBeatPosition,
-            mixxx::audio::FrameDiff_t* pBeatLengthFrames,
+    static bool getBeatContext(const muxxx::BeatsPointer& pBeats,
+            muxxx::audio::FramePos position,
+            muxxx::audio::FramePos* pPrevBeatPosition,
+            muxxx::audio::FramePos* pNextBeatPosition,
+            muxxx::audio::FrameDiff_t* pBeatLengthFrames,
             double* pBeatPercentage);
 
     // Alternative version that works if the next and previous beat positions
     // are already known.
-    static bool getBeatContextNoLookup(mixxx::audio::FramePos position,
-            mixxx::audio::FramePos prevBeatPosition,
-            mixxx::audio::FramePos nextBeatPosition,
-            mixxx::audio::FrameDiff_t* pBeatLengthFrames,
+    static bool getBeatContextNoLookup(muxxx::audio::FramePos position,
+            muxxx::audio::FramePos prevBeatPosition,
+            muxxx::audio::FramePos nextBeatPosition,
+            muxxx::audio::FrameDiff_t* pBeatLengthFrames,
             double* pBeatPercentage);
 
     // Returns the shortest change in percentage needed to achieve
@@ -93,9 +93,9 @@ class BpmControl : public EngineControl {
                                            const double& target_percentage);
     double getRateRatio() const;
     void trackLoaded(TrackPointer pNewTrack) override;
-    void trackBeatsUpdated(mixxx::BeatsPointer pBeats) override;
+    void trackBeatsUpdated(muxxx::BeatsPointer pBeats) override;
     void trackBpmLockChanged(bool locked);
-    void notifySeek(mixxx::audio::FramePos position) override;
+    void notifySeek(muxxx::audio::FramePos position) override;
 
   private slots:
     void slotAdjustBeatsFaster(double);
@@ -126,7 +126,7 @@ class BpmControl : public EngineControl {
     }
     double calcSyncAdjustment(bool userTweakingSync);
     void adjustBeatsBpm(double deltaBpm);
-    void slotScaleBpm(mixxx::Beats::BpmScale bpmScale);
+    void slotScaleBpm(muxxx::Beats::BpmScale bpmScale);
 
     friend class SyncControl;
 
@@ -196,7 +196,7 @@ class BpmControl : public EngineControl {
     double m_dLastSyncAdjustment;
 
     // m_pBeats is written from an engine worker thread
-    mixxx::BeatsPointer m_pBeats;
+    muxxx::BeatsPointer m_pBeats;
 
     FRIEND_TEST(EngineSyncTest, UserTweakPreservedInSeek);
     FRIEND_TEST(EngineSyncTest, FollowerUserTweakPreservedInLeaderChange);

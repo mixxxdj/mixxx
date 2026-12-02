@@ -23,15 +23,15 @@ constexpr double kEpsilon = 0.01;
 
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 
-mixxx::audio::FrameDiff_t Beats::ConstIterator::beatLengthFrames() const {
+muxxx::audio::FrameDiff_t Beats::ConstIterator::beatLengthFrames() const {
     if (m_it == m_beats->m_markers.cend()) {
         return m_beats->lastBeatLengthFrames();
     }
 
     const auto nextMarker = std::next(m_it);
-    const mixxx::audio::FramePos nextMarkerPosition =
+    const muxxx::audio::FramePos nextMarkerPosition =
             (nextMarker != m_beats->m_markers.cend())
             ? nextMarker->position()
             : m_beats->m_lastMarkerPosition;
@@ -159,10 +159,10 @@ void Beats::ConstIterator::updateValue() {
 }
 
 // static
-mixxx::BeatsPointer Beats::fromConstTempo(
-        mixxx::audio::SampleRate sampleRate,
-        mixxx::audio::FramePos lastMarkerPosition,
-        mixxx::Bpm lastMarkerBpm,
+muxxx::BeatsPointer Beats::fromConstTempo(
+        muxxx::audio::SampleRate sampleRate,
+        muxxx::audio::FramePos lastMarkerPosition,
+        muxxx::Bpm lastMarkerBpm,
         const QString& subVersion) {
     VERIFY_OR_DEBUG_ASSERT(sampleRate.isValid() &&
             lastMarkerPosition.isValid() && lastMarkerBpm.isValid()) {
@@ -172,8 +172,8 @@ mixxx::BeatsPointer Beats::fromConstTempo(
 }
 
 // static
-mixxx::BeatsPointer Beats::fromBeatPositions(
-        mixxx::audio::SampleRate sampleRate,
+muxxx::BeatsPointer Beats::fromBeatPositions(
+        muxxx::audio::SampleRate sampleRate,
         const QVector<audio::FramePos>& beatPositions,
         const QString& subVersion) {
     VERIFY_OR_DEBUG_ASSERT(sampleRate.isValid() && beatPositions.size() >= 2) {
@@ -236,7 +236,7 @@ mixxx::BeatsPointer Beats::fromBeatPositions(
 }
 
 // static
-mixxx::BeatsPointer Beats::fromBeatMarkers(
+muxxx::BeatsPointer Beats::fromBeatMarkers(
         audio::SampleRate sampleRate,
         const std::vector<BeatMarker>& markers,
         const audio::FramePos lastMarkerPosition,
@@ -250,15 +250,15 @@ mixxx::BeatsPointer Beats::fromBeatMarkers(
 }
 
 // static
-mixxx::BeatsPointer Beats::fromByteArray(
-        mixxx::audio::SampleRate sampleRate,
+muxxx::BeatsPointer Beats::fromByteArray(
+        muxxx::audio::SampleRate sampleRate,
         const QString& beatsVersion,
         const QString& beatsSubVersion,
         const QByteArray& byteArray) {
     VERIFY_OR_DEBUG_ASSERT(!beatsVersion.isEmpty()) {
         return nullptr;
     }
-    mixxx::BeatsPointer pBeats = nullptr;
+    muxxx::BeatsPointer pBeats = nullptr;
     if (beatsVersion == BEAT_GRID_1_VERSION || beatsVersion == BEAT_GRID_2_VERSION) {
         pBeats = fromBeatGridByteArray(sampleRate, beatsSubVersion, byteArray);
     } else if (beatsVersion == BEAT_MAP_VERSION) {
@@ -280,8 +280,8 @@ mixxx::BeatsPointer Beats::fromByteArray(
 }
 
 // static
-mixxx::BeatsPointer Beats::fromBeatGridByteArray(
-        mixxx::audio::SampleRate sampleRate,
+muxxx::BeatsPointer Beats::fromBeatGridByteArray(
+        muxxx::audio::SampleRate sampleRate,
         const QString& subVersion,
         const QByteArray& byteArray) {
     VERIFY_OR_DEBUG_ASSERT(sampleRate.isValid()) {
@@ -297,8 +297,8 @@ mixxx::BeatsPointer Beats::fromBeatGridByteArray(
     } else if (byteArray.size() == sizeof(BeatGridV1Data)) {
         // Legacy fallback for BeatGrid-1.0
         const auto* pBlob = reinterpret_cast<const BeatGridV1Data*>(byteArray.constData());
-        position = mixxx::audio::FramePos(pBlob->firstBeat);
-        bpm = mixxx::Bpm(pBlob->bpm);
+        position = muxxx::audio::FramePos(pBlob->firstBeat);
+        bpm = muxxx::Bpm(pBlob->bpm);
     }
 
     if (position.isValid() && bpm.isValid()) {
@@ -349,7 +349,7 @@ QByteArray Beats::toByteArray() const {
 QByteArray Beats::toBeatGridByteArray() const {
     DEBUG_ASSERT(hasConstantTempo());
 
-    mixxx::track::io::BeatGrid grid;
+    muxxx::track::io::BeatGrid grid;
     grid.mutable_first_beat()->set_frame_position(
             static_cast<google::protobuf::int32>(
                     m_lastMarkerPosition.toLowerFrameBoundary().value()));
@@ -361,7 +361,7 @@ QByteArray Beats::toBeatGridByteArray() const {
 };
 
 QByteArray Beats::toBeatMapByteArray() const {
-    mixxx::track::io::BeatMap map;
+    muxxx::track::io::BeatMap map;
     for (auto it = cfirstmarker(); it != clastmarker() + 1; it++) {
         const auto position = (*it).toLowerFrameBoundary();
         track::io::Beat beat;
@@ -531,7 +531,7 @@ bool Beats::hasBeatInRange(audio::FramePos startPosition, audio::FramePos endPos
     return (nextBeatPosition <= endPosition);
 }
 
-mixxx::Bpm Beats::getBpmInRange(audio::FramePos startPosition, audio::FramePos endPosition) const {
+muxxx::Bpm Beats::getBpmInRange(audio::FramePos startPosition, audio::FramePos endPosition) const {
     // TODO: Make this a debug assertion and investigate why this is triggered.
     if (!startPosition.isValid() || !endPosition.isValid() || startPosition >= endPosition) {
         return {};
@@ -597,7 +597,7 @@ mixxx::Bpm Beats::getBpmInRange(audio::FramePos startPosition, audio::FramePos e
     return Bpm(static_cast<double>(maxBpmDuration->first) / 100);
 }
 
-mixxx::Bpm Beats::getBpmAroundPosition(audio::FramePos position, int n) const {
+muxxx::Bpm Beats::getBpmAroundPosition(audio::FramePos position, int n) const {
     if (m_markers.empty()) {
         return m_lastMarkerBpm;
     }
@@ -643,7 +643,7 @@ std::optional<BeatsPointer> Beats::tryTranslateBeats(double xBeats) const {
     if (!hasConstantTempo()) {
         return std::nullopt;
     }
-    const mixxx::audio::FrameDiff_t lastOffsetFrames =
+    const muxxx::audio::FrameDiff_t lastOffsetFrames =
             xBeats * m_sampleRate.value() * 60.0 / m_lastMarkerBpm.value();
     const auto lastMarkerPosition = m_lastMarkerPosition + lastOffsetFrames;
     return BeatsPointer(new Beats(m_markers,
@@ -709,7 +709,7 @@ std::optional<BeatsPointer> Beats::tryScale(BpmScale scale) const {
             m_subVersion));
 }
 
-std::optional<BeatsPointer> Beats::trySetBpm(mixxx::Bpm bpm) const {
+std::optional<BeatsPointer> Beats::trySetBpm(muxxx::Bpm bpm) const {
     const auto it = cfirstmarker();
     return BeatsPointer(new Beats({}, *it, bpm, m_sampleRate, m_subVersion));
 }
@@ -728,12 +728,12 @@ bool Beats::isValid() const {
     return true;
 }
 
-mixxx::audio::FrameDiff_t Beats::firstBeatLengthFrames() const {
+muxxx::audio::FrameDiff_t Beats::firstBeatLengthFrames() const {
     const auto it = cfirstmarker();
     return it.beatLengthFrames();
 }
 
-mixxx::audio::FrameDiff_t Beats::lastBeatLengthFrames() const {
+muxxx::audio::FrameDiff_t Beats::lastBeatLengthFrames() const {
     return 60.0 * m_sampleRate / m_lastMarkerBpm.value();
 }
 
@@ -795,4 +795,4 @@ audio::FramePos Beats::findClosestBeat(audio::FramePos position) const {
             : nextBeatPosition;
 }
 
-} // namespace mixxx
+} // namespace muxxx

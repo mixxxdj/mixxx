@@ -2,11 +2,11 @@
 
 #include "shaders/shader.h"
 
-namespace mixxx {
+namespace muxxx {
 class TextureShader;
 }
 
-class mixxx::TextureShader final : public mixxx::Shader {
+class muxxx::TextureShader final : public muxxx::Shader {
   public:
     TextureShader() = default;
     ~TextureShader() = default;

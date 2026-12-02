@@ -22,7 +22,7 @@ void decrementRing(int* pIndex, int decrement, int length) {
 
 // static
 QString EchoEffect::getId() {
-    return "org.mixxx.effects.echo";
+    return "org.muxxx.effects.echo";
 }
 
 // static
@@ -35,7 +35,7 @@ EffectManifestPointer EchoEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Echo"));
     pManifest->setShortName(QObject::tr("Echo"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr(
             "Stores the input signal in a temporary buffer and outputs it after a short time"));
@@ -122,7 +122,7 @@ void EchoEffect::processChannel(
         EchoGroupState* pGroupState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     // The minimum of the parameter is zero so the exact center of the knob is 1 beat.

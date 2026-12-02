@@ -43,10 +43,10 @@ class CoverArtCache : public QObject, public Singleton<CoverArtCache> {
                 : requestedCacheKey(CoverImageUtils::defaultCacheKey()) {
         }
         FutureResult(
-                mixxx::cache_key_t requestedCacheKeyArg)
+                muxxx::cache_key_t requestedCacheKeyArg)
                 : requestedCacheKey(requestedCacheKeyArg) {
         }
-        mixxx::cache_key_t requestedCacheKey;
+        muxxx::cache_key_t requestedCacheKey;
         CoverArt coverArt;
     };
     // Load cover from path indicated in coverInfo. WARNING: This is run in a
@@ -88,5 +88,5 @@ class CoverArtCache : public QObject, public Singleton<CoverArtCache> {
         const QObject* pRequester;
         int desiredWidth;
     };
-    QMultiHash<mixxx::cache_key_t, RequestData> m_runningRequests;
+    QMultiHash<muxxx::cache_key_t, RequestData> m_runningRequests;
 };

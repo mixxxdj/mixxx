@@ -64,11 +64,11 @@ class SoundManagerConfig {
     static const QString kAPICoreAudio;
     static const QString kAPIPipewire;
 
-    /// The default sample rate that Mixxx uses.
-    static constexpr mixxx::audio::SampleRate kMixxxDefaultSampleRate =
-            mixxx::audio::SampleRate(44100);
+    /// The default sample rate that Muxxx uses.
+    static constexpr muxxx::audio::SampleRate kMuxxxDefaultSampleRate =
+            muxxx::audio::SampleRate(44100);
     /// A sample rate that likely every soundcard supports, even cheap ones.
-    static constexpr mixxx::audio::SampleRate kFallbackSampleRate = mixxx::audio::SampleRate(48000);
+    static constexpr muxxx::audio::SampleRate kFallbackSampleRate = muxxx::audio::SampleRate(48000);
     static const unsigned int kDefaultDeckCount;
     static const int kDefaultSyncBuffers;
 
@@ -82,8 +82,8 @@ class SoundManagerConfig {
     QString getAPI() const;
     void setAPI(const QString& api);
     bool checkAPI();
-    mixxx::audio::SampleRate getSampleRate() const;
-    void setSampleRate(mixxx::audio::SampleRate sampleRate);
+    muxxx::audio::SampleRate getSampleRate() const;
+    void setSampleRate(muxxx::audio::SampleRate sampleRate);
     bool checkSampleRate(const SoundManager& soundManager);
 
     // Record the number of decks configured with this setup so they can
@@ -117,7 +117,7 @@ class SoundManagerConfig {
     QString m_api;
     // none of our sample rates are actually decimals, this avoids
     // the weirdness using floating point can introduce
-    mixxx::audio::SampleRate m_sampleRate;
+    muxxx::audio::SampleRate m_sampleRate;
     unsigned int m_deckCount;
     // m_latency is an index > 0, where 1 is a latency of 1ms and
     // higher indices represent subsequently higher latencies (storing

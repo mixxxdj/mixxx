@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Controls
 
@@ -11,7 +11,7 @@ MenuBar {
     property Menu developerMenu: null
 
     Component.onCompleted: {
-        if (Mixxx.Application.developerMode) {
+        if (Muxxx.Application.developerMode) {
             developerMenu = developerMenuComponent.createObject(root);
             root.insertMenu(root.count - 1, developerMenu);
         }
@@ -100,7 +100,7 @@ MenuBar {
         title: qsTranslate("WMainMenuBar", "&Options")
 
         Menu {
-            enabled: Mixxx.Application.vinylControlAvailable
+            enabled: Muxxx.Application.vinylControlAvailable
             title: qsTranslate("WMainMenuBar", "&Vinyl Control")
 
             MenuItem {

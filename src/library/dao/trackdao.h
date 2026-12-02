@@ -21,11 +21,11 @@ class AnalysisDao;
 class CueDAO;
 class LibraryHashDAO;
 
-namespace mixxx {
+namespace muxxx {
 class FileInfo;
 class TrackRecord;
 
-} // namespace mixxx
+} // namespace muxxx
 
 class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackCacheRelocator {
     Q_OBJECT
@@ -54,7 +54,7 @@ class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackC
             const QList<QUrl>& urls,
             ResolveTrackIdFlags flags = ResolveTrackIdFlag::ResolveOnly);
     QList<TrackId> resolveTrackIds(
-            const QList<mixxx::FileInfo>& fileInfos,
+            const QList<muxxx::FileInfo>& fileInfos,
             ResolveTrackIdFlags flags = ResolveTrackIdFlag::ResolveOnly);
 
     QList<TrackRef> getAllTrackRefs(
@@ -100,7 +100,7 @@ class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackC
     /// This method is invoked by a free function that needs to access
     /// private TrackRecord member that only TrackDAO is allowed to
     /// access as a friend.
-    static bool getTrackHeaderParsedInternal(const mixxx::TrackRecord& trackRecord);
+    static bool getTrackHeaderParsedInternal(const muxxx::TrackRecord& trackRecord);
 
     /// Lookup and load a track by URL.
     ///
@@ -195,14 +195,14 @@ class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackC
     void markUnverifiedTracksAsDeleted();
 
     bool verifyRemainingTracks(
-            const QList<mixxx::FileInfo>& libraryRootDirs,
+            const QList<muxxx::FileInfo>& libraryRootDirs,
             volatile const bool* pCancel);
 
     void detectCoverArtForTracksWithoutCover(volatile const bool* pCancel,
                                         QSet<TrackId>* pTracksChanged);
 
     // Callback for GlobalTrackCache
-    mixxx::FileAccess relocateCachedTrack(TrackId trackId) override;
+    muxxx::FileAccess relocateCachedTrack(TrackId trackId) override;
 
     CueDAO& m_cueDao;
     PlaylistDAO& m_playlistDao;
@@ -219,7 +219,7 @@ class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackC
     std::unique_ptr<SqlTransaction> m_pTransaction;
     int m_trackLocationIdColumn;
     int m_queryLibraryIdColumn;
-    int m_queryLibraryMixxxDeletedColumn;
+    int m_queryLibraryMuxxxDeletedColumn;
 
     QSet<TrackId> m_tracksAddedSet;
 

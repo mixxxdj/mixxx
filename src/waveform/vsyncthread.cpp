@@ -285,7 +285,7 @@ void VSyncThread::getAvailableVSyncTypes(QList<QPair<int, QString>>* pList) {
     }
 }
 
-mixxx::Duration VSyncThread::sinceLastSwap() const {
+muxxx::Duration VSyncThread::sinceLastSwap() const {
     return m_sinceLastSwap;
 }
 

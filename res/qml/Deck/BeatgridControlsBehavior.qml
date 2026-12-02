@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick 2.12
 
 Item {
@@ -9,21 +9,21 @@ Item {
     readonly property bool beatsUndoPossible: beatsUndoPossibleProxy.value > 0
     readonly property bool timingShiftButtonsVisible: timingShiftButtonsProxy.value > 0
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: bpmlockProxy
 
         group: root.group
         key: "bpmlock"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: timingShiftButtonsProxy
 
         group: "[Skin]"
         key: "timing_shift_buttons"
     }
 
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: beatsUndoPossibleProxy
 
         group: root.group

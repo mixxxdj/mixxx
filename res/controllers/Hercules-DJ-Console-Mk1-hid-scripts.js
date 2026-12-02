@@ -1,6 +1,6 @@
 /****************************************************************/
 /*      Hercules DJ Console Mk1 HID controller script           */
-/*      For Mixxx version 1.11                                  */
+/*      For Muxxx version 1.11                                  */
 /*      Author: zestoi with changes by ewanuno                  */
 /****************************************************************/
 
@@ -371,7 +371,7 @@ HerculesMk1Hid.scroll_tracks_joystick = function() {
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // define the hid packet to event mapping, could be defined via xml so can be used in multiple mappings
-// naming the controls as much as possible inline with the mixxx engine names makes most mappings trivial
+// naming the controls as much as possible inline with the muxxx engine names makes most mappings trivial
 //
 
 HerculesMk1Hid.define_hid_format = function() {
@@ -492,7 +492,7 @@ HerculesMk1Hid.capture = function(name, values, func) {
 }
 
 //
-// bind a function to feedback from mixxx, callbacks accept args in same order as from capture()
+// bind a function to feedback from muxxx, callbacks accept args in same order as from capture()
 //
 
 HerculesMk1Hid.feedback = function(g, e, f) {
@@ -527,7 +527,7 @@ HerculesMk1Hid.send = function(g, e, v) {
 }
 
 //
-// process incoming data from mixxx and call any callbacks
+// process incoming data from muxxx and call any callbacks
 //
 
 HerculesMk1Hid.feedbackData = function(v, g, e) {

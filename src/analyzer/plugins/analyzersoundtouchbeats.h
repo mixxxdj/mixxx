@@ -10,13 +10,13 @@ namespace soundtouch {
 class BPMDetect;
 } // namespace soundtouch
 
-namespace mixxx {
+namespace muxxx {
 
 class AnalyzerSoundTouchBeats : public AnalyzerBeatsPlugin {
   public:
     static AnalyzerPluginInfo pluginInfo() {
         return AnalyzerPluginInfo(
-                "mixxxbpmdetection",
+                "muxxxbpmdetection",
                 "Olli Parviainen",
                 QObject::tr("SoundTouch BPM Detector (Legacy)"),
                 false);
@@ -29,7 +29,7 @@ class AnalyzerSoundTouchBeats : public AnalyzerBeatsPlugin {
         return pluginInfo();
     }
 
-    bool initialize(mixxx::audio::SampleRate sampleRate) override;
+    bool initialize(muxxx::audio::SampleRate sampleRate) override;
     bool processSamples(const CSAMPLE* pIn, SINT iLen) override;
     bool finalize() override;
 
@@ -37,7 +37,7 @@ class AnalyzerSoundTouchBeats : public AnalyzerBeatsPlugin {
         return false;
     }
 
-    mixxx::Bpm getBpm() const override {
+    muxxx::Bpm getBpm() const override {
         return m_resultBpm;
     }
 
@@ -45,7 +45,7 @@ class AnalyzerSoundTouchBeats : public AnalyzerBeatsPlugin {
     std::unique_ptr<soundtouch::BPMDetect> m_pSoundTouch;
     /// mono, i.e. 1 sample per frame
     SampleBuffer m_downmixBuffer;
-    mixxx::Bpm m_resultBpm;
+    muxxx::Bpm m_resultBpm;
 };
 
-} // namespace mixxx
+} // namespace muxxx

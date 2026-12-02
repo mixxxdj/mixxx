@@ -1,11 +1,11 @@
 # Custom action DLL for WiX installer upgrade detection.
-# Finds old Mixxx installations with CPACK_WIX_INSTALL_SCOPE "none"
+# Finds old Muxxx installations with CPACK_WIX_INSTALL_SCOPE "none"
 # that the standard FindRelatedProducts action skips due to scope mismatch.
 if(WIN32)
-  add_library(mixxxupgradecustomaction SHARED mixxxupgradecustomaction.cpp)
-  target_link_libraries(mixxxupgradecustomaction PRIVATE msi)
+  add_library(muxxxupgradecustomaction SHARED muxxxupgradecustomaction.cpp)
+  target_link_libraries(muxxxupgradecustomaction PRIVATE msi)
   set_target_properties(
-    mixxxupgradecustomaction
+    muxxxupgradecustomaction
     PROPERTIES
       RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/packaging/wix"
       PREFIX ""

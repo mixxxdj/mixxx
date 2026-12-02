@@ -1,9 +1,9 @@
 #include <QDomDocument>
 
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "skin/legacy/skincontext.h"
 
-class SkinContextTest : public MixxxTest {
+class SkinContextTest : public MuxxxTest {
   public:
     SkinContextTest()
             : m_context(config(), "test") {
@@ -87,8 +87,8 @@ TEST_F(SkinContextTest, VariableByName) {
     QDomElement variableNode = doc.createElement("Variable");
     variableNode.setAttribute("name", "name");
     test.appendChild(variableNode);
-    m_context.setVariable("name", "Mixxx");
-    EXPECT_QSTRING_EQ("Hello Mixxx", m_context.nodeToString(test));
+    m_context.setVariable("name", "Muxxx");
+    EXPECT_QSTRING_EQ("Hello Muxxx", m_context.nodeToString(test));
 }
 
 TEST_F(SkinContextTest, VariableWithFormat) {
@@ -100,6 +100,6 @@ TEST_F(SkinContextTest, VariableWithFormat) {
     variableNode.setAttribute("name", "name");
     variableNode.setAttribute("format", "-%1-");
     test.appendChild(variableNode);
-    m_context.setVariable("name", "Mixxx");
-    EXPECT_QSTRING_EQ("Hello -Mixxx-", m_context.nodeToString(test));
+    m_context.setVariable("name", "Muxxx");
+    EXPECT_QSTRING_EQ("Hello -Muxxx-", m_context.nodeToString(test));
 }

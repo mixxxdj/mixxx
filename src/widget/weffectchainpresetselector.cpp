@@ -41,7 +41,7 @@ void WEffectChainPresetSelector::setup(const QDomNode& node, const SkinContext& 
     }
 #else
     if (m_pChain == nullptr) {
-        // This happens if the skin has stem nodes but Mixxx has no stem support.
+        // This happens if the skin has stem nodes but Muxxx has no stem support.
         return;
     }
 #endif

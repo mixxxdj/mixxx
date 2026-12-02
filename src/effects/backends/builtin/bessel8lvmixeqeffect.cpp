@@ -7,7 +7,7 @@
 
 // static
 QString Bessel8LVMixEQEffect::getId() {
-    return "org.mixxx.effects.bessel8lvmixeq";
+    return "org.muxxx.effects.bessel8lvmixeq";
 }
 
 // static
@@ -16,7 +16,7 @@ EffectManifestPointer Bessel8LVMixEQEffect::getManifest() {
     pManifest->setId(getId());
     pManifest->setName(QObject::tr("Bessel8 LV-Mix Isolator"));
     pManifest->setShortName(QObject::tr("Bessel8 ISO"));
-    pManifest->setAuthor("The Mixxx Team");
+    pManifest->setAuthor("The Muxxx Team");
     pManifest->setVersion("1.0");
     pManifest->setDescription(
             QObject::tr("A Bessel 8th-order filter isolator with Lipshitz and "
@@ -49,7 +49,7 @@ void Bessel8LVMixEQEffect::processChannel(
         Bessel8LVMixEQEffectGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
-        const mixxx::EngineParameters& engineParameters,
+        const muxxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
     Q_UNUSED(groupFeatures);

@@ -15,11 +15,8 @@ class ControlPushButton;
 class GuiTick;
 class VisualsManager;
 class QQuickWindow;
-#if defined(Q_OS_ANDROID)
-class APerformanceHintSession;
-#endif
 
-namespace mixxx {
+namespace muxxx {
 namespace qml {
 
 class QmlApplication : public QObject {
@@ -67,15 +64,7 @@ class QmlApplication : public QObject {
     bool m_loadSucceeded;
     QmlAutoReload m_autoReload;
 
-#if defined(Q_OS_ANDROID)
-    // The following are necessary to implement the performance manager
-    // (https://developer.android.com/ndk/reference/group/a-performance-hint)
-    // This helps the system automatically adjust performance and prevent frame
-    // drops
-    PerformanceTimer m_frameTimer;
-    APerformanceHintSession* m_perfSession;
-#endif
 };
 
 } // namespace qml
-} // namespace mixxx
+} // namespace muxxx

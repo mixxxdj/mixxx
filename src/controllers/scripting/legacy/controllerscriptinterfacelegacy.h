@@ -13,7 +13,7 @@ class ScriptConnection;
 class ConfigKey;
 
 /// ControllerScriptInterfaceLegacy is the legacy API for controller scripts to interact
-/// with Mixxx. It is inserted into the JS environment as the "engine" object.
+/// with Muxxx. It is inserted into the JS environment as the "engine" object.
 class ControllerScriptInterfaceLegacy : public QObject {
     Q_OBJECT
   public:
@@ -141,7 +141,7 @@ class ControllerScriptInterfaceLegacy : public QObject {
     QHash<int, TimerInfo> m_timers;
 
     QVarLengthArray<int> m_intervalAccumulator;
-    QVarLengthArray<mixxx::Duration> m_lastMovement;
+    QVarLengthArray<muxxx::Duration> m_lastMovement;
     QVarLengthArray<double> m_dx, m_rampTo, m_rampFactor;
     QVarLengthArray<bool> m_ramp, m_brakeActive, m_spinbackActive, m_softStartActive;
     QVarLengthArray<AlphaBetaFilter*> m_scratchFilters;

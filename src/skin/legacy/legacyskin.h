@@ -10,19 +10,19 @@
 class QScreen;
 class QDir;
 
-namespace mixxx {
+namespace muxxx {
 namespace skin {
 namespace legacy {
 
-class LegacySkin : public mixxx::skin::Skin {
+class LegacySkin : public muxxx::skin::Skin {
   public:
     LegacySkin() = default;
     LegacySkin(const QFileInfo& path);
 
     static SkinPointer fromDirectory(const QDir& dir);
 
-    mixxx::skin::SkinType type() const override {
-        return mixxx::skin::SkinType::Legacy;
+    muxxx::skin::SkinType type() const override {
+        return muxxx::skin::SkinType::Legacy;
     };
     bool isValid() const override;
     QFileInfo path() const override;
@@ -37,7 +37,7 @@ class LegacySkin : public mixxx::skin::Skin {
     QWidget* loadSkin(QWidget* pParent,
             UserSettingsPointer pConfig,
             QSet<ControlObject*>* pSkinCreatedControls,
-            mixxx::CoreServices* pCoreServices) const override;
+            muxxx::CoreServices* pCoreServices) const override;
 
   private:
     QFileInfo skinFile() const;
@@ -47,4 +47,4 @@ class LegacySkin : public mixxx::skin::Skin {
 
 } // namespace legacy
 } // namespace skin
-} // namespace mixxx
+} // namespace muxxx

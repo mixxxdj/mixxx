@@ -6,7 +6,7 @@
 #include "util/color/rgbcolor.h"
 #include "util/optional.h"
 
-namespace mixxx {
+namespace muxxx {
 
 enum class CueType {
     Invalid = 0,
@@ -62,9 +62,9 @@ class CueInfo {
     void setLabel(
             const QString& label = QString());
 
-    mixxx::RgbColor::optional_t getColor() const;
+    muxxx::RgbColor::optional_t getColor() const;
     void setColor(
-            const mixxx::RgbColor::optional_t& color = std::nullopt);
+            const muxxx::RgbColor::optional_t& color = std::nullopt);
 
     CueFlags flags() const {
         return m_flags;
@@ -106,4 +106,4 @@ inline bool operator!=(
 QDebug operator<<(QDebug debug, const CueType& cueType);
 QDebug operator<<(QDebug debug, const CueInfo& cueInfo);
 
-} // namespace mixxx
+} // namespace muxxx

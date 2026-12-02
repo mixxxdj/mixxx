@@ -9,7 +9,7 @@
 #include "engine/cachingreader/cachingreader.h"
 #include "engine/controls/cuecontrol.h"
 #include "engine/controls/loopingcontrol.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 #include "util/assert.h"
 #include "util/defs.h"
 #include "util/sample.h"
@@ -21,14 +21,14 @@ const QString kGroup = "[test]";
 class StubReader : public CachingReader {
   public:
     StubReader()
-            : CachingReader(kGroup, UserSettingsPointer(), mixxx::audio::ChannelCount::stereo()) {
+            : CachingReader(kGroup, UserSettingsPointer(), muxxx::audio::ChannelCount::stereo()) {
     }
 
     CachingReader::ReadResult read(SINT startSample,
             SINT numSamples,
             bool reverse,
             CSAMPLE* buffer,
-            mixxx::audio::ChannelCount channelCount) override {
+            muxxx::audio::ChannelCount channelCount) override {
         Q_UNUSED(startSample);
         Q_UNUSED(reverse);
         Q_UNUSED(channelCount);
@@ -45,14 +45,14 @@ class StubLoopControl : public LoopingControl {
 
     void pushValues(double trigger, double target) {
         m_triggerReturnValues.push_back(
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(trigger));
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(trigger));
         m_targetReturnValues.push_back(
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(target));
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(target));
     }
 
-    mixxx::audio::FramePos nextTrigger(bool reverse,
-            mixxx::audio::FramePos currentPosition,
-            mixxx::audio::FramePos* pTargetPosition) override {
+    muxxx::audio::FramePos nextTrigger(bool reverse,
+            muxxx::audio::FramePos currentPosition,
+            muxxx::audio::FramePos* pTargetPosition) override {
         Q_UNUSED(reverse);
         Q_UNUSED(currentPosition);
         Q_UNUSED(pTargetPosition);
@@ -63,8 +63,8 @@ class StubLoopControl : public LoopingControl {
     }
 
   protected:
-    QList<mixxx::audio::FramePos> m_triggerReturnValues;
-    QList<mixxx::audio::FramePos> m_targetReturnValues;
+    QList<muxxx::audio::FramePos> m_triggerReturnValues;
+    QList<muxxx::audio::FramePos> m_targetReturnValues;
 };
 
 class StubCueControl : public CueControl {
@@ -75,16 +75,16 @@ class StubCueControl : public CueControl {
 
     void pushValues(double trigger, double target) {
         m_triggerReturnValues.push_back(
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(trigger));
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(trigger));
 
         m_targetReturnValues.push_back(
-                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(target));
+                muxxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(target));
     }
 
-    mixxx::audio::FramePos nextTrigger(bool,
-            mixxx::audio::FramePos,
-            mixxx::audio::FramePos* pTargetPosition,
-            mixxx::audio::FrameDiff_t) override {
+    muxxx::audio::FramePos nextTrigger(bool,
+            muxxx::audio::FramePos,
+            muxxx::audio::FramePos* pTargetPosition,
+            muxxx::audio::FrameDiff_t) override {
         RELEASE_ASSERT(!m_targetReturnValues.isEmpty());
         *pTargetPosition = m_targetReturnValues.takeFirst();
         RELEASE_ASSERT(!m_triggerReturnValues.isEmpty());
@@ -92,11 +92,11 @@ class StubCueControl : public CueControl {
     }
 
   protected:
-    QList<mixxx::audio::FramePos> m_triggerReturnValues;
-    QList<mixxx::audio::FramePos> m_targetReturnValues;
+    QList<muxxx::audio::FramePos> m_triggerReturnValues;
+    QList<muxxx::audio::FramePos> m_targetReturnValues;
 };
 
-class ReadAheadManagerTest : public MixxxTest {
+class ReadAheadManagerTest : public MuxxxTest {
   public:
     ReadAheadManagerTest()
             : m_beatClosestCO(ConfigKey(kGroup, "beat_closest")),
@@ -160,11 +160,11 @@ TEST_F(ReadAheadManagerTest, SavedJump) {
 
     EXPECT_EQ(20,
             m_pReadAheadManager->getNextSamples(
-                    1.0, m_pBuffer, 30, mixxx::audio::ChannelCount::stereo()));
+                    1.0, m_pBuffer, 30, muxxx::audio::ChannelCount::stereo()));
     EXPECT_NEAR(6.5, m_pReadAheadManager->getPlaypos(), 1);
     EXPECT_EQ(80,
             m_pReadAheadManager->getNextSamples(
-                    1.0, m_pBuffer, 80, mixxx::audio::ChannelCount::stereo()));
+                    1.0, m_pBuffer, 80, muxxx::audio::ChannelCount::stereo()));
 
     EXPECT_NEAR(86.5, m_pReadAheadManager->getPlaypos(), 1);
 }
@@ -178,7 +178,7 @@ TEST_F(ReadAheadManagerTest, TriggerOnJumpOrLoop) {
 
     EXPECT_EQ(40,
             m_pReadAheadManager->getNextSamples(
-                    1.0, m_pBuffer, 100, mixxx::audio::ChannelCount::stereo()));
+                    1.0, m_pBuffer, 100, muxxx::audio::ChannelCount::stereo()));
     EXPECT_NEAR(20, m_pReadAheadManager->getPlaypos(), 1);
 
     m_pReadAheadManager->notifySeek(0);
@@ -189,7 +189,7 @@ TEST_F(ReadAheadManagerTest, TriggerOnJumpOrLoop) {
 
     EXPECT_EQ(50,
             m_pReadAheadManager->getNextSamples(
-                    1.0, m_pBuffer, 100, mixxx::audio::ChannelCount::stereo()));
+                    1.0, m_pBuffer, 100, muxxx::audio::ChannelCount::stereo()));
     EXPECT_NEAR(40, m_pReadAheadManager->getPlaypos(), 1);
 }
 
@@ -213,27 +213,27 @@ TEST_F(ReadAheadManagerTest, FractionalFrameLoop) {
     // read from start to loop trigger, overshoot 0.3
     EXPECT_EQ(20,
             m_pReadAheadManager->getNextSamples(
-                    1.0, m_pBuffer, 100, mixxx::audio::ChannelCount::stereo()));
+                    1.0, m_pBuffer, 100, muxxx::audio::ChannelCount::stereo()));
     // read loop
     EXPECT_EQ(18,
             m_pReadAheadManager->getNextSamples(
-                    1.0, m_pBuffer, 80, mixxx::audio::ChannelCount::stereo()));
+                    1.0, m_pBuffer, 80, muxxx::audio::ChannelCount::stereo()));
     // read loop
     EXPECT_EQ(16,
             m_pReadAheadManager->getNextSamples(
-                    1.0, m_pBuffer, 62, mixxx::audio::ChannelCount::stereo()));
+                    1.0, m_pBuffer, 62, muxxx::audio::ChannelCount::stereo()));
     // read loop
     EXPECT_EQ(18,
             m_pReadAheadManager->getNextSamples(
-                    1.0, m_pBuffer, 46, mixxx::audio::ChannelCount::stereo()));
+                    1.0, m_pBuffer, 46, muxxx::audio::ChannelCount::stereo()));
     // read loop
     EXPECT_EQ(16,
             m_pReadAheadManager->getNextSamples(
-                    1.0, m_pBuffer, 28, mixxx::audio::ChannelCount::stereo()));
+                    1.0, m_pBuffer, 28, muxxx::audio::ChannelCount::stereo()));
     // read loop
     EXPECT_EQ(12,
             m_pReadAheadManager->getNextSamples(
-                    1.0, m_pBuffer, 12, mixxx::audio::ChannelCount::stereo()));
+                    1.0, m_pBuffer, 12, muxxx::audio::ChannelCount::stereo()));
 
     // start 0.5 to 20.2 = 19.7
     // loop 3.3 to 20.2 = 16.9

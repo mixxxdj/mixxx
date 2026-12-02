@@ -3,7 +3,7 @@
 #include <sstream>
 
 
-namespace mixxx {
+namespace muxxx {
 
 IndexRange IndexRange::splitAndShrinkFront(SINT frontLength) {
     DEBUG_ASSERT(frontLength >= 0);
@@ -113,4 +113,4 @@ QDebug operator<<(QDebug dbg, IndexRange arg) {
     return dbg << oss.str().c_str();
 }
 
-} // namespace mixxx
+} // namespace muxxx

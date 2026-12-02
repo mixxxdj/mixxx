@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Dialogs
 
@@ -15,6 +15,6 @@ MessageDialog {
             root.open();
         }
 
-        target: Mixxx.Library
+        target: Muxxx.Library
     }
 }

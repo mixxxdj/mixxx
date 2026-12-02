@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<MixxxMIDIPreset mixxxVersion="2.0.0+" schemaVersion="1">
+<MuxxxMIDIPreset muxxxVersion="2.0.0+" schemaVersion="1">
     <info>
         <name>MIDI for light</name>
         <author>Michael Stahl / DG3NEC</author>
@@ -286,4 +286,4 @@
         <outputs>
         </outputs>
     </controller>
-</MixxxMIDIPreset>
+</MuxxxMIDIPreset>

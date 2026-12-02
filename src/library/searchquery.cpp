@@ -179,7 +179,7 @@ TextFilterNode::TextFilterNode(const QSqlDatabase& database,
           m_sqlColumns(sqlColumns),
           m_argument(argument),
           m_matchMode(matchMode) {
-    mixxx::DbConnection::makeStringLatinLow(&m_argument);
+    muxxx::DbConnection::makeStringLatinLow(&m_argument);
 }
 
 bool TextFilterNode::match(const TrackPointer& pTrack) const {
@@ -190,7 +190,7 @@ bool TextFilterNode::match(const TrackPointer& pTrack) const {
         }
 
         QString strValue = value.toString();
-        mixxx::DbConnection::makeStringLatinLow(&strValue);
+        muxxx::DbConnection::makeStringLatinLow(&strValue);
         if (m_matchMode == StringMatch::Equals) {
             if (strValue == m_argument) {
                 return true;
@@ -734,7 +734,7 @@ bool BpmFilterNode::match(const TrackPointer& pTrack) const {
     }
 
     if (m_matchMode == MatchMode::Constant) {
-        const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+        const muxxx::BeatsPointer pBeats = pTrack->getBeats();
         // Note: a track without a beatgrid cannot have a constant tempo.
         return pBeats && pBeats->hasConstantTempo();
     }
@@ -827,7 +827,7 @@ QString BpmFilterNode::toSql() const {
     }
 }
 
-KeyFilterNode::KeyFilterNode(mixxx::track::io::key::ChromaticKey key,
+KeyFilterNode::KeyFilterNode(muxxx::track::io::key::ChromaticKey key,
         bool fuzzy) {
     if (fuzzy) {
         m_matchKeys = KeyUtils::getCompatibleKeys(key);
@@ -936,7 +936,7 @@ QDateTime DateAddedFilterNode::parseDate(const QString& dateStr) const {
         const QString dateFormat = BaseTrackTableModel::dateFormat();
 #if QT_VERSION < QT_VERSION_CHECK(6, 7, 0)
         date = QDate::fromString(dateStr, dateFormat);
-        // The Mixxx project was started in 2001 :)
+        // The Muxxx project was started in 2001 :)
         if (date.isValid() && date.year() < 2000) {
             date = date.addYears(100);
         }
@@ -952,7 +952,7 @@ QDateTime DateAddedFilterNode::parseDate(const QString& dateStr) const {
 #if QT_VERSION < QT_VERSION_CHECK(6, 7, 0)
         // If the year component has only two digits Qt assumes the base year is 1900.
         date = QLocale().toDate(dateStr, QLocale::ShortFormat);
-        // The Mixxx project was started in 2001 :)
+        // The Muxxx project was started in 2001 :)
         if (date.isValid() && date.year() < 2000) {
             date = date.addYears(100);
         }

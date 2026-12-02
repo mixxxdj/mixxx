@@ -1,6 +1,6 @@
 #include "audio/types.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace audio {
 
@@ -31,4 +31,4 @@ QDebug operator<<(QDebug dbg, Bitrate arg) {
 
 } // namespace audio
 
-} // namespace mixxx
+} // namespace muxxx

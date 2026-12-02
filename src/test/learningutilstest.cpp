@@ -5,14 +5,14 @@
 #include "control/controlobject.h"
 #include "controllers/learningutils.h"
 #include "controllers/midi/midiutils.h"
-#include "test/mixxxtest.h"
+#include "test/muxxxtest.h"
 
 std::ostream& operator<<(std::ostream& stream, const MidiInputMapping& mapping) {
     stream << mapping.key.key << static_cast<uint16_t>(mapping.options);
     return stream;
 }
 
-class LearningUtilsTest : public MixxxTest {
+class LearningUtilsTest : public MuxxxTest {
   protected:
     void addMessage(unsigned char status, unsigned char control, unsigned char value) {
         m_messages.append(qMakePair(MidiKey(status, control), value));
@@ -115,7 +115,7 @@ TEST_F(LearningUtilsTest, CC7BitKnob_CenterPointButton_NoteOn) {
     // This style of 7-bit CC knob is found on controllers like the
     // VCI-100. They do not emit a center-point CC message with value 0x40 and
     // instead emit a NOTE_ON (0x7F, 0x00) pair for the center point. This
-    // causes Mixxx to confuse these knobs for buttons and also cause them to
+    // causes Muxxx to confuse these knobs for buttons and also cause them to
     // never truly reach their center point. We map the button to the
     // _set_default control if it exists.
 

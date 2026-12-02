@@ -57,13 +57,13 @@ class AnalyzerThread : public WorkerThread {
 
     static Pointer createInstance(
             int id,
-            mixxx::DbConnectionPoolPtr dbConnectionPool,
+            muxxx::DbConnectionPoolPtr dbConnectionPool,
             UserSettingsPointer pConfig,
             AnalyzerModeFlags modeFlags);
 
     /*private*/ AnalyzerThread(
             int id,
-            mixxx::DbConnectionPoolPtr dbConnectionPool,
+            muxxx::DbConnectionPoolPtr dbConnectionPool,
             UserSettingsPointer pConfig,
             AnalyzerModeFlags modeFlags);
     ~AnalyzerThread() override = default;
@@ -97,7 +97,7 @@ class AnalyzerThread : public WorkerThread {
     /////////////////////////////////////////////////////////////////////////
     // Immutable values and pointers (objects are thread-safe)
     const int m_id;
-    const mixxx::DbConnectionPoolPtr m_dbConnectionPool;
+    const muxxx::DbConnectionPoolPtr m_dbConnectionPool;
     const UserSettingsPointer m_pConfig;
     const AnalyzerModeFlags m_modeFlags;
 
@@ -118,7 +118,7 @@ class AnalyzerThread : public WorkerThread {
 
     std::vector<AnalyzerWithState> m_analyzers;
 
-    mixxx::SampleBuffer m_sampleBuffer;
+    muxxx::SampleBuffer m_sampleBuffer;
 
     std::optional<AnalyzerTrack> m_currentTrack;
 
@@ -132,7 +132,7 @@ class AnalyzerThread : public WorkerThread {
         Cancelled,
     };
     AnalysisResult analyzeAudioSource(
-            const mixxx::AudioSourcePointer& audioSource);
+            const muxxx::AudioSourcePointer& audioSource);
 
     // Blocks the worker thread until a next track becomes available
     TrackPointer receiveNextTrack();

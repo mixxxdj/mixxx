@@ -2,7 +2,7 @@
 
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -345,4 +345,4 @@ void AudioSource::adjustFrameIndexRange(
     m_frameIndexRange = frameIndexRange;
 }
 
-} // namespace mixxx
+} // namespace muxxx

@@ -7,7 +7,7 @@
 
 namespace {
 
-mixxx::Logger kLogger("SeratoMarkers");
+muxxx::Logger kLogger("SeratoMarkers");
 
 // The number of entries are fixed, the "SeratoMarkers_" tag always contains
 // the first 5 cues and 9 loops. Additional cues points can be stored in the
@@ -80,7 +80,7 @@ quint32 serato32fromUint24(quint32 value) {
 }
 } // namespace
 
-namespace mixxx {
+namespace muxxx {
 
 QByteArray SeratoMarkersEntry::dumpID3() const {
     QByteArray data;
@@ -793,4 +793,4 @@ void SeratoMarkers::setCues(const QList<CueInfo>& cueInfos) {
     setEntries(std::move(entries));
 }
 
-} // namespace mixxx
+} // namespace muxxx

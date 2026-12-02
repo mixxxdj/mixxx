@@ -12,11 +12,11 @@
 
 class BiquadFullKillEQEffectGroupState : public EffectState {
   public:
-    BiquadFullKillEQEffectGroupState(const mixxx::EngineParameters& engineParameters);
+    BiquadFullKillEQEffectGroupState(const muxxx::EngineParameters& engineParameters);
     ~BiquadFullKillEQEffectGroupState() override = default;
 
     void setFilters(
-            mixxx::audio::SampleRate sampleRate,
+            muxxx::audio::SampleRate sampleRate,
             double lowFreqCorner,
             double highFreqCorner);
 
@@ -28,10 +28,10 @@ class BiquadFullKillEQEffectGroupState : public EffectState {
     std::unique_ptr<EngineFilterBiquad1HighShelving> m_highKill;
     std::unique_ptr<LVMixEQEffectGroupState<EngineFilterBessel4Low>> m_lvMixIso;
 
-    mixxx::SampleBuffer m_pLowBuf;
-    mixxx::SampleBuffer m_pBandBuf;
-    mixxx::SampleBuffer m_pHighBuf;
-    mixxx::SampleBuffer m_tempBuf;
+    muxxx::SampleBuffer m_pLowBuf;
+    muxxx::SampleBuffer m_pBandBuf;
+    muxxx::SampleBuffer m_pHighBuf;
+    muxxx::SampleBuffer m_tempBuf;
 
     double m_oldLowBoost;
     double m_oldMidBoost;
@@ -49,7 +49,7 @@ class BiquadFullKillEQEffectGroupState : public EffectState {
     SINT m_rampHoldOff;
     SINT m_groupDelay;
 
-    mixxx::audio::SampleRate m_oldSampleRate;
+    muxxx::audio::SampleRate m_oldSampleRate;
 };
 
 class BiquadFullKillEQEffect : public EffectProcessorImpl<BiquadFullKillEQEffectGroupState> {
@@ -67,11 +67,11 @@ class BiquadFullKillEQEffect : public EffectProcessorImpl<BiquadFullKillEQEffect
             BiquadFullKillEQEffectGroupState* pState,
             const CSAMPLE* pInput,
             CSAMPLE* pOutput,
-            const mixxx::EngineParameters& engineParameters,
+            const muxxx::EngineParameters& engineParameters,
             const EffectEnableState enableState,
             const GroupFeatureState& groupFeatureState) override;
 
-    void setFilters(mixxx::audio::SampleRate sampleRate,
+    void setFilters(muxxx::audio::SampleRate sampleRate,
             double lowFreqCorner,
             double highFreqCorner);
 

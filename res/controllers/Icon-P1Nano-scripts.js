@@ -116,7 +116,7 @@ var P1Nano;
         // Don't list hours, chances are most DJ songs aren't that long.
         let out = `${minutes}.${seconds}`;
         if (ext) {
-            // Note that this is *different* from what Mixxx displays (the
+            // Note that this is *different* from what Muxxx displays (the
             // fractional part) because we use '.' as a separator to save space
             // on the display so if we did "00.00.01" (as opposed to "00:00.01")
             // you can't tell that the last part is a fractional part (and not
@@ -198,7 +198,7 @@ var P1Nano;
         }
 
         connect() {
-            // If we're creating the main output vumeter, Mixxx had some bugs
+            // If we're creating the main output vumeter, Muxxx had some bugs
             // were the name of the control got changed. Try both and see which
             // one binds so that we ensure support for both 2.5.0 and 2.5.1 (and
             // hopefully other versions going forward).
@@ -340,7 +340,7 @@ var P1Nano;
                 key: "bpm_tap",
             });
 
-            // Buttons from the custom Mixxx mapping.
+            // Buttons from the custom Muxxx mapping.
             this.introStartBtn = new components.Button({
                 group: "[Channel1]",
                 inKey: "intro_start_activate",

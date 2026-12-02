@@ -1,8 +1,8 @@
-import Mixxx.Controls 1.0 as MixxxControls
+import Muxxx.Controls 1.0 as MuxxxControls
 import QtQuick 2.12
 import "Theme"
 
-MixxxControls.Knob {
+MuxxxControls.Knob {
     id: root
 
     property url backgroundSource: Theme.imgKnob

@@ -19,7 +19,7 @@ FindOnWebLast::FindOnWebLast(QWidget* pParent, UserSettingsPointer pConfig)
 }
 
 void FindOnWebLast::openInBrowser(const QUrl& url) {
-    if (!mixxx::DesktopHelper::openUrl(url)) {
+    if (!muxxx::DesktopHelper::openUrl(url)) {
         qWarning() << "DesktopHelper::openUrl() failed for " << url;
         DEBUG_ASSERT(!"openInBrowser() failed");
     }

@@ -10,7 +10,7 @@
 #include "util/assert.h"
 #include "util/logger.h"
 
-namespace mixxx {
+namespace muxxx {
 
 namespace {
 
@@ -164,4 +164,4 @@ void CoverArtArchiveLinksTask::emitSucceeded(
     emit succeeded(m_albumReleaseId, allUrls);
 }
 
-} // namespace mixxx
+} // namespace muxxx

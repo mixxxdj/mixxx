@@ -44,10 +44,10 @@ class EngineBufferScale : public QObject {
 
     // Set the desired output signal.
     void setSignal(
-            mixxx::audio::SampleRate sampleRate,
-            mixxx::audio::ChannelCount channelCout);
+            muxxx::audio::SampleRate sampleRate,
+            muxxx::audio::ChannelCount channelCout);
 
-    const mixxx::audio::SignalInfo& getOutputSignal() const {
+    const muxxx::audio::SignalInfo& getOutputSignal() const {
         return m_signal;
     }
 
@@ -65,7 +65,7 @@ class EngineBufferScale : public QObject {
             SINT iOutputBufferSize) = 0;
 
   private:
-    mixxx::audio::SignalInfo m_signal;
+    muxxx::audio::SignalInfo m_signal;
 
     virtual void onSignalChanged() = 0;
 

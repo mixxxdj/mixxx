@@ -17,7 +17,7 @@
 
 namespace {
 constexpr const char* kUseRowBackgroundForColorCellProperty =
-        "mixxxColorDelegateUseRowBackgroundForColorCell";
+        "muxxxColorDelegateUseRowBackgroundForColorCell";
 } // namespace
 
 ColorDelegate::ColorDelegate(QTableView* pTableView, int column)
@@ -41,12 +41,12 @@ void ColorDelegate::paintItem(
         QPainter* painter,
         const QStyleOptionViewItem& option,
         const QModelIndex& index) const {
-    const auto color = mixxx::RgbColor::fromQVariant(index.data());
+    const auto color = muxxx::RgbColor::fromQVariant(index.data());
     const bool useRowBackgroundForColorCell =
             m_pTableView->property(kUseRowBackgroundForColorCellProperty).toBool();
 
     if (color && !useRowBackgroundForColorCell) {
-        painter->fillRect(option.rect, mixxx::RgbColor::toQColor(color));
+        painter->fillRect(option.rect, muxxx::RgbColor::toQColor(color));
     } else {
         // Filter out track color that is hidden
         if (option.state & QStyle::State_Selected) {
@@ -79,7 +79,7 @@ void ColorDelegate::cellClicked(const QModelIndex& index) {
 
 void ColorDelegate::showColorPickerMenu(
         const QModelIndex& index,
-        const mixxx::RgbColor::optional_t& color) {
+        const muxxx::RgbColor::optional_t& color) {
     auto* pLibraryTableView = qobject_cast<WLibraryTableView*>(m_pTableView);
     VERIFY_OR_DEBUG_ASSERT(pLibraryTableView) {
         return;
@@ -119,7 +119,7 @@ void ColorDelegate::showColorPickerMenu(
     //         m_pTableView->visualRect(index).bottomLeft()));
 }
 
-void ColorDelegate::slotColorPicked(mixxx::RgbColor::optional_t color) {
+void ColorDelegate::slotColorPicked(muxxx::RgbColor::optional_t color) {
     VERIFY_OR_DEBUG_ASSERT(m_pickedIndex.isValid()) {
         return;
     }

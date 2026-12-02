@@ -1,10 +1,10 @@
 import QtQuick
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 
 Category {
     label: "Broadcast"
 
-    Mixxx.SettingParameter {
+    Muxxx.SettingParameter {
         label: "A yellow square"
 
         Rectangle {

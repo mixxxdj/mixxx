@@ -1,9 +1,9 @@
 // Hercules-DJControl-MIX-scripts.js
 //
 // ****************************************************************************
-// * Mixxx mapping script file for the Hercules DJControl MIX.
+// * Muxxx mapping script file for the Hercules DJControl MIX.
 // * Author: DJ Phatso and Kerrick Staley
-// * Based on Hercules DJControl Starlight mapping released with Mixxx v2.3.0
+// * Based on Hercules DJControl Starlight mapping released with Muxxx v2.3.0
 // *  -Remapped LOOP and SAMPLER section according to DJControl MIX layout
 // *  -Added Master Volume and Headphone Volume
 // *  -Removed superfluous LED configuration (not present on DJControl MIX)
@@ -56,7 +56,7 @@ class DJCMixClass {
         engine.setParameter("[EffectRack1_EffectUnit2]", "mix", 1);
 
         // Ask the controller to send all current knob/slider values over MIDI, which will update
-        // the corresponding GUI controls in MIXXX.
+        // the corresponding GUI controls in MUXXX.
         midi.sendShortMsg(0xB0, 0x7F, 0x7F);
     }
 

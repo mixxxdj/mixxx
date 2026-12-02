@@ -69,7 +69,7 @@ declare namespace controller {
     /**
      * getInputReport receives an InputReport from the HID device on request.
      *
-     * This can be used on startup to initialize the knob positions in Mixxx
+     * This can be used on startup to initialize the knob positions in Muxxx
      * to the physical position of the hardware knobs on the controller.
      * This is an optional command in the HID standard - not all devices support it.
      *

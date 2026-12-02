@@ -1,4 +1,4 @@
-import Mixxx 1.0 as Mixxx
+import Muxxx 1.0 as Muxxx
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Window
@@ -54,7 +54,7 @@ Item {
     signal focusLibrarySearchRequested
 
     function configuredMenuShortcut(command, defaultShortcut, revision) {
-        return Mixxx.Application.menuShortcut(command, defaultShortcut);
+        return Muxxx.Application.menuShortcut(command, defaultShortcut);
     }
 
     Connections {
@@ -62,7 +62,7 @@ Item {
             root.shortcutRevision += 1;
         }
 
-        target: Mixxx.Application
+        target: Muxxx.Application
     }
     Action {
         id: fileLoadDeck1Action
@@ -109,19 +109,19 @@ Item {
     Action {
         id: libraryRescanAction
 
-        enabled: !Mixxx.Library.libraryScanActive
+        enabled: !Muxxx.Library.libraryScanActive
         shortcut: root.configuredMenuShortcut("LibraryMenu_Rescan", "Ctrl+Shift+L", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "&Rescan Library")
 
-        onTriggered: Mixxx.Library.rescanLibrary()
+        onTriggered: Muxxx.Library.rescanLibrary()
     }
     Action {
         id: libraryExportAction
 
-        enabled: Mixxx.Library.enginePrimeExportAvailable
+        enabled: Muxxx.Library.enginePrimeExportAvailable
         text: qsTranslate("WMainMenuBar", "E&xport Library to Engine DJ")
 
-        onTriggered: Mixxx.Library.exportLibrary()
+        onTriggered: Muxxx.Library.exportLibrary()
     }
     Action {
         id: librarySearchCurrentViewAction
@@ -130,7 +130,7 @@ Item {
         text: qsTranslate("WMainMenuBar", "Search in Current View...")
 
         onTriggered: {
-            Mixxx.Library.searchInCurrentView();
+            Muxxx.Library.searchInCurrentView();
             root.focusLibrarySearchRequested();
         }
     }
@@ -141,7 +141,7 @@ Item {
         text: qsTranslate("WMainMenuBar", "Search in Tracks Library...")
 
         onTriggered: {
-            Mixxx.Library.searchInTracksLibrary();
+            Muxxx.Library.searchInTracksLibrary();
             root.focusLibrarySearchRequested();
         }
     }
@@ -151,7 +151,7 @@ Item {
         shortcut: root.configuredMenuShortcut("LibraryMenu_NewPlaylist", "Ctrl+N", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Create &New Playlist")
 
-        onTriggered: Mixxx.Library.createPlaylist()
+        onTriggered: Muxxx.Library.createPlaylist()
     }
     Action {
         id: libraryCreateCrateAction
@@ -159,7 +159,7 @@ Item {
         shortcut: root.configuredMenuShortcut("LibraryMenu_NewCrate", "Ctrl+Shift+N", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Create New &Crate")
 
-        onTriggered: Mixxx.Library.createCrate()
+        onTriggered: Muxxx.Library.createCrate()
     }
     Action {
         id: viewShowMicrophoneAction
@@ -176,7 +176,7 @@ Item {
 
         checkable: true
         checked: showVinylControl.value > 0
-        enabled: Mixxx.Application.vinylControlAvailable
+        enabled: Muxxx.Application.vinylControlAvailable
         shortcut: root.configuredMenuShortcut("ViewMenu_ShowVinylControl", "Ctrl+3", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Show Vinyl Control Section")
 
@@ -226,7 +226,7 @@ Item {
         shortcut: root.configuredMenuShortcut("ViewMenu_ShowAutoDJ", "Ctrl+9", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Show Auto DJ")
 
-        onTriggered: Mixxx.Library.showAutoDJ()
+        onTriggered: Muxxx.Library.showAutoDJ()
     }
     Action {
         id: viewFullScreenAction
@@ -243,7 +243,7 @@ Item {
 
         checkable: true
         checked: vinylDeck1Control.value > 0
-        enabled: Mixxx.Application.vinylControlAvailable
+        enabled: Muxxx.Application.vinylControlAvailable
         shortcut: root.configuredMenuShortcut("OptionsMenu_EnableVinyl1", "Ctrl+T", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Enable Vinyl Control &%1").arg(1)
 
@@ -254,7 +254,7 @@ Item {
 
         checkable: true
         checked: vinylDeck2Control.value > 0
-        enabled: Mixxx.Application.vinylControlAvailable
+        enabled: Muxxx.Application.vinylControlAvailable
         shortcut: root.configuredMenuShortcut("OptionsMenu_EnableVinyl2", "Ctrl+Y", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Enable Vinyl Control &%1").arg(2)
 
@@ -265,7 +265,7 @@ Item {
 
         checkable: true
         checked: vinylDeck3Control.value > 0
-        enabled: Mixxx.Application.vinylControlAvailable && root.numberOfDecks >= 3
+        enabled: Muxxx.Application.vinylControlAvailable && root.numberOfDecks >= 3
         shortcut: root.configuredMenuShortcut("OptionsMenu_EnableVinyl3", "Ctrl+U", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Enable Vinyl Control &%1").arg(3)
 
@@ -276,7 +276,7 @@ Item {
 
         checkable: true
         checked: vinylDeck4Control.value > 0
-        enabled: Mixxx.Application.vinylControlAvailable && root.numberOfDecks >= 4
+        enabled: Muxxx.Application.vinylControlAvailable && root.numberOfDecks >= 4
         shortcut: root.configuredMenuShortcut("OptionsMenu_EnableVinyl4", "Ctrl+I", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Enable Vinyl Control &%1").arg(4)
 
@@ -297,7 +297,7 @@ Item {
 
         checkable: true
         checked: broadcastEnabledControl.value > 0
-        enabled: Mixxx.Application.liveBroadcastingAvailable
+        enabled: Muxxx.Application.liveBroadcastingAvailable
         shortcut: root.configuredMenuShortcut("OptionsMenu_EnableLiveBroadcasting", "Ctrl+L", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Enable Live &Broadcasting")
 
@@ -307,11 +307,11 @@ Item {
         id: optionsEnableKeyboardShortcutsAction
 
         checkable: true
-        checked: Mixxx.Application.keyboardShortcutsEnabled
+        checked: Muxxx.Application.keyboardShortcutsEnabled
         shortcut: root.configuredMenuShortcut("OptionsMenu_EnableShortcuts", "Ctrl+`", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Enable &Keyboard Shortcuts")
 
-        onTriggered: Mixxx.Application.keyboardShortcutsEnabled = !Mixxx.Application.keyboardShortcutsEnabled
+        onTriggered: Muxxx.Application.keyboardShortcutsEnabled = !Muxxx.Application.keyboardShortcutsEnabled
     }
     Action {
         id: optionsPreferencesAction
@@ -319,21 +319,21 @@ Item {
         shortcut: root.configuredMenuShortcut("OptionsMenu_Preferences", root.preferencesDefaultShortcut, root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "&Preferences")
 
-        onTriggered: Mixxx.PreferencesDialog.show()
+        onTriggered: Muxxx.PreferencesDialog.show()
     }
     Action {
         id: developerReloadSkinAction
 
-        enabled: Mixxx.Application.developerMode
+        enabled: Muxxx.Application.developerMode
         shortcut: root.configuredMenuShortcut("OptionsMenu_ReloadSkin", "Ctrl+Shift+R", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "&Reload Skin")
 
-        onTriggered: Mixxx.Application.reloadSkin()
+        onTriggered: Muxxx.Application.reloadSkin()
     }
     Action {
         id: developerToolsAction
 
-        enabled: Mixxx.Application.developerMode
+        enabled: Muxxx.Application.developerMode
         shortcut: root.configuredMenuShortcut("OptionsMenu_DeveloperTools", "Ctrl+Shift+T", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Developer &Tools")
 
@@ -343,34 +343,34 @@ Item {
         id: developerExperimentStatsAction
 
         checkable: true
-        checked: Mixxx.Application.experimentStatsEnabled
-        enabled: Mixxx.Application.developerMode
+        checked: Muxxx.Application.experimentStatsEnabled
+        enabled: Muxxx.Application.developerMode
         shortcut: root.configuredMenuShortcut("OptionsMenu_DeveloperStatsExperiment", "Ctrl+Shift+E", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Stats: &Experiment Bucket")
 
-        onTriggered: Mixxx.Application.setExperimentStatsEnabled(!Mixxx.Application.experimentStatsEnabled)
+        onTriggered: Muxxx.Application.setExperimentStatsEnabled(!Muxxx.Application.experimentStatsEnabled)
     }
     Action {
         id: developerBaseStatsAction
 
         checkable: true
-        checked: Mixxx.Application.baseStatsEnabled
-        enabled: Mixxx.Application.developerMode
+        checked: Muxxx.Application.baseStatsEnabled
+        enabled: Muxxx.Application.developerMode
         shortcut: root.configuredMenuShortcut("OptionsMenu_DeveloperStatsBase", "Ctrl+Shift+B", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Stats: &Base Bucket")
 
-        onTriggered: Mixxx.Application.setBaseStatsEnabled(!Mixxx.Application.baseStatsEnabled)
+        onTriggered: Muxxx.Application.setBaseStatsEnabled(!Muxxx.Application.baseStatsEnabled)
     }
     Action {
         id: developerDebuggerAction
 
         checkable: true
-        checked: Mixxx.Application.debuggerEnabled
-        enabled: Mixxx.Application.developerMode
+        checked: Muxxx.Application.debuggerEnabled
+        enabled: Muxxx.Application.developerMode
         shortcut: root.configuredMenuShortcut("DeveloperMenu_EnableDebugger", "Ctrl+Shift+D", root.shortcutRevision)
         text: qsTranslate("WMainMenuBar", "Deb&ugger Enabled")
 
-        onTriggered: Mixxx.Application.debuggerEnabled = !Mixxx.Application.debuggerEnabled
+        onTriggered: Muxxx.Application.debuggerEnabled = !Muxxx.Application.debuggerEnabled
     }
     Action {
         id: helpCommunitySupportAction
@@ -382,16 +382,16 @@ Item {
     Action {
         id: helpUserManualAction
 
-        text: qsTranslate("WMainMenuBar", "&User Manual") + (Mixxx.Application.userManualExternal ? root.externalLinkSuffix : "")
+        text: qsTranslate("WMainMenuBar", "&User Manual") + (Muxxx.Application.userManualExternal ? root.externalLinkSuffix : "")
 
-        onTriggered: Qt.openUrlExternally(Mixxx.Application.userManualUrl)
+        onTriggered: Qt.openUrlExternally(Muxxx.Application.userManualUrl)
     }
     Action {
         id: helpKeyboardShortcutsAction
 
-        text: qsTranslate("WMainMenuBar", "&Keyboard Shortcuts") + (Mixxx.Application.keyboardShortcutsExternal ? root.externalLinkSuffix : "")
+        text: qsTranslate("WMainMenuBar", "&Keyboard Shortcuts") + (Muxxx.Application.keyboardShortcutsExternal ? root.externalLinkSuffix : "")
 
-        onTriggered: Qt.openUrlExternally(Mixxx.Application.keyboardShortcutsUrl)
+        onTriggered: Qt.openUrlExternally(Muxxx.Application.keyboardShortcutsUrl)
     }
     Action {
         id: helpSettingsDirectoryAction
@@ -400,7 +400,7 @@ Item {
         // macOS from treating this action as the application Preferences action.
         text: "\u200c" + qsTranslate("WMainMenuBar", "&Settings directory")
 
-        onTriggered: Qt.openUrlExternally(Mixxx.Application.settingsDirectoryUrl)
+        onTriggered: Qt.openUrlExternally(Muxxx.Application.settingsDirectoryUrl)
     }
     Action {
         id: helpTranslateAction
@@ -416,73 +416,73 @@ Item {
 
         onTriggered: root.commands.showAbout()
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showMicrophonesControl
 
         group: "[Skin]"
         key: "show_microphones"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showVinylControl
 
         group: "[Skin]"
         key: "show_vinylcontrol"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showPreviewDecksControl
 
         group: "[Skin]"
         key: "show_preview_decks"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showLibraryCoverArtControl
 
         group: "[Skin]"
         key: "show_library_coverart"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: showMaximizedLibraryControl
 
         group: "[Skin]"
         key: "show_maximized_library"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: vinylDeck1Control
 
         group: "[Channel1]"
         key: "vinylcontrol_enabled"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: vinylDeck2Control
 
         group: "[Channel2]"
         key: "vinylcontrol_enabled"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: vinylDeck3Control
 
         group: "[Channel3]"
         key: "vinylcontrol_enabled"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: vinylDeck4Control
 
         group: "[Channel4]"
         key: "vinylcontrol_enabled"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: recordingStatusControl
 
         group: "[Recording]"
         key: "status"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: recordingToggleControl
 
         group: "[Recording]"
         key: "toggle_recording"
     }
-    Mixxx.ControlProxy {
+    Muxxx.ControlProxy {
         id: broadcastEnabledControl
 
         group: "[Shoutcast]"
