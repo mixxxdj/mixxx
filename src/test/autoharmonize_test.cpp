@@ -1074,3 +1074,43 @@ TEST_F(MixxxTest, ExactKeyPreferenceIsOnDecksPage) {
     EXPECT_FALSE(pExact->isChecked());
     EXPECT_FALSE(config()->getValue<bool>(kExactKeyMatchConfigKey, true));
 }
+
+TEST_F(AutoHarmonizeManualLoadTest, LatchedFollowerIgnoresRateAndKeylock) {
+    const OtherDeckKey other = publishOtherDeckKey(m_sGroup2, 0.0);
+    ASSERT_NE(mixxx::track::io::key::INVALID, other.key);
+    ControlObject::set(ConfigKey(m_sGroup2, "keylock"), 0.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_key"), 1.0);
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup2, "sync_key_leader")));
+
+    ControlObject::set(ConfigKey(m_sGroup1, "file_key"),
+            KeyUtils::keyToNumericValue(kLoadedKey));
+    ControlObject::set(ConfigKey(m_sGroup1, "keylock"), 0.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "sync_key"), 1.0);
+    const ConfigKey followerPitch(m_sGroup1, "pitch");
+    const double matchedPitch = ControlObject::get(followerPitch);
+    const double matchedKey = ControlObject::get(ConfigKey(m_sGroup1, "key"));
+    EXPECT_DOUBLE_EQ(0.0, ControlObject::get(ConfigKey(m_sGroup1, "sync_key_leader")));
+
+    // The follower's own rate slider does not leave the leader's key.
+    ControlObject::set(ConfigKey(m_sGroup1, "rate_ratio"),
+            KeyUtils::semitoneChangeToPowerOf2(1.0));
+    EXPECT_DOUBLE_EQ(matchedPitch, ControlObject::get(followerPitch));
+    EXPECT_DOUBLE_EQ(matchedKey, ControlObject::get(ConfigKey(m_sGroup1, "key")));
+
+    // Keylock does not reset that matched key either.
+    ControlObject::set(ConfigKey(m_sGroup1, "keylock"), 1.0);
+    EXPECT_DOUBLE_EQ(matchedPitch, ControlObject::get(followerPitch));
+    EXPECT_DOUBLE_EQ(matchedKey, ControlObject::get(ConfigKey(m_sGroup1, "key")));
+    ControlObject::set(ConfigKey(m_sGroup1, "keylock"), 0.0);
+
+    const double leaderKeyBefore = ControlObject::get(ConfigKey(m_sGroup2, "key"));
+    ControlObject::set(ConfigKey(m_sGroup2, "rate_ratio"),
+            KeyUtils::semitoneChangeToPowerOf2(2.0));
+    const double leaderKey = ControlObject::get(ConfigKey(m_sGroup2, "key"));
+    const double leaderDistance =
+            ControlObject::get(ConfigKey(m_sGroup2, "visual_key_distance"));
+    ASSERT_NE(leaderKeyBefore, leaderKey);
+    const double expected = compatibleOffset(
+            kLoadedKey, KeyUtils::keyFromNumericValue(leaderKey), leaderDistance);
+    EXPECT_DOUBLE_EQ(storedMatchKeyPitch(expected), ControlObject::get(followerPitch));
+}
