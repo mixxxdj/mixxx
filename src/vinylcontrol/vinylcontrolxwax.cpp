@@ -45,9 +45,9 @@ VinylControlXwax::VinylControlXwax(UserSettingsPointer pConfig, const QString& g
           m_iPosition(-1),
           m_bAtRecordEnd(false),
           m_bForceResync(false),
-          m_bAutoRelToAbsEnabled(m_pConfig->getValue<bool>(
+          m_autoRelToAbsEnabled(m_pConfig->getValue<bool>(
                   ConfigKey(VINYL_PREF_KEY, "auto_rel_to_abs_needle_drop"), false)),
-          m_bHavePreviousVinylPosition(false),
+          m_hasPreviousVinylPosition(false),
           m_expectedVinylPosition(0.0),
           m_iVCMode(static_cast<int>(m_pMode->get())),
           m_iOldVCMode(MIXXX_VCMODE_ABSOLUTE),
@@ -298,7 +298,7 @@ void VinylControlXwax::analyzeSamples(
 
     //are we even playing and enabled at all?
     if (!m_bIsEnabled) {
-        m_bHavePreviousVinylPosition = false;
+        m_hasPreviousVinylPosition = false;
         return;
     }
 
@@ -359,35 +359,34 @@ void VinylControlXwax::analyzeSamples(
         }
     }
 
-    if (m_bAutoRelToAbsEnabled && trackLoadRequested &&
-            m_iVCMode == MIXXX_VCMODE_RELATIVE) {
-        switchToAbsoluteMode();
-    }
+    if (m_autoRelToAbsEnabled && m_iVCMode == MIXXX_VCMODE_RELATIVE) {
+        if (trackLoadRequested) {
+            switchToAbsoluteMode();
+        } else if (bHaveSignal) {
+            // Predict physical vinyl movement during timecode dropouts without
+            // using the track position, which can jump when a loop wraps.
+            if (m_hasPreviousVinylPosition) {
+                m_expectedVinylPosition += dVinylPitch * nFrames * timecoder.dt;
+            }
+            if (m_iPosition != -1) {
+                const bool needleDropDetected = m_hasPreviousVinylPosition &&
+                        std::fabs(m_dVinylPosition - m_expectedVinylPosition) >=
+                                kNeedleDropThresholdSeconds;
+                m_expectedVinylPosition = m_dVinylPosition;
+                m_hasPreviousVinylPosition = true;
 
-    if (m_bAutoRelToAbsEnabled && m_iVCMode == MIXXX_VCMODE_RELATIVE) {
-        // Predict physical vinyl movement during timecode dropouts without
-        // using the track position, which can jump when a loop wraps.
-        if (m_bHavePreviousVinylPosition && bHaveSignal) {
-            m_expectedVinylPosition += dVinylPitch * nFrames * timecoder.dt;
-        }
-        if (bHaveSignal && m_iPosition != -1) {
-            const bool needleDropDetected = m_bHavePreviousVinylPosition &&
-                    std::fabs(m_dVinylPosition - m_expectedVinylPosition) >=
-                            kNeedleDropThresholdSeconds;
-            m_expectedVinylPosition = m_dVinylPosition;
-            m_bHavePreviousVinylPosition = true;
-
-            if (needleDropDetected && m_fTimecodeQuality >= 0.5f &&
-                    !m_bAtRecordEnd &&
-                    m_iPosition <= static_cast<int>(m_uiSafeZone) &&
-                    !scratching->toBool() && !reverseButton->toBool() &&
-                    cueing->get() == MIXXX_RELATIVE_CUE_OFF) {
-                switchToAbsoluteMode();
+                if (needleDropDetected && m_fTimecodeQuality >= 0.5f &&
+                        !m_bAtRecordEnd &&
+                        m_iPosition <= static_cast<int>(m_uiSafeZone) &&
+                        !scratching->toBool() && !reverseButton->toBool() &&
+                        cueing->get() == MIXXX_RELATIVE_CUE_OFF) {
+                    switchToAbsoluteMode();
+                }
             }
         }
     } else {
         // Arm the detector with a fresh position when entering relative mode.
-        m_bHavePreviousVinylPosition = false;
+        m_hasPreviousVinylPosition = false;
     }
 
     //if looping has been enabled, don't allow absolute mode
@@ -714,7 +713,7 @@ void VinylControlXwax::switchToAbsoluteMode() {
     m_iVCMode = MIXXX_VCMODE_ABSOLUTE;
     m_pMode->set(static_cast<double>(m_iVCMode));
     m_bForceResync = true;
-    m_bHavePreviousVinylPosition = false;
+    m_hasPreviousVinylPosition = false;
 }
 
 // Synchronize Mixxx's position to the position of the timecoded vinyl.

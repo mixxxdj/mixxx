@@ -85,9 +85,9 @@ class VinylControlXwax : public VinylControl {
     bool m_bForceResync;
 
     // Whether automatic needle-drop switching is enabled in preferences.
-    bool m_bAutoRelToAbsEnabled;
+    bool m_autoRelToAbsEnabled;
     // Whether the detector has acquired a valid physical timecode position.
-    bool m_bHavePreviousVinylPosition;
+    bool m_hasPreviousVinylPosition;
     // Expected physical vinyl position in seconds, independent of track seeks.
     double m_expectedVinylPosition;
 
