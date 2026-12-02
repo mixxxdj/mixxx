@@ -58,7 +58,8 @@ class SyncControl : public EngineControl, public Syncable {
     // The local bpm is the base bpm of the track around the current position.
     // For beatmap tracks, this can change with every beat.
     void setLocalBpm(mixxx::Bpm localBpm);
-    void updateAudible();
+    // True when this deck's main-mix audibility changed.
+    bool updateAudible();
 
     // Must never result in a call to
     // SyncableListener::notifyBeatDistanceChanged or signal loops could occur.

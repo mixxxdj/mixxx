@@ -453,6 +453,14 @@ void SyncControl::slotControlPlay(double play) {
         kLogger.trace() << "slotControlPlay" << getGroup() << getSyncMode() << play;
     }
     m_pEngineSync->notifyPlayingAudible(this, play > 0.0 && m_audible);
+    // The beat leader re-picks here. The key crown uses the same play edge.
+    // The match is queued, so it does not run on the engine thread.
+    if (m_pChannel != nullptr && m_pChannel->isPrimaryDeck()) {
+        EngineBuffer* pBuffer = m_pChannel->getEngineBuffer();
+        if (pBuffer != nullptr) {
+            pBuffer->queueKeyLeaderHandoff();
+        }
+    }
 }
 
 void SyncControl::slotVinylControlChanged(double enabled) {
@@ -553,7 +561,7 @@ void SyncControl::setLocalBpm(mixxx::Bpm localBpm) {
     }
 }
 
-void SyncControl::updateAudible() {
+bool SyncControl::updateAudible() {
     int channelIndex = m_pChannel->getChannelIndex();
     if (channelIndex >= 0) {
         CSAMPLE_GAIN gain = getEngineMixer()->getMainGain(channelIndex);
@@ -561,8 +569,10 @@ void SyncControl::updateAudible() {
         if (static_cast<bool>(m_audible) != newAudible) {
             m_audible = newAudible;
             m_pEngineSync->notifyPlayingAudible(this, m_pPlayButton->toBool() && m_audible);
+            return true;
         }
     }
+    return false;
 }
 
 void SyncControl::slotRateChanged() {
