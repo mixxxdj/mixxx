@@ -94,6 +94,7 @@ EngineBuffer::EngineBuffer(const QString& group,
           m_iEnableSyncQueued(SYNC_REQUEST_NONE),
           m_iSyncModeQueued(static_cast<int>(SyncMode::Invalid)),
           m_bPlayAfterLoading(false),
+          m_bPpreSlipPlay(false),
           m_channelCount(mixxx::kEngineChannelOutputCount),
           m_pCrossfadeBuffer(SampleUtil::alloc(
                   kMaxEngineFrames * mixxx::kMaxEngineChannelInputCount)),
@@ -588,6 +589,7 @@ void EngineBuffer::slotTrackLoaded(TrackPointer pTrack,
     m_slipPos = mixxx::audio::kStartFramePos;
     m_dSlipRate = 0;
     m_slipModeState = SlipModeState::Disabled;
+    m_bPpreSlipPlay = false;
 
     m_pReplayGain->set(pTrack->getReplayGain().getRatio());
 
@@ -1278,17 +1280,30 @@ void EngineBuffer::process(CSAMPLE* pOutput, const std::size_t bufferSize) {
 }
 
 void EngineBuffer::processSlip(std::size_t bufferSize) {
-    // Do a single read from m_bSlipEnabled so we don't run in to race conditions.
+    // Do a single read from `slip_enabled` so we don't run into race conditions.
     bool enabled = m_pSlipButton->toBool();
     if (enabled != m_bSlipEnabledProcessing) {
         m_bSlipEnabledProcessing = enabled;
         if (enabled) {
             m_slipPos = m_playPos;
             m_dSlipRate = m_rate_old;
+            // Store initial Play state, see else branch for disabling
+            m_bPpreSlipPlay = m_playButton->toBool();
         } else {
             // TODO(owen) assuming that looping will get canceled properly
             seekExact(m_slipPos.toNearestFrameBoundary());
             m_slipPos = mixxx::audio::kStartFramePos;
+            if (m_bPpreSlipPlay && !m_playButton->toBool()) {
+                // Play was On when slip was enabled, slip position has been advancing
+                // while slip was enabled (reflected by slip waveform) and Play has
+                // been set 0.
+                // Re-activate Play to continue playing from slip position.
+                // If slip position already reached the track end this
+                // does nothing.
+                m_bPpreSlipPlay = false;
+                m_playButton->setAndConfirm(1.0);
+                updateIndicatorsAndModifyPlay(true, false);
+            }
         }
     }
 
