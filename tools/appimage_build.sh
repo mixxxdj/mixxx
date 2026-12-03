@@ -198,7 +198,8 @@ if [ "${MIXXX_APPIMAGE_IN_CONTAINER:-0}" = "1" ]; then
     APPIMAGE_PATH="${APPIMAGE}" ctest --no-tests=error -R '^appimage_smoke$' --output-on-failure
     group_end
 
-    echo "AppImage: ${APPIMAGE}"
+    # The wrapper prints the path on the host, where the artifact is usable.
+    echo "AppImage (in container): ${APPIMAGE}"
     exit 0
 fi
 
@@ -384,4 +385,21 @@ if [ "${MODE}" = shell ]; then
     docker run -it "${run_flags[@]}" "${IMAGE}" bash /src/tools/appimage_build.sh
 else
     docker run -i "${run_flags[@]}" "${IMAGE}" bash /src/tools/appimage_build.sh
+
+    # The container only knows its /build mount; report the artifact path in
+    # the host's filesystem, along with an explicit success message.
+    APPIMAGE=
+    for candidate in "${BUILD_DIR}"/*.AppImage; do
+        [ -e "${candidate}" ] || continue
+        if [ -z "${APPIMAGE}" ] || [ "${candidate}" -nt "${APPIMAGE}" ]; then
+            APPIMAGE=${candidate}
+        fi
+    done
+    if [ -z "${APPIMAGE}" ]; then
+        echo "ERROR: the build finished, but no AppImage was found in ${BUILD_DIR}" >&2
+        exit 1
+    fi
+    echo
+    echo "AppImage: ${APPIMAGE}"
+    echo "AppImage build succeeded."
 fi
