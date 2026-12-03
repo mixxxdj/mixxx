@@ -36,16 +36,12 @@ class BpmControl : public EngineControl {
     // further adjusted if bpmcontrol discovers that the tracks have fallen
     // out of sync.
     double calcSyncedRate(double userTweak);
-    // Get the phase offset from the specified position.
-    mixxx::audio::FramePos getNearestPositionInPhase(
-            mixxx::audio::FramePos thisPosition,
-            bool respectLoops,
-            bool playing);
+    /// Returns the position this deck has to be at to be in phase with its
+    /// sync target, including the user offsets. Does not take loops into
+    /// account.
     mixxx::audio::FramePos getBeatMatchPosition(
             mixxx::audio::FramePos thisPosition,
-            bool respectLoops,
             bool playing);
-    double getPhaseOffset(mixxx::audio::FramePos thisPosition);
     /// getBeatDistance is adjusted to include the user offset so it's
     /// transparent to other decks.
     double getBeatDistance(mixxx::audio::FramePos thisPosition) const;
@@ -118,6 +114,14 @@ class BpmControl : public EngineControl {
     void slotBeatsUndoAdjustment(double value);
 
   private:
+    // A beatgrid that beats_translate_match_alignment is setting, together
+    // with the user offset that goes with it.
+    struct PendingMatchAlignment {
+        // Null while no alignment is in progress.
+        const mixxx::Beats* pBeats = nullptr;
+        double userOffset = 0.0;
+    };
+
     SyncMode getSyncMode() const {
         return syncModeFromDouble(m_pSyncMode.get());
     }
@@ -125,6 +129,17 @@ class BpmControl : public EngineControl {
         return toSynchronized(getSyncMode());
     }
     double calcSyncAdjustment(bool userTweakingSync);
+    /// Returns the position this deck has to be at to be in phase with
+    /// `pOtherEngineBuffer` (the sync target, may be null), or `thisPosition`
+    /// if that cannot be determined. If `playing` is set and the sync target
+    /// is stopped or missing, this deck keeps its own phase instead. With
+    /// `applyUserOffsets == false`, the phase is that of the raw beatgrids,
+    /// ignoring the user offsets of both decks.
+    mixxx::audio::FramePos calcBeatMatchPosition(
+            const EngineBuffer* pOtherEngineBuffer,
+            mixxx::audio::FramePos thisPosition,
+            bool playing,
+            bool applyUserOffsets);
     void adjustBeatsBpm(double deltaBpm);
     void slotScaleBpm(mixxx::Beats::BpmScale bpmScale);
 
@@ -183,6 +198,14 @@ class BpmControl : public EngineControl {
     // to bring it in sync with the other decks. This value is added to the reported beat
     // distance to get the virtual beat distance used for sync.
     ControlValueAtomic<double> m_dUserOffset;
+    // Handoff from slotBeatsTranslateMatchAlignment() to trackBeatsUpdated(),
+    // which Track::trySetBeats() calls on the same thread. It bypasses the
+    // generic reaction to a beatgrid change, which resets the user offset;
+    // applying the beatgrid and the user offset together on the engine thread
+    // would make it unnecessary. The engine thread does not read it. It is
+    // atomic because trackBeatsUpdated() also runs on other threads, e.g. on
+    // track load.
+    ControlValueAtomic<PendingMatchAlignment> m_pendingMatchAlignment;
     QAtomicInt m_resetSyncAdjustment;
     PollingControlProxy m_pSyncMode;
 
