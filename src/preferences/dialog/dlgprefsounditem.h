@@ -25,8 +25,10 @@ class DlgPrefSoundItem : public QWidget, public Ui::DlgPrefSoundItem {
     bool isInput() {
         return m_isInput;
     }
-    const SoundDeviceId getDeviceId() {
-        return deviceComboBox->itemData(deviceComboBox->currentIndex()).value<SoundDeviceId>();
+    SoundDeviceId getDeviceId() const {
+        // Use a named variable to work around false positive -Warray-bounds QTBUG-135623
+        QVariant vSoundDeviceId = deviceComboBox->currentData();
+        return vSoundDeviceId.value<SoundDeviceId>();
     }
     int getChannelIndex() {
         return channelComboBox->currentIndex();

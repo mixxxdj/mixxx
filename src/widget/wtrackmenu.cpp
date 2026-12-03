@@ -98,6 +98,12 @@ void storeActionTextAndScaleInProperties(QAction* pAction, const double scale) {
     pAction->setProperty(kBpmScaleProperty, QVariant(scale));
 }
 
+int getRatingAt(const QModelIndex& idx, int column) {
+    // Use a named variable to work around false positive -Warray-bounds QTBUG-135623
+    QVariant vStarRating = idx.sibling(idx.row(), column).data();
+    return vStarRating.value<StarRating>().starCount();
+}
+
 } // namespace
 
 bool WTrackMenu::s_showPurgeSuccessPopup = true;
@@ -823,20 +829,11 @@ int WTrackMenu::getCommonTrackRating() const {
     }
     int commonRating = 0;
     if (m_pTrackModel) {
-        const int column =
-                m_pTrackModel->fieldIndex(LIBRARYTABLE_RATING);
-        commonRating = m_trackIndexList.first()
-                               .sibling(m_trackIndexList.first().row(), column)
-                               .data()
-                               .value<StarRating>()
-                               .starCount();
-        for (const auto& trackIndex : m_trackIndexList) {
-            const auto otherRating =
-                    trackIndex.sibling(trackIndex.row(), column)
-                            .data()
-                            .value<StarRating>()
-                            .starCount();
-            if (commonRating != otherRating) {
+        const int column = m_pTrackModel->fieldIndex(LIBRARYTABLE_RATING);
+        auto it = m_trackIndexList.cbegin();
+        commonRating = getRatingAt(*it, column);
+        while (++it != m_trackIndexList.cend()) {
+            if (commonRating != getRatingAt(*it, column)) {
                 // Multiple, different ratings
                 return 0;
             }

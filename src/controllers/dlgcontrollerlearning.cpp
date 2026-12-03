@@ -538,8 +538,9 @@ void DlgControllerLearning::controlClicked(const ConfigKey& controlKey) {
 }
 
 void DlgControllerLearning::comboboxIndexChanged(int index) {
-    ConfigKey control =
-            comboBoxChosenControl->itemData(index).value<ConfigKey>();
+    // Use a named variable to work around false positive -Warray-bounds QTBUG-135623
+    QVariant vControl = comboBoxChosenControl->itemData(index);
+    ConfigKey control = vControl.value<ConfigKey>();
     if (!control.isValid()) {
         labelDescription->setText(tr(""));
         pushButtonStartLearn->setDisabled(true);

@@ -491,11 +491,8 @@ if(MIXXX_APPIMAGE OR CPACK_GENERATOR MATCHES "AppImage")
   # The AppImage is an AppDir under /usr; the packaging expects this layout.
   set(CMAKE_INSTALL_PREFIX /usr CACHE PATH "Install path prefix" FORCE)
   set(CMAKE_INSTALL_LIBDIR lib CACHE STRING "Directory for libraries" FORCE)
-  # GCC 12 emits a Qt QVariant -Warray-bounds false positive; keep the warning
-  # for everything else. See #14714 and QTBUG-135623.
-  string(APPEND CMAKE_CXX_FLAGS " -Wno-array-bounds")
-  # RelWithDebInfo adds -g by default; the release AppImage does not need the
-  # debug info and it makes the artifact much larger.
+  # RelWithDebInfo adds -g by default. CPack strips the packaged files, so the
+  # debug info only grows the build directory and the compiler cache.
   set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O2 -DNDEBUG")
   # A bundled shared library may reference a symbol that the host's system
   # libraries do not provide at link time; the AppImage ships its own copy,
