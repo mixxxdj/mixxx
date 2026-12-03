@@ -1,14 +1,9 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow
 name: Release
 
+# Disabled for now: releases are handled by muxxx-release.yml.
+# The automatic push/tag triggers were removed, this workflow only runs manually.
 on:
-  push:
-    branches:
-      - main
-      - "[0-9].[0-9]"
-    tags:
-      - "[0-9].[0-9].[0-9]"
-      - "[0-9].[0-9]-*"
   workflow_dispatch:
 
 # Global allowed scopes for all actions
