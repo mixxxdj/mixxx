@@ -1,3 +1,4 @@
+[![Muxxx Release](https://github.com/SerafinoBarwinski/muxxx/actions/workflows/muxxx-release.yml/badge.svg)](https://github.com/SerafinoBarwinski/muxxx/actions/workflows/muxxx-release.yml)
 # Muxxx
 [Muxxx] is a community fork of the well-known [Mixxx](https://mixxx.org/) DJ software.
 
