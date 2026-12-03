@@ -38,17 +38,17 @@ guidelines, and how to open a pull request.
 
 ## Documentation
 
-For help using Muxxx or Muxxx, there are a variety of options:
+For help using Muxxx or Mixxx, there are a variety of options:
 
-- [Muxxx manual][manual]
-- [Muxxx wiki][wiki]
-- [Hardware Compatibility]
-- [Creating Skins]
+- [Muxxx manual][to be added]
+- [Muxxx wiki][to be added]
+- Hardware Compatibility: Same as Mixxx
+- [Creating Skins][to be added]
 
 ## License
 
-Muxxx & Muxxx is released under the GPLv2. See the LICENSE file for a full copy of the
+Muxxx & Mixxx is released under the GPLv2. See the LICENSE file for a full copy of the
 license.
 
-[issues]: https://github.com/serafinobarwinski/mixxx/issues
-[fileabug]: https://github.com/serafinobarwinski/mixxx/issues/new/choose
+[issues]: https://github.com/serafinobarwinski/muxxx/issues
+[fileabug]: https://github.com/serafinobarwinski/muxxx/issues/new/choose
