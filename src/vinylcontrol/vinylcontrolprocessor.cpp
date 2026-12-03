@@ -78,6 +78,16 @@ void VinylControlProcessor::requestReloadConfig() {
     m_samplesAvailableSignal.wakeAll();
 }
 
+void VinylControlProcessor::notifyTrackLoaded(int index) {
+    if (index < 0 || index >= kMaximumVinylControlInputs) {
+        return;
+    }
+    const auto locker = lockMutex(&m_processorsLock);
+    if (m_processors.at(index)) {
+        m_trackLoadPending[index] = true;
+    }
+}
+
 void VinylControlProcessor::run() {
     unsigned static id = 0; // the id of this thread, for debugging purposes
     // FIXME copypasta (should factor this out somehow), -kousu 2/2009
@@ -102,10 +112,15 @@ void VinylControlProcessor::run() {
         for (int i = 0; i < kMaximumVinylControlInputs; ++i) {
             auto locker = QMutexLocker(&m_processorsLock);
             VinylControl* pProcessor = m_processors[i];
-            locker.unlock();
             FIFO<CSAMPLE>* pSamplePipe = m_samplePipes[i];
+            const bool haveSamples = pSamplePipe->readAvailable() > 0;
+            const bool trackLoadRequested = haveSamples && m_trackLoadPending[i];
+            if (haveSamples) {
+                m_trackLoadPending[i] = false;
+            }
+            locker.unlock();
 
-            if (pSamplePipe->readAvailable() > 0) {
+            if (haveSamples) {
                 int samplesRead = pSamplePipe->read(m_pWorkBuffer, MAX_BUFFER_LEN);
 
                 if (samplesRead % 2 != 0) {
@@ -115,7 +130,7 @@ void VinylControlProcessor::run() {
                 int framesRead = samplesRead / 2;
 
                 if (pProcessor) {
-                    pProcessor->analyzeSamples(m_pWorkBuffer, framesRead);
+                    pProcessor->analyzeSamples(m_pWorkBuffer, framesRead, trackLoadRequested);
                 } else {
                     // Samples are being written to a non-existent processor. Warning?
                     qWarning() << "Samples written to non-existent VinylControl processor:" << i;
@@ -161,6 +176,7 @@ void VinylControlProcessor::reloadConfig() {
         VinylControl *pNew = new VinylControlXwax(
             m_pConfig, kVCGroup.arg(i + 1));
         m_processors.replace(i, pNew);
+        m_trackLoadPending[i] = false;
         locker.unlock();
         // Delete outside of the critical section to avoid deadlocks.
         delete pCurrent;
@@ -186,6 +202,7 @@ void VinylControlProcessor::onInputConfigured(const AudioInput& input) {
     auto locker = QMutexLocker(&m_processorsLock);
     VinylControl* pCurrent = m_processors.at(index);
     m_processors.replace(index, pNew);
+    m_trackLoadPending[index] = false;
     locker.unlock();
     // Delete outside of the critical section to avoid deadlocks.
     delete pCurrent;
@@ -208,6 +225,7 @@ void VinylControlProcessor::onInputUnconfigured(const AudioInput& input) {
     auto locker = QMutexLocker(&m_processorsLock);
     VinylControl* pVC = m_processors.at(index);
     m_processors.replace(index, nullptr);
+    m_trackLoadPending[index] = false;
     locker.unlock();
     // Delete outside of the critical section to avoid deadlocks.
     delete pVC;
