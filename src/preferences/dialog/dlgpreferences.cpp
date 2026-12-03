@@ -17,6 +17,7 @@
 #include "library/trackcollectionmanager.h"
 #include "moc_dlgpreferences.cpp"
 #include "preferences/dialog/dlgpreflibrary.h"
+#include "preferences/dialog/dlgprefrestapi.h"
 #include "preferences/dialog/dlgprefsound.h"
 #include "util/color/color.h"
 #include "util/desktophelper.h"
@@ -211,6 +212,21 @@ DlgPreferences::DlgPreferences(
                           new QTreeWidgetItem(contentsTreeWidget, QTreeWidgetItem::Type)),
             tr("Auto DJ"),
             "ic_preferences_autodj.svg");
+
+    QTreeWidgetItem* pIntegrationsRoot =
+            new QTreeWidgetItem(contentsTreeWidget, QTreeWidgetItem::Type);
+    pIntegrationsRoot->setText(0, tr("Integrations"));
+    pIntegrationsRoot->setIcon(0, QIcon(m_iconsPath.filePath("ic_preferences_bulk.svg")));
+    pIntegrationsRoot->setFlags(Qt::ItemIsEnabled);
+
+    QTreeWidgetItem* pRestApiItem =
+            new QTreeWidgetItem(pIntegrationsRoot, QTreeWidgetItem::Type);
+    addPageWidget(PreferencesPage(
+                          new DlgPrefRestApi(this, m_pConfig),
+                          pRestApiItem),
+            tr("REST API"),
+            "ic_preferences_bulk.svg");
+    contentsTreeWidget->expandItem(pIntegrationsRoot);
 
 #ifdef __BROADCAST__
     addPageWidget(PreferencesPage(

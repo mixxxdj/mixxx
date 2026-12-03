@@ -1,0 +1,25 @@
+{
+    // See https://go.microsoft.com/fwlink/?LinkId=733558
+    // for the documentation about the tasks.json format
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build AppImage for x64",
+            "type": "shell",
+            "command": "bash -lc 'source \"$PWD/tools/appimage_buildenv.sh\" setup && cmake -S \"$PWD\" -B \"$PWD/build-appimage-x64\" -DCMAKE_TOOLCHAIN_FILE=\"$MUXXX_VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake\" -DCPACK_GENERATOR=AppImage -DCMAKE_BUILD_TYPE=Release && cmake --build \"$PWD/build-appimage-x64\" --parallel && cd \"$PWD/build-appimage-x64\" && cpack -G AppImage'",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            }
+        }
+    ]
+}
