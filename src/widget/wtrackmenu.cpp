@@ -99,7 +99,10 @@ void storeActionTextAndScaleInProperties(QAction* pAction, const double scale) {
 }
 
 int getRatingAt(const QModelIndex& idx, int column) {
-    // Use a named variable to work around false positive -Warray-bounds QTBUG-135623
+    // Work around a false-positive -Warray-bounds in QVariant's rvalue
+    // cast (QTBUG-135623). Seen with Qt 6.8.3/6.8.4; fixed upstream in
+    // 6.8.5, 6.9.3 and 6.10 (qtbase a0403996). Remove this once the
+    // buildenv uses a fixed Qt.
     QVariant vStarRating = idx.sibling(idx.row(), column).data();
     return vStarRating.value<StarRating>().starCount();
 }
