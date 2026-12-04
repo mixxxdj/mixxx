@@ -275,6 +275,19 @@ bool PlaylistDAO::deletePlaylists(const QStringList& idStringList) {
         return false;
     }
 
+    QSet<int> deletedIds;
+    for (const auto& id : idStringList) {
+        deletedIds.insert(id.toInt());
+    }
+    for (auto it = m_playlistsTrackIsIn.constBegin();
+            it != m_playlistsTrackIsIn.constEnd();) {
+        if (deletedIds.contains(it.value())) {
+            it = constErase(&m_playlistsTrackIsIn, it);
+        } else {
+            ++it;
+        }
+    }
+
     emit deleted(kInvalidPlaylistId);
     return true;
 }
@@ -489,6 +502,20 @@ bool PlaylistDAO::removeTracksFromPlaylist(int playlistId, int startIndex) {
     ScopedTransaction transaction(m_database);
     QSqlQuery query(m_database);
     query.prepare(QStringLiteral(
+            "SELECT track_id FROM PlaylistTracks "
+            "WHERE playlist_id=:id AND position>=:pos"));
+    query.bindValue(":id", playlistId);
+    query.bindValue(":pos", startIndex);
+    if (!query.exec()) {
+        LOG_FAILED_QUERY(query);
+        return false;
+    }
+    QList<TrackId> removedTrackIds;
+    while (query.next()) {
+        removedTrackIds.append(TrackId(query.value(0)));
+    }
+
+    query.prepare(QStringLiteral(
             "DELETE FROM PlaylistTracks "
             "WHERE playlist_id=:id AND position>=:pos"));
     query.bindValue(":id", playlistId);
@@ -498,6 +525,14 @@ bool PlaylistDAO::removeTracksFromPlaylist(int playlistId, int startIndex) {
         return false;
     }
     transaction.commit();
+
+    for (const auto& trackId : std::as_const(removedTrackIds)) {
+        auto it = m_playlistsTrackIsIn.find(trackId, playlistId);
+        if (it != m_playlistsTrackIsIn.end()) {
+            m_playlistsTrackIsIn.erase(it);
+        }
+    }
+
     emit playlistContentChanged(QSet<int>{playlistId});
     emit tracksRemoved(QSet<int>{playlistId});
     return true;
@@ -835,7 +870,10 @@ void PlaylistDAO::removeTracksFromPlaylistInner(int playlistId, int position) {
         LOG_FAILED_QUERY(query);
     }
 
-    m_playlistsTrackIsIn.remove(trackId, playlistId);
+    auto it = m_playlistsTrackIsIn.find(trackId, playlistId);
+    if (it != m_playlistsTrackIsIn.end()) {
+        m_playlistsTrackIsIn.erase(it);
+    }
 
     emit trackRemoved(playlistId, trackId, position);
     if (getHiddenType(playlistId) == PLHT_SET_LOG) {
