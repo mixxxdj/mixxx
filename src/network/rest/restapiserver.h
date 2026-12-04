@@ -6,6 +6,9 @@
 #include <QTcpServer>
 
 #include "preferences/usersettings.h"
+#include "track/track_decl.h"
+
+class QTcpSocket;
 
 class PlayerManager;
 
