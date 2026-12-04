@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Muxxx REST API">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Muxxx REST API</title>
+</head>
+<body>
+  <header>
+    <div style="justify-content: center; text-align: center;">
+      <h1>Muxxx REST API</h1>
+      <p>Welcome to the Muxxx REST API.</p>
+      <p>The Muxxx REST API provides a simple way to connect Muxxx with other programs or systems.
+        This index file describes the currently available endpoints.</p>
+    </div>
+  </header>
+  <main>
+    <h2>Index</h2>
+    <ul>
+      <li><a href="#simple-http-requests">Simple HTTP requests</a></li>
+      <li><a href="#websockets">Websockets</a> (coming soon)</li>
+      <li><a href="#security-advice">Security advice</a></li>
+    </ul>
+
+    <h2 id="simple-http-requests">Simple HTTP requests</h2>
+    <article>
+      <p>All HTTP endpoints return JSON (except this index page).</p>
+
+      <h3>GET /api/status</h3>
+      <p>Returns the current REST API status and basic application information.</p>
+      <pre><code>{
+  "status": "ok",
+  "application": "Muxxx",
+  "application_version": "2.7.1",
+  "api": "rest",
+  "enabled": true,
+  "running": true,
+  "listening": true,
+  "host": "127.0.0.1",
+  "port": 8080,
+  "timestamp": "2026-12-04T00:00:00Z"
+}</code></pre>
+
+      <h3>GET /api/decks</h3>
+      <p>Returns a list of available decks and a small summary of their current state.</p>
+      <p>Example response:</p>
+      <pre><code>{
+  "deck_count": 2,
+  "crossfader": {
+    "position": 0.0,
+    "enabled": true
+  },
+  "decks": [
+    {
+      "id": 1,
+      "name": "Deck 1",
+      "group": "[Channel1]",
+      "active": true,
+      "playing": true,
+      "properties": {
+        "volume": 1.0,
+        "rate_ratio": 1.0,
+        "bpm": 120.0,
+        "current_track": {
+          "id": 42,
+          "title": "Never Gonna Give You Up",
+          "artist": "Rick Astley",
+          "duration": 213.0,
+          "position": 42.0,
+          "playposition": 0.197,
+          "state": "playing",
+          "file_path": "/music/rick-astley-never-gonna-give-you-up.mp3"
+        },
+        "options": {
+          "repeat": false,
+          "keylock": false,
+          "slip_enabled": false,
+          "quantize": false
+        },
+        "effects": {
+          "available": false,
+          "note": "Detailed effect state is not exposed yet."
+        }
+      }
+    }
+  ]
+}</code></pre>
+      <p>Note: large payloads can slow down responses. This endpoint intentionally returns a compact deck summary.</p>
+
+      <h3>GET /api/deck/&lt;deck_number&gt;</h3>
+      <p>Returns details for a specific deck (1-based deck number).</p>
+      <p>Example response:</p>
+      <pre><code>{
+  "id": 1,
+  "name": "Deck 1",
+  "group": "[Channel1]",
+  "active": true,
+  "playing": true,
+  "properties": {
+    "volume": 1.0,
+    "rate_ratio": 1.0,
+    "bpm": 120.0,
+    "current_track": {
+      "id": 42,
+      "title": "Never Gonna Give You Up",
+      "artist": "Rick Astley",
+      "album": "Whenever You Need Somebody",
+      "duration": 213.0,
+      "position": 42.0,
+      "playposition": 0.197,
+      "state": "playing",
+      "file_path": "/music/rick-astley-never-gonna-give-you-up.mp3",
+      "comment": "Example",
+      "genre": "Pop",
+      "bpm": 120.0,
+      "key": "Bbm",
+      "rating": 5
+    },
+    "options": {
+      "repeat": false,
+      "keylock": false,
+      "slip_enabled": false,
+      "quantize": false
+    },
+    "effects": {
+      "available": false,
+      "note": "Detailed effect state is not exposed yet."
+    }
+  }
+}</code></pre>
+
+      <h3>GET /api/song/&lt;song_id&gt;</h3>
+      <p>Returns information about a track by its library id. Current implementation resolves loaded tracks.</p>
+      <p>Example response:</p>
+      <pre><code>{
+  "id": 42,
+  "title": "Never Gonna Give You Up",
+  "artist": "Rick Astley",
+  "album": "Whenever You Need Somebody",
+  "duration": 213.0,
+  "duration_text": "03:33",
+  "position": 42.0,
+  "state": "playing",
+  "file_path": "/music/rick-astley-never-gonna-give-you-up.mp3",
+  "file_name": "rick-astley-never-gonna-give-you-up.mp3",
+  "file_extension": "mp3",
+  "file_exists": true,
+  "file_size": 4718592,
+  "sample_rate": 44100,
+  "bitrate": 192,
+  "bitrate_text": "192 kbps",
+  "channels": 2,
+  "genre": "Pop",
+  "year": "1987",
+  "bpm": 113.3,
+  "key": "F# minor",
+  "rating": 5,
+  "comment": "Example",
+  "cover_art": "",
+  "provided_by_remote": false,
+  "remote_provider": null,
+  "collections": {
+    "member_in_playlists": [],
+    "member_in_crates": []
+  }
+}</code></pre>
+
+      <p><em>More endpoints may be added in the future. The schema is still evolving and may change.</em></p>
+    </article>
+
+    <h2 id="websockets">Websockets</h2>
+    <article><em>Coming soon.</em></article>
+
+    <h2 id="security-advice">Security advice</h2>
+    <article>
+      <aside>
+        <strong>Note:</strong> These risks generally do not apply when using the API exclusively in a local environment
+        (for example <code>localhost</code> or <code>127.0.0.1</code>), or when access is properly restricted by an
+        additional security layer such as a VPN, firewall, or reverse proxy with authentication.
+      </aside>
+      <p>Using HTTPS for all API requests is strongly recommended to protect data in transit. Muxxx does not include
+        built-in TLS/SSL support, so you need an external solution such as an Nginx reverse proxy for HTTPS.</p>
+      <p>Exposing API endpoints to the public internet can introduce security risks, including unauthorized access and
+        potential data breaches. Add authentication, authorization, and access controls before making the API publicly
+        accessible.</p>
+    </article>
+  </main>
+  <footer>
+    <a href="#">Back to top</a>
+  </footer>
+</body>
+</html>

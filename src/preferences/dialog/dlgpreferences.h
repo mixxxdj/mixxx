@@ -14,6 +14,8 @@
 #include "preferences/settingsmanager.h"
 #include "preferences/usersettings.h"
 
+namespace muxxx { namespace network { namespace rest { class RestApiServer; }}}
+
 class ControllerManager;
 class DlgPrefControllers;
 class DlgPrefSound;
@@ -54,6 +56,7 @@ class DlgPreferences : public QDialog, public Ui::DlgPreferencesDlg {
             std::shared_ptr<EffectsManager> pEffectsManager,
             std::shared_ptr<SettingsManager> pSettingsManager,
             std::shared_ptr<Library> pLibrary,
+            std::shared_ptr<muxxx::network::rest::RestApiServer> pRestApiServer = nullptr,
             bool includeWaveformPreferences = true);
     virtual ~DlgPreferences();
 

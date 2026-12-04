@@ -20,6 +20,13 @@ Muxxx is a community fork of [Mixxx](https://mixxx.org/). This file lists the di
 - The release description lists the commit messages since the previous tag.
 - Manual release runs are possible from the GitHub Actions page.
 
+## REST API
+
+- Muxxx includes a built-in REST API (Preferences > Integrations > REST API).
+- The server can reserve a port when enabled and serve HTTP JSON endpoints when started.
+- Current endpoints: `/api/status`, `/api/decks`, `/api/deck/<deck_number>`, `/api/song/<song_id>`.
+- Host binding supports localhost and direct IP addresses only (no DNS hostnames yet).
+
 ## Naming
 
 - Name, binary and user-visible strings say Muxxx. C++ namespaces and

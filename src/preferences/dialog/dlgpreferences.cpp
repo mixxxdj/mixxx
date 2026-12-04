@@ -63,6 +63,7 @@ DlgPreferences::DlgPreferences(
         std::shared_ptr<EffectsManager> pEffectsManager,
         std::shared_ptr<SettingsManager> pSettingsManager,
         std::shared_ptr<Library> pLibrary,
+        std::shared_ptr<muxxx::network::rest::RestApiServer> pRestApiServer,
         bool includeWaveformPreferences)
         : m_allPages(),
           m_pConfig(pSettingsManager->settings()),
@@ -213,21 +214,6 @@ DlgPreferences::DlgPreferences(
             tr("Auto DJ"),
             "ic_preferences_autodj.svg");
 
-    QTreeWidgetItem* pIntegrationsRoot =
-            new QTreeWidgetItem(contentsTreeWidget, QTreeWidgetItem::Type);
-    pIntegrationsRoot->setText(0, tr("Integrations"));
-    pIntegrationsRoot->setIcon(0, QIcon(m_iconsPath.filePath("ic_preferences_bulk.svg")));
-    pIntegrationsRoot->setFlags(Qt::ItemIsEnabled);
-
-    QTreeWidgetItem* pRestApiItem =
-            new QTreeWidgetItem(pIntegrationsRoot, QTreeWidgetItem::Type);
-    addPageWidget(PreferencesPage(
-                          new DlgPrefRestApi(this, m_pConfig),
-                          pRestApiItem),
-            tr("REST API"),
-            "ic_preferences_bulk.svg");
-    contentsTreeWidget->expandItem(pIntegrationsRoot);
-
 #ifdef __BROADCAST__
     addPageWidget(PreferencesPage(
                           new DlgPrefBroadcast(this, pSettingsManager->broadcastSettings()),
@@ -266,6 +252,21 @@ DlgPreferences::DlgPreferences(
             tr("Modplug Decoder"),
             "ic_preferences_modplug.svg");
 #endif // __MODPLUG__
+
+    QTreeWidgetItem* pIntegrationsRoot =
+            new QTreeWidgetItem(contentsTreeWidget, QTreeWidgetItem::Type);
+    pIntegrationsRoot->setText(0, tr("Integrations"));
+    pIntegrationsRoot->setIcon(0, QIcon(m_iconsPath.filePath("ic_preferences_bulk.svg")));
+    pIntegrationsRoot->setFlags(Qt::ItemIsEnabled);
+
+    QTreeWidgetItem* pRestApiItem =
+            new QTreeWidgetItem(pIntegrationsRoot, QTreeWidgetItem::Type);
+    addPageWidget(PreferencesPage(
+                          new DlgPrefRestApi(this, m_pConfig, std::move(pRestApiServer)),
+                          pRestApiItem),
+            tr("REST API"),
+            "ic_preferences_bulk.svg");
+    contentsTreeWidget->expandItem(pIntegrationsRoot);
 
     // Find accept and apply buttons
     const auto buttons = buttonBox->buttons();

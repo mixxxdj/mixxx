@@ -3,7 +3,8 @@
 [Muxxx] is a community fork of the well-known [Mixxx](https://mixxx.org/) DJ software.
 
 This fork aims to introduce long-awaited features and bug fixes, with a particular focus on improving integration with other software.
-Planned additions include a proper REST API and integration with the open-source lighting software OpenRGB.
+Muxxx now includes a built-in REST API for local integrations (see Preferences > Integrations > REST API).
+Planned additions include integration with the open-source lighting software OpenRGB.
 (And perhaps, at some point, the streaming of songs as well...)
 
 What is different from Mixxx?

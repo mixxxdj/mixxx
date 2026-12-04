@@ -30,6 +30,7 @@
 #include "library/trackcollectionmanager.h"
 #include "mixer/playerinfo.h"
 #include "mixer/playermanager.h"
+#include "network/rest/restapiserver.h"
 #include "moc_coreservices.cpp"
 #include "preferences/dialog/dlgpreferences.h"
 #include "preferences/settingsmanager.h"
@@ -523,6 +524,18 @@ void CoreServices::initialize() {
             m_pSoundManager.get(),
             m_pEffectsManager.get(),
             m_pEngine.get());
+
+    m_pRestApiServer = std::make_shared<muxxx::network::rest::RestApiServer>(
+            pConfig,
+            m_pPlayerManager.get());
+    m_pRestApiServer->applySettings();
+    if (m_pRestApiServer->isEnabled()) {
+        const bool autoStart = pConfig->getValue<bool>(
+                ConfigKey("[REST API]", "AutoStart"), false);
+        if (autoStart) {
+            m_pRestApiServer->start();
+        }
+    }
     // TODO: connect input not configured error dialog slots
     PlayerInfo::create();
 
@@ -802,6 +815,7 @@ std::shared_ptr<QDialog> CoreServices::makeDlgPreferences(
             getEffectsManager(),
             getSettingsManager(),
             getLibrary(),
+            m_pRestApiServer,
             includeWaveformPreferences);
     return pDlgPreferences;
 }
@@ -874,6 +888,9 @@ void CoreServices::finalize() {
     // Depends on RecordingManager and PlayerManager
     qDebug() << t.elapsed(false).debugMillisWithUnit() << "deleting Library";
     CLEAR_AND_CHECK_DELETED(m_pLibrary);
+
+    qDebug() << t.elapsed(false).debugMillisWithUnit() << "deleting RestApiServer";
+    CLEAR_AND_CHECK_DELETED(m_pRestApiServer);
 
     // RecordingManager depends on config, engine
     qDebug() << t.elapsed(false).debugMillisWithUnit() << "deleting RecordingManager";

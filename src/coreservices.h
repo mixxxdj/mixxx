@@ -5,6 +5,8 @@
 #include "preferences/settingsmanager.h"
 #include "util/timer.h"
 
+namespace muxxx { namespace network { namespace rest { class RestApiServer; }}}
+
 class QApplication;
 class CmdlineArgs;
 class KeyboardEventFilter;
@@ -72,6 +74,10 @@ class CoreServices : public QObject {
         return m_pControllerManager;
     }
 
+    std::shared_ptr<muxxx::network::rest::RestApiServer> getRestApiServer() const {
+        return m_pRestApiServer;
+    }
+
     std::shared_ptr<VinylControlManager> getVinylControlManager() const {
         return m_pVCManager;
     }
@@ -134,6 +140,7 @@ class CoreServices : public QObject {
     std::shared_ptr<BroadcastManager> m_pBroadcastManager;
 #endif
     std::shared_ptr<ControllerManager> m_pControllerManager;
+    std::shared_ptr<muxxx::network::rest::RestApiServer> m_pRestApiServer;
 
     std::shared_ptr<VinylControlManager> m_pVCManager;
 

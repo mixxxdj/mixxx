@@ -91,6 +91,13 @@
        </widget>
       </item>
       <item>
+       <widget class="QPushButton" name="pushButtonOpenBrowser">
+        <property name="text">
+         <string>Open in Browser</string>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QLabel" name="statusLabel">
         <property name="text">
          <string>Status: Stopped</string>
