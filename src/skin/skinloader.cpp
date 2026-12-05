@@ -68,7 +68,7 @@ QList<QDir> SkinLoader::getSkinSearchPaths() const {
     QList<QDir> searchPaths;
 
     const auto userSkinDir = getUserSkinDir();
-    if (!userSkinDir.path().isEmpty()) {
+    if (userSkinDir.path() != ".") {
         searchPaths.append(userSkinDir);
     }
 
