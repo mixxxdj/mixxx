@@ -1,8 +1,8 @@
 #include "library/subsonic/subsonicplaylistmodel.h"
 
 #include "library/subsonic/subsoniccache.h"
-#include "track/track.h"
 #include "moc_subsonicplaylistmodel.cpp"
+#include "track/track.h"
 
 SubsonicPlaylistModel::SubsonicPlaylistModel(QObject* parent,
         TrackCollectionManager* pTrackCollectionManager,

@@ -7,6 +7,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QRandomGenerator>
+#include <chrono>
 
 #ifdef __QTKEYCHAIN__
 #include <qt6keychain/keychain.h>
@@ -29,7 +30,7 @@ const QString kKeychainService = QStringLiteral("Mixxx Subsonic");
 const QString kApiVersion = QStringLiteral("1.16.1");
 const QString kClientName = QStringLiteral("Mixxx");
 
-constexpr int kRequestTimeoutMs = 30 * 1000;
+constexpr std::chrono::seconds kRequestTimeout(30);
 
 // Subsonic error code: "Token authentication not supported for LDAP users."
 constexpr int kErrorTokenAuthNotSupported = 41;
@@ -92,7 +93,7 @@ SubsonicClient::SubsonicClient(UserSettingsPointer pConfig, QObject* parent)
           m_pNetwork(new QNetworkAccessManager(this)),
           m_state(State::NotConfigured),
           m_credentialsRestored(false) {
-    m_pNetwork->setTransferTimeout(kRequestTimeoutMs);
+    m_pNetwork->setTransferTimeout(kRequestTimeout);
 }
 
 QString SubsonicClient::serverUrl() const {

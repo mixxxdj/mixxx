@@ -5,13 +5,14 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFileInfo>
-#include <QImage>
 #include <QFormLayout>
+#include <QImage>
 #include <QLabel>
 #include <QLineEdit>
 #include <QSqlQuery>
 #include <QToolTip>
 #include <QtDebug>
+#include <chrono>
 
 #include "library/coverart.h"
 #include "library/dao/trackschema.h"
@@ -45,7 +46,7 @@ constexpr int kDefaultPrefetchCount = 10;
 constexpr int kListSize = 100;
 constexpr int kSearchSize = 200;
 constexpr int kMinSearchLength = 2;
-constexpr int kCoverRefreshDelayMs = 500;
+constexpr std::chrono::milliseconds kCoverRefreshDelay(500);
 
 // Sidebar keys. Entries with an id look like "album:<id>".
 const QString kSearch = QStringLiteral("search");
@@ -369,7 +370,7 @@ SubsonicFeature::SubsonicFeature(
             &SubsonicFeature::slotCoverCached);
 
     m_coverRefreshTimer.setSingleShot(true);
-    m_coverRefreshTimer.setInterval(kCoverRefreshDelayMs);
+    m_coverRefreshTimer.setInterval(kCoverRefreshDelay);
     connect(&m_coverRefreshTimer, &QTimer::timeout, this, [this]() {
         // Models without a playlist have no table yet
         if (m_pPlaylistModel->initialized()) {
@@ -418,8 +419,7 @@ TreeItemModel* SubsonicFeature::sidebarModel() const {
 }
 
 void SubsonicFeature::bindLibraryWidget(WLibrary* libraryWidget,
-        KeyboardEventFilter* keyboard) {
-    Q_UNUSED(keyboard);
+        KeyboardEventFilter*) {
     m_pHomeView = new WLibraryTextBrowser(libraryWidget);
     m_pHomeView->setOpenLinks(false);
     connect(m_pHomeView,
@@ -919,8 +919,7 @@ const SubsonicFeature::CoverData* SubsonicFeature::coverData(const QString& cove
     return &m_coverData.insert(coverArtId, data).value();
 }
 
-void SubsonicFeature::slotCoverCached(const QString& coverArtId, const QString& location) {
-    Q_UNUSED(location);
+void SubsonicFeature::slotCoverCached(const QString& coverArtId, const QString&) {
     const CoverData* pCover = coverData(coverArtId);
     if (!pCover) {
         return;
@@ -939,8 +938,7 @@ void SubsonicFeature::slotCoverCached(const QString& coverArtId, const QString& 
     m_coverRefreshTimer.start();
 }
 
-void SubsonicFeature::slotSongNotReady(const QString& location) {
-    Q_UNUSED(location);
+void SubsonicFeature::slotSongNotReady(const QString&) {
     QToolTip::showText(QCursor::pos(),
             tr("Downloading from the Subsonic server, try again in a moment."));
 }
