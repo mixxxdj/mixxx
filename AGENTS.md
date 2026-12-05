@@ -42,6 +42,98 @@ Any text (PR description, commit message body, code comments, documentation) tha
 autonomously by an AI Agent **must** be framed with an disclaimer that the text is autonomously generated
 by the AI Agent, at both the start and the end of that text block.
 
+## C++ Code Style
+
+Follow the Mixxx coding guidelines below; for anything they don't cover, follow the C++ Core
+Guidelines. Match surrounding code. No cosmetic-only changes.
+
+### Formatting
+
+- `.clang-format` via pre-commit; 100 columns.
+- Blank lines:
+  - Around `if`/`for`, unless the variable declared just before is its iterator or condition.
+  - Before `return`, unless the function has under four statements.
+  - Between logical groups of statements.
+- Always brace `if`/`else`/`for`/`while`/`switch` bodies.
+- No assignment or `++` in conditions. No `goto`.
+
+### Naming
+
+- `CamelCase`: classes, enums, enumerators. `camelBack`: functions.
+- Prefixes: `m_` member, `s_` static member, `p` pointer (`m_pConfig`), `k` `constexpr`
+  (`kCamelCase`).
+- `snake_case`: new CO and config keys.
+- Descriptive, not `i`, `index`, `foo`.
+
+### Functions
+
+- Short, one task, at most two screenfuls; shorter the more complex or indented.
+- Split complex ones into descriptively named helpers.
+- Over 5-10 local variables: split.
+- No fitting imperative name (e.g. `findSharpestPeriod`): split.
+
+### Comments
+
+- `//` only; full present-tense sentences that add to the code.
+- `///` for classes and public methods in headers.
+- `// TODO(name) ...` or `// TODO(XXX) ...`.
+- No unexplained commented-out code, no license headers.
+
+### Files and Classes
+
+- Namespace `mixxx`, not nested; file-local helpers in an anonymous namespace.
+- `#pragma once`. Prefer forward declarations; `QT_FORWARD_DECLARE_CLASS` for Qt types.
+- Includes: own header, system, Qt, libraries, Mixxx (from `src/`, never relative);
+  alphabetical, blank line between groups.
+- Class order: public, signals, protected, private; each: types, methods and slots, variables.
+
+### Ownership and Parameters
+
+- No naked `new`/`delete`: `std::make_unique`, `std::make_shared`, or `make_parented` for
+  parented QObjects (never `unique_ptr`).
+- No ownership transfer: pass `const T&` or `T*`, don't store. Else smart pointer by value.
+- Out-parameters: pointers, not non-const references; `gsl::not_null<T*>` if null is invalid,
+  null-checked first. Don't modify through a local `T&` alias.
+- No `const` on by-value parameters in declarations.
+- Unused parameters: unnamed in the definition or `[[maybe_unused]]`, not `Q_UNUSED`.
+
+### Language Features
+
+- `DEBUG_ASSERT` for invariants; `VERIFY_OR_DEBUG_ASSERT(cond) { recover }` if release builds
+  must handle the failure.
+- `QStringLiteral`; non-ASCII as `\uXXXX`; concatenate with `+`.
+- Use `nullptr`, `override` (no `virtual`, also on destructors), `enum class`, `constexpr`
+  over `#define`, `static_assert`, range-based `for` (`const auto&`/`auto&&`) over `foreach`.
+- `auto` only in function bodies to avoid repetition.
+- Sparingly: lambdas, default member initializers, move constructors, rvalue references,
+  `noexcept` (special members only), `[[nodiscard]]` (only if ignoring the result is a bug).
+
+### C++ Core Guidelines
+
+The most relevant ones, where not covered above:
+
+- Interfaces: strongly typed; no non-const globals or singletons.
+- Parameters: cheap types by value, others by `const&`. Prefer return values (struct for
+  several) over out-parameters. Never return a pointer or reference to a local.
+- Classes: `class` if there is an invariant, else `struct`. Rule of zero; else define or
+  `=delete` all five special members. `explicit` single-argument constructors.
+- Constructors establish the invariant; initialize members in declaration order. No virtual
+  calls in constructors or destructors.
+- Base class destructors: public virtual or protected non-virtual. Polymorphic classes are
+  non-copyable.
+- Minimize exposure: private data, no protected data, no trivial getter/setter pairs.
+- `const` by default: variables, member functions, pointer and reference targets.
+- Variables: smallest scope, declared at first use, always initialized.
+- No magic numbers; no macros for constants or functions.
+- Casts: avoid; never C-style or `const_cast`. No narrowing conversions, no mixed
+  signed/unsigned arithmetic.
+- No C arrays or pointer arithmetic: `std::array`, containers, `std::span`.
+- Prefer standard algorithms over hand-written loops.
+- `switch`: no implicit fallthrough; handle all enumerators without `default`.
+- RAII for every resource; locks only via `std::scoped_lock`/`std::unique_lock`/`QMutexLocker`.
+- Headers: no `using namespace`, no non-inline definitions.
+- Don't optimize without measuring.
+
 ## Key Architecture
 
 - **ControlObject/ControlProxy**: `[Group], key_name` inter-component communication.
