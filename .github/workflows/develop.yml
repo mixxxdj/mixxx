@@ -49,6 +49,108 @@ jobs:
               return false;
             }
 
+  changes:
+    name: Check if code was changed
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read #  to fetch code (actions/checkout)
+      pull-requests: read #  to list the files changed by a pull request
+    outputs:
+      code: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.filter.outputs.code }}
+    steps:
+      - name: Check out repository
+        if: github.event_name == 'push'
+        uses: actions/checkout@v7
+      - name: Filter changed paths
+        id: filter
+        if: github.event_name != 'workflow_dispatch'
+        uses: dorny/paths-filter@v4
+        with:
+          # A file only counts as code if it matches none of the excluded
+          # patterns below.
+          predicate-quantifier: every
+          filters: |
+            code:
+              - "**"
+              - "!**/*.md"
+              - "!COPYING"
+              - "!LICENSE"
+              - "!Doxyfile"
+              - "!.gitignore"
+              # Unreferenced files and packaging for platforms without a CI
+              # build.
+              - "!cmake/cpack_package_description.txt"
+              - "!cmake/ctest-to-junit.xsl"
+              - "!packaging/certificates/**"
+              - "!packaging/ios/**"
+              # Only the scripts in tools/ that no CI job runs or reads. The
+              # others (the build environment scripts, deploy.py and the files
+              # they use) are used by build.yml and checks.yml and therefore
+              # still trigger the build.
+              - "!tools/README"
+              - "!tools/archlinux_buildenv.sh"
+              - "!tools/audioplot.py"
+              - "!tools/backlink_launchpad_bugs_to_github.py"
+              - "!tools/dummy_hid_device.c"
+              - "!tools/flake.lock"
+              - "!tools/flake.nix"
+              - "!tools/flatpak_buildenv.sh"
+              - "!tools/git_extract_changelog_entries.py"
+              - "!tools/hid_usagepages_json2cppheader.py"
+              - "!tools/json2github.py"
+              - "!tools/macos_arm64-cross_buildenv.sh"
+              - "!tools/make_xone.py"
+              - "!tools/mixxxdb_cleanup.sql"
+              - "!tools/rg_generate_shaders_gl.py"
+              - "!tools/rpm_buildenv.sh"
+              - "!tools/serato_heartbeat.py"
+              - "!tools/traktor_s4_mk3_screen_test.c"
+              - "!tools/transfer_issue_mapping.py"
+              - "!tools/tsdiffmatrix.pl"
+              - "!tools/update_vcpkg.py"
+              - "!tools/windows_release_buildenv.bat"
+              # Configuration and helper scripts only used by pre-commit,
+              # which runs regardless of this filter.
+              - "!.pre-commit-config.yaml"
+              - "!.clang-format"
+              - "!cmake/gersemi_stubs.txt"
+              - "!.cmakelintrc"
+              - "!.codespellignore"
+              - "!.codespellignorelines"
+              - "!.flake8"
+              - "!.gersemirc"
+              - "!.markdownlint-cli2.yaml"
+              - "!.prettierrc.yaml"
+              - "!.qmlformat.ini"
+              - "!eslint.config.cjs"
+              - "!pyproject.toml"
+              - "!tools/changelog.py"
+              - "!tools/check_ui_buddies.py"
+              - "!tools/clang_format.py"
+              - "!tools/githelper.py"
+              - "!tools/qmlformat.py"
+              - "!tools/qsscheck.py"
+              - "!tools/ts_source_copy_check.py"
+              - "!tools/update_metainfo.py"
+              # Repository settings and workflows that this workflow does not
+              # use. The workflows used here (develop, build, checks,
+              # pre-commit, git) are deliberately not excluded, so that changes
+              # to them are tested.
+              - "!.github/FUNDING.yml"
+              - "!.github/dependabot.yml"
+              - "!.github/labeler.yml"
+              - "!.github/ISSUE_TEMPLATE/**"
+              - "!.github/workflows/appimage.yml"
+              - "!.github/workflows/benchmark.yml"
+              - "!.github/workflows/changelog.yml"
+              - "!.github/workflows/download_cleanup.yml"
+              - "!.github/workflows/flatpak.yml"
+              - "!.github/workflows/labeler.yml"
+              - "!.github/workflows/pr-command.yml"
+              - "!.github/workflows/release.yml"
+              - "!.github/workflows/stale.yml"
+              - "!.github/workflows/sync_branches.yml"
+
   pre-commit:
     if: needs.stop-build.outputs.result == 'false'
     needs:
@@ -58,9 +160,10 @@ jobs:
       pull_request: ${{ github.event_name == 'pull_request' }}
 
   checks:
-    if: needs.stop-build.outputs.result == 'false'
+    if: needs.stop-build.outputs.result == 'false' && needs.changes.outputs.code == 'true'
     needs:
       - stop-build
+      - changes
     permissions:
       contents: read #  to fetch code (actions/checkout)
       checks: write #  to create new checks (coverallsapp/github-action)
@@ -72,9 +175,10 @@ jobs:
     uses: ./.github/workflows/git.yml
 
   build:
-    if: needs.stop-build.outputs.result == 'false'
+    if: needs.stop-build.outputs.result == 'false' && needs.changes.outputs.code == 'true'
     needs:
       - stop-build
+      - changes
     permissions:
       contents: read #  to fetch code (actions/checkout)
       actions: write # to delete outdated caches
@@ -88,11 +192,18 @@ jobs:
   ready:
     name: Ready to merge
     needs:
+      - changes
       - pre-commit
       - checks
       - git
       - build
+    # Also run if build and checks were skipped because no code was changed.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-slim
     steps:
       - name: Ready to go
+        if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
         run: "exit 0"
+      - name: Some jobs failed
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: "exit 1"
