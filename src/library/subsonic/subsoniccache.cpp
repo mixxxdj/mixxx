@@ -16,6 +16,8 @@ namespace {
 const mixxx::Logger kLogger("SubsonicCache");
 
 constexpr int kMaxParallelDownloads = 2;
+// Large enough for the cover art widget, small enough to load quickly
+constexpr int kCoverSize = 600;
 
 // Song ids are opaque strings; keep them file name safe.
 QString safeFileName(const QString& id) {
@@ -55,6 +57,48 @@ SubsonicCache::~SubsonicCache() {
 QString SubsonicCache::locationFor(const Song& song) const {
     return m_cacheDir.absoluteFilePath(
             safeFileName(song.id) + QChar('.') + safeSuffix(song.suffix));
+}
+
+QString SubsonicCache::coverLocationFor(const QString& coverArtId) const {
+    return m_cacheDir.absoluteFilePath(
+            QStringLiteral("covers/") + safeFileName(coverArtId) + QStringLiteral(".img"));
+}
+
+void SubsonicCache::fetchCovers(const QSet<QString>& coverArtIds) {
+    for (const auto& coverArtId : coverArtIds) {
+        if (coverArtId.isEmpty() || m_pendingCovers.contains(coverArtId)) {
+            continue;
+        }
+        const QString location = coverLocationFor(coverArtId);
+        if (QFileInfo::exists(location)) {
+            continue;
+        }
+        m_cacheDir.mkpath(QStringLiteral("covers"));
+        m_pendingCovers.insert(coverArtId);
+        QNetworkReply* pReply = m_pClient->network()->get(
+                QNetworkRequest(m_pClient->coverArtUrl(coverArtId, kCoverSize)));
+        connect(pReply, &QNetworkReply::finished, this, [this, pReply, coverArtId, location]() {
+            pReply->deleteLater();
+            m_pendingCovers.remove(coverArtId);
+            const QByteArray data = pReply->readAll();
+            const QString contentType =
+                    pReply->header(QNetworkRequest::ContentTypeHeader).toString();
+            if (pReply->error() != QNetworkReply::NoError || data.isEmpty() ||
+                    !contentType.startsWith(QStringLiteral("image/"))) {
+                // Many songs have no cover; not worth a warning
+                kLogger.debug() << "No cover for" << coverArtId;
+                return;
+            }
+            QFile file(location);
+            if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size()) {
+                kLogger.warning() << "Could not write cover" << location;
+                file.remove();
+                return;
+            }
+            file.close();
+            emit coverCached(coverArtId, location);
+        });
+    }
 }
 
 bool SubsonicCache::isCached(const QString& location) const {

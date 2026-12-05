@@ -79,6 +79,8 @@ class SubsonicClient : public QObject {
 
     /// Original file of a song, as stored on the server.
     QUrl streamUrl(const QString& songId) const;
+    /// Cover image, scaled by the server to at most `size` pixels.
+    QUrl coverArtUrl(const QString& coverArtId, int size) const;
 
     QNetworkAccessManager* network() const {
         return m_pNetwork;

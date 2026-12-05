@@ -1,6 +1,7 @@
 #include "library/subsonic/subsonicplaylistmodel.h"
 
 #include "library/subsonic/subsoniccache.h"
+#include "track/track.h"
 #include "moc_subsonicplaylistmodel.cpp"
 
 SubsonicPlaylistModel::SubsonicPlaylistModel(QObject* parent,
@@ -14,7 +15,31 @@ SubsonicPlaylistModel::SubsonicPlaylistModel(QObject* parent,
                   "subsonic_playlists",
                   "subsonic_playlist_tracks",
                   trackSource),
-          m_pCache(pCache) {
+          m_pCache(pCache),
+          m_serverSearch(false) {
+}
+
+void SubsonicPlaylistModel::search(const QString& searchText) {
+    if (!m_serverSearch) {
+        BaseExternalPlaylistModel::search(searchText);
+        return;
+    }
+    if (searchText.trimmed() == m_serverQuery.trimmed()) {
+        return;
+    }
+    m_serverQuery = searchText;
+    emit serverSearchRequested(searchText);
+}
+
+const QString SubsonicPlaylistModel::currentSearch() const {
+    // Shown in the search box when this model is (re)activated
+    return m_serverSearch ? m_serverQuery : BaseExternalPlaylistModel::currentSearch();
+}
+
+void SubsonicPlaylistModel::showServerSearchResults() {
+    // The server already did the filtering
+    setSearch(QString());
+    select();
 }
 
 TrackPointer SubsonicPlaylistModel::getTrack(const QModelIndex& index) const {
@@ -30,7 +55,17 @@ TrackPointer SubsonicPlaylistModel::getTrack(const QModelIndex& index) const {
         }
         return TrackPointer();
     }
-    return BaseExternalPlaylistModel::getTrack(index);
+    TrackPointer pTrack = BaseExternalPlaylistModel::getTrack(index);
+    if (pTrack && pTrack->getCoverInfo().type == CoverInfo::NONE) {
+        // No cover known yet: use the one from the server. Mixxx may still
+        // replace it with an embedded cover, since it is only "guessed".
+        CoverInfo coverInfo = getCoverInfo(index);
+        if (coverInfo.type == CoverInfo::FILE) {
+            coverInfo.source = CoverInfo::GUESSED;
+            pTrack->setCoverInfo(coverInfo);
+        }
+    }
+    return pTrack;
 }
 
 void SubsonicPlaylistModel::initSortColumnMapping() {

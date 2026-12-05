@@ -189,6 +189,13 @@ QUrl SubsonicClient::streamUrl(const QString& songId) const {
     return buildUrl(QStringLiteral("stream"), params);
 }
 
+QUrl SubsonicClient::coverArtUrl(const QString& coverArtId, int size) const {
+    QUrlQuery params;
+    params.addQueryItem(QStringLiteral("id"), coverArtId);
+    params.addQueryItem(QStringLiteral("size"), QString::number(size));
+    return buildUrl(QStringLiteral("getCoverArt"), params);
+}
+
 void SubsonicClient::call(const QString& method,
         const QUrlQuery& params,
         QObject* context,

@@ -47,6 +47,12 @@ class SubsonicCache : public QObject {
     /// Drops all queued downloads. Running downloads are finished.
     void clearQueue();
 
+    /// Where the cover image with this id is stored.
+    QString coverLocationFor(const QString& coverArtId) const;
+    /// Downloads cover images that are not cached yet; emits coverCached()
+    /// for each one that arrives.
+    void fetchCovers(const QSet<QString>& coverArtIds);
+
     int queuedCount() const {
         return m_queue.size() + static_cast<int>(m_running.size());
     }
@@ -56,6 +62,7 @@ class SubsonicCache : public QObject {
 
   signals:
     void songCached(const QString& location);
+    void coverCached(const QString& coverArtId, const QString& location);
     void queueChanged(int remaining);
 
   private:
@@ -76,4 +83,6 @@ class SubsonicCache : public QObject {
     // Locations of queued songs, to avoid duplicates
     QSet<QString> m_queuedLocations;
     QHash<QNetworkReply*, Download> m_running;
+    // Cover ids being downloaded
+    QSet<QString> m_pendingCovers;
 };

@@ -5,6 +5,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFileInfo>
+#include <QImage>
 #include <QFormLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -12,6 +13,7 @@
 #include <QToolTip>
 #include <QtDebug>
 
+#include "library/coverart.h"
 #include "library/dao/trackschema.h"
 #include "library/library.h"
 #include "library/queryutil.h"
@@ -41,8 +43,12 @@ const ConfigKey kPrefetchCountKey(kConfigGroup, QStringLiteral("PrefetchCount"))
 constexpr int kDefaultPrefetchCount = 10;
 
 constexpr int kListSize = 100;
+constexpr int kSearchSize = 200;
+constexpr int kMinSearchLength = 2;
+constexpr int kCoverRefreshDelayMs = 500;
 
 // Sidebar keys. Entries with an id look like "album:<id>".
+const QString kSearch = QStringLiteral("search");
 const QString kStarred = QStringLiteral("starred");
 const QString kRandom = QStringLiteral("random");
 const QString kNewest = QStringLiteral("newest");
@@ -94,6 +100,14 @@ void createTables(QSqlDatabase& database) {
                     "    size INTEGER,"
                     "    tracknumber TEXT,"
                     // Subsonic specific
+                    "    coverart BLOB,"
+                    "    coverart_source INTEGER,"
+                    "    coverart_type INTEGER,"
+                    "    coverart_location TEXT,"
+                    "    coverart_color INTEGER,"
+                    "    coverart_digest BLOB,"
+                    "    coverart_hash INTEGER,"
+                    // Subsonic specific
                     "    subsonic_id TEXT UNIQUE,"
                     "    cover_art TEXT"
                     ");");
@@ -119,8 +133,37 @@ void dropTables(QSqlDatabase& database) {
     execSql(database, "DROP TABLE IF EXISTS " + kLibraryTable);
 }
 
+/// Binds the coverart_* columns. `pLocation` is null if no cover is cached.
+void bindCover(QSqlQuery& query,
+        const QString* pLocation,
+        const QByteArray& digest,
+        const QVariant& color) {
+    if (pLocation) {
+        // "coverart" is only used for sorting, like in the Mixxx library
+        query.bindValue(":coverart", digest);
+        query.bindValue(":coverart_source", static_cast<int>(CoverInfo::GUESSED));
+        query.bindValue(":coverart_type", static_cast<int>(CoverInfo::FILE));
+        query.bindValue(":coverart_location", *pLocation);
+        query.bindValue(":coverart_color", color);
+        query.bindValue(":coverart_digest", digest);
+    } else {
+        query.bindValue(":coverart", QVariant());
+        query.bindValue(":coverart_source", static_cast<int>(CoverInfo::UNKNOWN));
+        query.bindValue(":coverart_type", static_cast<int>(CoverInfo::NONE));
+        query.bindValue(":coverart_location", QString());
+        query.bindValue(":coverart_color", QVariant());
+        query.bindValue(":coverart_digest", QVariant());
+    }
+    query.bindValue(":coverart_hash", CoverInfo::defaultLegacyHash());
+}
+
 /// Inserts or updates a song; returns its row id or -1.
-int upsertSong(QSqlDatabase& database, const QJsonObject& song, const QString& location) {
+int upsertSong(QSqlDatabase& database,
+        const QJsonObject& song,
+        const QString& location,
+        const QString* pCoverLocation,
+        const QByteArray& coverDigest,
+        const QVariant& coverColor) {
     const QString subsonicId = song.value(QStringLiteral("id")).toString();
     if (subsonicId.isEmpty()) {
         return -1;
@@ -129,10 +172,14 @@ int upsertSong(QSqlDatabase& database, const QJsonObject& song, const QString& l
     query.prepare("INSERT INTO " + kLibraryTable +
             " (subsonic_id, title, artist, album, genre, comment, year, "
             "duration, bitrate, samplerate, bpm, location, filename, filetype, "
-            "size, tracknumber, cover_art, bpm_lock) "
+            "size, tracknumber, cover_art, bpm_lock, coverart, "
+            "coverart_source, coverart_type, coverart_location, coverart_color, "
+            "coverart_digest, coverart_hash) "
             "VALUES (:subsonic_id, :title, :artist, :album, :genre, :comment, "
             ":year, :duration, :bitrate, :samplerate, :bpm, :location, "
-            ":filename, :filetype, :size, :tracknumber, :cover_art, 0) "
+            ":filename, :filetype, :size, :tracknumber, :cover_art, 0, "
+            ":coverart, :coverart_source, :coverart_type, :coverart_location, "
+            ":coverart_color, :coverart_digest, :coverart_hash) "
             "ON CONFLICT(subsonic_id) DO UPDATE SET "
             "title=excluded.title, artist=excluded.artist, "
             "album=excluded.album, genre=excluded.genre, "
@@ -141,7 +188,13 @@ int upsertSong(QSqlDatabase& database, const QJsonObject& song, const QString& l
             "samplerate=excluded.samplerate, bpm=excluded.bpm, "
             "location=excluded.location, filename=excluded.filename, "
             "filetype=excluded.filetype, size=excluded.size, "
-            "tracknumber=excluded.tracknumber, cover_art=excluded.cover_art");
+            "tracknumber=excluded.tracknumber, cover_art=excluded.cover_art, "
+            "coverart=excluded.coverart, coverart_source=excluded.coverart_source, "
+            "coverart_type=excluded.coverart_type, "
+            "coverart_location=excluded.coverart_location, "
+            "coverart_color=excluded.coverart_color, "
+            "coverart_digest=excluded.coverart_digest, "
+            "coverart_hash=excluded.coverart_hash");
     const int bitRate = song.value(QStringLiteral("bitRate")).toInt();
     const int samplingRate = song.value(QStringLiteral("samplingRate")).toInt();
     const int track = song.value(QStringLiteral("track")).toInt();
@@ -165,6 +218,7 @@ int upsertSong(QSqlDatabase& database, const QJsonObject& song, const QString& l
     query.bindValue(":size", song.value(QStringLiteral("size")).toVariant());
     query.bindValue(":tracknumber", track > 0 ? QString::number(track) : QString());
     query.bindValue(":cover_art", song.value(QStringLiteral("coverArt")).toString());
+    bindCover(query, pCoverLocation, coverDigest, coverColor);
     if (!execQuery(query)) {
         return -1;
     }
@@ -236,7 +290,9 @@ SubsonicFeature::SubsonicFeature(
                   pConfig->getSettingsPath() + QStringLiteral("/subsonic_cache"),
                   this)),
           m_pPlaylistModel(nullptr),
-          m_prefetchCount(pConfig->getValue(kPrefetchCountKey, kDefaultPrefetchCount)) {
+          m_pSearchModel(nullptr),
+          m_prefetchCount(pConfig->getValue(kPrefetchCountKey, kDefaultPrefetchCount)),
+          m_searchSequence(0) {
     QString idColumn = LIBRARYTABLE_ID;
     QStringList columns = {
             LIBRARYTABLE_ID,
@@ -254,7 +310,14 @@ SubsonicFeature::SubsonicFeature(
             LIBRARYTABLE_KEY,
             LIBRARYTABLE_TRACKNUMBER,
             TRACKLOCATIONSTABLE_LOCATION,
-            LIBRARYTABLE_BPM_LOCK};
+            LIBRARYTABLE_BPM_LOCK,
+            LIBRARYTABLE_COVERART,
+            LIBRARYTABLE_COVERART_SOURCE,
+            LIBRARYTABLE_COVERART_TYPE,
+            LIBRARYTABLE_COVERART_LOCATION,
+            LIBRARYTABLE_COVERART_COLOR,
+            LIBRARYTABLE_COVERART_DIGEST,
+            LIBRARYTABLE_COVERART_HASH};
     QStringList searchColumns = {
             LIBRARYTABLE_ARTIST,
             LIBRARYTABLE_TITLE,
@@ -271,6 +334,9 @@ SubsonicFeature::SubsonicFeature(
             false);
     m_pPlaylistModel = new SubsonicPlaylistModel(
             this, pLibrary->trackCollectionManager(), m_trackSource, m_pCache.get());
+    m_pSearchModel = new SubsonicPlaylistModel(
+            this, pLibrary->trackCollectionManager(), m_trackSource, m_pCache.get());
+    m_pSearchModel->setServerSearchEnabled(true);
 
     QSqlDatabase database = m_pTrackCollection->database();
     ScopedTransaction transaction(database);
@@ -287,10 +353,32 @@ SubsonicFeature::SubsonicFeature(
             &SubsonicCache::queueChanged,
             this,
             &SubsonicFeature::updateHomeView);
-    connect(m_pPlaylistModel,
-            &SubsonicPlaylistModel::songNotReady,
+    for (auto* pModel : {m_pPlaylistModel, m_pSearchModel}) {
+        connect(pModel,
+                &SubsonicPlaylistModel::songNotReady,
+                this,
+                &SubsonicFeature::slotSongNotReady);
+    }
+    connect(m_pSearchModel,
+            &SubsonicPlaylistModel::serverSearchRequested,
             this,
-            &SubsonicFeature::slotSongNotReady);
+            &SubsonicFeature::slotServerSearchRequested);
+    connect(m_pCache.get(),
+            &SubsonicCache::coverCached,
+            this,
+            &SubsonicFeature::slotCoverCached);
+
+    m_coverRefreshTimer.setSingleShot(true);
+    m_coverRefreshTimer.setInterval(kCoverRefreshDelayMs);
+    connect(&m_coverRefreshTimer, &QTimer::timeout, this, [this]() {
+        // Models without a playlist have no table yet
+        if (m_pPlaylistModel->initialized()) {
+            m_pPlaylistModel->select();
+        }
+        if (m_pSearchModel->initialized()) {
+            m_pSearchModel->showServerSearchResults();
+        }
+    });
 
     buildSidebarTree();
 }
@@ -301,12 +389,14 @@ SubsonicFeature::~SubsonicFeature() {
     dropTables(database);
     transaction.commit();
 
+    delete m_pSearchModel;
     delete m_pPlaylistModel;
 }
 
 void SubsonicFeature::buildSidebarTree() {
     m_loadedFolders.clear();
     auto pRootItem = TreeItem::newRoot(this);
+    pRootItem->appendChild(tr("Search"), kSearch);
     pRootItem->appendChild(tr("Starred"), kStarred);
     pRootItem->appendChild(tr("Random"), kRandom);
     pRootItem->appendChild(tr("Recently Added"), kNewest);
@@ -400,7 +490,8 @@ QString SubsonicFeature::formatRootViewHtml() const {
     html.append(QStringLiteral("<p>%1</p>")
                     .arg(tr("Songs are downloaded to %1 before they can be "
                             "loaded into a deck. Selecting a song in the "
-                            "track list starts its download.")
+                            "track list starts its download. Use the search "
+                            "box in \"Search\" to search the server.")
                                     .arg(m_pCache->cacheDir().toHtmlEscaped())));
     const int queued = m_pCache->queuedCount();
     if (queued > 0) {
@@ -525,6 +616,10 @@ void SubsonicFeature::activateChild(const QModelIndex& index) {
         return;
     }
 
+    if (key == kSearch) {
+        showSearch();
+        return;
+    }
     if (key == kNewest || key == kArtists || key == kPlaylists ||
             key.startsWith(kArtistPrefix)) {
         if (!m_loadedFolders.contains(key)) {
@@ -689,8 +784,16 @@ void SubsonicFeature::loadSongs(const QString& key) {
 }
 
 void SubsonicFeature::showSongs(const QString& key, const QJsonArray& songs) {
+    storeSongs(key, songs);
+    emit saveModelState();
+    m_pPlaylistModel->setPlaylist(key);
+    emit showTrackModel(m_pPlaylistModel);
+}
+
+void SubsonicFeature::storeSongs(const QString& key, const QJsonArray& songs) {
     QList<SubsonicCache::Song> cacheSongs;
     cacheSongs.reserve(songs.size());
+    QSet<QString> missingCovers;
 
     QSqlDatabase database = m_pTrackCollection->database();
     ScopedTransaction transaction(database);
@@ -717,7 +820,20 @@ void SubsonicFeature::showSongs(const QString& key, const QJsonArray& songs) {
                 song.value(QStringLiteral("id")).toString(),
                 song.value(QStringLiteral("suffix")).toString()};
         const QString location = m_pCache->locationFor(cacheSong);
-        const int trackId = upsertSong(database, song, location);
+
+        const QString coverArtId = song.value(QStringLiteral("coverArt")).toString();
+        const CoverData* pCover = coverArtId.isEmpty() ? nullptr : coverData(coverArtId);
+        if (!coverArtId.isEmpty() && !pCover) {
+            missingCovers.insert(coverArtId);
+        }
+        const int trackId = pCover
+                ? upsertSong(database,
+                          song,
+                          location,
+                          &pCover->location,
+                          pCover->digest,
+                          pCover->color)
+                : upsertSong(database, song, location, nullptr, QByteArray(), QVariant());
         if (trackId < 0) {
             continue;
         }
@@ -733,10 +849,94 @@ void SubsonicFeature::showSongs(const QString& key, const QJsonArray& songs) {
     m_pCache->clearQueue();
     m_pCache->remember(cacheSongs);
     m_pCache->enqueue(cacheSongs.mid(0, m_prefetchCount));
+    m_pCache->fetchCovers(missingCovers);
+}
 
+void SubsonicFeature::showSearch() {
+    {
+        QSqlDatabase database = m_pTrackCollection->database();
+        ScopedTransaction transaction(database);
+        playlistIdForKey(database, kSearch);
+        transaction.commit();
+    }
     emit saveModelState();
-    m_pPlaylistModel->setPlaylist(key);
-    emit showTrackModel(m_pPlaylistModel);
+    m_pSearchModel->setPlaylist(kSearch);
+    m_pSearchModel->showServerSearchResults();
+    // Also restores the last query into the search box
+    emit showTrackModel(m_pSearchModel);
+}
+
+void SubsonicFeature::slotServerSearchRequested(const QString& query) {
+    const int sequence = ++m_searchSequence;
+    const QString trimmed = query.trimmed();
+    if (trimmed.size() < kMinSearchLength) {
+        storeSongs(kSearch, QJsonArray());
+        m_pSearchModel->showServerSearchResults();
+        return;
+    }
+    QUrlQuery params;
+    params.addQueryItem(QStringLiteral("query"), trimmed);
+    params.addQueryItem(QStringLiteral("songCount"), QString::number(kSearchSize));
+    params.addQueryItem(QStringLiteral("artistCount"), QStringLiteral("0"));
+    params.addQueryItem(QStringLiteral("albumCount"), QStringLiteral("0"));
+    m_pClient->call(QStringLiteral("search3"),
+            params,
+            this,
+            [this, sequence](const QJsonObject& response, const QString& error) {
+                if (sequence != m_searchSequence) {
+                    // A newer query is on its way
+                    return;
+                }
+                if (!error.isEmpty()) {
+                    return;
+                }
+                storeSongs(kSearch,
+                        response.value(QStringLiteral("searchResult3"))
+                                .toObject()
+                                .value(QStringLiteral("song"))
+                                .toArray());
+                m_pSearchModel->showServerSearchResults();
+            });
+}
+
+const SubsonicFeature::CoverData* SubsonicFeature::coverData(const QString& coverArtId) {
+    const auto it = m_coverData.constFind(coverArtId);
+    if (it != m_coverData.constEnd()) {
+        return &it.value();
+    }
+    const QString location = m_pCache->coverLocationFor(coverArtId);
+    if (!QFileInfo::exists(location)) {
+        return nullptr;
+    }
+    const QImage image(location);
+    if (image.isNull()) {
+        return nullptr;
+    }
+    CoverData data;
+    data.location = location;
+    data.digest = CoverImageUtils::calculateDigest(image);
+    data.color = mixxx::RgbColor::toQVariant(CoverImageUtils::extractBackgroundColor(image));
+    return &m_coverData.insert(coverArtId, data).value();
+}
+
+void SubsonicFeature::slotCoverCached(const QString& coverArtId, const QString& location) {
+    Q_UNUSED(location);
+    const CoverData* pCover = coverData(coverArtId);
+    if (!pCover) {
+        return;
+    }
+    QSqlDatabase database = m_pTrackCollection->database();
+    QSqlQuery query(database);
+    query.prepare("UPDATE " + kLibraryTable +
+            " SET coverart=:coverart, coverart_source=:coverart_source, "
+            "coverart_type=:coverart_type, coverart_location=:coverart_location, "
+            "coverart_color=:coverart_color, coverart_digest=:coverart_digest, "
+            "coverart_hash=:coverart_hash WHERE cover_art=:cover_art");
+    bindCover(query, &pCover->location, pCover->digest, pCover->color);
+    query.bindValue(":cover_art", coverArtId);
+    execQuery(query);
+    // Several covers usually arrive in a burst; refresh once
+    m_coverRefreshTimer.start();
 }
 
 void SubsonicFeature::slotSongNotReady(const QString& location) {

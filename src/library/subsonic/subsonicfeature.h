@@ -6,6 +6,7 @@
 //
 // Sidebar:
 //   Subsonic
+//   ├── Search           (uses the search box; queries the server)
 //   ├── Starred
 //   ├── Random
 //   ├── Recently Added   (albums, loaded on demand)
@@ -18,11 +19,14 @@
 // subsonic_playlists, named after its sidebar key (e.g. "album:<id>").
 //
 // Songs are downloaded into a local cache (SubsonicCache) before they can be
-// loaded into a deck; see subsoniccache.h.
+// loaded into a deck; see subsoniccache.h. Cover images are downloaded into
+// the same cache and stored in the coverart_* columns as FILE covers.
 
+#include <QHash>
 #include <QPersistentModelIndex>
 #include <QPointer>
 #include <QSet>
+#include <QTimer>
 
 #include "library/baseexternallibraryfeature.h"
 #include "library/subsonic/subsoniccache.h"
@@ -54,6 +58,8 @@ class SubsonicFeature : public BaseExternalLibraryFeature {
     void htmlLinkClicked(const QUrl& link);
     void updateHomeView();
     void slotSongNotReady(const QString& location);
+    void slotServerSearchRequested(const QString& query);
+    void slotCoverCached(const QString& coverArtId, const QString& location);
 
   private:
     QString formatRootViewHtml() const;
@@ -69,6 +75,18 @@ class SubsonicFeature : public BaseExternalLibraryFeature {
     /// Fetches the songs of an entry and shows them in the track table.
     void loadSongs(const QString& key);
     void showSongs(const QString& key, const QJsonArray& songs);
+    /// Writes the songs of an entry to the database, starts prefetching
+    /// and fetches missing covers.
+    void storeSongs(const QString& key, const QJsonArray& songs);
+    void showSearch();
+
+    struct CoverData {
+        QString location;
+        QByteArray digest;
+        QVariant color;
+    };
+    /// Cover data for a cached cover image, or nullptr if not cached.
+    const CoverData* coverData(const QString& coverArtId);
 
     std::unique_ptr<BaseSqlTableModel> createPlaylistModelForPlaylist(
             const QVariant& data) override;
@@ -78,6 +96,7 @@ class SubsonicFeature : public BaseExternalLibraryFeature {
     parented_ptr<SubsonicCache> m_pCache;
     QSharedPointer<BaseTrackCache> m_trackSource;
     SubsonicPlaylistModel* m_pPlaylistModel;
+    SubsonicPlaylistModel* m_pSearchModel;
     QPointer<WLibraryTextBrowser> m_pHomeView;
 
     // Folder entries whose children have been fetched
@@ -86,4 +105,9 @@ class SubsonicFeature : public BaseExternalLibraryFeature {
     // older requests are ignored.
     QString m_pendingSongsKey;
     int m_prefetchCount;
+    // Only the response to the latest search query is shown
+    int m_searchSequence;
+    QHash<QString, CoverData> m_coverData;
+    // Refreshes the visible track list after covers arrived
+    QTimer m_coverRefreshTimer;
 };
