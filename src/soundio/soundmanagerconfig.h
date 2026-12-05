@@ -47,8 +47,10 @@ class SoundManagerConfig {
         Size4096fpp = 7,
     };
 
-    static constexpr auto kMaxAudioBufferSizeIndex =
+    static constexpr auto kMaxStandardAudioBufferSizeIndex =
             static_cast<unsigned int>(AudioBufferSizeIndex::Size80xms);
+    static constexpr unsigned int kMaxAudioBufferSizeIndex =
+            kMaxStandardAudioBufferSizeIndex + 3;
     static constexpr auto kDefaultAudioBufferSizeIndex =
             static_cast<unsigned int>(AudioBufferSizeIndex::Size20xms);
 
@@ -95,6 +97,9 @@ class SoundManagerConfig {
 
     unsigned int getAudioBufferSizeIndex() const;
     unsigned int getFramesPerBuffer() const;
+    // Duration-based buffer sizes, independent of the selected audio API.
+    static unsigned int calculateFramesPerBuffer(
+            mixxx::audio::SampleRate sampleRate, unsigned int audioBufferSizeIndex);
     void setAudioBufferSizeIndex(unsigned int latency);
     unsigned int getSyncBuffers() const;
     void setSyncBuffers(unsigned int syncBuffers);
