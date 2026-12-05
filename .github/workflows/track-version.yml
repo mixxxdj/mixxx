@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow
+
+name: Track Version
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - CMakeLists.txt
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  check-and-trigger:
+    name: Trigger release on version bump
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Compare CMake version with previous commit
+        id: check
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          VERSION_RE='s/^[[:space:]]*project\([[:space:]]*m[iu]xxx[[:space:]]+VERSION[[:space:]]+([0-9]+\.[0-9]+\.[0-9]+).*/\1/Ip'
+
+          skip() {
+            echo "No release trigger: $1"
+            echo "release=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          }
+
+          NEW="$(sed -nE "${VERSION_RE}" CMakeLists.txt | head -1 || true)"
+          [ -n "${NEW}" ] || skip "could not read version from CMakeLists.txt"
+
+          OLD="$(git show "${BEFORE_SHA}:CMakeLists.txt" 2>/dev/null | sed -nE "${VERSION_RE}" | head -1 || true)"
+          [ -n "${OLD}" ] || skip "could not read previous version"
+          [ "${OLD}" != "${NEW}" ] || skip "version unchanged (${NEW})"
+
+          HIGHEST="$(printf '%s\n%s\n' "${OLD}" "${NEW}" | sort -V | tail -1)"
+          [ "${HIGHEST}" = "${NEW}" ] || skip "version ${NEW} is not higher than ${OLD}"
+
+          if git rev-parse -q --verify "refs/tags/v${NEW}" >/dev/null; then
+            skip "tag v${NEW} already exists"
+          fi
+
+          echo "Version bump detected: ${OLD} -> ${NEW}"
+          echo "release=true" >> "${GITHUB_OUTPUT}"
+          echo "version=${NEW}" >> "${GITHUB_OUTPUT}"
+
+      - name: Trigger full release workflow
+        if: steps.check.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          gh workflow run full-release.yml \
+            --ref main \
+            -f release_type=release \
+            -f version="${VERSION}"

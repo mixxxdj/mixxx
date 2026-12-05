@@ -563,7 +563,7 @@ elseif(APPLE)
   endif()
 endif()
 
-project(muxxx VERSION 2.7.2 LANGUAGES C CXX)
+project(muxxx VERSION 2.7.4 LANGUAGES C CXX)
 # Work around missing version suffixes support https://gitlab.kitware.com/cmake/cmake/-/issues/16716
 set(MUXXX_VERSION_PRERELEASE "beta") # set to "alpha" "beta" or ""
 

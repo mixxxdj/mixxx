@@ -40,6 +40,7 @@ constexpr int kDefaultPort = 8080;
 const QString kDefaultHost = QStringLiteral("127.0.0.1");
 
 const QString kIndexResourcePath = QStringLiteral(":/rest/index.html");
+const QString kShowoffResourcePath = QStringLiteral(":/rest/showoff.html");
 
 QString configString(const UserSettingsPointer& pConfig, const char* key, const QString& dflt) {
     if (!pConfig) {
@@ -714,6 +715,17 @@ void RestApiServer::handleSocket(QTcpSocket* socket) {
         } else {
             // Fallback to a minimal response if the resource is missing.
             const QByteArray html = "<!doctype html><html><head><meta charset=\"utf-8\"><title>Muxxx REST API</title></head><body><h1>Muxxx REST API</h1><p>Index resource missing.</p></body></html>";
+            sendHtml(socket, 200, html);
+        }
+        return;
+    }
+
+    if (request.path == QStringLiteral("/showoff") || request.path == QStringLiteral("/showoff.html")) {
+        QFile file(kShowoffResourcePath);
+        if (file.open(QIODevice::ReadOnly)) {
+            sendHtml(socket, 200, file.readAll());
+        } else {
+            const QByteArray html = "<!doctype html><html><head><meta charset=\"utf-8\"><title>Muxxx Showoff Display</title></head><body><h1>Muxxx Showoff Display</h1><p>Showoff resource missing.</p></body></html>";
             sendHtml(socket, 200, html);
         }
         return;

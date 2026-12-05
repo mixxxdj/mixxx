@@ -1,48 +1,108 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow
 
-name: Build
+name: Full Release
 
 on:
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: "release or nightly"
+        required: true
+        default: release
+        type: choice
+        options:
+          - release
+          - nightly
+      version:
+        description: "Version override (optional, read from CMakeLists.txt when empty)"
+        required: false
+        type: string
   workflow_call:
     inputs:
-      publish:
-        type: boolean
-        default: false
-      branch:
-        type: string
+      release_type:
         required: true
-      ref:
         type: string
-        required: true
-    secrets:
-      AZURE_CLIENT_ID:
+      version:
         required: false
-      AZURE_CLIENT_SECRET:
-        required: false
-      AZURE_TENANT_ID:
-        required: false
-      DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY:
-        required: false
-      DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY_PASSWORD:
-        required: false
-      MACOS_CODESIGN_CERTIFICATE_P12_BASE64:
-        required: false
-      MACOS_CODESIGN_CERTIFICATE_PASSWORD:
-        required: false
-      MACOS_NOTARIZATION_APP_SPECIFIC_PASSWORD:
-        required: false
-      NETLIFY_BUILD_HOOK:
-        required: false
-      DASCHUER_AT_MUXXX_DOT_ORG_GPG_PRIVATE_KEY:
-        required: false
-      PPA_SSH_PRIVATE_KEY:
-        required: false
+        type: string
 
 permissions:
-  contents: read #  to fetch code (actions/checkout)
+  contents: read
 
 jobs:
+  prepare:
+    name: Prepare release metadata
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      release_type: ${{ steps.meta.outputs.release_type }}
+      tag: ${{ steps.meta.outputs.tag }}
+      title: ${{ steps.meta.outputs.title }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      should_release: ${{ steps.meta.outputs.should_release }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: "Ensure that all tags are fetched"
+        run: git fetch origin --force --tags
+
+      - name: Resolve version and release metadata
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_RELEASE_TYPE: ${{ inputs.release_type }}
+        run: |
+          VERSION_RE='s/^[[:space:]]*project\([[:space:]]*m[iu]xxx[[:space:]]+VERSION[[:space:]]+([0-9]+\.[0-9]+\.[0-9]+).*/\1/Ip'
+          VERSION="${INPUT_VERSION}"
+          if [ -z "${VERSION}" ]; then
+            VERSION="$(sed -nE "${VERSION_RE}" CMakeLists.txt | head -1 || true)"
+          fi
+          [ -n "${VERSION}" ] || { echo "Could not determine version" >&2; exit 1; }
+
+          RELEASE_TYPE="${INPUT_RELEASE_TYPE:-release}"
+          if [ "${RELEASE_TYPE}" = "nightly" ]; then
+            TAG="nightly"
+            TITLE="Muxxx Nightly"
+            PRERELEASE="true"
+            SHOULD_RELEASE="true"
+          else
+            TAG="v${VERSION}"
+            TITLE="Muxxx ${VERSION}"
+            PRERELEASE="false"
+            # Do not publish a version that is lower than an existing release
+            # tag. This can happen when branches with different versions are
+            # merged or when workflow_dispatch passes an old version manually.
+            LATEST_TAG="$(git tag --list 'v*' --sort=-version:refname | head -1)"
+            if [ -n "${LATEST_TAG}" ]; then
+              LATEST_VERSION="${LATEST_TAG#v}"
+              HIGHEST_KNOWN="$(printf '%s\n%s\n' "${LATEST_VERSION}" "${VERSION}" | sort -V | tail -1)"
+              if [ "${HIGHEST_KNOWN}" != "${VERSION}" ]; then
+                echo "Version ${VERSION} is lower than the latest tag ${LATEST_TAG}. Nothing to publish."
+                SHOULD_RELEASE="false"
+              fi
+            fi
+            if [ "${SHOULD_RELEASE:-}" != "false" ] && git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+              echo "Tag ${TAG} already exists. Nothing to publish."
+              SHOULD_RELEASE="false"
+            fi
+            SHOULD_RELEASE="${SHOULD_RELEASE:-true}"
+          fi
+
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "release_type=${RELEASE_TYPE}" >> "${GITHUB_OUTPUT}"
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "title=${TITLE}" >> "${GITHUB_OUTPUT}"
+          echo "prerelease=${PRERELEASE}" >> "${GITHUB_OUTPUT}"
+          echo "should_release=${SHOULD_RELEASE}" >> "${GITHUB_OUTPUT}"
+
   build:
+    name: Build
+    needs:
+      - prepare
+    if: needs.prepare.outputs.should_release == 'true'
     permissions:
       contents: read #  to fetch code (actions/checkout)
       actions: write # to delete outdated caches (gh cache delete)
@@ -363,9 +423,9 @@ jobs:
           # Key by source state (not run number) so runs that only change the
           # workflow — or repeat the same source — reuse the compiled objects
           # instead of creating a fresh cache entry every time.
-          key: ${{ matrix.os }}-${{ matrix.compiler_cache_id }}-${{ inputs.branch }}-${{ env.BUILDENV_NAME || 'system' }}-${{ hashFiles('src/**', 'CMakeLists.txt', 'cmake/**') }}
+          key: ${{ matrix.os }}-${{ matrix.compiler_cache_id }}-${{ github.ref_name }}-${{ env.BUILDENV_NAME || 'system' }}-${{ hashFiles('src/**', 'CMakeLists.txt', 'cmake/**') }}
           restore-keys: |
-            ${{ matrix.os }}-${{ matrix.compiler_cache_id }}-${{ inputs.branch }}
+            ${{ matrix.os }}-${{ matrix.compiler_cache_id }}-${{ github.ref_name }}
             ${{ matrix.os }}-${{ matrix.compiler_cache_id }}-${{ github.base_ref }}
             ${{ matrix.os }}-${{ matrix.compiler_cache_id }}
 
@@ -433,14 +493,14 @@ jobs:
         # fresh timestamp; everything else is stale.  The AppImage jobs are
         # excluded: they run in the Rocky 8 container, whose ccache
         # predates --evict-older-than.
-        if: runner.os != 'windows' && matrix.cpack_generator != 'AppImage' && steps.ccache_cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref_type == 'branch'
+        if: runner.os != 'windows' && matrix.cpack_generator != 'AppImage' && steps.ccache_cache.outputs.cache-hit != 'true' && github.ref_type == 'branch'
         run: |
           ${{ matrix.compiler_cache }} --evict-older-than "$(( $(date +%s) - CCACHE_BUILD_START ))s"
           ${{ matrix.compiler_cache }} --show-stats
 
       - name: "[Ubuntu/macOS] Save ccache cache"
         id: ccache_save
-        if: runner.os != 'windows' && steps.ccache_cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref_type == 'branch'
+        if: runner.os != 'windows' && steps.ccache_cache.outputs.cache-hit != 'true' && github.ref_type == 'branch'
         uses: actions/cache/save@v6
         with:
           path: ${{ matrix.compiler_cache_path }}
@@ -468,7 +528,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           KEY: ${{ steps.ccache_cache.outputs.cache-primary-key }}
           # Also matches caches made with an outdated build environment
-          KEY_PREFIX: ${{ matrix.os }}-${{ matrix.compiler_cache_id }}-${{ inputs.branch }}-
+          KEY_PREFIX: ${{ matrix.os }}-${{ matrix.compiler_cache_id }}-${{ github.ref_name }}-
 
       - name: "Test"
         if: matrix.crosscompile != true
@@ -627,13 +687,13 @@ jobs:
           path: ${{ github.workspace }}/build/_CPack_Packages/win64/WIX/wix.log
 
       - name: "[Ubuntu] Import DEB package maintainer GPG key"
-        if: matrix.name == 'Ubuntu 24.04' && env.GPG_PRIVATE_KEY != null
+        if: false
         env:
           GPG_PRIVATE_KEY: ${{ secrets.DASCHUER_AT_MUXXX_DOT_ORG_GPG_PRIVATE_KEY }}
         run: gpg --import <(echo "$GPG_PRIVATE_KEY")
 
       - name: "[Ubuntu] Set up for Launchpad PPA SSH upload"
-        if: matrix.name == 'Ubuntu 24.04' && env.PPA_SSH_KEY != null
+        if: false
         env:
           PPA_SSH_KEY: ${{ secrets.PPA_SSH_PRIVATE_KEY }}
         run: |
@@ -654,8 +714,8 @@ jobs:
           sudo chmod 644 /etc/dput.cf
 
       - name: "Package for PPA"
-        # No need to do the PPA build for both Ubuntu versions
-        if: matrix.name == 'Ubuntu 24.04'
+        # Disabled for Muxxx releases
+        if: false
         run: |
           if [[ "${{ inputs.ref }}" == "refs/heads/main" ]] && [[ "${{ github.repository }}" == "mixxxdj/mixxx" ]]; then
             CPACK_ARGS="-D DEB_UPLOAD_PPA=ssh-ppa:muxxx/nightlies"
@@ -708,7 +768,7 @@ jobs:
         # The AppImage publishes via appimage.yml, not via the generic path.
         id: prepare_deploy
         # The AppImage is published via the appimage.yml reusable workflow.
-        if: inputs.publish && matrix.artifacts_path != null && matrix.cpack_generator != 'AppImage'
+        if: false
         shell: bash
         run: >
           if [[ "${{ inputs.ref }}" =~ ^refs/tags/.* ]];
@@ -738,7 +798,7 @@ jobs:
       - name: "[Windows] Install rsync and openssh"
         env:
           SSH_PRIVATE_KEY: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY }}
-        if: runner.os == 'Windows' && inputs.publish && env.SSH_PRIVATE_KEY != null
+        if: false
         run: |
           if (Test-Path "C:\msys64\usr\bin") {
             $msysPath="C:\msys64"
@@ -773,7 +833,7 @@ jobs:
           Add-Content -Path "$Env:GITHUB_ENV" -Value "PATH=$Env:PATH"
 
       - name: "Set up SSH Agent"
-        if: inputs.publish && env.SSH_PRIVATE_KEY != null
+        if: false
         shell: bash
         env:
           SSH_AUTH_SOCK: /tmp/ssh_agent.sock
@@ -815,6 +875,9 @@ jobs:
 
   build-flatpak:
     name: "Flatpak"
+    needs:
+      - prepare
+    if: needs.prepare.outputs.should_release == 'true'
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:kde-6.10
       options: --privileged
@@ -863,7 +926,7 @@ jobs:
           # The Flatpak caches (~1.4 GB per arch) are only saved by branch pushes
           # (main and the release branches) to stay within the 10 GB quota.
           # Pull requests can still restore the cache of their base branch.
-          save-cache: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
+          save-cache: ${{ github.ref_type == 'branch' }}
 
       - name: "Create Flatpak bundle"
         run: |
@@ -932,7 +995,7 @@ jobs:
           SSH_PASSWORD: ${{ secrets.DOWNLOADS_HOSTGATOR_DOT_MUXXX_DOT_ORG_KEY_PASSWORD }}
 
       - name: "Set up SSH Agent"
-        if: inputs.publish && env.SSH_PRIVATE_KEY != null  && env.MANIFEST_DIRTY != null && env.MANIFEST_DIRTY != '0'
+        if: false  && env.MANIFEST_DIRTY != null && env.MANIFEST_DIRTY != '0'
         shell: bash
         env:
           SSH_AUTH_SOCK: /tmp/ssh_agent.sock
@@ -946,7 +1009,7 @@ jobs:
           echo "SSH_AUTH_SOCK=${SSH_AUTH_SOCK}" >> "${GITHUB_ENV}"
 
       - name: "Deploy Manifest"
-        if: inputs.publish && env.SSH_AUTH_SOCK != null
+        if: false
         shell: bash
         run: rsync --verbose --recursive --checksum --times --delay-updates "deploy/" "${SSH_USER}@${SSH_HOST}:${DESTDIR}/"
         env:
@@ -959,3 +1022,86 @@ jobs:
         run: curl -X POST -d '{}' ${{ env.NETLIFY_BUILD_HOOK }}
         env:
           NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+
+  publish:
+    name: Publish GitHub release
+    needs:
+      - prepare
+      - build
+      - build-flatpak
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+      TITLE: ${{ needs.prepare.outputs.title }}
+      PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+      RELEASE_TYPE: ${{ needs.prepare.outputs.release_type }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts/
+          merge-multiple: true
+
+      - name: Collect installers
+        run: |
+          mkdir -p dist
+          find artifacts -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.dmg' -o -name '*.msi' -o -name '*.flatpak' \) -exec cp {} dist/ \;
+          ls -la dist/
+          if [ -z "$(ls -A dist/)" ]; then
+            echo "No installers found in the build artifacts." >&2
+            exit 1
+          fi
+
+      - name: Generate release notes
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "${RELEASE_TYPE}" = "nightly" ]; then
+            {
+              echo "Automated nightly build from ${SHA}."
+              echo
+              echo "This prerelease is updated manually by triggering the Nightly workflow."
+            } > release-notes.md
+          else
+            PREV_TAG="$(git describe --tags --abbrev=0 --match 'v*' "${SHA}" 2>/dev/null || true)"
+            {
+              if [ -n "${PREV_TAG}" ]; then
+                echo "Changes since ${PREV_TAG}:"
+                echo
+                git log --no-merges --pretty='- %s (%h)' "${PREV_TAG}..${SHA}"
+              else
+                echo "Latest commits:"
+                echo
+                git log --no-merges -n 100 --pretty='- %s (%h)' "${SHA}"
+              fi
+            } > release-notes.md
+          fi
+          head -c 120000 release-notes.md > release-notes.tmp
+          mv release-notes.tmp release-notes.md
+          cat release-notes.md
+
+      - name: Create or update GitHub release
+        run: |
+          if [ "${RELEASE_TYPE}" = "nightly" ]; then
+            gh release delete "${TAG}" --yes --cleanup-tag || true
+            gh release create "${TAG}" dist/* \
+              --target "${GITHUB_SHA}" \
+              --title "${TITLE}" \
+              --notes-file release-notes.md \
+              --prerelease
+          else
+            gh release create "${TAG}" dist/* \
+              --target "${GITHUB_SHA}" \
+              --title "${TITLE}" \
+              --notes-file release-notes.md
+          fi

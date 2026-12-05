@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="Muxxx Showoff Display">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muxxx Showoff Display</title>
+    <style>
+        :root {
+            --bg: #0e0e10;
+            --panel: #19191c;
+            --border: #2b2b30;
+            --text: #ececec;
+            --muted: #8b8b92;
+            --accent: #fee7c8;
+            --ok: #7bd88f;
+            --error: #ff7b7b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 1.5rem 2rem 3rem;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            line-height: 1.35;
+        }
+
+        h1,
+        h2,
+        p {
+            margin: 0;
+        }
+
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .eyebrow {
+            margin-bottom: 0.15rem;
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        #dj-name {
+            font-size: clamp(2.4rem, 7vw, 5.5rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: 0.01em;
+            overflow-wrap: anywhere;
+        }
+
+        .connection-box {
+            text-align: right;
+        }
+
+        .connection {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .text-button {
+            margin-top: 0.35rem;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.8rem;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .text-button:hover {
+            color: var(--text);
+        }
+
+        #connect-form {
+            display: grid;
+            gap: 0.6rem;
+            max-width: 34rem;
+            margin-top: 2rem;
+        }
+
+        #connect-form label {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        #connect-form input[type="text"] {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.35rem;
+            background: var(--panel);
+            color: var(--text);
+            font: inherit;
+        }
+
+        #connect-form input[type="submit"] {
+            justify-self: start;
+            padding: 0.6rem 1.4rem;
+            border: 0;
+            border-radius: 0.35rem;
+            background: var(--accent);
+            color: #17120a;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        #form-error {
+            min-height: 1.2em;
+            color: var(--error);
+            font-size: 0.85rem;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        #display {
+            margin-top: 1.5rem;
+        }
+
+        .mix-layout {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        .deck-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            min-width: 0;
+        }
+
+        .deck {
+            min-width: 0;
+            padding: 1rem 1.25rem 1.25rem;
+            border: 1px solid var(--border);
+            /*border-radius: 0.5rem;*/
+            background: var(--panel);
+        }
+
+        .deck.playing {
+            border-color: var(--accent);
+        }
+
+        .deck-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .deck-name {
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .deck-state {
+            color: #66666d;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+        }
+
+        .deck.playing .deck-state {
+            color: var(--accent);
+        }
+
+        .deck-body {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .jog {
+            position: relative;
+            flex: 0 0 auto;
+            width: clamp(9rem, 18vw, 15rem);
+            aspect-ratio: 1;
+        }
+
+        .jog-disc {
+            position: absolute;
+            inset: 0;
+            border: 1px solid #34343a;
+            border-radius: 50%;
+            background: #202024;
+            will-change: transform;
+        }
+
+        .jog-disc::after {
+            content: "";
+            position: absolute;
+            top: 0.6rem;
+            left: calc(50% - 1px);
+            width: 2px;
+            height: 14%;
+            background: #45454d;
+        }
+
+        .jog-label {
+            position: absolute;
+            inset: 32%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #3a3a41;
+            border-radius: 50%;
+            background: #26262b;
+            color: var(--muted);
+            font-size: clamp(1.2rem, 2.5vw, 2rem);
+            line-height: 1;
+        }
+
+        .track-info {
+            flex: 1 1 12rem;
+            min-width: 0;
+        }
+
+        .track-title {
+            font-size: clamp(1.25rem, 2.2vw, 1.9rem);
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .track-artist {
+            margin-top: 0.25rem;
+            color: #c9c9cf;
+            font-size: clamp(1rem, 1.6vw, 1.25rem);
+        }
+
+        .track-album {
+            margin-top: 0.15rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .track-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.1rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .track-progress {
+            width: 100%;
+            height: 0.35rem;
+            margin-top: 0.45rem;
+            border-radius: 999px;
+            background: #303036;
+            overflow: hidden;
+        }
+
+        .track-progress-fill {
+            width: 0;
+            height: 100%;
+            background: var(--accent);
+            transition: width 2s linear;
+        }
+
+        .track-progress.no-transition .track-progress-fill {
+            transition: none;
+        }
+
+        .crossfader-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            grid-column: 1 / -1;
+            margin-top: 0.5rem;
+        }
+
+        .crossfader-title {
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .crossfader-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 48rem;
+        }
+
+        .crossfader-end {
+            color: #66666d;
+            font-size: 0.72rem;
+        }
+
+        .crossfader-track {
+            position: relative;
+            flex: 1 1 auto;
+            height: 0.5rem;
+            border-radius: 0.25rem;
+            background: #303036;
+        }
+
+        .crossfader-thumb {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 1rem;
+            height: 2.25rem;
+            border-radius: 0.2rem;
+            background: var(--accent);
+            transform: translate(-50%, -50%);
+            transition: left 1.8s linear;
+        }
+
+        .crossfader-value {
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .last-update {
+            position: fixed;
+            right: 1rem;
+            bottom: 0.75rem;
+            color: #5f5f66;
+            font-size: 0.72rem;
+            font-variant-numeric: tabular-nums;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">Muxxx: Open Source DJ Software</p>
+            <h1 id="dj-name"></h1>
+        </div>
+        <div class="connection-box">
+            <p id="connection-status" class="connection" aria-live="polite">Not connected.</p>
+            <button type="button" id="change-connection" class="text-button" hidden>Change connection</button>
+        </div>
+    </header>
+
+    <form id="connect-form">
+        <label for="host">Host:Port (e.g., localhost:8080):</label>
+        <input type="text" name="host" id="host" value="localhost:8080" required>
+        <label for="dj-name-input">Your DJ Name:</label>
+        <input type="text" name="djName" id="dj-name-input" placeholder="Your DJ Name">
+        <input type="submit" value="Connect">
+        <p id="form-error" role="alert"></p>
+    </form>
+
+    <main id="display" hidden>
+        <p id="no-decks" class="hint" hidden>No decks reported by the API.</p>
+        <div class="mix-layout">
+            <section id="decks-left" class="deck-column" aria-label="Decks 1 and 3"></section>
+            <section id="decks-right" class="deck-column" aria-label="Decks 2 and 4"></section>
+
+            <div class="crossfader-area">
+                <span class="crossfader-title">Crossfader</span>
+                <div class="crossfader-row">
+                    <span class="crossfader-end">1 / 3</span>
+                    <div id="crossfader-track" class="crossfader-track" role="img"
+                        aria-label="Crossfader position 0.50">
+                        <div id="crossfader-thumb" class="crossfader-thumb"></div>
+                    </div>
+                    <span class="crossfader-end">2 / 4</span>
+                </div>
+                <span id="crossfader-value" class="crossfader-value">0.50</span>
+            </div>
+        </div>
+    </main>
+
+    <p id="last-update" class="last-update"></p>
+
+    <template id="deck-template">
+        <article class="deck">
+            <div class="deck-header">
+                <span class="deck-name"></span>
+                <span class="deck-state">EMPTY</span>
+            </div>
+            <div class="deck-body">
+                <div class="jog">
+                    <div class="jog-disc"></div>
+                    <div class="jog-label" title="Cover placeholder">♪</div>
+                </div>
+                <div class="track-info">
+                    <p class="track-title">No track loaded</p>
+                    <p class="track-artist" hidden></p>
+                    <p class="track-album" hidden></p>
+                    <div class="track-meta">
+                        <span class="track-time">0:00 / 0:00</span>
+                        <span class="track-bpm">BPM —</span>
+                    </div>
+                    <div class="track-progress" hidden>
+                        <div class="track-progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </template>
+
+    <script>
+        const POLL_INTERVAL_MS = 2000;
+        const REQUEST_TIMEOUT_MS = 5000;
+        const JOG_FULL_TURN_SECONDS = 1.8;
+        const JOG_SPIN_UP_SECONDS = 0.3;
+        const JOG_SPIN_DOWN_SECONDS = 0.9;
+        const JOG_MAX_DEGREES_PER_SECOND = 360 / JOG_FULL_TURN_SECONDS;
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const STORAGE_HOST = 'muxxx.showoff.host';
+        const STORAGE_NAME = 'muxxx.showoff.name';
+
+        const form = document.getElementById('connect-form');
+        const hostInput = document.getElementById('host');
+        const djNameInput = document.getElementById('dj-name-input');
+        const formError = document.getElementById('form-error');
+        const display = document.getElementById('display');
+        const decksLeft = document.getElementById('decks-left');
+        const decksRight = document.getElementById('decks-right');
+        const noDecks = document.getElementById('no-decks');
+        const deckTemplate = document.getElementById('deck-template');
+        const connectionStatus = document.getElementById('connection-status');
+        const changeConnectionButton = document.getElementById('change-connection');
+        const djNameDisplay = document.getElementById('dj-name');
+        const crossfaderTrack = document.getElementById('crossfader-track');
+        const crossfaderThumb = document.getElementById('crossfader-thumb');
+        const crossfaderValue = document.getElementById('crossfader-value');
+        const lastUpdateDisplay = document.getElementById('last-update');
+
+        const deckEntries = new Map();
+
+        let pollTimer = null;
+        let pollGeneration = 0;
+        let activeBaseUrl = '';
+
+        function defaultHost() {
+            if (location.protocol === 'http:' || location.protocol === 'https:') {
+                return location.host;
+            }
+            return 'localhost:8080';
+        }
+
+        function normalizeHost(rawHost) {
+            let host = (rawHost || '').trim();
+            if (!host) {
+                return null;
+            }
+            if (!/^https?:\/\//i.test(host)) {
+                const scheme = (location.protocol === 'http:' || location.protocol === 'https:')
+                    ? location.protocol
+                    : 'http:';
+                host = scheme + '//' + host;
+            }
+            return host.replace(/\/+$/, '');
+        }
+
+        function setStatus(text, connected) {
+            connectionStatus.textContent = text;
+            connectionStatus.style.color = connected ? 'var(--ok)' : 'var(--error)';
+        }
+
+        function setFormError(text) {
+            formError.textContent = text || '';
+        }
+
+        function formatTime(seconds) {
+            if (!Number.isFinite(seconds) || seconds < 0) {
+                return '0:00';
+            }
+            const total = Math.floor(seconds);
+            const minutes = Math.floor(total / 60);
+            const rest = total % 60;
+            return minutes + ':' + String(rest).padStart(2, '0');
+        }
+
+        function formatBpm(bpm) {
+            return Number.isFinite(bpm) && bpm > 0 ? bpm.toFixed(1) : '—';
+        }
+
+        async function fetchJson(url) {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+            try {
+                const response = await fetch(url, {
+                    signal: controller.signal,
+                    cache: 'no-store',
+                });
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                return await response.json();
+            } finally {
+                clearTimeout(timeout);
+            }
+        }
+
+        function getDeckEntry(deckId) {
+            let entry = deckEntries.get(deckId);
+            if (entry) {
+                return entry;
+            }
+
+            const fragment = deckTemplate.content.cloneNode(true);
+            const article = fragment.querySelector('.deck');
+            entry = {
+                article,
+                disc: article.querySelector('.jog-disc'),
+                name: article.querySelector('.deck-name'),
+                state: article.querySelector('.deck-state'),
+                title: article.querySelector('.track-title'),
+                artist: article.querySelector('.track-artist'),
+                album: article.querySelector('.track-album'),
+                time: article.querySelector('.track-time'),
+                bpm: article.querySelector('.track-bpm'),
+                progress: article.querySelector('.track-progress'),
+                progressFill: article.querySelector('.track-progress-fill'),
+                playing: false,
+                angle: 0,
+                velocity: 0,
+                trackId: undefined,
+            };
+            deckEntries.set(deckId, entry);
+            return entry;
+        }
+
+        function deckColumnFor(deck, index) {
+            const deckId = Number(deck.id);
+            if (Number.isFinite(deckId) && deckId > 0) {
+                return deckId % 2 === 1 ? decksLeft : decksRight;
+            }
+            return index % 2 === 0 ? decksLeft : decksRight;
+        }
+
+        function renderDeck(deck, index) {
+            const deckId = deck.id !== undefined && deck.id !== null ? deck.id : 'deck-' + index;
+            const entry = getDeckEntry(deckId);
+
+            const properties = deck.properties || {};
+            const track = properties.current_track || {};
+            const playing = deck.playing === true || track.state === 'playing';
+            const loaded = deck.active === true;
+            entry.playing = playing;
+
+            entry.article.classList.toggle('playing', playing);
+            entry.name.textContent = deck.name || ('Deck ' + (deck.id || index + 1));
+            entry.state.textContent = !loaded ? 'EMPTY' : (playing ? 'PLAYING' : 'STOPPED');
+
+            entry.title.textContent = track.title || 'No track loaded';
+            entry.artist.textContent = track.artist || '';
+            entry.artist.hidden = !track.artist;
+            entry.album.textContent = track.album || '';
+            entry.album.hidden = !track.album;
+
+            const position = Number(track.position);
+            const duration = Number(track.duration);
+            entry.time.textContent = formatTime(position) + ' / ' + formatTime(duration);
+            entry.bpm.textContent = 'BPM ' + formatBpm(properties.bpm);
+
+            const trackId = track.id !== undefined && track.id !== null ? track.id : null;
+            const trackChanged = entry.trackId !== trackId;
+            entry.trackId = trackId;
+
+            const hasProgress = loaded && Number.isFinite(duration) && duration > 0;
+            const safePosition = Number.isFinite(position) ? position : 0;
+            const progressPercent = hasProgress
+                ? Math.min(Math.max((safePosition / duration) * 100, 0), 100)
+                : 0;
+
+            if (trackChanged) {
+                entry.progress.classList.add('no-transition');
+                entry.progressFill.style.width = progressPercent + '%';
+                void entry.progress.offsetWidth;
+                entry.progress.classList.remove('no-transition');
+            } else {
+                entry.progressFill.style.width = progressPercent + '%';
+            }
+
+            entry.progress.hidden = !hasProgress;
+            return entry;
+        }
+
+        function renderDecks(payload) {
+            const decks = Array.isArray(payload.decks) ? payload.decks : [];
+            const seen = new Set();
+
+            decks.forEach((deck, index) => {
+                const entry = renderDeck(deck, index);
+                seen.add(entry);
+
+                const column = deckColumnFor(deck, index);
+                if (entry.article.parentElement !== column) {
+                    column.appendChild(entry.article);
+                }
+            });
+
+            for (const [deckId, entry] of deckEntries) {
+                if (!seen.has(entry)) {
+                    entry.article.remove();
+                    deckEntries.delete(deckId);
+                }
+            }
+
+            noDecks.hidden = decks.length > 0;
+        }
+
+        function renderCrossfader(crossfader) {
+            const position = Number(crossfader.position);
+            const normalized = Number.isFinite(position)
+                ? Math.min(Math.max((position + 1) / 2, 0), 1)
+                : 0.5;
+
+            crossfaderThumb.style.left = normalized * 100 + '%';
+            crossfaderValue.textContent = normalized.toFixed(2);
+            crossfaderTrack.setAttribute('aria-label', 'Crossfader position ' + normalized.toFixed(2));
+        }
+
+        function clearDecks() {
+            for (const entry of deckEntries.values()) {
+                entry.article.remove();
+            }
+            deckEntries.clear();
+            noDecks.hidden = true;
+        }
+
+        let lastJogFrame = performance.now();
+
+        function animateJogs(now) {
+            const deltaSeconds = Math.min(Math.max((now - lastJogFrame) / 1000, 0), 0.1);
+            lastJogFrame = now;
+
+            for (const entry of deckEntries.values()) {
+                const targetVelocity = entry.playing && !reducedMotionQuery.matches
+                    ? JOG_MAX_DEGREES_PER_SECOND
+                    : 0;
+
+                if (entry.velocity < targetVelocity) {
+                    entry.velocity = Math.min(
+                        targetVelocity,
+                        entry.velocity + (JOG_MAX_DEGREES_PER_SECOND / JOG_SPIN_UP_SECONDS) * deltaSeconds);
+                } else if (entry.velocity > targetVelocity) {
+                    entry.velocity = Math.max(
+                        targetVelocity,
+                        entry.velocity - (JOG_MAX_DEGREES_PER_SECOND / JOG_SPIN_DOWN_SECONDS) * deltaSeconds);
+                }
+
+                if (entry.velocity > 0) {
+                    entry.angle = (entry.angle + entry.velocity * deltaSeconds) % 360;
+                    entry.disc.style.transform = 'rotate(' + entry.angle + 'deg)';
+                }
+            }
+
+            requestAnimationFrame(animateJogs);
+        }
+
+        requestAnimationFrame(animateJogs);
+
+        async function refresh(baseUrl) {
+            try {
+                const payload = await fetchJson(baseUrl + '/api/decks');
+                renderDecks(payload);
+                renderCrossfader(payload.crossfader || {});
+
+                lastUpdateDisplay.textContent = 'Last update: ' + new Date().toLocaleTimeString();
+                setStatus('Connected to ' + activeBaseUrl, true);
+            } catch (error) {
+                setStatus('Connection lost – retrying… (' + error.message + ')', false);
+            }
+        }
+
+        async function connectStatus(baseUrl) {
+            try {
+                const status = await fetchJson(baseUrl + '/api/status');
+                const application = status.application || 'Muxxx';
+                const version = status.application_version ? ' ' + status.application_version : '';
+                setStatus('Connected to ' + baseUrl + ' (' + application + version + ')', true);
+            } catch (error) {
+                setStatus('Could not reach ' + baseUrl + ' – retrying…', false);
+            }
+        }
+
+        function stopPolling() {
+            pollGeneration += 1;
+            if (pollTimer !== null) {
+                clearTimeout(pollTimer);
+                pollTimer = null;
+            }
+        }
+
+        function startPolling(baseUrl) {
+            stopPolling();
+            const generation = pollGeneration;
+
+            const loop = async () => {
+                if (generation !== pollGeneration) {
+                    return;
+                }
+                await refresh(baseUrl);
+                if (generation !== pollGeneration) {
+                    return;
+                }
+                pollTimer = setTimeout(loop, POLL_INTERVAL_MS);
+            };
+
+            loop();
+        }
+
+        function connect(rawHost, rawName) {
+            const baseUrl = normalizeHost(rawHost);
+            if (!baseUrl) {
+                setFormError('Please enter a host.');
+                return;
+            }
+
+            const djName = (rawName || '').trim() || 'DJ';
+            activeBaseUrl = baseUrl;
+
+            localStorage.setItem(STORAGE_HOST, hostInput.value.trim());
+            localStorage.setItem(STORAGE_NAME, djName);
+
+            setFormError('');
+            form.hidden = true;
+            display.hidden = false;
+            changeConnectionButton.hidden = false;
+            djNameDisplay.textContent = djName;
+            document.title = djName + ' – Muxxx Showoff Display';
+
+            clearDecks();
+            renderCrossfader({});
+            lastUpdateDisplay.textContent = '';
+
+            connectStatus(baseUrl);
+            startPolling(baseUrl);
+        }
+
+        function showForm() {
+            stopPolling();
+            display.hidden = true;
+            form.hidden = false;
+            changeConnectionButton.hidden = true;
+            setStatus('Not connected.', false);
+            hostInput.focus();
+        }
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            connect(hostInput.value, djNameInput.value);
+        });
+
+        changeConnectionButton.addEventListener('click', showForm);
+
+        const query = new URLSearchParams(window.location.search);
+        const queryHost = query.get('host');
+        const queryName = query.get('name');
+
+        hostInput.value = queryHost || localStorage.getItem(STORAGE_HOST) || defaultHost();
+        djNameInput.value = queryName || localStorage.getItem(STORAGE_NAME) || '';
+
+        if (queryHost || localStorage.getItem(STORAGE_HOST)) {
+            connect(hostInput.value, djNameInput.value);
+        }
+    </script>
+</body>
+
+</html>

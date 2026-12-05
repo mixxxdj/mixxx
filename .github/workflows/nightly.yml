@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow
+
+name: Nightly
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  trigger:
+    name: Trigger nightly build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Trigger full release workflow as nightly
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow run full-release.yml \
+            --repo "${GH_REPO}" \
+            --ref "${GITHUB_REF_NAME}" \
+            -f release_type=nightly
