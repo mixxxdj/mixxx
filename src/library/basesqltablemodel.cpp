@@ -843,8 +843,8 @@ void BaseSqlTableModel::hideTracks(const QModelIndexList& indices) {
     }
 
     if (!m_pTrackCollectionManager->hideTracks(trackIds)) {
-    return;
-}
+        return;
+    }
 
     // TODO(rryan) : do not select, instead route event to BTC and notify from
     // there.
