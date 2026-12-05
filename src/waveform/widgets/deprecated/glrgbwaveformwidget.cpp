@@ -33,8 +33,7 @@ void GLRGBWaveformWidget::castToQWidget() {
     m_pWidget = this;
 }
 
-void GLRGBWaveformWidget::paintEvent(QPaintEvent* event) {
-    Q_UNUSED(event);
+void GLRGBWaveformWidget::paintEvent(QPaintEvent*) {
 }
 
 mixxx::Duration GLRGBWaveformWidget::render() {
