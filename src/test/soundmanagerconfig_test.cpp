@@ -30,7 +30,7 @@ TEST(SoundManagerConfigTest, DurationBufferSizes) {
     }
 }
 
-TEST(SoundManagerConfigTest, ExtendedSettingsFallback) {
+TEST(SoundManagerConfigTest, StandardFallbackBufferDuration) {
     SoundManagerConfig config(nullptr);
     config.setAPI(SoundManagerConfig::kAPIAsio);
     config.setSampleRate(mixxx::audio::SampleRate(48000));
