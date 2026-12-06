@@ -163,6 +163,7 @@ TEST_F(VinylControlXwaxTest, silenceStopsPlaybackWhenPositionDoesNotMove) {
     analyzeSignal();
     control("play")->set(1.0);
     control("vinylcontrol_rate")->set(1.0);
+    control("rate_ratio")->set(1.2);
 
     analyzeSilence();
 
@@ -178,12 +179,15 @@ TEST_F(VinylControlXwaxTest, silenceKeepsPlayingBrieflyWhilePositionMoves) {
     enable();
     analyzeSignal();
     control("play")->set(1.0);
+    control("vinylcontrol_rate")->set(1.0);
+    control("rate_ratio")->set(1.2);
 
     // Advance by 0.1 seconds, less than the 0.3 seconds grace period
     setPlayPosition(0.1 + 0.1 / kTrackDuration);
     analyzeSilence();
 
     EXPECT_DOUBLE_EQ(1.0, control("play")->get());
+    EXPECT_DOUBLE_EQ(1.0, control("vinylcontrol_rate")->get());
     EXPECT_DOUBLE_EQ(1.0, control("rate_ratio")->get());
 }
 
@@ -192,12 +196,14 @@ TEST_F(VinylControlXwaxTest, silenceStopsPlaybackAfterGracePeriod) {
     enable();
     analyzeSignal();
     control("play")->set(1.0);
+    control("vinylcontrol_rate")->set(1.0);
 
     // Advance by 0.5 seconds, more than the 0.3 seconds grace period
     setPlayPosition(0.1 + 0.5 / kTrackDuration);
     analyzeSilence();
 
     EXPECT_DOUBLE_EQ(0.0, control("play")->get());
+    EXPECT_DOUBLE_EQ(0.0, control("vinylcontrol_rate")->get());
 }
 
 TEST_F(VinylControlXwaxTest, switchingToAbsoluteWhilePlayingFallsBackToRelative) {
