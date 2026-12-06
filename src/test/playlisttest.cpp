@@ -196,14 +196,14 @@ TEST_F(PlaylistTest, CsvEndOfLine) {
 TEST_F(PlaylistTest, PlsEndOfLine) {
     QTemporaryFile plsFile;
     ASSERT_TRUE(plsFile.open());
-    plsFile.write("[playlist]\n");
+    plsFile.write("[playlist]\r\n");
     plsFile.write("NumberOfEntries=2\r");
-    plsFile.write("File0=cr.mp3\r");
+    plsFile.write("File0=crlf.mp3\r\n");
     plsFile.write("File1=lf.mp3\n");
     plsFile.close();
 
     const QList<QString> entries = ParserPls().parseAllLocations(plsFile.fileName());
     ASSERT_EQ(entries.size(), 2);
-    EXPECT_TRUE(entries.at(0).endsWith(QStringLiteral("cr.mp3")));
+    EXPECT_TRUE(entries.at(0).endsWith(QStringLiteral("crlf.mp3")));
     EXPECT_TRUE(entries.at(1).endsWith(QStringLiteral("lf.mp3")));
 }
