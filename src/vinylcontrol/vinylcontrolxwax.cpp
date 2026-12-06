@@ -24,11 +24,77 @@
  ********************/
 
 namespace {
-constexpr int kChannels = 2;
-} // namespace
+constexpr int kStereoChCount = mixxx::audio::ChannelCount::stereo().value();
+
+// Indices of the left and right samples within an interleaved stereo frame.
+constexpr int kLeft = 0;
+constexpr int kRight = 1;
 
 // Sample threshold below which we consider there to be no signal.
 constexpr double kMinSignal = 75.0 / SAMPLE_MAXIMUM;
+
+// The vinyl status indicator blinks while in record-end mode. When playing, it
+// toggles twice per second of track time; when stopped, it toggles every
+// 500 ms of vinyl position (timecoder positions are in milliseconds).
+constexpr double kRecordEndBlinkTogglesPerSecond = 2.0;
+constexpr double kRecordEndBlinkIntervalMs = 500.0;
+
+// Minimum time in seconds the pitch must have been steady to be considered
+// steady (see SteadyPitch::check()).
+constexpr double kMinSteadyPitchDuration = 0.5;
+
+// Pitch range in which the record is considered to be playing normally.
+constexpr double kMinPlayingPitch = 0.2;
+constexpr double kMaxPlayingPitch = 1.9;
+
+// Below this pitch the record is slow enough to resync the position without
+// a noticeable jump.
+constexpr double kMaxResyncPitch = 0.05;
+
+// Position jump in seconds that forces a resync in absolute mode. CDJs report
+// their position precisely enough to resync on small jumps.
+constexpr double kResyncPositionJumpCDJ = 0.1;
+constexpr double kResyncPositionJumpVinyl = 5.0;
+
+// Drift in seconds above which the position is resynced in the lead-in.
+constexpr double kLeadInResyncMinDrift = 0.1;
+// Vinyl position in seconds before which we are considered in the lead-in.
+constexpr double kLeadInResyncMaxPosition = -2.0;
+
+// Drift in seconds above which the position is resynced while the record is
+// slow.
+constexpr double kSlowResyncMinDrift = 1.0;
+
+// Thresholds for resetting the relative drift amount.
+// TODO: thresholds to adjust probably
+constexpr double kRelativeDriftResetThreshold = 1.5;
+constexpr double kRelativeDriftResetFilePosDelta = 0.03;
+
+// File position change in seconds within which the track is let play a bit
+// more before deciding we've stopped.
+constexpr double kStopDetectionMaxFilePosDelta = 0.3;
+
+// Minimum interval in seconds between UI updates.
+constexpr double kUiUpdateInterval = 0.05;
+
+// Output latency in milliseconds above which the reported value is considered
+// bogus.
+constexpr double kMaxSaneLatencyMs = 200.0;
+
+// Rate above which the deck is considered moving when toggling vinyl control,
+// so the play button is kept pressed.
+constexpr double kMinMovingRate = 0.05;
+
+// Pitch stability (pitch / pitch difference) below which the signal is
+// unlikely to come from a properly set up control vinyl, and above which it is
+// typical for a normally spinning control vinyl.
+constexpr double kMinPitchStability = 3.0;
+constexpr double kGoodPitchStability = 6.0;
+
+// Position change in milliseconds between two quality checks that is used to
+// rate the position quality.
+constexpr int kPositionQualityThreshold = 5;
+} // namespace
 
 bool VinylControlXwax::s_bLUTInitialized = false;
 QMutex VinylControlXwax::s_xwaxLUTMutex;
@@ -152,7 +218,7 @@ VinylControlXwax::VinylControlXwax(UserSettingsPointer pConfig, const QString& g
 
     double latency = ControlObject::get(
             ConfigKey(QStringLiteral("[App]"), QStringLiteral("output_latency_ms")));
-    if (latency <= 0 || latency > 200) {
+    if (latency <= 0 || latency > kMaxSaneLatencyMs) {
         qDebug() << "Failed to get sane latency, assuming 20 as a reasonable value";
         latency = 20;
     }
@@ -245,7 +311,7 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
 
     submitSamples(pSamples, nFrames);
 
-    const bool bHaveSignal = fabs(pSamples[0]) + fabs(pSamples[1]) > kMinSignal;
+    const bool bHaveSignal = fabs(pSamples[kLeft]) + fabs(pSamples[kRight]) > kMinSignal;
 
     // TODO: Move all these config object get*() calls to an "updatePrefs()"
     // function,
@@ -317,7 +383,7 @@ void VinylControlXwax::submitSamples(const CSAMPLE* pSamples, size_t nFrames) {
     // We only support amplifying with the VC pre-amp.
     const auto gain = std::max(
             static_cast<CSAMPLE_GAIN>(m_pVinylControlInputGain->get()), 1.0f);
-    const size_t samplesSize = nFrames * kChannels;
+    const size_t samplesSize = nFrames * kStereoChCount;
 
     if (samplesSize > m_workBufferSize) {
         m_pWorkBuffer.resize(samplesSize);
@@ -351,7 +417,7 @@ void VinylControlXwax::handleTrackChange() {
 
     m_bForceResync = true;
     m_dOldDurationInaccurate = durationInaccurate;
-    m_dOldDuration = trackSamples->get() / 2 / trackSampleRate->get();
+    m_dOldDuration = trackSamples->get() / kStereoChCount / trackSampleRate->get();
 
     // we were at record end, so turn it off and restore mode
     if (m_bAtRecordEnd) {
@@ -426,7 +492,7 @@ void VinylControlXwax::updateRecordEndMode(bool playing, double pitch, double fi
     } else if (m_iPosition != -1 &&
             m_iPosition <= static_cast<int>(m_uiSafeZone) &&
             m_dVinylPosition > 0 &&
-            checkSteadyPitch(pitch, filePosition) > 0.5) {
+            checkSteadyPitch(pitch, filePosition) > kMinSteadyPitchDuration) {
         // if good position, and safe, and not in lead-in, and steady,
         // disable
         disableRecordEndMode();
@@ -437,8 +503,8 @@ void VinylControlXwax::updateRecordEndMode(bool playing, double pitch, double fi
     }
 
     // ok, it's still valid, blink
-    if ((playing && (int)(filePosition * 2.0) % 2) ||
-            (!playing && (int)(m_iPosition / 500.0) % 2)) {
+    if ((playing && (int)(filePosition * kRecordEndBlinkTogglesPerSecond) % 2) ||
+            (!playing && (int)(m_iPosition / kRecordEndBlinkIntervalMs) % 2)) {
         vinylStatus->set(VINYL_STATUS_WARNING);
     } else {
         vinylStatus->set(VINYL_STATUS_DISABLED);
@@ -471,7 +537,7 @@ bool VinylControlXwax::followTimecodePosition(
     }
 
     if (!resynced) {
-        togglePlayButton(checkSteadyPitch(pitch, filePosition) > 0.5);
+        togglePlayButton(checkSteadyPitch(pitch, filePosition) > kMinSteadyPitchDuration);
     }
 
     m_dVinylPositionOld = m_dVinylPosition;
@@ -496,7 +562,8 @@ bool VinylControlXwax::resyncToTimecode(double pitch, double filePosition) {
         return true;
     }
 
-    if (fabs(m_dDriftAmt) > 0.1 && m_dVinylPosition < -2.0) {
+    if (fabs(m_dDriftAmt) > kLeadInResyncMinDrift &&
+            m_dVinylPosition < kLeadInResyncMaxPosition) {
         // At first I thought it was a bug to resync to lead-in in relative mode,
         // but after using it that way it's actually pretty convenient.
         syncPosition();
@@ -510,8 +577,8 @@ bool VinylControlXwax::resyncToTimecode(double pitch, double filePosition) {
 
     const double positionJump = fabs(m_dVinylPosition - m_dVinylPositionOld);
 
-    // CDJs report their position precisely enough to resync on small jumps
-    if (const double resyncThreshold = m_bCDControl ? 0.1 : 5.0;
+    if (const double resyncThreshold =
+                    m_bCDControl ? kResyncPositionJumpCDJ : kResyncPositionJumpVinyl;
             m_iVCMode == MIXXX_VCMODE_ABSOLUTE && positionJump >= resyncThreshold) {
         // If the position from the timecode is too far off, resync the position.
         syncPosition();
@@ -535,16 +602,16 @@ bool VinylControlXwax::followTimecodePitch(
     }
 
     if (m_iVCMode == MIXXX_VCMODE_ABSOLUTE &&
-            fabs(pitch) < 0.05 &&
-            fabs(m_dDriftAmt) >= 1.0) {
+            fabs(pitch) < kMaxResyncPitch &&
+            fabs(m_dDriftAmt) >= kSlowResyncMinDrift) {
         // slow, out of sync, syncing position
         syncPosition();
     }
 
     m_dVinylPositionOld = filePosition + m_dDriftAmt;
 
-    if (pitch > 0.2) {
-        togglePlayButton(checkSteadyPitch(pitch, filePosition) > 0.5);
+    if (pitch > kMinPlayingPitch) {
+        togglePlayButton(checkSteadyPitch(pitch, filePosition) > kMinSteadyPitchDuration);
     }
 
     return true;
@@ -570,7 +637,8 @@ void VinylControlXwax::updateRateFromPitch(double pitch, double filePosition) {
 
     if (uiUpdateTime(filePosition)) {
         // Don't show extremely high or low speeds in the UI.
-        if (playing && !scratching->toBool() && pitch < 1.9 && pitch > 0.2) {
+        if (playing && !scratching->toBool() &&
+                pitch < kMaxPlayingPitch && pitch > kMinPlayingPitch) {
             m_pRateRatio->set(pitch);
         } else {
             m_pRateRatio->set(1.0);
@@ -609,7 +677,8 @@ void VinylControlXwax::handleMissingSignal(double filePosition) {
     // let the track play a bit more before deciding we've stopped
     m_pRateRatio->set(1.0);
 
-    if (fabs(filePosition - m_dOldFilePos) < 0.3 && filePosition != m_dOldFilePos) {
+    if (fabs(filePosition - m_dOldFilePos) < kStopDetectionMaxFilePosDelta &&
+            filePosition != m_dOldFilePos) {
         return;
     }
 
@@ -635,8 +704,8 @@ void VinylControlXwax::resetTimecodeQuality() {
 double VinylControlXwax::calcDeltaRelativeDriftAmount(double deltaFilePos) {
     // Reset m_relativeDriftAmtMem in case of needle drop, file position change (hotcue, loop etc.),
     // when passthrough is enabled or is playing in reverse
-    if (std::fabs(m_deltaRelativeDriftAmount) > 1.5 ||
-            std::fabs(deltaFilePos) > 0.03 || // TODO: thresholds to adjust probably
+    if (std::fabs(m_deltaRelativeDriftAmount) > kRelativeDriftResetThreshold ||
+            std::fabs(deltaFilePos) > kRelativeDriftResetFilePosDelta ||
             m_passthroughEnabled.toBool() || reverseButton->toBool() ||
             m_scratchPositionEnabled.toBool()) {
         m_initialRelativeDriftAmt = m_dDriftAmt;
@@ -694,7 +763,7 @@ double VinylControlXwax::checkSteadyPitch(double pitch, double time) {
     if (m_bWasReversed) {
         return 0;
     }
-    if (m_pSteadyGross->check(pitch, time) < 0.5) {
+    if (m_pSteadyGross->check(pitch, time) < kMinSteadyPitchDuration) {
         scratching->set(1.0);
     } else {
         scratching->set(0.0);
@@ -724,7 +793,7 @@ bool VinylControlXwax::checkEnabled(bool was, bool is) {
         // the track will keep playing at the previous rate.
         // This allows for single-deck control, dj handoffs, etc.
 
-        togglePlayButton(playButton->toBool() || fabs(m_pVCRate->get()) > 0.05);
+        togglePlayButton(playButton->toBool() || fabs(m_pVCRate->get()) > kMinMovingRate);
         m_pVCRate->set(m_pRateRatio->get());
         resetSteadyPitch(0.0, 0.0);
         m_bForceResync = true;
@@ -745,7 +814,7 @@ bool VinylControlXwax::checkEnabled(bool was, bool is) {
 }
 
 bool VinylControlXwax::uiUpdateTime(double now) {
-    if (m_dUiUpdateTime > now || now - m_dUiUpdateTime > 0.05) {
+    if (m_dUiUpdateTime > now || now - m_dUiUpdateTime > kUiUpdateInterval) {
         m_dUiUpdateTime = now;
         return true;
     }
@@ -758,8 +827,8 @@ int VinylControlXwax::getPositionQuality() {
     if (m_iPosition == -1) {
         // No position code - happens when control vinyl is spinning slow (or during scratching) or the setup is incorrect
         positionQualityPercent = 0;
-    } else if ((m_iPosition <= m_iQualityLastPosition - 5) ||
-            (m_iPosition >= m_iQualityLastPosition + 5)) {
+    } else if ((m_iPosition <= m_iQualityLastPosition - kPositionQualityThreshold) ||
+            (m_iPosition >= m_iQualityLastPosition + kPositionQualityThreshold)) {
         // Position code changed not by more than 5. This indicates a normal spinning control vinyl.
         positionQualityPercent = 100;
     } else {
@@ -788,10 +857,10 @@ int VinylControlXwax::getPitchQuality(double& pitch) {
     if (pitchDifference != 0) {
         double pitchStability = std::fabs(pitch / pitchDifference);
 
-        if (pitchStability < 3.0) {
+        if (pitchStability < kMinPitchStability) {
             // Unlikely that this pitch difference is from a proper set up control vinyl
             pitchQualityPercent = 0;
-        } else if (pitchStability > 6.0) {
+        } else if (pitchStability > kGoodPitchStability) {
             // Typical pitch difference for normal spinning control vinyl
             pitchQualityPercent = 100;
         } else {
