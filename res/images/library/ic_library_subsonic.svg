@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Server with a music note -->
+  <g style="fill:none;stroke:#d2d2d2;stroke-width:2">
+    <rect x="3" y="5" width="16" height="22" rx="2" />
+    <line x1="7" y1="10" x2="15" y2="10" />
+    <line x1="7" y1="15" x2="15" y2="15" />
+  </g>
+  <g style="fill:#d2d2d2">
+    <circle cx="11" cy="22" r="1.5" />
+    <path d="M 25,8 V 21.3 A 3,2.5 0 1 1 23,19 V 10 Z" />
+    <path d="M 25,8 L 30,9.5 V 12.5 L 25,11 Z" />
+  </g>
+</svg>
