@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
-<MixxxControllerPreset schemaVersion="1" mixxxVersion="2.5+">
+<MixxxControllerPreset schemaVersion="1" mixxxVersion="2.6+">
     <info>
         <name>Numark MixTrack Pro</name>
         <author>Matteo (matteo@magm3.com), James Ralston, and D. J. Freije (dario2004@gmail.com), Josh Patten<!-- codespell:ignore patten -->, Vespadj</author>
-        <description>version v2.5 - 2.6 (2026)</description>
+        <description>version 2.6+ (2026)</description>
         <forums>https://mixxx.discourse.group/t/numark-mixtrack-pro-by-vespadj/32635</forums>
         <manual>numark_mixtrack_pro</manual>
     </info>
@@ -16,7 +16,7 @@
                 <value label="Rate temp up/down (already available by external wheel)">rate_temp</value>
                 <value label="Beat jump" default="true">beatjump</value>
                 <value label="Pitch-Key up/down">pitch</value>
-                <description>Assaign function to "PITCH BEND" buttons.</description>
+                <description>Assign function to "PITCH BEND" buttons.</description>
             </option>
             <option
                 variable="numarkMixTrackPro_editLoopByWheelEnabled"
@@ -34,7 +34,7 @@
                 default="false"
                 label='Pause performs Brake if "SCRATCH LED" is on.'>
                 <description>
-                    Brake at Pause if "scratch LED" is on. [Require Mixxx v.2.6+]
+                    Brake at Pause if "scratch LED" is on.
                 </description>
             </option>
             <option
@@ -43,7 +43,7 @@
                 default="false"
                 label='Play performs Soft Start if "SCRATCH LED" is on.'>
                 <description>
-                    Soft Start at Play if "scratch LED" is on. [Require Mixxx v.2.6+]
+                    Soft Start at Play if "scratch LED" is on.
                 </description>
             </option>
         </group>

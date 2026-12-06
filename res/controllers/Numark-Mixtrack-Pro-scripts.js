@@ -6,7 +6,9 @@
 // 05/26/2012 to 06/27/2012 - Changed by Darío José Freije <dario2004@gmail.com>
 //
 // 3/11/2024 - Changed by Josh Patten    // codespell:ignore patten
-// 2025-04-19 - engine.softTakeover("[Channel1]", "rate", true); by vespadj
+//
+// 2025-04-19  by vespadj
+//            - engine.softTakeover("[Channel1]", "rate", true);
 //            - waveform_zoom _up _down: press hold and rotate FX Select Deck1
 //            - Filter: PFL(cue) + Mid
 //            - Original "PITCH BEND" buttons remapped as beatjump_forward and beatjump_forward
@@ -36,6 +38,8 @@ NumarkMixTrackPro.init = function(id) {
     NumarkMixTrackPro.fxKnobPressed = [0, 0];
     NumarkMixTrackPro.syncLastTimestamp = [0, 0];
     NumarkMixTrackPro.loopEditIn = [-1, -1];
+
+    NumarkMixTrackPro.midLastTarget = ["parameter2", "parameter2"]; // super1 or parameter2 per deck
 
     NumarkMixTrackPro.isBeatJumpBackwardOn = [0, 0]; // glossary: forward, backward
     engine.makeConnection("[Channel1]", "beatjump_backward", (value) => {
@@ -142,57 +146,50 @@ NumarkMixTrackPro.init = function(id) {
         0x60: "3",
     };
 
-    //Add event listeners
-    for (let i = 1; i < 3; i++) {
-        for (let x = 1; x < 4; x++) {
+    NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[0].file, true);
+
+    // For each Channel (group)
+    for (let i = 1; i <= 2; i++) {
+        const group = `[Channel${i}]`;
+
+        // Hotcues
+        for (let x = 1; x <= 3; x++) {
             engine.makeConnection(
-                `[Channel${i}]`,
+                group,
                 `hotcue_${x}_status`,
                 NumarkMixTrackPro.onHotCueChange
             );
         }
+
         NumarkMixTrackPro.setLoopMode(i, false);
+
+        NumarkMixTrackPro.setLED(
+            NumarkMixTrackPro.leds[1].keylock,
+            engine.getParameter(group, "keylock")
+        );
+
+        // Enable soft-takeover for the shared Mid/Filter knob (EQ Mid + QuickEffect super1)
+        engine.softTakeover(`[EqualizerRack1_${  group  }_Effect1]`, "parameter2", true);
+        engine.softTakeover(`[QuickEffectRack1_${  group  }]`, "super1", true);
+
+        // Enable soft-takeover for Pitch slider
+        engine.softTakeover(group, "rate", true);
+
+        // Clipping LED
+        engine.makeConnection(
+            group,
+            "peak_indicator",
+            NumarkMixTrackPro.clipLED
+        );
+
+        // Stutter beat light
+        engine.makeConnection(
+            group,
+            "beat_active",
+            NumarkMixTrackPro.flashStutterLED
+        );
+
     }
-
-    NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[0].file, true);
-
-    NumarkMixTrackPro.setLED(
-        NumarkMixTrackPro.leds[1].keylock,
-        engine.getParameter("[Channel1]", "keylock")
-    );
-
-    NumarkMixTrackPro.setLED(
-        NumarkMixTrackPro.leds[2].keylock,
-        engine.getParameter("[Channel2]", "keylock")
-    );
-
-    // Enable soft-takeover for Pitch slider
-    engine.softTakeover("[Channel1]", "rate", true);
-    engine.softTakeover("[Channel2]", "rate", true);
-
-    // Clipping LED
-    engine.makeConnection(
-        "[Channel1]",
-        "peak_indicator",
-        NumarkMixTrackPro.clipLED
-    );
-    engine.makeConnection(
-        "[Channel2]",
-        "peak_indicator",
-        NumarkMixTrackPro.clipLED
-    );
-
-    // Stutter beat light
-    engine.makeConnection(
-        "[Channel1]",
-        "beat_active",
-        NumarkMixTrackPro.flashStutterLED
-    );
-    engine.makeConnection(
-        "[Channel2]",
-        "beat_active",
-        NumarkMixTrackPro.flashStutterLED
-    );
 
     // Settings
     NumarkMixTrackPro.settings = {};
@@ -299,6 +296,11 @@ NumarkMixTrackPro.pitchFader = function(
 
 NumarkMixTrackPro.flashStutterLED = function(value, group) {
     const deck = script.deckFromGroup(group);
+
+    // Cue LED flashing via flashStutterLED is only needed at track end while playing.
+    // In all other conditions the Cue LED state is already managed correctly by the
+    // XML mapping using CUE!=play, since every track has its CUE point preset to
+    // the beginning of the track.
     if (
         engine.getParameter(group, "end_of_track") &&
         engine.getParameter(group, "play")
@@ -476,7 +478,7 @@ NumarkMixTrackPro.playbutton = function(channel, control, value, status, group) 
         // Play/Pause standard
         script.toggleControl(group, "play");
     } else {
-        // Mixxx v.2.6+ required
+        // Mixxx v.2.6+ features, guarded for 2.5 compatibility.
         // Brake and Soft Start if scratch led is on and setting is enabled.
         // Else Play/Pause standard
         if (engine.getParameter(group, "play")) {
@@ -1009,27 +1011,34 @@ NumarkMixTrackPro.mid = function(channel, control, value, status, group) {
     if (isNaN(value)) { return; }
 
     const deck = script.deckFromGroup(group);
+    const deckIndex = deck - 1;
     const _value = script.absoluteLin(value, 0, 1);
 
+    let targetGroup, targetKey;
     if (
         (NumarkMixTrackPro.settings.quickFxActivator === "cue" &&
-            NumarkMixTrackPro.isPflOn[deck - 1]) ||
+            NumarkMixTrackPro.isPflOn[deckIndex]) ||
         (NumarkMixTrackPro.settings.quickFxActivator === "shift" &&
-            NumarkMixTrackPro.shiftKey[deck - 1]) ||
+            NumarkMixTrackPro.shiftKey[deckIndex]) ||
         (NumarkMixTrackPro.settings.quickFxActivator === "effect" &&
-            NumarkMixTrackPro.isFxOn[deck - 1])
+            NumarkMixTrackPro.isFxOn[deckIndex])
     ) {
         // Filter, or the selected FX in Quick Effect Rack
-        // TODO: Add soft takeover?
-        engine.setParameter(`[QuickEffectRack1_${group}]`, "super1", _value);
+        targetGroup = `[QuickEffectRack1_${group}]`;
+        targetKey = "super1";
     } else {
         // Mid
-        engine.setParameter(
-            `[EqualizerRack1_${group}_Effect1]`,
-            "parameter2",
-            _value
-        );
+        targetGroup = `[EqualizerRack1_${group}_Effect1]`;
+        targetKey = "parameter2";
     }
+
+    // Soft takeover: if the target has changed since the last write, ignore the next value for the new target
+    if (NumarkMixTrackPro.midLastTarget[deckIndex] !== targetKey) {
+        engine.softTakeoverIgnoreNextValue(targetGroup, targetKey);
+        NumarkMixTrackPro.midLastTarget[deckIndex] = targetKey;
+    }
+
+    engine.setParameter(targetGroup, targetKey, _value);
 };
 
 NumarkMixTrackPro.fxSelectKnobPress = function(
