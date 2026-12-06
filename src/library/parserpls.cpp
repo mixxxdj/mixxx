@@ -2,25 +2,28 @@
 
 #include <QDir>
 #include <QFile>
+#include <QRegularExpression>
 #include <QtDebug>
 
 #include "errordialoghandler.h"
 
 namespace {
 
-QString getFilePath(QTextStream* pStream) {
-    QString textline = pStream->readLine();
-    while (!textline.isEmpty()) {
-        if (textline.isNull()) {
-            break;
-        }
+const QRegularExpression kPlsFileEntryRegex(
+        QStringLiteral("^File\\d+=(.*)$"),
+        QRegularExpression::CaseInsensitiveOption);
 
-        if (textline.contains("File")) {
-            int iPos = textline.indexOf("=", 0);
-            ++iPos;
-            return textline.right(textline.length() - iPos);
+QString getFilePath(QTextStream* pStream) {
+    QString textline;
+    // readLineInto() returns false only at the end of the stream,
+    // so blank lines are skipped instead of ending the parse.
+    while (pStream->readLineInto(&textline)) {
+        const QRegularExpressionMatch match =
+                kPlsFileEntryRegex.match(textline.trimmed());
+        if (match.hasMatch()) {
+            return match.captured(1).trimmed();
         }
-        textline = pStream->readLine();
+        // Skip [playlist], TitleN=, LengthN=, NumberOfEntries=, Version=, blank lines
     }
     // Signal we reached the end
     return QString();
@@ -48,12 +51,10 @@ QList<QString> ParserPls::parseAllLocations(const QString& playlistFile) {
          * This ensures that playlists from iTunes on OS X can be parsed
          */
         QByteArray byteArray = file.readAll();
-        //detect encoding
-        bool isCRLF_encoded = byteArray.contains("\r\n");
-        bool isCR_encoded = byteArray.contains("\r");
-        if (isCR_encoded && !isCRLF_encoded) {
-            byteArray.replace('\r', '\n');
-        }
+        // QTextStream only recognizes LF as a line separator, normalize both
+        // CRLF and standalone CR line endings before parsing
+        byteArray.replace("\r\n", "\n");
+        byteArray.replace('\r', '\n');
         QTextStream textstream(byteArray.constData());
 
         while(!textstream.atEnd()) {
@@ -67,11 +68,11 @@ QList<QString> ParserPls::parseAllLocations(const QString& playlistFile) {
         }
 
         file.close();
+    } else {
+        qDebug() << "ParserPls::parse() failed"
+                 << playlistFile
+                 << file.errorString();
     }
-
-    qDebug() << "ParserPls::parse() failed"
-             << playlistFile
-             << file.errorString();
 
     return locations;
 }
