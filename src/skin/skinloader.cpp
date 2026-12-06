@@ -40,7 +40,8 @@ SkinLoader::~SkinLoader() {
 }
 
 QList<SkinPointer> SkinLoader::getUserSkins() const {
-    if (auto userSkinsDir = getUserSkinDir()) {
+    auto userSkinsDir = getUserSkinDir();
+    if (userSkinsDir) {
         return getSkinsFromDir(*userSkinsDir);
     }
 
@@ -71,7 +72,8 @@ QList<SkinPointer> SkinLoader::getSkinsFromDir(const QDir& dir) const {
 QList<QDir> SkinLoader::getSkinSearchPaths() const {
     QList<QDir> searchPaths;
 
-    if (const auto userSkinDir = getUserSkinDir()) {
+    const auto userSkinDir = getUserSkinDir();
+    if (userSkinDir) {
         searchPaths.append(*userSkinDir);
     }
 
