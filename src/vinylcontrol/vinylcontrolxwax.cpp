@@ -829,11 +829,13 @@ int VinylControlXwax::getPositionQuality() {
         positionQualityPercent = 0;
     } else if ((m_iPosition <= m_iQualityLastPosition - kPositionQualityThreshold) ||
             (m_iPosition >= m_iQualityLastPosition + kPositionQualityThreshold)) {
-        // Position code changed not by more than 5. This indicates a normal spinning control vinyl.
+        // Position code changed by at least kPositionQualityThreshold. This
+        // indicates a normally spinning control vinyl.
         positionQualityPercent = 100;
     } else {
-        // Position code changed by more than 5. This indicates a fast spinning control vinyl, a jumping needle or a false signal.
-        // This covers also the case of m_iQualityLastPosition == -1
+        // Position code changed by less than kPositionQualityThreshold. This
+        // indicates a slowly spinning or stopped control vinyl, or a false
+        // signal.
         positionQualityPercent = 50;
     }
 
