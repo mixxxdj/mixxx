@@ -468,7 +468,10 @@ jobs:
 
       - name: "[Ubuntu/macOS] Save ccache cache"
         id: ccache_save
-        if: runner.os != 'windows' && steps.ccache_cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref_type == 'branch'
+        # The AppImage build step also runs the tests and packaging, so keep
+        # saving the compiled objects when those fail on branch pushes.  The
+        # other jobs keep the implicit success requirement.
+        if: runner.os != 'windows' && steps.ccache_cache.outcome == 'success' && steps.ccache_cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref_type == 'branch' && (!cancelled() && (success() || matrix.cpack_generator == 'AppImage'))
         uses: actions/cache/save@v6
         with:
           path: ${{ matrix.compiler_cache_path }}
