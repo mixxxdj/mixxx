@@ -299,13 +299,7 @@ HerculesMP3e2.loadTrack = function(midino, control, value, status, group) {
         if (superButtonHold == 1) {
             deck = deck.replace("Channel", "Sampler");
         }
-
-        if (value && engine.getValue(deck, "play") != 1) { // Load the selected track in the corresponding deck only if the track is paused
-            engine.setValue(deck, "LoadSelectedTrack", 1);
-            engine.setValue(deck, "rate", 0);
-        } else {
-            engine.setValue(deck, "LoadSelectedTrack", 0);
-        }
+        engine.setValue(deck, "LoadSelectedTrack", value ? 1 : 0);
     }
 };
 
