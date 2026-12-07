@@ -107,19 +107,19 @@ double getGaussianPeak(double* pChromaBuffer, int peakBin) {
 
     // std::cout << "getGaussianPeak 2: " << y0 << " " << y1 << " " << y2 << std::endl;
 
-    double denom = (y0 - 2.0 * y1 + y2);
+    const double denom = y0 - 2.0 * y1 + y2;
     if (denom == 0) {
         return peakBin;
     }
-    double gausianPeak = peakBin + (y0 - y2) / (2 * denom);
+    double gaussianPeak = peakBin + (y0 - y2) / (2 * denom);
 
     // Handle under and overflow for [-0.5...35.5[
-    if (gausianPeak < -0.5) {
-        gausianPeak+= kBinsPerOctave;
-    } else if (gausianPeak >= kBinsPerOctave - 0.5) {
-        gausianPeak -= kBinsPerOctave;
+    if (gaussianPeak < -0.5) {
+        gaussianPeak += kBinsPerOctave;
+    } else if (gaussianPeak >= kBinsPerOctave - 0.5) {
+        gaussianPeak -= kBinsPerOctave;
     }
-    return gausianPeak;
+    return gaussianPeak;
 }
 
 } // namespace
