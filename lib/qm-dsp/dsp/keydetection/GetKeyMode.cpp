@@ -107,11 +107,17 @@ double getGaussianPeak(double* pChromaBuffer, int peakBin) {
 
     // std::cout << "getGaussianPeak 2: " << y0 << " " << y1 << " " << y2 << std::endl;
 
-    const double denom = y0 - 2.0 * y1 + y2;
-    if (denom == 0) {
-        return peakBin;
+    double gaussianPeak = static_cast<double>(peakBin);
+
+    const double twoDenom = 2.0 * (y0 - 2.0 * y1 + y2);
+    if (twoDenom != 0.0) {
+        const double offset = (y0 - y2) / twoDenom;
+        if (offset >= -0.5 && offset <= 0.5) {
+            // The peak might be outside [-0.5, 0.5] when the spectrum is nearly flat
+            // or y1 is no longer the strict local maximum after scaling.
+            gaussianPeak += offset;
+        }
     }
-    double gaussianPeak = peakBin + (y0 - y2) / (2 * denom);
 
     // Handle under and overflow for [-0.5...35.5[
     if (gaussianPeak < -0.5) {
