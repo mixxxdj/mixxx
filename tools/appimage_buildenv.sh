@@ -47,6 +47,12 @@ fi
 
 HOST_ARCH=$(uname -m)  # One of x86_64, aarch64, etc.
 
+# Apple Silicon hosts report arm64.  Only the name lookup runs on the host,
+# before the Linux container starts, where the same architecture is aarch64.
+if [ "${HOST_ARCH}" = arm64 ] && [ "${1:-}" = name ]; then
+    HOST_ARCH=aarch64
+fi
+
 # Buildenv defaults for the current Mixxx release.  Override any of these
 # via environment variables when building a different version so the script
 # does not need to be edited per release:
