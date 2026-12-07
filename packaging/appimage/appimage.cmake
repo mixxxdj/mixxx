@@ -167,6 +167,9 @@ install(
 # AppImage builds, so no Python is required for the other platforms.  Python
 # is required here because the floor-dependency check must not disappear
 # silently.
+# The artifact checks are part of the AppImage build, so enable CTest here as
+# well: CMakeLists.txt only calls enable_testing() for the unit tests.
+enable_testing()
 find_package(Python3 3.7 COMPONENTS Interpreter REQUIRED)
 add_test(
   NAME appimage_smoke
