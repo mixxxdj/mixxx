@@ -59,6 +59,23 @@ if [ "${MIXXX_APPIMAGE_IN_CONTAINER:-0}" = "1" ]; then
         fi
     }
 
+    # The wrapper passes the caller's UID/GID so the files the root container
+    # wrote, including the dnf and CMake caches, belong to the caller again.
+    # Install the trap before the setup below writes to those mounts; the
+    # read-only buildenv is skipped.  CI does not set the UID/GID.
+    if [ -n "${HOST_UID:-}" ] && [ -n "${HOST_GID:-}" ]; then
+        # shellcheck disable=SC2329
+        fix_owner() {
+            chown -R "${HOST_UID}:${HOST_GID}" \
+                "${MIXXX_BUILD_DIR}" /var/cache/dnf /opt/cmake /cache/ccache \
+                2>/dev/null || true
+            if [ -w /cache/buildenv ]; then
+                chown -R "${HOST_UID}:${HOST_GID}" /cache/buildenv 2>/dev/null || true
+            fi
+        }
+        trap 'fix_owner' EXIT
+    fi
+
     # Install the tools, CMake and the buildenv unless the caller already set
     # up the buildenv (the CI workflow only pre-installs git before checkout).
     if [ -z "${MIXXX_VCPKG_ROOT:-}" ]; then
@@ -117,22 +134,6 @@ if [ "${MIXXX_APPIMAGE_IN_CONTAINER:-0}" = "1" ]; then
         group_begin "[Rocky8] Config ALSA null device"
         printf 'pcm.!default {\n  type null\n}\npcm.sysdefault null\n' > /etc/asound.conf
         group_end
-    fi
-
-    # The wrapper passes the caller's UID/GID so the files the root container
-    # wrote, including the dnf and CMake caches, belong to the caller again.
-    # The read-only buildenv is skipped; CI does not set the UID/GID.
-    if [ -n "${HOST_UID:-}" ] && [ -n "${HOST_GID:-}" ]; then
-        # shellcheck disable=SC2329
-        fix_owner() {
-            chown -R "${HOST_UID}:${HOST_GID}" \
-                "${MIXXX_BUILD_DIR}" /var/cache/dnf /opt/cmake /cache/ccache \
-                2>/dev/null || true
-            if [ -w /cache/buildenv ]; then
-                chown -R "${HOST_UID}:${HOST_GID}" /cache/buildenv 2>/dev/null || true
-            fi
-        }
-        trap 'fix_owner' EXIT
     fi
 
     if [ "${WRAPPER_MODE:-build}" = shell ]; then
@@ -228,7 +229,7 @@ need_value() {
     fi
 }
 
-MIXXX_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+MIXXX_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 
 MODE=build
 BUILD_DIR=${MIXXX_ROOT}/build-appimage
@@ -315,6 +316,17 @@ else
     BUILDENV_SRC="${CACHE_DIR}/buildenv"
     buildenv_note="cache, downloaded if missing"
 fi
+# The buildenv must stay outside the checkout however it was selected: Qt's
+# QML import scan would pick up an in-tree installation and link its static
+# FFmpeg media plugin.
+buildenv_realpath="$(cd "${BUILDENV_SRC}" && pwd -P)"
+source_realpath="$(cd "${MIXXX_ROOT}" && pwd -P)"
+case "${buildenv_realpath}" in
+    "${source_realpath}" | "${source_realpath}"/*)
+        echo "ERROR: keep the buildenv outside the checkout, not in ${BUILDENV_SRC}" >&2
+        exit 2
+        ;;
+esac
 buildenv_mount_opt=""
 [ "${BUILDENV_SRC}" != "${CACHE_DIR}/buildenv" ] && buildenv_mount_opt=":ro"
 
