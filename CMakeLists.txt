@@ -1275,6 +1275,7 @@ add_library(
   src/analyzer/plugins/analyzerqueenmarykey.cpp
   src/analyzer/plugins/analyzersoundtouchbeats.cpp
   src/analyzer/plugins/buffering_utils.cpp
+  src/analyzer/plugins/complexspectraldifference.cpp
   src/analyzer/trackanalysisscheduler.cpp
   src/audio/frame.cpp
   src/audio/signalinfo.cpp
@@ -2972,6 +2973,7 @@ if(BUILD_TESTING)
   set(
     src-mixxx-test
     src/test/analyserwaveformtest.cpp
+    src/test/analyzerqueenmarybeats_test.cpp
     src/test/analyzersilence_test.cpp
     src/test/audiotaperpot_test.cpp
     src/test/autodjprocessor_test.cpp
@@ -2993,6 +2995,7 @@ if(BUILD_TESTING)
     src/test/colorpalette_test.cpp
     src/test/colorpaletteeditormodel_test.cpp
     src/test/columncache_test.cpp
+    src/test/complexspectraldifference_test.cpp
     src/test/configobject_test.cpp
     src/test/controller_mapping_validation_test.cpp
     src/test/controller_mapping_settings_test.cpp
@@ -4892,6 +4895,7 @@ add_library(
   lib/qm-dsp/dsp/tonal/TCSgram.cpp
   lib/qm-dsp/dsp/tonal/TonalEstimator.cpp
   lib/qm-dsp/dsp/transforms/FFT.cpp
+  lib/qm-dsp/dsp/transforms/RealFFTFloat.cpp
   # lib/qm-dsp/dsp/wavelet/Wavelet.cpp
   lib/qm-dsp/ext/kissfft/kiss_fft.c
   lib/qm-dsp/ext/kissfft/tools/kiss_fftr.c
@@ -4920,11 +4924,24 @@ target_include_directories(
   PUBLIC lib/qm-dsp lib/qm-dsp/include
 )
 target_link_libraries(mixxx-lib PRIVATE QueenMaryDsp)
+if(BUILD_TESTING)
+  # complexspectraldifference_test compares with qm-dsp's DetectionFunction
+  target_link_libraries(mixxx-test PRIVATE QueenMaryDsp)
+endif()
 
 # ReplayGain
 add_library(ReplayGain STATIC EXCLUDE_FROM_ALL lib/replaygain/replaygain.cpp)
 target_include_directories(mixxx-lib SYSTEM PRIVATE lib/replaygain)
 target_link_libraries(mixxx-lib PRIVATE ReplayGain)
+
+# Real FFT of the QM beat detector (RealFFTFloat): FFmpeg 5.0 or later, else
+# FFTW
+find_package(FFTW3 REQUIRED)
+target_link_libraries(QueenMaryDsp PRIVATE FFTW3::fftw3)
+if(FFMPEG)
+  target_compile_definitions(QueenMaryDsp PRIVATE __FFMPEG__)
+  target_link_libraries(QueenMaryDsp PRIVATE FFmpeg::avutil)
+endif()
 
 # Reverb
 add_library(Reverb STATIC EXCLUDE_FROM_ALL lib/reverb/Reverb.cc)
