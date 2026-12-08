@@ -29,6 +29,10 @@ a pull request or its commits. All communication in the PR thread must come dire
 
 AI agents **may** and **should** perform code reviews on explicitly request in scope of the PR.
 
+### When to add a test
+
+Add a test when the behavior is hard to check by hand, or when a later edit is likely to drop the fix without anyone noticing. Do not add a test that only checks a setter, a button mode, or another one-line configuration.
+
 ### No Autonomous Creation of Issues, Bug Reports or Feature Requests
 
 AI agents **must not** open, update, or re-open Issues, Bug Reports or Feature Requests autonomously
