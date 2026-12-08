@@ -235,6 +235,19 @@ bool PlaylistDAO::deletePlaylists(const QStringList& idStringList) {
 
     qInfo() << "Deleting" << idStringList.size() << "playlists";
 
+    QSet<TrackId> playedTrackIds;
+    auto selectPlayedTracks = FwdSqlQuery(m_database,
+            QString("SELECT DISTINCT PlaylistTracks.track_id FROM PlaylistTracks "
+                    "JOIN Playlists ON PlaylistTracks.playlist_id=Playlists.id "
+                    "WHERE Playlists.id IN (%1) AND Playlists.hidden=%2")
+                    .arg(idString, QString::number(PLHT_SET_LOG)));
+    if (!selectPlayedTracks.execPrepared()) {
+        return false;
+    }
+    while (selectPlayedTracks.next()) {
+        playedTrackIds.insert(TrackId(selectPlayedTracks.fieldValue(0)));
+    }
+
     // delete tracks assigned to these playlists
     auto deleteTracks = FwdSqlQuery(m_database,
             QString("DELETE FROM PlaylistTracks WHERE playlist_id IN (%1)")
@@ -251,6 +264,9 @@ bool PlaylistDAO::deletePlaylists(const QStringList& idStringList) {
     }
 
     emit deleted(kInvalidPlaylistId);
+    if (!playedTrackIds.isEmpty()) {
+        emit tracksRemovedFromPlayedHistory(playedTrackIds);
+    }
     return true;
 }
 
