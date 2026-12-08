@@ -45,12 +45,16 @@ else
   THIS_SCRIPT_NAME="$0"
 fi
 
-HOST_ARCH=$(uname -m)  # One of x86_64, aarch64, etc.
+# Canonical architecture names and the Docker platform mapping.
+# shellcheck source=SCRIPTDIR/appimage_arch.sh
+. "$(dirname "${THIS_SCRIPT_NAME}")/appimage_arch.sh"
 
-# Apple Silicon hosts report arm64.  Only the name lookup runs on the host,
-# before the Linux container starts, where the same architecture is aarch64.
-if [ "${HOST_ARCH}" = arm64 ] && [ "${1:-}" = name ]; then
-    HOST_ARCH=aarch64
+RAW_HOST_ARCH="${MIXXX_APPIMAGE_ARCH:-$(uname -m)}"
+if ! HOST_ARCH=$(appimage_normalize_arch "${RAW_HOST_ARCH}"); then
+    echo "ERROR: Unsupported architecture detected: ${RAW_HOST_ARCH}"
+    echo "The AppImage buildenv is currently only available for x86_64 and aarch64."
+    _mixxx_fail
+    return $?
 fi
 
 # Buildenv defaults for the current Mixxx release.  Override any of these

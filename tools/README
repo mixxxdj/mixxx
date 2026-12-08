@@ -36,6 +36,7 @@ tools/appimage_build.sh              # build into build-appimage/
 tools/appimage_build.sh shell        # open a shell in the container after setup
 tools/appimage_build.sh --buildenv-dir ~/mixxx-buildenv
 tools/appimage_build.sh --proxy socks5h://127.0.0.1:1080
+tools/appimage_build.sh --arch x86_64  # cross build, requires qemu/binfmt
 ```
 
 CI runs the same script inside its `rockylinux:8` container. When it is run on
@@ -45,6 +46,12 @@ live in one place. The dnf, CMake, ccache and buildenv caches persist under
 recompile what changed. Builds use `build-appimage/` below the checkout;
 `--build-dir` selects the host directory mounted at `/build` in the container.
 On GitHub Actions each stage is wrapped in a log group.
+
+The build is native by default. `--arch` selects another target
+architecture (`x86_64`, `aarch64` or `arm64`); the container then runs under
+qemu, which needs binfmt support on the host and is much slower. Cross builds
+use `build-appimage-<arch>/` by default, and the buildenv, CMake and compiler
+follow the target architecture.
 
 The first build downloads the buildenv archive of about 1.3GB and, with
 `DOWNLOAD_MANUAL`, the manual PDF; appimagetool fetches the AppImage runtime

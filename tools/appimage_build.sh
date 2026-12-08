@@ -21,6 +21,10 @@
 set -euo pipefail
 export LANG=C.UTF-8 LC_ALL=C.UTF-8
 
+# Canonical architecture names and the Docker platform mapping.
+# shellcheck source=SCRIPTDIR/appimage_arch.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/appimage_arch.sh"
+
 # ===========================================================================
 # Container branch: run inside the rockylinux:8 container.
 # ===========================================================================
@@ -30,6 +34,15 @@ if [ "${MIXXX_APPIMAGE_IN_CONTAINER:-0}" = "1" ]; then
     MIXXX_CMAKE_DIR="${MIXXX_CMAKE_DIR:-/opt/cmake}"
     BUILDENV_BASEPATH="${BUILDENV_BASEPATH:-/tmp/buildenv}"
     export BUILDENV_BASEPATH
+
+    # The target arch comes from the wrapper, or from the container itself for
+    # a direct CI run. Keep the canonical name for CMake and the buildenv.
+    RAW_TARGET_ARCH="${MIXXX_APPIMAGE_ARCH:-$(uname -m)}"
+    if ! TARGET_ARCH=$(appimage_normalize_arch "${RAW_TARGET_ARCH}"); then
+        echo "ERROR: unsupported AppImage target architecture: ${RAW_TARGET_ARCH}" >&2
+        exit 2
+    fi
+    export MIXXX_APPIMAGE_ARCH="${TARGET_ARCH}"
 
     # The host wrapper refuses an in-tree buildenv before it starts the
     # container; direct container runs stop here.
@@ -100,9 +113,10 @@ if [ "${MIXXX_APPIMAGE_IN_CONTAINER:-0}" = "1" ]; then
             # does not provide on Rocky 8. Install the pinned release into
             # MIXXX_CMAKE_DIR and put it first on PATH.
             CMAKE_VERSION=4.2.8
-            arc=$(uname -m)
+            arc=${TARGET_ARCH}
+            CMAKE_INSTALL_DIR="${MIXXX_CMAKE_DIR}/v${CMAKE_VERSION}-${arc}"
             cm_fname="cmake-${CMAKE_VERSION}-linux-${arc}.tar.gz"
-            if [ ! -x "${MIXXX_CMAKE_DIR}/v${CMAKE_VERSION}/bin/cmake" ]; then
+            if [ ! -x "${CMAKE_INSTALL_DIR}/bin/cmake" ]; then
                 curl -fsSL --retry 3 --connect-timeout 15 \
                     -o /tmp/cmake.tar.gz \
                     "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/${cm_fname}"
@@ -111,11 +125,11 @@ if [ "${MIXXX_APPIMAGE_IN_CONTAINER:-0}" = "1" ]; then
                     | awk -v a="${cm_fname}" '$2 == a {print $1}')
                 [ -n "${csha}" ] || { echo "ERROR: no SHA-256 entry for ${cm_fname}" >&2; exit 1; }
                 echo "${csha}  /tmp/cmake.tar.gz" | sha256sum -c -
-                mkdir -p "${MIXXX_CMAKE_DIR}/v${CMAKE_VERSION}"
-                tar -xzf /tmp/cmake.tar.gz -C "${MIXXX_CMAKE_DIR}/v${CMAKE_VERSION}" --strip-components=1
+                mkdir -p "${CMAKE_INSTALL_DIR}"
+                tar -xzf /tmp/cmake.tar.gz -C "${CMAKE_INSTALL_DIR}" --strip-components=1
                 rm /tmp/cmake.tar.gz
             fi
-            export PATH="${MIXXX_CMAKE_DIR}/v${CMAKE_VERSION}/bin:${PATH}"
+            export PATH="${CMAKE_INSTALL_DIR}/bin:${PATH}"
         fi
         group_end
 
@@ -212,7 +226,9 @@ usage() {
 Usage (host):
   appimage_build.sh [build|shell] [options]
 Options:
-  --build-dir DIR      build/output dir (default <repo>/build-appimage)
+  --arch ARCH          target architecture: native (default), x86_64, aarch64/arm64
+  --build-dir DIR      build/output dir (default <repo>/build-appimage, or
+                       build-appimage-<arch> for a cross build)
   --cache-dir DIR      dnf/cmake/ccache/buildenv cache base
                        (default ${XDG_CACHE_HOME:-$HOME/.cache}/mixxx-appimage)
   --buildenv-dir DIR   reuse a buildenv base directory (contains mixxx-deps-*)
@@ -233,15 +249,18 @@ MIXXX_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 
 MODE=build
 BUILD_DIR=${MIXXX_ROOT}/build-appimage
+BUILD_DIR_EXPLICIT=0
 CACHE_DIR=${XDG_CACHE_HOME:-${HOME}/.cache}/mixxx-appimage
 BUILDENV_DIR=
+ARCH_ARG=
 PROXY_URL=
 IMAGE=rockylinux:8
 
 while [ $# -gt 0 ]; do
     case "$1" in
         build|shell) MODE=$1 ;;
-        --build-dir) need_value "$@"; BUILD_DIR=$2; shift ;;
+        --arch) need_value "$@"; ARCH_ARG=$2; shift ;;
+        --build-dir) need_value "$@"; BUILD_DIR=$2; BUILD_DIR_EXPLICIT=1; shift ;;
         --cache-dir) need_value "$@"; CACHE_DIR=$2; shift ;;
         --buildenv-dir) need_value "$@"; BUILDENV_DIR=$2; shift ;;
         --proxy) need_value "$@"; PROXY_URL=$2; shift ;;
@@ -251,12 +270,24 @@ while [ $# -gt 0 ]; do
     shift
 done
 
-HOST_ARCH=$(uname -m)
-# Apple Silicon hosts report arm64; the container image provides aarch64.
-case "${HOST_ARCH}" in
-    x86_64|aarch64|arm64) ;;
-    *) echo "ERROR: unsupported architecture for the AppImage buildenv: ${HOST_ARCH}" >&2; exit 2 ;;
-esac
+RAW_HOST_ARCH=$(uname -m)
+if ! HOST_ARCH=$(appimage_normalize_arch "${RAW_HOST_ARCH}"); then
+    echo "ERROR: unsupported host architecture: ${RAW_HOST_ARCH}" >&2
+    exit 2
+fi
+RAW_TARGET_ARCH="${ARCH_ARG:-$(uname -m)}"
+if ! TARGET_ARCH=$(appimage_normalize_arch "${RAW_TARGET_ARCH}"); then
+    echo "ERROR: unsupported target architecture: ${RAW_TARGET_ARCH}" >&2
+    exit 2
+fi
+if ! DOCKER_PLATFORM=$(appimage_docker_platform "${TARGET_ARCH}"); then
+    echo "ERROR: no Docker platform mapping for ${TARGET_ARCH}" >&2
+    exit 2
+fi
+export MIXXX_APPIMAGE_ARCH="${TARGET_ARCH}"
+if [ "${TARGET_ARCH}" != "${HOST_ARCH}" ] && [ "${BUILD_DIR_EXPLICIT}" -eq 0 ]; then
+    BUILD_DIR="${MIXXX_ROOT}/build-appimage-${TARGET_ARCH}"
+fi
 
 mkdir -p \
     "${BUILD_DIR}" \
@@ -291,6 +322,7 @@ if [ -n "${BUILDENV_DIR}" ]; then
     esac
 fi
 BUILDENV_NAME=$(GITHUB_ENV=/dev/null BUILDENV_RELEASE=TRUE \
+    MIXXX_APPIMAGE_ARCH="${TARGET_ARCH}" \
     "${MIXXX_ROOT}/tools/appimage_release_buildenv.sh" name) ||
     { echo "ERROR: cannot determine the buildenv name" >&2; exit 2; }
 [ -n "${BUILDENV_NAME}" ] || { echo "ERROR: the buildenv name is empty" >&2; exit 2; }
@@ -341,6 +373,18 @@ else
     done
 fi
 
+# A different target architecture runs the container through qemu/binfmt.
+# Check that this host can execute it before touching the mounts.
+if [ "${TARGET_ARCH}" != "${HOST_ARCH}" ]; then
+    echo "== Cross build: ${HOST_ARCH} host, ${TARGET_ARCH} container =="
+    if ! docker run --rm --platform "${DOCKER_PLATFORM}" "${IMAGE}" true; then
+        echo "ERROR: cannot run a ${DOCKER_PLATFORM} container on this host." >&2
+        echo "Install qemu/binfmt (docker/binfmt or qemu-user-static) and retry." >&2
+        exit 2
+    fi
+    echo "   qemu emulation is used; the build will be slow."
+fi
+
 # Docker creates empty dirs for bind sources it cannot see, so probe for a
 # marker file in the build dir; docker's own output (including the first image
 # pull) stays visible.
@@ -348,7 +392,7 @@ echo "== Checking docker and the mount points =="
 marker=".appimage-mount-probe.$$"
 : > "${BUILD_DIR}/${marker}"
 probe_status=0
-docker run --rm ${netproxy_flags[@]+"${netproxy_flags[@]}"} \
+docker run --rm --platform "${DOCKER_PLATFORM}" ${netproxy_flags[@]+"${netproxy_flags[@]}"} \
         -v "${MIXXX_ROOT}:/p/src:ro" \
         -v "${BUILD_DIR}:/p/build:ro" \
         -v "${CACHE_DIR}:/p/cache:ro" \
@@ -364,6 +408,7 @@ fi
 
 run_flags=(
     --rm
+    --platform "${DOCKER_PLATFORM}"
     --add-host host.docker.internal:host-gateway
     -v "${MIXXX_ROOT}:/src"
     -v "${BUILD_DIR}:/build"
@@ -374,6 +419,7 @@ run_flags=(
     -e MIXXX_SOURCE_DIR=/src
     -e MIXXX_BUILD_DIR=/build
     -e MIXXX_CMAKE_DIR=/opt/cmake
+    -e MIXXX_APPIMAGE_ARCH="${TARGET_ARCH}"
     -e CCACHE_DIR=/cache/ccache
     -e BUILDENV_BASEPATH=/cache/buildenv
     -e HOST_UID="$(id -u)"
@@ -389,6 +435,7 @@ run_flags+=(${netproxy_flags[@]+"${netproxy_flags[@]}"})
 echo "== Running ${IMAGE} (mode: ${MODE}) =="
 echo "   sources: ${MIXXX_ROOT} (writable, like CI's checkout)"
 echo "   build  : ${BUILD_DIR}"
+echo "   arch   : ${TARGET_ARCH} (${DOCKER_PLATFORM})"
 echo "   cache  : ${CACHE_DIR}"
 echo "   buildenv: ${BUILDENV_SRC} (${buildenv_note})"
 echo "   proxy  : ${PROXY_URL:-<none>}"
