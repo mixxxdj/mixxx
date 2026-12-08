@@ -108,6 +108,8 @@ class Library: public QObject {
     void searchTracksInCollection(const QString& query);
     void showAutoDJ();
 
+    bool selectAndActivateFeature(int zeroBasedIndex);
+
     static const QString kAutoDJViewName;
 
     bool requestAddDir(const QString& directory);

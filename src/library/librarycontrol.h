@@ -211,6 +211,8 @@ class LibraryControl : public QObject {
     std::unique_ptr<ControlPushButton> m_pClearSearch;
     std::unique_ptr<ControlPushButton> m_pDeleteSearchQuery;
 
+    std::unique_ptr<ControlObject> m_pSidebarSelectRootItem;
+
     // Font sizes
     std::unique_ptr<ControlPushButton> m_pFontSizeIncrement;
     std::unique_ptr<ControlPushButton> m_pFontSizeDecrement;

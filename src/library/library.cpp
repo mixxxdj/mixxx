@@ -789,6 +789,14 @@ void Library::showAutoDJ() {
     m_pSidebarModel->slotFeatureSelect(m_pAutoDJFeature, QModelIndex(), false);
 }
 
+bool Library::selectAndActivateFeature(int zeroBasedIndex) {
+    if (zeroBasedIndex < 0 || zeroBasedIndex >= m_features.size()) {
+        return false;
+    }
+    m_features[zeroBasedIndex]->selectAndActivate();
+    return true;
+}
+
 #ifdef __ENGINEPRIME__
 std::unique_ptr<mixxx::LibraryExporter> Library::makeLibraryExporter(
         QWidget* parent) {
