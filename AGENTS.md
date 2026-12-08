@@ -16,9 +16,23 @@ pre-commit setup, Git workflow, and pull request guidelines.
 
 AI agents **must not** open, update, or re-open pull requests autonomously on behalf of a user.
 All pull requests must be explicitly reviewed, approved, and submitted by the human developer
-themselves. An agent may prepare and stage changes locally, but `git commit`, `git push`, and PR
-creation must be deliberate human actions. Before this, a test of the code change by a human,
-using a real DJ setup, is required.
+themselves. An agent may prepare and stage changes locally. When the human asks for an
+implementation, commit locally only after the loop below. The agent does not push. `git push`
+and pull request creation stay deliberate human actions. Before a push or a pull request, a
+human must test the code change with a real DJ setup.
+
+### Adversarial review before each commit
+
+When a human asks an agent to implement a change, split it into small commits. For each commit,
+before it is created:
+
+1. Run two adversarial review subagents on that change alone. Each finding is a must-fix or a
+   nit. A missing review is not a pass.
+2. If both return only nits, commit and continue with the next change.
+3. Apply every must-fix. If the reviewers contradict each other, stop and ask the human.
+4. Review that same change again. Repeat steps 3 and 4 until both return only nits, then
+   commit and continue. If a must-fix is still present on the third review, do not commit.
+   Report it and wait.
 
 ### No Automated Responses to PR Review Comments
 
