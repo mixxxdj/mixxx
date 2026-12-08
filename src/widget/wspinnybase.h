@@ -10,6 +10,8 @@
 #include "widget/wcoverartmenu.h"
 #include "widget/wglwidget.h"
 
+#include <QOpenGLWidget>
+
 class ConfigKey;
 class ControlProxy;
 class VisualPlayPosition;
@@ -20,7 +22,30 @@ class SkinContext;
 class BaseTrackPlayer;
 class DlgCoverArtFullSize;
 
-class WSpinnyBase : public WGLWidget,
+class WOpenGLWidget : public QOpenGLWidget {
+  public:
+    WOpenGLWidget(QWidget* parent);
+
+    inline void setTrackDropTarget(TrackDropTarget* pTarget) {
+        m_pTrackDropTarget = pTarget;
+    }
+
+    TrackDropTarget* trackDropTarget() const {
+        return m_pTrackDropTarget;
+    }
+
+    bool isContextValid() const;
+    bool shouldRender() const;
+
+    inline QPaintDevice* paintDevice() {
+        return this;
+    }
+
+  private:
+    TrackDropTarget* m_pTrackDropTarget;
+};
+
+class WSpinnyBase : public WOpenGLWidget,
                     public WBaseWidget,
                     public VinylSignalQualityListener,
                     public TrackDropTarget {
@@ -70,7 +95,6 @@ class WSpinnyBase : public WGLWidget,
 
   protected:
     // QWidget:
-    void paintEvent(QPaintEvent* /*unused*/) override;
     void mouseMoveEvent(QMouseEvent* e) override;
     void mousePressEvent(QMouseEvent* e) override;
     void mouseReleaseEvent(QMouseEvent* e) override;

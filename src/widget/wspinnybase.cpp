@@ -2,6 +2,7 @@
 
 #include <QApplication>
 #include <QtDebug>
+#include <QOpenGLContext>
 
 #include "control/controlproxy.h"
 #include "library/coverartcache.h"
@@ -17,6 +18,7 @@
 #include "vinylcontrol/vinylcontrolmanager.h"
 #include "waveform/visualplayposition.h"
 #include "waveform/vsyncthread.h"
+#include "waveform/waveformwidgetfactory.h"
 #include "wimagestore.h"
 
 // The SampleBuffers format enables antialiasing.
@@ -26,7 +28,7 @@ WSpinnyBase::WSpinnyBase(
         UserSettingsPointer pConfig,
         [[maybe_unused]] VinylControlManager* pVCMan,
         BaseTrackPlayer* pPlayer)
-        : WGLWidget(pParent),
+        : WOpenGLWidget(pParent),
           WBaseWidget(this),
           m_group(group),
           m_pConfig(pConfig),
@@ -294,9 +296,6 @@ void WSpinnyBase::slotReloadCoverArt() {
     // Don't wait for the result and keep running in the background
 }
 
-void WSpinnyBase::paintEvent(QPaintEvent*) {
-}
-
 void WSpinnyBase::render(VSyncThread* vSyncThread) {
     if (!shouldRender()) {
         return;
@@ -326,9 +325,7 @@ void WSpinnyBase::swap() {
     if (!shouldRender()) {
         return;
     }
-    makeCurrentIfNeeded();
-    swapBuffers();
-    doneCurrent();
+    update();
 }
 
 QImage WSpinnyBase::scaleToSize(const QImage& image) const {
@@ -362,7 +359,7 @@ void WSpinnyBase::resizeEvent(QResizeEvent* pEvent) {
     m_fgImageScaled = scaleToSize(m_pFgImage);
     m_ghostImageScaled = scaleToSize(m_pGhostImage);
 
-    WGLWidget::resizeEvent(pEvent);
+    WOpenGLWidget::resizeEvent(pEvent);
 }
 
 /* Convert between a normalized playback position (0.0 - 1.0) and an angle
@@ -581,7 +578,7 @@ void WSpinnyBase::mouseReleaseEvent(QMouseEvent* e) {
 }
 
 void WSpinnyBase::showEvent(QShowEvent* event) {
-    WGLWidget::showEvent(event);
+    WOpenGLWidget::showEvent(event);
 #ifdef __VINYLCONTROL__
     // If we want to draw the VC signal on this widget then register for
     // updates.
@@ -589,7 +586,7 @@ void WSpinnyBase::showEvent(QShowEvent* event) {
         m_pVCManager->addSignalQualityListener(this);
     }
 #endif
-    WGLWidget::showEvent(event);
+    WOpenGLWidget::showEvent(event);
 }
 
 void WSpinnyBase::hideEvent(QHideEvent*) {
@@ -606,7 +603,7 @@ bool WSpinnyBase::event(QEvent* pEvent) {
     if (pEvent->type() == QEvent::ToolTip) {
         updateTooltip();
     }
-    return WGLWidget::event(pEvent);
+    return WOpenGLWidget::event(pEvent);
 }
 
 bool WSpinnyBase::handleDragAndDropEventFromWindow(QEvent* pEvent) {
@@ -619,4 +616,26 @@ void WSpinnyBase::dragEnterEvent(QDragEnterEvent* pEvent) {
 
 void WSpinnyBase::dropEvent(QDropEvent* pEvent) {
     DragAndDropHelper::handleTrackDropEvent(pEvent, *this, m_group, m_pConfig);
+}
+
+WOpenGLWidget::WOpenGLWidget(QWidget* parent)
+            : QOpenGLWidget(parent) {
+    setFormat(WaveformWidgetFactory::getSurfaceFormat());
+    setAttribute(Qt::WA_AlwaysStackOnTop);
+}
+
+bool WOpenGLWidget::isContextValid() const {
+    return context() && context()->isValid();
+}
+
+bool WOpenGLWidget::shouldRender() const {
+    if (!isValid()) {
+        return false;
+    }
+
+    if (!isContextValid()) {
+        return false;
+    }
+
+    return isVisible();
 }

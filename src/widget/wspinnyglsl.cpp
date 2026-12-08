@@ -19,7 +19,7 @@ WSpinnyGLSL::~WSpinnyGLSL() {
 }
 
 void WSpinnyGLSL::cleanupGL() {
-    makeCurrentIfNeeded();
+    makeCurrent();
     m_bgTexture.destroy();
     m_maskTexture.destroy();
     m_fgTextureScaled.destroy();
@@ -31,7 +31,7 @@ void WSpinnyGLSL::cleanupGL() {
 
 void WSpinnyGLSL::coverChanged() {
     if (isContextValid()) {
-        makeCurrentIfNeeded();
+        makeCurrent();
         m_loadedCoverTextureScaled.setData(m_loadedCoverScaled);
         doneCurrent();
     }
@@ -40,7 +40,7 @@ void WSpinnyGLSL::coverChanged() {
 
 void WSpinnyGLSL::draw() {
     if (shouldRender()) {
-        makeCurrentIfNeeded();
+        makeCurrent();
         paintGL();
         doneCurrent();
     }
@@ -71,7 +71,7 @@ void WSpinnyGLSL::updateVinylSignalQualityImage(
     m_vinylQualityColor = qual_color;
     m_vinylQualityColor.setAlphaF(0.75f);
     if (m_qTexture.isStorageAllocated()) {
-        makeCurrentIfNeeded();
+        makeCurrent();
         m_qTexture.bind();
         // Using a texture of one byte per pixel so we can store the vinyl
         // signal quality data directly. The VinylQualityShader will draw this
