@@ -86,3 +86,7 @@ endfunction()
 
 function(qt_finalize_target target)
 endfunction()
+
+
+function(run_dh dh_command)
+endfunction()
