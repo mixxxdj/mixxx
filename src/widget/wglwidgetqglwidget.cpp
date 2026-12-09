@@ -5,7 +5,7 @@
 #include "waveform/waveformwidgetfactory.h"
 
 WOpenGLWidget::WOpenGLWidget(QWidget* parent)
-            : QOpenGLWidget(parent) {
+        : QOpenGLWidget(parent) {
     setFormat(WaveformWidgetFactory::getSurfaceFormat());
     setAttribute(Qt::WA_AlwaysStackOnTop);
 }

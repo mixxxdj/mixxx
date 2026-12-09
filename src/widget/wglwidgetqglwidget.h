@@ -2,6 +2,8 @@
 
 #include <QOpenGLWidget>
 
+#include "widget/trackdroptarget.h"
+
 class WOpenGLWidget : public QOpenGLWidget {
   public:
     WOpenGLWidget(QWidget* parent);

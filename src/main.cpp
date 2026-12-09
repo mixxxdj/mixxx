@@ -217,6 +217,11 @@ int main(int argc, char * argv[]) {
 
 #ifdef MIXXX_USE_QOPENGL
     QApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+    // " Calling QSurfaceFormat::setDefaultFormat() before constructing the
+    //   QApplication instance is mandatory on some platforms (for example,
+    //   macOS) when an OpenGL core profile context is requested. "
+    //      - Qt 6.11 Docs
+    QSurfaceFormat::setDefaultFormat(WaveformWidgetFactory::getSurfaceFormat());
 #endif
 
     // Follow whatever factor the user has selected in the system settings

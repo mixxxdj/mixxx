@@ -315,8 +315,6 @@ void WSpinnyBase::render(VSyncThread* vSyncThread) {
         m_fGhostAngle = static_cast<float>(calculateAngle(m_dGhostAngleCurrentPlaypos));
         m_dGhostAngleLastPlaypos = m_dGhostAngleCurrentPlaypos;
     }
-
-    //draw();
 }
 
 void WSpinnyBase::swap() {
