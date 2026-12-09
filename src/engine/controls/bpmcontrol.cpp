@@ -906,7 +906,7 @@ mixxx::audio::FramePos BpmControl::getNearestPositionInPhase(
 }
 
 mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
-        mixxx::audio::FramePos thisPosition, bool respectLoops, bool playing) {
+        mixxx::audio::FramePos thisPosition, bool playing) {
     // Without a beatgrid, we don't know the phase offset.
     if (!m_pBeats) {
         return thisPosition;
@@ -1059,58 +1059,7 @@ mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
             seekMatch += thisBeatLengthFrames;
         }
     }
-    mixxx::audio::FramePos newPlayPosition = thisPosition + seekMatch;
-
-    if (!respectLoops) {
-        return newPlayPosition;
-    }
-
-    // We might be seeking outside the loop.
-    const bool loopEnabled = m_loopEnabled.toBool();
-    const auto loopStartPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
-                    m_loopStartPosition.get());
-    const auto loopEndPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
-                    m_loopEndPosition.get());
-
-    // Cases for sanity:
-    //
-    // CASE 1
-    // Two identical 1-beat loops, out of phase by X samples.
-    // Other deck is at its loop start.
-    // This deck is half way through. We want to jump forward X samples to the loop end point.
-    //
-    // Two identical 1-beat loop, out of phase by X samples.
-    // Other deck is
-
-    // If sync target is 50% through the beat,
-    // If we are at the loop end point and hit sync, jump forward X samples.
-
-    // TODO(rryan): Revise this with something that keeps a broader number of
-    // cases in sync. This at least prevents breaking out of the loop.
-    if (!loopEnabled || !loopStartPosition.isValid() ||
-            !loopEndPosition.isValid() || thisPosition > loopEndPosition) {
-        return newPlayPosition;
-    }
-
-    const mixxx::audio::FrameDiff_t loopLengthFrames = loopEndPosition - loopStartPosition;
-    const mixxx::audio::FrameDiff_t endDeltaFrames = newPlayPosition - loopEndPosition;
-
-    // Syncing to after the loop end.
-    if (endDeltaFrames > 0 && loopLengthFrames > 0) {
-        double i = endDeltaFrames / loopLengthFrames;
-        newPlayPosition = loopStartPosition + endDeltaFrames - i * loopLengthFrames;
-
-        // Move new position after loop jump into phase as well.
-        // This is a recursive call, called only twice because of
-        // respectLoops = false
-        newPlayPosition = getNearestPositionInPhase(newPlayPosition, false, playing);
-    }
-
-    // Note: Syncing to before the loop beginning is allowed, because
-    // loops are catching
-    return newPlayPosition;
+    return thisPosition + seekMatch;
 }
 
 mixxx::audio::FrameDiff_t BpmControl::getPhaseOffset(mixxx::audio::FramePos thisPosition) {

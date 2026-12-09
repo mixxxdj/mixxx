@@ -41,9 +41,11 @@ class BpmControl : public EngineControl {
             mixxx::audio::FramePos thisPosition,
             bool respectLoops,
             bool playing);
+
+    /// Returns the position near `thisPosition` that is in phase with the
+    /// sync target. Does not take loops into account.
     mixxx::audio::FramePos getBeatMatchPosition(
             mixxx::audio::FramePos thisPosition,
-            bool respectLoops,
             bool playing);
     double getPhaseOffset(mixxx::audio::FramePos thisPosition);
     /// getBeatDistance is adjusted to include the user offset so it's
