@@ -2,6 +2,8 @@
 
 #include <gtest/gtest_prod.h>
 
+#include <optional>
+
 #include "control/controlobject.h"
 #include "control/controlproxy.h"
 #include "control/pollingcontrolproxy.h"
@@ -120,6 +122,14 @@ class BpmControl : public EngineControl {
     void slotBeatsUndoAdjustment(double value);
 
   private:
+    /// Next beat of this deck.
+    struct NextBeat {
+        /// Position of the beat.
+        mixxx::audio::FramePos position;
+        /// Length of the beat that ends there.
+        mixxx::audio::FrameDiff_t lengthFrames;
+    };
+
     SyncMode getSyncMode() const {
         return syncModeFromDouble(m_pSyncMode.get());
     }
@@ -127,6 +137,31 @@ class BpmControl : public EngineControl {
         return toSynchronized(getSyncMode());
     }
     double calcSyncAdjustment(bool userTweakingSync);
+
+    /// Returns the position near `thisPosition` that is in phase with
+    /// `pSyncTarget`. Returns `thisPosition` if no such position can be
+    /// determined. `thisPosition` may differ from the current play position,
+    /// e.g. as the target of a seek. If `thisPlaying` and the sync target is
+    /// null or stopped, the phase is that of the current play position of
+    /// this deck.
+    mixxx::audio::FramePos calcSyncTargetMatchPosition(
+            const EngineBuffer* pSyncTarget,
+            mixxx::audio::FramePos thisPosition,
+            bool thisPlaying);
+
+    /// Returns the next beat of this deck at `position`, or std::nullopt if
+    /// there is none.
+    std::optional<NextBeat> lookUpNextBeat(const mixxx::BeatsPointer& pBeats,
+            mixxx::audio::FramePos position) const;
+
+    /// Returns `thisPosition` moved so that the next beat of this deck
+    /// coincides with a beat of a reference. `referenceBeatFraction` is taken
+    /// at the moment this deck reaches its next beat.
+    mixxx::audio::FramePos calcPhaseSeekPosition(mixxx::audio::FramePos thisPosition,
+            double referenceBeatFraction,
+            mixxx::audio::FrameDiff_t thisFramesPerReferenceBeat,
+            mixxx::audio::FrameDiff_t thisBeatLengthFrames) const;
+
     void adjustBeatsBpm(double deltaBpm);
     void slotScaleBpm(mixxx::Beats::BpmScale bpmScale);
 

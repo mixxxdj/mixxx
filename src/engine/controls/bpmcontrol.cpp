@@ -36,9 +36,20 @@ constexpr int kBpmTapFilterLength = 80;
 // the actual number of beats is this x2.
 constexpr int kLocalBpmSpan = 4;
 
-// If we are 1 / 8.0 beat fraction near the previous beat we match that instead
-// of the next beat.
+// If the deck is less than 1/8 of a beat past its previous beat when the
+// reference reaches a beat, match that previous beat instead of the next one.
 constexpr double kPastBeatMatchThreshold = 1 / 8.0;
+
+// Returns how far a deck needs to seek forward to align its next beat with a
+// beat of a phase reference. `referenceBeatFraction` is taken at the moment
+// the deck reaches its next beat. The result is negative if a seek backwards
+// by less than kPastBeatMatchThreshold achieves the alignment.
+double seekDistanceInReferenceBeats(double referenceBeatFraction) {
+    const double distancePastPreviousBeat = 1.0 - referenceBeatFraction;
+    return distancePastPreviousBeat < kPastBeatMatchThreshold
+            ? -distancePastPreviousBeat
+            : referenceBeatFraction;
+}
 
 mixxx::Bpm averageBpmRoundedWithinRange(double averageLength, double rateRatio) {
     // (60 seconds per minute) * (1000 milliseconds per second) /
@@ -905,10 +916,13 @@ mixxx::audio::FramePos BpmControl::getNearestPositionInPhase(
     return newPlayPosition;
 }
 
-mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
-        mixxx::audio::FramePos thisPosition, bool playing) {
-    // Without a beatgrid, we don't know the phase offset.
-    if (!m_pBeats) {
+mixxx::audio::FramePos BpmControl::calcSyncTargetMatchPosition(
+        const EngineBuffer* pSyncTarget,
+        mixxx::audio::FramePos thisPosition,
+        bool thisPlaying) {
+    const mixxx::BeatsPointer pBeats = m_pBeats;
+    if (!pBeats) {
+        // Without a beatgrid, we don't know the phase offset.
         return thisPosition;
     }
     const double thisRateRatio = m_pRateRatio->get();
@@ -918,72 +932,28 @@ mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
         return thisPosition;
     }
 
-    EngineBuffer* pOtherEngineBuffer = pickSyncTarget();
     if (kLogger.traceEnabled()) {
-        if (pOtherEngineBuffer) {
-            kLogger.trace() << "getBeatMatchPosition sync target"
-                            << pOtherEngineBuffer->getGroup();
+        if (pSyncTarget) {
+            kLogger.trace() << "calcSyncTargetMatchPosition sync target"
+                            << pSyncTarget->getGroup();
         } else {
-            kLogger.trace() << "getBeatMatchPosition no sync target found";
+            kLogger.trace() << "calcSyncTargetMatchPosition no sync target found";
         }
     }
-    if (playing) {
-        if (!pOtherEngineBuffer || pOtherEngineBuffer->getSpeed() == 0.0) {
-            // "this" track is playing, or just starting.
-            // Only match phase if the sync target is playing as well,
-            // otherwise use the previous phase of "this" track before the seek.
-            // This occurs when the DJ does a quantized seek -- we preserve
-            // the exact beat distance.
-            pOtherEngineBuffer = getEngineBuffer();
-        }
-    } else if (!pOtherEngineBuffer) {
+    // Without a playing sync target, a playing deck is matched to the phase
+    // of its own current play position. A quantized seek to `thisPosition`
+    // then preserves the beat distance.
+    const bool syncTargetPlaying = pSyncTarget && pSyncTarget->getSpeed() != 0.0;
+    const EngineBuffer* pOtherEngineBuffer =
+            thisPlaying && !syncTargetPlaying ? getEngineBuffer() : pSyncTarget;
+    if (!pOtherEngineBuffer) {
         return thisPosition;
     }
 
-    // Get the current position of this deck.
-    mixxx::audio::FramePos thisPrevBeatPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
-                    m_prevBeat.get());
-    mixxx::audio::FramePos thisNextBeatPosition =
-            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
-                    m_nextBeat.get());
-    mixxx::audio::FrameDiff_t thisBeatLengthFrames;
-
-    // Look up the next beat and beat length for the new position
-    if (!thisNextBeatPosition.isValid() || !thisPrevBeatPosition.isValid() ||
-            thisPosition > thisNextBeatPosition ||
-            thisPosition < thisPrevBeatPosition) {
-        if (kLogger.traceEnabled()) {
-            kLogger.trace() << "getBeatMatchPosition out of date"
-                            << thisPrevBeatPosition << thisPosition << thisNextBeatPosition;
-        }
-        // This happens if thisPosition is the target position of a requested
-        // seek command.  Get new prev and next beats for the calculation.
-        getBeatContext(
-                m_pBeats,
-                thisPosition,
-                &thisPrevBeatPosition,
-                &thisNextBeatPosition,
-                &thisBeatLengthFrames,
-                nullptr);
-        // now we either have a useful next beat or there is none
-        if (!thisNextBeatPosition.isValid()) {
-            // We can't match the next beat, give up.
-            return thisPosition;
-        }
-    } else {
-        if (kLogger.traceEnabled()) {
-            kLogger.trace() << "getBeatMatchPosition up to date"
-                            << thisPrevBeatPosition << thisPosition << thisNextBeatPosition;
-        }
-        // We are between the previous and next beats so we can try a standard
-        // lookup of the beat length.
-        getBeatContextNoLookup(
-                thisPosition,
-                thisPrevBeatPosition,
-                thisNextBeatPosition,
-                &thisBeatLengthFrames,
-                nullptr);
+    const auto thisNextBeat = lookUpNextBeat(pBeats, thisPosition);
+    if (!thisNextBeat) {
+        // We can't match the next beat, give up.
+        return thisPosition;
     }
 
     TrackPointer otherTrack = pOtherEngineBuffer->getLoadedTrack();
@@ -995,7 +965,7 @@ mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
     }
 
     const mixxx::audio::FramePos otherPosition = pOtherEngineBuffer->getExactPlayPos();
-    const mixxx::audio::SampleRate thisSampleRate = m_pBeats->getSampleRate();
+    const mixxx::audio::SampleRate thisSampleRate = pBeats->getSampleRate();
 
     // Seek our next beat to the other next beat near our beat.
     // This is the only thing we can do if the track has different BPM,
@@ -1009,7 +979,7 @@ mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
     const mixxx::audio::FrameDiff_t otherToThisOffset =
             otherPosition - thisPosition * framesTransposeFactor;
     const mixxx::audio::FramePos otherPositionOfThisNextBeat =
-            thisNextBeatPosition * framesTransposeFactor + otherToThisOffset;
+            thisNextBeat->position * framesTransposeFactor + otherToThisOffset;
 
     mixxx::audio::FramePos otherPrevBeatPosition;
     mixxx::audio::FramePos otherNextBeatPosition;
@@ -1033,33 +1003,79 @@ mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
     // Offset the other deck's user offset, if any.
     otherBeatFraction -= pOtherEngineBuffer->getUserOffset();
 
-    // We can either match the past beat with dOtherBeatFraction 1.0
-    // or the next beat with dOtherBeatFraction 0.0
-    // We prefer the next because this is what will be played,
-    // unless we are close to the previous.
-    // This happens if the user presses play too late.
-    if (otherBeatFraction > 1.0 - kPastBeatMatchThreshold) {
-        // match the past beat
-        otherBeatFraction -= 1.0;
+    return calcPhaseSeekPosition(thisPosition,
+            otherBeatFraction,
+            otherBeatLengthFrames / framesTransposeFactor,
+            thisNextBeat->lengthFrames);
+}
+
+std::optional<BpmControl::NextBeat> BpmControl::lookUpNextBeat(
+        const mixxx::BeatsPointer& pBeats,
+        mixxx::audio::FramePos position) const {
+    mixxx::audio::FramePos prevBeatPosition =
+            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                    m_prevBeat.get());
+    mixxx::audio::FramePos nextBeatPosition =
+            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                    m_nextBeat.get());
+    mixxx::audio::FrameDiff_t beatLengthFrames = 0.0;
+    if (!nextBeatPosition.isValid() || !prevBeatPosition.isValid() ||
+            position > nextBeatPosition || position < prevBeatPosition) {
+        if (kLogger.traceEnabled()) {
+            kLogger.trace() << "lookUpNextBeat out of date"
+                            << prevBeatPosition << position << nextBeatPosition;
+        }
+        // This happens if position is the target position of a requested
+        // seek command. Get new prev and next beats for the calculation.
+        getBeatContext(pBeats,
+                position,
+                &prevBeatPosition,
+                &nextBeatPosition,
+                &beatLengthFrames,
+                nullptr);
+    } else {
+        if (kLogger.traceEnabled()) {
+            kLogger.trace() << "lookUpNextBeat up to date"
+                            << prevBeatPosition << position << nextBeatPosition;
+        }
+        // We are between the previous and next beats so we can try a standard
+        // lookup of the beat length.
+        getBeatContextNoLookup(position,
+                prevBeatPosition,
+                nextBeatPosition,
+                &beatLengthFrames,
+                nullptr);
     }
+    if (!nextBeatPosition.isValid()) {
+        return std::nullopt;
+    }
+    return NextBeat{nextBeatPosition, beatLengthFrames};
+}
 
-    double otherDivSec2 = otherBeatFraction * otherBeatLengthFrames /
-            otherBeats->getSampleRate() / pOtherEngineBuffer->getRateRatio();
-    // Transform for this track
-    double seekMatch = otherDivSec2 * thisSampleRate * thisRateRatio;
-
+mixxx::audio::FramePos BpmControl::calcPhaseSeekPosition(
+        mixxx::audio::FramePos thisPosition,
+        double referenceBeatFraction,
+        mixxx::audio::FrameDiff_t thisFramesPerReferenceBeat,
+        mixxx::audio::FrameDiff_t thisBeatLengthFrames) const {
+    mixxx::audio::FrameDiff_t seekFrames =
+            seekDistanceInReferenceBeats(referenceBeatFraction) * thisFramesPerReferenceBeat;
     if (thisBeatLengthFrames > 0) {
         // restore phase adjustment
-        seekMatch += (thisBeatLengthFrames * m_dUserOffset.getValue());
-        if (thisBeatLengthFrames / 2 < seekMatch) {
+        seekFrames += thisBeatLengthFrames * m_dUserOffset.getValue();
+        if (thisBeatLengthFrames / 2 < seekFrames) {
             // seek to previous beat, because of shorter distance
-            seekMatch -= thisBeatLengthFrames;
-        } else if (thisBeatLengthFrames / 2 < -seekMatch) {
+            seekFrames -= thisBeatLengthFrames;
+        } else if (thisBeatLengthFrames / 2 < -seekFrames) {
             // seek to beat after next, because of shorter distance
-            seekMatch += thisBeatLengthFrames;
+            seekFrames += thisBeatLengthFrames;
         }
     }
-    return thisPosition + seekMatch;
+    return thisPosition + seekFrames;
+}
+
+mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
+        mixxx::audio::FramePos thisPosition, bool playing) {
+    return calcSyncTargetMatchPosition(pickSyncTarget(), thisPosition, playing);
 }
 
 mixxx::audio::FrameDiff_t BpmControl::getPhaseOffset(mixxx::audio::FramePos thisPosition) {
