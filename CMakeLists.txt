@@ -2433,7 +2433,7 @@ elseif(UNIX)
 endif()
 
 # The mixxx executable
-find_package(Qt6 COMPONENTS Core OpenGLWidgets) # For Qt Core cmake functions
+find_package(Qt6 COMPONENTS Core) # For Qt Core cmake functions
 # This is the first package form the environment, if this fails give hints how to install the environment
 if(NOT Qt6_FOUND)
   fatal_error_missing_env()
