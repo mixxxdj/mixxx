@@ -133,16 +133,18 @@ double EngineBufferScaleLinear::scaleBuffer(
     if (directionChanged(rateNew, rateOld)) {
         // calculate half buffer going one way, and half buffer going
         // the other way.
+        const SINT firstFrames = getOutputSignal().samples2frames(iOutputBufferSize) / 2;
+        const SINT firstSamples = getOutputSignal().frames2samples(firstFrames);
 
-        // first half: rate goes from old rate to zero
-        framesRead += do_direction_change(pOutputBuffer, iOutputBufferSize, rateOld, rateNew);
+        m_dRate = 0.0;
+        framesRead += do_scale(pOutputBuffer, firstSamples);
+
+        framesRead += do_direction_change(rateNew);
 
         // second half: rate goes from zero to new rate
-        // pass the address of the frame at the halfway point
-        const SINT frameOffset = getOutputSignal().samples2frames(iOutputBufferSize) / 2;
-        const SINT sampleOffset = getOutputSignal().frames2samples(frameOffset);
-
-        framesRead += do_scale(pOutputBuffer + sampleOffset, iOutputBufferSize - sampleOffset);
+        m_dOldRate = 0.0;
+        m_dRate = rateNew;
+        framesRead += do_scale(pOutputBuffer + firstSamples, iOutputBufferSize - firstSamples);
     } else {
         framesRead += do_scale(pOutputBuffer, iOutputBufferSize);
     }
@@ -150,14 +152,8 @@ double EngineBufferScaleLinear::scaleBuffer(
     return framesRead;
 }
 
-double EngineBufferScaleLinear::do_direction_change(
-        CSAMPLE* buf, SINT bufSize, double rateOld, double rateNew) {
+double EngineBufferScaleLinear::do_direction_change(double rateNew) {
     double framesRead = 0;
-
-    // first half: rate goes from old rate to zero
-    m_dOldRate = rateOld;
-    m_dRate = 0.0;
-    framesRead += do_scale(buf, getOutputSignal().samples2frames(bufSize));
 
     // reset m_floorSampleOld in a way as we were coming from
     // the other direction
@@ -197,10 +193,6 @@ double EngineBufferScaleLinear::do_direction_change(
     // make sure the indexes stay correct for interpolation
     m_dCurrentFrame = 0.0 - (m_dCurrentFrame - floor(m_dCurrentFrame));
     m_dNextFrame = 1.0 - (m_dNextFrame - floor(m_dNextFrame));
-
-    // second half: rate goes from zero to new rate
-    m_dOldRate = 0.0;
-    m_dRate = rateNew;
 
     return framesRead;
 }
