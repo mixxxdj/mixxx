@@ -30,4 +30,3 @@ class WOpenGLWidget : public QOpenGLWidget {
   private:
     TrackDropTarget* m_pTrackDropTarget;
 };
-
