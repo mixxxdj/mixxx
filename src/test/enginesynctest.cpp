@@ -1,6 +1,8 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <cmath>
 #include <memory>
 #include <string>
 
@@ -9,6 +11,7 @@
 #include "engine/sync/synccontrol.h"
 #include "mixer/basetrackplayer.h"
 #include "preferences/usersettings.h"
+#include "test/deckphasetest.h"
 #include "test/mixxxtest.h"
 #include "test/mockedenginebackendtest.h"
 #include "track/beats.h"
@@ -2404,18 +2407,16 @@ TEST_F(EngineSyncTest, UserTweakPreservedInSeek) {
 
     // Now, the locations are much more different - but the beat distance appears
     // to be the same because beat distance CO hides the user offset.
-    EXPECT_NEAR(0.1990531,
+    EXPECT_NEAR(0.22690249,
             ControlObject::get(ConfigKey(m_sGroup1, "playposition")),
             kMaxFloatingPointErrorLowPrecision);
-    EXPECT_NEAR(0.1686011,
+    EXPECT_NEAR(0.1937746,
             ControlObject::get(ConfigKey(m_sGroup2, "playposition")),
             kMaxFloatingPointErrorLowPrecision);
-    EXPECT_NEAR(0.82651163,
-            ControlObject::get(ConfigKey(m_sGroup1, "beat_distance")),
-            kMaxFloatingPointErrorLowPrecision);
-    EXPECT_NEAR(0.82651163,
+    EXPECT_NEAR(ControlObject::get(ConfigKey(m_sGroup1, "beat_distance")),
             ControlObject::get(ConfigKey(m_sGroup2, "beat_distance")),
             kMaxFloatingPointErrorLowPrecision);
+    EXPECT_DOUBLE_EQ(0.3, m_pChannel1->getEngineBuffer()->getUserOffset());
 }
 
 TEST_F(EngineSyncTest, FollowerUserTweakPreservedInLeaderChange) {
@@ -3239,4 +3240,94 @@ TEST_F(EngineSyncTest, DISABLED_KeepCorrectFactorOnLoad) {
     EXPECT_NEAR(getRateSliderValue(1.0574),
             ControlObject::get(ConfigKey(m_sGroup2, "rate")),
             0.005);
+}
+
+namespace {
+
+// Holding a deck for this many buffers of 512 frames delays it by about a
+// quarter of a beat at DeckPhaseTest::kBpm.
+constexpr int kBuffersHoldingDeck = 10;
+// Buffers to process before checking that the decks kept their phase.
+constexpr int kBuffersToObserve = 20;
+
+} // namespace
+
+/// Tests that the internal clock is the phase reference of synced decks while
+/// two or more of them play, regardless of which deck is the leader.
+class SyncPhaseReferenceTest : public DeckPhaseTest {
+  protected:
+    // Starts decks 1 and 2 synced, deck 1 as the leader. Then disables
+    // quantize on deck 1 and holds it, so that it lags noticeably (roughly a
+    // quarter of a beat) behind the internal clock, which deck 2 keeps
+    // following.
+    void setUpLeaderOffClock() {
+        setUpBeatgrid(m_pTrack1);
+        setUpBeatgrid(m_pTrack2);
+        ASSERT_NO_FATAL_FAILURE(setUpLeaderAndFollower(m_sGroup1, m_sGroup2));
+        ASSERT_NEAR(0.0, phaseDifference(m_sGroup1, m_sGroup2), kMaxBeatDistanceEpsilon);
+
+        set(m_sGroup1, "quantize", 0.0);
+        set(m_sGroup1, "scratch2", 0.0);
+        set(m_sGroup1, "scratch2_enable", 1.0);
+        processBuffers(kBuffersHoldingDeck);
+        set(m_sGroup1, "scratch2_enable", 0.0);
+        ProcessBuffer();
+        ASSERT_LT(phaseDifference(m_sGroup1, m_sGroup2), -0.2);
+    }
+
+    // Starts deck 3 synced, with `beatsPerReferenceBeat` beats per beat of the
+    // internal clock, while the leader deck is off the clock. Expects that
+    // deck 3 aligns with the clock and stays aligned.
+    void expectStartingDeckAlignsWithClock(double beatsPerReferenceBeat) {
+        setUpBeatgrid(m_pTrack3, mixxx::Bpm(kBpm * beatsPerReferenceBeat));
+        enableSync(m_sGroup3);
+        ASSERT_NO_FATAL_FAILURE(setUpLeaderOffClock());
+
+        set(m_sGroup3, "play", 1.0);
+        ProcessBuffer();
+        // Aligned at once, by the phase seek on play.
+        EXPECT_NEAR(0.0,
+                phaseDifference(m_sGroup3, m_sGroup2, beatsPerReferenceBeat),
+                kMaxBeatDistanceEpsilon);
+
+        processBuffers(kBuffersToObserve);
+        // Still aligned after the deck counts as audible for sync and the sync
+        // adjustment has had time to act.
+        EXPECT_NEAR(0.0,
+                phaseDifference(m_sGroup3, m_sGroup2, beatsPerReferenceBeat),
+                kMaxBeatDistanceEpsilon);
+    }
+};
+
+// A deck that starts playing aligns with the internal clock that the other
+// decks follow, not with the leader deck, which is off the clock.
+TEST_F(SyncPhaseReferenceTest, StartingDeckAlignsWithClock) {
+    expectStartingDeckAlignsWithClock(1.0);
+}
+
+// The beats of a deck at half the tempo align with every second beat of the
+// clock.
+TEST_F(SyncPhaseReferenceTest, StartingHalfTempoDeckAlignsWithClock) {
+    expectStartingDeckAlignsWithClock(0.5);
+}
+
+// The beats of a deck at double the tempo align with the beats and the half
+// beats of the clock.
+TEST_F(SyncPhaseReferenceTest, StartingDoubleTempoDeckAlignsWithClock) {
+    expectStartingDeckAlignsWithClock(2.0);
+}
+
+// Enabling sync on a playing deck keeps the phase of the internal clock.
+TEST_F(SyncPhaseReferenceTest, EnablingSyncKeepsClockPhase) {
+    setUpBeatgrid(m_pTrack3);
+    ASSERT_NO_FATAL_FAILURE(setUpLeaderOffClock());
+    set(m_sGroup3, "play", 1.0);
+    processBuffers(kBuffersUntilAudible);
+
+    const auto position2Before = engineBuffer(m_sGroup2)->getExactPlayPos();
+    enableSync(m_sGroup3);
+    processBuffers(kBuffersToObserve);
+
+    expectPlayedUndisturbed(m_sGroup2, position2Before, kBuffersToObserve);
+    EXPECT_NEAR(0.0, phaseDifference(m_sGroup3, m_sGroup2), kMaxBeatDistanceEpsilon);
 }

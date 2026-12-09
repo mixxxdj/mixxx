@@ -8,6 +8,7 @@
 #include "control/controlproxy.h"
 #include "control/pollingcontrolproxy.h"
 #include "engine/controls/enginecontrol.h"
+#include "engine/sync/enginesync.h"
 #include "engine/sync/syncable.h"
 #include "track/beats.h"
 #include "util/tapfilter.h"
@@ -45,7 +46,8 @@ class BpmControl : public EngineControl {
             bool playing);
 
     /// Returns the position near `thisPosition` that is in phase with the
-    /// sync target. Does not take loops into account.
+    /// phase reference of this deck (see EngineSync::phaseReference()), or
+    /// with the sync target if it has none. Does not take loops into account.
     mixxx::audio::FramePos getBeatMatchPosition(
             mixxx::audio::FramePos thisPosition,
             bool playing);
@@ -138,6 +140,9 @@ class BpmControl : public EngineControl {
     }
     double calcSyncAdjustment(bool userTweakingSync);
 
+    /// Returns the sync engine, or null if there is none.
+    EngineSync* getEngineSync();
+
     /// Returns the position near `thisPosition` that is in phase with
     /// `pSyncTarget`. Returns `thisPosition` if no such position can be
     /// determined. `thisPosition` may differ from the current play position,
@@ -148,6 +153,12 @@ class BpmControl : public EngineControl {
             const EngineBuffer* pSyncTarget,
             mixxx::audio::FramePos thisPosition,
             bool thisPlaying);
+
+    /// Returns the position near `thisPosition` that is in phase with
+    /// `reference`. Returns `thisPosition` if no such position can be
+    /// determined.
+    mixxx::audio::FramePos calcReferenceMatchPosition(mixxx::audio::FramePos thisPosition,
+            const EngineSync::PhaseReference& reference);
 
     /// Returns the next beat of this deck at `position`, or std::nullopt if
     /// there is none.

@@ -1,11 +1,15 @@
 #include "engine/controls/bpmcontrol.h"
 
+#include <cmath>
+
 #include "control/controlencoder.h"
 #include "control/controllinpotmeter.h"
 #include "control/controlproxy.h"
 #include "control/controlpushbutton.h"
 #include "engine/effects/groupfeaturestate.h"
 #include "engine/enginebuffer.h"
+#include "engine/enginemixer.h"
+#include "engine/sync/enginesync.h"
 #include "moc_bpmcontrol.cpp"
 #include "track/beatutils.h"
 #include "track/track.h"
@@ -1073,8 +1077,48 @@ mixxx::audio::FramePos BpmControl::calcPhaseSeekPosition(
     return thisPosition + seekFrames;
 }
 
+mixxx::audio::FramePos BpmControl::calcReferenceMatchPosition(
+        mixxx::audio::FramePos thisPosition,
+        const EngineSync::PhaseReference& reference) {
+    const mixxx::BeatsPointer pBeats = m_pBeats;
+    const double thisRateRatio = m_pRateRatio->get();
+    if (!pBeats || !reference.bpm.isValid() || thisRateRatio == 0.0) {
+        return thisPosition;
+    }
+
+    const auto thisNextBeat = lookUpNextBeat(pBeats, thisPosition);
+    if (!thisNextBeat) {
+        return thisPosition;
+    }
+
+    const double referenceBeatLengthSeconds = 60.0 / reference.bpm.value();
+    const mixxx::audio::FrameDiff_t thisFramesPerReferenceBeat =
+            referenceBeatLengthSeconds * pBeats->getSampleRate() * thisRateRatio;
+    // Beat distance of the reference at the moment this deck reaches its next
+    // beat
+    const double referenceBeatsAtThisNextBeat = reference.beatDistance +
+            (thisNextBeat->position - thisPosition) / thisFramesPerReferenceBeat;
+    const double referenceBeatFraction =
+            referenceBeatsAtThisNextBeat - std::floor(referenceBeatsAtThisNextBeat);
+
+    return calcPhaseSeekPosition(thisPosition,
+            referenceBeatFraction,
+            thisFramesPerReferenceBeat,
+            thisNextBeat->lengthFrames);
+}
+
+EngineSync* BpmControl::getEngineSync() {
+    EngineMixer* pEngineMixer = getEngineMixer();
+    return pEngineMixer ? pEngineMixer->getEngineSync() : nullptr;
+}
+
 mixxx::audio::FramePos BpmControl::getBeatMatchPosition(
         mixxx::audio::FramePos thisPosition, bool playing) {
+    if (EngineSync* pEngineSync = getEngineSync()) {
+        if (const auto reference = pEngineSync->phaseReference(getGroup())) {
+            return calcReferenceMatchPosition(thisPosition, *reference);
+        }
+    }
     return calcSyncTargetMatchPosition(pickSyncTarget(), thisPosition, playing);
 }
 

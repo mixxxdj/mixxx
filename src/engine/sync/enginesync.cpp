@@ -1,6 +1,7 @@
 #include "engine/sync/enginesync.h"
 
 #include <QMetaType>
+#include <algorithm>
 
 #include "engine/channels/enginechannel.h"
 #include "engine/enginebuffer.h"
@@ -579,22 +580,13 @@ Syncable* EngineSync::pickNonSyncSyncTarget(EngineChannel* pDontPick) const {
 }
 
 bool EngineSync::otherSyncedPlaying(const QString& group) {
-    bool othersInSync = false;
-    for (Syncable* theSyncable : std::as_const(m_syncables)) {
-        bool isSynchonized = theSyncable->isSynchronized();
-        if (theSyncable->getGroup() == group) {
-            if (!isSynchonized) {
-                return false;
-            }
-            continue;
-        }
-        // We normally check for isAudible, but in this case we want to be less
-        // strict.
-        if (theSyncable->isPlaying() && isSynchonized) {
-            othersInSync = true;
-        }
+    const Syncable* pSyncable = getSyncableForGroup(group);
+    if (pSyncable && !pSyncable->isSynchronized()) {
+        return false;
     }
-    return othersInSync;
+    // We normally check for isAudible, but in this case we want to be less
+    // strict.
+    return isOtherSyncedDeckPlaying(pSyncable);
 }
 
 void EngineSync::addSyncableDeck(Syncable* pSyncable) {
@@ -706,28 +698,11 @@ void EngineSync::reinitLeaderParams(Syncable* pSource) {
     // based on un-multiplied bpm values).
     pSource->notifyLeaderParamSource();
 
-    double beatDistance = pSource->getBeatDistance();
-    if (!pSource->isPlaying()) {
-        // If the params source is not playing, but other syncables are, then we are a stopped
-        // explicit Leader and we should not initialize the beat distance.  Take it from the
-        // internal clock instead, because that will be up to date with the playing deck(s).
-        bool playingSyncables = false;
-        for (Syncable* pSyncable : std::as_const(m_syncables)) {
-            if (pSyncable == pSource) {
-                continue;
-            }
-            if (!pSyncable->isSynchronized()) {
-                continue;
-            }
-            if (pSyncable->isPlaying()) {
-                playingSyncables = true;
-                break;
-            }
-        }
-        if (playingSyncables) {
-            beatDistance = m_pInternalClock->getBeatDistance();
-        }
-    }
+    // Keep the phase of the internal clock while other synced decks play.
+    const bool keepClockPhase = isOtherSyncedDeckPlaying(pSource);
+    const double beatDistance = keepClockPhase
+            ? m_pInternalClock->getBeatDistance()
+            : pSource->getBeatDistance();
     const mixxx::Bpm baseBpm = pSource->getBaseBpm();
     // bpm is the average of four beats, updated in postProcess()
     mixxx::Bpm bpm = pSource->getBpm();
@@ -751,6 +726,21 @@ void EngineSync::reinitLeaderParams(Syncable* pSource) {
         }
         pSyncable->reinitLeaderParams(beatDistance, baseBpm, bpm);
     }
+}
+
+std::optional<EngineSync::PhaseReference> EngineSync::phaseReference(const QString& group) {
+    if (!otherSyncedPlaying(group)) {
+        return std::nullopt;
+    }
+    return PhaseReference{m_pInternalClock->getBeatDistance(), m_pInternalClock->getBpm()};
+}
+
+bool EngineSync::isOtherSyncedDeckPlaying(const Syncable* pSyncable) const {
+    const auto isOtherPlayingSyncedDeck = [pSyncable](const Syncable* pCandidate) {
+        return pCandidate != pSyncable && pCandidate->isSynchronized() &&
+                pCandidate->isPlaying();
+    };
+    return std::any_of(m_syncables.cbegin(), m_syncables.cend(), isOtherPlayingSyncedDeck);
 }
 
 Syncable* EngineSync::getUniquePlayingSyncedDeck() const {
