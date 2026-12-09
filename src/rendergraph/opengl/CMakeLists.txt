@@ -32,8 +32,8 @@ add_library(
 )
 
 target_link_libraries(
-    rendergraph_gl
-    PUBLIC Qt6::Core Qt6::Gui Qt6::OpenGL Qt6::OpenGLWidgets
+  rendergraph_gl
+  PUBLIC Qt6::Core Qt6::Gui Qt6::OpenGL Qt6::OpenGLWidgets
 )
 find_package(Microsoft.GSL CONFIG)
 if(Microsoft.GSL_FOUND)

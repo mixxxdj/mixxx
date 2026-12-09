@@ -24,6 +24,9 @@
 #include "waveform/visualsmanager.h"
 #include "waveform/waveformwidgetfactory.h"
 #endif
+#ifdef MIXXX_USE_QOPENGL
+#include "waveform/waveformwidgetfactory.h"
+#endif
 #include "mixxxmainwindow.h"
 #if defined(__WINDOWS__)
 #include "nativeeventhandlerwin.h"
