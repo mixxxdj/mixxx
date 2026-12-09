@@ -91,6 +91,38 @@ class MockedEngineBackendTest : public BaseSignalPathTest {
         delete m_pMockScaleKeylock3;
     }
 
+    // A deck that starts playing counts as audible for sync only from its
+    // second buffer on: EngineBuffer reads the main gain of its channel, which
+    // EngineMixer computes after processing the channel. Leader election
+    // prefers audible decks.
+    static constexpr int kBuffersUntilAudible = 2;
+
+    static void set(const QString& group, const QString& item, double value) {
+        ControlObject::set(ConfigKey(group, item), value);
+    }
+
+    static double get(const QString& group, const QString& item) {
+        return ControlObject::get(ConfigKey(group, item));
+    }
+
+    static double beatDistance(const QString& group) {
+        return get(group, "beat_distance");
+    }
+
+    static mixxx::audio::FrameDiff_t framesPerBuffer() {
+        return kProcessBufferSize / mixxx::audio::ChannelCount::stereo();
+    }
+
+    EngineBuffer* engineBuffer(const QString& group) {
+        return m_pEngineMixer->getChannel(group)->getEngineBuffer();
+    }
+
+    void processBuffers(int count) {
+        for (int i = 0; i < count; ++i) {
+            ProcessBuffer();
+        }
+    }
+
     MockScaler *m_pMockScaleVinyl1, *m_pMockScaleVinyl2, *m_pMockScaleVinyl3;
     MockScaler *m_pMockScaleKeylock1, *m_pMockScaleKeylock2, *m_pMockScaleKeylock3;
     TrackPointer m_pTrack1, m_pTrack2, m_pTrack3;
