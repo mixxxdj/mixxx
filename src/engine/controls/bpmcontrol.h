@@ -51,7 +51,6 @@ class BpmControl : public EngineControl {
     mixxx::audio::FramePos getBeatMatchPosition(
             mixxx::audio::FramePos thisPosition,
             bool playing);
-    double getPhaseOffset(mixxx::audio::FramePos thisPosition);
     /// getBeatDistance is adjusted to include the user offset so it's
     /// transparent to other decks.
     double getBeatDistance(mixxx::audio::FramePos thisPosition) const;
@@ -124,6 +123,15 @@ class BpmControl : public EngineControl {
     void slotBeatsUndoAdjustment(double value);
 
   private:
+    // Beatgrid that beats_translate_match_alignment is setting, and the user
+    // offset to apply with it.
+    struct PendingMatchAlignment {
+        // Identity of the beatgrid. Only compared, never dereferenced. Null
+        // while no alignment is in progress.
+        const mixxx::Beats* pBeats = nullptr;
+        double userOffset = 0.0;
+    };
+
     /// Next beat of this deck.
     struct NextBeat {
         /// Position of the beat.
@@ -152,7 +160,8 @@ class BpmControl : public EngineControl {
     mixxx::audio::FramePos calcSyncTargetMatchPosition(
             const EngineBuffer* pSyncTarget,
             mixxx::audio::FramePos thisPosition,
-            bool thisPlaying);
+            bool thisPlaying,
+            bool applyUserOffsets);
 
     /// Returns the position near `thisPosition` that is in phase with
     /// `reference`. Returns `thisPosition` if no such position can be
@@ -172,7 +181,17 @@ class BpmControl : public EngineControl {
     mixxx::audio::FramePos calcPhaseSeekPosition(mixxx::audio::FramePos thisPosition,
             double referenceBeatFraction,
             mixxx::audio::FrameDiff_t thisFramesPerReferenceBeat,
-            mixxx::audio::FrameDiff_t thisBeatLengthFrames) const;
+            mixxx::audio::FrameDiff_t thisBeatLengthFrames,
+            bool applyUserOffset) const;
+
+    /// Returns the phase of `pBeats` at `position` relative to the phase
+    /// reference of this deck, in beats, or 0 if it has none.
+    double calcUserOffsetFromReference(
+            const mixxx::BeatsPointer& pBeats, mixxx::audio::FramePos position);
+
+    /// Returns the user offset of `syncTarget`, converted to the beat length
+    /// of this deck, or 0 if the tempo of either deck is unknown.
+    double calcUserOffsetFromSyncTarget(const EngineBuffer& syncTarget) const;
 
     void adjustBeatsBpm(double deltaBpm);
     void slotScaleBpm(mixxx::Beats::BpmScale bpmScale);
@@ -232,6 +251,11 @@ class BpmControl : public EngineControl {
     // to bring it in sync with the other decks. This value is added to the reported beat
     // distance to get the virtual beat distance used for sync.
     ControlValueAtomic<double> m_dUserOffset;
+    // Argument of slotBeatsTranslateMatchAlignment() for trackBeatsUpdated(),
+    // which Track::trySetBeats() calls synchronously without one. Set only
+    // for the duration of that trySetBeats() call. Atomic because
+    // trackBeatsUpdated() also runs on other threads, e.g. on track load.
+    ControlValueAtomic<PendingMatchAlignment> m_pendingMatchAlignment;
     QAtomicInt m_resetSyncAdjustment;
     PollingControlProxy m_pSyncMode;
 
