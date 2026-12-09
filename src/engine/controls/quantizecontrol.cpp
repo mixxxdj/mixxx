@@ -86,7 +86,7 @@ void QuantizeControl::playPosChanged(mixxx::audio::FramePos position) {
             mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pCONextBeat->get());
     if (!prevBeatPosition.isValid() || position < prevBeatPosition ||
-            !nextBeatPosition.isValid() || position > nextBeatPosition) {
+            !nextBeatPosition.isValid() || position >= nextBeatPosition) {
         lookupBeatPositions(position);
     }
     updateClosestBeat(position);
