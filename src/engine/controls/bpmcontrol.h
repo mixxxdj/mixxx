@@ -39,11 +39,6 @@ class BpmControl : public EngineControl {
     // further adjusted if bpmcontrol discovers that the tracks have fallen
     // out of sync.
     double calcSyncedRate(double userTweak);
-    // Get the phase offset from the specified position.
-    mixxx::audio::FramePos getNearestPositionInPhase(
-            mixxx::audio::FramePos thisPosition,
-            bool respectLoops,
-            bool playing);
 
     /// Returns the position near `thisPosition` that is in phase with the
     /// phase reference of this deck (see EngineSync::phaseReference()), or
