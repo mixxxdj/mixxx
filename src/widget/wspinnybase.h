@@ -8,9 +8,7 @@
 #include "widget/trackdroptarget.h"
 #include "widget/wbasewidget.h"
 #include "widget/wcoverartmenu.h"
-#include "widget/wglwidget.h"
-
-#include <QOpenGLWidget>
+#include "widget/wglwidgetqglwidget.h"
 
 class ConfigKey;
 class ControlProxy;
@@ -21,29 +19,6 @@ class QDomNode;
 class SkinContext;
 class BaseTrackPlayer;
 class DlgCoverArtFullSize;
-
-class WOpenGLWidget : public QOpenGLWidget {
-  public:
-    WOpenGLWidget(QWidget* parent);
-
-    inline void setTrackDropTarget(TrackDropTarget* pTarget) {
-        m_pTrackDropTarget = pTarget;
-    }
-
-    TrackDropTarget* trackDropTarget() const {
-        return m_pTrackDropTarget;
-    }
-
-    bool isContextValid() const;
-    bool shouldRender() const;
-
-    inline QPaintDevice* paintDevice() {
-        return this;
-    }
-
-  private:
-    TrackDropTarget* m_pTrackDropTarget;
-};
 
 class WSpinnyBase : public WOpenGLWidget,
                     public WBaseWidget,

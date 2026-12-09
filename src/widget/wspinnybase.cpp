@@ -2,7 +2,6 @@
 
 #include <QApplication>
 #include <QtDebug>
-#include <QOpenGLContext>
 
 #include "control/controlproxy.h"
 #include "library/coverartcache.h"
@@ -18,7 +17,6 @@
 #include "vinylcontrol/vinylcontrolmanager.h"
 #include "waveform/visualplayposition.h"
 #include "waveform/vsyncthread.h"
-#include "waveform/waveformwidgetfactory.h"
 #include "wimagestore.h"
 
 // The SampleBuffers format enables antialiasing.
@@ -318,7 +316,7 @@ void WSpinnyBase::render(VSyncThread* vSyncThread) {
         m_dGhostAngleLastPlaypos = m_dGhostAngleCurrentPlaypos;
     }
 
-    draw();
+    //draw();
 }
 
 void WSpinnyBase::swap() {
@@ -616,26 +614,4 @@ void WSpinnyBase::dragEnterEvent(QDragEnterEvent* pEvent) {
 
 void WSpinnyBase::dropEvent(QDropEvent* pEvent) {
     DragAndDropHelper::handleTrackDropEvent(pEvent, *this, m_group, m_pConfig);
-}
-
-WOpenGLWidget::WOpenGLWidget(QWidget* parent)
-            : QOpenGLWidget(parent) {
-    setFormat(WaveformWidgetFactory::getSurfaceFormat());
-    setAttribute(Qt::WA_AlwaysStackOnTop);
-}
-
-bool WOpenGLWidget::isContextValid() const {
-    return context() && context()->isValid();
-}
-
-bool WOpenGLWidget::shouldRender() const {
-    if (!isValid()) {
-        return false;
-    }
-
-    if (!isContextValid()) {
-        return false;
-    }
-
-    return isVisible();
 }
