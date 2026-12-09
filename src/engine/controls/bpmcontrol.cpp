@@ -953,6 +953,12 @@ mixxx::audio::FramePos BpmControl::calcSyncTargetMatchPosition(
     if (!pOtherEngineBuffer) {
         return thisPosition;
     }
+    const double otherRateRatio = pOtherEngineBuffer->getRateRatio();
+    if (otherRateRatio == 0.0) {
+        // The beat length of the other deck in frames of this deck is
+        // undefined.
+        return thisPosition;
+    }
 
     const auto thisNextBeat = lookUpNextBeat(pBeats, thisPosition);
     if (!thisNextBeat) {
@@ -977,7 +983,7 @@ mixxx::audio::FramePos BpmControl::calcSyncTargetMatchPosition(
 
     // calculate framesTransposeFactor first to avoid rounding issues, because it is often 1
     double framesTransposeFactor = otherBeats->getSampleRate() /
-            thisSampleRate * pOtherEngineBuffer->getRateRatio() / thisRateRatio;
+            thisSampleRate * otherRateRatio / thisRateRatio;
     // subtract first to avoid a rounding issue, because lower double values
     // have a smaller minimum step width
     const mixxx::audio::FrameDiff_t otherToThisOffset =
