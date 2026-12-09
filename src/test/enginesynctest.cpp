@@ -3331,3 +3331,16 @@ TEST_F(SyncPhaseReferenceTest, EnablingSyncKeepsClockPhase) {
     expectPlayedUndisturbed(m_sGroup2, position2Before, kBuffersToObserve);
     EXPECT_NEAR(0.0, phaseDifference(m_sGroup3, m_sGroup2), kMaxBeatDistanceEpsilon);
 }
+
+// A seek of an unquantized leader deck, which is free in phase, keeps the
+// phase of the internal clock.
+TEST_F(SyncPhaseReferenceTest, UnquantizedLeaderSeekKeepsClockPhase) {
+    ASSERT_NO_FATAL_FAILURE(setUpLeaderOffClock());
+
+    const auto position2Before = engineBuffer(m_sGroup2)->getExactPlayPos();
+    engineBuffer(m_sGroup1)->seekAbs(engineBuffer(m_sGroup1)->getExactPlayPos() +
+            kBeatLengthFrames / 4);
+    processBuffers(kBuffersToObserve);
+
+    expectPlayedUndisturbed(m_sGroup2, position2Before, kBuffersToObserve);
+}
