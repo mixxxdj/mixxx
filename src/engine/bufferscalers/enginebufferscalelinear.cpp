@@ -131,11 +131,14 @@ double EngineBufferScaleLinear::scaleBuffer(
     double framesRead = 0;
 
     if (directionChanged(rateNew, rateOld)) {
-        // calculate half buffer going one way, and half buffer going
-        // the other way.
-        const SINT firstFrames = getOutputSignal().samples2frames(iOutputBufferSize) / 2;
-        const SINT firstSamples = getOutputSignal().frames2samples(firstFrames);
-
+        // Split where the linear rate ramp from rateOld to rateNew crosses
+        // zero, so that both segments keep the original slope
+        double splitRation = rateOld / (rateOld - rateNew);
+        const double firstFrames =
+                getOutputSignal().samples2frames(iOutputBufferSize) *
+                splitRation;
+        const SINT firstSamples = getOutputSignal().frames2samples(
+                static_cast<SINT>(firstFrames + 0.5));
         m_dRate = 0.0;
         framesRead += do_scale(pOutputBuffer, firstSamples);
 
