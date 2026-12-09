@@ -1060,20 +1060,16 @@ mixxx::audio::FramePos BpmControl::calcPhaseSeekPosition(
         double referenceBeatFraction,
         mixxx::audio::FrameDiff_t thisFramesPerReferenceBeat,
         mixxx::audio::FrameDiff_t thisBeatLengthFrames) const {
-    mixxx::audio::FrameDiff_t seekFrames =
+    const mixxx::audio::FrameDiff_t seekFrames =
             seekDistanceInReferenceBeats(referenceBeatFraction) * thisFramesPerReferenceBeat;
-    if (thisBeatLengthFrames > 0) {
-        // restore phase adjustment
-        seekFrames += thisBeatLengthFrames * m_dUserOffset.getValue();
-        if (thisBeatLengthFrames / 2 < seekFrames) {
-            // seek to previous beat, because of shorter distance
-            seekFrames -= thisBeatLengthFrames;
-        } else if (thisBeatLengthFrames / 2 < -seekFrames) {
-            // seek to beat after next, because of shorter distance
-            seekFrames += thisBeatLengthFrames;
-        }
+    if (thisBeatLengthFrames <= 0) {
+        return thisPosition + seekFrames;
     }
-    return thisPosition + seekFrames;
+    const mixxx::audio::FrameDiff_t userOffsetFrames =
+            thisBeatLengthFrames * m_dUserOffset.getValue();
+    // A reference at half the tempo of this deck can be more than one and a
+    // half beats away.
+    return thisPosition + std::remainder(seekFrames + userOffsetFrames, thisBeatLengthFrames);
 }
 
 mixxx::audio::FramePos BpmControl::calcReferenceMatchPosition(

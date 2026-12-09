@@ -3317,6 +3317,45 @@ TEST_F(SyncPhaseReferenceTest, StartingDoubleTempoDeckAlignsWithClock) {
     expectStartingDeckAlignsWithClock(2.0);
 }
 
+// The phase seek of a deck at double the tempo of the internal clock is at
+// most half a beat of that deck.
+TEST_F(SyncPhaseReferenceTest, ShortestSeekForDoubleTempoDeck) {
+    constexpr double kBeatsPerReferenceBeat = 2.0;
+    setUpBeatgrid(m_pTrack1);
+    setUpBeatgrid(m_pTrack2);
+    setUpBeatgrid(m_pTrack3, mixxx::Bpm(kBpm * kBeatsPerReferenceBeat));
+    const mixxx::audio::FrameDiff_t beatLength3 = kBeatLengthFrames / kBeatsPerReferenceBeat;
+    enableSync(m_sGroup3);
+    ASSERT_NO_FATAL_FAILURE(setUpLeaderAndFollower(m_sGroup1, m_sGroup2));
+
+    // Iterate over a whole clock beat, two buffers per iteration.
+    constexpr int kBuffersPerIteration = 2;
+    const int iterationsPerClockBeat = static_cast<int>(
+            std::ceil(kBeatLengthFrames / (kBuffersPerIteration * framesPerBuffer())));
+    for (int i = 0; i < iterationsPerClockBeat; ++i) {
+        // Seek deck 3 back to the start of the track and play it from there.
+        // Since the clock runs on uninterrupted, each start of deck 3 falls on
+        // a different clock phase.
+        engineBuffer(m_sGroup3)->seekExact(mixxx::audio::kStartFramePos);
+        ProcessBuffer();
+        const double clockBeatDistance = beatDistance(m_sGroup2);
+        set(m_sGroup3, "play", 1.0);
+        ProcessBuffer();
+
+        // The phase seek should have aligned deck 3 with the clock. Verify that
+        // this alignment required a seek of no more than half a beat of deck 3.
+        EXPECT_NEAR(0.0,
+                phaseDifference(m_sGroup3, m_sGroup2, kBeatsPerReferenceBeat),
+                kMaxBeatDistanceEpsilon)
+                << "clock beat distance " << clockBeatDistance;
+        const auto seekFrames = engineBuffer(m_sGroup3)->getExactPlayPos() -
+                (mixxx::audio::kStartFramePos + framesPerBuffer());
+        EXPECT_LE(std::abs(seekFrames), beatLength3 / 2)
+                << "clock beat distance " << clockBeatDistance;
+        set(m_sGroup3, "play", 0.0);
+    }
+}
+
 // Enabling sync on a playing deck keeps the phase of the internal clock.
 TEST_F(SyncPhaseReferenceTest, EnablingSyncKeepsClockPhase) {
     setUpBeatgrid(m_pTrack3);

@@ -167,7 +167,8 @@ class BpmControl : public EngineControl {
 
     /// Returns `thisPosition` moved so that the next beat of this deck
     /// coincides with a beat of a reference. `referenceBeatFraction` is taken
-    /// at the moment this deck reaches its next beat.
+    /// at the moment this deck reaches its next beat. The move is at most
+    /// half a beat of this deck.
     mixxx::audio::FramePos calcPhaseSeekPosition(mixxx::audio::FramePos thisPosition,
             double referenceBeatFraction,
             mixxx::audio::FrameDiff_t thisFramesPerReferenceBeat,
