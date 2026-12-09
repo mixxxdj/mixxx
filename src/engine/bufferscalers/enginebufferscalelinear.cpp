@@ -50,9 +50,8 @@ double estimateFramesNeeded(const SINT bufferSizeFrames,
 
 RateRamp setupRateRamp(const double rateOld,
         const double rateNew,
-        const double rateDiff,
         const SINT bufferSizeFrames) {
-    const double rateDelta = rateDiff / static_cast<double>(bufferSizeFrames);
+    const double rateDelta = (rateNew - rateOld) / static_cast<double>(bufferSizeFrames);
     const double rateAdd = fabs(rateOld);
     const double rateDeltaAbs =
             rateOld < 0 || rateNew < 0 ? -rateDelta : rateDelta;
@@ -366,7 +365,6 @@ SINT EngineBufferScaleLinear::do_fetch_samples(double rate,
 double EngineBufferScaleLinear::do_scale(CSAMPLE* buf, SINT bufSize) {
     double rateOld = m_dOldRate;
     const double rateNew = m_dRate;
-    const double rateDiff = rateNew - rateOld;
 
     // Update the old base rate because we only need to
     // interpolate/ramp up the pitch changes once.
@@ -384,12 +382,12 @@ double EngineBufferScaleLinear::do_scale(CSAMPLE* buf, SINT bufSize) {
     }
 
     // Special case -- no scaling needed!
-    if (rateDiff == 0 && (rateNew == 1.0 || rateNew == -1.0)) {
+    if (rateNew == rateOld && fabs(rateNew) == 1.0) {
         return static_cast<double>(do_copy(buf, bufSize));
     }
 
     const SINT bufferSizeFrames = getOutputSignal().samples2frames(bufSize);
-    const RateRamp ramp = setupRateRamp(rateOld, rateNew, rateDiff, bufferSizeFrames);
+    const RateRamp ramp = setupRateRamp(rateOld, rateNew, bufferSizeFrames);
 
     // Simulate the loop to estimate how many frames we need
     const double frames = estimateFramesNeeded(bufferSizeFrames, rateOld, ramp.rateDelta);
