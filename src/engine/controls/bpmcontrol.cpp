@@ -1031,12 +1031,14 @@ std::optional<BpmControl::NextBeat> BpmControl::lookUpNextBeat(
         }
         // This happens if position is the target position of a requested
         // seek command. Get new prev and next beats for the calculation.
-        getBeatContext(pBeats,
-                position,
-                &prevBeatPosition,
-                &nextBeatPosition,
-                &beatLengthFrames,
-                nullptr);
+        if (!getBeatContext(pBeats,
+                    position,
+                    &prevBeatPosition,
+                    &nextBeatPosition,
+                    &beatLengthFrames,
+                    nullptr)) {
+            return std::nullopt;
+        }
     } else {
         if (kLogger.traceEnabled()) {
             kLogger.trace() << "lookUpNextBeat up to date"
@@ -1049,9 +1051,6 @@ std::optional<BpmControl::NextBeat> BpmControl::lookUpNextBeat(
                 nextBeatPosition,
                 &beatLengthFrames,
                 nullptr);
-    }
-    if (!nextBeatPosition.isValid()) {
-        return std::nullopt;
     }
     return NextBeat{nextBeatPosition, beatLengthFrames};
 }
