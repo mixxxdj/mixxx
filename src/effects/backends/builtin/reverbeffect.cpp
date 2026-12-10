@@ -1,8 +1,11 @@
+// EXPERIMENT: learning Mixxx reverb code flow
 #include "effects/backends/builtin/reverbeffect.h"
 
 #include "effects/backends/effectmanifest.h"
 #include "engine/effects/engineeffectparameter.h"
 #include "util/sample.h"
+#include <QDebug>
+
 
 // static
 QString ReverbEffect::getId() {
@@ -77,13 +80,16 @@ void ReverbEffect::loadEngineEffectParameters(
     m_pSendParameter = parameters.value("send_amount");
 }
 
+
 void ReverbEffect::processChannel(
         ReverbGroupState* pState,
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
         const mixxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
-        const GroupFeatureState&) {
+        const GroupFeatureState& groupFeatures) {
+
+    Q_UNUSED(groupFeatures);
     const auto decay = static_cast<sample_t>(m_pDecayParameter->value());
     const auto bandwidth = static_cast<sample_t>(m_pBandWidthParameter->value());
     const auto damping = static_cast<sample_t>(m_pDampingParameter->value());
