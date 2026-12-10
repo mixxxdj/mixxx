@@ -131,10 +131,10 @@ TEST_F(TrackDAOTest, markTrackLocationsAsVerifiedRecoversPresentFilesOnly) {
 }
 
 TEST_F(TrackDAOTest, deletingHistoryPlaylistsUpdatesPlayCounter) {
-    mixxx::FileInfo fileInfo(QDir(QDir::tempPath()), QStringLiteral("played.mp3"));
-    TrackPointer pTrack = Track::newTemporary(mixxx::FileAccess(fileInfo));
-    pTrack->setDuration(120);
-    const TrackId trackId = internalCollection()->addTrack(pTrack, false);
+    const TrackPointer pTrack = getOrAddTrackByLocation(
+            getTestDir().filePath(QStringLiteral("id3-test-data/cover-test-png.mp3")));
+    ASSERT_TRUE(pTrack);
+    const TrackId trackId = pTrack->getId();
     ASSERT_TRUE(trackId.isValid());
 
     PlaylistDAO& playlistDao = internalCollection()->getPlaylistDAO();
