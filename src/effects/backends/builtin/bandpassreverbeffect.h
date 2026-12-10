@@ -18,8 +18,7 @@
 class BandpassReverbGroupState : public EffectState {
   public:
     BandpassReverbGroupState(const mixxx::EngineParameters& engineParameters)
-            : EffectState(engineParameters),
-              sampleRate(engineParameters.sampleRate()),
+            : sampleRate(engineParameters.sampleRate()),
               sendPrevious(0),
                butter2(engineParameters.sampleRate(), 200.0, 2000.0),
                 butter4(engineParameters.sampleRate(), 200.0, 2000.0),

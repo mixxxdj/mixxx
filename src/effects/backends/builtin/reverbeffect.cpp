@@ -88,10 +88,6 @@ void ReverbEffect::processChannel(
         const mixxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
         const GroupFeatureState& groupFeatures) {
-<<<<<<< HEAD
-=======
-            
->>>>>>> 77f637c4f0 (Add BandpassReverb effect and restore original Reverb implementation)
 
     Q_UNUSED(groupFeatures);
     const auto decay = static_cast<sample_t>(m_pDecayParameter->value());
