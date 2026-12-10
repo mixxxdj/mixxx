@@ -8739,28 +8739,6 @@ Wybierz spośród różnych typów wyświetlania przebiegu, które różnią si�
         <source>Clear Cached Waveforms</source>
         <translation>Wyczyść buforowane przebiegi</translation>
     </message>
-
-    <message>
-        <location filename="../../src/preferences/dialog/dlgprefwaveformdlg.ui" line="499"/>
-        <source>Show the current bar and beat position (e.g. &quot;12.1&quot;) at the play marker.</source>
-        <translation>Wyświetla bieżącą pozycję taktu i uderzenia (np. «12.1») przy znaczniku odtwarzania.</translation>
-    </message>
-    <message>
-        <location filename="../../src/preferences/dialog/dlgprefwaveformdlg.ui" line="502"/>
-        <source>Bar/beat counter</source>
-        <translation>Licznik taktów/uderzeń</translation>
-    </message>
-
-    <message>
-        <location filename="../../src/preferences/dialog/dlgprefwaveformdlg.ui" line="472"/>
-        <source>Normalize the waveform display to the track&apos;s peak amplitude. Useful for loudness-normalized tracks that would otherwise appear as thin lines.</source>
-        <translation>Normalizuje wyświetlanie przebiegu do amplitudy szczytowej utworu. Przydatne dla utworów z normalizacją głośności, które w przeciwnym razie wyglądałyby jak cienkie linie.</translation>
-    </message>
-    <message>
-        <location filename="../../src/preferences/dialog/dlgprefwaveformdlg.ui" line="475"/>
-        <source>Normalize waveform to peak</source>
-        <translation>Normalizuj przebieg do wartości szczytowej</translation>
-    </message>
 </context>
 <context>
     <name>DlgPreferences</name>
