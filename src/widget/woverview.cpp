@@ -16,7 +16,6 @@
 #include "moc_woverview.cpp"
 #include "preferences/colorpalettesettings.h"
 #include "track/track.h"
-#include "util/colorcomponents.h"
 #include "util/dnd.h"
 #include "util/duration.h"
 #include "util/math.h"
@@ -54,7 +53,7 @@ WOverview::WOverview(
           m_devicePixelRatio(1.0),
           m_endOfTrack(false),
           m_bPassthroughEnabled(false),
-          m_pCueMenuPopup(make_parented<WCueMenuPopup>(pConfig, this)),
+          m_pCueMenuPopup(nullptr),
           m_bShowCueTimes(true),
           m_iPosSeconds(0),
           m_bLeftClickDragging(false),
@@ -142,8 +141,6 @@ WOverview::WOverview(
 
     connect(pPlayerManager, &PlayerManager::trackAnalyzerProgress,
             this, &WOverview::onTrackAnalyzerProgress);
-
-    connect(m_pCueMenuPopup.get(), &WCueMenuPopup::aboutToHide, this, &WOverview::slotCueMenuPopupAboutToHide);
 }
 
 void WOverview::setup(const QDomNode& node, const SkinContext& context) {
@@ -197,12 +194,6 @@ void WOverview::setup(const QDomNode& node, const SkinContext& context) {
     // setup hotcues and cue and loop(s)
     m_marks.setup(m_group, node, context, m_signalColors);
 
-    ColorPaletteSettings colorPaletteSettings(m_pConfig);
-    auto colorPalette = colorPaletteSettings.getHotcueColorPalette();
-    m_pCueMenuPopup->setColorPalette(colorPalette);
-
-    m_marks.connectSamplePositionChanged(this, &WOverview::onMarkChanged);
-    m_marks.connectSampleEndPositionChanged(this, &WOverview::onMarkChanged);
     m_marks.connectVisibleChanged(this, &WOverview::onMarkChanged);
 
     QDomNode child = node.firstChild();
@@ -278,6 +269,21 @@ void WOverview::setup(const QDomNode& node, const SkinContext& context) {
     setFocusPolicy(Qt::NoFocus);
 }
 
+WCueMenuPopup* WOverview::getMenu() {
+    if (m_pCueMenuPopup.get() == nullptr) {
+        m_pCueMenuPopup = make_parented<WCueMenuPopup>(m_pConfig, this);
+        connect(m_pCueMenuPopup.get(),
+                &WCueMenuPopup::aboutToHide,
+                this,
+                &WOverview::slotCueMenuPopupAboutToHide);
+    }
+    return m_pCueMenuPopup.get();
+}
+
+bool WOverview::menuIsCreated() {
+    return m_pCueMenuPopup.get() != nullptr;
+}
+
 void WOverview::initWithTrack(TrackPointer pTrack) {
     Init();
     if (pTrack) {
@@ -288,9 +294,8 @@ void WOverview::initWithTrack(TrackPointer pTrack) {
     }
 }
 
-void WOverview::onConnectedControlChanged(double dParameter, double dValue) {
+void WOverview::onConnectedControlChanged(double dParameter, double) {
     // this is connected via skin to "playposition"
-    Q_UNUSED(dValue);
 
     // Calculate handle position. Clamp the value within 0-1 because that's
     // all we represent with this widget.
@@ -363,9 +368,8 @@ void WOverview::onTrackAnalyzerProgress(TrackId trackId, AnalyzerProgress analyz
     }
 }
 
-void WOverview::slotTrackLoaded(TrackPointer pTrack) {
-    Q_UNUSED(pTrack); // only used in DEBUG_ASSERT
-    //qDebug() << "WOverview::slotTrackLoaded()" << m_pCurrentTrack.get() << pTrack.get();
+void WOverview::slotTrackLoaded([[maybe_unused]] TrackPointer pTrack) {
+    // qDebug() << "WOverview::slotTrackLoaded()" << m_pCurrentTrack.get() << pTrack.get();
     DEBUG_ASSERT(m_pCurrentTrack == pTrack);
     m_trackLoaded = true;
     if (m_pCurrentTrack) {
@@ -374,9 +378,8 @@ void WOverview::slotTrackLoaded(TrackPointer pTrack) {
     update();
 }
 
-void WOverview::slotLoadingTrack(TrackPointer pNewTrack, TrackPointer pOldTrack) {
-    Q_UNUSED(pOldTrack); // only used in DEBUG_ASSERT
-    //qDebug() << this << "WOverview::slotLoadingTrack" << pNewTrack.get() << pOldTrack.get();
+void WOverview::slotLoadingTrack(TrackPointer pNewTrack, [[maybe_unused]] TrackPointer pOldTrack) {
+    // qDebug() << this << "WOverview::slotLoadingTrack" << pNewTrack.get() << pOldTrack.get();
     DEBUG_ASSERT(m_pCurrentTrack == pOldTrack);
     if (m_pCurrentTrack != nullptr) {
         disconnect(m_pCurrentTrack.get(),
@@ -409,7 +412,14 @@ void WOverview::slotLoadingTrack(TrackPointer pNewTrack, TrackPointer pOldTrack)
                 this,
                 &WOverview::slotWaveformSummaryUpdated);
         slotWaveformSummaryUpdated();
-        connect(pNewTrack.get(), &Track::cuesUpdated, this, &WOverview::receiveCuesUpdated);
+        // IMPORTANT: make this a QueuedConnection so the slot is called AFTER
+        // objects with DirectConnection (eg. CueControl, which updates the
+        // position COs we need when we iterate over the cues and update marks)
+        connect(pNewTrack.get(),
+                &Track::cuesUpdated,
+                this,
+                &WOverview::receiveCuesUpdated,
+                Qt::QueuedConnection);
     } else {
         m_pCurrentTrack.reset();
         m_pWaveform.clear();
@@ -423,8 +433,7 @@ void WOverview::onEndOfTrackChange(double v) {
     update();
 }
 
-void WOverview::onMarkChanged(double v) {
-    Q_UNUSED(v);
+void WOverview::onMarkChanged(double) {
     //qDebug() << "WOverview::onMarkChanged()" << v;
     if (m_pCurrentTrack) {
         updateCues(m_pCurrentTrack->getCuePoints());
@@ -432,14 +441,12 @@ void WOverview::onMarkChanged(double v) {
     }
 }
 
-void WOverview::onMarkRangeChange(double v) {
-    Q_UNUSED(v);
+void WOverview::onMarkRangeChange(double) {
     //qDebug() << "WOverview::onMarkRangeChange()" << v;
     update();
 }
 
-void WOverview::onRateRatioChange(double v) {
-    Q_UNUSED(v);
+void WOverview::onRateRatioChange(double) {
     update();
 }
 
@@ -672,12 +679,9 @@ void WOverview::mousePressEvent(QMouseEvent* e) {
                 } else {
                     // Clear the pickup position display, we have all cue info in the menu.
                     leaveEvent(nullptr);
-                    m_pCueMenuPopup->setTrackCueGroup(m_pCurrentTrack, pHoveredCue, m_group);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-                    m_pCueMenuPopup->popup(e->globalPosition().toPoint());
-#else
-                    m_pCueMenuPopup->popup(e->globalPos());
-#endif
+                    auto* pCueMenuPopup = getMenu();
+                    pCueMenuPopup->setTrackCueGroup(m_pCurrentTrack, pHoveredCue, m_group);
+                    pCueMenuPopup->popup(e->globalPosition().toPoint());
                 }
             }
         }
@@ -689,8 +693,7 @@ void WOverview::slotCueMenuPopupAboutToHide() {
     update();
 }
 
-void WOverview::leaveEvent(QEvent* pEvent) {
-    Q_UNUSED(pEvent);
+void WOverview::leaveEvent(QEvent*) {
     // Reset our dragging only if the left button is not pressed.
     // This works around a Qt mouse event change after Qt 6.5 which causes
     // leaveEvents to be emitted when we hover another widget which has set the
@@ -703,7 +706,7 @@ void WOverview::leaveEvent(QEvent* pEvent) {
     if (QGuiApplication::mouseButtons() & Qt::LeftButton) {
         return;
     }
-    if (!m_pCueMenuPopup->isVisible()) {
+    if (!menuIsCreated() || !getMenu()->isVisible()) {
         m_pHoveredMark.clear();
     }
     m_bLeftClickDragging = false;
@@ -711,8 +714,7 @@ void WOverview::leaveEvent(QEvent* pEvent) {
     update();
 }
 
-void WOverview::paintEvent(QPaintEvent* pEvent) {
-    Q_UNUSED(pEvent);
+void WOverview::paintEvent(QPaintEvent*) {
     ScopedTimer t(QStringLiteral("WOverview::paintEvent"));
 
     QPainter painter(this);
@@ -1285,11 +1287,7 @@ void WOverview::drawTimeRuler(QPainter* pPainter) {
     QFontMetricsF fontMetrics(markerFont);
 
     QFont shadowFont = pPainter->font();
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    shadowFont.setWeight(99);
-#else
     shadowFont.setWeight(QFont::Black);
-#endif
     shadowFont.setPixelSize(static_cast<int>(m_iLabelFontSize * m_scaleFactor));
     QPen shadowPen(Qt::black, 2.5 * m_scaleFactor);
 
@@ -1585,8 +1583,7 @@ double WOverview::samplePositionToSeconds(double sample) {
     return trackTime / rate;
 }
 
-void WOverview::resizeEvent(QResizeEvent* pEvent) {
-    Q_UNUSED(pEvent);
+void WOverview::resizeEvent(QResizeEvent*) {
     m_maxPixelPos = length() - 1;
 
     m_devicePixelRatio = devicePixelRatioF();

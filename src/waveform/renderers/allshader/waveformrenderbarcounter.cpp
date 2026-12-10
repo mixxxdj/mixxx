@@ -27,7 +27,7 @@ WaveformRenderBarCounter::WaveformRenderBarCounter(
         ::WaveformRendererAbstract::PositionSource type)
         : ::WaveformRendererAbstract(waveformWidget),
           m_isSlipRenderer(type == ::WaveformRendererAbstract::Slip),
-          m_introStartPosCO(m_waveformRenderer->getGroup(),
+          m_introStartPosCO(m_pWaveformRenderer->getGroup(),
                   QStringLiteral("intro_start_position")) {
     setUsePreprocess(true);
 
@@ -61,7 +61,7 @@ void WaveformRenderBarCounter::onSetTrack() {
                 &WaveformRenderBarCounter::slotCuesUpdated);
     }
 
-    m_pLoadedTrack = m_waveformRenderer->getTrackInfo();
+    m_pLoadedTrack = m_pWaveformRenderer->getTrackInfo();
     m_pTrackBeats.reset();
     m_anchorBeatIndex = 0;
 
@@ -128,9 +128,7 @@ void WaveformRenderBarCounter::setup(
     }
 }
 
-void WaveformRenderBarCounter::draw(QPainter* painter, QPaintEvent* event) {
-    Q_UNUSED(painter);
-    Q_UNUSED(event);
+void WaveformRenderBarCounter::draw(QPainter*, QPaintEvent*) {
     DEBUG_ASSERT(false);
 }
 
@@ -148,11 +146,11 @@ void WaveformRenderBarCounter::preprocess() {
 
 bool WaveformRenderBarCounter::preprocessInner() {
     if (!m_downbeatsEnabled || !m_pTrackBeats ||
-            (m_isSlipRenderer && !m_waveformRenderer->isSlipActive())) {
+            (m_isSlipRenderer && !m_pWaveformRenderer->isSlipActive())) {
         return false;
     }
 
-    const double trackSamples = m_waveformRenderer->getTrackSamples();
+    const double trackSamples = m_pWaveformRenderer->getTrackSamples();
     if (trackSamples <= 0.0) {
         return false;
     }
@@ -168,12 +166,13 @@ bool WaveformRenderBarCounter::preprocessInner() {
         return true;
     }
 
-    const float devicePixelRatio = m_waveformRenderer->getDevicePixelRatio();
+    const float devicePixelRatio =
+            static_cast<float>(m_pWaveformRenderer->getDevicePixelRatio());
 
     const double firstDisplayedPosition =
-            m_waveformRenderer->getFirstDisplayedPosition(positionType);
+            m_pWaveformRenderer->getFirstDisplayedPosition(positionType);
     const double lastDisplayedPosition =
-            m_waveformRenderer->getLastDisplayedPosition(positionType);
+            m_pWaveformRenderer->getLastDisplayedPosition(positionType);
 
     const auto startPosition = mixxx::audio::FramePos::fromEngineSamplePos(
             firstDisplayedPosition * trackSamples);
@@ -189,7 +188,7 @@ bool WaveformRenderBarCounter::preprocessInner() {
     // Remove previous frame's nodes
     removeAllChildNodes();
 
-    rendergraph::Context* pContext = m_waveformRenderer->getContext();
+    rendergraph::Context* pContext = m_pWaveformRenderer->getContext();
 
     // Font setup for bar number labels
     const int fontSize = static_cast<int>(10.0f * devicePixelRatio);
@@ -207,7 +206,7 @@ bool WaveformRenderBarCounter::preprocessInner() {
     textColor.setAlpha(245);
 
     // Find the current playback position for the beat counter
-    const double truePosSample = m_waveformRenderer->getTruePosSample(positionType);
+    const double truePosSample = m_pWaveformRenderer->getTruePosSample(positionType);
     const auto playFramePos = mixxx::audio::FramePos::fromEngineSamplePos(truePosSample);
     int currentBarNumber = -1;
     int currentBeatInBar = -1;
@@ -243,7 +242,7 @@ bool WaveformRenderBarCounter::preprocessInner() {
 
         double beatPosition = it->toEngineSamplePos();
         double xBeatPoint =
-                m_waveformRenderer->transformSamplePositionInRendererWorld(
+                m_pWaveformRenderer->transformSamplePositionInRendererWorld(
                         beatPosition, positionType);
         xBeatPoint = qRound(xBeatPoint * devicePixelRatio) / devicePixelRatio;
 
@@ -295,7 +294,7 @@ bool WaveformRenderBarCounter::preprocessInner() {
     // Beat counter at the playhead position (e.g. "12.1")
     if (m_showBarCounter && currentBarNumber > 0 && currentBeatInBar > 0) {
         const double playXPoint =
-                m_waveformRenderer->transformSamplePositionInRendererWorld(
+                m_pWaveformRenderer->transformSamplePositionInRendererWorld(
                         truePosSample, positionType);
         const float playX =
                 static_cast<float>(qRound(playXPoint * devicePixelRatio) /

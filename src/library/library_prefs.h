@@ -14,6 +14,8 @@ extern const QString kConfigGroup;
 
 extern const ConfigKey kRescanOnStartupConfigKey;
 
+extern const ConfigKey kRepairDatabaseOnNextRestartConfigKey;
+
 extern const ConfigKey kShowScanSummaryConfigKey;
 
 extern const ConfigKey kKeyNotationConfigKey;
@@ -29,6 +31,8 @@ extern const ConfigKey kEnableSearchCompletionsConfigKey;
 extern const ConfigKey kEnableSearchHistoryShortcutsConfigKey;
 
 extern const ConfigKey kBpmColumnPrecisionConfigKey;
+
+extern const ConfigKey kApplyTrackColorConfigKey;
 
 extern const ConfigKey kApplyPlayedTrackColorConfigKey;
 
