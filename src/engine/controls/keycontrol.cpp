@@ -56,6 +56,10 @@ KeyControl::KeyControl(const QString& group,
 
     m_keyunlockMode->setButtonMode(mixxx::control::ButtonMode::Toggle);
 
+    // Same hold-to-latch mode as sync_enabled. A tap still matches once
+    // and ends off. A hold leaves sync_key on.
+    m_pButtonSyncKey->setButtonMode(mixxx::control::ButtonMode::LongPressLatching);
+
     connect(m_pPitch.get(),
             &ControlObject::valueChanged,
             this,
