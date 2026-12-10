@@ -63,6 +63,10 @@ void QuantizeControl::setFrameInfo(mixxx::audio::FramePos currentPosition,
     }
 }
 
+void QuantizeControl::notifySeek(mixxx::audio::FramePos position) {
+    lookupBeatPositions(position);
+}
+
 void QuantizeControl::playPosChanged(mixxx::audio::FramePos position) {
     DEBUG_ASSERT(position.isValid());
     // kInitialPlayPosition is used during track loading to indicate
