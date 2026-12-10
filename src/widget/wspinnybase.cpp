@@ -26,7 +26,7 @@ WSpinnyBase::WSpinnyBase(
         UserSettingsPointer pConfig,
         [[maybe_unused]] VinylControlManager* pVCMan,
         BaseTrackPlayer* pPlayer)
-        : WGLWidget(pParent),
+        : WOpenGLWidget(pParent),
           WBaseWidget(this),
           m_group(group),
           m_pConfig(pConfig),
@@ -294,9 +294,6 @@ void WSpinnyBase::slotReloadCoverArt() {
     // Don't wait for the result and keep running in the background
 }
 
-void WSpinnyBase::paintEvent(QPaintEvent*) {
-}
-
 void WSpinnyBase::render(VSyncThread* vSyncThread) {
     if (!shouldRender()) {
         return;
@@ -318,17 +315,13 @@ void WSpinnyBase::render(VSyncThread* vSyncThread) {
         m_fGhostAngle = static_cast<float>(calculateAngle(m_dGhostAngleCurrentPlaypos));
         m_dGhostAngleLastPlaypos = m_dGhostAngleCurrentPlaypos;
     }
-
-    draw();
 }
 
 void WSpinnyBase::swap() {
     if (!shouldRender()) {
         return;
     }
-    makeCurrentIfNeeded();
-    swapBuffers();
-    doneCurrent();
+    update();
 }
 
 QImage WSpinnyBase::scaleToSize(const QImage& image) const {
@@ -362,7 +355,7 @@ void WSpinnyBase::resizeEvent(QResizeEvent* pEvent) {
     m_fgImageScaled = scaleToSize(m_pFgImage);
     m_ghostImageScaled = scaleToSize(m_pGhostImage);
 
-    WGLWidget::resizeEvent(pEvent);
+    WOpenGLWidget::resizeEvent(pEvent);
 }
 
 /* Convert between a normalized playback position (0.0 - 1.0) and an angle
@@ -581,7 +574,7 @@ void WSpinnyBase::mouseReleaseEvent(QMouseEvent* e) {
 }
 
 void WSpinnyBase::showEvent(QShowEvent* event) {
-    WGLWidget::showEvent(event);
+    WOpenGLWidget::showEvent(event);
 #ifdef __VINYLCONTROL__
     // If we want to draw the VC signal on this widget then register for
     // updates.
@@ -589,7 +582,7 @@ void WSpinnyBase::showEvent(QShowEvent* event) {
         m_pVCManager->addSignalQualityListener(this);
     }
 #endif
-    WGLWidget::showEvent(event);
+    WOpenGLWidget::showEvent(event);
 }
 
 void WSpinnyBase::hideEvent(QHideEvent*) {
@@ -606,7 +599,7 @@ bool WSpinnyBase::event(QEvent* pEvent) {
     if (pEvent->type() == QEvent::ToolTip) {
         updateTooltip();
     }
-    return WGLWidget::event(pEvent);
+    return WOpenGLWidget::event(pEvent);
 }
 
 bool WSpinnyBase::handleDragAndDropEventFromWindow(QEvent* pEvent) {

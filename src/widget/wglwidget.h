@@ -7,8 +7,6 @@
 
 #ifdef MIXXX_USE_QOPENGL
 #include "widget/wglwidgetqopengl.h"
-#else
-#include "widget/wglwidgetqglwidget.h"
 #endif
 
 #undef WGLWIDGET_H
