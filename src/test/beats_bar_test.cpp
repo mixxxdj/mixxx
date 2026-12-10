@@ -196,7 +196,9 @@ TEST(BeatsBarTest, NonConstTempoDownbeatDetection) {
         if (i % kBeatsPerBar == 0) {
             EXPECT_TRUE(isDownbeat) << "Beat " << i << " should be downbeat across tempo change";
         } else {
-            EXPECT_FALSE(isDownbeat) << "Beat " << i << " should not be downbeat across tempo change";
+            EXPECT_FALSE(isDownbeat)
+                    << "Beat " << i
+                    << " should not be downbeat across tempo change";
         }
         ++it;
     }

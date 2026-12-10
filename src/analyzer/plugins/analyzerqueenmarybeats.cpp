@@ -89,7 +89,8 @@ bool AnalyzerQueenMaryBeats::processSamples(const CSAMPLE* pIn, SINT iLen) {
         const SINT numFrames = iLen / kAnalysisChannels;
         for (SINT i = 0; i < numFrames; ++i) {
             float mono = (pIn[i * kAnalysisChannels] +
-                           pIn[i * kAnalysisChannels + 1]) * 0.5f;
+                                 pIn[i * kAnalysisChannels + 1]) *
+                    0.5f;
             m_monoBuffer.push_back(mono);
             if (static_cast<int>(m_monoBuffer.size()) >= m_stepSizeFrames) {
                 m_pDownBeat->pushAudioBlock(m_monoBuffer.data());
