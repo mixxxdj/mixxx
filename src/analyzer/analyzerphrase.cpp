@@ -2,6 +2,7 @@
 
 #include <QtDebug>
 #include <cmath>
+#include <utility>
 
 #include "track/beats.h"
 #include "track/track.h"
@@ -224,14 +225,14 @@ void AnalyzerPhrase::storeResults(TrackPointer pTrack) {
 
     // Compute track average energy
     double totalAvg = 0.0;
-    for (double e : smoothed) {
+    for (double e : std::as_const(smoothed)) {
         totalAvg += e;
     }
     totalAvg /= smoothed.size();
 
     // Find max energy for normalization
     double maxEnergy = 0.0;
-    for (double e : smoothed) {
+    for (double e : std::as_const(smoothed)) {
         maxEnergy = qMax(maxEnergy, e);
     }
 

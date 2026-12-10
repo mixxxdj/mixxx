@@ -94,6 +94,19 @@ struct memory_cue_loop_t {
     mixxx::RgbColor::optional_t color;
 };
 
+/// Phrase boundary as read from a Rekordbox PSSI tag, before the beat
+/// number is converted to a frame position.
+struct raw_phrase_t {
+    uint16_t beatNumber;
+    mixxx::PhraseType type;
+};
+
+} // anonymous namespace
+
+Q_DECLARE_TYPEINFO(raw_phrase_t, Q_PRIMITIVE_TYPE);
+
+namespace {
+
 mixxx::PhraseType mapRekordboxPhraseKind(
         rekordbox_anlz_t::track_mood_t mood,
         kaitai::kstruct* pKind) {
@@ -1002,10 +1015,6 @@ void readAnalyze(TrackPointer track,
     QList<memory_cue_loop_t> memoryCuesAndLoops;
     int lastHotCueIndex = 0;
 
-    struct raw_phrase_t {
-        uint16_t beatNumber;
-        mixxx::PhraseType type;
-    };
     QVector<raw_phrase_t> rawPhrases;
     uint16_t phraseEndBeat = 0;
 
