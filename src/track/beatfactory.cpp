@@ -97,7 +97,8 @@ mixxx::BeatsPointer BeatFactory::makePreferredBeats(
         }
     } else if (version == BEAT_MAP_VERSION) {
         QVector<mixxx::audio::FramePos> ironedBeats = BeatUtils::getBeats(constantRegions);
-        mixxx::BeatsPointer pBeatMap = mixxx::Beats::fromBeatPositions(sampleRate, ironedBeats, subVersion);
+        mixxx::BeatsPointer pBeatMap = mixxx::Beats::fromBeatPositions(
+                sampleRate, ironedBeats, subVersion);
         if (pBeatMap && beatsPerBar > 0) {
             pBeatMap = pBeatMap->trySetBeatsPerBar(beatsPerBar).value_or(pBeatMap);
         }
