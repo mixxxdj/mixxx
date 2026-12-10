@@ -64,6 +64,20 @@ DlgHidden::DlgHidden(
             &WTrackTableView::trackSelected,
             this,
             &DlgHidden::trackSelected);
+    connect(m_pTrackTableView,
+            &WTrackTableView::loadTrack,
+            this,
+            &DlgHidden::loadTrack);
+    connect(m_pTrackTableView,
+            &WTrackTableView::loadTrackToPlayer,
+            this,
+            [=, this](TrackPointer track, const QString& group) {
+                emit loadTrackToPlayer(track, group,
+#ifdef __STEM__
+                        mixxx::StemChannelSelection(),
+#endif
+                        false);
+            });
 
     connect(pLibrary,
             &Library::setTrackTableFont,
@@ -110,9 +124,8 @@ void DlgHidden::activateButtons(bool enable) {
     btnDelete->setEnabled(enable);
 }
 
-void DlgHidden::selectionChanged(const QItemSelection &selected,
-                                 const QItemSelection &deselected) {
-    Q_UNUSED(deselected);
+void DlgHidden::selectionChanged(const QItemSelection& selected,
+        const QItemSelection&) {
     activateButtons(!selected.indexes().isEmpty());
 }
 

@@ -18,7 +18,7 @@ void WaveformRenderPhrase::setup(const QDomNode& node, const SkinContext& contex
 }
 
 void WaveformRenderPhrase::draw(QPainter* painter, QPaintEvent* /*event*/) {
-    TrackPointer pTrackInfo = m_waveformRenderer->getTrackInfo();
+    TrackPointer pTrackInfo = m_pWaveformRenderer->getTrackInfo();
     if (!pTrackInfo) {
         return;
     }
@@ -28,20 +28,20 @@ void WaveformRenderPhrase::draw(QPainter* painter, QPaintEvent* /*event*/) {
         return;
     }
 
-    const double trackSamples = m_waveformRenderer->getTrackSamples();
+    const double trackSamples = m_pWaveformRenderer->getTrackSamples();
     if (trackSamples <= 0) {
         return;
     }
 
     const double firstDisplayedPosition =
-            m_waveformRenderer->getFirstDisplayedPosition();
+            m_pWaveformRenderer->getFirstDisplayedPosition();
     const double lastDisplayedPosition =
-            m_waveformRenderer->getLastDisplayedPosition();
+            m_pWaveformRenderer->getLastDisplayedPosition();
 
     PainterScope painterScope(painter);
-    const Qt::Orientation orientation = m_waveformRenderer->getOrientation();
-    const auto rendererWidth = static_cast<double>(m_waveformRenderer->getWidth());
-    const auto rendererHeight = static_cast<double>(m_waveformRenderer->getHeight());
+    const Qt::Orientation orientation = m_pWaveformRenderer->getOrientation();
+    const auto rendererWidth = static_cast<double>(m_pWaveformRenderer->getWidth());
+    const auto rendererHeight = static_cast<double>(m_pWaveformRenderer->getHeight());
 
     for (const auto& phrase : pPhrases->phrases()) {
         const double startSample = phrase.startPosition().toEngineSamplePos();
@@ -54,9 +54,9 @@ void WaveformRenderPhrase::draw(QPainter* painter, QPaintEvent* /*event*/) {
         }
 
         const double startX =
-                m_waveformRenderer->transformSamplePositionInRendererWorld(startSample);
+                m_pWaveformRenderer->transformSamplePositionInRendererWorld(startSample);
         const double endX =
-                m_waveformRenderer->transformSamplePositionInRendererWorld(endSample);
+                m_pWaveformRenderer->transformSamplePositionInRendererWorld(endSample);
         if (endX <= startX) {
             continue;
         }

@@ -76,8 +76,7 @@ EffectManifestPointer GraphicEQEffect::getManifest() {
 }
 
 GraphicEQEffectGroupState::GraphicEQEffectGroupState(
-        const mixxx::EngineParameters& engineParameters)
-        : EffectState(engineParameters) {
+        const mixxx::EngineParameters& engineParameters) {
     m_oldLow = 0;
     for (int i = 0; i < 6; i++) {
         m_oldMid.append(1.0);
@@ -149,9 +148,7 @@ void GraphicEQEffect::processChannel(
         CSAMPLE* pOutput,
         const mixxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
-        const GroupFeatureState& groupFeatures) {
-    Q_UNUSED(groupFeatures);
-
+        const GroupFeatureState&) {
     // If the sample rate has changed, initialize the filters using the new
     // sample rate
     if (m_oldSampleRate != engineParameters.sampleRate()) {

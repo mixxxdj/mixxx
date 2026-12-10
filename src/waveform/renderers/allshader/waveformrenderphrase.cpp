@@ -21,9 +21,7 @@ WaveformRenderPhrase::WaveformRenderPhrase(
     setUsePreprocess(true);
 }
 
-void WaveformRenderPhrase::draw(QPainter* painter, QPaintEvent* event) {
-    Q_UNUSED(painter);
-    Q_UNUSED(event);
+void WaveformRenderPhrase::draw(QPainter*, QPaintEvent*) {
     DEBUG_ASSERT(false);
 }
 
@@ -41,8 +39,8 @@ void WaveformRenderPhrase::preprocess() {
 }
 
 bool WaveformRenderPhrase::preprocessInner() {
-    const TrackPointer pTrackInfo = m_waveformRenderer->getTrackInfo();
-    if (!pTrackInfo || (m_isSlipRenderer && !m_waveformRenderer->isSlipActive())) {
+    const TrackPointer pTrackInfo = m_pWaveformRenderer->getTrackInfo();
+    if (!pTrackInfo || (m_isSlipRenderer && !m_pWaveformRenderer->isSlipActive())) {
         return false;
     }
 
@@ -54,21 +52,21 @@ bool WaveformRenderPhrase::preprocessInner() {
         return false;
     }
 
-    const double trackSamples = m_waveformRenderer->getTrackSamples();
+    const double trackSamples = m_pWaveformRenderer->getTrackSamples();
     if (trackSamples <= 0.0) {
         return false;
     }
 
     const double firstDisplayedPosition =
-            m_waveformRenderer->getFirstDisplayedPosition(positionType);
+            m_pWaveformRenderer->getFirstDisplayedPosition(positionType);
     const double lastDisplayedPosition =
-            m_waveformRenderer->getLastDisplayedPosition(positionType);
+            m_pWaveformRenderer->getLastDisplayedPosition(positionType);
 
     while (firstChild()) {
         detachChildNode(firstChild());
     }
 
-    const float breadth = static_cast<float>(m_waveformRenderer->getBreadth());
+    const float breadth = static_cast<float>(m_pWaveformRenderer->getBreadth());
 
     for (const auto& phrase : pPhrases->phrases()) {
         const double startSample = phrase.startPosition().toEngineSamplePos();
@@ -81,13 +79,13 @@ bool WaveformRenderPhrase::preprocessInner() {
             continue;
         }
 
-        double startX = m_waveformRenderer->transformSamplePositionInRendererWorld(
+        double startX = m_pWaveformRenderer->transformSamplePositionInRendererWorld(
                 startSample, positionType);
-        double endX = m_waveformRenderer->transformSamplePositionInRendererWorld(
+        double endX = m_pWaveformRenderer->transformSamplePositionInRendererWorld(
                 endSample, positionType);
 
         startX = std::max(0.0, std::floor(startX));
-        endX = std::min(static_cast<double>(m_waveformRenderer->getLength()),
+        endX = std::min(static_cast<double>(m_pWaveformRenderer->getLength()),
                 std::floor(endX));
 
         if (endX <= startX) {

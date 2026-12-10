@@ -2603,7 +2603,8 @@ WSearchLineEdit {
   selection-color: #000;
   selection-background-color: #ccc;
   }
-  WSearchLineEdit:focus {
+  WSearchLineEdit:focus,
+  WSearchLineEdit[qmlBridgeFocused="true"] {
     padding: 1px;
     border: 2px solid #d08e00;
     border-radius: 0px;
@@ -2720,6 +2721,7 @@ WTrackMenu QMenu,
 QLineEdit QMenu,
 QPlainTextEdit QMenu,
 WCueMenuPopup,
+#TrackColorPopup,
 WCoverArtMenu,
 WEffectSelector QAbstractScrollArea,
 WEffectChainPresetSelector QAbstractScrollArea,
@@ -2759,6 +2761,7 @@ WCoverArtMenu,
 WCoverArtMenu::item,
 WCueMenuPopup,
 WCueMenuPopup QLabel,
+#TrackColorPopup,
 WEffectSelector QAbstractScrollArea,
 WEffectSelector::item,
 WEffectChainPresetSelector QAbstractScrollArea,

@@ -27,15 +27,95 @@ WaveformRenderBarCounter::WaveformRenderBarCounter(
         WaveformWidgetRenderer* waveformWidget,
         ::WaveformRendererAbstract::PositionSource type)
         : ::WaveformRendererAbstract(waveformWidget),
-          m_isSlipRenderer(type == ::WaveformRendererAbstract::Slip) {
+          m_isSlipRenderer(type == ::WaveformRendererAbstract::Slip),
+          m_introStartPosCO(m_pWaveformRenderer->getGroup(),
+                  QStringLiteral("intro_start_position")) {
     setUsePreprocess(true);
 
     auto* pWaveformWidgetFactory = WaveformWidgetFactory::instance();
     m_showBarCounter = pWaveformWidgetFactory->getShowBarCounter();
+    m_beatsPerBar = pWaveformWidgetFactory->getBeatsPerBar();
+    m_downbeatsEnabled = pWaveformWidgetFactory->getDownbeatsEnabled();
     connect(pWaveformWidgetFactory,
             &WaveformWidgetFactory::showBarCounterChanged,
             this,
             &WaveformRenderBarCounter::setShowBarCounter);
+    connect(pWaveformWidgetFactory,
+            &WaveformWidgetFactory::beatsPerBarChanged,
+            this,
+            &WaveformRenderBarCounter::setBeatsPerBar);
+    connect(pWaveformWidgetFactory,
+            &WaveformWidgetFactory::downbeatsEnabledChanged,
+            this,
+            &WaveformRenderBarCounter::setDownbeatsEnabled);
+}
+
+void WaveformRenderBarCounter::onSetTrack() {
+    if (m_pLoadedTrack) {
+        disconnect(m_pLoadedTrack.get(),
+                &Track::beatsUpdated,
+                this,
+                &WaveformRenderBarCounter::slotBeatsUpdated);
+        disconnect(m_pLoadedTrack.get(),
+                &Track::cuesUpdated,
+                this,
+                &WaveformRenderBarCounter::slotCuesUpdated);
+    }
+
+    m_pLoadedTrack = m_pWaveformRenderer->getTrackInfo();
+    m_pTrackBeats.reset();
+    m_anchorBeatIndex = 0;
+
+    if (m_pLoadedTrack) {
+        m_pTrackBeats = m_pLoadedTrack->getBeats();
+        connect(m_pLoadedTrack.get(),
+                &Track::beatsUpdated,
+                this,
+                &WaveformRenderBarCounter::slotBeatsUpdated);
+        connect(m_pLoadedTrack.get(),
+                &Track::cuesUpdated,
+                this,
+                &WaveformRenderBarCounter::slotCuesUpdated);
+        updateDownbeatAnchor();
+    }
+}
+
+void WaveformRenderBarCounter::slotBeatsUpdated() {
+    if (m_pLoadedTrack) {
+        m_pTrackBeats = m_pLoadedTrack->getBeats();
+    }
+    updateDownbeatAnchor();
+}
+
+void WaveformRenderBarCounter::slotCuesUpdated() {
+    updateDownbeatAnchor();
+}
+
+void WaveformRenderBarCounter::updateDownbeatAnchor() {
+    m_anchorBeatIndex = 0;
+    if (!m_pTrackBeats) {
+        return;
+    }
+    const double introStartSample = m_introStartPosCO.get();
+    if (introStartSample <= 0.0) {
+        return;
+    }
+    const auto introPos = mixxx::audio::FramePos::fromEngineSamplePos(introStartSample);
+    if (!introPos.isValid()) {
+        return;
+    }
+    const auto closestBeat = m_pTrackBeats->findClosestBeat(introPos);
+    if (!closestBeat.isValid()) {
+        return;
+    }
+    const auto anchorIt = m_pTrackBeats->iteratorFrom(closestBeat);
+    if (anchorIt != m_pTrackBeats->cend()) {
+        m_anchorBeatIndex = anchorIt - m_pTrackBeats->cfirstmarker();
+    }
+
+    if (m_pTrackBeats->downbeatOffset() > 0) {
+        m_anchorBeatIndex = m_pTrackBeats->downbeatOffset();
+    }
 }
 
 void WaveformRenderBarCounter::setup(
@@ -49,9 +129,7 @@ void WaveformRenderBarCounter::setup(
     }
 }
 
-void WaveformRenderBarCounter::draw(QPainter* painter, QPaintEvent* event) {
-    Q_UNUSED(painter);
-    Q_UNUSED(event);
+void WaveformRenderBarCounter::draw(QPainter*, QPaintEvent*) {
     DEBUG_ASSERT(false);
 }
 
@@ -68,35 +146,34 @@ void WaveformRenderBarCounter::preprocess() {
 }
 
 bool WaveformRenderBarCounter::preprocessInner() {
-    const TrackPointer trackInfo = m_waveformRenderer->getTrackInfo();
+    if (!m_downbeatsEnabled || !m_pTrackBeats ||
+            (m_isSlipRenderer && !m_pWaveformRenderer->isSlipActive())) {
+        return false;
+    }
 
-    if (!trackInfo || (m_isSlipRenderer && !m_waveformRenderer->isSlipActive())) {
+    const double trackSamples = m_pWaveformRenderer->getTrackSamples();
+    if (trackSamples <= 0.0) {
         return false;
     }
 
     auto positionType = m_isSlipRenderer ? ::WaveformRendererAbstract::Slip
                                          : ::WaveformRendererAbstract::Play;
 
-    mixxx::BeatsPointer trackBeats = trackInfo->getBeats();
-    if (!trackBeats) {
-        return false;
-    }
+    const int beatsPerBar = (m_pTrackBeats && m_pTrackBeats->beatsPerBar() > 0)
+            ? m_pTrackBeats->beatsPerBar()
+            : m_beatsPerBar;
 
     if (!m_color.alpha()) {
         return true;
     }
 
-    const float devicePixelRatio = m_waveformRenderer->getDevicePixelRatio();
-
-    const double trackSamples = m_waveformRenderer->getTrackSamples();
-    if (trackSamples <= 0.0) {
-        return false;
-    }
+    const float devicePixelRatio =
+            static_cast<float>(m_pWaveformRenderer->getDevicePixelRatio());
 
     const double firstDisplayedPosition =
-            m_waveformRenderer->getFirstDisplayedPosition(positionType);
+            m_pWaveformRenderer->getFirstDisplayedPosition(positionType);
     const double lastDisplayedPosition =
-            m_waveformRenderer->getLastDisplayedPosition(positionType);
+            m_pWaveformRenderer->getLastDisplayedPosition(positionType);
 
     const auto startPosition = mixxx::audio::FramePos::fromEngineSamplePos(
             firstDisplayedPosition * trackSamples);
@@ -107,13 +184,12 @@ bool WaveformRenderBarCounter::preprocessInner() {
         return false;
     }
 
-    const auto firstMarker = trackBeats->cfirstmarker();
-    const int downbeatOffset = trackBeats->downbeatOffset();
+    const auto firstMarker = m_pTrackBeats->cfirstmarker();
 
     // Remove previous frame's nodes
     removeAllChildNodes();
 
-    rendergraph::Context* pContext = m_waveformRenderer->getContext();
+    rendergraph::Context* pContext = m_pWaveformRenderer->getContext();
 
     // Font setup for bar number labels
     const int fontSize = static_cast<int>(10.0f * devicePixelRatio);
@@ -131,45 +207,43 @@ bool WaveformRenderBarCounter::preprocessInner() {
     textColor.setAlpha(245);
 
     // Find the current playback position for the beat counter
-    const double truePosSample = m_waveformRenderer->getTruePosSample(positionType);
+    const double truePosSample = m_pWaveformRenderer->getTruePosSample(positionType);
     const auto playFramePos = mixxx::audio::FramePos::fromEngineSamplePos(truePosSample);
     int currentBarNumber = -1;
     int currentBeatInBar = -1;
 
     // Determine bar/beat at the playhead
     if (playFramePos.isValid()) {
-        auto playIt = trackBeats->iteratorFrom(playFramePos);
-        if (playIt != trackBeats->cbegin()) {
+        auto playIt = m_pTrackBeats->iteratorFrom(playFramePos);
+        if (playIt != m_pTrackBeats->cbegin()) {
             --playIt;
         }
-        const int playBeatIndex = playIt - firstMarker;
-        const int adjustedPlayIndex = playBeatIndex - downbeatOffset;
-        if (m_beatsPerBar > 0) {
-            currentBarNumber = (adjustedPlayIndex / m_beatsPerBar) + 1;
-            currentBeatInBar = ((adjustedPlayIndex % m_beatsPerBar) + m_beatsPerBar) %
-                            m_beatsPerBar +
+        const int playBeatIndex = (playIt - firstMarker) - m_anchorBeatIndex;
+        if (beatsPerBar > 0) {
+            currentBarNumber = (playBeatIndex / beatsPerBar) + 1;
+            currentBeatInBar = ((playBeatIndex % beatsPerBar) + beatsPerBar) %
+                            beatsPerBar +
                     1;
         }
     }
 
-    for (auto it = trackBeats->iteratorFrom(startPosition);
-            it != trackBeats->cend() && *it <= endPosition;
+    for (auto it = m_pTrackBeats->iteratorFrom(startPosition);
+            it != m_pTrackBeats->cend() && *it <= endPosition;
             ++it) {
-        const int globalBeatIndex = it - firstMarker;
-        const int adjustedIndex = globalBeatIndex - downbeatOffset;
-        const int normalizedMod = m_beatsPerBar > 0
-                ? ((adjustedIndex % m_beatsPerBar) + m_beatsPerBar) % m_beatsPerBar
+        const int globalBeatIndex = (it - firstMarker) - m_anchorBeatIndex;
+        const int normalizedMod = beatsPerBar > 0
+                ? ((globalBeatIndex % beatsPerBar) + beatsPerBar) % beatsPerBar
                 : 1;
 
         if (normalizedMod != 0) {
             continue;
         }
 
-        const int barNumber = (adjustedIndex / m_beatsPerBar) + 1;
+        const int barNumber = (globalBeatIndex / beatsPerBar) + 1;
 
         double beatPosition = it->toEngineSamplePos();
         double xBeatPoint =
-                m_waveformRenderer->transformSamplePositionInRendererWorld(
+                m_pWaveformRenderer->transformSamplePositionInRendererWorld(
                         beatPosition, positionType);
         xBeatPoint = qRound(xBeatPoint * devicePixelRatio) / devicePixelRatio;
 
@@ -221,7 +295,7 @@ bool WaveformRenderBarCounter::preprocessInner() {
     // Beat counter at the playhead position (e.g. "12.1 Chorus" or "12.1 Drop in 4")
     if (m_showBarCounter && currentBarNumber > 0 && currentBeatInBar > 0) {
         const double playXPoint =
-                m_waveformRenderer->transformSamplePositionInRendererWorld(
+                m_pWaveformRenderer->transformSamplePositionInRendererWorld(
                         truePosSample, positionType);
         const float playX =
                 static_cast<float>(qRound(playXPoint * devicePixelRatio) /
@@ -231,7 +305,7 @@ bool WaveformRenderBarCounter::preprocessInner() {
                 QStringLiteral(".") + QString::number(currentBeatInBar);
 
         // Append phrase info if available
-        mixxx::PhrasesPointer pPhrases = trackInfo->getPhrases();
+        mixxx::PhrasesPointer pPhrases = m_pLoadedTrack->getPhrases();
         if (pPhrases && !pPhrases->isEmpty()) {
             const mixxx::Phrase* pCurrentPhrase =
                     pPhrases->findPhraseAtPosition(playFramePos);
@@ -246,9 +320,9 @@ bool WaveformRenderBarCounter::preprocessInner() {
                             i + 1 < phrases.size()) {
                         auto nextStart = phrases[i + 1].startPosition();
                         if (nextStart.isValid() && playFramePos < nextStart) {
-                            int beatsUntil = trackBeats->numBeatsInRange(
+                            int beatsUntil = m_pTrackBeats->numBeatsInRange(
                                     playFramePos, nextStart);
-                            int barsUntil = beatsUntil / m_beatsPerBar;
+                            int barsUntil = beatsUntil / beatsPerBar;
                             if (barsUntil > 0 && barsUntil <= 16) {
                                 counterText += QStringLiteral(" | ") +
                                         mixxx::Phrase::defaultLabel(

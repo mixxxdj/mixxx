@@ -189,6 +189,9 @@ class WaveformNormalizeIntegrationTest : public MixxxTest {
     void TearDown() override {
         m_pSignalRenderer.reset();
         m_pWidgetRenderer.reset();
+        // The factory owns ControlObjects; destroy it before ~MixxxTest()
+        // deletes all remaining controls, otherwise they are deleted twice.
+        WaveformWidgetFactory::destroy();
         MixxxTest::TearDown();
     }
 

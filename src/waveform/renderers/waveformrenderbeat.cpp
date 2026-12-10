@@ -5,15 +5,38 @@
 #include "track/track.h"
 #include "util/painterscope.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
+#include "waveform/waveformwidgetfactory.h"
 #include "widget/wskincolor.h"
 
 class QPaintEvent;
 
 WaveformRenderBeat::WaveformRenderBeat(WaveformWidgetRenderer* waveformWidgetRenderer)
         : WaveformRendererAbstract(waveformWidgetRenderer),
-          m_beatsPerBar(4) {
+          m_introStartPosCO(m_pWaveformRenderer->getGroup(),
+                  QStringLiteral("intro_start_position")) {
     m_beats.resize(128);
     m_downbeats.resize(32);
+}
+
+int WaveformRenderBeat::computeAnchorBeatIndex(
+        const mixxx::BeatsPointer& pBeats) const {
+    const double introStartSample = m_introStartPosCO.get();
+    if (introStartSample <= 0.0) {
+        return 0;
+    }
+    const auto introPos = mixxx::audio::FramePos::fromEngineSamplePos(introStartSample);
+    if (!introPos.isValid()) {
+        return 0;
+    }
+    const auto closestBeat = pBeats->findClosestBeat(introPos);
+    if (!closestBeat.isValid()) {
+        return 0;
+    }
+    const auto anchorIt = pBeats->iteratorFrom(closestBeat);
+    if (anchorIt != pBeats->cend()) {
+        return anchorIt - pBeats->cfirstmarker();
+    }
+    return 0;
 }
 
 WaveformRenderBeat::~WaveformRenderBeat() {
@@ -33,7 +56,7 @@ void WaveformRenderBeat::setup(const QDomNode& node, const SkinContext& context)
 }
 
 void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* /*event*/) {
-    TrackPointer pTrackInfo = m_waveformRenderer->getTrackInfo();
+    TrackPointer pTrackInfo = m_pWaveformRenderer->getTrackInfo();
 
     if (!pTrackInfo) {
         return;
@@ -44,7 +67,7 @@ void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* /*event*/) {
         return;
     }
 
-    int alpha = m_waveformRenderer->getBeatGridAlpha();
+    int alpha = m_pWaveformRenderer->getBeatGridAlpha();
     if (alpha == 0) {
         return;
     }
@@ -59,17 +82,17 @@ void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* /*event*/) {
     m_downbeatColor.setAlphaF(alpha / 100.0);
 #endif
 
-    const double trackSamples = m_waveformRenderer->getTrackSamples();
+    const double trackSamples = m_pWaveformRenderer->getTrackSamples();
     if (trackSamples <= 0) {
         return;
     }
 
-    const float devicePixelRatio = m_waveformRenderer->getDevicePixelRatio();
+    const qreal devicePixelRatio = m_pWaveformRenderer->getDevicePixelRatio();
 
     const double firstDisplayedPosition =
-            m_waveformRenderer->getFirstDisplayedPosition();
+            m_pWaveformRenderer->getFirstDisplayedPosition();
     const double lastDisplayedPosition =
-            m_waveformRenderer->getLastDisplayedPosition();
+            m_pWaveformRenderer->getLastDisplayedPosition();
 
     const auto startPosition = mixxx::audio::FramePos::fromEngineSamplePos(
             firstDisplayedPosition * trackSamples);
@@ -86,26 +109,34 @@ void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* /*event*/) {
 
     painter->setRenderHint(QPainter::Antialiasing);
 
-    const Qt::Orientation orientation = m_waveformRenderer->getOrientation();
-    const float rendererWidth = m_waveformRenderer->getWidth();
-    const float rendererHeight = m_waveformRenderer->getHeight();
+    const Qt::Orientation orientation = m_pWaveformRenderer->getOrientation();
+    const float rendererWidth = m_pWaveformRenderer->getWidth();
+    const float rendererHeight = m_pWaveformRenderer->getHeight();
 
     int beatCount = 0;
     int downbeatCount = 0;
 
     const auto firstMarker = trackBeats->cfirstmarker();
-    const int downbeatOffset = trackBeats->downbeatOffset();
+    const int anchorBeatIndex = computeAnchorBeatIndex(trackBeats);
+    auto* pFactory = WaveformWidgetFactory::instance();
+    const int factoryBpb = pFactory->getBeatsPerBar();
+    const int beatsPerBar = (trackBeats && trackBeats->beatsPerBar() > 0)
+            ? trackBeats->beatsPerBar()
+            : factoryBpb;
+    const bool downbeatsEnabled = pFactory->getDownbeatsEnabled();
 
     for (; it != trackBeats->cend() && *it <= endPosition; ++it) {
         double beatPosition = it->toEngineSamplePos();
         double xBeatPoint =
-                m_waveformRenderer->transformSamplePositionInRendererWorld(beatPosition);
+                m_pWaveformRenderer->transformSamplePositionInRendererWorld(beatPosition);
 
         xBeatPoint = qRound(xBeatPoint * devicePixelRatio) / devicePixelRatio;
 
-        const int globalBeatIndex = it - firstMarker;
-        const int adjustedIndex = globalBeatIndex - downbeatOffset;
-        const bool isDownbeat = ((adjustedIndex % m_beatsPerBar) + m_beatsPerBar) % m_beatsPerBar == 0;
+        bool isDownbeat = false;
+        if (downbeatsEnabled && beatsPerBar > 0) {
+            const int globalBeatIndex = (it - firstMarker) - anchorBeatIndex;
+            isDownbeat = ((globalBeatIndex % beatsPerBar) + beatsPerBar) % beatsPerBar == 0;
+        }
 
         if (isDownbeat) {
             // If we don't have enough space, double the size.

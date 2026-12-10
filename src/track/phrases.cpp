@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "proto/phrases.pb.h"
+#include "util/assert.h"
 
 namespace mixxx {
 
@@ -204,7 +205,10 @@ QByteArray Phrases::toByteArray() const {
     }
     QByteArray data;
     data.resize(phraseList.ByteSizeLong());
-    phraseList.SerializeToArray(data.data(), data.size());
+    const bool serialized = phraseList.SerializeToArray(data.data(), data.size());
+    VERIFY_OR_DEBUG_ASSERT(serialized) {
+        return QByteArray();
+    }
     return data;
 }
 

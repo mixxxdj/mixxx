@@ -13,6 +13,7 @@
 #include "moc_dlgprefinterface.cpp"
 #include "preferences/constants.h"
 #include "preferences/usersettings.h"
+#include "qml/qmlconfigproxybase.h"
 #include "skin/legacy/legacyskinparser.h"
 #include "skin/skin.h"
 #include "skin/skinloader.h"
@@ -104,11 +105,7 @@ DlgPrefInterface::DlgPrefInterface(
         // "If country is not present, or is not a valid ISO 3166 code, the most
         // appropriate country is chosen for the specified language."
         if (localeNameFixed.contains('_')) {
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-            territoryName = QLocale::countryToString(locale.country());
-#else
             territoryName = QLocale::territoryToString(locale.territory());
-#endif
             DEBUG_ASSERT(!territoryName.isEmpty());
         }
         QString displayName = languageName;
@@ -213,8 +210,7 @@ DlgPrefInterface::DlgPrefInterface(
     connect(buttonGroupTooltips,
             QOverload<QAbstractButton*>::of(&QButtonGroup::buttonClicked),
             this,
-            [this](QAbstractButton* button) {
-                Q_UNUSED(button);
+            [this](QAbstractButton*) {
                 slotSetTooltips();
             });
 
@@ -591,17 +587,30 @@ void DlgPrefInterface::slotApply() {
     if (m_pSkin &&
             (m_pSkin->name() != m_skinNameOnUpdate ||
                     m_colorScheme != m_colorSchemeOnUpdate)) {
-        if (m_pSkin->type() == mixxx::skin::SkinType::QML || !WaveformWidgetFactory::isCreated()) {
+        if (m_pSkin->type() == mixxx::skin::SkinType::QML) {
+            if (m_pSkin->name() != m_skinNameOnUpdate) {
+                notifyExperimentalQmlSkinRestartNecessary();
+                m_skinNameOnUpdate = m_pSkin->name();
+                m_colorSchemeOnUpdate = m_colorScheme;
+                return;
+            } else {
+                if (mixxx::qml::QmlConfigProxyBase::s_pInstance) {
+                    mixxx::qml::QmlConfigProxyBase::s_pInstance->setConfigScheme(m_colorScheme);
+                }
+                m_colorSchemeOnUpdate = m_colorScheme;
+            }
+        } else if (!WaveformWidgetFactory::isCreated()) {
             notifyExperimentalQmlSkinRestartNecessary();
             m_skinNameOnUpdate = m_pSkin->name();
             m_colorSchemeOnUpdate = m_colorScheme;
             return;
+        } else {
+            // ColorSchemeParser::setupLegacyColorSchemes() reads scheme from config
+            emit reloadUserInterface();
+            // Allow switching skins multiple times without closing the dialog
+            m_skinNameOnUpdate = m_pSkin->name();
+            m_colorSchemeOnUpdate = m_colorScheme;
         }
-        // ColorSchemeParser::setupLegacyColorSchemes() reads scheme from config
-        emit reloadUserInterface();
-        // Allow switching skins multiple times without closing the dialog
-        m_skinNameOnUpdate = m_pSkin->name();
-        m_colorSchemeOnUpdate = m_colorScheme;
     }
 }
 

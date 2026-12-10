@@ -1,5 +1,6 @@
 #include "engine/enginemixer.h"
 
+#include <algorithm>
 #include <memory>
 
 #include "audio/types.h"
@@ -60,6 +61,10 @@ EngineMixer::EngineMixer(UserSettingsPointer pConfig,
           m_talkover(kMaxEngineSamples),
           m_talkoverHeadphones(kMaxEngineSamples),
           m_sidechainMix(kMaxEngineSamples),
+          // Two areas of kMaxEngineSamples samples: a per-sub-channel work
+          // buffer for the stem mixing and the mix buffer of the headphone
+          // pass (see ChannelMixer::applyEffects.. methods).
+          m_channelMixerTempBuffer(2 * kMaxEngineSamples),
           m_pWorkerScheduler(make_parented<EngineWorkerScheduler>(this)),
           m_pEngineSync(std::make_unique<EngineSync>(pConfig)),
           m_pMainGain(std::make_unique<ControlAudioTaperPot>(
@@ -361,7 +366,7 @@ void EngineMixer::processChannels(std::size_t bufferSize) {
 void EngineMixer::process(const std::size_t bufferSize) {
     DEBUG_ASSERT(bufferSize <= static_cast<int>(kMaxEngineSamples));
 
-    static bool haveSetName = false;
+    static thread_local bool haveSetName = false;
     if (!haveSetName) {
         QThread::currentThread()->setObjectName("Engine");
         haveSetName = true;
@@ -411,7 +416,8 @@ void EngineMixer::process(const std::size_t bufferSize) {
                 m_headphoneHandle.handle(),
                 bufferSize,
                 m_sampleRate,
-                m_pEngineEffectsManager);
+                m_pEngineEffectsManager,
+                m_channelMixerTempBuffer.data());
 
         // Process headphone channel effects
         if (m_pEngineEffectsManager) {
@@ -445,7 +451,8 @@ void EngineMixer::process(const std::size_t bufferSize) {
             m_mainHandle.handle(),
             bufferSize,
             m_sampleRate,
-            m_pEngineEffectsManager);
+            m_pEngineEffectsManager,
+            m_channelMixerTempBuffer.data());
 
     // Process effects on all microphones mixed together
     // We have no metadata for mixed effect buses, so use an empty GroupFeatureState.
@@ -500,7 +507,8 @@ void EngineMixer::process(const std::size_t bufferSize) {
                 m_mainHandle.handle(),
                 bufferSize,
                 m_sampleRate,
-                m_pEngineEffectsManager);
+                m_pEngineEffectsManager,
+                m_channelMixerTempBuffer.data());
     }
 
     // Process crossfader orientation bus channel effects
@@ -769,22 +777,27 @@ void EngineMixer::process(const std::size_t bufferSize) {
         if (m_pVumeter != nullptr) {
             m_pVumeter->process(m_main.data(), bufferSize);
         }
-    }
 
-    if (m_pMainMonoMixdown->toBool()) {
-        SampleUtil::mixStereoToMono(m_main.data(), bufferSize);
-    }
-
-    if (mainEnabled) {
+        // Handle mono mixdown for the main output and booth.
+        // Headphone mixdown is handled separately since they have more
+        // complicated processing.
+        if (m_pMainMonoMixdown->toBool()) {
+            SampleUtil::mixStereoToMono(m_main.data(), bufferSize);
+            if (boothEnabled) {
+                SampleUtil::mixStereoToMono(m_booth.data(), bufferSize);
+            }
+        }
         m_pMainDelay->process(m_main.data(), bufferSize);
+
+        if (boothEnabled) {
+            m_pBoothDelay->process(m_booth.data(), bufferSize);
+        }
     } else {
         m_main.clear(bufferSize);
+        m_booth.clear(bufferSize);
     }
     if (headphoneEnabled) {
         m_pHeadDelay->process(m_head.data(), bufferSize);
-    }
-    if (boothEnabled) {
-        m_pBoothDelay->process(m_booth.data(), bufferSize);
     }
 
     // We're close to the end of the callback. Wake up the engine worker
@@ -832,6 +845,8 @@ void EngineMixer::processHeadphones(
             ph[i] = (ph[i] + ph[i + 1]) / 2;
             ph[i + 1] = (pm[i] + pm[i + 1]) / 2;
         }
+    } else if (m_pMainMonoMixdown->toBool()) {
+        SampleUtil::mixStereoToMono(m_head.data(), bufferSize);
     }
 
     // Apply headphone gain
