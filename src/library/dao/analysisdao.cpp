@@ -34,7 +34,7 @@ QList<AnalysisDao::AnalysisInfo> AnalysisDao::getAnalysesForTrack(TrackId trackI
     query.prepare(QString(
             "SELECT id, type, description, version, data_checksum FROM %1 "
             "WHERE track_id=:trackId")
-                          .arg(s_analysisTableName));
+                    .arg(s_analysisTableName));
     query.bindValue(":trackId", trackId.toVariant());
 
     return loadAnalysesFromQuery(trackId, &query);
@@ -50,7 +50,7 @@ QList<AnalysisDao::AnalysisInfo> AnalysisDao::getAnalysesForTrackByType(
     query.prepare(QString(
             "SELECT id, type, description, version, data_checksum FROM %1 "
             "WHERE track_id=:trackId AND type=:type")
-                          .arg(s_analysisTableName));
+                    .arg(s_analysisTableName));
     query.bindValue(":trackId", trackId.toVariant());
     query.bindValue(":type", type);
 
@@ -124,7 +124,7 @@ bool AnalysisDao::saveAnalysis(AnalysisDao::AnalysisInfo* info) {
         query.prepare(QString(
                 "INSERT INTO %1 (track_id, type, description, version, data_checksum) "
                 "VALUES (:trackId,:type,:description,:version,:data_checksum)")
-                              .arg(s_analysisTableName));
+                        .arg(s_analysisTableName));
 
         query.bindValue(":trackId", info->trackId.toVariant());
         query.bindValue(":type", info->type);
@@ -146,7 +146,7 @@ bool AnalysisDao::saveAnalysis(AnalysisDao::AnalysisInfo* info) {
                 "version = :version,"
                 "data_checksum = :data_checksum "
                 "WHERE id = :analysisId")
-                              .arg(s_analysisTableName));
+                        .arg(s_analysisTableName));
 
         query.bindValue(":analysisId", info->analysisId);
         query.bindValue(":trackId", info->trackId.toVariant());
@@ -169,9 +169,11 @@ bool AnalysisDao::saveAnalysis(AnalysisDao::AnalysisInfo* info) {
     }
 
     qDebug() << "AnalysisDAO saved analysis" << info->analysisId
-             << QString("%1 (%2 compressed)").arg(QString::number(info->data.length()), QString::number(compressedData.length()))
-             << "bytes for track"
-             << info->trackId << "in" << time.elapsed().debugMillisWithUnit();
+             << QString("%1 (%2 compressed)")
+                        .arg(QString::number(info->data.length()),
+                                QString::number(compressedData.length()))
+             << "bytes for track" << info->trackId << "in"
+             << time.elapsed().debugMillisWithUnit();
     return true;
 }
 
@@ -182,7 +184,7 @@ bool AnalysisDao::deleteAnalysis(const int analysisId) {
     QSqlQuery query(m_database);
     query.prepare(QString(
             "DELETE FROM %1 WHERE id = :id")
-                          .arg(s_analysisTableName));
+                    .arg(s_analysisTableName));
     query.bindValue(":id", analysisId);
 
     if (!query.exec()) {
@@ -205,7 +207,7 @@ void AnalysisDao::deleteAnalyses(const QList<TrackId>& trackIds) {
     query.prepare(QString(
             "SELECT track_analysis.id FROM track_analysis WHERE "
             "track_id in (%1)")
-                          .arg(idList.join(",")));
+                    .arg(idList.join(",")));
     if (!query.exec()) {
         LOG_FAILED_QUERY(query) << "couldn't delete analysis";
     }
@@ -219,7 +221,7 @@ void AnalysisDao::deleteAnalyses(const QList<TrackId>& trackIds) {
     query.prepare(QString(
             "DELETE FROM track_analysis "
             "WHERE track_id in (%1)")
-                          .arg(idList.join(",")));
+                    .arg(idList.join(",")));
     if (!query.exec()) {
         LOG_FAILED_QUERY(query) << "couldn't delete analysis";
     }
@@ -232,7 +234,7 @@ bool AnalysisDao::deleteAnalysesForTrack(TrackId trackId) {
     QSqlQuery query(m_database);
     query.prepare(QString(
             "SELECT id FROM %1 where track_id = :track_id")
-                          .arg(s_analysisTableName));
+                    .arg(s_analysisTableName));
     query.bindValue(":track_id", trackId.toVariant());
 
     if (!query.exec()) {

@@ -70,14 +70,14 @@ AnalyzerThread::Pointer AnalyzerThread::createInstance(
             deleteAnalyzerThread);
 }
 
-AnalyzerThread::AnalyzerThread(
-        int id,
+AnalyzerThread::AnalyzerThread(int id,
         mixxx::DbConnectionPoolPtr dbConnectionPool,
         UserSettingsPointer pConfig,
         AnalyzerModeFlags modeFlags)
-        : WorkerThread(
-                  QString("AnalyzerThread %1").arg(id),
-                  (modeFlags & AnalyzerModeFlags::LowPriority ? QThread::LowPriority : QThread::InheritPriority)),
+        : WorkerThread(QString("AnalyzerThread %1").arg(id),
+                  (modeFlags & AnalyzerModeFlags::LowPriority
+                                  ? QThread::LowPriority
+                                  : QThread::InheritPriority)),
           m_id(id),
           m_dbConnectionPool(std::move(dbConnectionPool)),
           m_pConfig(pConfig),

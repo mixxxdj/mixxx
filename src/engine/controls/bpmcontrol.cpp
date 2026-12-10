@@ -531,7 +531,9 @@ double BpmControl::shortestPercentageChange(const double& current_percentage,
         // my: 0.98 target: 0.99 backwards: -0.99
         const double backwardsDistance = target_percentage - current_percentage - 1.0;
 
-        return (fabs(forwardDistance) < fabs(backwardsDistance)) ? forwardDistance : backwardsDistance;
+        return (fabs(forwardDistance) < fabs(backwardsDistance))
+                ? forwardDistance
+                : backwardsDistance;
     } else { // current_percentage > target_percentage
         // Invariant: forwardDistance - backwardsDistance == 1.0
 
@@ -541,7 +543,9 @@ double BpmControl::shortestPercentageChange(const double& current_percentage,
         // my: 0.99 target:0.01 backwards: -0.98
         const double backwardsDistance = target_percentage - current_percentage;
 
-        return (fabs(forwardDistance) < fabs(backwardsDistance)) ? forwardDistance : backwardsDistance;
+        return (fabs(forwardDistance) < fabs(backwardsDistance))
+                ? forwardDistance
+                : backwardsDistance;
     }
 }
 
@@ -661,7 +665,10 @@ double BpmControl::calcSyncAdjustment(bool userTweakingSync) {
             delta = math_clamp(delta, -kSyncDeltaCap, kSyncDeltaCap);
 
             // Cap the adjustment between -kSyncAdjustmentCap and +kSyncAdjustmentCap
-            adjustment = 1.0 + math_clamp(m_dLastSyncAdjustment - 1.0 + delta, -kSyncAdjustmentCap, kSyncAdjustmentCap);
+            adjustment = 1.0 +
+                    math_clamp(m_dLastSyncAdjustment - 1.0 + delta,
+                            -kSyncAdjustmentCap,
+                            kSyncAdjustmentCap);
         } else {
             // We are in sync, no adjustment needed.
             adjustment = 1.0;
