@@ -855,6 +855,9 @@ TrackId TrackDAO::addTracksAddTrack(const TrackPointer& pTrack, bool unremove) {
                 trackId,
                 pTrack->getWaveform(),
                 pTrack->getWaveformSummary());
+        m_analysisDao.saveTrackPhrases(
+                trackId,
+                pTrack->getPhrases());
         m_cueDao.saveTrackCues(
                 trackId,
                 pTrack->getCuePoints());
@@ -1549,6 +1552,8 @@ TrackPointer TrackDAO::getTrackById(TrackId trackId) const {
 
     // Populate track cues from the cues table.
     pTrack->setCuePoints(m_cueDao.getCuesForTrack(trackId));
+    // Load phrases from analysis table.
+    pTrack->trySetPhrases(m_analysisDao.loadTrackPhrases(trackId));
     pTrack->markClean();
 
     // Synchronize the track's metadata with the corresponding source
@@ -1746,6 +1751,9 @@ bool TrackDAO::updateTrack(const Track& track) const {
             trackId,
             track.getWaveform(),
             track.getWaveformSummary());
+    m_analysisDao.saveTrackPhrases(
+            trackId,
+            track.getPhrases());
     m_cueDao.saveTrackCues(
             trackId, track.getCuePoints());
     transaction.commit();
