@@ -56,6 +56,10 @@ DlgPrefLibrary::DlgPrefLibrary(
             &QPushButton::clicked,
             this,
             &DlgPrefLibrary::slotRelocateDir);
+    connect(pushButton_incoming,
+            &QPushButton::clicked,
+            this,
+            &DlgPrefLibrary::slotIncomingDir);
     connect(checkBox_serato_metadata_export,
             &QAbstractButton::clicked,
             this,
@@ -326,6 +330,8 @@ void DlgPrefLibrary::slotResetToDefaults() {
     checkBox_show_itunes->setChecked(true);
     checkBox_show_traktor->setChecked(true);
     checkBox_show_rekordbox->setChecked(true);
+
+    lineEdit_incoming->setText({});
 }
 
 void DlgPrefLibrary::slotUpdate() {
@@ -485,6 +491,12 @@ void DlgPrefLibrary::slotUpdate() {
                     kSidebarHoverExpandDelayConfigKey,
                     kSidebarHoverExpandDelayDefault);
     spinBox_sidebar_hover_expand_delay->setValue(sidebarHoverExpandDelay);
+
+    const QString incomingTracksDir =
+            m_pConfig->getValue(
+                    kIncomingTracksDir,
+                    QString());
+    lineEdit_incoming->setText(incomingTracksDir);
 }
 
 void DlgPrefLibrary::slotCancel() {
@@ -591,6 +603,34 @@ void DlgPrefLibrary::slotRelocateDir() {
         populateDirList();
         m_bRelocatedDirectory = true;
     }
+}
+
+void DlgPrefLibrary::slotIncomingDir() {
+    QString startDir = lineEdit_incoming->text();
+    QDir dir = startDir;
+    if (startDir.isEmpty() || !dir.exists()) {
+        startDir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    }
+
+    QString fd = QFileDialog::getExistingDirectory(
+            this, tr("Incoming tracks directory"), startDir);
+
+    if (!fd.isEmpty()) {
+        // Create a security bookmark while we have permission so that we can
+        // access the folder on future runs.
+        QDir directory(fd);
+        Sandbox::createSecurityTokenForDir(directory);
+
+        if (!directory.isReadable()) {
+            QMessageBox::information(nullptr,
+                    tr("Incoming tracks directory"),
+                    tr("Could read: <b>%1</b>.").arg(fd));
+            return;
+        }
+    }
+
+    // Note: Cancel disables the Incoming
+    lineEdit_incoming->setText(fd);
 }
 
 void DlgPrefLibrary::slotSeratoMetadataExportClicked(bool checked) {
@@ -715,6 +755,15 @@ void DlgPrefLibrary::slotApply() {
     int sidebarHoverExpandDelay = spinBox_sidebar_hover_expand_delay->value();
     m_pConfig->setValue(kSidebarHoverExpandDelayConfigKey, sidebarHoverExpandDelay);
     emit m_pLibrary->setSidebarHoverExpandDelay(sidebarHoverExpandDelay);
+
+    m_pConfig->set(kIncomingTracksDir, lineEdit_incoming->text());
+
+    const QString incomingTracksDir =
+            m_pConfig->getValue(kIncomingTracksDir, QString());
+    if (incomingTracksDir != lineEdit_incoming->text()) {
+        m_pConfig->set(kIncomingTracksDir, lineEdit_incoming->text());
+        emit incomingTracksDirChanged();
+    }
 
     // TODO(rryan): Don't save here.
     m_pConfig->save();
