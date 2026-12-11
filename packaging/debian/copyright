@@ -41,6 +41,10 @@ Copyright: 2013-2021 Elio Blanca <eblanca76@users.sourceforge.net>
  2002-2010 Naoki Shibata
 License: LGPL-2.1+
 
+Files: lib/portaudio/*
+Copyright: 1999-2000 Ross Bencina and Phil Burk
+License: Expat
+
 License: GPL-2+
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
