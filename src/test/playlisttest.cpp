@@ -193,6 +193,20 @@ TEST_F(PlaylistTest, CsvEndOfLine) {
     EXPECT_TRUE(entries.at(1).endsWith(QStringLiteral("lf.mp3")));
 }
 
+TEST_F(PlaylistTest, CsvEndsWithCarriageReturn) {
+    QTemporaryFile csvFile;
+    ASSERT_TRUE(csvFile.open());
+    csvFile.write("#,Location\r\n");
+    csvFile.write("1,first.mp3\r\n");
+    csvFile.write("2,last.mp3\r");
+    csvFile.close();
+
+    const QList<QString> entries = ParserCsv().parseAllLocations(csvFile.fileName());
+    ASSERT_EQ(entries.size(), 2);
+    EXPECT_TRUE(entries.at(0).endsWith(QStringLiteral("first.mp3")));
+    EXPECT_TRUE(entries.at(1).endsWith(QStringLiteral("last.mp3")));
+}
+
 TEST_F(PlaylistTest, PlsEndOfLine) {
     QTemporaryFile plsFile;
     ASSERT_TRUE(plsFile.open());
