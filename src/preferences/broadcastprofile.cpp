@@ -10,6 +10,8 @@
 #include <QString>
 #include <QStringList>
 #include <QTextStream>
+#include <array>
+#include <utility>
 
 #ifdef __QTKEYCHAIN__
 #include <qt6keychain/keychain.h>
@@ -54,11 +56,20 @@ constexpr const char* kServertype = "Servertype";
 constexpr const char* kStreamDesc = "StreamDesc";
 constexpr const char* kStreamGenre = "StreamGenre";
 constexpr const char* kStreamName = "StreamName";
-constexpr const char* kStreamIRC = "StreamIRC";
-constexpr const char* kStreamAIM = "StreamAIM";
-constexpr const char* kStreamICQ = "StreamICQ";
 constexpr const char* kStreamPublic = "StreamPublic";
 constexpr const char* kStreamWebsite = "StreamWebsite";
+constexpr const char* kStreamExtraMetadata = "StreamExtraMetadata";
+constexpr const char* kStreamExtraMetadataEntry = "Entry";
+constexpr const char* kStreamExtraMetadataKeyAttribute = "key";
+
+// Elements of the former dedicated IRC, AIM and ICQ fields. Their values are
+// migrated to custom metadata with the key libshout used for them, so the
+// server keeps receiving exactly the same metadata.
+constexpr std::array<std::pair<const char*, const char*>, 3> kLegacyStreamExtraMetadata = {{
+        {"StreamIRC", "irc"},
+        {"StreamAIM", "aim"},
+        {"StreamICQ", "icq"},
+}};
 
 #ifdef __QTKEYCHAIN__
 constexpr const char* kKeychainPrefix = "Mixxx - ";
@@ -93,7 +104,43 @@ const QRegularExpression kForbiddenChars =
 const QRegularExpression kControlChars =
         QRegularExpression(QStringLiteral("[\\x00-\\x1F\\x7F]"));
 
+// libshout only accepts metadata keys made of lowercase ASCII letters and digits
+const QRegularExpression kStreamExtraMetadataKeyRegex =
+        QRegularExpression(QStringLiteral("^[a-z0-9]+$"));
+
 const mixxx::Logger kLogger("BroadcastProfile");
+
+/// Normalizes custom stream metadata, see BroadcastProfile::setStreamExtraMetadata().
+/// Sets *pFixed if anything had to be changed or removed.
+QMap<QString, QString> sanitizeStreamExtraMetadata(
+        const QMap<QString, QString>& metadata,
+        bool* pFixed = nullptr) {
+    QMap<QString, QString> sanitized;
+    bool fixed = false;
+    for (auto it = metadata.constBegin(); it != metadata.constEnd(); ++it) {
+        const QString key = it.key().trimmed().toLower();
+        const QString value = BroadcastProfile::removeControlCharacters(
+                it.value(), QStringLiteral("custom metadata '%1'").arg(key))
+                                      .trimmed();
+        if (!BroadcastProfile::validStreamExtraMetadataKey(key)) {
+            kLogger.warning() << "Ignoring custom metadata with invalid key" << it.key();
+            fixed = true;
+            continue;
+        }
+        if (value.isEmpty()) {
+            fixed = true;
+            continue;
+        }
+        if (key != it.key() || value != it.value()) {
+            fixed = true;
+        }
+        sanitized.insert(key, value);
+    }
+    if (fixed && pFixed) {
+        *pFixed = true;
+    }
+    return sanitized;
+}
 } // anonymous namespace
 
 BroadcastProfile::BroadcastProfile(const QString& profileName,
@@ -123,6 +170,24 @@ bool BroadcastProfile::validPassword(const QString& input) {
 QString BroadcastProfile::stripForbiddenChars(const QString& str) {
     QString sourceText(str);
     return sourceText.replace(kForbiddenChars, " ");
+}
+
+// static
+bool BroadcastProfile::reservedStreamExtraMetadataKey(const QString& key) {
+    // SHOUT_META_NAME, SHOUT_META_URL, SHOUT_META_GENRE and
+    // SHOUT_META_DESCRIPTION are set by ShoutConnection, and libshout sends
+    // 'public' from shout_set_public().
+    return key == QLatin1String("name") ||
+            key == QLatin1String("url") ||
+            key == QLatin1String("genre") ||
+            key == QLatin1String("description") ||
+            key == QLatin1String("public");
+}
+
+// static
+bool BroadcastProfile::validStreamExtraMetadataKey(const QString& key) {
+    return kStreamExtraMetadataKeyRegex.match(key).hasMatch() &&
+            !reservedStreamExtraMetadataKey(key);
 }
 
 QString BroadcastProfile::removeControlCharacters(
@@ -183,37 +248,34 @@ bool BroadcastProfile::equals(BroadcastProfilePtr other) {
 }
 
 bool BroadcastProfile::valuesEquals(BroadcastProfilePtr other) {
-    if (getEnabled() == other->getEnabled()
-            && secureCredentialStorage() == other->secureCredentialStorage()
-            && getHost() == other->getHost()
-            && getPort() == other->getPort()
-            && getServertype() == other->getServertype()
-            && getLogin() == other->getLogin()
-            && getPassword() == other->getPassword()
-            && getEnableReconnect() == other->getEnableReconnect()
-            && getReconnectPeriod() == other->getReconnectPeriod()
-            && getLimitReconnects() == other->getLimitReconnects()
-            && getMaximumRetries() == other->getMaximumRetries()
-            && getNoDelayFirstReconnect() == other->getNoDelayFirstReconnect()
-            && getReconnectFirstDelay() == other->getReconnectFirstDelay()
-            && getFormat() == other->getFormat()
-            && getBitrate() == other->getBitrate()
-            && getChannels() == other->getChannels()
-            && getMountpoint() == other->getMountpoint()
-            && getStreamName() == other->getStreamName()
-            && getStreamDesc() == other->getStreamDesc()
-            && getStreamGenre() == other->getStreamGenre()
-            && getStreamPublic() == other->getStreamPublic()
-            && getStreamWebsite() == other->getStreamWebsite()
-            && getStreamIRC() == other->getStreamIRC()
-            && getStreamAIM() == other->getStreamAIM()
-            && getStreamICQ() == other->getStreamICQ()
-            && getEnableMetadata() == other->getEnableMetadata()
-            && getMetadataCharset() == other->getMetadataCharset()
-            && getCustomArtist() == other->getCustomArtist()
-            && getCustomTitle() == other->getCustomTitle()
-            && getMetadataFormat() == other->getMetadataFormat()
-            && getOggDynamicUpdate() == other->getOggDynamicUpdate()) {
+    if (getEnabled() == other->getEnabled() &&
+            secureCredentialStorage() == other->secureCredentialStorage() &&
+            getHost() == other->getHost() && getPort() == other->getPort() &&
+            getServertype() == other->getServertype() &&
+            getLogin() == other->getLogin() &&
+            getPassword() == other->getPassword() &&
+            getEnableReconnect() == other->getEnableReconnect() &&
+            getReconnectPeriod() == other->getReconnectPeriod() &&
+            getLimitReconnects() == other->getLimitReconnects() &&
+            getMaximumRetries() == other->getMaximumRetries() &&
+            getNoDelayFirstReconnect() == other->getNoDelayFirstReconnect() &&
+            getReconnectFirstDelay() == other->getReconnectFirstDelay() &&
+            getFormat() == other->getFormat() &&
+            getBitrate() == other->getBitrate() &&
+            getChannels() == other->getChannels() &&
+            getMountpoint() == other->getMountpoint() &&
+            getStreamName() == other->getStreamName() &&
+            getStreamDesc() == other->getStreamDesc() &&
+            getStreamGenre() == other->getStreamGenre() &&
+            getStreamPublic() == other->getStreamPublic() &&
+            getStreamWebsite() == other->getStreamWebsite() &&
+            getStreamExtraMetadata() == other->getStreamExtraMetadata() &&
+            getEnableMetadata() == other->getEnableMetadata() &&
+            getMetadataCharset() == other->getMetadataCharset() &&
+            getCustomArtist() == other->getCustomArtist() &&
+            getCustomTitle() == other->getCustomTitle() &&
+            getMetadataFormat() == other->getMetadataFormat() &&
+            getOggDynamicUpdate() == other->getOggDynamicUpdate()) {
         return true;
     }
 
@@ -256,9 +318,7 @@ void BroadcastProfile::copyValuesTo(BroadcastProfilePtr other) {
     other->setStreamGenre(this->getStreamGenre());
     other->setStreamPublic(this->getStreamPublic());
     other->setStreamWebsite(this->getStreamWebsite());
-    other->setStreamIRC(this->getStreamIRC());
-    other->setStreamAIM(this->getStreamAIM());
-    other->setStreamICQ(this->getStreamICQ());
+    other->setStreamExtraMetadata(this->getStreamExtraMetadata());
 
     other->setEnableMetadata(this->getEnableMetadata());
     other->setMetadataCharset(this->getMetadataCharset());
@@ -290,9 +350,7 @@ void BroadcastProfile::adoptDefaultValues() {
     m_streamName = kDefaultStreamName;
     m_streamPublic = kDefaultStreamPublic;
     m_streamWebsite = MIXXX_WEBSITE_URL;
-    m_streamIRC.clear();
-    m_streamAIM.clear();
-    m_streamICQ.clear();
+    m_streamExtraMetadata.clear();
 
     m_enableMetadata = kDefaultEnableMetadata;
     m_metadataCharset = QString();
@@ -379,9 +437,32 @@ bool BroadcastProfile::loadValues(const QString& filename) {
     m_streamGenre = selectCleanNodeString(doc, kStreamGenre, &fixedStrings);
     m_streamPublic = (bool)XmlParse::selectNodeInt(doc, kStreamPublic);
     m_streamWebsite = selectCleanNodeString(doc, kStreamWebsite, &fixedStrings);
-    m_streamIRC = selectCleanNodeString(doc, kStreamIRC, &fixedStrings);
-    m_streamAIM = selectCleanNodeString(doc, kStreamAIM, &fixedStrings);
-    m_streamICQ = selectCleanNodeString(doc, kStreamICQ, &fixedStrings);
+
+    // Migrating the legacy elements doesn't set fixedStrings (unless they
+    // contain control characters, as before): the file is converted with
+    // the next save anyway, and until then older Mixxx versions can still
+    // read it.
+    QMap<QString, QString> legacyMetadata;
+    for (const auto& [elementName, key] : kLegacyStreamExtraMetadata) {
+        const QString value = selectCleanNodeString(doc, elementName, &fixedStrings);
+        if (!value.isEmpty()) {
+            legacyMetadata.insert(key, value);
+        }
+    }
+    QMap<QString, QString> extraMetadata;
+    const QDomElement extraMetadataElement =
+            doc.firstChildElement(kStreamExtraMetadata);
+    for (QDomElement entry = extraMetadataElement.firstChildElement(
+                 kStreamExtraMetadataEntry);
+            !entry.isNull();
+            entry = entry.nextSiblingElement(kStreamExtraMetadataEntry)) {
+        extraMetadata.insert(entry.attribute(kStreamExtraMetadataKeyAttribute),
+                entry.text());
+    }
+    m_streamExtraMetadata = sanitizeStreamExtraMetadata(legacyMetadata);
+    // Entries in the new format take precedence
+    m_streamExtraMetadata.insert(
+            sanitizeStreamExtraMetadata(extraMetadata, &fixedStrings));
 
     m_format = selectCleanNodeString(doc, kFormat, &fixedStrings);
     if (m_format == BROADCAST_FORMAT_OV_LEGACY) {
@@ -458,9 +539,19 @@ bool BroadcastProfile::save(const QString& filename) {
     XmlParse::addElement(doc, docRoot, kStreamPublic,
                          QString::number((int)m_streamPublic));
     XmlParse::addElement(doc, docRoot, kStreamWebsite, m_streamWebsite);
-    XmlParse::addElement(doc, docRoot, kStreamIRC, m_streamIRC);
-    XmlParse::addElement(doc, docRoot, kStreamAIM, m_streamAIM);
-    XmlParse::addElement(doc, docRoot, kStreamICQ, m_streamICQ);
+
+    if (!m_streamExtraMetadata.isEmpty()) {
+        QDomElement extraMetadataElement = doc.createElement(kStreamExtraMetadata);
+        for (auto it = m_streamExtraMetadata.constBegin();
+                it != m_streamExtraMetadata.constEnd();
+                ++it) {
+            QDomElement entry = doc.createElement(kStreamExtraMetadataEntry);
+            entry.setAttribute(kStreamExtraMetadataKeyAttribute, it.key());
+            entry.appendChild(doc.createTextNode(it.value()));
+            extraMetadataElement.appendChild(entry);
+        }
+        docRoot.appendChild(extraMetadataElement);
+    }
 
     XmlParse::addElement(doc, docRoot, kFormat, m_format);
     XmlParse::addElement(doc, docRoot, kBitrate,
@@ -766,28 +857,12 @@ void BroadcastProfile::setStreamWebsite(const QString& value) {
     m_streamWebsite = removeControlCharacters(value, kStreamWebsite);
 }
 
-QString BroadcastProfile::getStreamIRC() const {
-    return m_streamIRC;
+QMap<QString, QString> BroadcastProfile::getStreamExtraMetadata() const {
+    return m_streamExtraMetadata;
 }
 
-void BroadcastProfile::setStreamIRC(const QString& value) {
-    m_streamIRC = removeControlCharacters(value, kStreamIRC);
-}
-
-QString BroadcastProfile::getStreamAIM() const {
-    return m_streamAIM;
-}
-
-void BroadcastProfile::setStreamAIM(const QString& value) {
-    m_streamAIM = removeControlCharacters(value, kStreamAIM);
-}
-
-QString BroadcastProfile::getStreamICQ() const {
-    return m_streamICQ;
-}
-
-void BroadcastProfile::setStreamICQ(const QString& value) {
-    m_streamICQ = removeControlCharacters(value, kStreamICQ);
+void BroadcastProfile::setStreamExtraMetadata(const QMap<QString, QString>& metadata) {
+    m_streamExtraMetadata = sanitizeStreamExtraMetadata(metadata);
 }
 
 QString BroadcastProfile::getFormat() const {
