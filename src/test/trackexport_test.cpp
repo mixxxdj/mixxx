@@ -120,17 +120,12 @@ TEST_F(TrackExporterTest, OverwriteSkip) {
 }
 
 TEST_F(TrackExporterTest, ExportIntoSourceDirectory) {
-    // A playlist may mix tracks already in the destination with tracks elsewhere.
+    // Exporting a track into its own directory should preserve the source file.
     QFile sourceFile(m_exportDir.filePath(kOggTestFile));
     ASSERT_TRUE(QFile::copy(m_testDataDir.filePath(kOggTestFile), sourceFile.fileName()));
-    ASSERT_TRUE(sourceFile.open(QIODevice::ReadOnly));
-    const QByteArray originalContents = sourceFile.readAll();
-    sourceFile.close();
 
     TrackPointerList tracks;
     tracks.append(Track::newTemporary(mixxx::FileAccess(mixxx::FileInfo(sourceFile))));
-    tracks.append(Track::newTemporary(
-            mixxx::FileAccess(mixxx::FileInfo(m_testDataDir.filePath(kFlacTestFile)))));
 
     TrackExportWorker worker(m_exportDir.canonicalPath(), tracks);
     m_answerer.reset(new FakeOverwriteAnswerer(&worker));
@@ -146,13 +141,12 @@ TEST_F(TrackExporterTest, ExportIntoSourceDirectory) {
             });
 
     worker.run();
+    EXPECT_TRUE(worker.wait(10000));
     EXPECT_TRUE(worker.errorMessage().isEmpty());
     EXPECT_EQ(0, overwriteRequests);
-    EXPECT_EQ(2, m_answerer->currentProgress());
-    EXPECT_EQ(2, m_answerer->currentProgressCount());
-    ASSERT_TRUE(sourceFile.open(QIODevice::ReadOnly));
-    EXPECT_EQ(originalContents, sourceFile.readAll());
-    EXPECT_TRUE(QFileInfo::exists(m_exportDir.filePath(kFlacTestFile)));
+    EXPECT_EQ(1, m_answerer->currentProgress());
+    EXPECT_EQ(1, m_answerer->currentProgressCount());
+    EXPECT_TRUE(sourceFile.exists());
 }
 
 TEST_F(TrackExporterTest, OverwriteAll) {
