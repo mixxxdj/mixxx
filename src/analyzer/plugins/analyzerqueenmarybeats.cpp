@@ -141,6 +141,7 @@ bool AnalyzerQueenMaryBeats::finalize() {
 
     const auto constantGrid = refineConstantBeatGrid(
             df, bands, beats, m_sampleRate, m_stepSizeFrames);
+
     if (m_beatMapEnabled) {
         m_resultBeatMap = makeQmBeatMap(
                 m_resultBeats, df, bands, m_sampleRate, m_stepSizeFrames, constantGrid);

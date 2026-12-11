@@ -278,6 +278,7 @@ void AnalyzerBeats::storeResults(TrackPointer pTrack) {
                 m_pluginId, m_bPreferencesFastAnalysis, m_bPreferencesFixedTempo);
 
         const QString subVersion = BeatFactory::getPreferredSubVersion(extraVersionInfo);
+
         const auto constantGrid = m_pPlugin->getConstantBeatGrid();
         if (constantGrid) {
             pBeats = mixxx::Beats::fromConstTempo(m_sampleRate,
@@ -290,6 +291,7 @@ void AnalyzerBeats::storeResults(TrackPointer pTrack) {
                 pBeats = mixxx::Beats::fromBeatPositions(m_sampleRate, beatMap, subVersion);
             }
         }
+
         if (!pBeats) {
             pBeats = BeatFactory::makePreferredBeats(
                     beats,

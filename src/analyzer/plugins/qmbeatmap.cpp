@@ -38,17 +38,21 @@ constexpr double kMaxSecsMergeGapError = 0.04;
 // Region extension (step 2)
 constexpr int kExtendMinRegionBeats = 16;
 constexpr int kExtendWindowBeats = 16;
+
 // A window quieter than this share of the median loudness (8 s chunks of the
 // detection function) always agrees: breakdowns and fades.
 constexpr double kExtendQuietShare = 0.25;
 constexpr double kEnergyChunkSecs = 8;
 constexpr double kExtendMaxSecsPeakError = 0.025;
+
 // The kick is on one half of the beat when the log ratio of the low band
 // onsets on the beats to those half way between exceeds this.
 constexpr double kKickMinLogRatio = 0.2;
+
 // The kick check is used for a region only if this share of its own loud
 // windows have the kick on the same half of the beat.
 constexpr double kKickMinConsistency = 0.8;
+
 // Fewer beats than this are not checked for the kick or the onsets.
 constexpr int kMinCheckedBeats = 4;
 
@@ -73,11 +77,14 @@ constexpr int kSmoothPasses = 3;
 // Constant tempo (step 7)
 constexpr double kConstantMaxTempoDifference = 0.002;
 constexpr double kConstantMinShare = 0.75;
+
 // Ratios of beat lengths that count as the same constant tempo.
 constexpr double kConstantTempoRatios[] = {1, 2, 0.5, 1.5, 2.0 / 3, 4.0 / 3, 0.75};
+
 // The half beat score is taken on the beat map, so it only moves a constant
 // grid that lies on the beat map or half way between its beats.
 constexpr double kMaxSecsGridToBeatMap = 0.03;
+
 // Once the regions at the constant tempo cover kConstantMinMainShare, a region
 // off it still counts for it when its onsets fold nearly as sharply at the
 // constant grid as at its own tempo: the tracker found no clearer beat there,
@@ -104,15 +111,18 @@ int beatCount(const Regions& regions, std::size_t i) {
 // region was extended over it.
 std::vector<double> beatPositions(const Regions& regions) {
     std::vector<double> positions;
+
     for (std::size_t i = 0; i + 1 < regions.size(); ++i) {
         const int count = beatCount(regions, i);
         for (int k = 0; k < count; ++k) {
             positions.push_back(regions[i].firstBeat + k * regions[i].beatLength);
         }
+
         if (i + 2 == regions.size()) {
             positions.push_back(regions[i].firstBeat + count * regions[i].beatLength);
         }
     }
+
     return positions;
 }
 
@@ -122,9 +132,11 @@ Regions movedByHalfBeat(Regions regions) {
     for (std::size_t i = 0; i + 1 < regions.size(); ++i) {
         regions[i].firstBeat += regions[i].beatLength / 2;
     }
+
     if (regions.size() >= 2) {
         regions.back().firstBeat += regions[regions.size() - 2].beatLength / 2;
     }
+
     return regions;
 }
 
@@ -144,10 +156,12 @@ void appendBeats(const Region& region,
 // Least-squares line position = firstBeat + beatLength * beatIndex.
 Region fitLine(const std::vector<double>& beatIndices, const std::vector<double>& positions) {
     DEBUG_ASSERT(beatIndices.size() == positions.size() && beatIndices.size() >= 2);
+
     const auto count = static_cast<double>(beatIndices.size());
     const double meanIndex =
             std::accumulate(beatIndices.begin(), beatIndices.end(), 0.0) / count;
     const double meanPosition = std::accumulate(positions.begin(), positions.end(), 0.0) / count;
+
     double sumIndexIndex = 0;
     double sumIndexPosition = 0;
     for (std::size_t i = 0; i < beatIndices.size(); ++i) {
@@ -155,6 +169,7 @@ Region fitLine(const std::vector<double>& beatIndices, const std::vector<double>
         sumIndexIndex += index * index;
         sumIndexPosition += index * (positions[i] - meanPosition);
     }
+
     const double beatLength = sumIndexPosition / sumIndexIndex;
     return {meanPosition - beatLength * meanIndex, beatLength};
 }
@@ -177,6 +192,7 @@ class BeatMapBuilder {
         for (long start = 0; start + chunkFrames <= m_frameCount; start += chunkFrames) {
             chunkMeans.push_back(meanOnset(start, start + chunkFrames));
         }
+
         m_medianLoudness = chunkMeans.empty() ? meanOnset(0, m_frameCount) : median(chunkMeans);
     }
 
@@ -184,6 +200,7 @@ class BeatMapBuilder {
     void refine(Regions* pRegions) const;
     void mergeNeighbours(Regions* pRegions) const;
     void bridge(Regions* pRegions) const;
+
     // The share of the track in regions at the constant tempo, see
     // makeQmBeatMap() step 7.
     double constantTempoShare(const Regions& regions, double gridBeatLength) const;
@@ -202,34 +219,41 @@ class BeatMapBuilder {
         return {std::max(0L, onsetFrame(begin, m_stepSizeFrames)),
                 std::min(m_frameCount, onsetFrame(end, m_stepSizeFrames))};
     }
+
     // Log ratio of the low band flux on the beats of a grid within [begin,
     // end] to the flux half way between them; 0 if there are fewer than
     // kMinCheckedBeats.
     double kickLogRatio(double firstBeat, double beatLength, double begin, double end) const;
+
     // kickLogRatio() of a region, or 0 if the kick does not stay on the same
     // half of the beat within the region itself.
     double consistentKickLogRatio(
             double firstBeat, double beatLength, double begin, double end) const;
+
     // Whether the onsets in [begin, end) agree with a grid, see extend().
     bool agrees(double firstBeat,
             double beatLength,
             double begin,
             double end,
             double kickRatio) const;
+
     // The detection function in [beginFrame, endFrame) folded at a grid into
     // kBinsPerFrame bins per onset frame.
     std::vector<double> foldHistogram(long beginFrame,
             long endFrame,
             double periodFrames,
             double originFrames) const;
+
     // The position of the peak of foldHistogram(), as a fraction of a beat
     // modulo 1/2.
     double foldPeakOffset(long beginFrame,
             long endFrame,
             double periodFrames,
             double originFrames) const;
+
     // Peak to mean ratio of foldHistogram().
     double foldSharpness(long beginFrame, long endFrame, double periodFrames) const;
+
     // The region from firstBeat to end with its tempo refined.
     Region refined(Region region, double end) const;
 
@@ -248,14 +272,17 @@ double BeatMapBuilder::kickLogRatio(
     if (lastIndex - firstIndex + 1 < kMinCheckedBeats) {
         return 0;
     }
+
     std::vector<double> beats;
     std::vector<double> midpoints;
+
     for (double index = firstIndex; index <= lastIndex; ++index) {
         beats.push_back(firstBeat + index * beatLength);
         if (index < lastIndex) {
             midpoints.push_back(beats.back() + beatLength / 2);
         }
     }
+
     return qmLowBandFluxLogRatio(beats, midpoints, m_onsets, m_bands, m_stepSizeFrames);
 }
 
@@ -263,12 +290,14 @@ std::vector<double> BeatMapBuilder::foldHistogram(
         long beginFrame, long endFrame, double periodFrames, double originFrames) const {
     const int binCount = std::max(8, static_cast<int>(std::lround(kBinsPerFrame * periodFrames)));
     std::vector<double> histogram(binCount, 0.0);
+
     for (long frame = beginFrame; frame < endFrame; ++frame) {
         const double beats = (frame - originFrames) / periodFrames;
         // With fast math the fraction may round to slightly below 0 or to 1.
         const int bin = static_cast<int>(std::floor((beats - std::floor(beats)) * binCount));
         histogram[wrapIndex(bin, binCount)] += m_onsets[frame];
     }
+
     return histogram;
 }
 
@@ -279,6 +308,7 @@ double BeatMapBuilder::foldPeakOffset(
     const int binCount = static_cast<int>(histogram.size());
     int peakBin = 0;
     double peak = -1;
+
     for (int bin = 0; bin < binCount; ++bin) {
         const double smoothed = foldKernelSmoothed(histogram.data(), binCount, bin);
         if (smoothed > peak) {
@@ -286,6 +316,7 @@ double BeatMapBuilder::foldPeakOffset(
             peakBin = bin;
         }
     }
+
     return std::fmod(static_cast<double>(peakBin) / binCount, 0.5);
 }
 
@@ -296,8 +327,10 @@ double BeatMapBuilder::foldSharpness(long beginFrame, long endFrame, double peri
     for (int bin = 0; bin < binCount; ++bin) {
         peak = std::max(peak, foldKernelSmoothed(histogram.data(), binCount, bin));
     }
+
     const double mean = kFoldKernelSum *
             std::accumulate(histogram.begin(), histogram.end(), 0.0) / binCount;
+
     return mean > 0 ? peak / mean : 0;
 }
 
@@ -307,9 +340,11 @@ double BeatMapBuilder::consistentKickLogRatio(
     if (std::abs(kickRatio) <= kKickMinLogRatio) {
         return kickRatio;
     }
+
     const double windowLength = kExtendWindowBeats * beatLength;
     int windows = 0;
     int consistent = 0;
+
     for (double windowBegin = begin; windowBegin < end - kMinCheckedBeats * beatLength;
             windowBegin += windowLength) {
         const double windowKickRatio = kickLogRatio(
@@ -321,9 +356,11 @@ double BeatMapBuilder::consistentKickLogRatio(
             }
         }
     }
+
     if (windows > 0 && consistent < kKickMinConsistency * windows) {
         return 0;
     }
+
     return kickRatio;
 }
 
@@ -335,10 +372,12 @@ bool BeatMapBuilder::agrees(double firstBeat,
     const double periodFrames = beatLength / m_stepSizeFrames;
     const double originFrames = onsetFramePosition(firstBeat, m_stepSizeFrames);
     double windowBegin = begin;
+
     while (windowBegin < end - 0.5 * beatLength) {
         const double windowEnd = std::min(end, windowBegin + kExtendWindowBeats * beatLength);
         const auto [beginFrame, endFrame] = frameRange(windowBegin, windowEnd);
         windowBegin = windowEnd;
+
         // Windows of fewer than kMinCheckedBeats beats are not checked, so a
         // shorter segment always agrees and is absorbed: so few beats cannot
         // tell a real tempo or phase change from tracker jitter.
@@ -346,6 +385,7 @@ bool BeatMapBuilder::agrees(double firstBeat,
                 meanOnset(beginFrame, endFrame) < kExtendQuietShare * m_medianLoudness) {
             continue;
         }
+
         if (std::abs(kickRatio) > kKickMinLogRatio) {
             // The last kExtendWindowBeats beats up to windowEnd, reaching back
             // before windowBegin when the last window is short.
@@ -358,11 +398,13 @@ bool BeatMapBuilder::agrees(double firstBeat,
                 return false;
             }
         }
+
         const double offset = foldPeakOffset(beginFrame, endFrame, periodFrames, originFrames);
         if (std::min(offset, 0.5 - offset) * beatLength > kExtendMaxSecsPeakError * m_sampleRate) {
             return false;
         }
     }
+
     return true;
 }
 
@@ -371,12 +413,14 @@ void BeatMapBuilder::extend(Regions* pRegions) const {
     if (regions.size() < 3) {
         return;
     }
+
     struct ExtendedRegion {
         double begin;
         double beatLength;
         double firstBeat; // of the grid, the region begins on it
         bool done;
     };
+
     std::vector<ExtendedRegion> extended;
     for (std::size_t i = 0; i + 1 < regions.size(); ++i) {
         extended.push_back({regions[i].firstBeat,
@@ -384,7 +428,9 @@ void BeatMapBuilder::extend(Regions* pRegions) const {
                 regions[i].firstBeat,
                 false});
     }
+
     extended.push_back({regions.back().firstBeat, 0, 0, true});
+
     while (true) {
         // The longest region not extended yet.
         int longest = -1;
@@ -398,14 +444,17 @@ void BeatMapBuilder::extend(Regions* pRegions) const {
                 longestBeats = beats;
             }
         }
+
         if (longest < 0) {
             break;
         }
+
         auto i = static_cast<std::size_t>(longest);
         const double firstBeat = extended[i].firstBeat;
         const double beatLength = extended[i].beatLength;
         const double kickRatio = consistentKickLogRatio(
                 firstBeat, beatLength, extended[i].begin, extended[i + 1].begin);
+
         while (i + 2 < extended.size() &&
                 agrees(firstBeat,
                         beatLength,
@@ -414,6 +463,7 @@ void BeatMapBuilder::extend(Regions* pRegions) const {
                         kickRatio)) {
             extended.erase(extended.begin() + i + 1);
         }
+
         while (i > 0 &&
                 agrees(firstBeat,
                         beatLength,
@@ -429,16 +479,20 @@ void BeatMapBuilder::extend(Regions* pRegions) const {
                     extended[0].begin - (begin - beatLength) <= beatLength / 2) {
                 begin -= beatLength;
             }
+
             extended[i].begin = begin;
             extended.erase(extended.begin() + i - 1);
             --i;
         }
+
         extended[i].done = true;
     }
+
     regions.clear();
     for (std::size_t i = 0; i + 1 < extended.size(); ++i) {
         regions.push_back({extended[i].begin, extended[i].beatLength});
     }
+
     regions.push_back({extended.back().begin, regions.back().beatLength});
 }
 
@@ -447,10 +501,12 @@ Region BeatMapBuilder::refined(Region region, double end) const {
     if (beats < kRefineMinBeats) {
         return region;
     }
+
     const auto [beginFrame, endFrame] = frameRange(region.firstBeat, end);
     if (endFrame <= beginFrame) {
         return region;
     }
+
     const std::vector<double> onsets(m_onsets.begin() + beginFrame, m_onsets.begin() + endFrame);
     const mixxx::Bpm bpm = findRoundedOnsetBpm(onsets,
             region.beatLength / m_stepSizeFrames,
@@ -459,6 +515,7 @@ Region BeatMapBuilder::refined(Region region, double end) const {
     if (!bpm.isValid()) {
         return region;
     }
+
     // Keep the centre beat, where the tracker beats fit best, align it with the
     // onsets, then begin within half a beat of the old first beat.
     const double beatLength = 60.0 * m_sampleRate / bpm.value();
@@ -470,14 +527,17 @@ Region BeatMapBuilder::refined(Region region, double end) const {
     firstBeat += wrapCentered(alignPhaseToOnsets(onsets, phase, periodFrames) - phase,
                          periodFrames) *
             m_stepSizeFrames;
+
     if (firstBeat < region.firstBeat - beatLength / 2) {
         firstBeat += std::ceil((region.firstBeat - beatLength / 2 - firstBeat) / beatLength) *
                 beatLength;
     }
+
     if (firstBeat > region.firstBeat + beatLength / 2) {
         firstBeat -= std::ceil((firstBeat - region.firstBeat - beatLength / 2) / beatLength) *
                 beatLength;
     }
+
     return {firstBeat, beatLength};
 }
 
@@ -495,6 +555,7 @@ void BeatMapBuilder::mergeNeighbours(Regions* pRegions) const {
         int best = -1;
         double bestDifference = 0;
         Region bestRegion{};
+
         for (std::size_t i = 0; i + 2 < regions.size(); ++i) {
             const Region& a = regions[i];
             const Region& b = regions[i + 1];
@@ -503,11 +564,13 @@ void BeatMapBuilder::mergeNeighbours(Regions* pRegions) const {
                     (best >= 0 && difference >= bestDifference)) {
                 continue;
             }
+
             const int beatsA = beatCount(regions, i);
             const int beatsB = beatCount(regions, i + 1);
             if (beatsA < 1 || beatsB < 1) {
                 continue;
             }
+
             std::vector<double> indices;
             std::vector<double> positions;
             appendBeats(a, beatsA, 0, &indices, &positions);
@@ -518,17 +581,21 @@ void BeatMapBuilder::mergeNeighbours(Regions* pRegions) const {
                 maxResidual = std::max(maxResidual,
                         std::abs(line.firstBeat + indices[k] * line.beatLength - positions[k]));
             }
+
             if (maxResidual > kMergeMaxSecsResidual * m_sampleRate) {
                 // A phase jump between them.
                 continue;
             }
+
             best = static_cast<int>(i);
             bestDifference = difference;
             bestRegion = line;
         }
+
         if (best < 0) {
             return;
         }
+
         const auto i = static_cast<std::size_t>(best);
         regions.erase(regions.begin() + i + 1);
         regions[i] = refined(bestRegion, regions[i + 1].firstBeat);
@@ -544,23 +611,27 @@ void BeatMapBuilder::bridge(Regions* pRegions) const {
             if (beatCount(regions, i) < kBridgeMinRegionBeats) {
                 continue;
             }
+
             int gapBeats = 0;
             for (std::size_t k = i + 2; k + 1 < regions.size(); ++k) {
                 gapBeats += beatCount(regions, k - 1);
                 if (gapBeats > kBridgeMaxGapBeats) {
                     break;
                 }
+
                 const Region& a = regions[i];
                 const Region& c = regions[k];
                 if (beatCount(regions, k) < kBridgeMinRegionBeats ||
                         std::abs(a.beatLength / c.beatLength - 1) > kMergeMaxTempoDifference) {
                     continue;
                 }
+
                 const double beatsToC = (c.firstBeat - a.firstBeat) / a.beatLength;
                 if (std::abs(beatsToC - std::round(beatsToC)) * a.beatLength >
                         kBridgeMaxSecsPhaseError * m_sampleRate) {
                     continue;
                 }
+
                 // One line through the beats of A and C.
                 std::vector<double> indices;
                 std::vector<double> positions;
@@ -587,20 +658,25 @@ double BeatMapBuilder::constantTempoShare(const Regions& regions, double gridBea
         double duration;
         std::size_t region;
     };
+
     std::vector<Tempo> tempos;
     double total = 0;
+
     for (std::size_t i = 0; i + 1 < regions.size(); ++i) {
         const double duration = regions[i + 1].firstBeat - regions[i].firstBeat;
         tempos.push_back({regions[i].beatLength, duration, i});
         total += duration;
     }
+
     if (tempos.empty() || total <= 0) {
         return 0;
     }
+
     // Sorted by BPM, ascending.
     std::sort(tempos.begin(), tempos.end(), [](const Tempo& a, const Tempo& b) {
         return a.beatLength > b.beatLength;
     });
+
     double medianBeatLength = tempos.back().beatLength;
     double sum = 0;
     for (const Tempo& tempo : tempos) {
@@ -610,6 +686,7 @@ double BeatMapBuilder::constantTempoShare(const Regions& regions, double gridBea
             break;
         }
     }
+
     const auto atConstantTempo = [&](const Tempo& tempo) {
         for (const double ratio : kConstantTempoRatios) {
             if (std::abs(medianBeatLength * ratio / tempo.beatLength - 1) <=
@@ -619,6 +696,7 @@ double BeatMapBuilder::constantTempoShare(const Regions& regions, double gridBea
         }
         return false;
     };
+
     const auto explainedByGrid = [&](const Tempo& tempo) {
         const auto [beginFrame, endFrame] = frameRange(
                 regions[tempo.region].firstBeat, regions[tempo.region + 1].firstBeat);
@@ -626,8 +704,10 @@ double BeatMapBuilder::constantTempoShare(const Regions& regions, double gridBea
                 kConstantMinFoldShare *
                 foldSharpness(beginFrame, endFrame, tempo.beatLength / m_stepSizeFrames);
     };
+
     double within = 0;
     std::vector<const Tempo*> others;
+
     for (const Tempo& tempo : tempos) {
         if (atConstantTempo(tempo)) {
             within += tempo.duration;
@@ -635,6 +715,7 @@ double BeatMapBuilder::constantTempoShare(const Regions& regions, double gridBea
             others.push_back(&tempo);
         }
     }
+
     if (within >= kConstantMinMainShare * total) {
         for (const Tempo* pTempo : others) {
             if (explainedByGrid(*pTempo)) {
@@ -642,6 +723,7 @@ double BeatMapBuilder::constantTempoShare(const Regions& regions, double gridBea
             }
         }
     }
+
     return within / total;
 }
 
@@ -652,10 +734,12 @@ std::vector<std::size_t> badIntervals(const std::vector<double>& positions) {
     if (positions.size() < 2 * kIntervalMedianRadius + 1) {
         return bad;
     }
+
     std::vector<double> intervals;
     for (std::size_t i = 1; i < positions.size(); ++i) {
         intervals.push_back(positions[i] - positions[i - 1]);
     }
+
     for (std::size_t i = 0; i < intervals.size(); ++i) {
         const std::size_t begin = i >= kIntervalMedianRadius ? i - kIntervalMedianRadius : 0;
         const std::size_t end = std::min(intervals.size(), i + kIntervalMedianRadius + 1);
@@ -665,6 +749,7 @@ std::vector<std::size_t> badIntervals(const std::vector<double>& positions) {
             bad.push_back(i);
         }
     }
+
     return bad;
 }
 
@@ -676,6 +761,7 @@ double medianGridDistance(
     for (const double position : positions) {
         distances.push_back(std::abs(wrapCentered(position - firstBeat, beatLength)));
     }
+
     return median(std::move(distances));
 }
 
@@ -694,10 +780,12 @@ ConstantBeatGrid phasedOnBeatMap(const ConstantBeatGrid& grid,
     const bool gridFitsBeatMap =
             std::min(onDistance, offDistance) <= kMaxSecsGridToBeatMap * sampleRate;
     const bool beatMapOffBeat = score > 0;
+
     if (std::abs(score) > kQmMinOffBeatScoreToMoveGrid && gridFitsBeatMap &&
             gridOnBeatMap == beatMapOffBeat) {
         return grid.movedByHalfBeat(sampleRate);
     }
+
     return grid;
 }
 
@@ -707,6 +795,7 @@ QVector<audio::FramePos> toFramePositions(const std::vector<double>& positions) 
     for (const double position : positions) {
         framePositions.append(audio::FramePos(position));
     }
+
     return framePositions;
 }
 
@@ -721,6 +810,7 @@ QVector<BeatUtils::ConstRegion> mergeConstRegions(
     const mixxx::audio::FrameDiff_t maxPhaseError = kMergeConstMaxSecsPhaseError * sampleRate;
     const mixxx::audio::FrameDiff_t maxGapError = kMaxSecsMergeGapError * sampleRate;
     QVector<BeatUtils::ConstRegion> regions = constantRegions;
+
     // The coarse beats within [lower, upper].
     const auto beatsBetween = [&coarseBeats](mixxx::audio::FramePos lower,
                                       mixxx::audio::FramePos upper) {
@@ -728,6 +818,7 @@ QVector<BeatUtils::ConstRegion> mergeConstRegions(
                 std::lower_bound(coarseBeats.cbegin(), coarseBeats.cend(), lower),
                 std::upper_bound(coarseBeats.cbegin(), coarseBeats.cend(), upper));
     };
+
     bool merged = true;
     while (merged) {
         merged = false;
@@ -736,20 +827,24 @@ QVector<BeatUtils::ConstRegion> mergeConstRegions(
             if (constRegionBeatCount(regions, i) < kMergeConstMinRegionBeats) {
                 continue;
             }
+
             const mixxx::audio::FramePos firstBeat = regions[i].firstBeat;
             const mixxx::audio::FrameDiff_t beatLength = regions[i].beatLength;
+
             // The distance of a position to the grid of region i, extended
             // over the whole track.
             const auto gridError = [firstBeat, beatLength](mixxx::audio::FramePos position) {
                 const double beats = (position - firstBeat) / beatLength;
                 return std::fabs(beats - std::round(beats)) * beatLength;
             };
+
             // Try the farthest region first, so one merge covers as much as possible.
             for (int k = regions.size() - 2; k > i + 1; --k) {
                 const int beatCount = constRegionBeatCount(regions, k);
                 if (beatCount < kMergeConstMinRegionBeats) {
                     continue;
                 }
+
                 const mixxx::audio::FramePos endBeat =
                         regions[k].firstBeat + beatCount * regions[k].beatLength;
                 if (gridError(regions[k].firstBeat) > maxPhaseError ||
@@ -757,6 +852,7 @@ QVector<BeatUtils::ConstRegion> mergeConstRegions(
                     // A different tempo or phase.
                     continue;
                 }
+
                 // Enough of the coarse beats in the regions between are on the grid.
                 const auto [gapBegin, gapEnd] = beatsBetween(
                         regions[i + 1].firstBeat + maxPhaseError,
@@ -769,9 +865,11 @@ QVector<BeatUtils::ConstRegion> mergeConstRegions(
                         ++gapBeatsOnGrid;
                     }
                 }
+
                 if (gapBeatsOnGrid < kMinMergeGapOnGridShare * gapBeats) {
                     continue;
                 }
+
                 // Least-squares line through the coarse beats on the grid,
                 // over beat numbers, relative to firstBeat for precision.
                 const auto [spanBegin, spanEnd] = beatsBetween(
@@ -781,6 +879,7 @@ QVector<BeatUtils::ConstRegion> mergeConstRegions(
                 double sumX = 0;
                 double sumNN = 0;
                 double sumNX = 0;
+
                 for (auto it = spanBegin; it < spanEnd; ++it) {
                     if (gridError(*it) > maxPhaseError) {
                         continue;
@@ -793,10 +892,12 @@ QVector<BeatUtils::ConstRegion> mergeConstRegions(
                     sumNN += beatIndex * beatIndex;
                     sumNX += beatIndex * x;
                 }
+
                 const double det = n * sumNN - sumN * sumN;
                 if (n < 2 || det <= 0) {
                     continue;
                 }
+
                 const double fittedBeatLength = (n * sumNX - sumN * sumX) / det;
                 const double fittedOffset = (sumX - fittedBeatLength * sumN) / n;
                 regions[i] = {firstBeat + fittedOffset, fittedBeatLength};
@@ -806,6 +907,7 @@ QVector<BeatUtils::ConstRegion> mergeConstRegions(
             }
         }
     }
+
     return regions;
 }
 
@@ -835,8 +937,10 @@ std::vector<double> smoothBoundaries(std::vector<double> positions) {
         if (bad.empty()) {
             break;
         }
+
         std::vector<double> smoothed;
         std::size_t done = 0;
+
         for (const std::size_t interval : bad) {
             const std::size_t first = std::max(done,
                     interval >= kSmoothBeats ? interval - kSmoothBeats : 0);
@@ -844,25 +948,31 @@ std::vector<double> smoothBoundaries(std::vector<double> positions) {
             if (first >= last) {
                 continue;
             }
+
             const std::size_t contextBegin =
                     first >= kIntervalMedianRadius ? first - kIntervalMedianRadius : 0;
             const std::size_t contextEnd =
                     std::min(positions.size(), last + kIntervalMedianRadius + 1);
+
             std::vector<double> intervals;
             for (std::size_t i = contextBegin + 1; i < contextEnd; ++i) {
                 intervals.push_back(positions[i] - positions[i - 1]);
             }
+
             const double span = positions[last] - positions[first];
             const long count = std::max(1L, std::lround(span / median(intervals)));
             smoothed.insert(smoothed.end(), positions.begin() + done, positions.begin() + first);
             for (long k = 0; k < count; ++k) {
                 smoothed.push_back(positions[first] + span * k / count);
             }
+
             done = last;
         }
+
         smoothed.insert(smoothed.end(), positions.begin() + done, positions.end());
         positions = std::move(smoothed);
     }
+
     return positions;
 }
 
@@ -879,9 +989,11 @@ QmBeatMap makeQmBeatMap(
             sampleRate.isValid() && stepSizeFrames > 0) {
         return {};
     }
+
     if (beats.size() < 2) {
         return {};
     }
+
     // 1. Regions
     const auto constRegions = qmbeatmap::mergeConstRegions(
             BeatUtils::retrieveConstRegions(beats, sampleRate), beats, sampleRate);
@@ -889,24 +1001,30 @@ QmBeatMap makeQmBeatMap(
     for (const auto& region : constRegions) {
         regions.push_back({region.firstBeat.value(), region.beatLength});
     }
+
     if (regions.size() < 2) {
         return {beats, std::nullopt};
     }
+
     if (onsets.size() < 3) {
         return {toFramePositions(beatPositions(regions)), std::nullopt};
     }
+
     const BeatMapBuilder builder(onsets, bands, sampleRate, stepSizeFrames);
     // 2. and 3.
     builder.extend(&regions);
     builder.refine(&regions);
+
     // The half beat model looks at the beats of step 3, before the least
     // squares lines of step 4 can slightly blur the beats of the regions they
     // join.
     const double score = qmOffBeatScore(
             qmbeatmap::smoothBoundaries(beatPositions(regions)), onsets, bands, stepSizeFrames);
+
     // 4.
     builder.mergeNeighbours(&regions);
     builder.bridge(&regions);
+
     // 7.
     if (constantGrid && constantGrid->bpm.isValid() &&
             builder.constantTempoShare(regions, constantGrid->beatLengthFrames(sampleRate)) >=
@@ -917,12 +1035,14 @@ QmBeatMap makeQmBeatMap(
                         score,
                         sampleRate)};
     }
+
     // 5. and 6. Unlike the constant grid, the beat map has no other phase
     // estimate to fall back on: a confidence threshold here lost more tracks
     // with tempo changes than it saved.
     if (score > 0) {
         regions = movedByHalfBeat(std::move(regions));
     }
+
     return {toFramePositions(qmbeatmap::smoothBoundaries(beatPositions(regions))), std::nullopt};
 }
 

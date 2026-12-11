@@ -19,9 +19,11 @@ constexpr double kOnsetFramesPerSec = 44100.0 / kStepSizeFrames;
 
 QVector<mixxx::audio::FramePos> makeBeats(double firstBeatSecs, double bpm, int count) {
     QVector<mixxx::audio::FramePos> beats;
+
     for (int i = 0; i < count; ++i) {
         beats.append(mixxx::audio::FramePos((firstBeatSecs + i * 60 / bpm) * kSampleRate));
     }
+
     return beats;
 }
 
@@ -29,9 +31,11 @@ QVector<mixxx::audio::FramePos> makeBeats(double firstBeatSecs, double bpm, int 
 // are 40 ms late: the regions before and after have the same tempo and phase.
 QVector<mixxx::audio::FramePos> makeWobblyBeats() {
     QVector<mixxx::audio::FramePos> beats = makeBeats(0.5, 120, 256);
+
     for (int i = 120; i < 124; ++i) {
         beats[i] += 0.040 * kSampleRate;
     }
+
     return beats;
 }
 
@@ -54,8 +58,10 @@ TEST(QmBeatMapTest, MergeConstRegionsKeepsTempoChange) {
     QVector<mixxx::audio::FramePos> beats = makeBeats(0.5, 120, 128);
     beats += makeBeats(0.5 + 128 * 0.5 + 0.03, 100, 3);
     beats += makeBeats(0.5 + 131 * 0.5, 126, 128);
+
     const auto regions = BeatUtils::retrieveConstRegions(beats, kSampleRate);
     ASSERT_GT(regions.size(), 3);
+
     const auto merged = mixxx::qmbeatmap::mergeConstRegions(regions, beats, kSampleRate);
     EXPECT_EQ(regions.size(), merged.size());
 }
@@ -65,6 +71,7 @@ TEST(QmBeatMapTest, MergeConstRegionsKeepsPhaseShift) {
     QVector<mixxx::audio::FramePos> beats = makeBeats(0.5, 120, 128);
     beats += makeBeats(0.5 + 128 * 0.5 + 0.1, 100, 4);
     beats += makeBeats(0.5 + 128 * 0.5 + 0.1 + 4 * 0.6 + 0.25, 120, 128);
+
     const auto regions = BeatUtils::retrieveConstRegions(beats, kSampleRate);
     const auto merged = mixxx::qmbeatmap::mergeConstRegions(regions, beats, kSampleRate);
     EXPECT_EQ(regions.size(), merged.size());
@@ -86,22 +93,27 @@ KickHiHatTrack makeKickHiHatTrack(
             (beats.last().value() / kSampleRate + 1) * kOnsetFramesPerSec);
     KickHiHatTrack track{std::vector<double>(frameCount, 0.1),
             std::vector<float>(frameCount * mixxx::kQmOnsetBands, 0.05f)};
+
     const auto addHit = [&track](double frame, int firstBand, int lastBand, double onset) {
         const auto start = static_cast<std::size_t>(std::lround(frame));
         for (std::size_t i = start; i < start + 6 && i < track.onsets.size(); ++i) {
             const double decay = std::exp(-0.7 * static_cast<double>(i - start));
+
             if (i == start) {
                 track.onsets[i] += onset;
             }
+
             for (int band = firstBand; band < lastBand; ++band) {
                 track.bands[i * mixxx::kQmOnsetBands + band] += static_cast<float>(5 * decay);
             }
         }
     };
+
     // Beat positions map to onset frames as (position - step / 2) / step.
     const auto onsetFrame = [](double position) {
         return (position - kStepSizeFrames / 2.0) / kStepSizeFrames;
     };
+
     for (int i = 0; i < beats.size(); ++i) {
         addHit(onsetFrame(beats[i].value()), 0, mixxx::kConstantBeatGridLowBands, 1.0);
         if (i + 1 < beats.size()) {
@@ -113,6 +125,7 @@ KickHiHatTrack makeKickHiHatTrack(
             }
         }
     }
+
     return track;
 }
 
@@ -126,6 +139,7 @@ double maxNearestDistance(const QVector<mixxx::audio::FramePos>& from,
         }
         maxDistance = std::max(maxDistance, distance);
     }
+
     return maxDistance;
 }
 
@@ -150,6 +164,7 @@ double offBeatScore(
     for (const auto beat : beatMap) {
         beats.push_back(beat.value());
     }
+
     return mixxx::qmOffBeatScore(beats, track.onsets, track.bands, kStepSizeFrames);
 }
 
@@ -215,6 +230,7 @@ TEST(QmBeatMapTest, KeepsConstantGridWhenTrackerFollowsTriplets) {
     constexpr int kTripletCount = 213;
     KickHiHatTrack track = makeKickHiHatTrack(makeBeats(kSwitchSecs, 160, kTripletCount));
     const KickHiHatTrack straight = makeKickHiHatTrack(makeBeats(1.0, 120, 97));
+
     for (std::size_t i = 0; i < std::min(track.onsets.size(), straight.onsets.size()); ++i) {
         track.onsets[i] += straight.onsets[i] - 0.1;
         for (int band = 0; band < mixxx::kQmOnsetBands; ++band) {
@@ -222,6 +238,7 @@ TEST(QmBeatMapTest, KeepsConstantGridWhenTrackerFollowsTriplets) {
             track.bands[index] += straight.bands[index] - 0.05f;
         }
     }
+
     QVector<mixxx::audio::FramePos> trackerBeats = makeBeats(1.0, 120, 96);
     trackerBeats += makeBeats(kSwitchSecs, 160, kTripletCount);
     const mixxx::ConstantBeatGrid grid{mixxx::Bpm(120), mixxx::audio::FramePos(kSampleRate)};
@@ -241,11 +258,13 @@ TEST(QmBeatMapTest, KeepsConstantGridOverBeatlessIntroAndOutro) {
     const auto frameCount = static_cast<std::size_t>(200 * kOnsetFramesPerSec);
     track.onsets.resize(frameCount, 0.1);
     track.bands.resize(frameCount * mixxx::kQmOnsetBands, 0.05f);
+
     std::mt19937 generator(1);
     std::uniform_real_distribution<double> noise(0, 0.3);
     for (double& onset : track.onsets) {
         onset += noise(generator);
     }
+
     QVector<mixxx::audio::FramePos> trackerBeats = makeBeats(0.4, 97, 47);
     trackerBeats += kicks;
     trackerBeats += makeBeats(150.3, 129, 106);
@@ -261,16 +280,19 @@ TEST(QmBeatMapTest, SmoothsDriftInBreakdown) {
     // then 64 beats of music in the same grid.
     const QVector<mixxx::audio::FramePos> grid = makeBeats(1.0, 120, 160);
     KickHiHatTrack track = makeKickHiHatTrack(grid);
+
     const auto breakdownBegin = static_cast<std::size_t>(
             (grid[64].value() - kStepSizeFrames / 2.0) / kStepSizeFrames - 3);
     const auto breakdownEnd = static_cast<std::size_t>(
             (grid[96].value() - kStepSizeFrames / 2.0) / kStepSizeFrames - 3);
+
     for (std::size_t i = breakdownBegin; i < breakdownEnd; ++i) {
         track.onsets[i] = 0.01;
         for (int band = 0; band < mixxx::kQmOnsetBands; ++band) {
             track.bands[i * mixxx::kQmOnsetBands + band] = 0.01f;
         }
     }
+
     QVector<mixxx::audio::FramePos> trackerBeats = grid.mid(0, 64);
     trackerBeats += makeBeats(grid[64].value() / kSampleRate + 0.1, 112, 30);
     trackerBeats += grid.mid(96);
@@ -353,6 +375,7 @@ mixxx::qmbeatmap::Region makeRegion(double firstBeatSecs, double bpm = 120) {
 // The beats of regions, including the end marker.
 QVector<mixxx::audio::FramePos> regionBeats(const mixxx::qmbeatmap::Regions& regions) {
     QVector<mixxx::audio::FramePos> beats;
+
     for (std::size_t i = 0; i + 1 < regions.size(); ++i) {
         const auto count = std::lround(
                 (regions[i + 1].firstBeat - regions[i].firstBeat) / regions[i].beatLength);
@@ -361,6 +384,7 @@ QVector<mixxx::audio::FramePos> regionBeats(const mixxx::qmbeatmap::Regions& reg
                     regions[i].firstBeat + k * regions[i].beatLength));
         }
     }
+
     beats.append(mixxx::audio::FramePos(regions.back().firstBeat));
     return beats;
 }
@@ -427,9 +451,11 @@ TEST(QmBeatMapTest, KeepsRegionsApartAcrossLongGap) {
 
 std::vector<double> makePositions(double firstSecs, int count) {
     std::vector<double> positions;
+
     for (int i = 0; i < count; ++i) {
         positions.push_back((firstSecs + i * 0.5) * kSampleRate);
     }
+
     return positions;
 }
 

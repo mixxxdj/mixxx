@@ -160,9 +160,11 @@ double qmLowBandFluxLogRatio(const std::vector<double>& positions,
         int stepSizeFrames) {
     const PositionSampler sampler(onsets, bands, stepSizeFrames, positions);
     const PositionSampler otherSampler(onsets, bands, stepSizeFrames, otherPositions);
+
     if (sampler.empty() || otherSampler.empty()) {
         return 0;
     }
+
     return logRatio(sampler.meanFlux(0, kConstantBeatGridLowBands),
             otherSampler.meanFlux(0, kConstantBeatGridLowBands));
 }
