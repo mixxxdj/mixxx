@@ -2,9 +2,13 @@
 
 #include <QOpenGLTexture>
 #include <QPainterPath>
+#include <QRegularExpression>
 #include <QStringLiteral>
 #include <QSvgRenderer>
 #include <QtDebug>
+#include <algorithm>
+#include <memory>
+#include <vector>
 
 #include "skin/legacy/skincontext.h"
 #include "waveform/renderers/waveformsignalcolors.h"
@@ -18,14 +22,7 @@ namespace {
 constexpr float lineHoverPadding = 5.0;
 
 Qt::Alignment decodeAlignmentFlags(const QString& alignString, Qt::Alignment defaultFlags) {
-    const QStringList stringFlags = alignString.toLower()
-                                            .split('|',
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
-                                                    Qt::SkipEmptyParts);
-#else
-                                                    QString::SkipEmptyParts);
-#endif
-
+    const QStringList stringFlags = alignString.toLower().split('|', Qt::SkipEmptyParts);
     Qt::Alignment hflags;
     Qt::Alignment vflags;
 
@@ -97,7 +94,7 @@ bool isShowUntilNextPositionControl(const QString& positionControl) {
 
 WaveformMark::WaveformMark(
         const QString& group,
-        QString positionControl,
+        const QString& aPositionControl,
         const QString& visibilityControl,
         const QString& textColor,
         const QString& markAlign,
@@ -127,6 +124,7 @@ WaveformMark::WaveformMark(
           m_iPriority(priority),
           m_iHotCue(hotCue),
           m_showUntilNext{} {
+    QString positionControl = aPositionControl;
     QString endPositionControl;
     QString typeControl;
     QString statusControl;
@@ -272,6 +270,47 @@ WaveformMark::WaveformMark(const QString& group,
     m_disabledOpacity = context.selectDouble(node, "DisabledOpacity", 0.5);
 }
 
+std::variant<WaveformMarkPointer, WaveformMark::WaveformMarkConstructionError> WaveformMark::create(
+        const QString& group,
+        const QString& positionControl,
+        const QString& visibilityControl,
+        const QString& textColor,
+        const QString& markAlign,
+        const QString& text,
+        const QString& pixmapPath,
+        const QString& iconPath,
+        QColor color,
+        int priority,
+        int hotCue,
+        const WaveformSignalColors& signalColors,
+        const QString& endPixmapPath,
+        const QString& endIconPath,
+        float disabledOpacity,
+        float enabledOpacity) {
+    // Used WaveformMark's ctor variant is private so we must explicitly call
+    // new before wrapping it in a smart pointer
+    WaveformMarkPointer pMark(new WaveformMark(group,
+            positionControl,
+            visibilityControl,
+            textColor,
+            markAlign,
+            text,
+            pixmapPath,
+            iconPath,
+            color,
+            priority,
+            hotCue,
+            signalColors,
+            endPixmapPath,
+            endIconPath,
+            disabledOpacity,
+            enabledOpacity));
+    if (auto err = pMark->validate(); err.has_value()) {
+        return err.value();
+    }
+    return pMark;
+}
+
 WaveformMark::~WaveformMark() = default;
 
 void WaveformMark::setBaseColor(QColor baseColor, int dimBrightThreshold) {
@@ -409,7 +448,7 @@ class MarkerGeometry {
             m_labelRect.moveTop(0.5f + level * increment);
         }
     }
-    QSize getImageSize(float devicePixelRatio) const {
+    QSize getImageSize(qreal devicePixelRatio) const {
         return QSize{static_cast<int>(std::lround(m_imageSize.width() * devicePixelRatio)),
                 static_cast<int>(std::lround(m_imageSize.height() * devicePixelRatio))};
     }
@@ -438,7 +477,7 @@ class MarkerGeometry {
     QSizeF m_imageSize;
 };
 
-QImage WaveformMark::performImageGeneration(float devicePixelRatio,
+QImage WaveformMark::performImageGeneration(qreal devicePixelRatio,
         const QString& pixmapPath,
         const QString& text,
         WaveformMarkLabel* labelMark,
@@ -594,7 +633,48 @@ QImage WaveformMark::performImageGeneration(float devicePixelRatio,
     return image;
 }
 
-QImage WaveformMark::generateImage(float devicePixelRatio) {
+std::optional<WaveformMark::WaveformMarkConstructionError> WaveformMark::validate() const {
+    auto checkPath = [](const auto& path) {
+        return !std::get<QString>(path).isEmpty() && !QFileInfo(std::get<QString>(path)).exists();
+    };
+
+    auto addPaths = [](auto* pPathList,
+                            const QString& pathTemplate,
+                            WaveformMark::WaveformMarkConstructionError
+                                    pathErrorType) {
+        static QRegularExpression re("%\\d+");
+        auto argCount = pathTemplate.count(re);
+        switch (argCount) {
+        case 0:
+            pPathList->emplace_back(pathTemplate, pathErrorType);
+            break;
+        case 1:
+            pPathList->emplace_back(pathTemplate.arg(QStringLiteral("forward")), pathErrorType);
+            pPathList->emplace_back(pathTemplate.arg(QStringLiteral("backward")), pathErrorType);
+            break;
+        default:
+            return false;
+        }
+        return true;
+    };
+
+    std::vector<std::pair<QString, WaveformMarkConstructionError>> pathList = {
+            {m_pixmapPath, WaveformMarkConstructionError::PixmapNotFound},
+            {m_endPixmapPath, WaveformMarkConstructionError::EndPixmapNotFound},
+            {m_iconPath, WaveformMarkConstructionError::IconNotFound},
+    };
+    if (!addPaths(&pathList, m_endIconPath, WaveformMarkConstructionError::EndIconNotFound)) {
+        return WaveformMarkConstructionError::EndIconInvalidArgumentCount;
+    }
+
+    auto first_missing_path = std::find_if(pathList.cbegin(), pathList.cend(), checkPath);
+    if (first_missing_path != pathList.cend()) {
+        return std::get<WaveformMarkConstructionError>(*first_missing_path);
+    }
+    return {};
+}
+
+QImage WaveformMark::generateImage(qreal devicePixelRatio) {
     DEBUG_ASSERT(needsImageUpdate());
 
     QString label = m_text;
@@ -610,7 +690,7 @@ QImage WaveformMark::generateImage(float devicePixelRatio) {
     return performImageGeneration(devicePixelRatio, m_pixmapPath, label, &m_label, m_iconPath);
 }
 
-QImage WaveformMark::generateEndImage(float devicePixelRatio) {
+QImage WaveformMark::generateEndImage(qreal devicePixelRatio) {
     assert(needsEndImageUpdate());
 
     QString direction = QStringLiteral("forward");

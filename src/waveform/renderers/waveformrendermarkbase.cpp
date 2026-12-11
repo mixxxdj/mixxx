@@ -12,35 +12,37 @@ WaveformRenderMarkBase::WaveformRenderMarkBase(
 }
 
 void WaveformRenderMarkBase::setup(const QDomNode& node, const SkinContext& context) {
-    WaveformSignalColors signalColors = *m_waveformRenderer->getWaveformSignalColors();
-    m_marks.setup(m_waveformRenderer->getGroup(), node, context, signalColors);
+    WaveformSignalColors signalColors = *m_pWaveformRenderer->getWaveformSignalColors();
+    m_marks.setup(m_pWaveformRenderer->getGroup(), node, context, signalColors);
     m_marks.connectVisibleChanged(this, &WaveformRenderMarkBase::onMarkChanged);
 }
 
 void WaveformRenderMarkBase::onSetTrack() {
     updateMarksFromCues();
 
-    const TrackPointer pTrackInfo = m_waveformRenderer->getTrackInfo();
+    const TrackPointer pTrackInfo = m_pWaveformRenderer->getTrackInfo();
     if (!pTrackInfo) {
         return;
     }
 
+    // IMPORTANT: make this a QueuedConnection so the slot is called AFTER
+    // objects with DirectConnection (eg. CueControl, which updates the position
+    // COs we need when we iterate over the cues and update marks)
     connect(pTrackInfo.get(),
             &Track::cuesUpdated,
             this,
-            &WaveformRenderMarkBase::slotCuesUpdated);
+            &WaveformRenderMarkBase::slotCuesUpdated,
+            Qt::QueuedConnection);
 }
 
 void WaveformRenderMarkBase::onResize() {
-    m_marks.setBreadth(m_waveformRenderer->getBreadth());
+    m_marks.setBreadth(m_pWaveformRenderer->getBreadth());
     if (m_updateImagesImmediately) {
         updateMarkImages();
     }
 }
 
-void WaveformRenderMarkBase::onMarkChanged(double v) {
-    Q_UNUSED(v);
-
+void WaveformRenderMarkBase::onMarkChanged(double) {
     updateMarks();
 }
 
@@ -49,12 +51,12 @@ void WaveformRenderMarkBase::slotCuesUpdated() {
 }
 
 void WaveformRenderMarkBase::updateMarksFromCues() {
-    const TrackPointer pTrackInfo = m_waveformRenderer->getTrackInfo();
+    const TrackPointer pTrackInfo = m_pWaveformRenderer->getTrackInfo();
     if (!pTrackInfo) {
         return;
     }
 
-    const int dimBrightThreshold = m_waveformRenderer->getDimBrightThreshold();
+    const int dimBrightThreshold = m_pWaveformRenderer->getDimBrightThreshold();
     const QList<CuePointer> loadedCues = pTrackInfo->getCuePoints();
     for (const CuePointer& pCue : loadedCues) {
         const int hotCue = pCue->getHotCue();

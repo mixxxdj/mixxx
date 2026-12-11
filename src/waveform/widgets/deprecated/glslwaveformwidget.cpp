@@ -33,9 +33,8 @@ GLSLRGBStackedWaveformWidget::GLSLRGBStackedWaveformWidget(
 GLSLWaveformWidget::GLSLWaveformWidget(
         const QString& group,
         QWidget* parent,
-        GlslType type)
+        [[maybe_unused]] GlslType type)
         : GLWaveformWidgetAbstract(group, parent) {
-
     makeCurrentIfNeeded();
 
     addRenderer<GLWaveformRenderBackground>();
@@ -50,8 +49,6 @@ GLSLWaveformWidget::GLSLWaveformWidget(
     } else if (type == GlslType::RGBStacked) {
         addRenderer<GLSLWaveformRendererStackedSignal>();
     }
-#else
-    Q_UNUSED(type);
 #endif // QT_NO_OPENGL && !QT_OPENGL_ES_2
     addRenderer<WaveformRenderBeat>();
     addRenderer<WaveformRenderMark>();
@@ -62,11 +59,10 @@ GLSLWaveformWidget::GLSLWaveformWidget(
 }
 
 void GLSLWaveformWidget::castToQWidget() {
-    m_widget = this;
+    m_pWidget = this;
 }
 
-void GLSLWaveformWidget::paintEvent(QPaintEvent* event) {
-    Q_UNUSED(event);
+void GLSLWaveformWidget::paintEvent(QPaintEvent*) {
 }
 
 mixxx::Duration GLSLWaveformWidget::render() {
@@ -84,7 +80,7 @@ mixxx::Duration GLSLWaveformWidget::render() {
     return t1; // return timer for painter setup
 }
 
-void GLSLWaveformWidget::resizeRenderer(int width, int height, float devicePixelRatio) {
+void GLSLWaveformWidget::resizeRenderer(int width, int height, qreal devicePixelRatio) {
     // NOTE: (vrince) this is needed since we allocation buffer on resize
     // and the Gl Context should be properly set
     makeCurrentIfNeeded();

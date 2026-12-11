@@ -71,8 +71,7 @@ EffectManifestPointer ThreeBandBiquadEQEffect::getManifest() {
 
 ThreeBandBiquadEQEffectGroupState::ThreeBandBiquadEQEffectGroupState(
         const mixxx::EngineParameters& engineParameters)
-        : EffectState(engineParameters),
-          m_tempBuf(engineParameters.samplesPerBuffer()),
+        : m_tempBuf(engineParameters.samplesPerBuffer()),
           m_oldLowBoost(0),
           m_oldMidBoost(0),
           m_oldHighBoost(0),
@@ -139,9 +138,7 @@ void ThreeBandBiquadEQEffect::processChannel(
         CSAMPLE* pOutput,
         const mixxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
-        const GroupFeatureState& groupFeatures) {
-    Q_UNUSED(groupFeatures);
-
+        const GroupFeatureState&) {
     if (pState->m_oldSampleRate != engineParameters.sampleRate() ||
             (pState->m_loFreqCorner != m_pLoFreqCorner.get()) ||
             (pState->m_highFreqCorner != m_pHiFreqCorner.get())) {

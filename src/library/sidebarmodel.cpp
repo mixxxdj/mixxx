@@ -127,7 +127,7 @@ QModelIndex SidebarModel::index(int row, int column,
             // We have selected an item within the childmodel
             // This item has always an internal pointer of (sub)type TreeItem
             TreeItem* pTreeItem = static_cast<TreeItem*>(parent.internalPointer());
-            if (row < pTreeItem->childRows()) {
+            if (row >= 0 && row < pTreeItem->childRows()) {
                 return createIndex(row, column, pTreeItem->child(row));
             } else {
                 // Otherwise this row might have been removed just now
@@ -236,7 +236,6 @@ int SidebarModel::rowCount(const QModelIndex& parent) const {
 }
 
 int SidebarModel::columnCount(const QModelIndex& parent) const {
-    Q_UNUSED(parent);
     if constexpr (kDebug) {
         qDebug() << "SidebarModel::columnCount parent=" << parent;
     }
@@ -282,6 +281,19 @@ QVariant SidebarModel::data(const QModelIndex& index, int role) const {
             return m_sFeatures[index.row()]->icon();
         case SidebarModel::IconNameRole:
             return m_sFeatures[index.row()]->iconName();
+        case Qt::FontRole: {
+            auto* pFeature = m_sFeatures[index.row()];
+            TreeItem* pTreeItem = nullptr;
+            auto* pChildModel = pFeature->sidebarModel();
+            if (pChildModel) {
+                pTreeItem = pChildModel->getRootItem();
+            }
+            QFont font;
+            if (pTreeItem) {
+                font.setBold(pTreeItem->isBold());
+            }
+            return font;
+        }
         default:
             return QVariant();
         }
@@ -509,6 +521,16 @@ QModelIndex SidebarModel::translateIndex(
     QModelIndex translatedIndex;
 
     if (index.isValid()) {
+        if (!index.parent().isValid()) {
+            // This is the top-level root item of the child model.
+            // Find the feature it belongs to
+            for (int i = 0; i < m_sFeatures.size(); ++i) {
+                if (m_sFeatures[i]->sidebarModel() == pModel) {
+                    return createIndex(i, index.column(), this);
+                }
+            }
+        }
+
         TreeItem* pItem = static_cast<TreeItem*>(index.internalPointer());
         translatedIndex = createIndex(index.row(), index.column(), pItem);
     } else {
@@ -542,19 +564,13 @@ void SidebarModel::slotRowsAboutToBeRemoved(const QModelIndex& parent, int start
     beginRemoveRows(newParent, start, end);
 }
 
-void SidebarModel::slotRowsInserted(const QModelIndex& parent, int start, int end) {
-    Q_UNUSED(parent);
-    Q_UNUSED(start);
-    Q_UNUSED(end);
+void SidebarModel::slotRowsInserted(const QModelIndex&, int, int) {
     // qDebug() << "slotRowsInserted" << parent << start << end;
     // QModelIndex newParent = translateSourceIndex(parent);
     endInsertRows();
 }
 
-void SidebarModel::slotRowsRemoved(const QModelIndex& parent, int start, int end) {
-    Q_UNUSED(parent);
-    Q_UNUSED(start);
-    Q_UNUSED(end);
+void SidebarModel::slotRowsRemoved(const QModelIndex&, int, int) {
     //qDebug() << "slotRowsRemoved" << parent << start << end;
     //QModelIndex newParent = translateSourceIndex(parent);
     endRemoveRows();

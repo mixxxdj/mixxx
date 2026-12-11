@@ -63,6 +63,7 @@ void TrackCollection::repairDatabase(const QSqlDatabase& database) {
 
     kLogger.info() << "Repairing database";
     m_crates.repairDatabase(database);
+    m_directoryDao.repairDatabase(database);
 }
 
 void TrackCollection::connectDatabase(const QSqlDatabase& database) {
@@ -141,7 +142,15 @@ QList<mixxx::FileInfo> TrackCollection::loadRootDirs(bool skipInvalidOrMissing) 
 }
 
 QStringList TrackCollection::getRootDirStrings() const {
-    return m_directoryDao.getRootDirStrings();
+    QStringList rootDirStrings;
+    for (auto& rootDirectory : m_directoryDao.getRootDirectories()) {
+        rootDirStrings.append(rootDirectory.path);
+    }
+    return rootDirStrings;
+}
+
+QList<DirectoryDAO::RootDirectoryInfo> TrackCollection::getRootDirectories() const {
+    return m_directoryDao.getRootDirectories();
 }
 
 DirectoryDAO::AddResult TrackCollection::addDirectory(const mixxx::FileInfo& rootDir) {
@@ -346,7 +355,17 @@ bool TrackCollection::hideTracks(const QList<TrackId>& trackIds) {
 void TrackCollection::hideAllTracks(const QDir& rootDir) {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
 
-    m_trackDao.hideAllTracks(rootDir);
+    const QList<TrackRef> trackRefs = m_trackDao.getAllTrackRefs(rootDir);
+    if (trackRefs.isEmpty()) {
+        return;
+    }
+    QList<TrackId> trackIds;
+    trackIds.reserve(trackRefs.size());
+    for (const auto& trackRef : trackRefs) {
+        DEBUG_ASSERT(trackRef.hasId());
+        trackIds.append(trackRef.getId());
+    }
+    hideTracks(trackIds);
 }
 
 bool TrackCollection::unhideTracks(const QList<TrackId>& trackIds) {

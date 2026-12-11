@@ -1,13 +1,13 @@
 #pragma once
 
 #include <QMap>
+#include <QRecursiveMutex>
 #include <QStackedWidget>
 #include <QString>
 
 #include "library/library_decl.h"
 #include "library/libraryview.h"
 #include "skin/legacy/skincontext.h"
-#include "util/compatibility/qmutex.h"
 #include "waveform/renderers/waveformsignalcolors.h"
 #include "widget/wbasewidget.h"
 
@@ -31,7 +31,7 @@ class WLibrary : public QStackedWidget, public WBaseWidget {
     // registration was successful. Registered widget must implement the
     // LibraryView interface.
     bool registerView(const QString& name, QWidget* view);
-
+    void setFeaturePageFont(const QFont& font);
     LibraryView* getActiveView() const;
     WTrackTableView* getCurrentTrackTableView() const;
     // This returns true if the current view is or has a WTracksTableView and
@@ -79,7 +79,7 @@ class WLibrary : public QStackedWidget, public WBaseWidget {
     void keyPressEvent(QKeyEvent* event) override;
 
   private:
-    QT_RECURSIVE_MUTEX m_mutex;
+    QRecursiveMutex m_mutex;
     QMap<QString, QWidget*> m_viewMap;
     double m_trackTableBackgroundColorOpacity;
     bool m_bShowButtonText;

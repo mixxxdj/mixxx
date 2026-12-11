@@ -2,6 +2,7 @@
 
 #include <QCheckBox>
 #include <QContextMenuEvent>
+#include <QLabel>
 #include <QPainter>
 #include <QStyleOptionHeader>
 #include <QTextOption>
@@ -82,7 +83,10 @@ QString HeaderViewState::saveState() const {
     int size = m_view_state.ByteSize();
 #endif
     QByteArray array(size, '\0');
-    m_view_state.SerializeToArray(array.data(), size);
+    VERIFY_OR_DEBUG_ASSERT(m_view_state.SerializeToArray(array.data(), size)) {
+        qWarning() << "Failed to serialize header view state";
+        return {};
+    }
     return QString(array.toBase64());
 }
 
@@ -126,6 +130,12 @@ void HeaderViewState::restoreState(WTrackTableViewHeader* pHeaders) {
         const mixxx::library::HeaderViewState::HeaderState& header =
                 m_view_state.header_state(vi);
         const int li = header.logical_index();
+
+        if (li < 0 || li >= pHeaders->count()) {
+            qWarning() << "Header view: skipping restore for invalid column index" << li;
+            continue;
+        }
+
         pHeaders->setSectionHidden(li, header.hidden());
         // If the stored size is 0 or less than the minimum column width,
         // we use the latter. This might happen if  WTTVH_MINIMUM_SECTION_SIZE
@@ -134,7 +144,11 @@ void HeaderViewState::restoreState(WTrackTableViewHeader* pHeaders) {
         // by QHeaderView internally and is applied once the column is shown.
         int size = math_max(header.size(), WTTVH_MINIMUM_SECTION_SIZE);
         pHeaders->resizeSection(li, size);
-        pHeaders->moveSection(pHeaders->visualIndex(li), vi);
+
+        int from = pHeaders->visualIndex(li);
+        if (from != -1) {
+            pHeaders->moveSection(from, vi);
+        }
     }
     if (m_view_state.sort_indicator_shown()) {
         pHeaders->setSortIndicator(
@@ -192,7 +206,8 @@ void WTrackTableViewHeader::setModel(QAbstractItemModel* pModel) {
     // Here we can override values to prevent restoring corrupt values from database
     setSectionsMovable(true);
 
-    // Setting true in the next line causes Bug #925619 at least with Qt 4.6.1
+    // Setting true in the next line causes Bug https://github.com/mixxxdj/mixxx/issues/6265
+    // at least with Qt 4.6.1
     setCascadingSectionResizes(false);
 
     setMinimumSectionSize(WTTVH_MINIMUM_SECTION_SIZE);
@@ -237,7 +252,7 @@ void WTrackTableViewHeader::setModel(QAbstractItemModel* pModel) {
         pAction->setDefaultWidget(pCheckBox.get());
         // Pressing Return triggers the action but that would not toggle the
         // checkbox, we need to do this ourselves while the menu is being closed.
-        connect(pAction,
+        connect(pAction.get(),
                 &QAction::triggered,
                 this,
                 [pCheckBox{pCheckBox.get()}] {
@@ -288,7 +303,7 @@ void WTrackTableViewHeader::restoreHeaderState() {
     }
 
     const QString headerStateString = pTrackModel->getModelSetting("header_state_pb");
-    if (headerStateString.isNull()) {
+    if (headerStateString.isEmpty()) {
         loadDefaultHeaderState();
     } else {
         // Load the previous header state (stored as serialized protobuf).
@@ -326,8 +341,8 @@ bool WTrackTableViewHeader::hasPersistedHeaderState() {
 }
 
 void WTrackTableViewHeader::clearActions() {
-    // The QActions are parented to the menu, so clearing deletes them. Since
-    // they are deleted we don't have to disconnect their signals from the
+    // The Q[Widget]Actions are parented to the menu, QMenu::clear() deletes them.
+    // Since they are deleted we don't have to disconnect their signals from the
     // mapper.
     m_columnCheckBoxes.clear();
     m_menu.clear();
@@ -441,6 +456,13 @@ void WTrackTableViewHeader::leaveEvent(QEvent* pEvent) {
     }
 
     QHeaderView::leaveEvent(pEvent);
+}
+
+void WTrackTableViewHeader::mousePressEvent(QMouseEvent* pEvent) {
+    QHeaderView::mousePressEvent(pEvent);
+    if (QLabel* pIndicator = viewport()->findChild<QLabel*>()) {
+        pIndicator->hide();
+    }
 }
 
 void WTrackTableViewHeader::mouseMoveEvent(QMouseEvent* pEvent) {

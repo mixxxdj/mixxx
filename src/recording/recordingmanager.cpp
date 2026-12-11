@@ -5,6 +5,7 @@
 #include <QMessageBox>
 #include <QMutex>
 #include <QStorageInfo>
+#include <QTemporaryFile>
 
 #include "control/controlpushbutton.h"
 #include "engine/enginemixer.h"
@@ -15,6 +16,33 @@
 #include "recording/defs_recording.h"
 
 #define MIN_DISK_FREE 1024 * 1024 * 1024ll // one gibibyte
+
+namespace {
+
+/// Checks that a recording file can be created in dir and that it
+/// ends up on persistent storage.
+bool isUsableRecordingDir(const QString& dir) {
+    // Files on a RAM-backed filesystem are lost on reboot. This also
+    // catches the Flatpak sandbox: a path that is not exported to the
+    // app does not fail but is created in the sandbox's in-memory root
+    // and is lost when Mixxx quits.
+    const QByteArray fsType = QStorageInfo(dir).fileSystemType();
+    if (fsType == "tmpfs" || fsType == "ramfs") {
+        qWarning() << "Recordings folder" << dir
+                   << "is on a non-persistent" << fsType << "filesystem";
+        return false;
+    }
+    // Test write. The probe file is removed when it goes out of scope.
+    QTemporaryFile probe(QDir(dir).filePath(QStringLiteral("mixxx-write-test-XXXXXX")));
+    if (!probe.open()) {
+        qWarning() << "Recordings folder" << dir
+                   << "is not writable:" << probe.errorString();
+        return false;
+    }
+    return true;
+}
+
+} // namespace
 
 RecordingManager::RecordingManager(UserSettingsPointer pConfig, EngineMixer* pEngine)
         : m_pConfig(pConfig),
@@ -37,9 +65,6 @@ RecordingManager::RecordingManager(UserSettingsPointer pConfig, EngineMixer* pEn
             this,
             &RecordingManager::slotToggleRecording);
     m_pCoRecStatus = std::make_unique<ControlObject>(ConfigKey(RECORDING_PREF_KEY, "status"));
-
-    m_split_size = getFileSplitSize();
-    m_split_time = getFileSplitSeconds();
 
     // Register EngineRecord with the engine sidechain.
     EngineSideChain* pSidechain = pEngine->getSideChain();
@@ -99,6 +124,13 @@ qint64 RecordingManager::getFreeSpace() {
 }
 
 void RecordingManager::startRecording() {
+    const QString recordingDir = getRecordingDir();
+    if (!isUsableRecordingDir(recordingDir)) {
+        // Reset the checkable record buttons and show the
+        // "Could not create audio file" dialog.
+        slotIsRecording(false, true);
+        return;
+    }
     QString encodingType = m_pConfig->getValueString(
             ConfigKey(RECORDING_PREF_KEY, "Encoding"));
     QString fileExtension = EncoderFactory::getFactory()
@@ -111,8 +143,14 @@ void RecordingManager::startRecording() {
     m_secondsRecorded=0;
     m_dfSilence = false;
     m_dfCounter=0;
-    m_split_size = getFileSplitSize();
-    m_split_time = getFileSplitSeconds();
+    m_split_size = 0;
+    m_split_time = 0;
+
+    QString fileSizeStr = m_pConfig->getValueString(ConfigKey(RECORDING_PREF_KEY, "FileSize"));
+    if (fileSizeStr != SPLIT_NONE) {
+        m_split_size = getFileSplitSize(fileSizeStr);
+        m_split_time = getFileSplitSeconds(fileSizeStr);
+    }
     if (m_split_time < INT_MAX) {
         qDebug() << "Split time is:" << m_split_time;
     }
@@ -127,7 +165,7 @@ void RecordingManager::startRecording() {
                               .arg(date_time_str, fileExtension);
 
     // Storing the absolutePath of the recording file without file extension.
-    m_recording_base_file = getRecordingDir();
+    m_recording_base_file = recordingDir;
     m_recording_base_file.append("/").append(date_time_str);
     // Appending file extension to get the filelocation.
     m_recordingLocation = m_recording_base_file + QChar('.') + fileExtension;
@@ -198,7 +236,7 @@ QString& RecordingManager::getRecordingDir() {
 void RecordingManager::slotDurationRecorded(quint64 duration) {
     if (m_secondsRecordedSplit != duration) {
         m_secondsRecordedSplit = duration;
-        if (duration >= m_split_time) {
+        if (m_split_time != 0 && duration >= m_split_time) {
             qDebug() << "Splitting after " << duration << " seconds";
             // This will reuse the previous filename but append a suffix.
             splitContinueRecording();
@@ -223,7 +261,8 @@ void RecordingManager::slotBytesRecorded(int bytes) {
     //Split before reaching the max size. m_split_size has some headroom, as
     //seen in the constant definitions in defs_recording.h. Also, note that
     //bytes are increased in the order of 10s of KBs each call.
-    if (m_iNumberOfBytesRecordedSplit >= m_split_size) {
+    if (m_split_size != 0 &&
+            m_iNumberOfBytesRecordedSplit >= m_split_size) {
         qDebug() << "Splitting after " << m_iNumberOfBytesRecorded << " bytes written";
         // This will reuse the previous filename but append a suffix.
         splitContinueRecording();
@@ -304,8 +343,7 @@ const QString& RecordingManager::getRecordingLocation() const {
     return m_recordingLocation;
 }
 
-quint64 RecordingManager::getFileSplitSize() {
-    QString fileSizeStr = m_pConfig->getValueString(ConfigKey(RECORDING_PREF_KEY, "FileSize"));
+quint64 RecordingManager::getFileSplitSize(const QString& fileSizeStr) {
     if (fileSizeStr == SPLIT_650MB) {
         return SIZE_650MB;
     } else if (fileSizeStr == SPLIT_700MB) {
@@ -316,21 +354,14 @@ quint64 RecordingManager::getFileSplitSize() {
         return SIZE_2GB;
     } else if (fileSizeStr == SPLIT_4096MB) {
         return SIZE_4GB;
-    } else if (fileSizeStr == SPLIT_60MIN) {
-        return SIZE_4GB; //Ignore size limit. use time limit
-    } else if (fileSizeStr == SPLIT_74MIN) {
-        return SIZE_4GB; //Ignore size limit. use time limit
-    } else if (fileSizeStr == SPLIT_80MIN) {
-        return SIZE_4GB; //Ignore size limit. use time limit
-    } else if (fileSizeStr == SPLIT_120MIN) {
-        return SIZE_4GB; //Ignore size limit. use time limit
     } else {
-        return SIZE_4GB; // default
+        // Time-based splits, SPLIT_NONE, and unknown values all disable
+        // the file size limit; splitting is handled by time or not at all.
+        return SIZE_4GB;
     }
 }
 
-unsigned int RecordingManager::getFileSplitSeconds() {
-    QString fileSizeStr = m_pConfig->getValueString(ConfigKey(RECORDING_PREF_KEY, "FileSize"));
+unsigned int RecordingManager::getFileSplitSeconds(const QString& fileSizeStr) {
     if (fileSizeStr == SPLIT_60MIN) {
         return 60*60;
     } else if (fileSizeStr == SPLIT_74MIN) {
