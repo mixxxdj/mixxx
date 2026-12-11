@@ -29,7 +29,7 @@ class EngineBufferScaleLinear : public EngineBufferScale  {
 
     double do_scale(CSAMPLE* buf, SINT buf_size);
     SINT do_copy(CSAMPLE* buf, SINT buf_size);
-    double do_direction_change(CSAMPLE* buf, SINT bufSize, double rateOld, double rateNew);
+    double do_direction_change(double rateNew);
     void do_refill_buffer(double rate,
             SINT* pUnscaledFramesNeeded,
             double* pStartFrame,
