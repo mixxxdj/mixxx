@@ -257,19 +257,22 @@ TEST_F(AnalyzerWaveformTest, matchesReference) {
         int sampleRate;
         int channelCount;
         SINT frames;
+        SINT chunkFrames;
     };
     // Some seconds with a partial chunk, 4 stereo stems, and a track shorter
-    // than the waveform summary
+    // than the waveform summary, with different chunk sizes
     const Case cases[] = {
-            {22050, 2, 3 * 22050 + 1234},
-            {44100, 2, 3 * 44100 + 1234},
-            {48000, 2, 3 * 48000 + 1234},
-            {96000, 2, 3 * 96000 + 1234},
-            {44100, 8, 3 * 44100 + 1234},
-            {44100, 2, 1000},
+            {22050, 2, 3 * 22050 + 1234, mixxx::kAnalysisFramesPerChunk},
+            {44100, 2, 3 * 44100 + 1234, 777},
+            {48000, 2, 3 * 48000 + 1234, mixxx::kAnalysisFramesPerChunk},
+            {96000, 2, 3 * 96000 + 1234, 4097},
+            {44100, 8, 3 * 44100 + 1234, 1000},
+            {44100, 2, 1000, 1},
     };
     std::mt19937 rng(42);
     std::uniform_real_distribution<float> noise(-1.0f, 1.0f);
+    // One analyzer for all tracks, like the analyzer thread
+    AnalyzerWaveform analyzer(config(), QSqlDatabase());
 
     for (const Case& c : cases) {
         SCOPED_TRACE(testing::Message() << c.sampleRate << " Hz, "
@@ -287,13 +290,12 @@ TEST_F(AnalyzerWaveformTest, matchesReference) {
         }
 
         auto pTrack = Track::newTemporary();
-        AnalyzerWaveform analyzer(config(), QSqlDatabase());
         ASSERT_TRUE(analyzer.initialize(AnalyzerTrack(pTrack),
                 mixxx::audio::SampleRate(c.sampleRate),
                 mixxx::audio::ChannelCount(c.channelCount),
                 c.frames));
-        for (SINT frame = 0; frame < c.frames; frame += mixxx::kAnalysisFramesPerChunk) {
-            const SINT count = std::min<SINT>(mixxx::kAnalysisFramesPerChunk, c.frames - frame);
+        for (SINT frame = 0; frame < c.frames; frame += c.chunkFrames) {
+            const SINT count = std::min<SINT>(c.chunkFrames, c.frames - frame);
             ASSERT_TRUE(analyzer.processSamples(
                     &samples[c.channelCount * frame], c.channelCount * count));
         }
