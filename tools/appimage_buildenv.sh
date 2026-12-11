@@ -45,7 +45,17 @@ else
   THIS_SCRIPT_NAME="$0"
 fi
 
-HOST_ARCH=$(uname -m)  # One of x86_64, aarch64, etc.
+# Canonical architecture names and the Docker platform mapping.
+# shellcheck source=SCRIPTDIR/appimage_arch.sh
+. "$(dirname "${THIS_SCRIPT_NAME}")/appimage_arch.sh"
+
+RAW_HOST_ARCH="${MIXXX_APPIMAGE_ARCH:-$(uname -m)}"
+if ! HOST_ARCH=$(appimage_normalize_arch "${RAW_HOST_ARCH}"); then
+    echo "ERROR: Unsupported architecture detected: ${RAW_HOST_ARCH}"
+    echo "The AppImage buildenv is currently only available for x86_64 and aarch64."
+    _mixxx_fail
+    return $?
+fi
 
 # Buildenv defaults for the current Mixxx release.  Override any of these
 # via environment variables when building a different version so the script
@@ -94,7 +104,11 @@ esac
 : "${BUILDENV_URL:=https://downloads.mixxx.org/dependencies/${BUILDENV_BRANCH}/Linux/${BUILDENV_NAME}.zip}"
 MIXXX_ROOT="$(mixxx_realpath "$(dirname "$THIS_SCRIPT_NAME")/..")"
 
-[ -z "$BUILDENV_BASEPATH" ] && BUILDENV_BASEPATH="${MIXXX_ROOT}/buildenv"
+# The QML import scan runs for any QML build and recurses over the source root,
+# so a Qt installation inside the checkout is picked up there. The other
+# buildenv scripts already default outside the checkout; use the cache here as
+# well. Pass BUILDENV_BASEPATH to reuse another location.
+[ -z "$BUILDENV_BASEPATH" ] && BUILDENV_BASEPATH="${XDG_CACHE_HOME:-${HOME}/.cache}/mixxx-appimage/buildenv"
 
 case "$1" in
     name)
@@ -123,9 +137,9 @@ case "$1" in
         # 4.2).  Resolve this before installing any system packages, so a
         # machine that cannot provide CMake >= 4.2 fails fast without
         # touching anything.  Priority: system CMake >= 4.2, then a snap
-        # CMake, then apt-get satisfy, then fail with an install hint.  CI
-        # provides CMake via jwlawson/actions-setup-cmake@v2.2 in build.yml,
-        # so this only matters for local builds.
+        # CMake, then apt-get satisfy, then fail with an install hint.  The
+        # AppImage build script installs CMake before it sources this script,
+        # so the fallback only applies when the script is sourced directly.
         if cmake --version 2>/dev/null | awk -F'[ .]' 'NR==1 {ok=($3>4 || ($3==4 && $4>=2)); exit !ok} END {if (NR==0) exit 1}'; then
             echo "Using system CMake (>= 4.2)"
         elif /snap/bin/cmake --version 2>/dev/null | awk -F'[ .]' 'NR==1 {ok=($3>4 || ($3==4 && $4>=2)); exit !ok} END {if (NR==0) exit 1}'; then
@@ -168,8 +182,8 @@ case "$1" in
             # check, which resolves the packaged binary's closure against the
             # build host's system libraries; install the runtime packages so
             # the check runs against the actual glibc-2.28 floor.
-            # gpg signs the release AppImage (appimagetool --sign); the
-            # rockylinux:8 base image does not ship it.
+            # gpg signs the release AppImage (appimagetool --sign); list it
+            # explicitly so the build does not depend on the base image.
             $SUDO dnf install -y \
                 gcc-toolset-12 \
                 ccache \

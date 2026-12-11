@@ -20,3 +20,55 @@ cd build && gcc ../tools/dummy_hid_device.c -lhidapi-hidraw -o dummy_hid_device 
 # Allow the created hidraw device to be accessed by the user. You may also set the write udev rules. Finally, you can also run Mixxx as root, but that's not recommended.
 sudo chown "$USER" "$(ls -1t /dev/hidraw* | head -n 1)"
 ```
+
+## AppImage
+
+To make the AppImage usable on old glibc 2.28 based distributions, the build
+runs on Rocky 8, which the GitHub runners provide. `tools/appimage_build.sh`
+builds it in the same `rockylinux:8` container as CI. Configuring with
+`-DMIXXX_APPIMAGE=ON` applies the AppImage build defaults from CMakeLists.txt;
+the script only adds the container compiler paths. The floor-dependency and
+smoke tests are CTest tests labelled `appimage` and run after packaging. Run
+from the repository root:
+
+```sh
+tools/appimage_build.sh              # build into build-appimage/
+tools/appimage_build.sh shell        # open a shell in the container after setup
+tools/appimage_build.sh --buildenv-dir ~/mixxx-buildenv
+tools/appimage_build.sh --proxy socks5h://127.0.0.1:1080
+tools/appimage_build.sh --arch x86_64  # cross build, requires qemu/binfmt
+```
+
+CI runs the same script inside its `rockylinux:8` container. When it is run on
+a host, it starts the container and re-runs itself inside, so the build steps
+live in one place. The dnf, CMake, ccache and buildenv caches persist under
+`${XDG_CACHE_HOME:-$HOME/.cache}/mixxx-appimage`, so repeated builds only
+recompile what changed. Builds use `build-appimage/` below the checkout;
+`--build-dir` selects the host directory mounted at `/build` in the container.
+On GitHub Actions each stage is wrapped in a log group.
+
+The build is native by default. `--arch` selects another target
+architecture (`x86_64`, `aarch64` or `arm64`); the container then runs under
+qemu, which needs binfmt support on the host and is much slower. Cross builds
+use `build-appimage-<arch>/` by default, and the buildenv, CMake and compiler
+follow the target architecture.
+
+The first build downloads the buildenv archive of about 1.3GB and, with
+`DOWNLOAD_MANUAL`, the manual PDF; appimagetool fetches the AppImage runtime
+when packaging. It therefore needs network access, about 10 to 20GB of free
+space for the build directory and the caches, and `--proxy` when the downloads
+need a proxy.
+
+An existing buildenv is reused instead of downloaded. Point `--buildenv-dir`
+at a directory outside the checkout that contains the extracted buildenv, or
+leave it out to use the cache above; `source tools/appimage_buildenv.sh setup`
+also defaults to that cache. A buildenv inside the checkout is refused,
+because Qt's QML import scan would pull the static FFmpeg media plugin into the
+link line; move an existing `./buildenv` out and point `--buildenv-dir` at it.
+The expected buildenv name comes from `tools/appimage_buildenv.sh`; the usual
+`BUILDENV_*` environment overrides select another version.
+
+Build AppImages with this script instead of configuring a build on the host.
+A native build uses whatever tools the host provides, for example
+appstream-util instead of appstreamcli for the AppStream metadata, and can
+fail in ways that do not happen in CI.

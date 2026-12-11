@@ -413,7 +413,10 @@ endif()
 # Set a default build type if none was specified
 # See https://blog.kitware.com/cmake-and-the-default-build-type/ for details.
 set(default_build_type "RelWithDebInfo")
-if(EXISTS "${CMAKE_SOURCE_DIR}/.git" AND NOT WIN32)
+if(MIXXX_APPIMAGE OR CPACK_GENERATOR MATCHES "AppImage")
+  # The AppImage is a release artifact; keep RelWithDebInfo even in a git
+  # checkout, where the default below would be Debug.
+elseif(EXISTS "${CMAKE_SOURCE_DIR}/.git" AND NOT WIN32)
   # On Windows, Debug builds are linked to unoptimized libs
   # generating unusable slow Mixxx builds.
   set(default_build_type "Debug")
@@ -469,6 +472,32 @@ endif()
 # explicitly with -DMOLD_SUPPORT=ON.
 if(MIXXX_APPIMAGE OR CPACK_GENERATOR MATCHES "AppImage")
   set(MOLD_SUPPORT OFF CACHE BOOL "Use 'mold' for linking")
+endif()
+
+# AppImage build defaults. The AppImage is a release artifact; configuring with
+# -DMIXXX_APPIMAGE=ON (or -DCPACK_GENERATOR=AppImage) is enough, without a
+# separate preset or settings file. The feature switches can still be
+# overridden.
+if(MIXXX_APPIMAGE OR CPACK_GENERATOR MATCHES "AppImage")
+  set(QML ON CACHE BOOL "Build with QML")
+  set(DOWNLOAD_MANUAL ON CACHE BOOL "Download Manual PDF from Mixxx website")
+  set(WARNINGS_FATAL ON CACHE BOOL "Fail if compiler generates a warning")
+  set(
+    INSTALL_USER_UDEV_RULES
+    OFF
+    CACHE BOOL
+    "Install user udev rule file for USB HID and Bulk controllers"
+  )
+  # The AppImage is an AppDir under /usr; the packaging expects this layout.
+  set(CMAKE_INSTALL_PREFIX /usr CACHE PATH "Install path prefix" FORCE)
+  set(CMAKE_INSTALL_LIBDIR lib CACHE STRING "Directory for libraries" FORCE)
+  # RelWithDebInfo adds -g by default. CPack strips the packaged files, so the
+  # debug info only grows the build directory and the compiler cache.
+  set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O2 -DNDEBUG")
+  # A bundled shared library may reference a symbol that the host's system
+  # libraries do not provide at link time; the AppImage ships its own copy,
+  # which satisfies the reference at runtime.
+  string(APPEND CMAKE_EXE_LINKER_FLAGS " -Wl,--allow-shlib-undefined")
 endif()
 
 # Because of multiple concurrent definition of symbols caused by the rendergraph
@@ -1135,6 +1164,26 @@ else()
     endif()
     set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_EXECUTABLE}")
     set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_EXECUTABLE}")
+    # The AppImage build script sequences these around the build; they stay
+    # usable for any build and IDE users.
+    add_custom_target(
+      ccache-zero-stats
+      COMMAND "${CCACHE_EXECUTABLE}" --zero-stats
+      COMMENT "ccache zero statistics"
+      VERBATIM
+    )
+    add_custom_target(
+      ccache-stats
+      COMMAND "${CCACHE_EXECUTABLE}" --show-stats
+      COMMENT "ccache statistics"
+      VERBATIM
+    )
+    add_custom_target(
+      ccache-cleanup
+      COMMAND "${CCACHE_EXECUTABLE}" --cleanup
+      COMMENT "ccache cleanup"
+      VERBATIM
+    )
   endif()
   message(STATUS "Support for ccache: ${CCACHE_SUPPORT}")
 endif()
