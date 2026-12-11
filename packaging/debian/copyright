@@ -1,11 +1,13 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Mixxx
-Upstream-Contact: Daniel Schürmann <daschuer@mixxx.org>
+Upstream-Contact: press@mixxx.org
 Source: https://github.com/mixxxdj/mixxx.git
+License: GPL-3
+Comment: "Mixxx" is a registered trademark of Mixxx e.V.
 
 Files: *
 Copyright: 2001-2026 Mixxx development team
-License: GPL-2+
+License: GPL-2+ with App-Store exception
 
 Files: lib/apple/*
 Copyright: 2014 Apple Inc.
