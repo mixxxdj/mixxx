@@ -62,6 +62,11 @@ Files: lib/rekordbox-metadata/*
 Copyright: 2024-2025 Mixxx development team
 License: GPL-2+
 
+Files: lib/replaygain/*
+Copyright: 2001 David Robinson and Glen Sawyer
+ 2012 Vittorio Calao and RJ Ryan
+License: LGPL-2.1+
+
 License: GPL-2+
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
