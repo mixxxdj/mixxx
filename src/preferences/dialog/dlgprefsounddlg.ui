@@ -68,6 +68,13 @@
         <item>
           <widget class="QComboBox" name="audioBufferComboBox"/>
         </item>
+        <item>
+          <widget class="QCheckBox" name="showSubMsBuffersCheckBox">
+            <property name="text">
+              <string>Show extended sample rates and sub-1 ms buffer sizes</string>
+            </property>
+          </widget>
+        </item>
       </layout>
      </item>
      <item row="3" column="0">
