@@ -36,6 +36,13 @@ class BroadcastProfile : public QObject {
     // static so they're accessible for BroadcastProfileTest
     static bool validPassword(const QString& password);
     static QString stripForbiddenChars(const QString& str);
+    /// True for the keys Mixxx already sends from dedicated fields
+    /// (stream name, website, description, genre and public stream).
+    static bool reservedStreamExtraMetadataKey(const QString& key);
+    /// True if the key can be sent as custom stream metadata: libshout only
+    /// accepts lowercase ASCII letters and digits, and reserved keys would
+    /// override the dedicated fields.
+    static bool validStreamExtraMetadataKey(const QString& key);
     static QString removeControlCharacters(
             const QString& str,
             const QString& fieldName,
@@ -119,7 +126,12 @@ class BroadcastProfile : public QObject {
     QString getStreamWebsite() const;
     void setStreamWebsite(const QString& value);
 
+    /// Custom key/value pairs sent to the server along with the stream
+    /// name, website etc. (Icecast: 'ice-<key>' headers).
     QMap<QString, QString> getStreamExtraMetadata() const;
+    /// Keys are trimmed and lowercased, values trimmed and stripped of
+    /// control characters. Entries with an invalid key or an empty value
+    /// are dropped.
     void setStreamExtraMetadata(const QMap<QString, QString>& metadata);
 
     bool getEnableMetadata() const;

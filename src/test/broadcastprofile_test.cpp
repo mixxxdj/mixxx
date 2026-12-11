@@ -1,12 +1,14 @@
 #ifdef __BROADCAST__
 
+#include "preferences/broadcastprofile.h"
+
 #include <QFile>
+#include <QMap>
 #include <QString>
 
-#include "test/mixxxtest.h"
-#include "preferences/broadcastprofile.h"
 #include "broadcast/defs_broadcast.h"
 #include "defs_urls.h"
+#include "test/mixxxtest.h"
 
 namespace {
 
@@ -64,7 +66,7 @@ TEST(BroadcastProfileTest, SaveAndLoadXML) {
     BroadcastProfile profile("Broadcast Profile test");
     profile.setStreamName(streamName);
     QMap<QString, QString> extraMeta;
-    extraMeta.insert(QStringLiteral("irc"), QStringLiteral("irc.freenode.net"));
+    extraMeta.insert(QStringLiteral("irc"), QStringLiteral("irc.libera.chat #mixxx"));
     extraMeta.insert(QStringLiteral("spotify"), QStringLiteral("spoti.fi/myuser"));
     profile.setStreamExtraMetadata(extraMeta);
 
@@ -242,6 +244,103 @@ TEST(BroadcastProfileTest, DefaultValues) {
     ASSERT_FALSE(profile.getStreamDesc().isEmpty());
     ASSERT_FALSE(profile.getStreamGenre().isEmpty());
     ASSERT_FALSE(profile.getMetadataFormat().isEmpty());
+    ASSERT_TRUE(profile.getStreamExtraMetadata().isEmpty());
+}
+
+TEST(BroadcastProfileTest, StreamExtraMetadataKeys) {
+    EXPECT_TRUE(BroadcastProfile::validStreamExtraMetadataKey(QStringLiteral("irc")));
+    EXPECT_TRUE(BroadcastProfile::validStreamExtraMetadataKey(QStringLiteral("mastodon2")));
+
+    // libshout only accepts lowercase ASCII letters and digits
+    EXPECT_FALSE(BroadcastProfile::validStreamExtraMetadataKey(QString()));
+    EXPECT_FALSE(BroadcastProfile::validStreamExtraMetadataKey(QStringLiteral("Irc")));
+    EXPECT_FALSE(BroadcastProfile::validStreamExtraMetadataKey(QStringLiteral("my-key")));
+    EXPECT_FALSE(BroadcastProfile::validStreamExtraMetadataKey(QStringLiteral("my key")));
+    EXPECT_FALSE(BroadcastProfile::validStreamExtraMetadataKey(QStringLiteral("\u00fcber")));
+
+    // Keys that are set from the dedicated fields
+    const QStringList reservedKeys = {QStringLiteral("name"),
+            QStringLiteral("url"),
+            QStringLiteral("genre"),
+            QStringLiteral("description"),
+            QStringLiteral("public")};
+    for (const auto& key : reservedKeys) {
+        EXPECT_TRUE(BroadcastProfile::reservedStreamExtraMetadataKey(key)) << key.toStdString();
+        EXPECT_FALSE(BroadcastProfile::validStreamExtraMetadataKey(key)) << key.toStdString();
+    }
+    EXPECT_FALSE(BroadcastProfile::reservedStreamExtraMetadataKey(QStringLiteral("irc")));
+}
+
+TEST(BroadcastProfileTest, SetStreamExtraMetadataSanitizes) {
+    QMap<QString, QString> metadata;
+    metadata.insert(QStringLiteral(" IRC "), QStringLiteral(" irc.libera.chat #mixxx "));
+    metadata.insert(QStringLiteral("discord"), QStringLiteral("invite\r\n"));
+    metadata.insert(QStringLiteral("empty"), QStringLiteral("   "));
+    metadata.insert(QStringLiteral("my-key"), QStringLiteral("invalid key"));
+    metadata.insert(QStringLiteral("name"), QStringLiteral("reserved key"));
+
+    BroadcastProfile profile(QStringLiteral("Sanitize custom metadata test"));
+    profile.setStreamExtraMetadata(metadata);
+
+    QMap<QString, QString> expected;
+    expected.insert(QStringLiteral("irc"), QStringLiteral("irc.libera.chat #mixxx"));
+    expected.insert(QStringLiteral("discord"), QStringLiteral("invite"));
+    EXPECT_EQ(profile.getStreamExtraMetadata(), expected);
+}
+
+TEST(BroadcastProfileTest, LoadLegacyStreamMetadata) {
+    // Previous versions saved IRC, AIM and ICQ in dedicated elements.
+    // Take a profile saved by this version and add these elements, plus an
+    // 'irc' custom metadata entry that takes precedence over the legacy field.
+    BroadcastProfile profile(QStringLiteral("Legacy metadata test"));
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    const QString filename = tempDir.filePath(QStringLiteral("legacy.bcp.xml"));
+    ASSERT_TRUE(profile.save(filename));
+
+    const auto readFile = [](const QString& filename) {
+        QFile file(filename);
+        if (!file.open(QIODevice::ReadOnly)) {
+            return QString();
+        }
+        return QString::fromUtf8(file.readAll());
+    };
+    QString xml = readFile(filename);
+    ASSERT_TRUE(xml.contains(QStringLiteral("</BroadcastProfile>")));
+    xml.replace(QStringLiteral("</BroadcastProfile>"),
+            QStringLiteral("<StreamIRC>#oldchannel</StreamIRC>"
+                           "<StreamAIM> myaimname </StreamAIM>"
+                           "<StreamICQ>123456</StreamICQ>"
+                           "<StreamExtraMetadata>"
+                           "<Entry key=\"irc\">#mixxx</Entry>"
+                           "</StreamExtraMetadata>"
+                           "</BroadcastProfile>"));
+    {
+        QFile file(filename);
+        ASSERT_TRUE(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write(xml.toUtf8());
+    }
+
+    BroadcastProfilePtr pLoadedProfile = BroadcastProfile::loadFromFile(filename);
+    ASSERT_NE(pLoadedProfile, nullptr);
+    QMap<QString, QString> expected;
+    expected.insert(QStringLiteral("irc"), QStringLiteral("#mixxx"));
+    expected.insert(QStringLiteral("aim"), QStringLiteral("myaimname"));
+    expected.insert(QStringLiteral("icq"), QStringLiteral("123456"));
+    EXPECT_EQ(pLoadedProfile->getStreamExtraMetadata(), expected);
+
+    // Loading alone doesn't rewrite the file
+    EXPECT_EQ(readFile(filename), xml);
+
+    // Saving drops the legacy elements
+    ASSERT_TRUE(pLoadedProfile->save(filename));
+    const QString savedXml = readFile(filename);
+    EXPECT_FALSE(savedXml.contains(QStringLiteral("StreamIRC")));
+    EXPECT_FALSE(savedXml.contains(QStringLiteral("StreamAIM")));
+    EXPECT_FALSE(savedXml.contains(QStringLiteral("StreamICQ")));
+    BroadcastProfilePtr pReloadedProfile = BroadcastProfile::loadFromFile(filename);
+    ASSERT_NE(pReloadedProfile, nullptr);
+    EXPECT_EQ(pReloadedProfile->getStreamExtraMetadata(), expected);
 }
 
 } // namespace

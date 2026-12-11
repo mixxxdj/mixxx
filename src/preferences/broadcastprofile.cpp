@@ -6,11 +6,12 @@
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
-#include <QMap>
 #include <QRegularExpression>
 #include <QString>
 #include <QStringList>
 #include <QTextStream>
+#include <array>
+#include <utility>
 
 #ifdef __QTKEYCHAIN__
 #include <qt6keychain/keychain.h>
@@ -59,6 +60,16 @@ constexpr const char* kStreamPublic = "StreamPublic";
 constexpr const char* kStreamWebsite = "StreamWebsite";
 constexpr const char* kStreamExtraMetadata = "StreamExtraMetadata";
 constexpr const char* kStreamExtraMetadataEntry = "Entry";
+constexpr const char* kStreamExtraMetadataKeyAttribute = "key";
+
+// Elements of the former dedicated IRC, AIM and ICQ fields. Their values are
+// migrated to custom metadata with the key libshout used for them, so the
+// server keeps receiving exactly the same metadata.
+constexpr std::array<std::pair<const char*, const char*>, 3> kLegacyStreamExtraMetadata = {{
+        {"StreamIRC", "irc"},
+        {"StreamAIM", "aim"},
+        {"StreamICQ", "icq"},
+}};
 
 #ifdef __QTKEYCHAIN__
 constexpr const char* kKeychainPrefix = "Mixxx - ";
@@ -93,7 +104,43 @@ const QRegularExpression kForbiddenChars =
 const QRegularExpression kControlChars =
         QRegularExpression(QStringLiteral("[\\x00-\\x1F\\x7F]"));
 
+// libshout only accepts metadata keys made of lowercase ASCII letters and digits
+const QRegularExpression kStreamExtraMetadataKeyRegex =
+        QRegularExpression(QStringLiteral("^[a-z0-9]+$"));
+
 const mixxx::Logger kLogger("BroadcastProfile");
+
+/// Normalizes custom stream metadata, see BroadcastProfile::setStreamExtraMetadata().
+/// Sets *pFixed if anything had to be changed or removed.
+QMap<QString, QString> sanitizeStreamExtraMetadata(
+        const QMap<QString, QString>& metadata,
+        bool* pFixed = nullptr) {
+    QMap<QString, QString> sanitized;
+    bool fixed = false;
+    for (auto it = metadata.constBegin(); it != metadata.constEnd(); ++it) {
+        const QString key = it.key().trimmed().toLower();
+        const QString value = BroadcastProfile::removeControlCharacters(
+                it.value(), QStringLiteral("custom metadata '%1'").arg(key))
+                                      .trimmed();
+        if (!BroadcastProfile::validStreamExtraMetadataKey(key)) {
+            kLogger.warning() << "Ignoring custom metadata with invalid key" << it.key();
+            fixed = true;
+            continue;
+        }
+        if (value.isEmpty()) {
+            fixed = true;
+            continue;
+        }
+        if (key != it.key() || value != it.value()) {
+            fixed = true;
+        }
+        sanitized.insert(key, value);
+    }
+    if (fixed && pFixed) {
+        *pFixed = true;
+    }
+    return sanitized;
+}
 } // anonymous namespace
 
 BroadcastProfile::BroadcastProfile(const QString& profileName,
@@ -123,6 +170,24 @@ bool BroadcastProfile::validPassword(const QString& input) {
 QString BroadcastProfile::stripForbiddenChars(const QString& str) {
     QString sourceText(str);
     return sourceText.replace(kForbiddenChars, " ");
+}
+
+// static
+bool BroadcastProfile::reservedStreamExtraMetadataKey(const QString& key) {
+    // SHOUT_META_NAME, SHOUT_META_URL, SHOUT_META_GENRE and
+    // SHOUT_META_DESCRIPTION are set by ShoutConnection, and libshout sends
+    // 'public' from shout_set_public().
+    return key == QLatin1String("name") ||
+            key == QLatin1String("url") ||
+            key == QLatin1String("genre") ||
+            key == QLatin1String("description") ||
+            key == QLatin1String("public");
+}
+
+// static
+bool BroadcastProfile::validStreamExtraMetadataKey(const QString& key) {
+    return kStreamExtraMetadataKeyRegex.match(key).hasMatch() &&
+            !reservedStreamExtraMetadataKey(key);
 }
 
 QString BroadcastProfile::removeControlCharacters(
@@ -254,6 +319,7 @@ void BroadcastProfile::copyValuesTo(BroadcastProfilePtr other) {
     other->setStreamPublic(this->getStreamPublic());
     other->setStreamWebsite(this->getStreamWebsite());
     other->setStreamExtraMetadata(this->getStreamExtraMetadata());
+
     other->setEnableMetadata(this->getEnableMetadata());
     other->setMetadataCharset(this->getMetadataCharset());
     other->setCustomArtist(this->getCustomArtist());
@@ -372,31 +438,31 @@ bool BroadcastProfile::loadValues(const QString& filename) {
     m_streamPublic = (bool)XmlParse::selectNodeInt(doc, kStreamPublic);
     m_streamWebsite = selectCleanNodeString(doc, kStreamWebsite, &fixedStrings);
 
-    // Load extra metadata key/value pairs
-    m_streamExtraMetadata.clear();
-
-    // Migrate legacy StreamIRC field if present
-    QString legacyIrc = selectCleanNodeString(doc, QStringLiteral("StreamIRC"), &fixedStrings);
-    if (!legacyIrc.isEmpty()) {
-        m_streamExtraMetadata.insert(QStringLiteral("irc"), legacyIrc);
-        // By changing it, we mark the document as needing a save to update the schema
-        fixedStrings = true;
-    }
-    QDomElement extraMetaElem = XmlParse::selectNode(doc, kStreamExtraMetadata).toElement();
-    if (!extraMetaElem.isNull()) {
-        QDomNodeList entries = extraMetaElem.elementsByTagName(
-                QString::fromLatin1(kStreamExtraMetadataEntry));
-        for (int i = 0; i < entries.count(); i++) {
-            QDomElement entry = entries.at(i).toElement();
-            if (!entry.isNull()) {
-                QString key = entry.attribute(QStringLiteral("key"));
-                QString value = removeControlCharacters(entry.text(), key, &fixedStrings);
-                if (!key.isEmpty()) {
-                    m_streamExtraMetadata.insert(key, value);
-                }
-            }
+    // Migrating the legacy elements doesn't set fixedStrings (unless they
+    // contain control characters, as before): the file is converted with
+    // the next save anyway, and until then older Mixxx versions can still
+    // read it.
+    QMap<QString, QString> legacyMetadata;
+    for (const auto& [elementName, key] : kLegacyStreamExtraMetadata) {
+        const QString value = selectCleanNodeString(doc, elementName, &fixedStrings);
+        if (!value.isEmpty()) {
+            legacyMetadata.insert(key, value);
         }
     }
+    QMap<QString, QString> extraMetadata;
+    const QDomElement extraMetadataElement =
+            doc.firstChildElement(kStreamExtraMetadata);
+    for (QDomElement entry = extraMetadataElement.firstChildElement(
+                 kStreamExtraMetadataEntry);
+            !entry.isNull();
+            entry = entry.nextSiblingElement(kStreamExtraMetadataEntry)) {
+        extraMetadata.insert(entry.attribute(kStreamExtraMetadataKeyAttribute),
+                entry.text());
+    }
+    m_streamExtraMetadata = sanitizeStreamExtraMetadata(legacyMetadata);
+    // Entries in the new format take precedence
+    m_streamExtraMetadata.insert(
+            sanitizeStreamExtraMetadata(extraMetadata, &fixedStrings));
 
     m_format = selectCleanNodeString(doc, kFormat, &fixedStrings);
     if (m_format == BROADCAST_FORMAT_OV_LEGACY) {
@@ -474,20 +540,17 @@ bool BroadcastProfile::save(const QString& filename) {
                          QString::number((int)m_streamPublic));
     XmlParse::addElement(doc, docRoot, kStreamWebsite, m_streamWebsite);
 
-    // Save extra metadata key/value pairs
     if (!m_streamExtraMetadata.isEmpty()) {
-        QDomElement extraMetaElem = doc.createElement(
-                QString::fromLatin1(kStreamExtraMetadata));
+        QDomElement extraMetadataElement = doc.createElement(kStreamExtraMetadata);
         for (auto it = m_streamExtraMetadata.constBegin();
                 it != m_streamExtraMetadata.constEnd();
                 ++it) {
-            QDomElement entry = doc.createElement(
-                    QString::fromLatin1(kStreamExtraMetadataEntry));
-            entry.setAttribute(QStringLiteral("key"), it.key());
+            QDomElement entry = doc.createElement(kStreamExtraMetadataEntry);
+            entry.setAttribute(kStreamExtraMetadataKeyAttribute, it.key());
             entry.appendChild(doc.createTextNode(it.value()));
-            extraMetaElem.appendChild(entry);
+            extraMetadataElement.appendChild(entry);
         }
-        docRoot.appendChild(extraMetaElem);
+        docRoot.appendChild(extraMetadataElement);
     }
 
     XmlParse::addElement(doc, docRoot, kFormat, m_format);
@@ -799,7 +862,7 @@ QMap<QString, QString> BroadcastProfile::getStreamExtraMetadata() const {
 }
 
 void BroadcastProfile::setStreamExtraMetadata(const QMap<QString, QString>& metadata) {
-    m_streamExtraMetadata = metadata;
+    m_streamExtraMetadata = sanitizeStreamExtraMetadata(metadata);
 }
 
 QString BroadcastProfile::getFormat() const {
