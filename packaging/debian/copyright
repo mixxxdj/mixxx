@@ -77,6 +77,11 @@ Copyright: 2020 Erik Rigtorp <erik@rigtorp.se>
  2020-2022 Mixxx development team
 License: Expat
 
+Files: lib/xwax/*
+Copyright: 2021 Mark Hills <mark@xwax.org>
+ 2017-2026 Mixxx development team
+License: GPL-3
+
 License: GPL-2+
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
@@ -93,6 +98,22 @@ License: GPL-2+
 Comment:
  On Debian systems, the full text of the GNU General Public License
  can be found in `/usr/share/common-licenses/GPL-2'.
+
+License: GPL-3
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, version 3 of the License.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+Comment:
+ On Debian systems, the full text of the GNU General Public
+ License version 3 can be found in `/usr/share/common-licenses/GPL-3'.
 
 License: GPL-3+
  This program is free software: you can redistribute it and/or modify
