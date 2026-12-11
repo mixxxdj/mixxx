@@ -31,14 +31,14 @@ VinylControl::VinylControl(UserSettingsPointer pConfig, const QString& group)
     m_pRateRatio = new ControlProxy(group, "rate_ratio", this);
     playButton = new ControlProxy(group, "play", this);
     duration = new ControlProxy(group, "duration", this);
-    mode = new ControlProxy(group, "vinylcontrol_mode", this);
+    m_pMode = new ControlProxy(group, "vinylcontrol_mode", this);
     enabled = new ControlProxy(group, "vinylcontrol_enabled", this);
     wantenabled = new ControlProxy(
             group, "vinylcontrol_wantenabled", this);
     cueing = new ControlProxy(group, "vinylcontrol_cueing", this);
     scratching = new ControlProxy(group, "vinylcontrol_scratching", this);
     vinylStatus = new ControlProxy(group, "vinylcontrol_status", this);
-    loopEnabled = new ControlProxy(group, "loop_enabled", this);
+    m_pLoopEnabled = new ControlProxy(group, "loop_enabled", this);
     signalenabled = new ControlProxy(
             group, "vinylcontrol_signal_enabled", this);
     reverseButton = new ControlProxy(group, "reverse", this);
