@@ -58,8 +58,9 @@ std::vector<double> analyze(const std::vector<CSAMPLE>& samples, int sampleRate)
 
     analyzer.finalize();
 
+    const QVector<mixxx::audio::FramePos> framePositions = analyzer.getBeats();
     std::vector<double> beats;
-    for (const auto& beat : analyzer.getBeats()) {
+    for (const auto& beat : framePositions) {
         beats.push_back(beat.value());
     }
 
