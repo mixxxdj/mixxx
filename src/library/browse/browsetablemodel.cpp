@@ -5,6 +5,7 @@
 #include <QStringList>
 #include <QUrl>
 
+#include "library/basetracktablemodel.h"
 #include "library/browse/browsetablemodel.h"
 #include "library/browse/browsethread.h"
 #include "library/tabledelegates/previewbuttondelegate.h"
@@ -499,6 +500,15 @@ bool BrowseTableModel::setData(
     pItem->setText(value.toString());
     pItem->setToolTip(pItem->text());
     return true;
+}
+
+QVariant BrowseTableModel::data(
+        const QModelIndex& index,
+        int role) const {
+    if (role == Qt::ForegroundRole && BaseTrackTableModel::dimColumns().contains(index.column()) ) {
+        return QVariant::fromValue(BaseTrackTableModel::playedTrackColor());
+    }
+    return QStandardItemModel::data(index, role);
 }
 
 void BrowseTableModel::trackChanged(

@@ -87,6 +87,9 @@ class BrowseTableModel final : public QStandardItemModel, public virtual TrackMo
     bool isColumnHiddenByDefault(int column) override;
     const QList<int>& searchColumns() const override;
     Qt::ItemFlags flags(const QModelIndex &index) const override;
+    QVariant data(
+            const QModelIndex& index,
+            int role = Qt::DisplayRole) const override;
     bool setData(const QModelIndex& index, const QVariant& value, int role=Qt::EditRole) override;
     QAbstractItemDelegate* delegateForColumn(const int i, QObject* pParent) override;
     bool isColumnSortable(int column) const override;
