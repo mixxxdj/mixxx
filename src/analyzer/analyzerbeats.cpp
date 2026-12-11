@@ -263,6 +263,7 @@ void AnalyzerBeats::storeResults(TrackPointer pTrack) {
         QVector<mixxx::audio::FramePos> beats = m_pPlugin->getBeats();
         QHash<QString, QString> extraVersionInfo = getExtraVersionInfo(
                 m_pluginId, m_bPreferencesFastAnalysis, m_bPreferencesFixedTempo);
+
         const auto constantGrid = m_pPlugin->getConstantBeatGrid();
         if (m_bPreferencesFixedTempo && constantGrid) {
             pBeats = mixxx::Beats::fromConstTempo(m_sampleRate,
@@ -276,6 +277,7 @@ void AnalyzerBeats::storeResults(TrackPointer pTrack) {
                     m_bPreferencesFixedTempo,
                     m_sampleRate);
         }
+
         qDebug() << "AnalyzerBeats plugin detected" << beats.size()
                  << "beats. Predominant BPM:"
                  << (pBeats ? pBeats->getBpmInRange(

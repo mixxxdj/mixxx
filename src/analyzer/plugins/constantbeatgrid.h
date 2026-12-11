@@ -18,6 +18,7 @@ struct ConstantBeatGrid {
     double beatLengthFrames(mixxx::audio::SampleRate sampleRate) const {
         return 60.0 * sampleRate / bpm.value();
     }
+
     // The grid with its beats half way between the beats of this one.
     ConstantBeatGrid movedByHalfBeat(mixxx::audio::SampleRate sampleRate) const;
 };
@@ -29,6 +30,7 @@ struct ConstantBeatGrid {
 constexpr int kQmOnsetBands = 8;
 constexpr double kQmOnsetBandEdgesHz[kQmOnsetBands] = {
         0, 60, 120, 250, 500, 1000, 2500, 6000};
+
 // refineConstantBeatGrid() uses the first bands, 0-250 Hz.
 constexpr int kConstantBeatGridLowBands = 3;
 static_assert(kQmOnsetBandEdgesHz[kConstantBeatGridLowBands] == 250);

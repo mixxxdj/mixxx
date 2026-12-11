@@ -43,6 +43,7 @@ inline double foldKernelSmoothed(const double* pBins, int count, int bin) {
     for (int k = -kHalfKernel; k <= kHalfKernel; ++k) {
         smoothed += kFoldKernel[k + kHalfKernel] * pBins[wrapIndex(bin + k, count)];
     }
+
     return smoothed;
 }
 
@@ -50,9 +51,11 @@ inline double median(std::vector<double> values) {
     DEBUG_ASSERT(!values.empty());
     const auto middle = values.begin() + values.size() / 2;
     std::nth_element(values.begin(), middle, values.end());
+
     if (values.size() % 2 == 1) {
         return *middle;
     }
+
     return (*std::max_element(values.begin(), middle) + *middle) / 2;
 }
 

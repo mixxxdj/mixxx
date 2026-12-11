@@ -76,6 +76,7 @@ bool AnalyzerQueenMaryBeats::initialize(mixxx::audio::SampleRate sampleRate) {
                 // TODO(rryan) reserve?
                 m_detectionResults.push_back(
                         m_pDetectionFunction->processTimeDomain(pWindow));
+
                 const double* pMagnitude = m_pDetectionFunction->getSpectrumMagnitude();
                 for (int band = 0; band < kQmOnsetBands; ++band) {
                     m_bandMagnitudes.push_back(static_cast<float>(
@@ -83,6 +84,7 @@ bool AnalyzerQueenMaryBeats::initialize(mixxx::audio::SampleRate sampleRate) {
                                     pMagnitude + m_bandBins[band + 1],
                                     0.0)));
                 }
+
                 return true;
             });
     return true;
@@ -116,6 +118,7 @@ bool AnalyzerQueenMaryBeats::finalize() {
     for (std::size_t i = 2; i < nonZeroCount; ++i) {
         df.push_back(m_detectionResults.at(i));
     }
+
     // The band magnitudes of the same frames.
     const std::vector<float> bands(
             m_bandMagnitudes.begin() + (nonZeroCount - df.size()) * kQmOnsetBands,

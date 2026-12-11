@@ -48,6 +48,7 @@ constexpr double kRoundingMaxDriftSecs = 0.025;
 // Tracker beat intervals within this relative error of a period count as
 // following that period, see octaveFollowedLongest().
 constexpr double kOctaveMaxIntervalError = 0.06;
+
 // Tracker beats further than this from the grid are ignored for the phase.
 constexpr double kMaxSecsPhaseError = 0.025;
 
@@ -57,6 +58,7 @@ constexpr double kMaxSecsPhaseError = 0.025;
 // in the detection function. The tracker's phase wins a close decision.
 constexpr double kLowBandWeight = 0.15;
 constexpr double kTrackerPhaseBias = 0.1;
+
 // Below this tempo a beat often spans a kick and a snare of a twice as fast
 // pulse (half-time drum and bass at 85-88 BPM): the detection function peaks
 // at the snare on the half beat, while the low bands follow the kicks.
@@ -69,6 +71,7 @@ constexpr double kHalfTimeLowBandWeight = 0.5;
 // tracker beats are whole frames (11.6 ms).
 constexpr int kAlignSmoothBins = 2;
 constexpr double kMaxAlignFrames = 5;
+
 // The aligned beats are on average 2 ms earlier than reference beat grids;
 // the grid is moved by that much.
 constexpr double kBeatDelaySecs = 0.002;
@@ -93,43 +96,54 @@ class FoldSharpness {
         for (int j = count; j < kFoldBatch; ++j) {
             periods[j] = periods[count - 1];
         }
+
         std::array<int, kFoldBatch> numBins;
         FoldPeriods binsPerFrame;
         std::array<double*, kFoldBatch> bins;
+
         for (int j = 0; j < kFoldBatch; ++j) {
             numBins[j] = static_cast<int>(std::lround(periods[j] * kBinsPerFrame));
             binsPerFrame[j] = numBins[j] / periods[j];
+
             // One extra bin takes the interpolation weight past the last bin;
             // it is added to the first bin after the loop, so the loop needs
             // no modulo.
             m_histograms[j].assign(numBins[j] + 1, 0.0);
             bins[j] = m_histograms[j].data();
         }
+
         FoldPeriods phases{}; // frame index modulo period
         double sum = 0;
+
         for (const double onset : m_onsets) {
             for (int j = 0; j < kFoldBatch; ++j) {
                 // The phase is never negative, so truncation is the floor.
                 const double bin = phases[j] * binsPerFrame[j];
                 int bin0 = static_cast<int>(bin);
                 const double weight1 = bin - bin0;
+
                 if (bin0 >= numBins[j]) {
                     bin0 -= numBins[j];
                 }
+
                 bins[j][bin0] += onset * (1 - weight1);
                 bins[j][bin0 + 1] += onset * weight1;
                 phases[j] += 1;
+
                 if (phases[j] >= periods[j]) {
                     phases[j] -= periods[j];
                 }
             }
+
             sum += onset;
         }
+
         FoldPeriods sharpness;
         for (int j = 0; j < kFoldBatch; ++j) {
             bins[j][0] += bins[j][numBins[j]];
             sharpness[j] = peakToMean(bins[j], numBins[j], sum);
         }
+
         return sharpness;
     }
 
@@ -139,6 +153,7 @@ class FoldSharpness {
         for (int i = 0; i < numBins; ++i) {
             peak = std::max(peak, foldKernelSmoothed(pBins, numBins, i));
         }
+
         const double mean = kFoldKernelSum * sum / numBins;
         return peak / (mean + 1e-12);
     }
@@ -154,12 +169,15 @@ double findSharpestPeriod(FoldSharpness& foldSharpness,
         double* pSharpness) {
     double bestPeriod = centerPeriod;
     double bestSharpness = -1;
+
     for (int i = 0; i < steps; i += kFoldBatch) {
         const int count = std::min(kFoldBatch, steps - i);
         FoldPeriods periods{};
+
         for (int j = 0; j < count; ++j) {
             periods[j] = centerPeriod * (1 - range + 2 * range * (i + j) / (steps - 1));
         }
+
         const FoldPeriods sharpness = foldSharpness(periods, count);
         for (int j = 0; j < count; ++j) {
             if (sharpness[j] > bestSharpness) {
@@ -168,6 +186,7 @@ double findSharpestPeriod(FoldSharpness& foldSharpness,
             }
         }
     }
+
     *pSharpness = bestSharpness;
     return bestPeriod;
 }
@@ -186,17 +205,22 @@ double octaveFollowedLongest(const std::vector<double>& beats, double period) {
                 time += interval;
             }
         }
+
         return time;
     };
+
     const double timeAtPeriod = timeAt(period);
     const double timeAtHalf = timeAt(period / 2);
     const double timeAtDouble = timeAt(period * 2);
+
     if (timeAtHalf > timeAtPeriod && timeAtHalf >= timeAtDouble) {
         return period / 2;
     }
+
     if (timeAtDouble > timeAtPeriod) {
         return period * 2;
     }
+
     return period;
 }
 
@@ -205,14 +229,17 @@ double meanAtBeats(const std::vector<double>& x, double phase, double period) {
     const int size = static_cast<int>(x.size());
     double sum = 0;
     int count = 0;
+
     for (double t = phase; t < size; t += period) {
         const int i = static_cast<int>(std::lround(t));
         if (i < 1 || i >= size - 1) {
             continue;
         }
+
         sum += std::max({x[i - 1], x[i], x[i + 1]});
         ++count;
     }
+
     return count > 0 ? sum / count : 0;
 }
 
@@ -230,6 +257,7 @@ std::vector<double> foldMean(const std::vector<double>& x, double period, int bi
     if (count <= 0) {
         return histogram;
     }
+
     const double binFrames = period / binCount;
     for (long k = 0; k < count; ++k) {
         for (int bin = 0; bin < binCount; ++bin) {
@@ -239,9 +267,11 @@ std::vector<double> foldMean(const std::vector<double>& x, double period, int bi
             histogram[bin] += x[i] * (1 - fraction) + x[i + 1] * fraction;
         }
     }
+
     for (double& value : histogram) {
         value /= static_cast<double>(count);
     }
+
     return histogram;
 }
 
@@ -250,16 +280,19 @@ double correctDottedPeriod(const std::vector<double>& onsets, double period) {
     FoldSharpness foldSharpness(onsets);
     double sharpness;
     findSharpestPeriod(foldSharpness, period, kCoarseRange, kCoarseSteps, &sharpness);
+
     double dottedSharpness;
     const double dottedPeriod = findSharpestPeriod(foldSharpness,
             period * 2 / 3,
             kCoarseRange,
             kCoarseSteps,
             &dottedSharpness);
+
     if (sharpness >= kDottedMinSharpness &&
             dottedSharpness >= kDottedMinSharpnessRatio * sharpness) {
         return dottedPeriod;
     }
+
     return period;
 }
 
@@ -277,9 +310,11 @@ double trackerPhase(
     for (const double beat : beats) {
         offsets.push_back(wrapCentered(beat - beats.front(), halfPeriod));
     }
+
     double phase = wrap(beats.front() + median(offsets), period);
     double offsetSum = 0;
     int offsetCount = 0;
+
     for (const double beat : beats) {
         const double offset = wrapCentered(beat - phase, halfPeriod);
         if (std::abs(offset) < maxPhaseErrorFrames) {
@@ -287,9 +322,11 @@ double trackerPhase(
             ++offsetCount;
         }
     }
+
     if (offsetCount > 0) {
         phase = wrap(phase + offsetSum / offsetCount, period);
     }
+
     return phase;
 }
 
@@ -303,6 +340,7 @@ double halfBeatScore(const std::vector<double>& onsets,
         double lowBandWeight) {
     double score = onOffBeatLogRatio(onsets, phase, period);
     std::vector<double> flux(onsets.size());
+
     for (int band = 0; band < kConstantBeatGridLowBands; ++band) {
         double previous = 0;
         for (std::size_t i = 0; i < onsets.size(); ++i) {
@@ -310,8 +348,10 @@ double halfBeatScore(const std::vector<double>& onsets,
             flux[i] = i > 0 ? std::max(0.0, magnitude - previous) : 0.0;
             previous = magnitude;
         }
+
         score += lowBandWeight * onOffBeatLogRatio(flux, phase, period);
     }
+
     return score;
 }
 
@@ -331,9 +371,11 @@ double alignPhaseToOnsets(const std::vector<double>& onsets, double phase, doubl
             histogram[bin] += folded[wrapIndex(bin + k, binCount)];
         }
     }
+
     const double binsPerFrame = binCount / period;
     const double center = phase * binsPerFrame;
     int bestBin = -1;
+
     for (int bin = 0; bin < binCount; ++bin) {
         const double distance = wrap(bin - center + binCount / 2.0, binCount) - binCount / 2.0;
         if (std::abs(distance) <= kMaxAlignFrames * binsPerFrame &&
@@ -341,9 +383,11 @@ double alignPhaseToOnsets(const std::vector<double>& onsets, double phase, doubl
             bestBin = bin;
         }
     }
+
     if (bestBin < 0 || histogram[bestBin] <= 0) {
         return phase;
     }
+
     // Parabolic interpolation of the peak.
     const double left = histogram[(bestBin + binCount - 1) % binCount];
     const double peak = histogram[bestBin];
@@ -352,6 +396,7 @@ double alignPhaseToOnsets(const std::vector<double>& onsets, double phase, doubl
     const double offset = peak >= left && peak >= right && denominator < 0
             ? 0.5 * (left - right) / denominator
             : 0;
+
     return wrap((bestBin + offset) / binsPerFrame, period);
 }
 
@@ -362,6 +407,7 @@ mixxx::Bpm findRoundedOnsetBpm(const std::vector<double>& onsets,
     if (onsets.empty() || centerPeriod <= 0 || roundingLength <= 0) {
         return {};
     }
+
     FoldSharpness foldSharpness(onsets);
     double sharpness;
     double period = findSharpestPeriod(foldSharpness,
@@ -370,9 +416,11 @@ mixxx::Bpm findRoundedOnsetBpm(const std::vector<double>& onsets,
             kCoarseSteps,
             &sharpness);
     period = findSharpestPeriod(foldSharpness, period, kFineRange, kFineSteps, &sharpness);
+
     const double range = kRoundingMaxDriftSecs * framesPerMinute / 60 / roundingLength;
     const double minPeriod = period * (1 - range);
     const double maxPeriod = period * (1 + range);
+
     return BeatUtils::roundBpmWithinRange(mixxx::Bpm(framesPerMinute / maxPeriod),
             mixxx::Bpm(framesPerMinute / period),
             mixxx::Bpm(framesPerMinute / minPeriod));
@@ -397,6 +445,7 @@ std::optional<ConstantBeatGrid> refineConstantBeatGrid(
     for (const double beat : beats) {
         beatFrames.push_back(mixxx::audio::FramePos(beat * stepSizeFrames + stepSizeFrames / 2));
     }
+
     mixxx::audio::FrameDiff_t roundingLength = 0;
     const mixxx::Bpm trackerBpm = BeatUtils::makeConstBpm(
             BeatUtils::retrieveConstRegions(beatFrames, sampleRate),
@@ -406,6 +455,7 @@ std::optional<ConstantBeatGrid> refineConstantBeatGrid(
     if (!trackerBpm.isValid()) {
         return std::nullopt;
     }
+
     const double framesPerMinute = 60.0 * sampleRate / stepSizeFrames;
     const double trackerPeriod = correctDottedPeriod(onsets,
             octaveFollowedLongest(beats, framesPerMinute / trackerBpm.value()));
@@ -420,6 +470,7 @@ std::optional<ConstantBeatGrid> refineConstantBeatGrid(
     if (!bpm.isValid()) {
         return std::nullopt;
     }
+
     const double period = framesPerMinute / bpm.value();
 
     // Phase, up to half a beat: the half beat check below decides between

@@ -52,6 +52,7 @@ class PositionSampler {
             : m_onsets(onsets),
               m_bands(bands) {
         const auto frameCount = static_cast<long>(m_onsets.size());
+
         for (double position : positions) {
             const long frame = onsetutils::onsetFrame(position, stepSizeFrames);
             if (frame >= 1 && frame < frameCount - 1) {
@@ -73,9 +74,11 @@ class PositionSampler {
             if (frame == 0) {
                 return flux;
             }
+
             for (int band = firstBand; band < lastBand; ++band) {
                 flux += std::max(0.0, level(frame, band) - level(frame - 1, band));
             }
+
             return flux;
         });
     }
@@ -95,10 +98,12 @@ class PositionSampler {
         if (m_frames.empty()) {
             return 0;
         }
+
         double sum = 0;
         for (std::size_t frame : m_frames) {
             sum += std::max({value(frame - 1), value(frame), value(frame + 1)});
         }
+
         return sum / static_cast<double>(m_frames.size());
     }
 
@@ -123,18 +128,22 @@ std::array<double, kFeatureCount> offBeatFeatures(
     for (std::size_t i = 1; i < beats.size(); ++i) {
         midpoints.push_back((beats[i - 1] + beats[i]) / 2);
     }
+
     const PositionSampler onBeat(onsets, bands, stepSizeFrames, beats);
     const PositionSampler offBeat(onsets, bands, stepSizeFrames, midpoints);
     std::array<double, kFeatureCount> features{};
+
     for (int band = 0; band < kQmOnsetBands; ++band) {
         features[2 * band] = logRatio(
                 offBeat.meanFlux(band, band + 1), onBeat.meanFlux(band, band + 1));
         features[2 * band + 1] = offBeat.meanLevel(band) - onBeat.meanLevel(band);
     }
+
     features[2 * kQmOnsetBands] = logRatio(offBeat.meanOnset(), onBeat.meanOnset());
     features[2 * kQmOnsetBands + 1] = logRatio(
             offBeat.meanFlux(0, kConstantBeatGridLowBands),
             onBeat.meanFlux(0, kConstantBeatGridLowBands));
+
     return features;
 }
 
@@ -147,14 +156,18 @@ double qmOffBeatScore(const std::vector<double>& beats,
     VERIFY_OR_DEBUG_ASSERT(bands.size() == onsets.size() * kQmOnsetBands) {
         return 0;
     }
+
     if (beats.size() < 2 || onsets.size() < 3) {
         return 0;
     }
+
     const auto features = offBeatFeatures(beats, onsets, bands, stepSizeFrames);
     double score = kOffBeatIntercept;
+
     for (int i = 0; i < kFeatureCount; ++i) {
         score += kOffBeatWeights[i] * features[i];
     }
+
     return score;
 }
 
@@ -168,15 +181,19 @@ std::optional<ConstantBeatGrid> checkQmConstantGridHalfBeat(
             stepSizeFrames <= 0 || bands.size() != onsets.size() * kQmOnsetBands) {
         return constantGrid;
     }
+
     const double beatLength = constantGrid->beatLengthFrames(sampleRate);
     const double endFrame = static_cast<double>(onsets.size()) * stepSizeFrames;
+
     std::vector<double> beats;
     for (double beat = constantGrid->firstBeat.value(); beat < endFrame; beat += beatLength) {
         beats.push_back(beat);
     }
+
     if (qmOffBeatScore(beats, onsets, bands, stepSizeFrames) > kQmMinOffBeatScoreToMoveGrid) {
         return constantGrid->movedByHalfBeat(sampleRate);
     }
+
     return constantGrid;
 }
 

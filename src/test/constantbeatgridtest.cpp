@@ -13,6 +13,7 @@ constexpr mixxx::audio::SampleRate kSampleRate(44100);
 constexpr int kStepSizeFrames = 512;
 constexpr double kOnsetFramesPerSec = 44100.0 / kStepSizeFrames;
 constexpr double kTrackSecs = 180;
+
 // The grid is moved 2 ms later than the onset peaks.
 constexpr double kBeatDelayOnsetFrames = 0.002 * kOnsetFramesPerSec;
 
@@ -42,6 +43,7 @@ void addBump(std::vector<double>* pOnsets, double center, double height) {
 ClickTrack makeClickTrack(double bpm, double firstBeat, bool offBeatHiHats, bool trackerOnOffBeat) {
     ClickTrack track;
     const auto size = static_cast<std::size_t>(kTrackSecs * kOnsetFramesPerSec);
+
     // A noise floor, as between the onsets of real music.
     std::mt19937 generator(1);
     std::uniform_real_distribution<double> noise(0, 0.2);
@@ -49,10 +51,12 @@ ClickTrack makeClickTrack(double bpm, double firstBeat, bool offBeatHiHats, bool
     for (double& onset : track.onsets) {
         onset = noise(generator);
     }
+
     track.bands.assign(size * mixxx::kQmOnsetBands, 0.01f);
     const double period = 60 * kOnsetFramesPerSec / bpm;
     const double maxJitter = 0.003 * kOnsetFramesPerSec;
     std::uniform_real_distribution<double> jitter(-maxJitter, maxJitter);
+
     for (double gridBeat = firstBeat; gridBeat < size - 6; gridBeat += period) {
         const double beat = gridBeat + jitter(generator);
         addBump(&track.onsets, beat, offBeatHiHats ? 0.6 : 1.0);
@@ -60,12 +64,15 @@ ClickTrack makeClickTrack(double bpm, double firstBeat, bool offBeatHiHats, bool
         for (int band = 0; band < mixxx::kConstantBeatGridLowBands; ++band) {
             track.bands[kickFrame * mixxx::kQmOnsetBands + band] = 1.0f;
         }
+
         const double offBeat = gridBeat + period / 2 + jitter(generator);
         if (offBeatHiHats) {
             addBump(&track.onsets, offBeat, 1.0);
         }
+
         track.trackerBeats.push_back(std::round(trackerOnOffBeat ? offBeat : beat));
     }
+
     return track;
 }
 
@@ -77,12 +84,14 @@ double phaseError(const mixxx::ConstantBeatGrid& grid, double firstBeat, double 
     const double period = 60 * kOnsetFramesPerSec / bpm;
     const double expected = firstBeat + kBeatDelayOnsetFrames;
     const double actual = (grid.firstBeat.value() - kStepSizeFrames / 2.0) / kStepSizeFrames;
+
     double error = std::fmod(actual - expected, period);
     if (error > period / 2) {
         error -= period;
     } else if (error < -period / 2) {
         error += period;
     }
+
     return error;
 }
 
@@ -99,6 +108,7 @@ TEST(ConstantBeatGridTest, ClickTrack) {
         ASSERT_TRUE(grid) << bpm;
         EXPECT_DOUBLE_EQ(bpm, grid->bpm.value());
         EXPECT_NEAR(0, phaseError(*grid, kFirstBeat, bpm), 0.25) << bpm;
+
         // The first beat of the grid is within the first beat of the track.
         EXPECT_GE(grid->firstBeat.value(), 0);
         EXPECT_LT(grid->firstBeat.value(), 60 * kSampleRate / bpm);
@@ -109,10 +119,12 @@ TEST(ConstantBeatGridTest, ClickTrack) {
 // one that drifts clearly away is not.
 TEST(ConstantBeatGridTest, RoundsBpmWithinDrift) {
     constexpr double kFirstBeat = 10.3;
+
     for (const double bpm : {125.004, 125.03}) {
         const ClickTrack track = makeClickTrack(bpm, kFirstBeat, false, false);
         const auto grid = refine(track);
         ASSERT_TRUE(grid) << bpm;
+
         if (bpm == 125.004) {
             EXPECT_DOUBLE_EQ(125.0, grid->bpm.value());
         } else {
@@ -128,13 +140,16 @@ TEST(ConstantBeatGridTest, TrackerAtTwoThirdsOfBreakbeatTempo) {
     constexpr double kFirstBeat = 5.4;
     const double period = 60 * kOnsetFramesPerSec / kBpm;
     const auto size = static_cast<std::size_t>(kTrackSecs * kOnsetFramesPerSec);
+
     std::mt19937 generator(1);
     std::uniform_real_distribution<double> noise(0, 0.2);
     std::vector<double> onsets(size);
     for (double& onset : onsets) {
         onset = noise(generator);
     }
+
     std::vector<float> bands(size * mixxx::kQmOnsetBands, 0.01f);
+
     const auto addKick = [&](double frame) {
         addBump(&onsets, frame, 1.0);
         const auto kickFrame = static_cast<std::size_t>(std::lround(frame));
@@ -142,16 +157,19 @@ TEST(ConstantBeatGridTest, TrackerAtTwoThirdsOfBreakbeatTempo) {
             bands[kickFrame * mixxx::kQmOnsetBands + band] = 1.0f;
         }
     };
+
     for (double bar = kFirstBeat; bar + 4 * period < size - 6; bar += 4 * period) {
         addKick(bar);
         addBump(&onsets, bar + period, 1.0);
         addKick(bar + 2.5 * period);
         addBump(&onsets, bar + 3 * period, 1.0);
     }
+
     std::vector<double> trackerBeats;
     for (double beat = kFirstBeat; beat < size - 6; beat += 1.5 * period) {
         trackerBeats.push_back(std::round(beat));
     }
+
     const auto grid = mixxx::refineConstantBeatGrid(
             onsets, bands, trackerBeats, kSampleRate, kStepSizeFrames);
     ASSERT_TRUE(grid);
@@ -180,17 +198,20 @@ TEST(ConstantBeatGridTest, OffBeatBassLine) {
     ClickTrack track = makeClickTrack(kBpm, kFirstBeat, false, false);
     const double period = 60 * kOnsetFramesPerSec / kBpm;
     std::fill(track.bands.begin(), track.bands.end(), 0.01f);
+
     const auto setLowBands = [&track](double frame, float magnitude) {
         const auto i = static_cast<std::size_t>(std::lround(frame));
         for (int band = 0; band < mixxx::kConstantBeatGridLowBands; ++band) {
             track.bands[i * mixxx::kQmOnsetBands + band] = magnitude;
         }
     };
+
     for (double beat = kFirstBeat; beat + period < track.onsets.size() - 6; beat += period) {
         setLowBands(beat, 0.2f);
         addBump(&track.onsets, beat + period / 2, 0.3);
         setLowBands(beat + period / 2, 1.0f);
     }
+
     const auto grid = refine(track);
     ASSERT_TRUE(grid);
     EXPECT_DOUBLE_EQ(kBpm, grid->bpm.value());
@@ -205,6 +226,7 @@ TEST(ConstantBeatGridTest, HalfTimeSnareOnHalfBeat) {
     constexpr double kFirstBeat = 7.6;
     ClickTrack track = makeClickTrack(kBpm, kFirstBeat, false, false);
     const double period = 60 * kOnsetFramesPerSec / kBpm;
+
     for (double beat = kFirstBeat; beat + period < track.onsets.size() - 6; beat += period) {
         addBump(&track.onsets, beat + period / 2, 1.8);
         const auto i = static_cast<std::size_t>(std::lround(beat + period / 2));
@@ -212,6 +234,7 @@ TEST(ConstantBeatGridTest, HalfTimeSnareOnHalfBeat) {
             track.bands[i * mixxx::kQmOnsetBands + band] = 0.3f;
         }
     }
+
     const auto grid = refine(track);
     ASSERT_TRUE(grid);
     EXPECT_DOUBLE_EQ(kBpm, grid->bpm.value());
@@ -225,14 +248,18 @@ TEST(ConstantBeatGridTest, TrackerOnOffBeatInHalfOfTheTrack) {
     constexpr double kBpm = 87;
     constexpr double kFirstBeat = 10.3;
     ClickTrack track = makeClickTrack(kBpm, kFirstBeat, false, false);
+
     if (track.trackerBeats.size() % 2 != 0) {
         track.trackerBeats.pop_back();
     }
+
     const double period = 60 * kOnsetFramesPerSec / kBpm;
     const std::size_t count = track.trackerBeats.size();
+
     for (std::size_t i = count / 4; i < count / 4 + count / 2; ++i) {
         track.trackerBeats[i] = std::round(track.trackerBeats[i] - 0.47 * period);
     }
+
     const auto grid = refine(track);
     ASSERT_TRUE(grid);
     EXPECT_DOUBLE_EQ(kBpm, grid->bpm.value());
@@ -246,10 +273,12 @@ TEST(ConstantBeatGridTest, TrackerAtHalfTempoInParts) {
     constexpr double kBpm = 174;
     constexpr double kFirstBeat = 5.4;
     ClickTrack track = makeClickTrack(kBpm, kFirstBeat, false, false);
+
     const auto atHalfTempo = [](double secs) {
         return (secs >= 25 && secs < 33) || (secs >= 58 && secs < 66) ||
                 (secs >= 91 && secs < 151);
     };
+
     std::vector<double> trackerBeats;
     for (std::size_t i = 0; i < track.trackerBeats.size(); ++i) {
         const double beat = track.trackerBeats[i];
@@ -257,6 +286,7 @@ TEST(ConstantBeatGridTest, TrackerAtHalfTempoInParts) {
             trackerBeats.push_back(beat);
         }
     }
+
     const auto grid = mixxx::refineConstantBeatGrid(track.onsets,
             track.bands,
             trackerBeats,
@@ -269,12 +299,14 @@ TEST(ConstantBeatGridTest, TrackerAtHalfTempoInParts) {
 
 TEST(ConstantBeatGridTest, InvalidInput) {
     const ClickTrack track = makeClickTrack(120, 5, false, false);
+
     // Low bands not aligned with the onsets.
     EXPECT_FALSE(mixxx::refineConstantBeatGrid(track.onsets,
             std::vector<float>(track.onsets.size()),
             track.trackerBeats,
             kSampleRate,
             kStepSizeFrames));
+
     // Too few tracker beats.
     EXPECT_FALSE(mixxx::refineConstantBeatGrid(track.onsets,
             track.bands,
