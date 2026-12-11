@@ -16,6 +16,10 @@ Copyright: 2002-2004 Jim Peters <http://uazu.net/>
  2015-2026 Mixxx development team
 License: LGPL-2+
 
+Files: lib/kaitai/*
+Copyright: 2016-2025 Kaitai Project
+License: Expat
+
 License: GPL-2+
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
