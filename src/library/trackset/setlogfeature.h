@@ -49,6 +49,7 @@ class SetlogFeature : public BasePlaylistFeature {
   private:
     void deleteAllUnlockedPlaylistsWithFewerTracks();
     void lockOrUnlockAllChildPlaylists(bool lock);
+    QList<int> selectedSetlogIds(const QModelIndex& clickedIndex) const;
     QString getRootViewHtml() const override;
 
     std::list<TrackId> m_recentTracks;
