@@ -5,6 +5,7 @@
 #include <QMutex>
 #include <QSemaphore>
 #include <QSharedPointer>
+#include <QStringList>
 #include <QThread>
 #include <QVector>
 #include <QWaitCondition>
@@ -127,6 +128,10 @@ class ShoutConnection
     QString m_customArtist;
     QString m_customTitle;
     QString m_metadataFormat;
+    /// Keys of the custom stream metadata passed to libshout. libshout can't
+    /// remove metadata, so we need these to clear keys that were removed
+    /// from the profile before reconnecting.
+    QStringList m_streamExtraMetadataKeys;
 
     // when static metadata is used, we only need calling shout_set_metedata
     // once

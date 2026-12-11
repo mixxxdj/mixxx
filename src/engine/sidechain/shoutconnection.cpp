@@ -336,17 +336,25 @@ void ShoutConnection::updateFromPreferences() {
         return;
     }
 
-    // Send arbitrary extra metadata (irc, instagram, discord, etc.) to the server
-    const QMap<QString, QString> extraMetadata = m_pProfile->getStreamExtraMetadata();
-    for (auto it = extraMetadata.constBegin(); it != extraMetadata.constEnd(); ++it) {
-        if (it.value().isEmpty()) {
-            continue;
+    const QMap<QString, QString> streamExtraMetadata = m_pProfile->getStreamExtraMetadata();
+    for (const auto& key : std::as_const(m_streamExtraMetadataKeys)) {
+        if (!streamExtraMetadata.contains(key)) {
+            // The key has been removed from the profile since the last
+            // connection. libshout can't unset it, so send it empty.
+            shout_set_meta(m_pShout, key.toLatin1().constData(), "");
         }
-        QByteArray baKey = it.key().toLatin1();
-        QByteArray baValue = encodeString(it.value());
-        if (shout_set_meta(m_pShout, baKey.constData(), baValue.constData()) != SHOUTERR_SUCCESS) {
-            kLogger.warning() << "Error setting stream meta" << it.key()
-                              << ":" << shout_get_error(m_pShout);
+    }
+    m_streamExtraMetadataKeys = streamExtraMetadata.keys();
+    for (auto it = streamExtraMetadata.constBegin(); it != streamExtraMetadata.constEnd(); ++it) {
+        // The keys have been validated by BroadcastProfile, so they are
+        // lowercase ASCII.
+        const QByteArray baKey = it.key().toLatin1();
+        const QByteArray baValue = encodeString(it.value());
+        if (shout_set_meta(m_pShout, baKey.constData(), baValue.constData()) !=
+                SHOUTERR_SUCCESS) {
+            errorDialog(tr("Error setting stream metadata '%1'!").arg(it.key()),
+                    shout_get_error(m_pShout));
+            return;
         }
     }
 
