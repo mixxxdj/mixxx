@@ -124,19 +124,18 @@ bool AnalyzerKey::initialize(const AnalyzerTrack& track,
 }
 
 bool AnalyzerKey::shouldAnalyze(TrackPointer pTrack) const {
-    bool bPreferencesFastAnalysisEnabled = m_keySettings.getFastAnalysis();
-    QString pluginID = m_keySettings.getKeyPluginId();
-    if (pluginID.isEmpty()) {
-        pluginID = defaultPlugin().id();
+    if (m_pluginId.isEmpty()) {
+        return false;
     }
 
     const Keys keys = pTrack->getKeys();
     if (keys.getGlobalKey() != mixxx::track::io::key::INVALID) {
         QString version = keys.getVersion();
         QString subVersion = keys.getSubVersion();
+        bool preferencesFastAnalysisEnabled = m_keySettings.getFastAnalysis();
 
         QHash<QString, QString> extraVersionInfo = getExtraVersionInfo(
-                pluginID, bPreferencesFastAnalysisEnabled);
+                m_pluginId, preferencesFastAnalysisEnabled);
         QString newVersion = KeyFactory::getPreferredVersion();
         QString newSubVersion = KeyFactory::getPreferredSubVersion(extraVersionInfo);
 
@@ -225,8 +224,10 @@ void AnalyzerKey::storeResults(TrackPointer tio) {
     KeyChangeList key_changes = m_pPlugin->getKeyChanges();
     QHash<QString, QString> extraVersionInfo = getExtraVersionInfo(
             m_pluginId, m_bPreferencesFastAnalysisEnabled);
-    Keys track_keys = KeyFactory::makePreferredKeys(
-            key_changes, extraVersionInfo, m_sampleRate, m_totalFrames);
+    Keys track_keys = KeyFactory::makePreferredKeys(key_changes,
+            extraVersionInfo,
+            m_sampleRate,
+            m_totalFrames);
     tio->setKeys(track_keys);
 }
 
