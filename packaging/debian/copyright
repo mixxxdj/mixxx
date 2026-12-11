@@ -20,6 +20,22 @@ Files: lib/kaitai/*
 Copyright: 2016-2025 Kaitai Project
 License: Expat
 
+Files: lib/libshout-idjc/*
+Copyright: 2012, 2016 Stephen Fairchild <s-fairchild@users.sourceforge.net>
+ 1999-2000, 2002-2012, the Icecast team <team@icecast.org>
+ 2012-2015, Philipp "ph3-der-loewe" Schafft <lion@lion.leolix.org>
+ 1995-1997 Sam Rushing <rushing@nightmare.com>
+ 2014 Michael Smith <msmith@icecast.org>
+ 2014 Ralph Giles <giles@xiph.org>
+ 2014 Ed "oddsock" Zaleski <oddsock@xiph.org>
+ 2014 Karl Heyes <karl@xiph.org>
+ 2014 Brendan Cully <brendan@xiph.org>
+ 2014 Jack Moffitt <jack@icecast.org>
+ 2014 Moritz Grimm <mdgrimm@gmx.net>
+ 2011-2012 Xiph.Org Foundation
+ 1994 X Consortium
+License: LGPL-2+
+
 License: GPL-2+
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
