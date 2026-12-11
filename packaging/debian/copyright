@@ -1,13 +1,88 @@
-Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Mixxx
-Upstream-Contact:
- RJ Skerry-Ryan <rryan@mixxx.org>
-Source: https://downloads.mixxx.org/
+Upstream-Contact: press@mixxx.org
+Source: https://github.com/mixxxdj/mixxx.git
+License: GPL-3
+Comment: "Mixxx" is a registered trademark of Mixxx e.V.
 
 Files: *
-Copyright:
- 2001-2026 Mixxx development team
+Copyright: 2001-2026 Mixxx development team
+License: GPL-2+ with App-Store exception
+
+Files: lib/apple/*
+Copyright: 2014 Apple Inc.
+License: Apple-CoreAudio-Utility-Classes
+
+Files: lib/fidlib/*
+Copyright: 2002-2004 Jim Peters <http://uazu.net/>
+ 2015-2026 Mixxx development team
+License: LGPL-2+
+
+Files: lib/kaitai/*
+Copyright: 2016-2025 Kaitai Project
+License: Expat
+
+Files: lib/libshout-idjc/*
+Copyright: 2012, 2016 Stephen Fairchild <s-fairchild@users.sourceforge.net>
+ 1999-2000, 2002-2012, the Icecast team <team@icecast.org>
+ 2012-2015, Philipp "ph3-der-loewe" Schafft <lion@lion.leolix.org>
+ 1995-1997 Sam Rushing <rushing@nightmare.com>
+ 2014 Michael Smith <msmith@icecast.org>
+ 2014 Ralph Giles <giles@xiph.org>
+ 2014 Ed "oddsock" Zaleski <oddsock@xiph.org>
+ 2014 Karl Heyes <karl@xiph.org>
+ 2014 Brendan Cully <brendan@xiph.org>
+ 2014 Jack Moffitt <jack@icecast.org>
+ 2014 Moritz Grimm <mdgrimm@gmx.net>
+ 2011-2012 Xiph.Org Foundation
+ 1994 X Consortium
+License: LGPL-2+
+
+Files: lib/mp3guessenc-0.27.4/*
+Copyright: 2013-2021 Elio Blanca <eblanca76@users.sourceforge.net>
+ 2002-2010 Naoki Shibata
+License: LGPL-2.1+
+
+Files: lib/portaudio/*
+Copyright: 1999-2000 Ross Bencina and Phil Burk
+License: Expat
+
+Files: lib/qm-dsp/*
+Copyright: 2006-2010 Chris Cannam
+ 2005-2006 Christian Landone
+ 2008 Kurt Jacobson
+ 2008-2013 QMUL
+ 2005-2006 Katy Noland
+ 2009 Thomas Wilmering
+ 2006 Martin Gasser
+ 2005 Nicolas Chetry
+ 2008-2009 Matthew Davies
+ 2016-2026 Mixxx development team
 License: GPL-2+
+
+Files: lib/rekordbox-metadata/*
+Copyright: 2024-2025 Mixxx development team
+License: GPL-2+
+
+Files: lib/replaygain/*
+Copyright: 2001 David Robinson and Glen Sawyer
+ 2012 Vittorio Calao and RJ Ryan
+License: LGPL-2.1+
+
+Files: lib/reverb/*
+Copyright: 2002-2014 Tim Goetze <tim@quitte.de>
+ 2017 Mixxx development team
+License: GPL-3+
+
+Files: lib/rigtorp/*
+Copyright: 2020 Erik Rigtorp <erik@rigtorp.se>
+ 2020-2022 Mixxx development team
+License: Expat
+
+Files: lib/xwax/*
+Copyright: 2021 Mark Hills <mark@xwax.org>
+ 2017-2026 Mixxx development team
+License: GPL-3
 
 License: GPL-2+
  This program is free software; you can redistribute it and/or modify
@@ -17,11 +92,140 @@ License: GPL-2+
  .
  This program is distributed in the hope that it will be useful,
  but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- GNU General Public License for more details.
-Comment:
- On Debian systems the full text of the GNU General Public
- License can be found in the `/usr/share/common-licenses/GPL-2' file.
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ General Public License for more details.
  .
  You should have received a copy of the GNU General Public License
- along with this program. If not, see <http://www.gnu.org/licenses/>.
+ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+Comment:
+ On Debian systems, the full text of the GNU General Public License
+ can be found in `/usr/share/common-licenses/GPL-2'.
+
+License: GPL-3
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, version 3 of the License.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+Comment:
+ On Debian systems, the full text of the GNU General Public
+ License version 3 can be found in `/usr/share/common-licenses/GPL-3'.
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+Comment:
+ On Debian systems, the full text of the GNU General Public
+ License version 3 can be found in `/usr/share/common-licenses/GPL-3'.
+
+License: Apple-CoreAudio-Utility-Classes
+ Disclaimer: IMPORTANT:  This Apple software is supplied to you by Apple
+ Inc. ("Apple") in consideration of your agreement to the following
+ terms, and your use, installation, modification or redistribution of
+ this Apple software constitutes acceptance of these terms.  If you do
+ not agree with these terms, please do not use, install, modify or
+ redistribute this Apple software.
+ .
+ In consideration of your agreement to abide by the following terms, and
+ subject to these terms, Apple grants you a personal, non-exclusive
+ license, under Apple's copyrights in this original Apple software (the
+ "Apple Software"), to use, reproduce, modify and redistribute the Apple
+ Software, with or without modifications, in source and/or binary forms;
+ provided that if you redistribute the Apple Software in its entirety and
+ without modifications, you must retain this notice and the following
+ text and disclaimers in all such redistributions of the Apple Software.
+ Neither the name, trademarks, service marks or logos of Apple Inc. may
+ be used to endorse or promote products derived from the Apple Software
+ without specific prior written permission from Apple.  Except as
+ expressly stated in this notice, no other rights or licenses, express or
+ implied, are granted by Apple herein, including but not limited to any
+ patent rights that may be infringed by your derivative works or by other
+ works in which the Apple Software may be incorporated.
+ .
+ The Apple Software is provided by Apple on an "AS IS" basis.  APPLE
+ MAKES NO WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WITHOUT LIMITATION
+ THE IMPLIED WARRANTIES OF NON-INFRINGEMENT, MERCHANTABILITY AND FITNESS
+ FOR A PARTICULAR PURPOSE, REGARDING THE APPLE SOFTWARE OR ITS USE AND
+ OPERATION ALONE OR IN COMBINATION WITH YOUR PRODUCTS.
+ .
+ IN NO EVENT SHALL APPLE BE LIABLE FOR ANY SPECIAL, INDIRECT, INCIDENTAL
+ OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ INTERRUPTION) ARISING IN ANY WAY OUT OF THE USE, REPRODUCTION,
+ MODIFICATION AND/OR DISTRIBUTION OF THE APPLE SOFTWARE, HOWEVER CAUSED
+ AND WHETHER UNDER THEORY OF CONTRACT, TORT (INCLUDING NEGLIGENCE),
+ STRICT LIABILITY OR OTHERWISE, EVEN IF APPLE HAS BEEN ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
+ .
+ Copyright (C) 2014 Apple Inc. All Rights Reserved.
+
+License: LGPL-2+
+ This library is free software; you can redistribute it and/or modify
+ it under the terms of the GNU Lesser General Public License as
+ published by the Free Software Foundation; either version 2 of the
+ License, or (at your option) any later version.
+ .
+ This library is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ Lesser General Public License for more details.
+ .
+ You should have received a copy of the GNU Lesser General Public
+ License along with this library; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+Comment:
+ On Debian systems, the full text of the GNU Lesser General Public
+ License can be found in `/usr/share/common-licenses/LGPL-2'.
+
+License: LGPL-2.1+
+ This library is free software; you can redistribute it and/or modify
+ it under the terms of the GNU Lesser General Public License as
+ published by the Free Software Foundation; either version 2.1 of the
+ License, or (at your option) any later version.
+ .
+ This library is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ Lesser General Public License for more details.
+ .
+ You should have received a copy of the GNU Lesser General Public
+ License along with this library; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+Comment:
+ On Debian systems, the full text of the GNU Lesser General Public
+ License can be found in `/usr/share/common-licenses/LGPL-2.1'.
+
+License: Expat
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
