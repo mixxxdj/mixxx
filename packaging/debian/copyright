@@ -58,6 +58,10 @@ Copyright: 2006-2010 Chris Cannam
  2016-2026 Mixxx development team
 License: GPL-2+
 
+Files: lib/rekordbox-metadata/*
+Copyright: 2024-2025 Mixxx development team
+License: GPL-2+
+
 License: GPL-2+
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
