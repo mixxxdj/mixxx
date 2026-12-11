@@ -1,11 +1,18 @@
 #include "preferences/dialog/dlgprefbroadcast.h"
 
-#include <QComboBox>
+#include <QAction>
+#include <QEvent>
+#include <QHBoxLayout>
 #include <QHeaderView>
+#include <QIcon>
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QMessageBox>
-#include <QTableWidgetItem>
+#include <QPushButton>
+#include <QRegularExpression>
+#include <QRegularExpressionValidator>
+#include <QSet>
+#include <memory>
 
 #include "broadcast/defs_broadcast.h"
 #include "control/controlproxy.h"
@@ -14,12 +21,24 @@
 #include "moc_dlgprefbroadcast.cpp"
 #include "preferences/broadcastsettingsmodel.h"
 #include "recording/defs_recording.h"
+#include "util/color/color.h"
 #include "util/logger.h"
+#include "util/parented_ptr.h"
 
 namespace {
 constexpr int kColumnEnabled = 0;
 constexpr int kColumnName = 1;
 const mixxx::Logger kLogger("DlgPrefBroadcast");
+
+const QString kCustomMetadataKeyEditName = QStringLiteral("customMetadataKey");
+const QString kCustomMetadataValueEditName = QStringLiteral("customMetadataValue");
+const QString kCustomMetadataAddButtonName = QStringLiteral("btnCustomMetadataAdd");
+const QString kCustomMetadataRemoveButtonName = QStringLiteral("btnCustomMetadataRemove");
+const QString kCustomMetadataKeyWarningName = QStringLiteral("customMetadataKeyWarning");
+// Uppercase letters are accepted while typing and converted to lowercase,
+// see BroadcastProfile::validStreamExtraMetadataKey()
+const QRegularExpression kCustomMetadataKeyInputRegex =
+        QRegularExpression(QStringLiteral("[A-Za-z0-9]*"));
 } // namespace
 
 DlgPrefBroadcast::DlgPrefBroadcast(QWidget* parent,
@@ -41,14 +60,10 @@ DlgPrefBroadcast::DlgPrefBroadcast(QWidget* parent,
     groupPasswordStorage->setVisible(false);
 #endif
 
-    // Connect the Add button for Custom Metadata
-    connect(btnAddSocialLink,
-            &QPushButton::clicked,
-            this,
-            &DlgPrefBroadcast::btnAddSocialLinkClicked);
-
-    // Remove table-specific initialization
-    // ... no longer needed since we use a QVBoxLayout ...
+    updateCustomMetadataIcons();
+    appendNewCustomMetadataRow();
+    updateCustomMetadataTabOrder();
+    updateCustomMetadataValidity();
 
     connect(connectionList->horizontalHeader(),
             &QHeaderView::sectionResized,
@@ -203,6 +218,11 @@ void DlgPrefBroadcast::applyModel() {
 }
 
 void DlgPrefBroadcast::slotApply() {
+    if (!validateCustomMetadataRows()) {
+        m_allProfilesValid = false;
+        return;
+    }
+
     // Save pending changes to profile
     if (m_pProfileListSelection) {
         setValuesToProfile(m_pProfileListSelection);
@@ -485,17 +505,15 @@ void DlgPrefBroadcast::getValuesFromProfile(BroadcastProfilePtr profile) {
     // Stream website
     stream_website->setText(profile->getStreamWebsite());
 
-    for (int i = layoutCustomMetadata->count() - 1; i >= 0; --i) {
-        QWidget* widget = layoutCustomMetadata->itemAt(i)->widget();
-        if (widget && widget != btnAddSocialLink) {
-            layoutCustomMetadata->removeWidget(widget);
-            delete widget;
-        }
+    // Custom metadata
+    clearCustomMetadataRows();
+    const QMap<QString, QString> extraMetadata = profile->getStreamExtraMetadata();
+    for (auto it = extraMetadata.constBegin(); it != extraMetadata.constEnd(); ++it) {
+        appendCustomMetadataRow(it.key(), it.value());
     }
-    const QMap<QString, QString> extraMeta = profile->getStreamExtraMetadata();
-    for (auto it = extraMeta.constBegin(); it != extraMeta.constEnd(); ++it) {
-        addSocialLinkRow(it.key(), it.value());
-    }
+    appendNewCustomMetadataRow();
+    updateCustomMetadataTabOrder();
+    updateCustomMetadataValidity();
 
     // Stream description
     stream_desc->setText(profile->getStreamDesc());
@@ -581,25 +599,7 @@ void DlgPrefBroadcast::setValuesToProfile(BroadcastProfilePtr profile) {
     profile->setStreamName(stream_name->text());
     profile->setStreamWebsite(stream_website->text());
 
-    // Custom Metadata Links — read layout rows into a map
-    QMap<QString, QString> extraMeta;
-    for (int i = 0; i < layoutCustomMetadata->count(); ++i) {
-        QWidget* rowWidget = layoutCustomMetadata->itemAt(i)->widget();
-        if (rowWidget && rowWidget != btnAddSocialLink) {
-            QComboBox* keyCombo = rowWidget->findChild<QComboBox*>();
-            QLineEdit* valueEdit = rowWidget->findChild<QLineEdit*>();
-            if (!keyCombo || !valueEdit) {
-                continue;
-            }
-            QString key = keyCombo->currentText().trimmed();
-            QString value = valueEdit->text().trimmed();
-            if (!key.isEmpty() && !value.isEmpty()) {
-                extraMeta.insert(key, value);
-            }
-        }
-    }
-    profile->setStreamExtraMetadata(extraMeta);
-
+    profile->setStreamExtraMetadata(customMetadataFromRows());
     profile->setStreamDesc(stream_desc->toPlainText());
     profile->setStreamGenre(stream_genre->text());
     profile->setStreamPublic(stream_public->isChecked());
@@ -697,48 +697,259 @@ bool DlgPrefBroadcast::okayToClose() const {
     return m_allProfilesValid;
 }
 
-void DlgPrefBroadcast::addSocialLinkRow(const QString& key, const QString& value) {
-    QWidget* rowWidget = new QWidget(this);
-    QHBoxLayout* rowLayout = new QHBoxLayout(rowWidget);
-    rowLayout->setContentsMargins(0, 0, 0, 0);
-
-    // Column 0: QComboBox (editable, no default items)
-    QComboBox* keyCombo = new QComboBox(rowWidget);
-    keyCombo->setEditable(true);
-    // As per review feedback, no default social platforms
-
-    if (!key.isEmpty()) {
-        keyCombo->setCurrentText(key);
-    }
-    rowLayout->addWidget(keyCombo);
-
-    // Column 1: QLineEdit for the value
-    QLineEdit* valueEdit = new QLineEdit(rowWidget);
-    valueEdit->setPlaceholderText(tr("Value"));
-    if (!value.isEmpty()) {
-        valueEdit->setText(value);
-    }
-    // Allow expanding horizontally
-    valueEdit->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    rowLayout->addWidget(valueEdit);
-
-    // Column 2: Remove button
-    QPushButton* btnRemove = new QPushButton(tr("Remove"), rowWidget);
-    connect(btnRemove, &QPushButton::clicked, this, [this, rowWidget]() {
-        layoutCustomMetadata->removeWidget(rowWidget);
-        delete rowWidget;
-    });
-    rowLayout->addWidget(btnRemove);
-
-    // Insert the row widget into the dynamic layout, just above the "Add" button
-    int insertIndex = layoutCustomMetadata->count() - 1;
-    // ensure we don't insert below zero if add button somehow is missing
-    if (insertIndex < 0) {
-        insertIndex = 0;
-    }
-    layoutCustomMetadata->insertWidget(insertIndex, rowWidget);
+void DlgPrefBroadcast::appendCustomMetadataRow(const QString& key, const QString& value) {
+    QWidget* pRow = createCustomMetadataRow(key, value);
+    pRow->findChild<QPushButton*>(kCustomMetadataAddButtonName)->hide();
 }
 
-void DlgPrefBroadcast::btnAddSocialLinkClicked() {
-    addSocialLinkRow();
+void DlgPrefBroadcast::appendNewCustomMetadataRow() {
+    QWidget* pRow = createCustomMetadataRow(QString(), QString());
+    pRow->findChild<QPushButton*>(kCustomMetadataRemoveButtonName)->hide();
+}
+
+QWidget* DlgPrefBroadcast::createCustomMetadataRow(
+        const QString& key, const QString& value) {
+    auto pRow = make_parented<QWidget>(this);
+    auto pRowLayout = make_parented<QHBoxLayout>(pRow.get());
+    pRowLayout->setContentsMargins(0, 0, 0, 0);
+
+    auto pKeyEdit = make_parented<QLineEdit>(key, pRow.get());
+    pKeyEdit->setObjectName(kCustomMetadataKeyEditName);
+    pKeyEdit->setPlaceholderText(tr("Key"));
+    QAction* pWarningAction = pKeyEdit->addAction(
+            QIcon(QStringLiteral(":/images/preferences/ic_preferences_warning.svg")),
+            QLineEdit::TrailingPosition);
+    pWarningAction->setObjectName(kCustomMetadataKeyWarningName);
+    pWarningAction->setVisible(false);
+    pKeyEdit->setValidator(make_parented<QRegularExpressionValidator>(
+            kCustomMetadataKeyInputRegex, pKeyEdit.get()));
+    // libshout only accepts lowercase keys
+    connect(pKeyEdit,
+            &QLineEdit::textEdited,
+            pKeyEdit,
+            [pKeyEdit = pKeyEdit.get()](const QString& text) {
+                const QString lowerText = text.toLower();
+                if (lowerText != text) {
+                    const int cursorPosition = pKeyEdit->cursorPosition();
+                    pKeyEdit->setText(lowerText);
+                    pKeyEdit->setCursorPosition(cursorPosition);
+                }
+            });
+
+    auto pValueEdit = make_parented<QLineEdit>(value, pRow.get());
+    pValueEdit->setObjectName(kCustomMetadataValueEditName);
+    pValueEdit->setPlaceholderText(tr("Value"));
+
+    // Both buttons are created and only the relevant one is shown,
+    // so the row doesn't change its layout when adding it.
+    auto pAddButton = make_parented<QPushButton>(pRow.get());
+    pAddButton->setObjectName(kCustomMetadataAddButtonName);
+    pAddButton->setIcon(QIcon(m_iconsPath + QStringLiteral("ic_add.svg")));
+    // Enabled by updateCustomMetadataValidity() for complete, valid entries
+    pAddButton->setToolTip(tr("Add"));
+    pAddButton->setAccessibleName(tr("Add custom metadata"));
+    pAddButton->setEnabled(false);
+    connect(pAddButton,
+            &QPushButton::clicked,
+            this,
+            [this, pRow = pRow.get()]() {
+                commitNewCustomMetadataRow(pRow);
+            });
+    connect(pKeyEdit,
+            &QLineEdit::textChanged,
+            this,
+            &DlgPrefBroadcast::updateCustomMetadataValidity);
+    connect(pValueEdit,
+            &QLineEdit::textChanged,
+            this,
+            &DlgPrefBroadcast::updateCustomMetadataValidity);
+
+    auto pRemoveButton = make_parented<QPushButton>(pRow.get());
+    pRemoveButton->setObjectName(kCustomMetadataRemoveButtonName);
+    pRemoveButton->setIcon(QIcon(m_iconsPath + QStringLiteral("ic_remove.svg")));
+    pRemoveButton->setToolTip(tr("Remove"));
+    pRemoveButton->setAccessibleName(tr("Remove custom metadata"));
+    connect(pRemoveButton,
+            &QPushButton::clicked,
+            this,
+            [this, pRow = pRow.get()]() {
+                removeCustomMetadataRow(pRow);
+            });
+
+    pRowLayout->addWidget(pKeyEdit, 1);
+    pRowLayout->addWidget(pValueEdit, 2);
+    pRowLayout->addWidget(pAddButton);
+    pRowLayout->addWidget(pRemoveButton);
+
+    layoutCustomMetadata->addWidget(pRow);
+    return pRow;
+}
+
+void DlgPrefBroadcast::commitNewCustomMetadataRow(QWidget* pRow) {
+    pRow->findChild<QPushButton*>(kCustomMetadataAddButtonName)->hide();
+    pRow->findChild<QPushButton*>(kCustomMetadataRemoveButtonName)->show();
+    appendNewCustomMetadataRow();
+    updateCustomMetadataTabOrder();
+    updateCustomMetadataValidity();
+    customMetadataRows().constLast()->findChild<QLineEdit*>(kCustomMetadataKeyEditName)->setFocus();
+}
+
+void DlgPrefBroadcast::removeCustomMetadataRow(QWidget* pRow) {
+    const int index = layoutCustomMetadata->indexOf(pRow);
+    layoutCustomMetadata->removeWidget(pRow);
+    pRow->hide();
+    // We're called by a button of this row, so we can't delete it immediately
+    pRow->deleteLater();
+    updateCustomMetadataTabOrder();
+    updateCustomMetadataValidity();
+    // Move the focus to the next row. There is always one, the new row.
+    const QList<QWidget*> rows = customMetadataRows();
+    if (index >= 0 && index < rows.size()) {
+        rows.at(index)->findChild<QLineEdit*>(kCustomMetadataKeyEditName)->setFocus();
+    }
+}
+
+void DlgPrefBroadcast::clearCustomMetadataRows() {
+    while (auto pItem = std::unique_ptr<QLayoutItem>(layoutCustomMetadata->takeAt(0))) {
+        if (QWidget* pRow = pItem->widget()) {
+            pRow->hide();
+            pRow->deleteLater();
+        }
+    }
+}
+
+QList<QWidget*> DlgPrefBroadcast::customMetadataRows() const {
+    QList<QWidget*> rows;
+    for (int i = 0; i < layoutCustomMetadata->count(); ++i) {
+        if (QWidget* pRow = layoutCustomMetadata->itemAt(i)->widget()) {
+            rows.append(pRow);
+        }
+    }
+    return rows;
+}
+
+QMap<QString, QString> DlgPrefBroadcast::customMetadataFromRows() const {
+    QMap<QString, QString> metadata;
+    const QList<QWidget*> rows = customMetadataRows();
+    for (const auto* pRow : rows) {
+        // This includes the new row so that its entry isn't lost if users
+        // apply without pressing 'Add' first.
+        const QString key =
+                pRow->findChild<QLineEdit*>(kCustomMetadataKeyEditName)->text().trimmed();
+        const QString value =
+                pRow->findChild<QLineEdit*>(kCustomMetadataValueEditName)->text().trimmed();
+        if (!key.isEmpty() && !value.isEmpty()) {
+            metadata.insert(key.toLower(), value);
+        }
+    }
+    return metadata;
+}
+
+QString DlgPrefBroadcast::customMetadataKeyError(
+        const QString& key, const QSet<QString>& previousKeys) const {
+    if (BroadcastProfile::reservedStreamExtraMetadataKey(key)) {
+        return tr("'%1' is already set by the fields above.").arg(key);
+    }
+    if (previousKeys.contains(key)) {
+        return tr("'%1' is used more than once.").arg(key);
+    }
+    return QString();
+}
+
+void DlgPrefBroadcast::updateCustomMetadataValidity() {
+    QSet<QString> keys;
+    const QList<QWidget*> rows = customMetadataRows();
+    for (const auto* pRow : rows) {
+        auto* pKeyEdit = pRow->findChild<QLineEdit*>(kCustomMetadataKeyEditName);
+        const QString key = pKeyEdit->text().trimmed().toLower();
+        const QString value =
+                pRow->findChild<QLineEdit*>(kCustomMetadataValueEditName)->text().trimmed();
+        const QString error = customMetadataKeyError(key, keys);
+        pKeyEdit->findChild<QAction*>(kCustomMetadataKeyWarningName)
+                ->setVisible(!error.isEmpty());
+        pKeyEdit->setToolTip(error.isEmpty()
+                        ? tr("Lowercase letters a-z and digits 0-9, for example 'irc'")
+                        : error);
+        const bool complete = !key.isEmpty() && !value.isEmpty();
+        pRow->findChild<QPushButton*>(kCustomMetadataAddButtonName)
+                ->setEnabled(complete && error.isEmpty());
+        // Incomplete entries are ignored when applying
+        if (complete) {
+            keys.insert(key);
+        }
+    }
+}
+
+bool DlgPrefBroadcast::validateCustomMetadataRows() {
+    QSet<QString> keys;
+    const QList<QWidget*> rows = customMetadataRows();
+    for (const auto* pRow : rows) {
+        const QString key = pRow->findChild<QLineEdit*>(kCustomMetadataKeyEditName)
+                                    ->text()
+                                    .trimmed()
+                                    .toLower();
+        const QString value =
+                pRow->findChild<QLineEdit*>(kCustomMetadataValueEditName)->text().trimmed();
+        if (key.isEmpty() || value.isEmpty()) {
+            continue;
+        }
+        const QString error = customMetadataKeyError(key, keys);
+        if (!error.isEmpty()) {
+            QMessageBox::warning(this,
+                    tr("Saving settings failed"),
+                    tr("Invalid custom metadata: %1").arg(error));
+            return false;
+        }
+        keys.insert(key);
+    }
+    return true;
+}
+
+void DlgPrefBroadcast::updateCustomMetadataTabOrder() {
+    QWidget* pPrevious = stream_genre;
+    const QList<QWidget*> rows = customMetadataRows();
+    for (const auto* pRow : rows) {
+        // Hidden buttons are skipped automatically
+        const auto widgets = {
+                static_cast<QWidget*>(pRow->findChild<QLineEdit*>(kCustomMetadataKeyEditName)),
+                static_cast<QWidget*>(pRow->findChild<QLineEdit*>(kCustomMetadataValueEditName)),
+                static_cast<QWidget*>(pRow->findChild<QPushButton*>(kCustomMetadataAddButtonName)),
+                static_cast<QWidget*>(pRow->findChild<QPushButton*>(
+                        kCustomMetadataRemoveButtonName))};
+        for (QWidget* pWidget : widgets) {
+            setTabOrder(pPrevious, pWidget);
+            pPrevious = pWidget;
+        }
+    }
+    setTabOrder(pPrevious, metadata_format);
+
+    if (!rows.isEmpty()) {
+        labelCustomMetadata->setBuddy(
+                rows.constFirst()->findChild<QLineEdit*>(kCustomMetadataKeyEditName));
+    }
+}
+
+void DlgPrefBroadcast::updateCustomMetadataIcons() {
+    if (!Color::isDimColor(palette().text().color())) {
+        m_iconsPath = QStringLiteral(":/images/preferences/light/");
+    } else {
+        m_iconsPath = QStringLiteral(":/images/preferences/dark/");
+    }
+    const QIcon addIcon(m_iconsPath + QStringLiteral("ic_add.svg"));
+    const QIcon removeIcon(m_iconsPath + QStringLiteral("ic_remove.svg"));
+    const QList<QWidget*> rows = customMetadataRows();
+    for (const auto* pRow : rows) {
+        pRow->findChild<QPushButton*>(kCustomMetadataAddButtonName)->setIcon(addIcon);
+        pRow->findChild<QPushButton*>(kCustomMetadataRemoveButtonName)->setIcon(removeIcon);
+    }
+}
+
+void DlgPrefBroadcast::changeEvent(QEvent* pEvent) {
+    // m_iconsPath is empty until the UI has been set up
+    if (!m_iconsPath.isEmpty() &&
+            (pEvent->type() == QEvent::PaletteChange ||
+                    pEvent->type() == QEvent::ApplicationPaletteChange)) {
+        updateCustomMetadataIcons();
+    }
+    DlgPreferencePage::changeEvent(pEvent);
 }

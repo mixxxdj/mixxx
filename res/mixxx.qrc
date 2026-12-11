@@ -66,9 +66,11 @@
         <file>images/preferences/dark/ic_preferences_soundhardware.svg</file>
         <file>images/preferences/dark/ic_preferences_vinyl.svg</file>
         <file>images/preferences/dark/ic_preferences_waveforms.svg</file>
+        <file>images/preferences/dark/ic_add.svg</file>
         <file>images/preferences/dark/ic_custom.svg</file>
         <file>images/preferences/dark/ic_mixxx_symbolic.svg</file>
         <file>images/preferences/dark/ic_none.svg</file>
+        <file>images/preferences/dark/ic_remove.svg</file>
       <!-- light icon set for preferences -->
         <file>images/preferences/light/ic_preferences_autodj.svg</file>
         <file>images/preferences/light/ic_preferences_bpmdetect.svg</file>
@@ -93,9 +95,11 @@
         <file>images/preferences/light/ic_preferences_soundhardware.svg</file>
         <file>images/preferences/light/ic_preferences_vinyl.svg</file>
         <file>images/preferences/light/ic_preferences_waveforms.svg</file>
+        <file>images/preferences/light/ic_add.svg</file>
         <file>images/preferences/light/ic_custom.svg</file>
         <file>images/preferences/light/ic_mixxx_symbolic.svg</file>
         <file>images/preferences/light/ic_none.svg</file>
+        <file>images/preferences/light/ic_remove.svg</file>
       <!-- magnifier for the Search button in Search related tracks menu -->
         <file>images/ic_magnifier.svg</file>
       <!-- skin oversize warning -->
