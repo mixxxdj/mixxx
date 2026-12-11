@@ -16,7 +16,6 @@
 class QImage;
 #endif
 
-class WaveformBandFilters;
 class QSqlDatabase;
 
 struct WaveformStride {
@@ -139,16 +138,19 @@ struct WaveformStride {
     float m_postScaleConversion;
 };
 
-// The stride positions p > 0 with fmod(p, length) < 1, where a stride of the
-// given length ends. They are calculated with exact integer arithmetic.
+/// The stride positions p > 0 with fmod(p, length) < 1, where a stride of the
+/// given length ends. They are calculated with exact integer arithmetic.
 class WaveformStrideEnds {
   public:
+    /// Creates the stride ends for a stride of the given length in frames.
     explicit WaveformStrideEnds(double length = 0);
 
-    // The next position, where a stride ends
+    /// Returns the next position, where a stride ends.
     int next() const {
         return m_next;
     }
+
+    /// Moves to the stride end after next().
     void advance();
 
   private:
@@ -162,6 +164,13 @@ class WaveformStrideEnds {
 
 class AnalyzerWaveform : public Analyzer {
   public:
+    // TODO (vrince) Do we want to expose this as settings or whatever ?
+    /// The visual sample rate of the waveform and of the waveform summary
+    static constexpr int kMainWaveformSampleRate = 441;
+    /// The size of the waveform summary: two visual samples per pixel in a
+    /// full width overview in full HD
+    static constexpr int kSummaryWaveformSamples = 2 * 1920;
+
     AnalyzerWaveform(
             UserSettingsPointer pConfig,
             const QSqlDatabase& dbConnection);
@@ -176,6 +185,8 @@ class AnalyzerWaveform : public Analyzer {
     void cleanup() override;
 
   private:
+    class BandFilters;
+
     bool shouldAnalyze(TrackPointer tio) const;
 
     void storeCurrentStridePower();
@@ -183,6 +194,8 @@ class AnalyzerWaveform : public Analyzer {
 
     void createFilters(mixxx::audio::SampleRate sampleRate);
     void destroyFilters();
+    bool storeStrideIfEnded();
+    bool storeSummaryIfEnded();
 
     mutable AnalysisDao m_analysisDao;
 
@@ -199,7 +212,7 @@ class AnalyzerWaveform : public Analyzer {
     WaveformStrideEnds m_summaryEnds;
     mixxx::audio::ChannelCount m_channelCount;
 
-    std::unique_ptr<WaveformBandFilters> m_filters;
+    std::unique_ptr<BandFilters> m_filters;
 
     PerformanceTimer m_timer;
 

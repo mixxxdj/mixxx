@@ -12,6 +12,7 @@
 #include "library/dao/analysisdao.h"
 #include "test/mixxxtest.h"
 #include "track/track.h"
+#include "util/sample.h"
 
 namespace {
 
@@ -164,6 +165,7 @@ TEST(WaveformStrideEndsTest, matchesFmod) {
 // and a stride check per sample.
 void referenceWaveform(const std::vector<CSAMPLE>& samples,
         mixxx::audio::SampleRate sampleRate,
+        int channelCount,
         Waveform* pWaveform,
         Waveform* pSummary) {
     EngineFilterBessel4Low low(sampleRate, 600);
@@ -172,30 +174,54 @@ void referenceWaveform(const std::vector<CSAMPLE>& samples,
     low.assumeSettled();
     mid.assumeSettled();
     high.assumeSettled();
-    WaveformStride stride(pWaveform->getAudioVisualRatio(), pSummary->getAudioVisualRatio(), 0);
+
+    const int stemCount = channelCount == 2 ? 0 : channelCount / 2;
+    WaveformStride stride(pWaveform->getAudioVisualRatio(),
+            pSummary->getAudioVisualRatio(),
+            stemCount);
     int currentStride = 0;
     int currentSummaryStride = 0;
-    const SINT chunkSize = 2 * mixxx::kAnalysisFramesPerChunk;
-    std::vector<CSAMPLE> lowBuf(chunkSize);
-    std::vector<CSAMPLE> midBuf(chunkSize);
-    std::vector<CSAMPLE> highBuf(chunkSize);
-    for (std::size_t offset = 0; offset < samples.size(); offset += chunkSize) {
-        const SINT count = std::min<SINT>(chunkSize, samples.size() - offset);
-        const CSAMPLE* pIn = &samples[offset];
-        low.process(pIn, lowBuf.data(), count);
-        mid.process(pIn, midBuf.data(), count);
-        high.process(pIn, highBuf.data(), count);
-        for (SINT i = 0; i < count; i += 2) {
+
+    const SINT chunkFrames = mixxx::kAnalysisFramesPerChunk;
+    std::vector<CSAMPLE> stereo(2 * chunkFrames);
+    std::vector<CSAMPLE> lowBuf(2 * chunkFrames);
+    std::vector<CSAMPLE> midBuf(2 * chunkFrames);
+    std::vector<CSAMPLE> highBuf(2 * chunkFrames);
+    const SINT totalFrames = static_cast<SINT>(samples.size()) / channelCount;
+
+    for (SINT chunkStart = 0; chunkStart < totalFrames; chunkStart += chunkFrames) {
+        const SINT frames = std::min(chunkFrames, totalFrames - chunkStart);
+        const CSAMPLE* pChunk = &samples[chunkStart * channelCount];
+        const CSAMPLE* pIn = pChunk;
+        if (channelCount > 2) {
+            SampleUtil::mixMultichannelToStereo(stereo.data(),
+                    pChunk,
+                    frames,
+                    mixxx::audio::ChannelCount(channelCount));
+            pIn = stereo.data();
+        }
+
+        low.process(pIn, lowBuf.data(), 2 * frames);
+        mid.process(pIn, midBuf.data(), 2 * frames);
+        high.process(pIn, highBuf.data(), 2 * frames);
+
+        for (SINT frame = 0; frame < frames; ++frame) {
             for (int ch = 0; ch < 2; ++ch) {
+                const SINT i = 2 * frame + ch;
                 stride.m_overallData[ch] = std::max(
-                        stride.m_overallData[ch], std::fabs(pIn[i + ch]));
+                        stride.m_overallData[ch], std::fabs(pIn[i]));
                 stride.m_filteredData[ch][Low] = std::max(
-                        stride.m_filteredData[ch][Low], std::fabs(lowBuf[i + ch]));
+                        stride.m_filteredData[ch][Low], std::fabs(lowBuf[i]));
                 stride.m_filteredData[ch][Mid] = std::max(
-                        stride.m_filteredData[ch][Mid], std::fabs(midBuf[i + ch]));
+                        stride.m_filteredData[ch][Mid], std::fabs(midBuf[i]));
                 stride.m_filteredData[ch][High] = std::max(
-                        stride.m_filteredData[ch][High], std::fabs(highBuf[i + ch]));
+                        stride.m_filteredData[ch][High], std::fabs(highBuf[i]));
+                for (int s = 0; s < stemCount; ++s) {
+                    stride.m_stemData[ch][s] = std::max(stride.m_stemData[ch][s],
+                            std::fabs(pChunk[frame * channelCount + 2 * s + ch]));
+                }
             }
+
             stride.m_position++;
             if (std::fmod(stride.m_position, stride.m_length) < 1) {
                 ASSERT_LE(currentStride + 2, pWaveform->getDataSize());
@@ -211,50 +237,87 @@ void referenceWaveform(const std::vector<CSAMPLE>& samples,
     }
 }
 
-void expectSameData(const Waveform& expected, const Waveform& actual) {
+void expectSameData(const Waveform& expected, const Waveform& actual, int stemCount) {
     ASSERT_EQ(expected.getDataSize(), actual.getDataSize());
     for (int i = 0; i < expected.getDataSize(); ++i) {
-        const WaveformFilteredData& e = expected.data()[i].filtered;
-        const WaveformFilteredData& a = actual.data()[i].filtered;
-        // Allow rounding differences of the filters on other CPUs
-        ASSERT_LE(std::abs(e.all - a.all), 1) << i;
-        ASSERT_LE(std::abs(e.low - a.low), 1) << i;
-        ASSERT_LE(std::abs(e.mid - a.mid), 1) << i;
-        ASSERT_LE(std::abs(e.high - a.high), 1) << i;
+        const WaveformData& e = expected.data()[i];
+        const WaveformData& a = actual.data()[i];
+        ASSERT_EQ(e.filtered.all, a.filtered.all) << i;
+        ASSERT_EQ(e.filtered.low, a.filtered.low) << i;
+        ASSERT_EQ(e.filtered.mid, a.filtered.mid) << i;
+        ASSERT_EQ(e.filtered.high, a.filtered.high) << i;
+        for (int s = 0; s < stemCount; ++s) {
+            ASSERT_EQ(e.stems[s], a.stems[s]) << i << " stem " << s;
+        }
     }
 }
 
 TEST_F(AnalyzerWaveformTest, matchesReference) {
+    struct Case {
+        int sampleRate;
+        int channelCount;
+        SINT frames;
+    };
+    // Some seconds with a partial chunk, 4 stereo stems, and a track shorter
+    // than the waveform summary
+    const Case cases[] = {
+            {22050, 2, 3 * 22050 + 1234},
+            {44100, 2, 3 * 44100 + 1234},
+            {48000, 2, 3 * 48000 + 1234},
+            {96000, 2, 3 * 96000 + 1234},
+            {44100, 8, 3 * 44100 + 1234},
+            {44100, 2, 1000},
+    };
     std::mt19937 rng(42);
     std::uniform_real_distribution<float> noise(-1.0f, 1.0f);
-    for (int sampleRate : {22050, 44100, 48000, 96000}) {
-        // Noise with changing level, some seconds and a partial chunk
-        const SINT frames = 3 * sampleRate + 1234;
-        std::vector<CSAMPLE> samples(2 * frames);
-        for (SINT i = 0; i < frames; ++i) {
-            const float level = 0.5f + 0.5f * std::sin(i * 6.0f / sampleRate);
-            samples[2 * i] = level * noise(rng);
-            samples[2 * i + 1] = (1.0f - level) * noise(rng);
+
+    for (const Case& c : cases) {
+        SCOPED_TRACE(testing::Message() << c.sampleRate << " Hz, "
+                                        << c.channelCount << " channels, "
+                                        << c.frames << " frames");
+
+        // Noise with changing levels, inverse in the right channels
+        std::vector<CSAMPLE> samples(c.channelCount * c.frames);
+        for (SINT frame = 0; frame < c.frames; ++frame) {
+            const float level = 0.5f + 0.5f * std::sin(frame * 6.0f / c.sampleRate);
+            for (int ch = 0; ch < c.channelCount; ++ch) {
+                samples[frame * c.channelCount + ch] =
+                        (ch % 2 == 0 ? level : 1.0f - level) * noise(rng);
+            }
         }
 
         auto pTrack = Track::newTemporary();
         AnalyzerWaveform analyzer(config(), QSqlDatabase());
         ASSERT_TRUE(analyzer.initialize(AnalyzerTrack(pTrack),
-                mixxx::audio::SampleRate(sampleRate),
-                mixxx::audio::ChannelCount(2),
-                frames));
-        for (SINT frame = 0; frame < frames; frame += mixxx::kAnalysisFramesPerChunk) {
-            const SINT count = std::min<SINT>(mixxx::kAnalysisFramesPerChunk, frames - frame);
-            ASSERT_TRUE(analyzer.processSamples(&samples[2 * frame], 2 * count));
+                mixxx::audio::SampleRate(c.sampleRate),
+                mixxx::audio::ChannelCount(c.channelCount),
+                c.frames));
+        for (SINT frame = 0; frame < c.frames; frame += mixxx::kAnalysisFramesPerChunk) {
+            const SINT count = std::min<SINT>(mixxx::kAnalysisFramesPerChunk, c.frames - frame);
+            ASSERT_TRUE(analyzer.processSamples(
+                    &samples[c.channelCount * frame], c.channelCount * count));
         }
         analyzer.storeResults(pTrack);
         analyzer.cleanup();
 
-        Waveform waveform(sampleRate, frames, 441, -1, 0);
-        Waveform summary(sampleRate, frames, 441, 2 * 1920, 0);
-        referenceWaveform(samples, mixxx::audio::SampleRate(sampleRate), &waveform, &summary);
-        expectSameData(waveform, *pTrack->getWaveform());
-        expectSameData(summary, *pTrack->getWaveformSummary());
+        const int stemCount = c.channelCount == 2 ? 0 : c.channelCount / 2;
+        Waveform waveform(c.sampleRate,
+                c.frames,
+                AnalyzerWaveform::kMainWaveformSampleRate,
+                -1,
+                stemCount);
+        Waveform summary(c.sampleRate,
+                c.frames,
+                AnalyzerWaveform::kMainWaveformSampleRate,
+                AnalyzerWaveform::kSummaryWaveformSamples,
+                stemCount);
+        referenceWaveform(samples,
+                mixxx::audio::SampleRate(c.sampleRate),
+                c.channelCount,
+                &waveform,
+                &summary);
+        expectSameData(waveform, *pTrack->getWaveform(), stemCount);
+        expectSameData(summary, *pTrack->getWaveformSummary(), stemCount);
     }
 }
 
