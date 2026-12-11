@@ -129,7 +129,7 @@ QList<QList<QString>> ParserCsv::tokenize(const QByteArray& str, char delimiter)
                 tokens[row].append(QString::fromLatin1(field));
             }
             field.clear();
-        } else if (!quotes && c == '\r' && str[pos + 1] == '\n') {
+        } else if (!quotes && c == '\r' && pos + 1 < str.length() && str[pos + 1] == '\n') {
             // skip \r in \r\n
         } else if (!quotes && (c == '\r' || c == '\n')) {
             if (Parser::isUtf8(field.constData())) {
