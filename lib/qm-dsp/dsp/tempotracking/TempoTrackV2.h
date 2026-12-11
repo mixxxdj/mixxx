@@ -23,6 +23,8 @@
 // 44100, but surely the fixed window sizes and comb filtering will
 // make it prefer double or half time when run at e.g. 96000?
 
+class RealFFTFloat;
+
 class TempoTrackV2
 {
 public:
@@ -77,9 +79,9 @@ private:
     void adapt_thresh(d_vec_t &df);
     double mean_array(const d_vec_t &dfin, int start, int end);
     void filter_df(d_vec_t &df);
-    void get_rcf(const d_vec_t &dfframe, const d_vec_t &wv, d_vec_t &rcf);
+    void get_rcf(const d_vec_t &dfframe, const d_vec_t &wv, d_vec_t &rcf,
+                 RealFFTFloat *fft);
     void viterbi_decode(const d_mat_t &rcfmat, const d_vec_t &wv, i_vec_t &bp);
-    double get_max_val(const d_vec_t &df);
     int get_max_ind(const d_vec_t &df);
     void normalise_vec(d_vec_t &df);
 };
