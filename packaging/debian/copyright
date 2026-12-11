@@ -36,6 +36,11 @@ Copyright: 2012, 2016 Stephen Fairchild <s-fairchild@users.sourceforge.net>
  1994 X Consortium
 License: LGPL-2+
 
+Files: lib/mp3guessenc-0.27.4/*
+Copyright: 2013-2021 Elio Blanca <eblanca76@users.sourceforge.net>
+ 2002-2010 Naoki Shibata
+License: LGPL-2.1+
+
 License: GPL-2+
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
@@ -111,6 +116,24 @@ License: LGPL-2+
 Comment:
  On Debian systems, the full text of the GNU Lesser General Public
  License can be found in `/usr/share/common-licenses/LGPL-2'.
+
+License: LGPL-2.1+
+ This library is free software; you can redistribute it and/or modify
+ it under the terms of the GNU Lesser General Public License as
+ published by the Free Software Foundation; either version 2.1 of the
+ License, or (at your option) any later version.
+ .
+ This library is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ Lesser General Public License for more details.
+ .
+ You should have received a copy of the GNU Lesser General Public
+ License along with this library; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+Comment:
+ On Debian systems, the full text of the GNU Lesser General Public
+ License can be found in `/usr/share/common-licenses/LGPL-2.1'.
 
 License: Expat
  Permission is hereby granted, free of charge, to any person obtaining a copy
