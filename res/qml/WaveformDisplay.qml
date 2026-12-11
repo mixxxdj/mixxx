@@ -157,6 +157,10 @@ Item {
         }
         Mixxx.WaveformRendererBeat {
             color: Qt.rgba(161 / 255, 161 / 255, 161 / 255, Mixxx.Config.waveformBeatGridAlpha / 100)
+            downbeatColor: '#cc8844'
+        }
+        Mixxx.WaveformRendererBarCounter {
+            color: '#b4ffffff'
         }
         Mixxx.WaveformRendererMark {
             playMarkerBackground: '#D9D9D9'
