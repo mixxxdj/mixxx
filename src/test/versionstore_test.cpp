@@ -311,24 +311,59 @@ TEST_F(VersionStoreTest, DiagnosticInfoContents) {
 }
 
 TEST_F(VersionStoreTest, DiagnosticInfoIsAlignedKeyValueText) {
+    // Keys that VersionStore::diagnosticInfo() may emit.
+    const QStringList knownKeys = {
+            QStringLiteral("Version"),
+            QStringLiteral("Git version"),
+            QStringLiteral("Last commit"),
+            QStringLiteral("Qt"),
+            QStringLiteral("OS"),
+            QStringLiteral("Distribution"),
+            QStringLiteral("Architecture"),
+            QStringLiteral("Session type"),
+            QStringLiteral("Installation method"),
+            QStringLiteral("Skin"),
+            QStringLiteral("Skin type"),
+            QStringLiteral("Dependencies"),
+    };
+
+    // The key of a line is the longest known key the line starts with.
+    // Longest-match makes this immune to the order of the dump: "Skin type"
+    // wins over "Skin" even if it is printed elsewhere in the list.
+    auto matchedKeyFor = [&knownKeys](const QString& line) {
+        QString matchedKey;
+        for (const QString& key : knownKeys) {
+            if (line.startsWith(key + QChar(' ')) &&
+                    key.length() > matchedKey.length()) {
+                matchedKey = key;
+            }
+        }
+        return matchedKey;
+    };
+
     const QString diagnosticInfo = VersionStore::diagnosticInfo();
     const QStringList lines = diagnosticInfo.split(QChar('\n'));
-    ASSERT_GT(lines.size(), 3);
+    ASSERT_GT(lines.size(), 1);
 
-    // Compute the width of the longest key, i.e. the position of the first
-    // space in any line never exceeds this width.
+    // The column width is given by the longest key present.
     qsizetype keyWidth = 0;
     for (const QString& line : lines) {
-        const qsizetype firstSpace = line.indexOf(QChar(' '));
-        ASSERT_GT(firstSpace, 0);
-        keyWidth = qMax(keyWidth, firstSpace);
+        const QString matchedKey = matchedKeyFor(line);
+        ASSERT_FALSE(matchedKey.isEmpty())
+                << "Line without a known key:" << qPrintable(line);
+        keyWidth = qMax(keyWidth, matchedKey.length());
     }
 
-    // Every key is left-justified to the width of the longest key followed by
-    // a single space, so the value of every line starts at the same column.
+    // Every key is left-justified to the width of the longest key, followed
+    // by a single space, so all values start at the same column.
     for (const QString& line : lines) {
-        EXPECT_EQ(QChar(' '), line.at(keyWidth));
-        EXPECT_LT(keyWidth + 1, line.size());
+        const QString matchedKey = matchedKeyFor(line);
+        ASSERT_FALSE(matchedKey.isEmpty());
+        EXPECT_EQ(matchedKey.leftJustified(keyWidth) + QChar(' '),
+                line.left(keyWidth + 1))
+                << qPrintable(line);
+        // The value must be present and start right after the padding.
+        EXPECT_GT(line.size(), keyWidth + 1) << qPrintable(line);
     }
     // The dump does not end with a line break.
     EXPECT_FALSE(lines.last().isEmpty());

@@ -342,8 +342,8 @@ QStringList VersionStore::dependencyVersions() {
             // The version of the TagLib headers Mixxx was compiled with.
             QStringLiteral("TagLib: " STR(TAGLIB_MAJOR_VERSION) "." STR(
                     TAGLIB_MINOR_VERSION) "." STR(TAGLIB_PATCH_VERSION)),
-            // The version of the ChromaPrint headers Mixxx was compiled with.
-            QStringLiteral("ChromaPrint: " STR(CHROMAPRINT_VERSION_MAJOR) "." STR(
+            // The version of the Chromaprint headers Mixxx was compiled with.
+            QStringLiteral("Chromaprint: " STR(CHROMAPRINT_VERSION_MAJOR) "." STR(
                     CHROMAPRINT_VERSION_MINOR) "." STR(CHROMAPRINT_VERSION_PATCH)),
             QStringLiteral("libebur128: %1").arg(ebur128Version()),
             // Should be accurate.
