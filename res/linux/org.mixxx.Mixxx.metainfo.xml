@@ -96,7 +96,7 @@
   Do not edit it manually.
   -->
   <releases>
-    <release version="2.5.7" type="development" date="2026-11-29" timestamp="1795950901">
+    <release version="2.5.7" type="development" date="2026-12-12" timestamp="1797066523">
       <description>
  <p>
   Controller Mappings
@@ -500,7 +500,6 @@
   <li>
    WTrackMenu: warn before opening more than 10 tracks in file browser
    #15828
-   #15819
   </li>
   <li>
    Fix "dataChanged() called with an invalid index range" warning
@@ -688,7 +687,7 @@
  </ul>
 </description>
     </release>
-    <release version="2.5.5" type="development" date="2026-11-29" timestamp="1795950901">
+    <release version="2.5.5" type="development" date="2026-12-12" timestamp="1797066523">
       <description>
  <p>
   Note: Version 2.5.5 has been skipped following an issue in the release workflow.
