@@ -717,7 +717,6 @@ ReloopReady.Pitch = class extends ReloopReady.PadMode {
         this.PerformancePad = function(n) {
             this.midi = [0x94 + deckIdx, 0x14 + n];
             this.number = n + 1;
-            this.on = ReloopReady.padColorPalette.Purple.dim;
             this.colorMapper = ReloopReady.padColorMapper;
             this.colorKey = `hotcue_${this.number}_color`;
             components.Button.call(this);
@@ -810,10 +809,8 @@ ReloopReady.Pitch = class extends ReloopReady.PadMode {
                 }
             },
         });
-        this.pads = new components.ComponentContainer();
-        for (let n = 0; n <= 7; n++) {
-            this.pads[n] = new this.PerformancePad(n);
-        }
+        // plain array like the other PadModes, so PadMode.shutdown can iterate it
+        this.pads = this.pads.map((_, n) => new theContainer.PerformancePad(n));
 
         const litTrigger = function() {
             this.send(this.off);
@@ -830,7 +827,7 @@ ReloopReady.Pitch = class extends ReloopReady.PadMode {
                 } else {
                     range = PitchPlayRange.UP;
                 }
-                theContainer.pads.forEachComponent(c => c.trigger());
+                theContainer.pads.forEach(c => c.trigger());
             }),
             trigger: litTrigger,
         });
@@ -845,7 +842,7 @@ ReloopReady.Pitch = class extends ReloopReady.PadMode {
                 } else {
                     range = PitchPlayRange.MID;
                 }
-                theContainer.pads.forEachComponent(c => c.trigger());
+                theContainer.pads.forEach(c => c.trigger());
             }),
             trigger: litTrigger,
         });
