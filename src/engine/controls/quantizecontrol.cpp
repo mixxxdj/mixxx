@@ -63,6 +63,10 @@ void QuantizeControl::setFrameInfo(mixxx::audio::FramePos currentPosition,
     }
 }
 
+void QuantizeControl::notifySeek(mixxx::audio::FramePos position) {
+    lookupBeatPositions(position);
+}
+
 void QuantizeControl::playPosChanged(mixxx::audio::FramePos position) {
     DEBUG_ASSERT(position.isValid());
     // kInitialPlayPosition is used during track loading to indicate
@@ -86,7 +90,8 @@ void QuantizeControl::playPosChanged(mixxx::audio::FramePos position) {
             mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pCONextBeat->get());
     if (!prevBeatPosition.isValid() || position < prevBeatPosition ||
-            !nextBeatPosition.isValid() || position > nextBeatPosition) {
+            !nextBeatPosition.isValid() || position > nextBeatPosition ||
+            position == prevBeatPosition || position == nextBeatPosition) {
         lookupBeatPositions(position);
     }
     updateClosestBeat(position);
