@@ -684,12 +684,21 @@
             }
         },
         shutdown: function() {
-            this.forEachComponent(function(component) {
-                if (component.shutdown !== undefined
-                    && typeof component.shutdown === "function") {
-                    component.shutdown();
+            // Call shutdown() on child ComponentContainers too (instead of only
+            // on their Components) so overridden container shutdown methods run.
+            const shutdownMember = function(obj) {
+                if ((obj instanceof Component || obj instanceof ComponentContainer)
+                    && typeof obj.shutdown === "function") {
+                    obj.shutdown();
+                } else if (Array.isArray(obj)) {
+                    obj.forEach(shutdownMember);
                 }
-            });
+            };
+            for (const memberName in this) {
+                if (ComponentContainer.prototype.hasOwnProperty.call(this, memberName)) {
+                    shutdownMember(this[memberName]);
+                }
+            }
         },
     };
 
