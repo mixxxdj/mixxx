@@ -540,7 +540,8 @@ ReloopReady.AutoLoopPadMode = class extends ReloopReady.AbstractLoopPadMode {
     constructor(deckIdx) {
         super(deckIdx);
 
-        this.currentLoopSizeExp = engine.getSetting("defaultLoopRootSize");
+        // enum settings are returned as strings
+        this.currentLoopSizeExp = this.clampLoopSizeExp(Number(engine.getSetting("defaultLoopRootSize")));
 
         this.pads = this.pads.map(control => new components.Button({
             midi: [0x94 + deckIdx, control],
@@ -682,7 +683,8 @@ ReloopReady.LoopRollPadMode = class extends ReloopReady.AbstractLoopPadMode {
 
     constructor(deckIdx) {
         super(deckIdx);
-        this.currentLoopSizeExp = engine.getSetting("defaultLoopRootSize");
+        // enum settings are returned as strings
+        this.currentLoopSizeExp = this.clampLoopSizeExp(Number(engine.getSetting("defaultLoopRootSize")));
 
         this.pads = this.pads.map(control => new components.Button({
             midi: [0x94 + deckIdx, control],
@@ -872,7 +874,8 @@ ReloopReady.ScratchBankPadMode = class extends ReloopReady.AbstractLoopPadMode {
     constructor(deckIdx) {
         super(deckIdx);
 
-        this.currentLoopSizeExp = engine.getSetting("defaultLoopRootSize");
+        // enum settings are returned as strings
+        this.currentLoopSizeExp = this.clampLoopSizeExp(Number(engine.getSetting("defaultLoopRootSize")));
 
         this.pads = this.pads.map(control =>
             new components.Button({
