@@ -74,6 +74,12 @@ PLATFORMS = [
         "file": "tools/macos_buildenv.sh",
     },
     {
+        "host_os": "Linux",
+        "triplet": "arm64-android",
+        "release_triplet": "arm64-android-rel",
+        "file": "tools/android_buildenv.sh",
+    },
+    {
         # The AppImage buildenv defaults use the `${VAR:=value}` form, so they
         # need a dedicated pattern instead of the `VAR="value"` default.
         "host_os": "Linux",

@@ -8,8 +8,8 @@
 #include <QUrl>
 
 #include "controllers/defs_controllers.h"
+#include "controllers/legacycontrollermappingfilehandler.h"
 #include "controllers/scripting/legacy/controllerscriptenginelegacy.h"
-#ifdef MIXXX_USE_QML
 #include "effects/effectsmanager.h"
 #include "engine/channelhandle.h"
 #include "engine/enginemixer.h"
@@ -17,10 +17,12 @@
 #include "library/library.h"
 #include "mixer/playerinfo.h"
 #include "mixer/playermanager.h"
+#include "track/track.h"
+#ifdef MIXXX_USE_QML
 #include "qml/qmlplayermanagerproxy.h"
-#include "soundio/soundmanager.h"
 #endif
 #include "moc_controller_mapping_validation_test.cpp"
+#include "soundio/soundmanager.h"
 
 namespace {
 const QRegularExpression kNonWordPattern(QStringLiteral("[^\\w]+"));
@@ -30,71 +32,49 @@ FakeMidiControllerJSProxy::FakeMidiControllerJSProxy()
         : ControllerJSProxy(nullptr) {
 }
 
-void FakeMidiControllerJSProxy::send(const QList<int>& data, unsigned int length) {
-    Q_UNUSED(data);
-    Q_UNUSED(length);
+void FakeMidiControllerJSProxy::send(const QList<int>&, unsigned int) {
     qInfo() << "LINT: Prefer to use sendSysexMsg instead of the generic alias send!";
 }
 
-void FakeMidiControllerJSProxy::sendSysexMsg(const QList<int>& data, unsigned int length) {
-    Q_UNUSED(data);
-    Q_UNUSED(length);
+void FakeMidiControllerJSProxy::sendSysexMsg(const QList<int>&, unsigned int) {
 }
 
-void FakeMidiControllerJSProxy::sendShortMsg(unsigned char status,
-        unsigned char byte1,
-        unsigned char byte2) {
-    Q_UNUSED(status);
-    Q_UNUSED(byte1);
-    Q_UNUSED(byte2);
+void FakeMidiControllerJSProxy::sendShortMsg(unsigned char,
+        unsigned char,
+        unsigned char) {
 }
 
 FakeHidControllerJSProxy::FakeHidControllerJSProxy()
         : ControllerJSProxy(nullptr) {
 }
 
-void FakeHidControllerJSProxy::send(const QList<int>& data, unsigned int length) {
-    Q_UNUSED(data);
-    Q_UNUSED(length);
-
+void FakeHidControllerJSProxy::send(const QList<int>&, unsigned int) {
     qInfo() << "LINT: Prefer to use sendOutputReport instead of send!";
 }
 
-void FakeHidControllerJSProxy::send(const QList<int>& dataList,
-        unsigned int length,
-        quint8 reportID,
-        bool useNonSkippingFIFO) {
-    Q_UNUSED(dataList);
-    Q_UNUSED(length);
-    Q_UNUSED(reportID);
-    Q_UNUSED(useNonSkippingFIFO);
-
+void FakeHidControllerJSProxy::send(const QList<int>&,
+        unsigned int,
+        quint8,
+        bool) {
     qInfo() << "LINT: Prefer to use sendOutputReport instead of send!";
 }
 
-void FakeHidControllerJSProxy::sendOutputReport(quint8 reportID,
-        const QByteArray& dataArray,
-        bool resendUnchangedReport) {
-    Q_UNUSED(reportID);
-    Q_UNUSED(dataArray);
-    Q_UNUSED(resendUnchangedReport);
+void FakeHidControllerJSProxy::sendOutputReport(quint8,
+        const QByteArray&,
+        bool) {
 }
 
 QByteArray FakeHidControllerJSProxy::getInputReport(
-        quint8 reportID) {
-    Q_UNUSED(reportID);
+        quint8) {
     return QByteArray();
 }
 
 void FakeHidControllerJSProxy::sendFeatureReport(
-        quint8 reportID, const QByteArray& reportData) {
-    Q_UNUSED(reportID);
-    Q_UNUSED(reportData);
+        quint8, const QByteArray&) {
 }
 
 QByteArray FakeHidControllerJSProxy::getFeatureReport(
-        quint8 reportID) {
-    Q_UNUSED(reportID);
+        quint8) {
     return QByteArray();
 }
 
@@ -102,15 +82,17 @@ FakeBulkControllerJSProxy::FakeBulkControllerJSProxy()
         : ControllerJSProxy(nullptr) {
 }
 
-void FakeBulkControllerJSProxy::send(const QList<int>& data, unsigned int length) {
-    Q_UNUSED(data);
-    Q_UNUSED(length);
+void FakeBulkControllerJSProxy::send(const QList<int>&, unsigned int) {
 }
 
 FakeController::FakeController()
         : Controller("Test Controller"),
-          m_bMidiMapping(false),
-          m_bHidMapping(false) {
+          m_bMidiMapping(false)
+#ifdef __HID__
+          ,
+          m_bHidMapping(false)
+#endif
+{
     startEngine();
     getScriptEngine()->setTesting(true);
 }
@@ -185,6 +167,7 @@ void MappingTestFixture::SetUp() {
 
     m_pPlayerManager->bindToLibrary(m_pLibrary.get());
     mixxx::qml::QmlPlayerManagerProxy::registerPlayerManager(m_pPlayerManager);
+    ControllerScriptEngineBase::registerPlayerManager(m_pPlayerManager);
     ControllerScriptEngineBase::registerTrackCollectionManager(m_pTrackCollectionManager);
 #endif
 }
@@ -195,6 +178,7 @@ void MappingTestFixture::TearDown() {
     PlayerInfo::destroy();
     CoverArtCache::destroy();
     mixxx::qml::QmlPlayerManagerProxy::registerPlayerManager(nullptr);
+    ControllerScriptEngineBase::registerPlayerManager(nullptr);
     ControllerScriptEngineBase::registerTrackCollectionManager(nullptr);
 #endif
 }
@@ -255,7 +239,7 @@ std::string PrintMappingName(const ::testing::TestParamInfo<std::string>& info) 
 }
 
 TEST_P(MappingTestFixture, ValidateMappingXML) {
-    QString mappingPath = QString::fromStdString(GetParam());
+    QFileInfo mappingPath = QFileInfo(QString::fromStdString(GetParam()));
     qDebug() << "ValidateMappingXML" << mappingPath;
 
     MappingInfo mapping(mappingPath);

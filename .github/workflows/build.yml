@@ -31,6 +31,10 @@ on:
         required: false
       MACOS_NOTARIZATION_APP_SPECIFIC_PASSWORD:
         required: false
+      ANDROID_SIGNING_KEYSTORE_BASE64:
+        required: false
+      ANDROID_SIGNING_PASSWORD:
+        required: false
       NETLIFY_BUILD_HOOK:
         required: false
       DASCHUER_AT_MIXXX_DOT_ORG_GPG_PRIVATE_KEY:
@@ -118,8 +122,8 @@ jobs:
             artifacts_name: macOS ARM DMG
             artifacts_path: build/*.dmg
             artifacts_slug: macos-macosarm
-          - name: Windows 2022 x64
-            os: windows-2022
+          - name: Windows Server 2025 VS2026 x64
+            os: windows-2025-vs2026
             # Attention: If you change the cmake_args for the Windows CI build,
             #            also adjust the for the local Windows build setup in
             #            ./tools/windows_buildenv.bat
@@ -145,8 +149,8 @@ jobs:
             artifacts_path: build/*.msi
             artifacts_slug: windows-win64
             arch: x64
-          - name: Windows 11 ARM64
-            os: windows-11-arm
+          - name: Windows 11 VS2026 ARM64
+            os: windows-11-vs2026-arm
             # Attention: If you change the cmake_args for the Windows CI build,
             #            also adjust the for the local Windows build setup in
             #            ./tools/windows_buildenv.bat
@@ -173,71 +177,52 @@ jobs:
             artifacts_path: build/*.msi
             artifacts_slug: windows-winarm
             arch: arm64
-          - name: AppImage Linux aarch64
-            # Build the 2.6 AppImage in a glibc-2.28 Rocky 8 container against
-            # the Rocky-8-built buildenv, so the resulting binaries stay at
-            # glibc 2.28.
-            # The gcc-toolset-12 compiler is pinned explicitly because CMake's
-            # automatic detection of it fails inside the rockylinux:8
-            # container ("compiler identification is unknown"), while the
-            # compiler itself compiles, links and runs fine.
-            # GCC 12 emits false-positive -Warray-bounds in Qt QVariant code;
-            # suppress it while keeping -Werror for everything else.
-            os: ubuntu-24.04-arm
-            container: rockylinux:8
-            # -Wl,--allow-shlib-undefined permits a bundled shared library to
-            # reference a symbol that the host's system libraries do not
-            # provide at link time; the AppImage ships its own copy of that
-            # library, which satisfies the reference at runtime.
-            cmake_args: >-
-              -DQT6=ON
-              -DQML=ON
-              -DMIXXX_APPIMAGE=ON
-              -DINSTALL_USER_UDEV_RULES=OFF
-              -DCMAKE_C_COMPILER=/opt/rh/gcc-toolset-12/root/usr/bin/cc
-              -DCMAKE_CXX_COMPILER=/opt/rh/gcc-toolset-12/root/usr/bin/c++
-              -DCMAKE_CXX_FLAGS=-Wno-error=array-bounds
-              -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG"
-              -DCMAKE_INSTALL_PREFIX=/usr
-              -DCMAKE_INSTALL_LIBDIR=lib
-              -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-shlib-undefined"
-            ctest_args: []
-            compiler_cache: ccache
-            compiler_cache_path: /home/runner/.cache/ccache
-            compiler_cache_id: appimage-qt6
-            cpack_generator: AppImage
-            buildenv_basepath: /home/runner/buildenv
-            buildenv_script: tools/appimage_release_buildenv.sh
-            artifacts_name: AppImage Linux aarch64
-            artifacts_path: build/*.AppImage
-            artifacts_slug: linux-appimage-arm64
-            arch: aarch64
-          - name: AppImage Linux x86_64
-            # x86_64 counterpart of the aarch64 entry above; same Rocky 8
-            # (glibc 2.28) container and buildenv approach.
+          - name: Android 15 arm64
             os: ubuntu-24.04
-            container: rockylinux:8
-            # -Wl,--allow-shlib-undefined permits a bundled shared library to
-            # reference a symbol that the host's system libraries do not
-            # provide at link time; the AppImage ships its own copy of that
-            # library, which satisfies the reference at runtime.
+            # DBUILD_TESTING=OFF: error: OpenMP support and version of OpenMP (31, 40 or 45) differs
+            cmake_args: >-
+              -DBULK=ON
+              -DQT6=ON
+              -DQML=ON
+              -DHID=ON
+              -DVCPKG_TARGET_TRIPLET=arm64-android
+              -DVCPKG_DEFAULT_HOST_TRIPLET=x64-linux-release
+              -DCMAKE_SYSTEM_NAME=Android
+              -DBUILD_TESTING=OFF
+              -DBUILD_BENCH=OFF
+            buildenv_basepath: /home/runner/buildenv
+            buildenv_script: tools/android_buildenv.sh
+            artifacts_name: Android 15 APK
+            artifacts_path: build/android-build/build/outputs/apk/release/*.apk
+            artifacts_slug: android-15
+            compiler_cache: ccache
+            compiler_cache_path: /home/runner/.cache/ccache
+            crosscompile: true
+            arch: arm64
+          # Ubuntu 22.04 (glibc 2.35) is the lowest viable glibc baseline: the
+          # AppImage must run on as many distributions as possible. Qt 6.11
+          # requires glibc >= 2.34, and the buildenv itself is built on 22.04.
+          # CMake >= 4.2 is provided by the "[AppImage] Set up cmake" step below.
+          - name: AppImage Linux x86_64
+            os: ubuntu-22.04
             cmake_args: >-
               -DQT6=ON
               -DQML=ON
               -DMIXXX_APPIMAGE=ON
               -DINSTALL_USER_UDEV_RULES=OFF
-              -DCMAKE_C_COMPILER=/opt/rh/gcc-toolset-12/root/usr/bin/cc
-              -DCMAKE_CXX_COMPILER=/opt/rh/gcc-toolset-12/root/usr/bin/c++
-              -DCMAKE_CXX_FLAGS=-Wno-error=array-bounds
               -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG"
               -DCMAKE_INSTALL_PREFIX=/usr
               -DCMAKE_INSTALL_LIBDIR=lib
               -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-shlib-undefined"
             ctest_args: []
+            cpack_generator: AppImage
+            # Not a cross-compile: this is a native x86_64 build, so the
+            # shared Test step must run.  The PPA steps are excluded for the
+            # AppImage separately below.
+            crosscompile: false
             compiler_cache: ccache
             compiler_cache_path: /home/runner/.cache/ccache
             compiler_cache_id: appimage-qt6
-            cpack_generator: AppImage
             buildenv_basepath: /home/runner/buildenv
             buildenv_script: tools/appimage_release_buildenv.sh
             artifacts_name: AppImage Linux x86_64
@@ -249,6 +234,9 @@ jobs:
       # macOS codesigning
       MACOS_CODESIGN_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CODESIGN_CERTIFICATE_P12_BASE64 }}
       MACOS_CODESIGN_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CODESIGN_CERTIFICATE_PASSWORD }}
+      # Android signing
+      ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+      ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
 
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.name }}
@@ -300,7 +288,7 @@ jobs:
         with:
           # This should always match the minimum required version in
           # our CMakeLists.txt
-          cmake-version: "3.21.x"
+          cmake-version: "3.22.x"
 
       - name: "[Windows] Set up cmake"
         uses: jwlawson/actions-setup-cmake@v2.2
@@ -358,9 +346,37 @@ jobs:
           echo "CMAKE_ARGS_EXTRA=${CMAKE_ARGS_EXTRA} -DAPPLE_CODESIGN_IDENTITY=${APPLE_CODESIGN_IDENTITY}" >> "${GITHUB_ENV}"
           echo "APPLE_CODESIGN_IDENTITY=${APPLE_CODESIGN_IDENTITY}" >> $GITHUB_ENV
 
+      - name: "[android] Setup signing key"
+        if: startsWith(matrix.artifacts_slug, 'android')
+        run: |
+          if [ -z "${ANDROID_SIGNING_KEYSTORE_BASE64}" ]; then
+            # If no signing key is available (e.g running on a fork), generate a temporary key
+            keytool \
+              -genkey \
+              -keystore mixxx.keystore \
+              -alias mixxx \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 365 \
+              -keypass mixxxandroid \
+              -storepass mixxxandroid \
+              -dname "CN=${{ github.actor }}"
+            echo "QT_ANDROID_KEYSTORE_ALIAS=mixxx" >> $GITHUB_ENV
+            echo "QT_ANDROID_KEYSTORE_KEY_PASS=mixxxandroid" >> $GITHUB_ENV
+            echo "QT_ANDROID_KEYSTORE_STORE_PASS=mixxxandroid" >> $GITHUB_ENV
+            echo "QT_ANDROID_KEYSTORE_PATH=${{ github.workspace }}/mixxx.keystore" >> $GITHUB_ENV
+          else
+            echo "${{ env.ANDROID_SIGNING_KEYSTORE_BASE64 }}" | base64 -d > ${{ github.workspace }}/mixxx.keystore
+            echo "QT_ANDROID_KEYSTORE_ALIAS=mixxx" >> $GITHUB_ENV
+            echo "QT_ANDROID_KEYSTORE_KEY_PASS=${{ env.ANDROID_SIGNING_PASSWORD }}" >> $GITHUB_ENV
+            echo "QT_ANDROID_KEYSTORE_STORE_PASS=${{ env.ANDROID_SIGNING_PASSWORD }}" >> $GITHUB_ENV
+            echo "QT_ANDROID_KEYSTORE_PATH=${{ github.workspace }}/mixxx.keystore" >> $GITHUB_ENV
+          fi
+
       - name: "[AppImage] Set up cmake"
         # The CPack AppImage generator requires CMake >= 4.2, which is not
-        # available from dnf on the rockylinux:8 container.
+        # available from apt on the ubuntu-22.04 runner (kept for the glibc
+        # baseline).  Use the same action as the macOS/Windows builds.
         if: startsWith(matrix.buildenv_script, 'tools/appimage_')
         uses: jwlawson/actions-setup-cmake@v2.2
         with:
@@ -380,6 +396,7 @@ jobs:
         # (which PortAudio requests) map to the null type.
         if: matrix.container == 'rockylinux:8'
         run: printf 'pcm.!default {\n  type null\n}\npcm.sysdefault null\n' > /etc/asound.conf
+
       - name: "[Windows] Set up build environment"
         if: matrix.buildenv_script != null && runner.os == 'Windows'
         # With the cmd shell the ERRORLEVEL is checked
@@ -416,6 +433,29 @@ jobs:
           ${{ matrix.compiler_cache }} --max-size=2G
           echo "CCACHE_BUILD_START=$(date +%s)" >> "$GITHUB_ENV"
         if: runner.os != 'windows'
+
+      # Remove unused pre-installed software as the runner runs out of space otherwise
+      # Currently freeing up about 17.7G, ~20%
+      - name: "[android] Free up disk space"
+        if: startsWith(matrix.artifacts_slug, 'android')
+        run: |
+          sudo apt-get autoremove -y && sudo apt-get clean
+          sudo rm -rf /home/packer                 # Free up 677M
+          sudo rm -rf /opt/az                      # Free up 649M
+          sudo rm -rf /opt/google                  # Free up 378M
+          sudo rm -rf /opt/hostedtoolcache/CodeQL  # Free up 1.6G
+          sudo rm -rf /opt/hostedtoolcache/go      # Free up 808M
+          sudo rm -rf /opt/hostedtoolcache/node    # Free up 532M
+          sudo rm -rf /opt/hostedtoolcache/PyPy    # Free up 520M
+          sudo rm -rf /opt/hostedtoolcache/Python  # Free up 1.5G
+          sudo rm -rf /opt/microsoft               # Free up 781M
+          sudo rm -rf /opt/pipx                    # Free up 499M
+          sudo rm -rf /usr/lib/google-cloud-sdk    # Free up 957M
+          sudo rm -rf /usr/local/julia1.11.7       # Free up 996M
+          sudo rm -rf /usr/local/share/powershell  # Free up 1.3G
+          sudo rm -rf /usr/share/dotnet            # Free up 3.4G
+          sudo rm -rf /usr/share/swift             # Free up 3.2G
+          sudo rm -rf /usr/local/share/vcpkg       # Size unknown, but obvious duplicate
 
       - name: "Create build directory"
         run: mkdir build
@@ -603,6 +643,18 @@ jobs:
             cd build
             cpack -G ${{ matrix.cpack_generator }} -V
 
+      - name: "[AppImage] Upload AppImage"
+        if: matrix.cpack_generator == 'AppImage'
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ matrix.artifacts_path }}
+          if-no-files-found: error
+          # Match the other artifacts and upload uncompressed.  With
+          # archive=false the AppImage is uploaded as-is and the artifact
+          # name becomes the file name (the AppImage already is compressed,
+          # so re-zipping it is wasted work).
+          archive: "false"
+
       - name: "[AppImage] Check floor dependencies"
         # The AppImage delegates fontconfig, alsa and the base system stack to
         # the host (freetype and harfbuzz are bundled), so the shipped binary
@@ -621,10 +673,13 @@ jobs:
         # Run the packaged AppImage once.  This catches loader-level failures
         # (e.g. the ld.so assertion a broken linker produces, or missing
         # bundled libraries) that a build-only pipeline cannot see.  The
-        # container has no display, so --version may exit non-zero after
+        # runner has no display, so --version may exit non-zero after
         # initializing Qt — reaching Mixxx startup is what matters.
         if: matrix.cpack_generator == 'AppImage'
         run: |
+          # The AppImage does not bundle libpipewire (it is excluded), so the
+          # host must provide it; the bare runner image lacks it.
+          sudo apt-get install -y --no-install-recommends libpipewire-0.3-0
           APPIMAGE=$(ls build/*.AppImage | head -1)
           echo "Smoke-testing ${APPIMAGE}"
           set +e
@@ -729,6 +784,7 @@ jobs:
         # Copy the desired directory structure to the deploy/ directory. This
         # also generates metadata for file artifact and write it to the job
         # output using the artifacts_slug value.
+        # The AppImage publishes via appimage.yml, not via the generic path.
         id: prepare_deploy
         # The AppImage is published via the appimage.yml reusable workflow.
         if: inputs.publish && matrix.artifacts_path != null && matrix.cpack_generator != 'AppImage'
@@ -746,6 +802,15 @@ jobs:
           --dest-path "${DEPLOY_PATH}"
           --dest-url 'https://downloads.mixxx.org'
           ${{ matrix.artifacts_path }}
+
+      # TODO create a F-droid repo?
+      # - name: fdroid nightly
+      #   run: |
+      #     sudo add-apt-repository ppa:fdroid/fdroidserver
+      #     sudo apt-get update
+      #     sudo apt-get install apksigner fdroidserver --no-install-recommends
+      #     export DEBUG_KEYSTORE=$
+      #     fdroid nightly --archive-older 10
 
       # Warning: do not move this step before restoring caches or it will break caching due to
       # https://github.com/actions/cache/issues/531
@@ -800,9 +865,10 @@ jobs:
           ssh-keyscan "${SSH_HOST}" >> "${HOME}/.ssh/known_hosts"
           echo "SSH_AUTH_SOCK=${SSH_AUTH_SOCK}" >> "${GITHUB_ENV}"
 
-      - name: "[macOS/Windows] Upload build to downloads.mixxx.org"
-        # skip deploying Ubuntu builds to downloads.mixxx.org because these are deployed to the PPA
-        if: runner.os != 'Linux' && inputs.publish && env.SSH_AUTH_SOCK != null
+      - name: "[Android/macOS/Windows] Upload build to downloads.mixxx.org"
+        # Skip deploying Ubuntu builds to downloads.mixxx.org (these are
+        # deployed to the PPA) and the AppImage (published via appimage.yml).
+        if: matrix.cpack_generator != 'AppImage' && startsWith(matrix.artifacts_slug, 'ubuntu') != true && inputs.publish && env.SSH_AUTH_SOCK != null
         shell: bash --login -eo pipefail "{0}"
         run: rsync --verbose --recursive --checksum --times --delay-updates "deploy/" "${SSH_USER}@${SSH_HOST}:${DESTDIR}/"
         env:
@@ -817,16 +883,9 @@ jobs:
         run: |
           echo "C:/Windows/System32;C:/ProgramData/Chocolatey/bin" >> $GITHUB_PATH
 
-      - name: "[AppImage] Upload AppImage"
-        # The AppImage is uploaded uncompressed (archive: false), so the
-        # artifact name equals the file name.
-        if: matrix.cpack_generator == 'AppImage'
-        uses: actions/upload-artifact@v7.0.1
-        with:
-          archive: "false"
-          path: ${{ matrix.artifacts_path }}
-
       - name: "Upload GitHub Actions artifacts"
+        # The AppImage is uploaded by the dedicated "[AppImage] Upload AppImage"
+        # step with a stable name used by the publish workflow.
         if: matrix.artifacts_path != null && matrix.cpack_generator != 'AppImage'
         uses: actions/upload-artifact@v7.0.2
         with:
@@ -881,10 +940,10 @@ jobs:
           arch: ${{ matrix.variant.arch }}
           build-bundle: false
           upload-artifact: false
-          # The Flatpak caches (~1.4 GB per arch) are only saved on main to stay
-          # within the 10 GB quota. Other branches and pull requests can still
-          # restore the main cache.
-          save-cache: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          # The Flatpak caches (~1.4 GB per arch) are only saved by branch pushes
+          # (main and the release branches) to stay within the 10 GB quota.
+          # Pull requests can still restore the cache of their base branch.
+          save-cache: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
 
       - name: "Create Flatpak bundle"
         run: |

@@ -1,6 +1,5 @@
 #include "waveformrendererhsv.h"
 
-#include "util/colorcomponents.h"
 #include "util/math.h"
 #include "util/painterscope.h"
 #include "waveform/waveform.h"
@@ -8,15 +7,15 @@
 #include "waveformwidgetrenderer.h"
 
 WaveformRendererHSV::WaveformRendererHSV(
-        WaveformWidgetRenderer* waveformWidgetRenderer)
-    : WaveformRendererSignalBase(waveformWidgetRenderer) {
+        WaveformWidgetRenderer* waveformWidgetRenderer,
+        ::WaveformRendererSignalBase::Options options)
+        : WaveformRendererSignalBase(waveformWidgetRenderer, options) {
 }
 
 WaveformRendererHSV::~WaveformRendererHSV() {
 }
 
-void WaveformRendererHSV::onSetup(const QDomNode& node) {
-    Q_UNUSED(node);
+void WaveformRendererHSV::onSetup(const QDomNode&) {
 }
 
 void WaveformRendererHSV::draw(
@@ -86,7 +85,7 @@ void WaveformRendererHSV::draw(
 
     // Get base color of waveform in the HSV format (s and v isn't use)
     float h, s, v;
-    getHsvF(pColors->getLowColor(), &h, &s, &v);
+    pColors->getLowColor().getHsvF(&h, &s, &v);
 
     QColor color;
     float lo, hi, total;

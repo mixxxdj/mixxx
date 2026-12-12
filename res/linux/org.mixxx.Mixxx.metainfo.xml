@@ -96,6 +96,7 @@
   Do not edit it manually.
   -->
   <releases>
+    <release version="2.7.0" type="development" date="2026-11-29" timestamp="1795950901"/>
     <release version="2.6.0" type="development" date="2026-11-29" timestamp="1795950901">
       <description>
  <p>

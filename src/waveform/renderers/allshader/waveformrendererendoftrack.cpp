@@ -9,7 +9,6 @@
 #include "rendergraph/geometry.h"
 #include "rendergraph/material/rgbamaterial.h"
 #include "rendergraph/vertexupdaters/rgbavertexupdater.h"
-#include "util/colorcomponents.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "waveform/waveformwidgetfactory.h"
 #include "widget/wskincolor.h"
@@ -35,14 +34,18 @@ WaveformRendererEndOfTrack::WaveformRendererEndOfTrack(
     setUsePreprocess(true);
 }
 
-void WaveformRendererEndOfTrack::draw(QPainter* painter, QPaintEvent* event) {
-    Q_UNUSED(painter);
-    Q_UNUSED(event);
+void WaveformRendererEndOfTrack::draw(QPainter*, QPaintEvent*) {
     DEBUG_ASSERT(false);
 }
 
 bool WaveformRendererEndOfTrack::init() {
     m_timer.restart();
+
+    if (m_pWaveformRenderer->getGroup().isEmpty()) {
+        m_pEndOfTrackControl.reset();
+        m_pTimeRemainingControl.reset();
+        return true;
+    }
 
     m_pEndOfTrackControl = std::make_unique<ControlProxy>(
             m_pWaveformRenderer->getGroup(), "end_of_track");
@@ -70,7 +73,11 @@ void WaveformRendererEndOfTrack::preprocess() {
 }
 
 bool WaveformRendererEndOfTrack::preprocessInner() {
-    if (!m_pEndOfTrackControl->toBool()) {
+    if (!m_pEndOfTrackControl || !m_pEndOfTrackControl->toBool()) {
+        return false;
+    }
+
+    if (m_remainingTimeTriggerSeconds <= 0) {
         return false;
     }
 
@@ -89,7 +96,7 @@ bool WaveformRendererEndOfTrack::preprocessInner() {
 
     QSizeF size(m_pWaveformRenderer->getWidth(), m_pWaveformRenderer->getHeight());
     float r, g, b, a;
-    getRgbF(m_color, &r, &g, &b, &a);
+    m_color.getRgbF(&r, &g, &b, &a);
 
     const float posx0 = 0.f;
     const float posx1 = static_cast<float>(size.width()) / 2.f;

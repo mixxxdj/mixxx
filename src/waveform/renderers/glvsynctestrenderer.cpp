@@ -7,15 +7,15 @@
 
 GLVSyncTestRenderer::GLVSyncTestRenderer(
         WaveformWidgetRenderer* waveformWidgetRenderer)
-        : GLWaveformRendererSignal(waveformWidgetRenderer),
+        : GLWaveformRendererSignal(waveformWidgetRenderer,
+                  WaveformRendererSignalBase::Option::None),
           m_drawcount(0) {
 }
 
 GLVSyncTestRenderer::~GLVSyncTestRenderer() {
 }
 
-void GLVSyncTestRenderer::onSetup(const QDomNode &node) {
-    Q_UNUSED(node);
+void GLVSyncTestRenderer::onSetup(const QDomNode&) {
 }
 
 inline void setPoint(QPointF& point, qreal x, qreal y) {

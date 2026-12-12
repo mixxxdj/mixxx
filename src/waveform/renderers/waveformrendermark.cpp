@@ -140,3 +140,13 @@ void WaveformRenderMark::updateMarkImage(WaveformMarkPointer pMark) {
                         .transformed(QTransform().rotate(90)));
     }
 }
+void WaveformRenderMark::updateEndMarkImage(WaveformMarkPointer pMark) {
+    if (m_pWaveformRenderer->getOrientation() == Qt::Horizontal) {
+        pMark->m_pEndGraphics = std::make_unique<ImageGraphics>(
+                pMark->generateEndImage(m_pWaveformRenderer->getDevicePixelRatio()));
+    } else {
+        pMark->m_pEndGraphics = std::make_unique<ImageGraphics>(
+                pMark->generateEndImage(m_pWaveformRenderer->getDevicePixelRatio())
+                        .transformed(QTransform().rotate(90)));
+    }
+}

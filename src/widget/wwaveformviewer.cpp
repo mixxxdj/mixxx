@@ -54,8 +54,7 @@ void WWaveformViewer::setup(const QDomNode& node, const SkinContext& context) {
     }
 }
 
-void WWaveformViewer::resizeEvent(QResizeEvent* event) {
-    Q_UNUSED(event);
+void WWaveformViewer::resizeEvent(QResizeEvent*) {
     if (m_pWaveformWidget) {
         // Note m_waveformWidget is a WaveformWidgetAbstract,
         // so this calls the method of WaveformWidgetAbstract,
@@ -65,8 +64,7 @@ void WWaveformViewer::resizeEvent(QResizeEvent* event) {
     }
 }
 
-void WWaveformViewer::showEvent(QShowEvent* event) {
-    Q_UNUSED(event);
+void WWaveformViewer::showEvent(QShowEvent*) {
     if (m_pWaveformWidget) {
         // We leave it up to Qt to set the size of the derived
         // waveform widget, but we still need to set the size
@@ -105,11 +103,7 @@ void WWaveformViewer::mousePressEvent(QMouseEvent* event) {
             auto cueAtClickPos = getCuePointerFromCueMark(m_pHoveredMark);
             if (cueAtClickPos) {
                 m_pCueMenuPopup->setTrackCueGroup(currentTrack, cueAtClickPos, m_group);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
                 m_pCueMenuPopup->popup(event->globalPosition().toPoint());
-#else
-                m_pCueMenuPopup->popup(event->globalPos());
-#endif
             }
         } else {
             // If we are scratching then disable and reset because the two shouldn't
@@ -243,9 +237,7 @@ void WWaveformViewer::slotTrackUnloaded(TrackPointer pOldTrack) {
     slotLoadingTrack(pOldTrack, TrackPointer());
 }
 
-void WWaveformViewer::slotLoadingTrack(TrackPointer pNewTrack, TrackPointer pOldTrack) {
-    Q_UNUSED(pNewTrack);
-    Q_UNUSED(pOldTrack);
+void WWaveformViewer::slotLoadingTrack(TrackPointer, TrackPointer) {
     if (m_pWaveformWidget) {
         m_pWaveformWidget->setTrack(TrackPointer());
     }

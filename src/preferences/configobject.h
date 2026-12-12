@@ -10,7 +10,6 @@
 #include <type_traits>
 
 #include "util/assert.h"
-#include "util/compatibility/qhash.h"
 #include "util/debug.h"
 
 // Class for the key for a specific configuration element. A key consists of a
@@ -63,9 +62,9 @@ inline QDebug operator<<(QDebug stream, const ConfigKey& configKey) {
 }
 
 // QHash hash function for ConfigKey objects.
-inline qhash_seed_t qHash(
+inline size_t qHash(
         const ConfigKey& key,
-        qhash_seed_t seed = 0) {
+        size_t seed = 0) {
     return qHash(key.group, seed) ^
             qHash(key.item, seed);
 }
@@ -86,7 +85,9 @@ class ConfigValue {
     explicit ConfigValue(const QDomNode&) {
         reportFatalErrorAndQuit("ConfigValue from QDomNode not implemented here");
     }
-    bool isNull() const { return value.isNull(); }
+    bool isNull() const {
+        return value.isNull();
+    }
 
     QString value;
 };
@@ -99,9 +100,9 @@ inline bool operator!=(const ConfigValue& lhs, const ConfigValue& rhs) {
     return !(lhs == rhs);
 }
 
-inline qhash_seed_t qHash(
+inline size_t qHash(
         const ConfigValue& key,
-        qhash_seed_t seed = 0) {
+        size_t seed = 0) {
     return qHash(key.value.toUpper(), seed);
 }
 
@@ -122,7 +123,7 @@ class ConfigValueKbd : public ConfigValue {
         return lhs.m_keys == rhs.m_keys;
     }
 
-   private:
+  private:
     QKeySequence m_keys;
 };
 
@@ -130,7 +131,8 @@ inline bool operator!=(const ConfigValueKbd& lhs, const ConfigValueKbd& rhs) {
     return !(lhs == rhs);
 }
 
-template <class ValueType> class ConfigObject {
+template<class ValueType>
+class ConfigObject {
   public:
     ConfigObject(const QString& file);
     ConfigObject(const QString& file, const QString& resourcePath, const QString& settingsPath);
@@ -178,7 +180,7 @@ template <class ValueType> class ConfigObject {
 
     // Returns the value for key, converted to ResultType. If key is not present
     // or the value cannot be converted to ResultType, returns ResultType().
-    template <class ResultType>
+    template<class ResultType>
     ResultType getValue(const ConfigKey& key) const {
         return getValue<ResultType>(key, ResultType());
     }
@@ -256,3 +258,10 @@ void ConfigObject<ConfigValue>::setValue(const ConfigKey& key, const QString& va
 template<>
 template<>
 void ConfigObject<ConfigValue>::setValue(const ConfigKey& key, const bool& value);
+template<>
+template<>
+void ConfigObject<ConfigValue>::setValue(const ConfigKey& key, const unsigned int& value);
+template<>
+template<>
+unsigned int ConfigObject<ConfigValue>::getValue(
+        const ConfigKey& key, const unsigned int& default_value) const;

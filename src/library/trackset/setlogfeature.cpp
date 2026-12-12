@@ -160,8 +160,7 @@ void SetlogFeature::slotDeletePlaylist() {
     }
 }
 
-void SetlogFeature::onRightClick(const QPoint& globalPos) {
-    Q_UNUSED(globalPos);
+void SetlogFeature::onRightClick(const QPoint&) {
     m_lastRightClickedIndex = QModelIndex();
 
     // Create the right-click menu
@@ -720,13 +719,8 @@ void SetlogFeature::slotPlaylistTableChanged(int playlistId) {
             newIndex = m_pSidebarModel->index(selectedYearIndexRow - 1, 0);
         }
     }
-    if (newIndex.isValid()) {
-        emit featureSelect(this, newIndex);
-        activateChild(newIndex);
-    } else if (rootWasSelected) {
-        // calling featureSelect with invalid index will select the root item
-        emit featureSelect(this, newIndex);
-        activate(); // to reload the new current playlist
+    if (newIndex.isValid() || rootWasSelected) {
+        selectAndActivate(newIndex);
     }
 }
 
@@ -742,8 +736,7 @@ void SetlogFeature::slotPlaylistContentOrLockChanged(const QSet<int>& playlistId
     updateChildModel(idsToBeUpdated);
 }
 
-void SetlogFeature::slotPlaylistTableRenamed(int playlistId, const QString& newName) {
-    Q_UNUSED(newName);
+void SetlogFeature::slotPlaylistTableRenamed(int playlistId, const QString&) {
     // qDebug() << "SetlogFeature::slotPlaylistTableRenamed() Id:" << playlistId;
     if (m_playlistDao.getHiddenType(playlistId) == PlaylistDAO::PLHT_SET_LOG) {
         updateChildModel(QSet<int>{playlistId});

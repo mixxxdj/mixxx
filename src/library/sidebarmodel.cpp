@@ -96,7 +96,7 @@ void SidebarModel::setDefaultSelection(unsigned int index) {
 void SidebarModel::activateDefaultSelection() {
     if (m_iDefaultSelectedIndex <
             static_cast<unsigned int>(m_sFeatures.size())) {
-        emit selectIndex(getDefaultSelection());
+        emit selectIndex(getDefaultSelection(), true /* scrollTo */);
         // Selecting an index does not activate it.
         m_sFeatures[m_iDefaultSelectedIndex]->activate();
     }
@@ -236,7 +236,6 @@ int SidebarModel::rowCount(const QModelIndex& parent) const {
 }
 
 int SidebarModel::columnCount(const QModelIndex& parent) const {
-    Q_UNUSED(parent);
     if constexpr (kDebug) {
         qDebug() << "SidebarModel::columnCount parent=" << parent;
     }
@@ -565,19 +564,13 @@ void SidebarModel::slotRowsAboutToBeRemoved(const QModelIndex& parent, int start
     beginRemoveRows(newParent, start, end);
 }
 
-void SidebarModel::slotRowsInserted(const QModelIndex& parent, int start, int end) {
-    Q_UNUSED(parent);
-    Q_UNUSED(start);
-    Q_UNUSED(end);
+void SidebarModel::slotRowsInserted(const QModelIndex&, int, int) {
     // qDebug() << "slotRowsInserted" << parent << start << end;
     // QModelIndex newParent = translateSourceIndex(parent);
     endInsertRows();
 }
 
-void SidebarModel::slotRowsRemoved(const QModelIndex& parent, int start, int end) {
-    Q_UNUSED(parent);
-    Q_UNUSED(start);
-    Q_UNUSED(end);
+void SidebarModel::slotRowsRemoved(const QModelIndex&, int, int) {
     //qDebug() << "slotRowsRemoved" << parent << start << end;
     //QModelIndex newParent = translateSourceIndex(parent);
     endRemoveRows();
@@ -620,7 +613,9 @@ void SidebarModel::featureRenamed(LibraryFeature* pFeature) {
     }
 }
 
-void SidebarModel::slotFeatureSelect(LibraryFeature* pFeature, const QModelIndex& featureIndex) {
+void SidebarModel::slotFeatureSelect(LibraryFeature* pFeature,
+        const QModelIndex& featureIndex,
+        bool scrollTo) {
     QModelIndex ind;
     if (featureIndex.isValid()) {
         TreeItem* pTreeItem = static_cast<TreeItem*>(featureIndex.internalPointer());
@@ -633,5 +628,5 @@ void SidebarModel::slotFeatureSelect(LibraryFeature* pFeature, const QModelIndex
             }
         }
     }
-    emit selectIndex(ind);
+    emit selectIndex(ind, scrollTo);
 }

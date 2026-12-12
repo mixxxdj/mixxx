@@ -10,7 +10,6 @@
 #include "rendergraph/material/rgbamaterial.h"
 #include "rendergraph/vertexupdaters/rgbavertexupdater.h"
 #include "track/track.h"
-#include "util/colorcomponents.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "waveform/waveform.h"
 #include "waveform/waveformwidgetfactory.h"
@@ -38,15 +37,17 @@ WaveformRendererSlipMode::WaveformRendererSlipMode(
     setUsePreprocess(true);
 }
 
-void WaveformRendererSlipMode::draw(QPainter* painter, QPaintEvent* event) {
-    Q_UNUSED(painter);
-    Q_UNUSED(event);
+void WaveformRendererSlipMode::draw(QPainter*, QPaintEvent*) {
     DEBUG_ASSERT(false);
 }
 
 bool WaveformRendererSlipMode::init() {
     m_timer.restart();
 
+    if (m_pWaveformRenderer->getGroup().isEmpty()) {
+        m_pSlipModeControl.reset();
+        return true;
+    }
     m_pSlipModeControl = std::make_unique<ControlProxy>(
             m_pWaveformRenderer->getGroup(), QStringLiteral("slip_enabled"));
 
@@ -82,7 +83,8 @@ void WaveformRendererSlipMode::preprocess() {
 }
 
 bool WaveformRendererSlipMode::preprocessInner() {
-    if (!m_pSlipModeControl->toBool() || !m_pWaveformRenderer->isSlipActive()) {
+    if (!m_pSlipModeControl || !m_pSlipModeControl->toBool() ||
+            !m_pWaveformRenderer->isSlipActive()) {
         return false;
     }
 
@@ -90,7 +92,7 @@ bool WaveformRendererSlipMode::preprocessInner() {
     TrackPointer pTrack = m_pWaveformRenderer->getTrackInfo();
     const bool isStemTrack = pTrack && pTrack->hasStem() &&
             pTrack->getWaveform() && pTrack->getWaveform()->hasStem();
-    const bool splitStemTracks = isStemTrack &&
+    const bool splitStemTracks = isStemTrack && WaveformWidgetFactory::isCreated() &&
             WaveformWidgetFactory::instance()->isStemSplitTracks();
 #else
     constexpr bool splitStemTracks = false;

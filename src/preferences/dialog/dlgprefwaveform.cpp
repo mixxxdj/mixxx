@@ -1,6 +1,12 @@
 #include "preferences/dialog/dlgprefwaveform.h"
 
+#include <QLocale>
 #include <QMetaEnum>
+#include <QtGlobal>
+#ifdef MIXXX_USE_QML
+#include <QQuickWindow>
+#include <QSGRendererInterface>
+#endif
 
 #include "control/controlpushbutton.h"
 #include "library/dao/analysisdao.h"
@@ -12,11 +18,43 @@
 #include "waveform/overviewtype.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "waveform/waveformwidgetfactory.h"
+#ifdef MIXXX_USE_QML
+#include "qml/qmlconfigproxy.h"
+#endif
 
 namespace {
 const QString kWaveformGroup(QStringLiteral("[Waveform]"));
 const ConfigKey kOverviewTypeCfgKey(kWaveformGroup,
         QStringLiteral("WaveformOverviewType"));
+
+#ifdef MIXXX_USE_QML
+QString quickGraphicsApiName() {
+    switch (QQuickWindow::graphicsApi()) {
+    case QSGRendererInterface::OpenGL:
+        return QStringLiteral("OpenGL");
+    case QSGRendererInterface::Metal:
+        return QStringLiteral("Metal");
+    case QSGRendererInterface::Direct3D11:
+        return QStringLiteral("Direct3D 11");
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+    case QSGRendererInterface::Direct3D12:
+        return QStringLiteral("Direct3D 12");
+#endif
+    case QSGRendererInterface::Vulkan:
+        return QStringLiteral("Vulkan");
+    case QSGRendererInterface::Software:
+        return QStringLiteral("Software");
+    case QSGRendererInterface::Null:
+        return QStringLiteral("Null");
+    default:
+        return QStringLiteral("Unknown");
+    }
+}
+
+bool isQtQuickWaveformRenderActive() {
+    return WaveformWidgetFactory::isQmlMode();
+}
+#endif
 } // namespace
 
 // for OverviewType
@@ -30,15 +68,28 @@ DlgPrefWaveform::DlgPrefWaveform(
           m_pConfig(pConfig),
           m_pLibrary(pLibrary) {
     setupUi(this);
+    frameRateAverage->setText(tr("Measuring…"));
+
+#ifdef MIXXX_USE_QML
+    if (isQtQuickWaveformRenderActive()) {
+        // Qt Quick owns scene-graph frame scheduling, so the legacy QWidget
+        // frame-rate controls do not apply to QML waveforms.
+        frameRateLabel->setVisible(false);
+        frameRateSlider->setVisible(false);
+        frameRateSpinBox->setVisible(false);
+    }
+#endif
 
     // Waveform overview init
     waveformOverviewComboBox->addItem(
             tr("Filtered"), QVariant::fromValue(OverviewType::Filtered));
     waveformOverviewComboBox->addItem(tr("HSV"), QVariant::fromValue(OverviewType::HSV));
     waveformOverviewComboBox->addItem(tr("RGB"), QVariant::fromValue(OverviewType::RGB));
-    m_pTypeControl = std::make_unique<ControlPushButton>(kOverviewTypeCfgKey);
-    m_pTypeControl->setStates(QMetaEnum::fromType<OverviewType>().keyCount());
-    m_pTypeControl->setReadOnly();
+    if (!ControlObject::exists(kOverviewTypeCfgKey)) {
+        m_pTypeControl = std::make_unique<ControlPushButton>(kOverviewTypeCfgKey);
+        m_pTypeControl->setStates(QMetaEnum::fromType<OverviewType>().keyCount());
+        m_pTypeControl->setReadOnly();
+    }
     // Update the control with the config value
     OverviewType overviewType =
             m_pConfig->getValue<OverviewType>(kOverviewTypeCfgKey, OverviewType::RGB);
@@ -53,7 +104,11 @@ DlgPrefWaveform::DlgPrefWaveform(
         waveformOverviewComboBox->setCurrentIndex(cfgTypeIndex);
     }
     // Set the control used by WOverview
-    m_pTypeControl->forceSet(cfgTypeIndex);
+    if (m_pTypeControl) {
+        m_pTypeControl->forceSet(cfgTypeIndex);
+    } else if (auto* pControl = ControlObject::getControl(kOverviewTypeCfgKey)) {
+        pControl->forceSet(cfgTypeIndex);
+    }
 
     // Populate waveform options.
     auto* pFactory = WaveformWidgetFactory::instance();
@@ -77,9 +132,20 @@ DlgPrefWaveform::DlgPrefWaveform(
         defaultZoomComboBox->addItem(QString::number(100 / static_cast<double>(i), 'f', 1) + " %");
     }
 
-    m_pOverviewMinuteMarkersControl = std::make_unique<ControlObject>(
-            ConfigKey(kWaveformGroup, QStringLiteral("draw_overview_minute_markers")));
-    m_pOverviewMinuteMarkersControl->setReadOnly();
+    const ConfigKey overviewStereoKey(
+            kWaveformGroup, QStringLiteral("overview_stereo_mode"));
+    if (!ControlObject::exists(overviewStereoKey)) {
+        m_pOverviewStereoControl = std::make_unique<ControlObject>(overviewStereoKey);
+        m_pOverviewStereoControl->setReadOnly();
+    }
+
+    const ConfigKey overviewMinuteMarkersKey(
+            kWaveformGroup, QStringLiteral("draw_overview_minute_markers"));
+    if (!ControlObject::exists(overviewMinuteMarkersKey)) {
+        m_pOverviewMinuteMarkersControl = std::make_unique<ControlObject>(
+                overviewMinuteMarkersKey);
+        m_pOverviewMinuteMarkersControl->setReadOnly();
+    }
 
     // Populate untilMark options
     untilMarkAlignComboBox->addItem(tr("Top"));
@@ -190,6 +256,10 @@ DlgPrefWaveform::DlgPrefWaveform(
             &QCheckBox::toggled,
             this,
             &DlgPrefWaveform::slotSetOverviewMinuteMarkers);
+    connect(overviewStereoCheckBox,
+            &QCheckBox::toggled,
+            this,
+            &DlgPrefWaveform::slotSetOverviewStereoMode);
 
     connect(pFactory,
             &WaveformWidgetFactory::waveformMeasured,
@@ -270,12 +340,30 @@ void DlgPrefWaveform::slotSetWaveformOptions(
     pFactory->setWaveformOption(option, enabled, type);
     pFactory->setWidgetTypeFromHandle(
             pFactory->findHandleIndexFromType(type), true);
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotUpdate() {
     auto* pFactory = WaveformWidgetFactory::instance();
-    if (pFactory->isOpenGlAvailable() || pFactory->isOpenGlesAvailable()) {
-        openGlStatusData->setText(pFactory->getOpenGLVersion());
+
+#ifdef MIXXX_USE_QML
+    if (isQtQuickWaveformRenderActive()) {
+        // The QML settings page writes directly through QmlConfigProxy. Reload the
+        // shared factory before presenting the legacy page so both preference
+        // surfaces reflect the same persisted values.
+        pFactory->setConfig(m_pConfig);
+        pFactory->setWidgetTypeFromConfig();
+        graphicsApiStatusData->setText(
+                tr("Qt Quick renderer: %1").arg(quickGraphicsApiName()));
+        // QML chooses acceleration through the scene-graph backend. The
+        // legacy per-waveform acceleration switch does not apply here.
+        useAccelerationCheckBox->setEnabled(false);
+        useAccelerationCheckBox->setChecked(true);
+    } else
+#endif
+
+            if (pFactory->isOpenGlAvailable() || pFactory->isOpenGlesAvailable()) {
+        graphicsApiStatusData->setText(pFactory->getOpenGLVersion());
         useAccelerationCheckBox->setEnabled(true);
         bool isAccelerationEnabled =
                 pFactory->getBackendFromConfig() != WaveformWidgetBackend::None;
@@ -283,11 +371,11 @@ void DlgPrefWaveform::slotUpdate() {
     } else {
         const QString openGlVersion = pFactory->getOpenGLVersion();
         if (CmdlineArgs::Instance().getSafeMode()) {
-            openGlStatusData->setText(tr("OpenGL disabled in safe mode"));
+            graphicsApiStatusData->setText(tr("OpenGL disabled in safe mode"));
         } else if (openGlVersion.isEmpty()) {
-            openGlStatusData->setText(tr("OpenGL not available"));
+            graphicsApiStatusData->setText(tr("OpenGL not available"));
         } else {
-            openGlStatusData->setText(
+            graphicsApiStatusData->setText(
                     tr("OpenGL version not supported: %1").arg(openGlVersion));
         }
         useAccelerationCheckBox->setEnabled(false);
@@ -306,6 +394,15 @@ void DlgPrefWaveform::slotUpdate() {
 
     updateWaveformAcceleration(type);
     updateWaveformTypeOptions(useWaveform);
+#ifdef MIXXX_USE_QML
+    if (isQtQuickWaveformRenderActive()) {
+        // The scene-graph renderer currently ignores the legacy textured/high
+        // detail option. Keep the control visible for parity, but make its
+        // unsupported state explicit.
+        highDetailCheckBox->setEnabled(false);
+        highDetailCheckBox->setChecked(false);
+    }
+#endif
     waveformTypeComboBox->setEnabled(useWaveform);
     updateEnableUntilMark();
     updateWaveformGeneralOptionsEnabled();
@@ -358,15 +455,30 @@ void DlgPrefWaveform::slotUpdate() {
         overview_scale_allReplayGain->setChecked(true);
     }
 
+    bool overviewStereo = m_pConfig->getValue(
+            ConfigKey(kWaveformGroup, QStringLiteral("overview_stereo_mode")), true);
+    overviewStereoCheckBox->setChecked(overviewStereo);
+    if (m_pOverviewStereoControl) {
+        m_pOverviewStereoControl->forceSet(overviewStereo);
+    } else if (auto* pControl = ControlObject::getControl(
+                       ConfigKey(kWaveformGroup, QStringLiteral("overview_stereo_mode")))) {
+        pControl->forceSet(overviewStereo);
+    }
+
     bool drawOverviewMinuteMarkers = m_pConfig->getValue(
             ConfigKey(kWaveformGroup, QStringLiteral("draw_overview_minute_markers")), true);
     overviewMinuteMarkersCheckBox->setChecked(drawOverviewMinuteMarkers);
-    m_pOverviewMinuteMarkersControl->forceSet(drawOverviewMinuteMarkers);
+    if (m_pOverviewMinuteMarkersControl) {
+        m_pOverviewMinuteMarkersControl->forceSet(drawOverviewMinuteMarkers);
+    } else if (auto* pControl = ControlObject::getControl(
+                       ConfigKey(kWaveformGroup, QStringLiteral("draw_overview_minute_markers")))) {
+        pControl->forceSet(drawOverviewMinuteMarkers);
+    }
 
     WaveformSettings waveformSettings(m_pConfig);
     enableWaveformCaching->setChecked(waveformSettings.waveformCachingEnabled());
     enableWaveformGenerationWithAnalysis->setChecked(
-        waveformSettings.waveformGenerationWithAnalysisEnabled());
+            waveformSettings.waveformGenerationWithAnalysisEnabled());
     calculateCachedWaveformDiskUsage();
 }
 
@@ -375,7 +487,8 @@ void DlgPrefWaveform::slotApply() {
     WaveformSettings waveformSettings(m_pConfig);
     waveformSettings.setWaveformCachingEnabled(enableWaveformCaching->isChecked());
     waveformSettings.setWaveformGenerationWithAnalysisEnabled(
-        enableWaveformGenerationWithAnalysis->isChecked());
+            enableWaveformGenerationWithAnalysis->isChecked());
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotResetToDefaults() {
@@ -412,6 +525,9 @@ void DlgPrefWaveform::slotResetToDefaults() {
     // RGB overview.
     waveformOverviewComboBox->setCurrentIndex(
             waveformOverviewComboBox->findData(QVariant::fromValue(OverviewType::RGB)));
+
+    // Default to overview stereo mode
+    overviewStereoCheckBox->setChecked(true);
 
     // Show minute markers.
     overviewMinuteMarkersCheckBox->setChecked(true);
@@ -459,12 +575,22 @@ void DlgPrefWaveform::slotResetToDefaults() {
 #endif
 }
 
+void DlgPrefWaveform::notifyQmlWaveformSettingsChanged() {
+#ifdef MIXXX_USE_QML
+    if (isQtQuickWaveformRenderActive()) {
+        mixxx::qml::QmlConfigProxy::notifyWaveformSettingsChanged();
+    }
+#endif
+}
+
 void DlgPrefWaveform::slotSetFrameRate(int frameRate) {
     WaveformWidgetFactory::instance()->setFrameRate(frameRate);
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetWaveformEndRender(int endTime) {
     WaveformWidgetFactory::instance()->setEndOfTrackWarningTime(endTime);
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetWaveformType(int index) {
@@ -493,6 +619,7 @@ void DlgPrefWaveform::slotSetWaveformType(int index) {
     updateWaveformTypeOptions(true);
     updateEnableUntilMark();
     updateStemOptionsEnabled();
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetWaveformEnabled(bool checked) {
@@ -507,6 +634,7 @@ void DlgPrefWaveform::slotSetWaveformEnabled(bool checked) {
         pFactory->setWidgetTypeFromHandle(pFactory->findHandleIndexFromType(type), true);
     }
     slotUpdate();
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetWaveformAcceleration(bool checked) {
@@ -517,6 +645,7 @@ void DlgPrefWaveform::slotSetWaveformAcceleration(bool checked) {
     updateWaveformTypeOptions(true);
     updateEnableUntilMark();
     updateStemOptionsEnabled();
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::updateWaveformAcceleration(WaveformWidgetType::Type type) {
@@ -527,6 +656,15 @@ void DlgPrefWaveform::updateWaveformAcceleration(WaveformWidgetType::Type type) 
     bool supportSoftware = pFactory->widgetTypeSupportsSoftware(type);
 
     useAccelerationCheckBox->blockSignals(true);
+
+#ifdef MIXXX_USE_QML
+    if (isQtQuickWaveformRenderActive()) {
+        useAccelerationCheckBox->setChecked(type != WaveformWidgetType::Empty);
+        useAccelerationCheckBox->setEnabled(false);
+        useAccelerationCheckBox->blockSignals(false);
+        return;
+    }
+#endif
 
     if (type == WaveformWidgetType::Empty) {
         useAccelerationCheckBox->setChecked(false);
@@ -550,6 +688,11 @@ void DlgPrefWaveform::updateWaveformTypeOptions(bool useWaveform) {
     auto* pFactory = WaveformWidgetFactory::instance();
 
     auto type = static_cast<WaveformWidgetType::Type>(waveformTypeComboBox->currentData().toInt());
+#ifdef MIXXX_USE_QML
+    const bool qmlMode = isQtQuickWaveformRenderActive();
+#else
+    constexpr bool qmlMode = false;
+#endif
     WaveformWidgetBackend backend = pFactory->getBackendFromConfig();
     allshader::WaveformRendererSignalBase::Options currentOptions = pFactory->getWaveformOptions();
     allshader::WaveformRendererSignalBase::Options supportedOptions =
@@ -567,7 +710,7 @@ void DlgPrefWaveform::updateWaveformTypeOptions(bool useWaveform) {
                         allshader::WaveformRendererSignalBase::Option::SplitStereoSignal));
     }
 
-    highDetailCheckBox->setEnabled(useWaveform &&
+    highDetailCheckBox->setEnabled(useWaveform && !qmlMode &&
             (supportedOptions &
                     allshader::WaveformRendererSignalBase::Option::HighDetail));
     highDetailCheckBox->setChecked(highDetailCheckBox->isEnabled() &&
@@ -627,10 +770,12 @@ void DlgPrefWaveform::updateStemOptionsEnabled() {
             pFactory->getBackendFromConfig() == WaveformWidgetBackend::AllShader;
 
     bool enabled = useWaveformCheckBox->isChecked();
+    const bool stemReorderEnabled = stemsSupported && enabled &&
+            stemDisplayModeComboBox->currentIndex() == 0;
     stemOpacityMainLabel->setEnabled(stemsSupported && enabled);
     stemOpacityOutlineLabel->setEnabled(stemsSupported && enabled);
     stemDisplayModeLabel->setEnabled(stemsSupported && enabled);
-    stemReorderLayerOnChangedCheckBox->setEnabled(stemsSupported && enabled);
+    stemReorderLayerOnChangedCheckBox->setEnabled(stemReorderEnabled);
     stemOpacitySpinBox->setEnabled(stemsSupported && enabled);
     stemOutlineOpacitySpinBox->setEnabled(stemsSupported && enabled);
     stemDisplayModeComboBox->setEnabled(stemsSupported && enabled);
@@ -653,50 +798,83 @@ void DlgPrefWaveform::slotSetWaveformOverviewType() {
     DEBUG_ASSERT(comboboxData.canConvert<OverviewType>());
     auto type = comboboxData.value<OverviewType>();
     m_pConfig->setValue(kOverviewTypeCfgKey, type);
-    m_pTypeControl->forceSet(static_cast<double>(type));
+    if (m_pTypeControl) {
+        m_pTypeControl->forceSet(static_cast<double>(type));
+    } else if (auto* pControl = ControlObject::getControl(kOverviewTypeCfgKey)) {
+        pControl->forceSet(static_cast<double>(type));
+    }
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetDefaultZoom(int index) {
     WaveformWidgetFactory::instance()->setDefaultZoom(index + 1);
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetZoomSynchronization(bool checked) {
     WaveformWidgetFactory::instance()->setZoomSync(checked);
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetVisualGainAll(double gain) {
     WaveformWidgetFactory::instance()->setVisualGain(BandIndex::AllBand, gain);
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetVisualGainLow(double gain) {
     WaveformWidgetFactory::instance()->setVisualGain(BandIndex::Low, gain);
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetVisualGainMid(double gain) {
     WaveformWidgetFactory::instance()->setVisualGain(BandIndex::Mid, gain);
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetVisualGainHigh(double gain) {
     WaveformWidgetFactory::instance()->setVisualGain(BandIndex::High, gain);
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetOverviewScaling() {
     WaveformWidgetFactory::instance()->setOverviewNormalized(
             overview_scale_normalize->isChecked());
     updateWaveformGainEnabled();
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetOverviewMinuteMarkers(bool draw) {
     m_pConfig->setValue(ConfigKey(kWaveformGroup,
                                 QStringLiteral("draw_overview_minute_markers")),
             draw);
-    m_pOverviewMinuteMarkersControl->forceSet(draw);
+    if (m_pOverviewMinuteMarkersControl) {
+        m_pOverviewMinuteMarkersControl->forceSet(draw);
+    } else if (auto* pControl = ControlObject::getControl(
+                       ConfigKey(kWaveformGroup, QStringLiteral("draw_overview_minute_markers")))) {
+        pControl->forceSet(draw);
+    }
+    notifyQmlWaveformSettingsChanged();
+}
+
+void DlgPrefWaveform::slotSetOverviewStereoMode(bool stereo) {
+    m_pConfig->setValue(ConfigKey(kWaveformGroup, QStringLiteral("overview_stereo_mode")), stereo);
+    if (m_pOverviewStereoControl) {
+        m_pOverviewStereoControl->forceSet(stereo);
+    } else if (auto* pControl = ControlObject::getControl(
+                       ConfigKey(kWaveformGroup, QStringLiteral("overview_stereo_mode")))) {
+        pControl->forceSet(stereo);
+    }
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotWaveformMeasured(float frameRate, int droppedFrames) {
-    frameRateAverage->setText(
-            QString::number((double)frameRate, 'f', 2) + " : " +
-            tr("dropped frames") + " " + QString::number(droppedFrames));
+    QString text = QString::number(static_cast<double>(frameRate), 'f', 2);
+    if (droppedFrames < 0) {
+        text += " : " + tr("dropped frames unavailable");
+    } else {
+        text += " : " + tr("dropped frames") + " " + QString::number(droppedFrames);
+    }
+    frameRateAverage->setText(text);
 }
 
 void DlgPrefWaveform::slotClearCachedWaveforms() {
@@ -710,53 +888,64 @@ void DlgPrefWaveform::slotClearCachedWaveforms() {
 void DlgPrefWaveform::slotSetBeatGridAlpha(int alpha) {
     m_pConfig->setValue(ConfigKey(kWaveformGroup, QStringLiteral("beatGridAlpha")), alpha);
     WaveformWidgetFactory::instance()->setDisplayBeatGridAlpha(alpha);
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetPlayMarkerPosition(int position) {
     // QSlider works with integer values, so divide the percentage given by the
     // slider value by 100 to get a fraction of the waveform width.
     WaveformWidgetFactory::instance()->setPlayMarkerPosition(position / 100.0);
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetUntilMarkShowBeats(bool checked) {
     WaveformWidgetFactory::instance()->setUntilMarkShowBeats(checked);
     updateEnableUntilMark();
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetUntilMarkShowTime(bool checked) {
     WaveformWidgetFactory::instance()->setUntilMarkShowTime(checked);
     updateEnableUntilMark();
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetUntilMarkAlign(int index) {
     WaveformWidgetFactory::instance()->setUntilMarkAlign(
             WaveformWidgetFactory::toUntilMarkAlign(index));
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetUntilMarkTextPointSize(int value) {
     WaveformWidgetFactory::instance()->setUntilMarkTextPointSize(value);
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotSetUntilMarkTextHeightLimit(int index) {
     WaveformWidgetFactory::instance()->setUntilMarkTextHeightLimit(
             WaveformWidgetFactory::toUntilMarkTextHeightLimit(index));
+    notifyQmlWaveformSettingsChanged();
 }
 
 #ifdef __STEM__
-void DlgPrefWaveform::slotStemOpacity(float value) {
-    WaveformWidgetFactory::instance()->setStemOpacity(value);
+void DlgPrefWaveform::slotStemOpacity(double value) {
+    WaveformWidgetFactory::instance()->setStemOpacity(static_cast<float>(value));
 }
 
 void DlgPrefWaveform::slotStemReorderOnChange(bool value) {
     WaveformWidgetFactory::instance()->setStemReorderOnChange(value);
+    notifyQmlWaveformSettingsChanged();
 }
 
-void DlgPrefWaveform::slotStemOutlineOpacity(float value) {
-    WaveformWidgetFactory::instance()->setStemOutlineOpacity(value);
+void DlgPrefWaveform::slotStemOutlineOpacity(double value) {
+    WaveformWidgetFactory::instance()->setStemOutlineOpacity(static_cast<float>(value));
+    notifyQmlWaveformSettingsChanged();
 }
 
 void DlgPrefWaveform::slotStemDisplayMode(int index) {
     WaveformWidgetFactory::instance()->setStemSplitTracks(index == 1);
+    updateStemOptionsEnabled();
+    notifyQmlWaveformSettingsChanged();
 }
 #endif
 
@@ -766,10 +955,7 @@ void DlgPrefWaveform::calculateCachedWaveformDiskUsage() {
     size_t numBytes = analysisDao.getDiskUsageInBytes(dbConnection, AnalysisDao::TYPE_WAVEFORM) +
             analysisDao.getDiskUsageInBytes(dbConnection, AnalysisDao::TYPE_WAVESUMMARY);
 
-    // Display total cached waveform size in mebibytes with 2 decimals.
-    QString sizeMebibytes = QString::number(
-            numBytes / (1024.0 * 1024.0), 'f', 2);
-
+    QString sizeText = QLocale().formattedDataSize(numBytes, 1, QLocale::DataSizeSIFormat);
     waveformDiskUsage->setText(
-            tr("Cached waveforms occupy %1 MiB on disk.").arg(sizeMebibytes));
+            tr("Cached waveforms occupy %1 on disk.").arg(sizeText));
 }

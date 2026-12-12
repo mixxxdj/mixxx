@@ -3,6 +3,10 @@
 #include <QtDebug>
 #include <atomic>
 
+#if __has_include(<valgrind/valgrind.h>)
+#include <valgrind/valgrind.h>
+#endif
+
 #include "control/controlobject.h"
 #include "engine/sidechain/enginenetworkstream.h"
 #include "float.h"
@@ -71,8 +75,7 @@ SoundDeviceNetwork::SoundDeviceNetwork(
 SoundDeviceNetwork::~SoundDeviceNetwork() {
 }
 
-SoundDeviceStatus SoundDeviceNetwork::open(bool isClkRefDevice, int syncBuffers) {
-    Q_UNUSED(syncBuffers);
+SoundDeviceStatus SoundDeviceNetwork::open(bool isClkRefDevice, int) {
     kLogger.debug() << "open:" << m_deviceId.name;
 
     // Sample rate
@@ -519,10 +522,15 @@ void SoundDeviceNetwork::callbackProcessClkRef() {
         // verify if flush to zero or denormals to zero works
         // test passes if one of the two flag is set.
         volatile double doubleMin = DBL_MIN; // the smallest normalized double
-        VERIFY_OR_DEBUG_ASSERT(doubleMin / 2 == 0.0) {
-            qWarning() << "Network Sound: Denormals to zero mode is not working. "
-                          "EQs and effects may suffer high CPU load";
-        }
+#if __has_include(<valgrind/valgrind.h>)
+        if (RUNNING_ON_VALGRIND) {
+            qDebug() << "Network Sound: Skipping denormals to zero check: running under Valgrind";
+        } else
+#endif
+            VERIFY_OR_DEBUG_ASSERT(doubleMin / 2 == 0.0) {
+                qWarning() << "Network Sound: Denormals to zero mode is not working. "
+                              "EQs and effects may suffer high CPU load";
+            }
         else {
             qDebug() << "Network Sound: Denormals to zero mode is working";
         }

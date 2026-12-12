@@ -9,15 +9,15 @@
 
 QtVSyncTestRenderer::QtVSyncTestRenderer(
         WaveformWidgetRenderer* waveformWidgetRenderer)
-    : WaveformRendererSignalBase(waveformWidgetRenderer),
-      m_drawcount(0) {
+        : WaveformRendererSignalBase(waveformWidgetRenderer,
+                  ::WaveformRendererSignalBase::Option::None),
+          m_drawcount(0) {
 }
 
 QtVSyncTestRenderer::~QtVSyncTestRenderer() {
 }
 
-void QtVSyncTestRenderer::onSetup(const QDomNode& node) {
-    Q_UNUSED(node);
+void QtVSyncTestRenderer::onSetup(const QDomNode&) {
 }
 
 inline void setPoint(QPointF& point, qreal x, qreal y) {

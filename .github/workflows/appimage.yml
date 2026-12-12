@@ -49,7 +49,7 @@ jobs:
           #
           # 2. Determine deploy path (same logic as build.yml's prepare_deploy):
           #    - Tags:  releases/{git_describe}/mixxx-{git_describe}-linux-appimage{ext}
-          #    - 2.6:   snapshots/{git_branch}/mixxx-{git_describe}-linux-appimage{ext}
+          #    - Main:  snapshots/{git_branch}/mixxx-{git_describe}-linux-appimage{ext}
           #
           # 3. Upload to downloads.mixxx.org using:
           #    - rsync over SSH

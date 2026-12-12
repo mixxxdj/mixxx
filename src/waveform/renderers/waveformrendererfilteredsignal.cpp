@@ -7,8 +7,9 @@
 #include "util/painterscope.h"
 
 WaveformRendererFilteredSignal::WaveformRendererFilteredSignal(
-        WaveformWidgetRenderer* waveformWidgetRenderer)
-    : WaveformRendererSignalBase(waveformWidgetRenderer) {
+        WaveformWidgetRenderer* waveformWidgetRenderer,
+        ::WaveformRendererSignalBase::Options options)
+        : WaveformRendererSignalBase(waveformWidgetRenderer, options) {
 }
 
 WaveformRendererFilteredSignal::~WaveformRendererFilteredSignal() {
@@ -23,8 +24,7 @@ void WaveformRendererFilteredSignal::onResize() {
     m_highLines.resize(devicePixelLength);
 }
 
-void WaveformRendererFilteredSignal::onSetup(const QDomNode& node) {
-    Q_UNUSED(node);
+void WaveformRendererFilteredSignal::onSetup(const QDomNode&) {
 }
 
 void WaveformRendererFilteredSignal::draw(QPainter* painter,

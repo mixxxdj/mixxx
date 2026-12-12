@@ -51,6 +51,7 @@ class WaveformRendererAbstract {
     }
 
     WaveformWidgetRenderer* m_pWaveformRenderer;
+    float m_lastPlayMarkerPos;
 
   private:
 

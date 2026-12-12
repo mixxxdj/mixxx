@@ -31,9 +31,7 @@ void WaveformRenderBeat::setup(const QDomNode& node, const SkinContext& skinCont
     m_color = WSkinColor::getCorrectColor(m_color).toRgb();
 }
 
-void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* event) {
-    Q_UNUSED(painter);
-    Q_UNUSED(event);
+void WaveformRenderBeat::draw(QPainter*, QPaintEvent*) {
     DEBUG_ASSERT(false);
 }
 
@@ -54,7 +52,7 @@ bool WaveformRenderBeat::preprocessInner() {
 #ifdef __STEM__
     const bool isStemTrack = trackInfo && trackInfo->hasStem() &&
             trackInfo->getWaveform() && trackInfo->getWaveform()->hasStem();
-    const bool splitStemTracks = isStemTrack &&
+    const bool splitStemTracks = isStemTrack && WaveformWidgetFactory::isCreated() &&
             WaveformWidgetFactory::instance()->isStemSplitTracks();
 #else
     constexpr bool splitStemTracks = false;
@@ -68,14 +66,20 @@ bool WaveformRenderBeat::preprocessInner() {
         return false;
     }
 
+#ifndef __SCENEGRAPH__
     int alpha = m_pWaveformRenderer->getBeatGridAlpha();
     if (alpha == 0) {
         return false;
     }
+    m_color.setAlphaF(alpha / 100.0f);
+#endif
+
+    if (!m_color.alpha()) {
+        // Don't render the beatgrid lines is there are fully transparent
+        return false;
+    }
 
     const qreal devicePixelRatio = m_pWaveformRenderer->getDevicePixelRatio();
-
-    m_color.setAlphaF(alpha / 100.0f);
 
     const double trackSamples = m_pWaveformRenderer->getTrackSamples();
     if (trackSamples <= 0.0) {

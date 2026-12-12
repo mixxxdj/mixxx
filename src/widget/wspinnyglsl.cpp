@@ -46,9 +46,7 @@ void WSpinnyGLSL::draw() {
     }
 }
 
-void WSpinnyGLSL::resizeGL(int w, int h) {
-    Q_UNUSED(w);
-    Q_UNUSED(h);
+void WSpinnyGLSL::resizeGL(int, int) {
     // The images were resized in WSpinnyBase::resizeEvent.
     updateTextures();
 }
@@ -84,7 +82,11 @@ void WSpinnyGLSL::updateVinylSignalQualityImage(
                 0,
                 m_iVinylScopeSize,
                 m_iVinylScopeSize,
+#if defined(GL_RED)
                 GL_RED,
+#else
+                GL_RED_EXT,
+#endif
                 GL_UNSIGNED_BYTE,
                 data);
         m_qTexture.release();

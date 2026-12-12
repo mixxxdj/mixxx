@@ -1,5 +1,7 @@
 #include "encoder/encoderopus.h"
 
+#include <qglobal.h>
+
 #include <QByteArray>
 #include <QMapIterator>
 #include <QRandomGenerator>
@@ -136,21 +138,20 @@ void EncoderOpus::setEncoderSettings(const EncoderSettings& settings) {
     }
 }
 
-int EncoderOpus::initEncoder(mixxx::audio::SampleRate sampleRate, QString* pUserErrorMessage) {
-    Q_UNUSED(pUserErrorMessage);
-
+int EncoderOpus::initEncoder(mixxx::audio::SampleRate sampleRate,
+        QString*) {
     if (sampleRate != kMainSampleRate) {
-            kLogger.warning() << "initEncoder failed: samplerate not supported by Opus";
+        kLogger.warning() << "initEncoder failed: samplerate not supported by Opus";
 
-            const QString invalidSamplerateMessage = getInvalidSamplerateMessage();
+        const QString invalidSamplerateMessage = getInvalidSamplerateMessage();
 
-            ErrorDialogProperties* props = ErrorDialogHandler::instance()->newDialogProperties();
-            props->setType(DLG_WARNING);
-            props->setTitle(QObject::tr("Encoder"));
-            props->setText(invalidSamplerateMessage);
-            props->setKey(invalidSamplerateMessage);
-            ErrorDialogHandler::instance()->requestErrorDialog(props);
-            return -1;
+        ErrorDialogProperties* props = ErrorDialogHandler::instance()->newDialogProperties();
+        props->setType(DLG_WARNING);
+        props->setTitle(QObject::tr("Encoder"));
+        props->setText(invalidSamplerateMessage);
+        props->setKey(invalidSamplerateMessage);
+        ErrorDialogHandler::instance()->requestErrorDialog(props);
+        return -1;
     }
     m_sampleRate = sampleRate;
     DEBUG_ASSERT(m_sampleRate == 8000 || m_sampleRate == 12000 ||
@@ -460,10 +461,17 @@ void EncoderOpus::writePage(ogg_packet* pPacket) {
     } while(!ogg_page_eos(&m_oggPage));
 }
 
-void EncoderOpus::updateMetaData(const QString& artist, const QString& title, const QString& album) {
-    m_opusComments.insert("ARTIST", artist);
-    m_opusComments.insert("TITLE", title);
-    m_opusComments.insert("ALBUM", album);
+void EncoderOpus::updateMetaData(const QString& artist,
+        const QString& title,
+        const QString& album,
+        std::chrono::seconds) {
+    // We assume all the base tags are added at the same time, so only check for ARTIST presence
+    if (!m_opusComments.contains("ARTIST")) {
+        m_opusComments.insert("ARTIST", artist);
+        m_opusComments.insert("TITLE", title);
+        m_opusComments.insert("ALBUM", album);
+    }
+    // Tracklist tag not supported in OPUS
 }
 
 void EncoderOpus::flush() {

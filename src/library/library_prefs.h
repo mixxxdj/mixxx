@@ -32,6 +32,8 @@ extern const ConfigKey kEnableSearchHistoryShortcutsConfigKey;
 
 extern const ConfigKey kBpmColumnPrecisionConfigKey;
 
+extern const ConfigKey kApplyTrackColorConfigKey;
+
 extern const ConfigKey kApplyPlayedTrackColorConfigKey;
 
 extern const ConfigKey kEditMetadataSelectedClickConfigKey;
@@ -59,6 +61,12 @@ extern const ConfigKey kCoverArtFetcherQualityConfigKey;
 extern const ConfigKey kTagFetcherApplyTagsConfigKey;
 
 extern const ConfigKey kTagFetcherApplyCoverConfigKey;
+
+extern const ConfigKey kDateFormatConfigKey;
+
+const int kSidebarHoverExpandDelayDefault = 500; // ms
+
+extern const ConfigKey kSidebarHoverExpandDelayConfigKey;
 
 } // namespace prefs
 

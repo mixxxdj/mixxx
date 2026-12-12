@@ -10,6 +10,7 @@
 #include <QIODevice>
 #include <QLoggingCategory>
 #include <QMutex>
+#include <QMutexLocker>
 #include <QString>
 #include <QTextStream>
 #include <QThread>
@@ -18,7 +19,6 @@
 
 #include "util/assert.h"
 #include "util/cmdlineargs.h"
-#include "util/compatibility/qmutex.h"
 
 namespace {
 
@@ -164,7 +164,7 @@ inline void writeToFile(
             QChar('\n');
     QByteArray formattedMessage = formattedMessageStr.toLocal8Bit();
 
-    const auto locked = lockMutex(&s_mutexLogfile);
+    const auto locked = QMutexLocker(&s_mutexLogfile);
     // Writing to a closed QFile could cause an infinite recursive loop
     // by logging to qWarning!
     if (s_logfile.isOpen()) {
@@ -175,12 +175,10 @@ inline void writeToFile(
             s_logMaxFileSizeReached.store(true, std::memory_order_relaxed);
             flush = true;
         }
-        const int written = s_logfile.write(formattedMessage);
-        Q_UNUSED(written);
+        [[maybe_unused]] const int written = s_logfile.write(formattedMessage);
         DEBUG_ASSERT(written == formattedMessage.size());
         if (flush) {
-            const bool flushed = s_logfile.flush();
-            Q_UNUSED(flushed);
+            [[maybe_unused]] const bool flushed = s_logfile.flush();
             DEBUG_ASSERT(flushed);
         }
     }
@@ -198,18 +196,16 @@ inline void writeToStdErr(
             formattedMessageStr.replace(kThreadNamePattern, threadName)
                     .toLocal8Bit();
 
-    const auto locked = lockMutex(&s_mutexStdErr);
-    const std::size_t written = fwrite(
+    const auto locked = QMutexLocker(&s_mutexStdErr);
+    [[maybe_unused]] const std::size_t written = fwrite(
             formattedMessage.constData(), sizeof(char), formattedMessage.size(), stderr);
-    Q_UNUSED(written);
     DEBUG_ASSERT(written == static_cast<size_t>(formattedMessage.size()));
     if (flush) {
         // Flushing stderr might not be necessary, because message
         // should end with a newline character. Flushing occurs
         // only infrequently (log level >= Critical), so better safe
         // than sorry.
-        const int ret = fflush(stderr);
-        Q_UNUSED(ret);
+        [[maybe_unused]] const int ret = fflush(stderr);
         DEBUG_ASSERT(ret == 0);
     }
 }
@@ -469,7 +465,7 @@ void Logging::shutdown() {
 
     // Even though we uninstalled the message handler, other threads may have
     // already entered it.
-    const auto locker = lockMutex(&s_mutexLogfile);
+    const auto locker = QMutexLocker(&s_mutexLogfile);
     if (s_logfile.isOpen()) {
         s_logfile.close();
     }
@@ -477,7 +473,7 @@ void Logging::shutdown() {
 
 // static
 void Logging::flushLogFile() {
-    QMutexLocker locker(&s_mutexLogfile);
+    auto locker = QMutexLocker(&s_mutexLogfile);
     if (s_logfile.isOpen()) {
         s_logfile.flush();
     }
