@@ -201,8 +201,56 @@ jobs:
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: "[macOS] install ccache and make"
-        if: runner.os == 'macOS'
+      - name: "[macOS x64] Install pinned ccache bottle"
+        if: matrix.os == 'macos-15-intel'
+        shell: bash
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_FROM_API: 1
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
+        run: |
+          test "$(brew --prefix)" = /usr/local
+          test "$(uname -m)" = x86_64
+          # Keep this revision in sync with the vcpkg macOS x64 build.
+          core_commit=0dc5b117d8f555db496a35bf750f3af9718c99d6
+          core_dir="$(brew --repository homebrew/core)"
+          mkdir -p "$(dirname "$core_dir")"
+          temp_dir="$(mktemp -d "$(dirname "$core_dir")/.mixxx-core.XXXXXXXX")"
+          core_saved=0
+          core_active=0
+          cleanup_core() {
+            if [ "$core_active" = 1 ]; then
+              mv "$core_dir" "$temp_dir/pinned" || return 1
+            fi
+            if [ "$core_saved" = 1 ]; then
+              mv "$temp_dir/original" "$core_dir" || return 1
+            fi
+            rm -rf -- "$temp_dir/pinned"
+            rmdir "$temp_dir"
+          }
+          trap 'status=$?; cleanup_core || exit 1; exit "$status"' EXIT
+          mkdir "$temp_dir/pinned"
+          git -C "$temp_dir/pinned" init -q
+          git -C "$temp_dir/pinned" remote add origin https://github.com/Homebrew/homebrew-core.git
+          git -C "$temp_dir/pinned" fetch --depth=1 origin "$core_commit"
+          git -C "$temp_dir/pinned" checkout --detach "$core_commit"
+          # Preserve the runner's checkout, including any local changes.
+          if [ -e "$core_dir" ] || [ -L "$core_dir" ]; then
+            mv "$core_dir" "$temp_dir/original"
+            core_saved=1
+          fi
+          mv "$temp_dir/pinned" "$core_dir"
+          core_active=1
+          installed_formulae="$(brew list --formula -1)"
+          if grep -Fxq ccache <<< "$installed_formulae"; then
+            brew uninstall --force --ignore-dependencies ccache
+          fi
+          brew install --force-bottle ccache
+          test "$(ccache --version | head -n 1)" = "ccache version 4.14"
+          ccache --help > /dev/null
+
+      - name: "[macOS ARM64] Install ccache"
+        if: runner.os == 'macOS' && matrix.os != 'macos-15-intel'
         run: |
           brew install ccache
 
