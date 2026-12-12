@@ -1,11 +1,16 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <QPointer>
 #include <QtDebug>
+#include <memory>
 
+#include "control/controlindicatortimer.h"
 #include "control/controlproxy.h"
 #include "engine/channels/enginechannel.h"
 #include "engine/enginemixer.h"
+#include "engine/engineworker.h"
+#include "engine/engineworkerscheduler.h"
 #include "test/mixxxtest.h"
 #include "test/signalpathtest.h"
 #include "util/defs.h"
@@ -42,6 +47,68 @@ class EngineChannelMock : public EngineChannel {
     MOCK_CONST_METHOD1(collectFeatures, void(GroupFeatureState* pGroupFeatures));
     MOCK_METHOD1(postProcess, void(const int iBufferSize));
 };
+
+struct WorkerShutdownState {
+    bool schedulerAlive = false;
+    bool schedulerRunning = false;
+    bool workerDestroyed = false;
+};
+
+class WorkerShutdownChannel final : public EngineChannelMock {
+  public:
+    WorkerShutdownChannel(EngineMixer* pMixer,
+            EngineWorkerScheduler* pScheduler,
+            WorkerShutdownState* pState)
+            : EngineChannelMock(QStringLiteral("[ShutdownChannel]"),
+                      EngineChannel::CENTER,
+                      pMixer),
+              m_pScheduler(pScheduler),
+              m_pState(pState),
+              m_pWorker(std::make_unique<EngineWorker>()) {
+        m_pWorker->setScheduler(pScheduler);
+    }
+
+    ~WorkerShutdownChannel() override {
+        m_pState->schedulerAlive = !m_pScheduler.isNull();
+        if (m_pScheduler) {
+            m_pState->schedulerRunning = m_pScheduler->isRunning();
+            m_pWorker->workReady();
+            m_pScheduler->stopAndWait();
+        }
+        m_pWorker.reset();
+        m_pState->workerDestroyed = true;
+    }
+
+  private:
+    QPointer<EngineWorkerScheduler> m_pScheduler;
+    WorkerShutdownState* m_pState;
+    std::unique_ptr<EngineWorker> m_pWorker;
+};
+
+class EngineMixerShutdownTest : public MixxxTest {
+};
+
+TEST_F(EngineMixerShutdownTest, StopsSchedulerBeforeDestroyingChannelWorkers) {
+    mixxx::ControlIndicatorTimer indicatorTimer;
+    const auto handles = std::make_shared<ChannelHandleFactory>();
+    EffectsManager effects(config(), handles);
+    auto mixer = std::make_unique<EngineMixer>(
+            config(), QStringLiteral("[Master]"), &effects, handles, false);
+    QPointer<EngineWorkerScheduler> scheduler =
+            mixer->findChild<EngineWorkerScheduler*>();
+    ASSERT_FALSE(scheduler.isNull());
+    ASSERT_TRUE(scheduler->isRunning());
+    WorkerShutdownState state;
+    mixer->addChannel(new WorkerShutdownChannel(
+            mixer.get(), scheduler.data(), &state));
+
+    mixer.reset();
+
+    EXPECT_TRUE(state.schedulerAlive);
+    EXPECT_FALSE(state.schedulerRunning);
+    EXPECT_TRUE(state.workerDestroyed);
+    EXPECT_TRUE(scheduler.isNull());
+}
 
 class EngineMixerTest : public BaseSignalPathTest {
   protected:
