@@ -382,9 +382,10 @@ ReloopReady.FxUnit = class extends components.ComponentContainer {
                 group: `[Channel${channel}]`,
                 input: function(channel, control, value, status, _group) {
                     if (this.isPress(channel, control, value, status)) {
-                        if (this.shifted) {
+                        // shift changes the status byte rather than the control (see above)
+                        if (status === 0x98 + deckIdx) {
                             // non standard behavior
-                            script.bpm.tapButton(deckIdx);
+                            script.triggerControl(this.group, "bpm_tap");
                         } else {
                             script.triggerControl(this.group, "beatloop_activate");
                         }
