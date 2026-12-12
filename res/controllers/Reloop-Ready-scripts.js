@@ -484,7 +484,7 @@ ReloopReady.AbstractLoopPadMode = class extends ReloopReady.PadMode {
     }
     setLoopSizes(loopSizeExp) {
         for (let i = 0; i < this.pads.length; ++i) {
-            this.setLoopSizeProperties(Math.pow(loopSizeExp + i), this.pads[i]);
+            this.setLoopSizeProperties(Math.pow(2, loopSizeExp + i), this.pads[i]);
         }
     }
     makeParameterInputHandler(loopSizeChangeAmount) {
