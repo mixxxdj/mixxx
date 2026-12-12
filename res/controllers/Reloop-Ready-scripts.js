@@ -657,7 +657,7 @@ ReloopReady.SamplerPadMode = class extends ReloopReady.PadMode {
             midi: [0x94 + deckIdx, control],
             number: i + 1,
             shiftOffset: 0x8,
-            off: ReloopReady.padColorPalette.Off,
+            off: ReloopReady.padColorPalette.Off.lit,
             outConnect: false,
         }));
     }
