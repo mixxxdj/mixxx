@@ -20,7 +20,7 @@
             type="enum"
             label="Channel Knobs Assignment">
             <description>Since the controller only has 3 buttons to map a three band EQ plus the Gain Knob, you can choose your preferred configuration here</description>
-            <!-- values are encoded as bitmap (low,mid,high,gain) -->
+            <!-- values are encoded as bitmap (filter,low,mid,high,gain) -->
             <value label="Filter, Low, High, Gain" default="true">11011</value>
             <value label="Filter, Low, Mid, Gain">11101</value>
             <value label="Filter, Low, Mid, High">11110</value>
