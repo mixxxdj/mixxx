@@ -661,6 +661,33 @@ ReloopReady.SamplerPadMode = class extends ReloopReady.PadMode {
             off: ReloopReady.padColorPalette.Off.lit,
             outConnect: false,
         }));
+
+        // parameter buttons cycle through banks of 8 samplers
+        let bankOffset = 0;
+        const thisMode = this;
+        const makeBankInputHandler = direction => ReloopReady.makeButtonDownInputHandler(function() {
+            const numSamplers = engine.getValue("[App]", "num_samplers");
+            const bankSize = thisMode.pads.length;
+            const numBanks = Math.max(1, Math.floor(numSamplers / bankSize));
+            bankOffset = (bankOffset + direction * bankSize + numBanks * bankSize) % (numBanks * bankSize);
+            thisMode.pads.forEach((pad, i) => {
+                pad.number = bankOffset + i + 1;
+                pad.group = `[Sampler${pad.number}]`;
+            });
+            thisMode.reconnectComponents();
+        });
+        this.parameterLeft = new components.Button({
+            midi: [0x94 + deckIdx, 0x28], //shifted control: 0x2A
+            shiftOffset: 0x2,
+            input: makeBankInputHandler(-1),
+            trigger: ReloopReady.makeIsPressedTrigger(),
+        });
+        this.parameterRight = new components.Button({
+            midi: [0x94 + deckIdx, 0x29], //shifted control: 0x2B
+            shiftOffset: 0x2,
+            input: makeBankInputHandler(1),
+            trigger: ReloopReady.makeIsPressedTrigger(),
+        });
     }
 };
 ReloopReady.LoopRollPadMode = class extends ReloopReady.AbstractLoopPadMode {
