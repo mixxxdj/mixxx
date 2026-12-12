@@ -157,7 +157,7 @@ class ReloopReady {
             console.log(`firmware version: ${firmwareVersion.join(".")}`);
             return;
         }
-        console.warn(`unregonized incoming sysex data: ${data}`);
+        console.warn(`unrecognized incoming sysex data: ${data}`);
     }
 
     shutdown() {
@@ -402,7 +402,7 @@ ReloopReady.PadMode = class extends components.ComponentContainer {
         // we fill this array to avoid the issues with iteration methods and sparse arrays
         this.pads = Array.from(Array(8), (_, i) => 0x14 + i);
         this.parameterLeft = new components.Button({
-            midi: [0x94 + deckIdx, 0x28], //shifted control: 0x2B
+            midi: [0x94 + deckIdx, 0x28], //shifted control: 0x2A
             shiftOffset: 0x2,
             off: ReloopReady.singleColorLED.off,
             trigger: function() {
