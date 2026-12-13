@@ -3,6 +3,7 @@
 #include <QJSEngine>
 #include <algorithm>
 
+#include "controllers/scripting/controllerscriptmoduleengine.h"
 #include "controllers/scripting/legacy/controllerscriptenginelegacy.h"
 #include "moc_controller.cpp"
 #include "util/cmdlineargs.h"
@@ -12,6 +13,18 @@ namespace {
 QString loggingCategoryPrefix(const QString& deviceName) {
     return QStringLiteral("controller.") +
             RuntimeLoggingCategory::removeInvalidCharsFromCategory(deviceName.toLower());
+}
+
+/// A mapping whose script files include an ES module (.mjs) runs on the
+/// ControllerScriptModuleEngine, with that module as its entry point.
+std::optional<QFileInfo> findModuleEntryFile(
+        const QList<LegacyControllerMapping::ScriptFileInfo>& scriptFiles) {
+    for (const auto& script : scriptFiles) {
+        if (script.file.suffix() == QStringLiteral("mjs")) {
+            return script.file;
+        }
+    }
+    return std::nullopt;
 }
 } // namespace
 
@@ -61,7 +74,11 @@ void Controller::startEngine() {
         qCWarning(m_logBase) << "startEngine(): Engine already exists! Restarting:";
         stopEngine();
     }
-    m_pScriptEngine = std::make_shared<ControllerScriptEngineLegacy>(this, m_logBase);
+    if (findModuleEntryFile(getMappingScriptFiles()).has_value()) {
+        m_pScriptEngine = std::make_shared<ControllerScriptModuleEngine>(this, m_logBase);
+    } else {
+        m_pScriptEngine = std::make_shared<ControllerScriptEngineLegacy>(this, m_logBase);
+    }
     QObject::connect(m_pScriptEngine.get(),
             &ControllerScriptEngineBase::beforeShutdown,
             this,
@@ -96,7 +113,23 @@ bool Controller::applyMapping([[maybe_unused]] const QString& resourcePath) {
         return true;
     }
 
+    const std::optional<QFileInfo> moduleEntryFile = findModuleEntryFile(scriptFiles);
+    auto pModuleEngine =
+            std::dynamic_pointer_cast<ControllerScriptModuleEngine>(m_pScriptEngine);
+    // startEngine() picks the kind of engine from the mapping, so the mapping
+    // must be set before the engine is started.
+    VERIFY_OR_DEBUG_ASSERT(moduleEntryFile.has_value() == (pModuleEngine != nullptr)) {
+        qCWarning(m_logBase) << "Script engine does not match the mapping. Was "
+                                "the engine started before the mapping was set?";
+        return false;
+    }
+
     m_pScriptEngine->setSettings(getMappingSettings());
+
+    if (pModuleEngine) {
+        pModuleEngine->setModuleFileInfo(*moduleEntryFile);
+        return pModuleEngine->initialize();
+    }
 
     auto pLegacyEngine = std::dynamic_pointer_cast<ControllerScriptEngineLegacy>(m_pScriptEngine);
     VERIFY_OR_DEBUG_ASSERT(pLegacyEngine) {
