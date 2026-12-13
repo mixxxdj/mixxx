@@ -117,6 +117,35 @@
                         <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,start</SetVariable>
                         <SetVariable name="ConfigKeyDisp"><Variable name="Group"/>,play_indicator</SetVariable>
                       </Template>
+                      <WidgetGroup>
+                        <ObjectName>PreviewSyncBox</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <SizePolicy>min,min</SizePolicy>
+                        <Children>
+                          <Template src="skins:LateNight/controls/button_2state_right.xml">
+                            <SetVariable name="TooltipId">preview_sync_tempo</SetVariable>
+                            <SetVariable name="ObjectName">SyncSampler</SetVariable>
+                            <SetVariable name="Size">26f,26f</SetVariable>
+                            <SetVariable name="BtnType"><Variable name="TopRegion_BtnType"/></SetVariable>
+                            <SetVariable name="BtnSize">square</SetVariable>
+                            <SetVariable name="ConfigKey"><Variable name="Group"/>,beatsync_tempo</SetVariable>
+                            <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,rate_set_zero</SetVariable>
+                          </Template>
+                        </Children>
+                        <Connection>
+                          <ConfigKey><Variable name="Group"/>,rate_set_default</ConfigKey>
+                          <Transform><Not/></Transform>
+                          <BindProperty>highlight</BindProperty>
+                        </Connection>
+                      </WidgetGroup><!-- PreviewSyncBox -->
+                      <Template src="skins:LateNight/controls/button_2state.xml">
+                        <SetVariable name="TooltipId">keylock</SetVariable>
+                        <SetVariable name="ObjectName">KeylockButton12</SetVariable>
+                        <SetVariable name="BtnType"></SetVariable>
+                        <SetVariable name="BtnSize">square</SetVariable>
+                        <SetVariable name="ConfigKey"><Variable name="Group"/>,keylock</SetVariable>
+                        <SetVariable name="Size">26f,26f</SetVariable>
+                      </Template>
                     </Children>
                   </WidgetGroup><!-- PreviewPlayBox -->
 

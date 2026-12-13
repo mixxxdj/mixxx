@@ -658,6 +658,11 @@ void Tooltips::addStandardTooltips() {
             << tr("If no deck is playing, syncs to the first deck that has a BPM.")
             << tr("Decks can't sync to samplers and samplers can only sync to decks.");
 
+    add("preview_sync_tempo")
+            << tr("Preview Tempo Sync")
+            << tr("%1: Match the preview track's tempo to the playing deck").arg(leftClick)
+            << tr("%1: Restore the preview track's original tempo").arg(rightClick);
+
     // Awesome-Sync (TM)
     add("sync_enabled")
             << tr("Enable Sync Lock")
