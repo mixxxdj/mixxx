@@ -26,7 +26,7 @@ class DlgControllerLearning;
 class LegacyControllerMapping;
 class MappingInfoEnumerator;
 #ifdef MIXXX_USE_QML
-class ControllerScriptEngineLegacy;
+class ControllerScriptEngineBase;
 #endif
 
 /// Configuration dialog for a single DJ controller
@@ -74,7 +74,7 @@ class DlgPrefController : public DlgPreferencePage {
 
 #ifdef MIXXX_USE_QML
     // Onboard screen controller.
-    void slotShowPreviewScreens(const ControllerScriptEngineLegacy* scriptEngine);
+    void slotShowPreviewScreens(const ControllerScriptEngineBase* scriptEngine);
     // Wrapper used on shutdown.
     void slotClearPreviewScreens() {
         slotShowPreviewScreens(nullptr);

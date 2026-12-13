@@ -20,7 +20,7 @@ Controller::Controller(const QString& deviceName)
           m_logBase(loggingCategoryPrefix(deviceName)),
           m_logInput(loggingCategoryPrefix(deviceName) + QStringLiteral(".input")),
           m_logOutput(loggingCategoryPrefix(deviceName) + QStringLiteral(".output")),
-          m_pScriptEngineLegacy(nullptr),
+          m_pScriptEngine(nullptr),
           m_bIsOutputDevice(false),
           m_bIsInputDevice(false),
           m_bIsOpen(false),
@@ -57,25 +57,25 @@ QString Controller::physicalTransport2String(PhysicalTransportProtocol protocol)
 
 void Controller::startEngine() {
     qCInfo(m_logBase) << "Starting engine";
-    if (m_pScriptEngineLegacy) {
+    if (m_pScriptEngine) {
         qCWarning(m_logBase) << "startEngine(): Engine already exists! Restarting:";
         stopEngine();
     }
-    m_pScriptEngineLegacy = std::make_shared<ControllerScriptEngineLegacy>(this, m_logBase);
-    QObject::connect(m_pScriptEngineLegacy.get(),
+    m_pScriptEngine = std::make_shared<ControllerScriptEngineLegacy>(this, m_logBase);
+    QObject::connect(m_pScriptEngine.get(),
             &ControllerScriptEngineBase::beforeShutdown,
             this,
             &Controller::slotBeforeEngineShutdown);
-    emit engineStarted(m_pScriptEngineLegacy.get());
+    emit engineStarted(m_pScriptEngine.get());
 }
 
 void Controller::stopEngine() {
     qCInfo(m_logBase) << "Shutting down engine";
-    if (!m_pScriptEngineLegacy) {
+    if (!m_pScriptEngine) {
         qCWarning(m_logBase) << "No engine exists!";
         return;
     }
-    m_pScriptEngineLegacy.reset();
+    m_pScriptEngine.reset();
     emit engineStopped();
 }
 
@@ -83,7 +83,7 @@ bool Controller::applyMapping([[maybe_unused]] const QString& resourcePath) {
     qCInfo(m_logBase) << "Applying controller mapping...";
 
     // Load the script code into the engine
-    if (!m_pScriptEngineLegacy) {
+    if (!m_pScriptEngine) {
         qCWarning(m_logBase) << "No engine exists!";
         return false;
     }
@@ -96,15 +96,19 @@ bool Controller::applyMapping([[maybe_unused]] const QString& resourcePath) {
         return true;
     }
 
-    m_pScriptEngineLegacy->setScriptFiles(scriptFiles);
+    m_pScriptEngine->setSettings(getMappingSettings());
 
-    m_pScriptEngineLegacy->setSettings(getMappingSettings());
+    auto pLegacyEngine = std::dynamic_pointer_cast<ControllerScriptEngineLegacy>(m_pScriptEngine);
+    VERIFY_OR_DEBUG_ASSERT(pLegacyEngine) {
+        return false;
+    }
+    pLegacyEngine->setScriptFiles(scriptFiles);
 #ifdef MIXXX_USE_QML
-    m_pScriptEngineLegacy->setModulePaths(getMappingModules());
-    m_pScriptEngineLegacy->setInfoScreens(getMappingInfoScreens());
-    m_pScriptEngineLegacy->setResourcePath(resourcePath);
+    pLegacyEngine->setModulePaths(getMappingModules());
+    pLegacyEngine->setInfoScreens(getMappingInfoScreens());
+    pLegacyEngine->setResourcePath(resourcePath);
 #endif
-    return m_pScriptEngineLegacy->initialize();
+    return pLegacyEngine->initialize();
 }
 
 void Controller::startLearning() {
@@ -140,7 +144,7 @@ void Controller::triggerActivity() {
 }
 
 void Controller::receive(const QByteArray& data, mixxx::Duration timestamp) {
-    if (!m_pScriptEngineLegacy) {
+    if (!m_pScriptEngine) {
         //qWarning() << "Controller::receive called with no active engine!";
         // Don't complain, since this will always show after closing a device as
         //  queued signals flush out
@@ -174,7 +178,7 @@ void Controller::receive(const QByteArray& data, mixxx::Duration timestamp) {
         qCDebug(m_logInput).noquote() << message;
     }
 
-    m_pScriptEngineLegacy->handleIncomingData(data);
+    m_pScriptEngine->handleIncomingData(data);
 }
 void Controller::slotBeforeEngineShutdown() {
     /* Override this to get called before the JS engine shuts down */
