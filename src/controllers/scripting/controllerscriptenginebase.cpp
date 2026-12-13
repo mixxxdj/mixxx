@@ -269,8 +269,11 @@ void ControllerScriptEngineBase::scriptErrorDialog(
 
     props->setType(DLG_WARNING);
     props->setTitle(tr("Controller Mapping Error"));
-    props->setText(tr("The mapping for your controller \"%1\" is not working properly.")
-                           .arg(m_pController->getName()));
+    props->setText(tr(
+            "The mapping for your controller \"%1\" is not working properly.")
+                    // m_pController is nullptr in tests.
+                    .arg(m_pController ? m_pController->getName()
+                                       : QStringLiteral("<unknown>")));
     props->setInfoText(QStringLiteral("<html>") +
             tr("The script code needs to be fixed.") + QStringLiteral("<p>") +
             additionalErrorText + QStringLiteral("</p></html>"));
