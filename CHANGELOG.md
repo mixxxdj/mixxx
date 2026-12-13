@@ -72,6 +72,9 @@
 * Don't lose the library directory when relinking it into itself
   [#17561](https://github.com/mixxxdj/mixxx/pull/17561)
   [#17560](https://github.com/mixxxdj/mixxx/issues/17560)
+* Don't temporary hide the track rows when hiding is cancelled
+  [#17642](https://github.com/mixxxdj/mixxx/pull/17642)
+  [#17635](https://github.com/mixxxdj/mixxx/issues/17635)
 
 ### Engine
 
@@ -182,6 +185,9 @@
 * Fix MIDI learning wizard not showing up
   [#17343](https://github.com/mixxxdj/mixxx/pull/17343)
   [#17155](https://github.com/mixxxdj/mixxx/issues/17155)
+* AnalyzerKey: only weight the global key over the analyzed part in fast analysis
+  [#17654](https://github.com/mixxxdj/mixxx/pull/17654)
+  [#17653](https://github.com/mixxxdj/mixxx/issues/17653)
 
 ## [2.5.6](https://github.com/mixxxdj/mixxx/milestone/53) (2026-03-25)
 

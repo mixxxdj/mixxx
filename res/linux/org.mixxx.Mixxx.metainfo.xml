@@ -96,7 +96,7 @@
   Do not edit it manually.
   -->
   <releases>
-    <release version="2.5.7" type="development" date="2026-12-12" timestamp="1797066523">
+    <release version="2.5.7" type="development" date="2026-12-13" timestamp="1797156680">
       <description>
  <p>
   Controller Mappings
@@ -257,6 +257,11 @@
    Don't lose the library directory when relinking it into itself
    #17561
    #17560
+  </li>
+  <li>
+   Don't temporary hide the track rows when hiding is cancelled
+   #17642
+   #17635
   </li>
  </ul>
  <p>
@@ -478,6 +483,11 @@
    #17343
    #17155
   </li>
+  <li>
+   AnalyzerKey: only weight the global key over the analyzed part in fast analysis
+   #17654
+   #17653
+  </li>
  </ul>
 </description>
     </release>
@@ -687,7 +697,7 @@
  </ul>
 </description>
     </release>
-    <release version="2.5.5" type="development" date="2026-12-12" timestamp="1797066523">
+    <release version="2.5.5" type="development" date="2026-12-13" timestamp="1797156680">
       <description>
  <p>
   Note: Version 2.5.5 has been skipped following an issue in the release workflow.
