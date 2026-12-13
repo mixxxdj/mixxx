@@ -4,7 +4,6 @@
 
 #include "controllers/controller.h"
 #include "controllers/legacycontrollersettings.h"
-#include "controllers/scripting/colormapperjsproxy.h"
 #include "errordialoghandler.h"
 #ifdef MIXXX_USE_QML
 #include <QQmlEngine>
@@ -84,25 +83,9 @@ bool ControllerScriptEngineBase::initialize() {
     }
 #endif
 
-    QJSValue engineGlobalObject = m_pJSEngine->globalObject();
-
-    QJSValue mapper = m_pJSEngine->newQMetaObject(
-            &ColorMapperJSProxy::staticMetaObject);
-    engineGlobalObject.setProperty("ColorMapper", mapper);
-
     if (m_pController) {
         qDebug() << "Controller in script engine is:"
                  << m_pController->getName();
-
-        ControllerJSProxy* controllerProxy = m_pController->jsProxy();
-
-        // Make the Controller instance available to scripts
-        engineGlobalObject.setProperty(
-                "controller", m_pJSEngine->newQObject(controllerProxy));
-
-        // ...under the legacy name as well
-        engineGlobalObject.setProperty(
-                "midi", m_pJSEngine->newQObject(controllerProxy));
     }
 
     return true;

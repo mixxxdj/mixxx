@@ -15,6 +15,7 @@
 #endif
 
 #include "controllers/controller.h"
+#include "controllers/scripting/colormapperjsproxy.h"
 #include "controllers/scripting/legacy/controllerscriptinterfacelegacy.h"
 #include "errordialoghandler.h"
 #include "moc_controllerscriptenginelegacy.cpp"
@@ -258,6 +259,24 @@ bool ControllerScriptEngineLegacy::initialize() {
         return false;
     }
 
+    QJSValue engineGlobalObject = m_pJSEngine->globalObject();
+
+    QJSValue mapper = m_pJSEngine->newQMetaObject(
+            &ColorMapperJSProxy::staticMetaObject);
+    engineGlobalObject.setProperty("ColorMapper", mapper);
+
+    if (m_pController) {
+        ControllerJSProxy* controllerProxy = m_pController->jsProxy();
+
+        // Make the Controller instance available to scripts
+        engineGlobalObject.setProperty(
+                "controller", m_pJSEngine->newQObject(controllerProxy));
+
+        // ...under the legacy name as well
+        engineGlobalObject.setProperty(
+                "midi", m_pJSEngine->newQObject(controllerProxy));
+    }
+
 #ifdef MIXXX_USE_QML
     // During the initialisation, any QML errors are considered fatal.
     setErrorsAreFatal(true);
@@ -325,7 +344,6 @@ bool ControllerScriptEngineLegacy::initialize() {
             "})"));
 
     // Make this ControllerScriptHandler instance available to scripts as 'engine'.
-    QJSValue engineGlobalObject = m_pJSEngine->globalObject();
     ControllerScriptInterfaceLegacy* legacyScriptInterface =
             new ControllerScriptInterfaceLegacy(this, m_logger);
 
