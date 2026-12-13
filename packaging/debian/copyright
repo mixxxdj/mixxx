@@ -9,6 +9,10 @@ Files: *
 Copyright: 2001-2026 Mixxx development team
 License: GPL-2+ with App-Store exception
 
+Files: res/skins/*
+Copyright: 2001-2026 Mixxx development team
+License: CC-BY-SA-3.0
+
 Files: lib/apple/*
 Copyright: 2014 Apple Inc.
 License: Apple-CoreAudio-Utility-Classes
@@ -229,3 +233,10 @@ License: Expat
  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  SOFTWARE.
+
+License: CC-BY-SA-3.0
+ This work is licensed under the Creative Commons
+ Attribution-ShareAlike 3.0 Unported License. To view a copy of this
+ license, visit https://creativecommons.org/licenses/by-sa/3.0/ or send a
+ letter to Creative Commons, 171 Second Street, Suite 300, San Francisco,
+ California, 94105, USA.
