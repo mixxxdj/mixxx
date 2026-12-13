@@ -28,6 +28,11 @@ class EngineBufferScaleLinear : public EngineBufferScale  {
     void onSignalChanged() override;
 
     double doScale(CSAMPLE* buf, SINT buf_size);
+    double doScaleRamp(CSAMPLE* buf,
+            SINT bufSize,
+            double readRate,
+            double firstAdvance,
+            double advanceSlope);
     SINT doCopy(CSAMPLE* buf, SINT buf_size);
     double doDirectionChange(double rateNew);
     double doRereadUnplayedFrames(double rate);

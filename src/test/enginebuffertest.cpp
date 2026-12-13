@@ -623,8 +623,6 @@ TEST_F(EngineBufferTest, RatePermTest) {
 // In relative vinyl mode the deck position is the integral of
 // vinylcontrol_rate. Drive the rate per callback like VinylControlXwax does
 // and check that the engine moves exactly by sum(rate * buffer duration).
-// The remaining error of up to half a frame per direction change comes from
-// rounding the zero crossing of the rate ramp to whole frames.
 class EngineBufferVinylRateTest : public SignalPathTest {
   protected:
     void SetUp() override {
@@ -687,7 +685,9 @@ TEST_F(EngineBufferVinylRateTest, ConstantRate) {
 
 TEST_F(EngineBufferVinylRateTest, AsymmetricDirectionChanges) {
     // Fast forward and slow backward strokes that reverse direction within
-    // a buffer, like a scratch with a moving record
+    // a buffer, like a scratch with a moving record. The zero crossings are
+    // not on a whole frame, and are the same in every stroke, so any error
+    // from rounding them would add up.
     std::vector<double> rates;
     ramp(&rates, 1.0, 2.0, 2);
     for (int stroke = 0; stroke < 10; ++stroke) {
@@ -695,7 +695,7 @@ TEST_F(EngineBufferVinylRateTest, AsymmetricDirectionChanges) {
         rates.insert(rates.end(), 2, 2.0);
     }
     ramp(&rates, 2.0, 1.0, 2);
-    EXPECT_NEAR(0.0, measure(rates), 20.0);
+    EXPECT_NEAR(0.0, measure(rates), 2.0);
 }
 
 TEST_F(EngineBufferVinylRateTest, PositionFollowsManyDirectionChanges) {
