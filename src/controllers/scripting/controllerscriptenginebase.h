@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QHash>
 #include <QJSValue>
 #include <QMessageBox>
 #include <QMutex>
@@ -14,6 +15,7 @@
 #include "controllers/controllerenginethreadcontrol.h"
 #endif
 
+class AbstractLegacyControllerSetting;
 class Controller;
 class QJSEngine;
 class TrackCollectionManager;
@@ -30,6 +32,26 @@ class ControllerScriptEngineBase : public QObject {
 
     virtual bool initialize();
 
+    /// Pass raw data received from the controller to the mapping.
+    virtual bool handleIncomingData(const QByteArray& data) = 0;
+
+    std::shared_ptr<QJSEngine> jsEngine() const {
+        return m_pJSEngine;
+    }
+
+    /// @brief Set the list of customizable settings and their currently set
+    /// value, ready to be used. This member function will generate a JSValue
+    /// from their current state, meaning that any later mutation won't be used,
+    /// and this member function should be called again.
+    /// @param settings The list of settings in a valid state (initialized and
+    /// restored)
+    void setSettings(
+            const QList<std::shared_ptr<AbstractLegacyControllerSetting>>& settings);
+
+    const QHash<QString, QJSValue>& getSettings() const {
+        return m_settings;
+    }
+
     bool executeFunction(QJSValue* pFunctionObject, const QJSValueList& arguments = {});
 
     QObject* getPlayer(const QString& group);
@@ -42,6 +64,8 @@ class ControllerScriptEngineBase : public QObject {
     void showQMLExceptionDialog(const QQmlError& evaluationResult, bool bFatal = false);
 #endif
     void throwJSError(const QString& message);
+    void scriptErrorDialog(const QString& detailedError, const QString& key, bool bFatal = false);
+    void logOrThrowError(const QString& errorMessage);
 
     bool willAbortOnWarning() const {
         return m_bAbortOnWarning;
@@ -66,9 +90,6 @@ class ControllerScriptEngineBase : public QObject {
   protected:
     virtual void shutdown();
 
-    void scriptErrorDialog(const QString& detailedError, const QString& key, bool bFatal = false);
-    void logOrThrowError(const QString& errorMessage);
-
 #ifdef MIXXX_USE_QML
     inline void setQMLMode(bool qmlFlag) {
         m_bQmlMode = qmlFlag;
@@ -83,6 +104,7 @@ class ControllerScriptEngineBase : public QObject {
     bool m_bErrorsAreFatal;
 #endif
     std::shared_ptr<QJSEngine> m_pJSEngine;
+    QHash<QString, QJSValue> m_settings;
 
     Controller* m_pController;
     const RuntimeLoggingCategory m_logger;

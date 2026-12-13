@@ -30,7 +30,7 @@ constexpr double kBrakeRampToRate = 0.01;
 } // namespace
 
 ControllerScriptInterfaceLegacy::ControllerScriptInterfaceLegacy(
-        ControllerScriptEngineLegacy* m_pEngine, const RuntimeLoggingCategory& logger)
+        ControllerScriptEngineBase* m_pEngine, const RuntimeLoggingCategory& logger)
         : m_pScriptEngineLegacy(m_pEngine),
           m_logger(logger) {
     // Pre-allocate arrays for average number of virtual decks
@@ -126,8 +126,9 @@ QJSValue ControllerScriptInterfaceLegacy::getSetting(const QString& name) {
         return QJSValue::UndefinedValue;
     }
 
-    const auto it = m_pScriptEngineLegacy->m_settings.constFind(name);
-    if (it != m_pScriptEngineLegacy->m_settings.constEnd()) {
+    const auto& settings = m_pScriptEngineLegacy->getSettings();
+    const auto it = settings.constFind(name);
+    if (it != settings.constEnd()) {
         return it.value();
     } else {
         m_pScriptEngineLegacy->logOrThrowError(

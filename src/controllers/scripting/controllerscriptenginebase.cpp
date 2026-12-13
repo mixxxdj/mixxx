@@ -3,6 +3,7 @@
 #include <QJSEngine>
 
 #include "controllers/controller.h"
+#include "controllers/legacycontrollersettings.h"
 #include "controllers/scripting/colormapperjsproxy.h"
 #include "errordialoghandler.h"
 #ifdef MIXXX_USE_QML
@@ -105,6 +106,19 @@ bool ControllerScriptEngineBase::initialize() {
     }
 
     return true;
+}
+
+void ControllerScriptEngineBase::setSettings(
+        const QList<std::shared_ptr<AbstractLegacyControllerSetting>>& settings) {
+    m_settings.clear();
+    for (const auto& pSetting : std::as_const(settings)) {
+        QString name = pSetting->variableName();
+        if (name.isEmpty()) {
+            logOrThrowError("Setting name can't be empty!");
+            continue;
+        }
+        m_settings[name] = pSetting->value();
+    }
 }
 
 void ControllerScriptEngineBase::shutdown() {

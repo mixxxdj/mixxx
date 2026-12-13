@@ -34,27 +34,15 @@ class ControllerScriptEngineLegacy : public ControllerScriptEngineBase {
 
     bool initialize() override;
 
-    bool handleIncomingData(const QByteArray& data);
+    bool handleIncomingData(const QByteArray& data) override;
 
     /// Wrap a string of JS code in an anonymous function. This allows any JS
     /// string that evaluates to a function to be used in MIDI mapping XML files
     /// and ensures the function is executed with the correct 'this' object.
     QJSValue wrapFunctionCode(const QString& codeSnippet, int numberOfArgs);
 
-    std::shared_ptr<QJSEngine> jsEngine() const {
-        return m_pJSEngine;
-    }
-
     void setScriptFiles(QList<LegacyControllerMapping::ScriptFileInfo> scripts);
 
-    /// @brief Set the list of customizable settings and their currently set
-    /// value, ready to be used. This method will generate a JSValue from their
-    /// current state, meaning that any later mutation won't be used, and this
-    /// method should be called again
-    /// @param settings The list of settings in a valid state (initialized and
-    /// restored)
-    void setSettings(
-            const QList<std::shared_ptr<AbstractLegacyControllerSetting>>& settings);
 
 #ifdef MIXXX_USE_QML
     void setModulePaths(const QList<LegacyControllerMapping::QMLModuleInfo>& scripts);
@@ -131,7 +119,6 @@ class ControllerScriptEngineLegacy : public ControllerScriptEngineBase {
     QList<QJSValue> m_incomingDataFunctions;
     QHash<QString, QJSValue> m_scriptWrappedFunctionCache;
     QList<LegacyControllerMapping::ScriptFileInfo> m_scriptFiles;
-    QHash<QString, QJSValue> m_settings;
 
     QFileSystemWatcher m_fileWatcher;
 
