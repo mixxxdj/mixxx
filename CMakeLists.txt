@@ -1773,6 +1773,9 @@ elseif (UNIX)
   set(MIXXX_INSTALL_LICENSEDIR "${CMAKE_INSTALL_DOCDIR}")
 endif()
 
+target_compile_definitions(mixxx-lib PUBLIC
+  MIXXX_INSTALL_LICENSEDIR="${MIXXX_INSTALL_LICENSEDIR}"
+)
 
 if(WIN32)
   target_compile_definitions(mixxx-lib PUBLIC __WINDOWS__)
@@ -1961,11 +1964,66 @@ install(
 )
 
 # Licenses
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+
+set(MIXXX_PACK_LICENSE_OUT_DIR
+    "${CMAKE_CURRENT_BINARY_DIR}/${MIXXX_INSTALL_LICENSEDIR}"
+)
+set(MIXXX_PACK_LICENSE_FILE
+    "${MIXXX_PACK_LICENSE_OUT_DIR}/PACK_LICENSE"
+)
+set(MIXXX_PACK_LICENSES_DIR
+    "${MIXXX_PACK_LICENSE_OUT_DIR}/licenses"
+)
+
+set(_mixxx_pack_license_vcpkg_args)
+if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
+  list(
+    APPEND _mixxx_pack_license_vcpkg_args
+    --vcpkg-installed-dir
+    "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}"
+  )
+endif()
+
+add_custom_command(
+  OUTPUT
+    "${MIXXX_PACK_LICENSE_FILE}"
+  COMMAND
+    "${Python3_EXECUTABLE}"
+    "${CMAKE_SOURCE_DIR}/tools/generate_pack_license.py"
+    --output-dir "${MIXXX_PACK_LICENSE_OUT_DIR}"
+    ${_mixxx_pack_license_vcpkg_args}
+  DEPENDS
+    "${CMAKE_SOURCE_DIR}/tools/generate_pack_license.py"
+    "${CMAKE_SOURCE_DIR}/packaging/PACK_LICENSE"
+    "${CMAKE_SOURCE_DIR}/packaging/licenses/GPL-3.txt"
+    "${CMAKE_SOURCE_DIR}/packaging/debian/copyright"
+    "${CMAKE_SOURCE_DIR}/LICENSE"
+  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+  COMMENT "Generating PACK_LICENSE and licenses/"
+  VERBATIM
+)
+
+add_custom_target(
+  mixxx_pack_license ALL
+  DEPENDS
+    "${MIXXX_PACK_LICENSE_FILE}"
+)
+
+set_property(
+  DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES
+  "${MIXXX_PACK_LICENSE_FILE}"
+  "${MIXXX_PACK_LICENSES_DIR}"
+)
+
 install(
-  FILES
-    "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
-  DESTINATION
-    "${MIXXX_INSTALL_LICENSEDIR}"
+  FILES "${MIXXX_PACK_LICENSE_FILE}"
+  DESTINATION "${MIXXX_INSTALL_LICENSEDIR}"
+)
+
+install(
+  DIRECTORY "${MIXXX_PACK_LICENSES_DIR}"
+  DESTINATION "${MIXXX_INSTALL_LICENSEDIR}"
 )
 
 # Documentation
