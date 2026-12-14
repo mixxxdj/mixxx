@@ -1,9 +1,5 @@
 # AGENTS.md — Mixxx Project Instructions
 
-See [README.md](README.md) for a project overview, and
-[CONTRIBUTING.md](CONTRIBUTING.md) for build instructions, code style,
-pre-commit setup, Git workflow, and pull request guidelines.
-
 ## AI Agent Policy
 
 > **Important:** The Mixxx project only accepts contributions driven by human developers.
