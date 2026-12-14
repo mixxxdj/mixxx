@@ -193,14 +193,35 @@ PioneerDDJ1000HID.masterDeck = function() {
 // SLIP turns the jog screen red. The MIDI mapping returns to the slip position
 // by switching slip_enabled off for a moment (slipReturnMs, 50 ms); hold the
 // red view through such a gap instead of flashing the screen.
+// SLIP REVERSE (reverseroll) switches slip_enabled on by itself; that alone
+// does not turn the screen red. If SLIP was on when it started, the screen
+// stays red through it.
 PioneerDDJ1000HID.slipping = function(deck, group) {
     const st = PioneerDDJ1000HID.state[deck];
     const now = Date.now();
-    if (engine.getValue(group, "slip_enabled") > 0) {
-        st.slipSeenAt = now;
-        return true;
+    const hold = PioneerDDJ1000HID.config.slipHoldMs;
+    const held = () => now - (st.slipSeenAt || 0) < hold;
+    if (engine.getValue(group, "reverseroll") > 0) {
+        if (!st.rolling) {
+            st.rolling = true;
+            st.rollRed = held();
+        }
+        st.rollSeenAt = now;
+        if (st.rollRed) {
+            st.slipSeenAt = now;
+        }
+        return st.rollRed;
     }
-    return now - (st.slipSeenAt || 0) < PioneerDDJ1000HID.config.slipHoldMs;
+    st.rolling = false;
+    if (engine.getValue(group, "slip_enabled") > 0) {
+        // Just after a roll, slip_enabled may still be the roll's own.
+        if (st.rollRed || now - (st.rollSeenAt || 0) >= hold) {
+            st.slipSeenAt = now;
+            return true;
+        }
+        return false;
+    }
+    return held();
 };
 
 // The jog ring is lit, except near the end of a playing track, where it

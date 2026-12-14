@@ -888,6 +888,7 @@ PioneerDDJ1000.tick = function() {
         PioneerDDJ1000.blinkAt = now;
         PioneerDDJ1000.decks.forEach((deck) => {
             PioneerDDJ1000.updateLoopLeds(deck);
+            PioneerDDJ1000.updateSlipLed(deck);
             PioneerDDJ1000.renderBlinkingPads(deck);
         });
     }
@@ -933,7 +934,9 @@ PioneerDDJ1000.connectDeck = function(deck) {
     light("quantize", [n.quantize]);
     // SLIP stays lit while slip_enabled is briefly off for a return.
     const slipOn = (value) => value > 0 || PioneerDDJ1000.deck[deck].slipMode;
-    light("slip_enabled", [n.slip], slipOn);
+    ["slip_enabled", "reverseroll"].forEach((key) => {
+        PioneerDDJ1000.connect(group, key, () => PioneerDDJ1000.updateSlipLed(deck));
+    });
     light("reverse", [n.reverse]);
     light("reverseroll", [n.slipReverse]);
     light("pfl", [n.headphoneCue]);
@@ -1442,6 +1445,21 @@ PioneerDDJ1000.updatePlayLed = function(deck) {
     PioneerDDJ1000.deckLed(deck, n.playShift, on);
 };
 
+// SLIP: lit while SLIP is on (also through the brief slip_enabled gap of a
+// slip return), blinking while SLIP REVERSE is held.
+PioneerDDJ1000.updateSlipLed = function(deck) {
+    const state = PioneerDDJ1000.deck[deck];
+    if (!state) {
+        return;
+    }
+    const group = PioneerDDJ1000.group(deck);
+    let on = engine.getValue(group, "slip_enabled") > 0 || state.slipMode;
+    if (engine.getValue(group, "reverseroll") > 0) {
+        on = PioneerDDJ1000.blink;
+    }
+    PioneerDDJ1000.deckLed(deck, PioneerDDJ1000.deckNote.slip, on);
+};
+
 PioneerDDJ1000.updateLoopLeds = function(deck) {
     const state = PioneerDDJ1000.deck[deck];
     if (!state) {
@@ -1539,7 +1557,7 @@ PioneerDDJ1000.slip = function(_channel, _control, value, _status, group) {
     engine.setValue(group, "slip_enabled", state.slipMode ? 1 : 0);
     // Redraw: slip_enabled may not have changed (it is already off during
     // a return, or already on during a loop roll).
-    PioneerDDJ1000.deckLed(deck, PioneerDDJ1000.deckNote.slip, state.slipMode);
+    PioneerDDJ1000.updateSlipLed(deck);
     PioneerDDJ1000.sendUnit(PioneerDDJ1000.unitNote.slipOn, deck, state.slipMode);
 };
 
