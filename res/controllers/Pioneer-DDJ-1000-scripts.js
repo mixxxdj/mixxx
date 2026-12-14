@@ -1466,8 +1466,10 @@ PioneerDDJ1000.updateLoopLeds = function(deck) {
     PioneerDDJ1000.deckLed(deck, n.loopInShift, lit("in"));
     PioneerDDJ1000.deckLed(deck, n.loopOut, lit("out"));
     PioneerDDJ1000.deckLed(deck, n.loopOutShift, lit("out"));
-    PioneerDDJ1000.deckLed(deck, n.beatLoop4, lit("4beat"));
-    PioneerDDJ1000.deckLed(deck, n.beatLoop4Shift, lit("4beat"));
+    // 4 BEAT LOOP is lit, not blinking, while a loop runs; dark otherwise.
+    const beatLoop = looping;
+    PioneerDDJ1000.deckLed(deck, n.beatLoop4, beatLoop);
+    PioneerDDJ1000.deckLed(deck, n.beatLoop4Shift, beatLoop);
 };
 
 PioneerDDJ1000.moveLoopPoint = function(deck, ticks) {
