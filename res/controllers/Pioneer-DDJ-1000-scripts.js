@@ -50,6 +50,10 @@ PioneerDDJ1000.config = {
     // jog-display unlock (colours sent before it do not survive: BEAT JUMP
     // came up purple), or after this long if the unlock does not come.
     unlockWaitMs: 5000,
+    // VINYL starts on for every deck: once the lights are up, it is sent
+    // again after this long, and the unit's own VINYL reports are ignored
+    // until then (they could switch it off at startup).
+    vinylSettleMs: 1500,
     // Pitch bend: Mixxx "jog" units per full turn of the outer ring.
     bendPerRevolution: 200,
     // A released platter keeps driving the record while it turns faster than
@@ -340,6 +344,9 @@ PioneerDDJ1000.connections = [];
 PioneerDDJ1000.listeners = [];
 PioneerDDJ1000.timer = 0;
 PioneerDDJ1000.lightTimer = 0;
+PioneerDDJ1000.vinylTimer = 0;
+// The unit's VINYL reports are ignored while this is set (startup).
+PioneerDDJ1000.vinylSettling = true;
 PioneerDDJ1000.opened = false;
 PioneerDDJ1000.blink = false;
 PioneerDDJ1000.blinkAt = 0;
@@ -664,9 +671,10 @@ PioneerDDJ1000.armRateSoftTakeover = function() {
 PioneerDDJ1000.shutdown = function() {
     PioneerDDJ1000.jogStop();
     [PioneerDDJ1000.timer, PioneerDDJ1000.syncRequestTimer, PioneerDDJ1000.rateTakeoverTimer,
-        PioneerDDJ1000.lightTimer].filter((id) => id).forEach((id) => engine.stopTimer(id));
+        PioneerDDJ1000.lightTimer, PioneerDDJ1000.vinylTimer].filter((id) => id).forEach((id) => engine.stopTimer(id));
     PioneerDDJ1000.timer = 0;
     PioneerDDJ1000.lightTimer = 0;
+    PioneerDDJ1000.vinylTimer = 0;
     PioneerDDJ1000.syncRequestTimer = 0;
     PioneerDDJ1000.rateTakeoverTimer = 0;
     PioneerDDJ1000.decks.forEach((deck) => {
@@ -841,6 +849,7 @@ PioneerDDJ1000.incomingData = function(data) {
             }
             if (PioneerDDJ1000.opened) {
                 PioneerDDJ1000.refreshAll();
+                PioneerDDJ1000.settleVinyl();
             }
         }
     }
@@ -858,10 +867,29 @@ PioneerDDJ1000.open = function() {
         PioneerDDJ1000.lightTimer = engine.beginTimer(PioneerDDJ1000.config.unlockWaitMs, () => {
             PioneerDDJ1000.lightTimer = 0;
             PioneerDDJ1000.refreshAll();
+            PioneerDDJ1000.settleVinyl();
         }, true);
     } else {
         PioneerDDJ1000.refreshAll();
+        PioneerDDJ1000.settleVinyl();
     }
+};
+
+// Startup only: a while after the lights are up, switch VINYL on for every
+// deck (the unit takes the VINYL light as its state, as with rekordbox,
+// which sends it on connect) and from then on follow the unit's reports.
+PioneerDDJ1000.settleVinyl = function() {
+    if (!PioneerDDJ1000.vinylSettling || PioneerDDJ1000.vinylTimer) {
+        return;
+    }
+    PioneerDDJ1000.vinylTimer = engine.beginTimer(PioneerDDJ1000.config.vinylSettleMs, () => {
+        PioneerDDJ1000.vinylTimer = 0;
+        PioneerDDJ1000.vinylSettling = false;
+        PioneerDDJ1000.decks.forEach((deck) => {
+            PioneerDDJ1000.deck[deck].vinyl = true;
+            PioneerDDJ1000.send(PioneerDDJ1000.deckStatus(deck), PioneerDDJ1000.deckNote.vinyl, 0x7F, true);
+        });
+    }, true);
 };
 
 // Forget what was sent and light everything again (also after a deck switch).
@@ -1604,6 +1632,9 @@ PioneerDDJ1000.vinyl = function(_channel, _control, value, _status, group) {
 
 // The unit also reports its VINYL state on its own.
 PioneerDDJ1000.vinylState = function(_channel, _control, value, _status, group) {
+    if (PioneerDDJ1000.vinylSettling) {
+        return; // startup: VINYL is switched on by settleVinyl()
+    }
     PioneerDDJ1000.setVinyl(PioneerDDJ1000.deckFromGroup(group), value > 0);
 };
 
