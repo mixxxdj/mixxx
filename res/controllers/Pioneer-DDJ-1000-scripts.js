@@ -82,6 +82,10 @@ PioneerDDJ1000.config = {
     beatFxStateGlitchMs: 200,
     // Time for Mixxx to load a Beat FX chain preset before its BEAT value is set.
     beatFxPresetLoadMs: 150,
+    // BEAT FX OFF on an echo or reverb lets it ring out this many beats
+    // (at least beatFxTailMinMs) before effect unit 1 is switched off.
+    beatFxTailBeats: 8,
+    beatFxTailMinMs: 2000,
     // TAP: a pause this long starts a new count; the BPM is the average of
     // the last tapAverage intervals.
     tapResetMs: 2000,
@@ -671,6 +675,7 @@ PioneerDDJ1000.shutdown = function() {
         PioneerDDJ1000.setJogHeld(deck, false);
     });
     Object.keys(PioneerDDJ1000.heldUnits).forEach((unit) => PioneerDDJ1000.releaseUnit(unit));
+    PioneerDDJ1000.endBeatFxTail();
     PioneerDDJ1000.connections.concat(PioneerDDJ1000.listeners).forEach((connection) => connection.disconnect());
     PioneerDDJ1000.connections = [];
     PioneerDDJ1000.listeners = [];
@@ -2435,9 +2440,13 @@ PioneerDDJ1000.enableBeatFxSlots = function() {
 // The unit takes the 0x46 light as its BEAT FX ON/OFF state and reports every
 // change back on 0x46, so the light is only sent for a real change (light:
 // false while FX SELECT / CH SELECT briefly switch the effect off and on).
-PioneerDDJ1000.setBeatFx = function(on, light = true) {
+// tail: switching an echo or reverb off lets it ring out (startBeatFxTail);
+// otherwise the effect stops at once.
+PioneerDDJ1000.setBeatFx = function(on, light = true, tail = light) {
     const fx = PioneerDDJ1000.beatFx;
     const roll = PioneerDDJ1000.rollType();
+    const wasOn = fx.on;
+    PioneerDDJ1000.endBeatFxTail(false);
     if (on) {
         PioneerDDJ1000.prepareBeatFx();
         PioneerDDJ1000.enableBeatFxSlots();
@@ -2450,7 +2459,11 @@ PioneerDDJ1000.setBeatFx = function(on, light = true) {
         fx.rolling.forEach((deck) => PioneerDDJ1000.startRoll(deck, PioneerDDJ1000.beatValue(), fx.rollSlip));
     }
     fx.on = on;
-    engine.setValue(PioneerDDJ1000.beatFxUnit, "enabled", on && !roll ? 1 : 0);
+    if (!on && wasOn && tail && !roll && PioneerDDJ1000.startBeatFxTail()) {
+        // The unit stays enabled until the tail is over.
+    } else {
+        engine.setValue(PioneerDDJ1000.beatFxUnit, "enabled", on && !roll ? 1 : 0);
+    }
     if (light) {
         PioneerDDJ1000.beatFxLed(PioneerDDJ1000.beatFxNote.state, on);
     }
@@ -2466,6 +2479,71 @@ PioneerDDJ1000.stopRoll = function(deck, slip) {
     engine.setValue(PioneerDDJ1000.group(deck), slip ? "beatlooproll_activate" : "loop_enabled", 0);
 };
 
+// BEAT FX OFF with an echo or reverb on: as on the DJM, the effect stops
+// taking in sound but what it holds rings out, also when the channel fader
+// was pulled down just before. Their SEND knob (parameter4 of Mixxx's Echo
+// and Reverb, both with more than 3 parameters) goes to 0 and the unit stays
+// on for the tail. With SEND at 0 they pass the dry signal at full level,
+// plus the tail. Other effects in the chain (LOW CUT ECHO's filter, 3
+// parameters) would go on filtering the dry signal: they are switched off
+// for the tail. Returns false when the effect has no tail (it is then
+// switched off at once).
+PioneerDDJ1000.beatFxTailEffects = ["LOW CUT ECHO", "ECHO", "MT DELAY", "SPIRAL", "REVERB"];
+PioneerDDJ1000.beatFxTail = null;
+
+PioneerDDJ1000.startBeatFxTail = function() {
+    const fx = PioneerDDJ1000.beatFx;
+    const unit = PioneerDDJ1000.beatFxUnit;
+    const name = fx.position === null ? null : PioneerDDJ1000.beatFxPositions[fx.position];
+    if (!PioneerDDJ1000.beatFxTailEffects.includes(name) || !engine.getValue(unit, "enabled")) {
+        return false;
+    }
+    const slots = PioneerDDJ1000.numberedGroups(engine.getValue(unit, "num_effectslots"),
+        (i) => `[EffectRack1_EffectUnit1_Effect${i}]`)
+        .filter((slot) => engine.getValue(slot, "loaded") > 0);
+    const ringing = slots.filter((slot) => engine.getValue(slot, "num_parameters") > 3);
+    if (!ringing.length) {
+        return false;
+    }
+    const sends = {};
+    ringing.forEach((slot) => {
+        sends[slot] = engine.getValue(slot, "parameter4");
+        engine.setValue(slot, "parameter4", 0);
+    });
+    const muted = slots.filter((slot) => !ringing.includes(slot) && engine.getValue(slot, "enabled") > 0);
+    muted.forEach((slot) => engine.setValue(slot, "enabled", 0));
+    const cfg = PioneerDDJ1000.config;
+    const bpm = PioneerDDJ1000.fxDeckBpm() || 120;
+    const ms = Math.max(cfg.beatFxTailMinMs, cfg.beatFxTailBeats * 60000 / bpm);
+    PioneerDDJ1000.beatFxTail = {
+        sends: sends,
+        muted: muted,
+        timer: engine.beginTimer(ms, () => {
+            PioneerDDJ1000.beatFxTail.timer = 0;
+            PioneerDDJ1000.endBeatFxTail();
+        }, true),
+    };
+    return true;
+};
+
+// End a ringing Beat FX tail: put SEND back and, unless off is false (BEAT
+// FX is being switched on or over), switch effect unit 1 off.
+PioneerDDJ1000.endBeatFxTail = function(off = true) {
+    const tail = PioneerDDJ1000.beatFxTail;
+    if (!tail) {
+        return;
+    }
+    PioneerDDJ1000.beatFxTail = null;
+    if (tail.timer) {
+        engine.stopTimer(tail.timer);
+    }
+    if (off) {
+        engine.setValue(PioneerDDJ1000.beatFxUnit, "enabled", 0);
+    }
+    Object.keys(tail.sends).forEach((slot) => engine.setValue(slot, "parameter4", tail.sends[slot]));
+    tail.muted.forEach((slot) => engine.setValue(slot, "enabled", 1));
+};
+
 // SHIFT + BEAT FX ON/OFF: RELEASE FX switches the Beat FX off. With CH SELECT
 // on one deck (CH1-CH4) that deck also stops with a vinyl brake; MASTER, MIC
 // and SAMPLER never stop a deck.
@@ -2473,7 +2551,7 @@ PioneerDDJ1000.releaseFx = function(_channel, _control, value) {
     PioneerDDJ1000.beatFxLed(PioneerDDJ1000.beatFxNote.release, value > 0);
     if (value) {
         const target = PioneerDDJ1000.beatFx.target;
-        PioneerDDJ1000.setBeatFx(false);
+        PioneerDDJ1000.setBeatFx(false, true, false);
         if (typeof target === "number") {
             engine.brake(target, true);
         }
