@@ -917,7 +917,11 @@ PioneerDDJ1000.connectDeck = function(deck) {
         });
     };
 
-    light("play_indicator", [n.play, n.playShift]);
+    // PLAY: drawn here rather than from play_indicator (see updatePlayLed).
+    ["play", "track_loaded"].forEach((key) => {
+        PioneerDDJ1000.connect(group, key, () => PioneerDDJ1000.updatePlayLed(deck));
+    });
+    PioneerDDJ1000.connect("[App]", "indicator_500ms", () => PioneerDDJ1000.updatePlayLed(deck));
     light("cue_indicator", [n.cue, n.cueShift]);
     light("sync_enabled", [n.beatSync]);
     // The master deck's BEAT SYNC is lit under SHIFT (note 0x5C), the other
@@ -1420,6 +1424,22 @@ PioneerDDJ1000.loopOutShift = function(_channel, _control, value, _status, group
 PioneerDDJ1000.setLoopAdjust = function(deck, which) {
     PioneerDDJ1000.deck[deck].loopAdjust = which;
     PioneerDDJ1000.updateLoopLeds(deck);
+};
+
+// PLAY, as on a CDJ: lit while the deck plays, blinking once a second
+// (Mixxx's indicator_500ms) while a loaded deck is stopped, dark with no
+// track.
+PioneerDDJ1000.updatePlayLed = function(deck) {
+    const group = PioneerDDJ1000.group(deck);
+    const n = PioneerDDJ1000.deckNote;
+    let on = false;
+    if (engine.getValue(group, "play") > 0) {
+        on = true;
+    } else if (engine.getValue(group, "track_loaded") > 0) {
+        on = engine.getValue("[App]", "indicator_500ms") > 0;
+    }
+    PioneerDDJ1000.deckLed(deck, n.play, on);
+    PioneerDDJ1000.deckLed(deck, n.playShift, on);
 };
 
 PioneerDDJ1000.updateLoopLeds = function(deck) {
