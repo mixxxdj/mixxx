@@ -329,8 +329,14 @@ jobs:
 
       - name: "[macOS] install ccache and make"
         if: runner.os == 'macOS'
+        env:
+          CCACHE_VERSION: "4.14.4"
         run: |
-          brew install ccache
+          curl -fsSL "https://github.com/ccache/ccache/releases/download/v${CCACHE_VERSION}/ccache-${CCACHE_VERSION}-darwin.tar.gz" | tar -xz -C /tmp
+          mkdir -p "$HOME/.local/bin"
+          mv "/tmp/ccache-${CCACHE_VERSION}-darwin/ccache" "$HOME/.local/bin/ccache"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/ccache" --version
 
       - name: "[macOS/Windows] Get build environment name"
         if: runner.os != 'Linux'
