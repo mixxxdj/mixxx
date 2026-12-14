@@ -275,12 +275,16 @@ void WWaveformViewer::setPlayMarkerPosition(double position) {
 void WWaveformViewer::setWaveformWidget(WaveformWidgetAbstract* waveformWidget) {
     if (m_waveformWidget) {
         QWidget* pWidget = m_waveformWidget->getWidget();
-        disconnect(pWidget);
+        if (pWidget) {
+            disconnect(pWidget);
+        }
     }
     m_waveformWidget = waveformWidget;
     if (m_waveformWidget) {
         QWidget* pWidget = m_waveformWidget->getWidget();
-        DEBUG_ASSERT(pWidget);
+        VERIFY_OR_DEBUG_ASSERT(pWidget) {
+            return;
+        }
         connect(pWidget,
                 &QWidget::destroyed,
                 this,
@@ -288,7 +292,7 @@ void WWaveformViewer::setWaveformWidget(WaveformWidgetAbstract* waveformWidget) 
                     // The pointer must be considered as dangling!
                     m_waveformWidget = nullptr;
                 });
-        m_waveformWidget->getWidget()->setMouseTracking(true);
+        pWidget->setMouseTracking(true);
 #ifdef MIXXX_USE_QOPENGL
         if (m_waveformWidget->getGLWidget()) {
             // The OpenGLWindow used to display the waveform widget interferes with the
