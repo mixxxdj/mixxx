@@ -66,7 +66,6 @@ Guidelines. Match surrounding code.
 - Pointers: `pPrefix` (`m_pConfig`)
 - Constants: `kCamelCase`
 - CO/setting keys: `snake_case`
-- Descriptive names, not `i`, `index`, `foo`.
 
 ### Blank Lines
 
@@ -86,7 +85,6 @@ Guidelines. Match surrounding code.
 
 - Order (blank line between groups, alphabetical within group):
   matching header → system → Qt → library deps → Mixxx.
-- Use `#pragma once`, not include guards.
 - Mixxx includes must be from `src/` root, never relative.
 - Prefer forward declarations; `QT_FORWARD_DECLARE_CLASS` for Qt types.
 
@@ -103,7 +101,6 @@ Guidelines. Match surrounding code.
 - `override` on all virtual overrides, also destructors; omit redundant `virtual`.
 - No `const` on by-value parameters in declarations.
 - `auto` only in function bodies to avoid repetition.
-- Range-based `for` (`const auto&`/`auto&&`), not `foreach`.
 - Wrap new code in `namespace mixxx {}`, not nested. File-local helpers in anonymous namespace
   (`.cpp` only).
 - Class order: public, signals, protected, private; each: types, methods and slots, variables.
@@ -129,28 +126,9 @@ Guidelines. Match surrounding code.
 
 ### C++ Core Guidelines
 
-The most relevant ones, where not covered above:
-
-- Interfaces: strongly typed; no non-const globals or singletons.
-- Parameters: cheap types by value, others by `const&`.
+- `switch`: handle all enumerators without `default`.
 - Prefer return values (struct for several) over out-parameters.
-- Never return a pointer or reference to a local.
-- `class` if there is an invariant, else `struct`.
-- Rule of zero; else define or `=delete` all five special members.
-- `explicit` single-argument constructors.
-- Initialize members in declaration order.
-- No virtual calls in constructors or destructors.
-- Base class destructors: public virtual or protected non-virtual.
-- Private data, no protected data, no trivial getter/setter pairs.
-- `const` by default: variables, member functions, pointer and reference targets.
-- Variables: smallest scope, declared at first use, always initialized.
-- No magic numbers; no macros for constants or functions.
-- No C-style casts or `const_cast`; no narrowing conversions.
-- No C arrays or pointer arithmetic: `std::array`, containers, `std::span`.
-- Prefer standard algorithms over hand-written loops.
-- `switch`: no implicit fallthrough; handle all enumerators without `default`.
-- RAII for every resource; locks only via `std::scoped_lock`/`std::unique_lock`/`QMutexLocker`.
-- Headers: no `using namespace`, no non-inline definitions.
+- No magic numbers.
 - Don't optimize without measuring.
 
 ## Key Architecture
@@ -158,12 +136,3 @@ The most relevant ones, where not covered above:
 - **ControlObject/ControlProxy**: `[Group], key_name` inter-component communication.
 - **Engine thread**: Real-time audio — no allocations, no locks, may emit Qt signals but cannot receive them.
 - **parented_ptr/make_parented**: Qt object-tree ownership. Object must get a parent before `parented_ptr` destructs.
-
-## Project Layout
-
-```text
-src/          C++ source (engine/, controllers/, library/, mixer/, effects/, qml/, preferences/, util/, test/)
-res/          Resources (controllers/ JS/XML, skins/, qml/)
-cmake/        CMake modules
-tools/        Python helper scripts
-```
