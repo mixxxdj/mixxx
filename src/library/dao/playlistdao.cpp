@@ -317,8 +317,8 @@ bool PlaylistDAO::deleteUnlockedPlaylists(QStringList&& idStringList) {
     QSqlQuery query(m_database);
     // select locked playlists
     query.prepare(QStringLiteral(
-            "SELECT id FROM Playlists WHERE id IN (:ids) AND locked = 1"));
-    query.bindValue(":ids", idString);
+            "SELECT id FROM Playlists WHERE id IN (%1) AND locked = 1")
+                    .arg(idString));
     if (!query.exec()) {
         LOG_FAILED_QUERY(query);
         return false;
