@@ -1035,6 +1035,7 @@ PioneerDDJ1000.connectSamplers = function() {
         PioneerDDJ1000.connect(group, "pfl", PioneerDDJ1000.updateSamplerCueLed);
         PioneerDDJ1000.listen(group, "track_loaded", () => PioneerDDJ1000.renderSamplerPad(i));
         PioneerDDJ1000.listen(group, "play", () => PioneerDDJ1000.renderSamplerPad(i));
+        PioneerDDJ1000.listen(group, "track_color", () => PioneerDDJ1000.renderSamplerPad(i));
     }
     PioneerDDJ1000.samplersConnected = count;
     PioneerDDJ1000.decks.forEach((deck) => PioneerDDJ1000.renderMode(deck, PioneerDDJ1000.mode.sampler));
@@ -3145,6 +3146,10 @@ PioneerDDJ1000.beatJumpColor = function(deck, pad) {
     return PioneerDDJ1000.beatJumpPadColors[held ? "held" : "idle"][pad >> 1];
 };
 
+// Sampler pads without a track colour: RGB 252, 0, 216, as the nearest pad
+// colour (step 56, between magenta 57 and pink 53).
+PioneerDDJ1000.samplerDefaultColor = DDJ1000Jog.padColorFor(0xFC00D8);
+
 PioneerDDJ1000.samplerColor = function(deck, pad) {
     const c = PioneerDDJ1000.color;
     const number = PioneerDDJ1000.deck[deck].samplerBank * 8 + pad + 1;
@@ -3155,7 +3160,16 @@ PioneerDDJ1000.samplerColor = function(deck, pad) {
     if (!engine.getValue(sampler, "track_loaded")) {
         return c.off;
     }
-    return engine.getValue(sampler, "play") ? PioneerDDJ1000.blinkColor(c.white, c.magenta) : c.magenta;
+    // The sample's track colour (set in Mixxx's library or on the sampler),
+    // or the default pink-magenta when it has none. Dim (the unit's half
+    // brightness) at rest, bright while the sample plays.
+    // Black (0) counts as none: tracks often come into the library with it
+    // (imported metadata), and a pad cannot show it.
+    const rgb = engine.getValue(sampler, "track_color");
+    const colour = rgb > 0 ? DDJ1000Jog.padColorFor(rgb) : PioneerDDJ1000.samplerDefaultColor;
+    // 64-127 are the dim forms of 0-63 (white 127 is dim 63).
+    const bright = colour >= 64 ? colour - 64 : colour;
+    return engine.getValue(sampler, "play") ? bright : PioneerDDJ1000.dim(bright);
 };
 
 // KEYBOARD and KEY SHIFT: the current key shift is white, no shift yellow.
