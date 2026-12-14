@@ -2111,8 +2111,10 @@ PioneerDDJ1000.browseShift = function(_channel, _control, value) {
     });
 };
 
-// Rotary press: load the selected track to the deck on that side, or open the
-// folder when the tree has focus. Pressed twice quickly: instant double from
+// Rotary press: load the selected track to the deck on that side, or, when
+// the tree has focus, open the folder (Mixxx's GoToItem: a folder expands
+// and keeps the focus, an item without subfolders moves it to the track
+// list; BACK switches between them). Pressed twice quickly: instant double from
 // the other deck on the same side.
 PioneerDDJ1000.browsePress = function(_channel, control, value) {
     if (!value) {
@@ -2123,12 +2125,7 @@ PioneerDDJ1000.browsePress = function(_channel, control, value) {
     const state = PioneerDDJ1000.deck[deck];
     const now = Date.now();
     if (engine.getValue("[Library]", "focused_widget") === 2) {
-        // On the tree: open the item and go to its track list. Mixxx never
-        // opens Tracks or Auto DJ from a controller, so move focus as well.
         engine.setValue("[Library]", "GoToItem", 1);
-        if (engine.getValue("[Library]", "focused_widget") === 2) {
-            engine.setValue("[Library]", "focused_widget", 3);
-        }
     } else if (now - state.lastLoad < PioneerDDJ1000.config.doublePressMs) {
         state.lastLoad = 0;
         engine.setValue(group, "CloneFromDeck", deck <= 2 ? deck + 2 : deck - 2);
