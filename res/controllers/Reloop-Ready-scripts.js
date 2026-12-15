@@ -24,10 +24,9 @@ class ReloopReady {
         /// for you.
         this.tempoFaderMiddles = [engine.getSetting("tempoFaderCorrectionLeft"), engine.getSetting("tempoFaderCorrectionRight")];
 
-
-        components.Button.prototype.off = engine.getSetting("useButtonBacklight") ? this.constructor.singleColorLED.dim : this.constructor.singleColorLED.off;
-        components.Button.prototype.on = this.constructor.singleColorLED.lit;
-
+        const [off, on] = engine.getSetting("backlightMode").split(";");
+        components.Button.prototype.off = this.constructor.singleColorLED[off];
+        components.Button.prototype.on = this.constructor.singleColorLED[on];
 
         /**
          * Misc. midi notes

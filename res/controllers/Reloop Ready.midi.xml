@@ -8,12 +8,13 @@
     </info>
     <settings>
         <option
-            variable="useButtonBacklight"
-            type="boolean"
-            default="true"
-            label="Use Button backlight"
-            >
-            <description>All buttons that have an LED will stay dimly lit even when turned off so they're easier to see in dark environments</description>
+            variable="backlightMode"
+            type="enum"
+            label="Button backlight">
+            <description>Brightness of button LEDs when inactive / active. A dim inactive state makes buttons easier to find in the dark.</description>
+            <value label="Off / Bright">off;lit</value>
+            <value label="Off / Dim">off;dim</value>
+            <value label="Dim / Bright" default="true">dim;lit</value>
         </option>
         <option
             variable="eqLayout"
