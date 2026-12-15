@@ -65,10 +65,10 @@ class BandpassReverbEffect : public EffectProcessorImpl<BandpassReverbGroupState
     EngineEffectParameterPointer m_pDecayParameter;
     EngineEffectParameterPointer m_pDampingParameter;
     EngineEffectParameterPointer m_pSendParameter;
-    EngineEffectParameterPointer m_pHPCutoffParameter;
     EngineEffectParameterPointer m_pLPCutoffParameter;
-    EngineEffectParameterPointer m_pPostFilterParameter;
     EngineEffectParameterPointer m_pFilterOrderParameter;
+    EngineEffectParameterPointer m_pHPCutoffParameter;
+    EngineEffectParameterPointer m_pPostFilterParameter;
     
     DISALLOW_COPY_AND_ASSIGN(BandpassReverbEffect);
 };

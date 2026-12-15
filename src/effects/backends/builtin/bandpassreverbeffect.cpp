@@ -17,7 +17,7 @@ EffectManifestPointer BandpassReverbEffect::getManifest() {
     pManifest->setEffectRampsFromDry(true);
 
     pManifest->setId(getId());
-    pManifest->setName(QObject::tr("Bandpass Reverb"));
+    pManifest->setName(QObject::tr("Reverb filtered"));
     pManifest->setAuthor("The Mixxx Team, CAPS Plugins");
     pManifest->setVersion("1.0");
     pManifest->setDescription(QObject::tr(
@@ -56,22 +56,10 @@ EffectManifestPointer BandpassReverbEffect::getManifest() {
     send->setDefaultLinkInversion(EffectManifestParameter::LinkInversion::NotInverted);
     send->setRange(0, 0, 1);
 
-    EffectManifestParameterPointer hpCutoff = pManifest->addParameter();
-    hpCutoff->setId("hp_cutoff");
-    hpCutoff->setName(QObject::tr("HP Cutoff"));
-    hpCutoff->setShortName(QObject::tr("HP"));
-    hpCutoff->setDescription(
-            QObject::tr("High-pass cutoff frequency"));
-    hpCutoff->setValueScaler(
-            EffectManifestParameter::ValueScaler::Logarithmic);
-    hpCutoff->setUnitsHint(
-            EffectManifestParameter::UnitsHint::Unknown);
-    hpCutoff->setRange(20, 200, 18000);
-
     EffectManifestParameterPointer lpCutoff = pManifest->addParameter();
     lpCutoff->setId("lp_cutoff");
     lpCutoff->setName(QObject::tr("LP Cutoff"));
-    lpCutoff->setShortName(QObject::tr("LP"));
+    lpCutoff->setShortName(QObject::tr("LPF"));
     lpCutoff->setDescription(
             QObject::tr("Low-pass cutoff frequency"));
     lpCutoff->setValueScaler(
@@ -79,18 +67,6 @@ EffectManifestPointer BandpassReverbEffect::getManifest() {
     lpCutoff->setUnitsHint(
             EffectManifestParameter::UnitsHint::Unknown);
     lpCutoff->setRange(20, 5000, 20000);
-
-    EffectManifestParameterPointer postFilter = pManifest->addParameter();
-    postFilter->setId("post_filter");
-    postFilter->setName(QObject::tr("Post Filter"));
-    postFilter->setShortName(QObject::tr("Post Filter"));
-    postFilter->setDescription(
-            QObject::tr("Apply band-pass filter after the reverb"));
-    postFilter->setValueScaler(
-            EffectManifestParameter::ValueScaler::Toggle);
-    postFilter->setUnitsHint(
-            EffectManifestParameter::UnitsHint::Unknown);
-    postFilter->setRange(0, 0, 1);
 
     EffectManifestParameterPointer filterOrder = pManifest->addParameter();
     filterOrder->setId("filter_order");
@@ -105,6 +81,31 @@ EffectManifestPointer BandpassReverbEffect::getManifest() {
     //filterOrder->appendStep(qMakePair(QObject::tr("8"), 8));
     filterOrder->setRange(1, 4, 4);
 
+    EffectManifestParameterPointer hpCutoff = pManifest->addParameter();
+    hpCutoff->setId("hp_cutoff");
+    hpCutoff->setName(QObject::tr("HP Cutoff"));
+    hpCutoff->setShortName(QObject::tr("HPF"));
+    hpCutoff->setDescription(
+            QObject::tr("High-pass cutoff frequency"));
+    hpCutoff->setValueScaler(
+            EffectManifestParameter::ValueScaler::Logarithmic);
+    hpCutoff->setUnitsHint(
+            EffectManifestParameter::UnitsHint::Unknown);
+    hpCutoff->setRange(20, 200, 18000);
+
+    EffectManifestParameterPointer postFilter = pManifest->addParameter();
+    postFilter->setId("post_filter");
+    postFilter->setName(QObject::tr("Post Filter"));
+    postFilter->setShortName(QObject::tr("Post Filter"));
+    postFilter->setDescription(
+            QObject::tr("Apply band-pass filter after the reverb"));
+    postFilter->setValueScaler(
+            EffectManifestParameter::ValueScaler::Toggle);
+    postFilter->setUnitsHint(
+            EffectManifestParameter::UnitsHint::Unknown);
+    postFilter->setRange(0, 0, 1);
+
+
     return pManifest;
 }
 
@@ -113,10 +114,10 @@ void BandpassReverbEffect::loadEngineEffectParameters(
     m_pDecayParameter = parameters.value("decay");
     m_pDampingParameter = parameters.value("damping");
     m_pSendParameter = parameters.value("send_amount");
-    m_pHPCutoffParameter = parameters.value("hp_cutoff");
     m_pLPCutoffParameter = parameters.value("lp_cutoff");
-    m_pPostFilterParameter = parameters.value("post_filter");
     m_pFilterOrderParameter = parameters.value("filter_order");
+    m_pHPCutoffParameter = parameters.value("hp_cutoff");
+    m_pPostFilterParameter = parameters.value("post_filter");
     
 }
 
