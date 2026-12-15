@@ -905,7 +905,8 @@ void WOverview::drawMarks(QPainter* pPainter, const float offset, const float ga
         const float markPosition = math_clamp(
                 offset + static_cast<float>(samplePosition) * gain,
                 0.0f,
-                static_cast<float>(width()));
+                m_orientation == Qt::Horizontal ? static_cast<float>(width())
+                                                : static_cast<float>(height()));
         pMark->m_linePosition = markPosition;
 
         QLineF line;
