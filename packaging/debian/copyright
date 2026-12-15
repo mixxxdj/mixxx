@@ -54,8 +54,9 @@ Copyright: 1994 X Consortium
 License: X11
 
 Files: lib/mp3guessenc-0.27.4/*
-Copyright: 2013-2021 Elio Blanca <eblanca76@users.sourceforge.net>
+Copyright: 2011-2021 Elio Blanca <eblanca76@users.sourceforge.net>
  2002-2010 Naoki Shibata
+ 1999 A.L. Faber
 License: LGPL-2.1+
 
 Files: lib/portaudio/*
