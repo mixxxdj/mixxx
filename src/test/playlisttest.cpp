@@ -2,6 +2,7 @@
 
 #include <QDataStream>
 #include <QDebug>
+#include <QTemporaryDir>
 #include <QTemporaryFile>
 #include <QUrl>
 #include <QtGlobal>
@@ -177,6 +178,42 @@ TEST_F(PlaylistTest, M3uEndOfLine) {
     EXPECT_TRUE(entries.at(2).endsWith(QStringLiteral("lf.mp3")));
     EXPECT_TRUE(entries.at(3).endsWith(QStringLiteral("EuroSign\u20AC.mp3")));
     EXPECT_TRUE(entries.at(4).endsWith(QStringLiteral("end.mp3")));
+}
+
+TEST_F(PlaylistTest, M3uBlankLines) {
+    QTemporaryFile m3uFile;
+    ASSERT_TRUE(m3uFile.open());
+    m3uFile.write("#EXTM3U\n");
+    m3uFile.write("\n");
+    m3uFile.write("first.mp3\n");
+    m3uFile.write("   \n");
+    m3uFile.write("  #EXTINF:123,Artist - Title\n");
+    m3uFile.write("  second.mp3 \r\n");
+    m3uFile.write("\n");
+    m3uFile.close();
+
+    const QList<QString> entries = ParserM3u().parseAllLocations(m3uFile.fileName());
+    ASSERT_EQ(entries.size(), 2);
+    EXPECT_EQ(entries.at(0), QStringLiteral("first.mp3"));
+    EXPECT_EQ(entries.at(1), QStringLiteral("second.mp3"));
+}
+
+TEST_F(PlaylistTest, M3uTrailingNewlineDoesNotAddFolder) {
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    QFile track(dir.filePath(QStringLiteral("track.mp3")));
+    ASSERT_TRUE(track.open(QIODevice::WriteOnly));
+    track.close();
+
+    QFile m3uFile(dir.filePath(QStringLiteral("playlist.m3u")));
+    ASSERT_TRUE(m3uFile.open(QIODevice::WriteOnly));
+    m3uFile.write("#EXTM3U\n");
+    m3uFile.write("track.mp3\n");
+    m3uFile.close();
+
+    const QList<QString> entries = ParserM3u().parse(m3uFile.fileName());
+    ASSERT_EQ(entries.size(), 1);
+    EXPECT_TRUE(entries.at(0).endsWith(QStringLiteral("/track.mp3")));
 }
 
 TEST_F(PlaylistTest, CsvEndOfLine) {
