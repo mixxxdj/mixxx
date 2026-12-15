@@ -201,7 +201,7 @@ jobs:
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: "[macOS] install ccache and make"
+      - name: "[macOS] install ccache"
         if: runner.os == 'macOS'
         env:
           CCACHE_VERSION: "4.14.4"
