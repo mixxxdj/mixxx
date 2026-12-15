@@ -140,22 +140,22 @@ double EngineBufferScaleLinear::scaleBuffer(
         const SINT firstSamples = getOutputSignal().frames2samples(
                 static_cast<SINT>(firstFrames + 0.5));
         m_dRate = 0.0;
-        framesRead += do_scale(pOutputBuffer, firstSamples);
+        framesRead += doScale(pOutputBuffer, firstSamples);
 
-        framesRead += do_direction_change(rateNew);
+        framesRead += doDirectionChange(rateNew);
 
         // second half: rate goes from zero to new rate
         m_dOldRate = 0.0;
         m_dRate = rateNew;
-        framesRead += do_scale(pOutputBuffer + firstSamples, iOutputBufferSize - firstSamples);
+        framesRead += doScale(pOutputBuffer + firstSamples, iOutputBufferSize - firstSamples);
     } else {
-        framesRead += do_scale(pOutputBuffer, iOutputBufferSize);
+        framesRead += doScale(pOutputBuffer, iOutputBufferSize);
     }
 
     return framesRead;
 }
 
-double EngineBufferScaleLinear::do_direction_change(double rateNew) {
+double EngineBufferScaleLinear::doDirectionChange(double rateNew) {
     double framesRead = 0;
 
     // reset m_floorSampleOld in a way as we were coming from
@@ -200,7 +200,7 @@ double EngineBufferScaleLinear::do_direction_change(double rateNew) {
     return framesRead;
 }
 
-SINT EngineBufferScaleLinear::do_copy(CSAMPLE* buf, SINT bufSize) {
+SINT EngineBufferScaleLinear::doCopy(CSAMPLE* buf, SINT bufSize) {
     SINT samplesNeeded = bufSize;
     CSAMPLE* writeBuf = buf;
 
@@ -262,7 +262,7 @@ SINT EngineBufferScaleLinear::do_copy(CSAMPLE* buf, SINT bufSize) {
     return readSamples;
 }
 
-void EngineBufferScaleLinear::do_refill_buffer(double rate,
+void EngineBufferScaleLinear::doRefillBuffer(double rate,
         SINT* pUnscaledFramesNeeded,
         double* pStartFrame,
         SINT* pCurrentFrameFloor) {
@@ -302,7 +302,7 @@ void EngineBufferScaleLinear::do_refill_buffer(double rate,
     } while (sampleCount + 2 * chCount - 1 >= m_bufferIntSize);
 }
 
-SINT EngineBufferScaleLinear::do_fetch_samples(double rate,
+SINT EngineBufferScaleLinear::doFetchSamples(double rate,
         SINT* pUnscaledFramesNeeded,
         double* pStartFrame) {
     const int chCount = getOutputSignal().getChannelCount();
@@ -335,7 +335,7 @@ SINT EngineBufferScaleLinear::do_fetch_samples(double rate,
             SampleUtil::copy(m_floorSample.data(), &m_bufferInt[sampleCount], chCount);
         }
 
-        do_refill_buffer(rate,
+        doRefillBuffer(rate,
                 pUnscaledFramesNeeded,
                 pStartFrame,
                 &currentFrameFloor);
@@ -356,7 +356,7 @@ SINT EngineBufferScaleLinear::do_fetch_samples(double rate,
 }
 
 // Stretch a specified buffer worth of audio using linear interpolation
-double EngineBufferScaleLinear::do_scale(CSAMPLE* buf, SINT bufSize) {
+double EngineBufferScaleLinear::doScale(CSAMPLE* buf, SINT bufSize) {
     double rateOld = m_dOldRate;
     const double rateNew = m_dRate;
 
@@ -371,13 +371,13 @@ double EngineBufferScaleLinear::do_scale(CSAMPLE* buf, SINT bufSize) {
     // shouldn't happen
     VERIFY_OR_DEBUG_ASSERT(!directionChanged(rateNew, rateOld)) {
         // We cannot change direction here.
-        qDebug() << "EBSL::do_scale() can't change direction";
+        qDebug() << "EBSL::doScale() can't change direction";
         rateOld = 0;
     }
 
     // Special case -- no scaling needed!
     if (rateNew == rateOld && fabs(rateNew) == 1.0) {
-        return static_cast<double>(do_copy(buf, bufSize));
+        return static_cast<double>(doCopy(buf, bufSize));
     }
 
     const SINT bufferSizeFrames = getOutputSignal().samples2frames(bufSize);
@@ -406,7 +406,7 @@ double EngineBufferScaleLinear::do_scale(CSAMPLE* buf, SINT bufSize) {
         // shift indices
         m_dCurrentFrame = m_dNextFrame;
 
-        const SINT currentFrameFloor = do_fetch_samples(
+        const SINT currentFrameFloor = doFetchSamples(
                 readRate, &unscaledFramesNeeded, &startFrame);
 
         // For the current index, what percentage is it
