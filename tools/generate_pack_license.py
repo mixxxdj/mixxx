@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 from pathlib import Path
@@ -273,6 +274,7 @@ def build_pack_license(
     vcpkg_pkgs: list[dict[str, Any]],
     copied_files: dict[str, str],
     include_vcpkg: bool,
+    include_flatpak: bool,
 ) -> str:
     lines: list[str] = [
         head_text,
@@ -325,6 +327,24 @@ def build_pack_license(
                 append_copyright_lines(lines, pkg["copyright_lines"])
                 lines.append("")
 
+    if include_flatpak:
+        lines.extend(
+            [
+                "2. FLATPAK DEPENDENCIES",
+                "-" * 40,
+                "Third-party dependencies built as part of the Flatpak "
+                "package install their license files into the runtime bundle "
+                "at `/app/share/licenses/`.",
+                "",
+                "You can open this directory in your desktop file manager by "
+                "running:",
+                "",
+                '  xdg-open "$(flatpak info --show-location '
+                'org.mixxx.Mixxx)/files/share/licenses"',
+                "",
+            ]
+        )
+
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -375,6 +395,7 @@ def main() -> int:
         vcpkg_pkgs=vcpkg_pkgs,
         copied_files=copied_files,
         include_vcpkg=include_vcpkg,
+        include_flatpak="FLATPAK_ID" in os.environ,
     )
     (out_dir / PACK_LICENSE_FILENAME).write_text(
         pack_license_text, encoding="utf-8"

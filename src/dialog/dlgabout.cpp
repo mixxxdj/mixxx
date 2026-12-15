@@ -61,11 +61,16 @@ DlgAbout::DlgAbout()
         licenseText->setPlainText(warning);
         btnThirdPartyLicenses->hide();
     } else {
-        licenseText->setPlainText(licenseFile.readAll());
-        dir.cd(QStringLiteral("licenses"));
-        connect(btnThirdPartyLicenses, &QPushButton::clicked, this, [dir]() {
-            QDesktopServices::openUrl(QUrl::fromLocalFile(dir.absolutePath()));
-        });
+        if (QFileInfo::exists(QStringLiteral("/.flatpak-info"))) {
+            // we can open the licenses folder via the host file browser
+            // We have a hint in the PACK_LICENSE about it.
+            btnThirdPartyLicenses->hide();
+        } else {
+            dir.cd(QStringLiteral("licenses"));
+            connect(btnThirdPartyLicenses, &QPushButton::clicked, this, [dir]() {
+                mixxx::DesktopHelper::openUrl(QUrl::fromLocalFile(dir.absolutePath()));
+            });
+        }
     }
 
     QString s_devTeam =
