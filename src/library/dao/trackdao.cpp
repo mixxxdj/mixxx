@@ -707,7 +707,7 @@ TrackId TrackDAO::addTracksAddTrack(const TrackPointer& pTrack, bool unremove) {
         kLogger.debug() << "addTracksAddTrack: needed SqlQuerys have not "
                            "been prepared. Skipping track"
                         << fileInfo.location();
-        DEBUG_ASSERT("Failed query");
+        DEBUG_ASSERT(!"Failed query");
         return TrackId();
     }
 
