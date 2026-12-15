@@ -23,7 +23,7 @@ License: Apple-CoreAudio-Utility-Classes
 Files: lib/fidlib/*
 Copyright: 2002-2004 Jim Peters <http://uazu.net/>
  2015-2026 Mixxx development team
-License: LGPL-2+
+License: LGPL-2.1+
 
 Files: lib/kaitai/*
 Copyright: 2016-2025 Kaitai Project
