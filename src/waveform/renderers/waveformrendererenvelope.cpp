@@ -9,7 +9,8 @@
 WaveformRendererEnvelope::WaveformRendererEnvelope(
         WaveformWidgetRenderer* waveformWidgetRenderer,
         ::WaveformRendererSignalBase::Options options)
-        : WaveformRendererSignalBase(waveformWidgetRenderer, options) {
+        : WaveformRendererSignalBase(waveformWidgetRenderer, options),
+          m_trace(options.testFlag(::WaveformRendererSignalBase::Option::HighDetail)) {
 }
 
 void WaveformRendererEnvelope::onSetup(const QDomNode&) {

@@ -25,9 +25,21 @@ struct ColumnColor {
     float eqGain;
 };
 
-ColumnColor columnColor(const WaveformData* data,
+const WaveformFilteredData& filtered(const WaveformData& data) {
+    return data.filtered;
+}
+
+const WaveformFilteredData& filtered(const WaveformFilteredData& data) {
+    return data;
+}
+
+/// The color of the visual frames from firstVisualFrame up to, but not
+/// including lastVisualFrame, from the band peaks of both channels.
+template<typename Data>
+ColumnColor columnColor(const Data* data,
         int dataSize,
-        int visualFrame,
+        int firstVisualFrame,
+        int lastVisualFrame,
         float lowGain,
         float midGain,
         float highGain) {
@@ -36,17 +48,22 @@ ColumnColor columnColor(const WaveformData* data,
     float high = 0.0f;
     float unscaled = 0.0f;
     // data is interleaved left / right
-    for (int i = visualFrame * 2; i < visualFrame * 2 + 2; ++i) {
-        if (i < 0 || i >= dataSize) {
-            continue;
+    for (int chn = 0; chn < 2; ++chn) {
+        float maxLow = 0.0f;
+        float maxMid = 0.0f;
+        float maxHigh = 0.0f;
+        for (int i = std::max(firstVisualFrame * 2 + chn, chn);
+                i < std::min(lastVisualFrame * 2 + chn, dataSize);
+                i += 2) {
+            const WaveformFilteredData& waveformData = filtered(data[i]);
+            maxLow = std::max(maxLow, static_cast<float>(waveformData.low));
+            maxMid = std::max(maxMid, static_cast<float>(waveformData.mid));
+            maxHigh = std::max(maxHigh, static_cast<float>(waveformData.high));
         }
-
-        const WaveformData& waveformData = data[i];
-        low += waveformData.filtered.low * lowGain;
-        mid += waveformData.filtered.mid * midGain;
-        high += waveformData.filtered.high * highGain;
-        unscaled += static_cast<float>(waveformData.filtered.low +
-                waveformData.filtered.mid + waveformData.filtered.high);
+        low += maxLow * lowGain;
+        mid += maxMid * midGain;
+        high += maxHigh * highGain;
+        unscaled += maxLow + maxMid + maxHigh;
     }
 
     const float eqGain = unscaled > 0.0f ? (low + mid + high) / unscaled : 1.0f;
@@ -159,6 +176,23 @@ bool WaveformEnvelopeTrace::update(const WaveformWidgetRenderer& renderer,
             (firstColumnVisualFrame - visualIncrementPerPixel / 2.0) *
             waveform->getAudioVisualRatio() / WaveformDetail::kFramesPerBin;
 
+    // The analysis waveform is too coarse to color the line when a visual
+    // frame spans more than a pixel, use the high resolution one then once it
+    // is available
+    ConstHighResolutionWaveformPointer pHighResolution;
+    if (m_highDetail && renderer.getVisualSamplePerPixel() < 1.0) {
+        pHighResolution = highResolutionWaveform(pTrack);
+        if (pHighResolution && pHighResolution->getDataSize() <= 1) {
+            pHighResolution.reset();
+        }
+    }
+    // Converts visual frames of the analysis waveform to those of the high
+    // resolution waveform
+    const double highResolutionRatio = pHighResolution
+            ? waveform->getAudioVisualRatio() / pHighResolution->getAudioVisualRatio()
+            : 0.0;
+    const double highResolutionFramesPerPixel = visualIncrementPerPixel * highResolutionRatio;
+
     // 1st pass: the line within each column and its color
     m_columns.resize(pixelLength);
     m_traceLow.assign(pixelLength, 0.0f);
@@ -168,12 +202,30 @@ bool WaveformEnvelopeTrace::update(const WaveformWidgetRenderer& renderer,
     float previousCenter = 0.0f;
     for (int pos = 0; pos < pixelLength; ++pos) {
         const double xVisualFrame = firstColumnVisualFrame + pos * visualIncrementPerPixel;
-        const ColumnColor color = columnColor(data,
-                dataSize,
-                static_cast<int>(xVisualFrame),
-                lowGain,
-                midGain,
-                highGain);
+        ColumnColor color;
+        if (pHighResolution) {
+            // The column is centered at xVisualFrame
+            const double center = xVisualFrame * highResolutionRatio;
+            const int first = static_cast<int>(center - highResolutionFramesPerPixel / 2.0);
+            const int last = std::max(first + 1,
+                    static_cast<int>(center + highResolutionFramesPerPixel / 2.0));
+            color = columnColor(pHighResolution->data(),
+                    pHighResolution->getDataSize(),
+                    first,
+                    last,
+                    lowGain,
+                    midGain,
+                    highGain);
+        } else {
+            const int visualFrame = static_cast<int>(xVisualFrame);
+            color = columnColor(data,
+                    dataSize,
+                    visualFrame,
+                    visualFrame + 1,
+                    lowGain,
+                    midGain,
+                    highGain);
+        }
         m_columns[pos].color = color.color;
         m_scales[pos] = heightFactor * color.eqGain;
         m_lineWidths[pos] = kLineWidthBass +
@@ -230,4 +282,19 @@ ConstWaveformDetailPointer WaveformEnvelopeTrace::detail(const TrackPointer& pTr
     }
 
     return m_pDetail;
+}
+
+ConstHighResolutionWaveformPointer WaveformEnvelopeTrace::highResolutionWaveform(
+        const TrackPointer& pTrack) {
+    const QString location = pTrack->getLocation();
+    if (location != m_highResolutionLocation) {
+        m_highResolutionLocation = location;
+        m_pHighResolutionWaveform.reset();
+    }
+
+    if (!m_pHighResolutionWaveform) {
+        m_pHighResolutionWaveform = highResolutionWaveformCache::request(pTrack);
+    }
+
+    return m_pHighResolutionWaveform;
 }

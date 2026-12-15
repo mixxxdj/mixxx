@@ -14,7 +14,8 @@ namespace allshader {
 
 WaveformRendererEnvelope::WaveformRendererEnvelope(WaveformWidgetRenderer* waveformWidget,
         ::WaveformRendererSignalBase::Options options)
-        : WaveformRendererSignalBase(waveformWidget, options) {
+        : WaveformRendererSignalBase(waveformWidget, options),
+          m_trace(options.testFlag(::WaveformRendererSignalBase::Option::HighDetail)) {
     initForRectangles<RGBAMaterial>(0);
     setUsePreprocess(true);
 }

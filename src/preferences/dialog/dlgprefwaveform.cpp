@@ -715,9 +715,10 @@ void DlgPrefWaveform::updateWaveformTypeOptions(bool useWaveform) {
                         allshader::WaveformRendererSignalBase::Option::SplitStereoSignal));
     }
 
-    // Only the spectrum waveform supports high detail on the scene graph
+    // Only the spectrum and envelope waveforms support high detail on the scene graph
     highDetailCheckBox->setEnabled(useWaveform &&
-            (!qmlMode || type == WaveformWidgetType::Spectrum) &&
+            (!qmlMode || type == WaveformWidgetType::Spectrum ||
+                    type == WaveformWidgetType::Envelope) &&
             (supportedOptions &
                     allshader::WaveformRendererSignalBase::Option::HighDetail));
     highDetailCheckBox->setChecked(highDetailCheckBox->isEnabled() &&

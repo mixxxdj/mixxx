@@ -6,6 +6,7 @@
 
 #include "track/track_decl.h"
 #include "util/class.h"
+#include "waveform/highresolutionwaveform.h"
 #include "waveform/waveformdetail.h"
 
 class WaveformWidgetRenderer;
@@ -20,7 +21,9 @@ class WaveformWidgetRenderer;
 /// visible, when zoomed out the columns span whole cycles and form the
 /// envelope. See WaveformDetail. The line is colored by the spectral balance
 /// like the Spectrum waveform and drawn thicker for bass heavy parts. Nothing
-/// is drawn until the track has been decoded.
+/// is drawn until the track has been decoded. With high detail, the color is
+/// taken from the high resolution waveform when zooming in deeply, so it
+/// changes as smoothly as the line.
 class WaveformEnvelopeTrace {
   public:
     /// One column per device pixel
@@ -31,7 +34,9 @@ class WaveformEnvelopeTrace {
         QVector3D color;
     };
 
-    WaveformEnvelopeTrace() = default;
+    explicit WaveformEnvelopeTrace(bool highDetail)
+            : m_highDetail(highDetail) {
+    }
 
     /// Computes the columns of the displayed part of the track. Returns
     /// false if there is nothing to draw (yet).
@@ -48,9 +53,14 @@ class WaveformEnvelopeTrace {
 
   private:
     ConstWaveformDetailPointer detail(const TrackPointer& pTrack);
+    ConstHighResolutionWaveformPointer highResolutionWaveform(const TrackPointer& pTrack);
+
+    const bool m_highDetail;
 
     QString m_detailLocation;
     ConstWaveformDetailPointer m_pDetail;
+    QString m_highResolutionLocation;
+    ConstHighResolutionWaveformPointer m_pHighResolutionWaveform;
 
     std::vector<Column> m_columns;
 

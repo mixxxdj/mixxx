@@ -59,6 +59,10 @@ class allshader::WaveformWidget final : public ::WGLWidget,
         case WaveformWidgetType::Type::Spectrum:
             // Not textured, so high detail works on OpenGL ES as well
             return ::WaveformRendererSignalBase::Option::AllOptionsCombined;
+        case WaveformWidgetType::Type::Envelope:
+            // Not textured either. Split stereo is not supported, the wave
+            // shape is the mono mix.
+            return ::WaveformRendererSignalBase::Option::HighDetail;
         default:
             break;
         }
