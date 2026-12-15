@@ -207,6 +207,17 @@ if [[ -n $container || $BUILDER == "org.flatpak.Builder" ]]; then
     BUILD_OPTIONS+=("--disable-rofiles-fuse")
 fi
 
+# Clean leftover failed build directories when --force-clean is enabled
+if [[ " ${BUILD_OPTIONS[*]} " == *" --force-clean "* ]]; then
+    if [[ -d ".flatpak-builder/rofiles" ]]; then
+        fusermount -u .flatpak-builder/rofiles/* 2>/dev/null || true
+        rm -rf .flatpak-builder/rofiles/*
+    fi
+    if [[ -d ".flatpak-builder/build" ]]; then
+        rm -rf .flatpak-builder/build/*
+    fi
+fi
+
 # Run the build and exit if it fails
 if [[ $BUILDER == "org.flatpak.Builder" ]]; then
     if ! flatpak run "${FS_PERMISSIONS[@]}" org.flatpak.Builder \
