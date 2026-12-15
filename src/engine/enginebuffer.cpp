@@ -181,9 +181,10 @@ EngineBuffer::EngineBuffer(const QString& group,
     m_pTrackLoaded = new ControlObject(ConfigKey(m_group, "track_loaded"), false);
     m_pTrackLoaded->setReadOnly();
 
-    // Quantization Controller for enabling and disabling the
-    // quantization (alignment) of loop in/out positions and (hot)cues with
-    // beats.
+    // Controller for enabling and disabling the quantization (alignment) of
+    // loop in/out positions and (hot)cues with beats.
+    // Must be added before BpmControl because BpmControl::updateBeatDistance()
+    // requires correct `beat_prev` and `beat_next` values.
     QuantizeControl* quantize_control = new QuantizeControl(group, pConfig);
     addControl(quantize_control);
     m_pQuantize = ControlObject::getControl(ConfigKey(group, "quantize"));
