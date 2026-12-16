@@ -352,18 +352,18 @@ TempoTrackV2::viterbi_decode(const d_mat_t &rcfmat, const d_vec_t &wv, d_vec_t &
     for (std::size_t t = 0; t < T && t < beat_period.size(); t++) {
         const int k = bestpath[t];
         double period = k;
-        
-        if (k > 0 && k + 1 < int(Q)) {
+
+        if (k > 0 && k + 1 < static_cast<int>(Q)) {
             const double left = rcfmat[t][k - 1];
             const double center = rcfmat[t][k];
             const double right = rcfmat[t][k + 1];
             const double denominator = left - 2 * center + right;
-            
+
             if (center >= left && center >= right && denominator < 0) {
                 period += 0.5 * (left - right) / denominator;
             }
         }
-        
+
         beat_period[t] = period;
     }
 }
@@ -461,10 +461,10 @@ TempoTrackV2::calculateBeats(const vector<double> &df,
         // dominant even if we are in a new tempo window with lower onsets.
 
         const double period = beat_period[i/128];
-        const int prange_min = -int(std::lround(2 * period));
+        const int prange_min = -static_cast<int>(std::lround(2 * period));
         if (period != old_period)  {
             old_period = period;
-            const int prange_max = -int(period / 2);
+            const int prange_max = -static_cast<int>(period / 2);
 
             // transition range
             txwt_len = prange_max - prange_min + 1;
@@ -500,7 +500,7 @@ TempoTrackV2::calculateBeats(const vector<double> &df,
 
     // STARTING POINT, I.E. LAST BEAT.. PICK A STRONG POINT IN cumscore VECTOR
     d_vec_t tmp_vec;
-    const int last_period = int(std::lround(beat_period[beat_period.size()-1]));
+    const int last_period = static_cast<int>(std::lround(beat_period[beat_period.size()-1]));
     for (int i = df_len - last_period ; i < df_len; i++) {
         tmp_vec.push_back(cumscore[i]);
     }
