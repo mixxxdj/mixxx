@@ -140,11 +140,11 @@ jobs:
             ~/.cache/ccache
             ~/.cache/ctcache
           # checks.yml is included because clazy's ccache hashes it
-          key: ubuntu-24.04-${{ matrix.name }}-${{ github.head_ref || github.ref_name }}-${{ hashFiles('src/**', 'CMakeLists.txt', 'cmake/**', '.github/workflows/checks.yml') }}
+          key: ubuntu-26.04-${{ matrix.name }}-${{ github.head_ref || github.ref_name }}-${{ hashFiles('src/**', 'CMakeLists.txt', 'cmake/**', '.github/workflows/checks.yml') }}
           restore-keys: |
-            ubuntu-24.04-${{ matrix.name }}-${{ github.head_ref || github.ref_name }}
-            ubuntu-24.04-${{ matrix.name }}-${{ github.base_ref }}
-            ubuntu-24.04-${{ matrix.name }}
+            ubuntu-26.04-${{ matrix.name }}-${{ github.head_ref || github.ref_name }}
+            ubuntu-26.04-${{ matrix.name }}-${{ github.base_ref }}
+            ubuntu-26.04-${{ matrix.name }}
       - name: Set up ccache
         run: |
           ccache --zero-stats
@@ -224,7 +224,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           KEY: ${{ steps.ccache_cache.outputs.cache-primary-key }}
-          KEY_PREFIX: ubuntu-24.04-${{ matrix.name }}-${{ github.ref_name }}-
+          KEY_PREFIX: ubuntu-26.04-${{ matrix.name }}-${{ github.ref_name }}-
       - name: "Test"
         if: matrix.name == 'coverage'
         run: ctest --timeout 45
