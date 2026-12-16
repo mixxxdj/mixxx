@@ -4477,8 +4477,8 @@ else()
         )
       endif()
 
-      if(QT_VERSION VERSION_LESS 6.10)
-        # From Qt 6.10 integrated in QuickControls2
+      if(QT_VERSION VERSION_LESS 6.4)
+        # From Qt 6.4 integrated in QuickControls2
         install(
           IMPORTED_RUNTIME_ARTIFACTS
             Qt${QT_VERSION_MAJOR}::QuickTemplates2
