@@ -87,8 +87,14 @@ repos:
     hooks:
       - id: clang-format
         name: clang-format
-        description: "Run clang-format in two passes (reformat, then break long lines)"
-        entry: python tools/clang_format.py
+        description: "Run clang-format on added/changed lines only"
+        # Format only the lines that differ from PRE_COMMIT_FROM_REF (set by
+        # `pre-commit run --from-ref ...`, e.g. in CI) or from HEAD otherwise,
+        # i.e. the staged changes when running as a git hook.
+        entry: >-
+          bash -c 'exec git-clang-format
+          --extensions c,cc,cxx,cpp,frag,glsl,h,hpp,hxx,ih,ispc,ipp,java,m,mm,proto,vert
+          "${PRE_COMMIT_FROM_REF:-HEAD}" -- "$@"' --
         require_serial: true
         stages:
           - pre-commit
