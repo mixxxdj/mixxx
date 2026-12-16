@@ -2438,7 +2438,8 @@ if(NOT Qt6_FOUND)
   fatal_error_missing_env()
 endif()
 
-# We need Qt 6.10 for ComponentBehavior: Bound
+# We need Qt 6.10 for the QML TreeView API: the TreeView.index(row, column) signature
+# changed after Qt 6.4 and the QT_QUICK_TABLEVIEW_COMPAT_VERSION workaround no longer works
 cmake_dependent_option(
   QML
   "Build with QML"
