@@ -88,9 +88,12 @@ QMimeData* ColorPaletteEditorModel::mimeData(const QModelIndexList& indexes) con
     return pMimeData;
 }
 
-bool ColorPaletteEditorModel::dropMimeData(const QMimeData* data, Qt::DropAction action, int row, int column, const QModelIndex& parent) {
+bool ColorPaletteEditorModel::dropMimeData(const QMimeData* data,
+        Qt::DropAction action,
+        int row,
+        int,
+        const QModelIndex& parent) {
     // Always move the entire row, and don't allow column "shifting"
-    Q_UNUSED(column);
 
     // Rows can only be reordered, never copied or dropped into another item.
     if (action != Qt::MoveAction || !data ||
