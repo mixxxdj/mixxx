@@ -130,7 +130,7 @@ repos:
     hooks:
       - id: qml_formatter
   - repo: https://github.com/BlankSpruce/gersemi-pre-commit
-    rev: 0.29.2
+    rev: 0.30.0
     hooks:
       - id: gersemi
         args:
