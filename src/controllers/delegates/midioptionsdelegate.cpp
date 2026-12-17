@@ -53,8 +53,10 @@ QWidget* MidiOptionsDelegate::createEditor(QWidget* parent,
 
     // Create, populate and connect the box.
     QComboBox* pComboBox = make_parented<QComboBox>(parent);
-    auto* pModel = static_cast<QStandardItemModel*>(pComboBox->model());
-    DEBUG_ASSERT(pModel);
+    auto* pModel = qobject_cast<QStandardItemModel*>(pComboBox->model());
+    VERIFY_OR_DEBUG_ASSERT(pModel) {
+        return pComboBox;
+    }
     for (const MidiOption opt : kMidiOptions) {
         QStandardItem* pItem =
                 new QStandardItem(MidiUtils::midiOptionToTranslatedString(opt));
@@ -122,8 +124,10 @@ void MidiOptionsDelegate::setEditorData(QWidget* editor,
 
     // Update checked states
     const MidiOptions options = index.data(Qt::EditRole).value<MidiOptions>();
-    const auto* pModel = static_cast<QStandardItemModel*>(pComboBox->model());
-    DEBUG_ASSERT(pModel);
+    const auto* pModel = qobject_cast<QStandardItemModel*>(pComboBox->model());
+    VERIFY_OR_DEBUG_ASSERT(pModel) {
+        return;
+    }
     for (int row = 0; row < pModel->rowCount(); row++) {
         auto* pItem = pModel->item(row, 0);
         if (!pItem->isCheckable()) {
@@ -147,8 +151,10 @@ void MidiOptionsDelegate::setModelData(QWidget* editor,
         return;
     }
 
-    const auto* pModel = static_cast<QStandardItemModel*>(pComboBox->model());
-    DEBUG_ASSERT(pModel);
+    const auto* pModel = qobject_cast<QStandardItemModel*>(pComboBox->model());
+    VERIFY_OR_DEBUG_ASSERT(pModel) {
+        return;
+    }
     MidiOptions options;
     for (int i = 0; i < pModel->rowCount(); i++) {
         auto* pItem = pModel->item(i);
@@ -164,10 +170,14 @@ void MidiOptionsDelegate::commitAndCloseEditor(int index) {
     if (!pComboBox) {
         return;
     }
-    const auto* pModel = static_cast<QStandardItemModel*>(pComboBox->model());
-    DEBUG_ASSERT(pModel);
+    const auto* pModel = qobject_cast<QStandardItemModel*>(pComboBox->model());
+    VERIFY_OR_DEBUG_ASSERT(pModel) {
+        return;
+    }
     auto* pItem = pModel->item(index);
-    DEBUG_ASSERT(pItem);
+    VERIFY_OR_DEBUG_ASSERT(pItem) {
+        return;
+    }
     if (pItem->isCheckable()) {
         pItem->setCheckState(pItem->checkState() == Qt::Checked ? Qt::Unchecked : Qt::Checked);
     } else {

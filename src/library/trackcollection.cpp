@@ -160,7 +160,7 @@ DirectoryDAO::AddResult TrackCollection::addDirectory(const mixxx::FileInfo& roo
     case DirectoryDAO::AddResult::SqlError:
         break;
     default:
-        DEBUG_ASSERT("unreachable");
+        DEBUG_ASSERT(!"unreachable");
         return DirectoryDAO::AddResult::SqlError;
     }
     return result;
@@ -179,7 +179,7 @@ DirectoryDAO::RemoveResult TrackCollection::removeDirectory(const mixxx::FileInf
     case DirectoryDAO::RemoveResult::SqlError:
         break;
     default:
-        DEBUG_ASSERT("unreachable");
+        DEBUG_ASSERT(!"unreachable");
         return DirectoryDAO::RemoveResult::SqlError;
     }
     return result;
