@@ -32,26 +32,25 @@ DEBIAN_COPYRIGHT_DEST = "debian_copyright"
 GPL3_DEST = "GPL-3"
 ROOT_LICENSE_DEST = "LICENSE"
 
-# Direct DEP-5 license short-name mapping (no expression-splitting guessing).
+# Direct DEP-5 license short-name mapping.
 DEP5_TO_SPDX: dict[str, str] = {
-    "Expat": "MIT",
-    "MIT": "MIT",
-    "GPL-2": "GPL-2.0-only",
-    "GPL-2+": "GPL-2.0-or-later",
-    "GPL-3": "GPL-3.0-only",
-    "GPL-3+": "GPL-3.0-or-later",
-    "LGPL-2": "LGPL-2.0-only",
-    "LGPL-2+": "LGPL-2.0-or-later",
-    "LGPL-2.1": "LGPL-2.1-only",
+    "GPL-2+ with App-Store exception": (
+        "GPL-2.0-or-later WITH LicenseRef-App-Store-exception"
+    ),
+    "CC-BY-SA-3.0": "CC-BY-SA-3.0",
+    "Apple-CoreAudio-Utility-Classes": (
+        "LicenseRef-Apple-CoreAudio-Utility-Classes"
+    ),
     "LGPL-2.1+": "LGPL-2.1-or-later",
-    "LGPL-3": "LGPL-3.0-only",
-    "LGPL-3+": "LGPL-3.0-or-later",
-    "BSD-2-clause": "BSD-2-Clause",
-    "BSD-3-clause": "BSD-3-Clause",
-    "Apache-2.0": "Apache-2.0",
-    "ISC": "ISC",
-    "Zlib": "Zlib",
-    "Apple-CoreAudio-Utility-Classes": "NOASSERTION",
+    "Expat": "MIT",
+    "LGPL-2+": "LGPL-2.0-or-later",
+    "Sam-Rushing": "LicenseRef-Sam-Rushing",
+    "X11": "X11",
+    "GPL-2+": "GPL-2.0-or-later",
+    "BSD-3-Clause": "BSD-3-Clause",
+    "EPL-2.0 or MPL-2.0 or LGPL-3": "EPL-2.0 OR MPL-2.0 OR LGPL-3.0-only",
+    "GPL-3+": "GPL-3.0-or-later",
+    "GPL-3": "GPL-3.0-only",
 }
 
 # Optional explicit overrides keyed by lowercase component or port name.
