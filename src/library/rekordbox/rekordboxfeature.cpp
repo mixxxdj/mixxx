@@ -110,6 +110,7 @@ bool createLibraryTable(QSqlDatabase& database, const QString& tableName) {
             "    tracknumber TEXT,"
             "    location TEXT UNIQUE,"
             "    comment TEXT,"
+            "    grouping TEXT," // exposes rekordbox myTags filter
             "    duration INTEGER,"
             "    bitrate TEXT,"
             "    bpm FLOAT,"
@@ -374,6 +375,7 @@ void insertTrack(
         QMap<uint32_t, QString>& albumsMap,
         QMap<uint32_t, QString>& genresMap,
         QMap<uint32_t, QString>& keysMap,
+        const QMap<uint32_t, QStringList>& trackTagsMap,
         const QString& devicePath,
         const QString& device,
         int audioFilesCount) {
@@ -403,6 +405,7 @@ void insertTrack(
     query.bindValue(":location", location);
     query.bindValue(":rating", rating);
     query.bindValue(":comment", comment);
+    query.bindValue(":grouping", trackTagsMap.value(track->id()).join(QStringLiteral(", ")));
     query.bindValue(":tracknumber", tracknumber);
     query.bindValue(":key", key);
     // Store the semantic key alongside its Rekordbox spelling: it is what the
@@ -567,10 +570,10 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     QSqlQuery query(database);
     query.prepare("INSERT INTO " + kRekordboxLibraryTable +
             " (rb_id, artist, title, album, year,"
-            "genre,comment,tracknumber,bpm, bitrate,duration, location,"
+            "genre,comment,grouping,tracknumber,bpm, bitrate,duration, location,"
             "rating,key,key_id,analyze_path,device,color) VALUES (:rb_id, :artist, "
             ":title, :album, :year,:genre,"
-            ":comment, :tracknumber,:bpm, :bitrate,:duration, :location,"
+            ":comment, :grouping, :tracknumber,:bpm, :bitrate,:duration, :location,"
             ":rating,:key,:key_id,:analyze_path,:device,:color)");
 
     int audioFilesCount = 0;
@@ -598,6 +601,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     kaitai::kstream ks(&ifs);
 
     rekordbox_pdb_t rekordboxDB = rekordbox_pdb_t(false, &ks);
+    // Stored as grouping so the tags are visible and searchable with "gr:"
     const QMap<uint32_t, QStringList> trackTagsMap = parseMyTags(
             QFileInfo(dbPath).dir().filePath(QStringLiteral("exportExt.pdb")));
 
@@ -689,6 +693,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
                                                 albumsMap,
                                                 genresMap,
                                                 keysMap,
+                                                trackTagsMap,
                                                 devicePath,
                                                 device,
                                                 audioFilesCount);
@@ -1459,6 +1464,7 @@ RekordboxFeature::RekordboxFeature(
             LIBRARYTABLE_TRACKNUMBER,
             TRACKLOCATIONSTABLE_LOCATION,
             LIBRARYTABLE_COMMENT,
+            LIBRARYTABLE_GROUPING,
             LIBRARYTABLE_RATING,
             LIBRARYTABLE_DURATION,
             LIBRARYTABLE_BITRATE,
@@ -1475,7 +1481,8 @@ RekordboxFeature::RekordboxFeature(
             LIBRARYTABLE_GENRE,
             LIBRARYTABLE_TRACKNUMBER,
             TRACKLOCATIONSTABLE_LOCATION,
-            LIBRARYTABLE_COMMENT};
+            LIBRARYTABLE_COMMENT,
+            LIBRARYTABLE_GROUPING};
 
     m_trackSource = QSharedPointer<BaseTrackCache>::create(
             m_pTrackCollection,
