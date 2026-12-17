@@ -782,7 +782,12 @@ void CueControl::loadCuesFromTrack() {
 }
 
 void CueControl::trackAnalyzed() {
-    if (frameInfo().currentPosition != m_usedSeekOnLoadPosition.getValue()) {
+    // A seek that is still queued in the engine buffer counts as the current position
+    mixxx::audio::FramePos position = getEngineBuffer()->queuedSeekPosition();
+    if (!position.isValid()) {
+        position = frameInfo().currentPosition;
+    }
+    if (position != m_usedSeekOnLoadPosition.getValue()) {
         // the track is already manual cued, don't re-cue
         return;
     }
