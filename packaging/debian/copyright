@@ -24,6 +24,13 @@ Files: res/fonts/Ubuntu*
 Copyright: 2010–2022 Canonical Ltd
 License: Ubuntu-Font-Licence-1.0
 
+Files; res/controllers/lodash.mixxx.js
+Copyright: JS Foundation and other contributors <https://js.foundation/>
+ Jeremy Ashkenas
+ DocumentCloud
+ Investigative Reporters & Editors
+License: Expat
+
 Files: lib/apple/*
 Copyright: 2014 Apple Inc.
 License: Apple-CoreAudio-Utility-Classes
