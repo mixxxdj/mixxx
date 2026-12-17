@@ -300,3 +300,48 @@ TEST_F(TrackExporterTest, MungeFilename) {
     // Remove the track we created.
     tempPath.remove("cover-test.ogg");
 }
+
+TEST_F(TrackExporterTest, MissingFileIsReported) {
+    mixxx::FileInfo fileinfo1(m_testDataDir.filePath(kOggTestFile));
+    TrackPointer track1(Track::newTemporary(mixxx::FileAccess(fileinfo1)));
+
+    mixxx::FileInfo fileinfo2(m_testDataDir.filePath("does-not-exist.mp3"));
+    TrackPointer track2(Track::newTemporary(mixxx::FileAccess(fileinfo2)));
+
+    TrackPointerList tracks;
+    tracks.append(track1);
+    tracks.append(track2);
+
+    TrackExportWorker worker(m_exportDir.canonicalPath(), tracks);
+    m_answerer.reset(new FakeOverwriteAnswerer(&worker));
+
+    worker.run();
+    EXPECT_TRUE(worker.wait(10000));
+
+    EXPECT_EQ(1, worker.failedCount());
+    EXPECT_EQ(QStringList{fileinfo2.location()}, worker.failedTracks());
+    EXPECT_TRUE(worker.errorMessage().isEmpty());
+    EXPECT_EQ(2, m_answerer->currentProgress());
+    EXPECT_EQ(2, m_answerer->currentProgressCount());
+    EXPECT_TRUE(QFileInfo::exists(m_exportDir.filePath(kOggTestFile)));
+    EXPECT_FALSE(QFileInfo::exists(m_exportDir.filePath("does-not-exist.mp3")));
+}
+
+TEST_F(TrackExporterTest, AllMissingFilesAreReported) {
+    mixxx::FileInfo fileinfo(m_testDataDir.filePath("does-not-exist.mp3"));
+    TrackPointer track(Track::newTemporary(mixxx::FileAccess(fileinfo)));
+
+    TrackPointerList tracks;
+    tracks.append(track);
+
+    TrackExportWorker worker(m_exportDir.canonicalPath(), tracks);
+    m_answerer.reset(new FakeOverwriteAnswerer(&worker));
+
+    worker.run();
+    EXPECT_TRUE(worker.wait(10000));
+
+    EXPECT_EQ(QStringList{fileinfo.location()}, worker.failedTracks());
+    EXPECT_TRUE(worker.errorMessage().isEmpty());
+    EXPECT_EQ(1, m_answerer->currentProgress());
+    EXPECT_EQ(1, m_answerer->currentProgressCount());
+}
