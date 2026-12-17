@@ -2,15 +2,16 @@
 
 #include <QCheckBox>
 #include <QCloseEvent>
+#include <QDebug>
+#include <QFileDialog>
 #include <QMouseEvent>
+#include <QOpenGLContext>
+#include <QUrl>
 #include <QWindow>
+
 #ifdef __WINDOWS__
 #include <windows.h>
 #endif
-#include <QDebug>
-#include <QFileDialog>
-#include <QOpenGLContext>
-#include <QUrl>
 
 #if defined(__LINUX__) && !defined(__ANDROID__)
 #include <QDBusConnection>
@@ -1447,7 +1448,6 @@ void MixxxMainWindow::tryParseAndSetDefaultStyleSheet() {
     }
 }
 
-/// Catch ToolTip and WindowStateChange events
 #ifdef __WINDOWS__
 bool MixxxMainWindow::nativeEvent(
         const QByteArray& eventType, void* pMessage, qintptr* pResult) {
@@ -1526,6 +1526,7 @@ bool MixxxMainWindow::handleWindowEdge(QObject* pObj, QEvent* pEvent) {
     return false;
 }
 
+/// Catch ToolTip and WindowStateChange events
 bool MixxxMainWindow::eventFilter(QObject* obj, QEvent* event) {
     if (m_frameless && handleWindowEdge(obj, event)) {
         return true;
