@@ -302,7 +302,7 @@ TEST_F(TrackExporterTest, MungeFilename) {
 }
 
 TEST_F(TrackExporterTest, MissingFileIsReported) {
-    mixxx::FileInfo fileinfo1(m_testDataDir.filePath(kOggTestFile));
+    mixxx::FileInfo fileinfo1(m_testDataDir.filePath("cover-test.ogg"));
     TrackPointer track1(Track::newTemporary(mixxx::FileAccess(fileinfo1)));
 
     mixxx::FileInfo fileinfo2(m_testDataDir.filePath("does-not-exist.mp3"));
@@ -323,7 +323,7 @@ TEST_F(TrackExporterTest, MissingFileIsReported) {
     EXPECT_TRUE(worker.errorMessage().isEmpty());
     EXPECT_EQ(2, m_answerer->currentProgress());
     EXPECT_EQ(2, m_answerer->currentProgressCount());
-    EXPECT_TRUE(QFileInfo::exists(m_exportDir.filePath(kOggTestFile)));
+    EXPECT_TRUE(QFileInfo::exists(m_exportDir.filePath("cover-test.ogg")));
     EXPECT_FALSE(QFileInfo::exists(m_exportDir.filePath("does-not-exist.mp3")));
 }
 

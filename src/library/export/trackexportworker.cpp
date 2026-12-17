@@ -20,9 +20,9 @@ QString rewriteFilename(const mixxx::FileInfo& fileinfo, int index) {
     return QString("%1-%2.%3").arg(fileinfo.baseName(), index_str, fileinfo.completeSuffix());
 }
 
-// AI-generated comment: collect missing sources before copying so valid tracks
-// can still export and the progress count includes every failed track.
-// QMap gives each destination name one source and stable iteration order.
+// AI-generated comment: Build a copy list with unique destination names and
+// record unavailable sources so valid tracks can still export. Include missing
+// sources in the progress count and final report.
 // End of AI-generated comment.
 QMap<QString, mixxx::FileInfo> createCopylist(
         const TrackPointerList& tracks,
@@ -88,7 +88,6 @@ void TrackExportWorker::run() {
             break;
         }
 
-        // copyFile() calls stop() on cancel or on a fatal error.
         copyFile(it.value(), it.key());
 
         if (m_bStop.loadAcquire()) {
@@ -99,8 +98,9 @@ void TrackExportWorker::run() {
         emit progress(it.key(), currentCount, totalCount);
     }
 
-    // Single exit point: any stop request ends in canceled(),
-    // never in progressFinished().
+    // AI-generated comment: Use one completion signal so cancellation cannot
+    // trigger the success summary after a failed or interrupted export.
+    // End of AI-generated comment.
     if (m_bStop.loadAcquire()) {
         emit canceled();
     } else {
@@ -178,7 +178,9 @@ TrackExportWorker::OverwriteAnswer TrackExportWorker::makeOverwriteRequest(
 
     mode_future.wait();
 
-    // stop() may have been called from another thread while we were blocked.
+    // AI-generated comment: Another thread may have canceled the export while
+    // the worker waited for an overwrite answer.
+    // End of AI-generated comment.
     if (m_bStop.loadAcquire()) {
         return OverwriteAnswer::CANCEL;
     }
@@ -192,7 +194,9 @@ TrackExportWorker::OverwriteAnswer TrackExportWorker::makeOverwriteRequest(
         m_overwriteMode = OverwriteMode::OVERWRITE_ALL;
         break;
     case OverwriteAnswer::CANCEL:
-        // Normal user action: stop the export, but do NOT set m_errorMessage.
+        // AI-generated comment: Cancel is a user choice, so leave the error
+        // message empty to avoid reporting an export failure.
+        // End of AI-generated comment.
         stop();
         break;
     case OverwriteAnswer::SKIP:
