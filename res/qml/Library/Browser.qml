@@ -54,8 +54,17 @@ Rectangle {
                         required property bool expanded
                         required property int hasChildren
                         required property var icon
+
+                        required property bool isTreeNode
+                        required property string label
+                        required property int row
+
+                        // Assigned to by TreeView:
+                        required property TreeView treeView
+
                         readonly property real indentation: 40
                         readonly property var index: treeView.index(row, column)
+                        readonly property real padding: 5
 
                         // Rotate indicator when expanded by the user
                         // (requires TreeView to have a selectionModel)
@@ -67,13 +76,6 @@ Rectangle {
                             target: indicator
                             to: expanded ? 90 : 0
                         }
-                        required property bool isTreeNode
-                        required property string label
-                        readonly property real padding: 5
-                        required property int row
-
-                        // Assigned to by TreeView:
-                        required property TreeView treeView
 
                         implicitHeight: depth == 0 ? 42 : 35
                         implicitWidth: treeView.width
