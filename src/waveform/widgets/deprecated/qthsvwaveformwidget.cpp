@@ -30,11 +30,10 @@ QtHSVWaveformWidget::~QtHSVWaveformWidget() {
 }
 
 void QtHSVWaveformWidget::castToQWidget() {
-    m_widget = this;
+    m_pWidget = this;
 }
 
-void QtHSVWaveformWidget::paintEvent(QPaintEvent* event) {
-    Q_UNUSED(event);
+void QtHSVWaveformWidget::paintEvent(QPaintEvent*) {
 }
 
 mixxx::Duration QtHSVWaveformWidget::render() {
