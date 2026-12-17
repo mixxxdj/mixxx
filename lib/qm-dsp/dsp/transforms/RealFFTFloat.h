@@ -4,10 +4,8 @@
 #include <complex>
 #include <memory>
 
-// A single precision real FFT of a fixed power of two size. Like Chromaprint,
-// it uses FFmpeg's real FFT (FFmpeg 5.0 or later) if available, else FFTW in
-// double precision. With FFTW, creating one while other code in the process
-// creates FFTW plans needs fftw_make_planner_thread_safe().
+// A single precision real FFT of a fixed power of two size, using FFmpeg's
+// real FFT (FFmpeg 5.1 or later).
 class RealFFTFloat
 {
 public:

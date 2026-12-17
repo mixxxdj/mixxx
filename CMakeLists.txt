@@ -4934,14 +4934,18 @@ add_library(ReplayGain STATIC EXCLUDE_FROM_ALL lib/replaygain/replaygain.cpp)
 target_include_directories(mixxx-lib SYSTEM PRIVATE lib/replaygain)
 target_link_libraries(mixxx-lib PRIVATE ReplayGain)
 
-# Real FFT of the QM beat detector (RealFFTFloat): FFmpeg 5.0 or later, else
-# FFTW
-find_package(FFTW3 REQUIRED)
-target_link_libraries(QueenMaryDsp PRIVATE FFTW3::fftw3)
-if(FFMPEG)
-  target_compile_definitions(QueenMaryDsp PRIVATE __FFMPEG__)
-  target_link_libraries(QueenMaryDsp PRIVATE FFmpeg::avutil)
+# Real FFT of the QM beat detector (RealFFTFloat)
+if(
+  NOT TARGET FFmpeg::avutil
+  OR NOT FFmpeg_AVUTIL_VERSION
+  OR FFmpeg_AVUTIL_VERSION VERSION_LESS 57.19.100
+)
+  message(
+    FATAL_ERROR
+    "The QM beat detector requires libavutil 57.19.100 (FFmpeg 5.1) or later (found: ${FFmpeg_AVUTIL_VERSION})."
+  )
 endif()
+target_link_libraries(QueenMaryDsp PRIVATE FFmpeg::avutil)
 
 # Reverb
 add_library(Reverb STATIC EXCLUDE_FROM_ALL lib/reverb/Reverb.cc)
