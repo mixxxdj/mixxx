@@ -31,7 +31,9 @@ HeaderViewState::HeaderViewState(const WTrackTableViewHeader& headers) {
                 // If this also returns 0 for some reason, we'll reset to minimum
                 // width when restoring the header.
                 auto* pTrackModel = headers.model();
-                DEBUG_ASSERT(pTrackModel);
+                VERIFY_OR_DEBUG_ASSERT(pTrackModel) {
+                    continue;
+                }
                 size = pTrackModel->headerData(
                                           li,
                                           headers.orientation(),
