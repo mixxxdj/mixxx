@@ -33,12 +33,11 @@ QtSimpleWaveformWidget::~QtSimpleWaveformWidget() {
 }
 
 void QtSimpleWaveformWidget::castToQWidget() {
-    m_widget = this;
+    m_pWidget = this;
 }
 
-void QtSimpleWaveformWidget::paintEvent(QPaintEvent* event) {
+void QtSimpleWaveformWidget::paintEvent(QPaintEvent*) {
     // qDebug() << "paintEvent()";
-    Q_UNUSED(event);
 }
 
 mixxx::Duration QtSimpleWaveformWidget::render() {
