@@ -236,16 +236,23 @@ void MixxxApplication::setDarkDialogs(bool dark) {
     palette.setColor(QPalette::Highlight, QColor(0x1e64c8));
     palette.setColor(QPalette::Link, QColor(0x4da3ff));
     QApplication::setPalette(palette);
-    // linux platform themes add per-class palettes (labels, buttons, views)
-    for (const char* pClassName : {"QAbstractButton",
-                 "QAbstractItemView",
-                 "QGroupBox",
+    // per-class palettes from the platform theme, same list as
+    // QApplicationPrivate::initializeWidgetPalettesFromTheme()
+    for (const char* pClassName : {"QToolButton",
+                 "QAbstractButton",
+                 "QCheckBox",
+                 "QRadioButton",
                  "QHeaderView",
+                 "QAbstractItemView",
+                 "QMessageBoxLabel",
+                 "QTabBar",
                  "QLabel",
+                 "QGroupBox",
                  "QMenu",
                  "QMenuBar",
-                 "QTabBar",
-                 "QTextEdit"}) {
+                 "QTextEdit",
+                 "QTextControl",
+                 "QLineEdit"}) {
         QApplication::setPalette(palette, pClassName);
     }
 #endif
