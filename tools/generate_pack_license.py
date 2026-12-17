@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Generate PACK_LICENSE and licenses/ artifacts for Mixxx packages.
 
-Reads the static header stub from <source-dir>/packaging/PACK_LICENSE, copies
-<source-dir>/packaging/licenses/GPL-3, <source-dir>/packaging/debian/copyright,
-<source-dir>/LICENSE, and available vcpkg port copyright files into
-<output-dir>/licenses/, and writes third-party attributions to
-<output-dir>/PACK_LICENSE. Uses only the Python standard library.
+This script is called by CMake. The output goes to the build directory
+<output-dir> and is picked up by the install() statement. Calling in
+manually is not intended.
+
+It reads the static header stub from <source-dir>/packaging/PACK_LICENSE,
+copies <source-dir>/packaging/licenses/GPL-3,
+<source-dir>/packaging/debian/copyright, <source-dir>/LICENSE, and
+available vcpkg port copyright files into <output-dir>/licenses/,
+and writes third-party attributions to <output-dir>/PACK_LICENSE.
 """
 
 from __future__ import annotations
