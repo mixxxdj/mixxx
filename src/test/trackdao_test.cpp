@@ -159,3 +159,34 @@ TEST_F(TrackDAOTest, markTrackLocationsAsVerifiedRecoversPresentFilesOnly) {
     EXPECT_EQ(1, readQuery.value(1).toInt())
             << "needs_verification must remain set so verifyRemainingTracks can confirm deletion";
 }
+
+TEST_F(TrackDAOTest, swappedHotcuesAreSaved) {
+    TrackPointer pTrack = getOrAddTrackByLocation(
+            getTestDir().filePath(QStringLiteral("id3-test-data/artist.mp3")));
+    ASSERT_TRUE(pTrack);
+    const TrackId trackId = pTrack->getId();
+    pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            0,
+            mixxx::audio::FramePos(1000),
+            mixxx::audio::kInvalidFramePos);
+    pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            1,
+            mixxx::audio::FramePos(5000),
+            mixxx::audio::kInvalidFramePos);
+    pTrack.reset();
+    ASSERT_TRUE(GlobalTrackCacheLocker().isEmpty());
+
+    // cues loaded from the db are clean the swap has to mark them dirty
+    pTrack = trackCollectionManager()->getTrackById(trackId);
+    ASSERT_TRUE(pTrack);
+    pTrack->swapHotcues(0, 1);
+    pTrack.reset();
+    ASSERT_TRUE(GlobalTrackCacheLocker().isEmpty());
+
+    pTrack = trackCollectionManager()->getTrackById(trackId);
+    ASSERT_TRUE(pTrack);
+    ASSERT_TRUE(pTrack->findHotcueByIndex(0));
+    ASSERT_TRUE(pTrack->findHotcueByIndex(1));
+    EXPECT_EQ(mixxx::audio::FramePos(5000), pTrack->findHotcueByIndex(0)->getPosition());
+    EXPECT_EQ(mixxx::audio::FramePos(1000), pTrack->findHotcueByIndex(1)->getPosition());
+}
