@@ -3153,6 +3153,60 @@ TEST_F(EngineSyncTest, KeepCorrectFactorUponResync) {
             0.005);
 }
 
+// A phase seek that lands behind the end of an active loop must wrap into the
+// loop instead of leaving it.
+TEST_F(EngineSyncTest, PhaseSyncSeekBehindLoopEndWrapsIntoLoop) {
+    constexpr double kBeatLengthFrames = 22050.0; // 120 BPM at 44100 Hz
+    constexpr int kLoopBeats = 4;
+    constexpr double kDeck1AheadBeats = 0.2;
+
+    for (const auto& pTrack : {m_pTrack1, m_pTrack2}) {
+        pTrack->trySetBeats(mixxx::Beats::fromConstTempo(
+                pTrack->getSampleRate(), mixxx::audio::kStartFramePos, mixxx::Bpm(120)));
+    }
+    ControlObject::set(ConfigKey(m_sGroup1, "quantize"), 0.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "quantize"), 0.0);
+    ProcessBuffer();
+
+    m_pChannel1->getEngineBuffer()->seekAbs(
+            mixxx::audio::FramePos{kDeck1AheadBeats * kBeatLengthFrames});
+    ProcessBuffer();
+
+    ControlObject::set(ConfigKey(m_sGroup2, "loop_start_position"), 0.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "loop_end_position"),
+            kLoopBeats * kBeatLengthFrames * 2); // in samples
+    ControlObject::set(ConfigKey(m_sGroup2, "reloop_toggle"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "reloop_toggle"), 0.0);
+    ProcessBuffer();
+    ControlObject::set(ConfigKey(m_sGroup1, "play"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "play"), 1.0);
+
+    // Run until deck 2 is just before the loop end, so that deck 1 (ahead by
+    // kDeck1AheadBeats) is behind the loop end in terms of phase. The margin
+    // keeps both ends of that window clear of their limits by more than the
+    // 0.023 beats that one buffer advances.
+    constexpr double kMarginBeats = 0.05;
+    EngineBuffer* pEngineBuffer2 = m_pChannel2->getEngineBuffer();
+    bool reached = false;
+    for (int i = 0; i < 2000 && !reached; ++i) {
+        ProcessBuffer();
+        const double beats = pEngineBuffer2->getExactPlayPos().value() / kBeatLengthFrames;
+        reached = beats > kLoopBeats - kDeck1AheadBeats + kMarginBeats &&
+                beats < kLoopBeats - kMarginBeats;
+    }
+    ASSERT_TRUE(reached);
+
+    ControlObject::set(ConfigKey(m_sGroup2, "beatsync_phase"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "beatsync_phase"), 0.0);
+    ProcessBuffer();
+
+    EXPECT_TRUE(ControlObject::toBool(ConfigKey(m_sGroup2, "loop_enabled")));
+    EXPECT_LT(pEngineBuffer2->getExactPlayPos().value(), kBeatLengthFrames);
+    EXPECT_NEAR(ControlObject::get(ConfigKey(m_sGroup1, "beat_distance")),
+            ControlObject::get(ConfigKey(m_sGroup2, "beat_distance")),
+            kMaxBeatDistanceEpsilon);
+}
+
 // There is a race condition preventing this usecase to work.
 // https://github.com/mixxxdj/mixxx/issues/13689
 TEST_F(EngineSyncTest, DISABLED_KeepCorrectFactorOnLoad) {
