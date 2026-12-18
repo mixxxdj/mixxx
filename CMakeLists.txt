@@ -178,8 +178,7 @@ if(
 
         if(BUILDENV_DOWNLOAD_ATTEMPT LESS BUILDENV_DOWNLOAD_MAX_ATTEMPTS)
           math(
-            EXPR
-            BUILDENV_DOWNLOAD_NEXT_ATTEMPT
+            EXPR BUILDENV_DOWNLOAD_NEXT_ATTEMPT
             "${BUILDENV_DOWNLOAD_ATTEMPT} + 1"
           )
           message(
@@ -191,8 +190,7 @@ if(
           )
           # Exponential backoff: 1s, 2s, 4s, ...
           math(
-            EXPR
-            BUILDENV_DOWNLOAD_WAIT_SECONDS
+            EXPR BUILDENV_DOWNLOAD_WAIT_SECONDS
             "${BUILDENV_DOWNLOAD_WAIT_SECONDS} * 2"
           )
         else()
@@ -3009,6 +3007,7 @@ if(BUILD_TESTING)
   set(
     src-mixxx-test
     src/test/analyserwaveformtest.cpp
+    src/test/analyzerkey_test.cpp
     src/test/analyzersilence_test.cpp
     src/test/audiotaperpot_test.cpp
     src/test/autodjprocessor_test.cpp
@@ -3040,6 +3039,7 @@ if(BUILD_TESTING)
     src/test/controlobjectaliastest.cpp
     src/test/controlobjectscripttest.cpp
     src/test/controlpotmetertest.cpp
+    src/test/controlwidgetconnection_test.cpp
     src/test/coreservicestest.cpp
     src/test/coverartcache_test.cpp
     src/test/coverartutils_test.cpp
@@ -3087,6 +3087,7 @@ if(BUILD_TESTING)
     src/test/performancetimer_test.cpp
     src/test/playcountertest.cpp
     src/test/playermanagertest.cpp
+    src/test/playlistdaotest.cpp
     src/test/playlisttest.cpp
     src/test/portmidicontroller_test.cpp
     src/test/portmidienumeratortest.cpp
@@ -5466,18 +5467,14 @@ find_package(LibUSB)
 option(HID "USB HID controller support" ON)
 if(HID)
   # hidapi 0.14.0 is the first release, that contains bus type information
-  find_package(hidapi 0.14.0)
-  if(NOT hidapi_FOUND)
-    message(FATAL_ERROR "hidapi >= 0.14.0 not found!")
+  find_package(hidapi 0.14.0 REQUIRED)
+  # hidapi has two backends on Linux, one using the kernel's hidraw API and one using libusb.
+  # libusb obviously does not support Bluetooth HID devices, so use the hidraw backend. The
+  # libusb backend is the default, so hidraw needs to be selected explicitly at link time.
+  if(CMAKE_SYSTEM_NAME STREQUAL Linux)
+    target_link_libraries(mixxx-lib PRIVATE hidapi::hidraw)
   else()
-    # hidapi has two backends on Linux, one using the kernel's hidraw API and one using libusb.
-    # libusb obviously does not support Bluetooth HID devices, so use the hidraw backend. The
-    # libusb backend is the default, so hidraw needs to be selected explicitly at link time.
-    if(CMAKE_SYSTEM_NAME STREQUAL Linux)
-      target_link_libraries(mixxx-lib PRIVATE hidapi::hidraw)
-    else()
-      target_link_libraries(mixxx-lib PRIVATE hidapi::hidapi)
-    endif()
+    target_link_libraries(mixxx-lib PRIVATE hidapi::hidapi)
   endif()
   target_sources(
     mixxx-lib
