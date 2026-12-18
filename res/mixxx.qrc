@@ -25,6 +25,7 @@
         <file>images/library/ic_library_preview_pause.svg</file>
         <file>images/library/ic_library_preview_play.svg</file>
         <file>images/library/ic_library_recordings.svg</file>
+        <file>images/library/ic_library_savedsearch.svg</file>
         <file>images/library/ic_library_rhythmbox.svg</file>
         <file>images/library/ic_library_traktor.svg</file>
         <file>images/library/ic_library_rekordbox.svg</file>
@@ -40,6 +41,7 @@
         <file>images/skin_preview_placeholder.png</file>
         <file>images/ic_checkmark.svg</file>
         <file>images/ic_delete.svg</file>
+        <file>images/ic_save.svg</file>
       <!-- keywheel dialog image -->
         <file>images/keywheel/keywheel.svg</file>
       <!-- dark icon set for preferences -->

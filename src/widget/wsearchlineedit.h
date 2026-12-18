@@ -37,6 +37,8 @@ class WSearchLineEdit : public QComboBox, public WBaseWidget {
 
     void setup(const QDomNode& node, const SkinContext& context);
 
+    QString getSearchText() const;
+
   protected:
     void resizeEvent(QResizeEvent*) override;
     void focusInEvent(QFocusEvent*) override;
@@ -48,6 +50,9 @@ class WSearchLineEdit : public QComboBox, public WBaseWidget {
   signals:
     void search(const QString& text);
     FocusWidget setLibraryFocus(FocusWidget newFocusWidget);
+    /// Emitted when the user requests to save a search query from the context menu.
+    /// Passes the selected text if any, or the full search query otherwise.
+    void saveSearchRequested(const QString& query);
 
   public slots:
     void slotSetFont(const QFont& font);
@@ -71,6 +76,7 @@ class WSearchLineEdit : public QComboBox, public WBaseWidget {
 
     void slotTriggerSearch();
     void slotSaveSearch();
+    void slotCustomContextMenu(const QPoint& pos);
 
   private:
     // TODO(XXX): This setting shouldn't be static and the widget
@@ -96,8 +102,6 @@ class WSearchLineEdit : public QComboBox, public WBaseWidget {
     inline int findCurrentTextIndex() {
         return findData(currentText().trimmed(), Qt::DisplayRole);
     }
-
-    QString getSearchText() const;
 
     // Update the displayed text without (re-)starting the timer
     void setTextBlockSignals(const QString& text);
