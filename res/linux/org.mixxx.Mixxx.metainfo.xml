@@ -271,6 +271,11 @@
    Skip blank lines when importing M3U playlists
    #17715
   </li>
+  <li>
+   Update the play counter when deleting several playlists
+   #17648
+   #17647
+  </li>
  </ul>
  <p>
   Engine
@@ -728,7 +733,7 @@
  </ul>
 </description>
     </release>
-    <release version="2.5.5" type="development" date="2026-12-18" timestamp="1797627336">
+    <release version="2.5.5" type="development" date="2026-12-18" timestamp="1797628739">
       <description>
  <p>
   Note: Version 2.5.5 has been skipped following an issue in the release workflow.

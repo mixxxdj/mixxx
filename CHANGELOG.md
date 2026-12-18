@@ -77,6 +77,9 @@
   [#17642](https://github.com/mixxxdj/mixxx/pull/17642)
   [#17635](https://github.com/mixxxdj/mixxx/issues/17635)
 * Skip blank lines when importing M3U playlists [#17715](https://github.com/mixxxdj/mixxx/pull/17715)
+* Update the play counter when deleting several playlists
+  [#17648](https://github.com/mixxxdj/mixxx/pull/17648)
+  [#17647](https://github.com/mixxxdj/mixxx/issues/17647)
 
 ### Engine
 
