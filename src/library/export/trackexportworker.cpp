@@ -20,10 +20,8 @@ QString rewriteFilename(const mixxx::FileInfo& fileinfo, int index) {
     return QString("%1-%2.%3").arg(fileinfo.baseName(), index_str, fileinfo.completeSuffix());
 }
 
-// AI-generated comment: Build a copy list with unique destination names and
-// record unavailable sources so valid tracks can still export. Include missing
-// sources in the progress count and final report.
-// End of AI-generated comment.
+// Preparing files to export and keeping track of missing files so they can
+// be reported after export finishes.
 QMap<QString, mixxx::FileInfo> createCopylist(
         const TrackPointerList& tracks,
         QStringList& failedTracks) {
@@ -98,9 +96,8 @@ void TrackExportWorker::run() {
         emit progress(it.key(), currentCount, totalCount);
     }
 
-    // AI-generated comment: Use one completion signal so cancellation cannot
-    // trigger the success summary after a failed or interrupted export.
-    // End of AI-generated comment.
+    // Emit only one completion signal so a canceled export cannot also show the
+    // success summary.
     if (m_bStop.loadAcquire()) {
         emit canceled();
     } else {
@@ -178,9 +175,7 @@ TrackExportWorker::OverwriteAnswer TrackExportWorker::makeOverwriteRequest(
 
     mode_future.wait();
 
-    // AI-generated comment: Another thread may have canceled the export while
-    // the worker waited for an overwrite answer.
-    // End of AI-generated comment.
+    // The export may be canceled while waiting for the overwrite decision.
     if (m_bStop.loadAcquire()) {
         return OverwriteAnswer::CANCEL;
     }
@@ -194,9 +189,7 @@ TrackExportWorker::OverwriteAnswer TrackExportWorker::makeOverwriteRequest(
         m_overwriteMode = OverwriteMode::OVERWRITE_ALL;
         break;
     case OverwriteAnswer::CANCEL:
-        // AI-generated comment: Cancel is a user choice, so leave the error
-        // message empty to avoid reporting an export failure.
-        // End of AI-generated comment.
+        // Canceling from the overwrite prompt is a normal user action, not an error.
         stop();
         break;
     case OverwriteAnswer::SKIP:

@@ -36,9 +36,8 @@ class TrackExportDlg : public QDialog, public Ui::DlgTrackExport {
     void showEvent(QShowEvent* event) override;
 
   private:
-    // AI-generated comment: worker completion and user cancellation can both
-    // reach this method, so guard against showing the summary twice.
-    // End of AI-generated comment.
+    // The worker's completion signal may arrive after cancellation has started,
+    // so this guard prevents the summary from being shown twice.
     void finish(bool completed = true);
 
     bool m_finished = false;
