@@ -1,6 +1,6 @@
 # Changelog
 
-## [2.5.7](https://github.com/mixxxdj/mixxx/milestone/56) (2026-12-18)
+## [2.5.7](https://github.com/mixxxdj/mixxx/milestone/56) (2026-12-19)
 
 ### Controller Mappings
 
