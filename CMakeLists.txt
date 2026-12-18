@@ -178,8 +178,7 @@ if(
 
         if(BUILDENV_DOWNLOAD_ATTEMPT LESS BUILDENV_DOWNLOAD_MAX_ATTEMPTS)
           math(
-            EXPR
-            BUILDENV_DOWNLOAD_NEXT_ATTEMPT
+            EXPR BUILDENV_DOWNLOAD_NEXT_ATTEMPT
             "${BUILDENV_DOWNLOAD_ATTEMPT} + 1"
           )
           message(
@@ -191,8 +190,7 @@ if(
           )
           # Exponential backoff: 1s, 2s, 4s, ...
           math(
-            EXPR
-            BUILDENV_DOWNLOAD_WAIT_SECONDS
+            EXPR BUILDENV_DOWNLOAD_WAIT_SECONDS
             "${BUILDENV_DOWNLOAD_WAIT_SECONDS} * 2"
           )
         else()
