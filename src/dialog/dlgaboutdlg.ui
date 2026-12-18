@@ -170,19 +170,19 @@
           </property>
          </widget>
         </item>
-	    <item row="4" column="0" colspan="2">
-	     <widget class="QLabel" name="trademark_label">
-	      <property name="wordWrap">
-	       <bool>true</bool>
-	      </property>
+        <item row="4" column="0" colspan="2">
+         <widget class="QLabel" name="trademark_label">
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
           <property name="openExternalLinks">
            <bool>true</bool>
           </property>
           <property name="textInteractionFlags">
            <set>Qt::LinksAccessibleByMouse</set>
           </property>
-	     </widget>
-	    </item>
+         </widget>
+        </item>
        </layout>
       </item>
      </layout>
@@ -255,6 +255,13 @@ p, li { white-space: pre-wrap; }
         <widget class="QTextBrowser" name="licenseText">
          <property name="textInteractionFlags">
           <set>Qt::NoTextInteraction</set>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QPushButton" name="btnThirdPartyLicenses">
+         <property name="text">
+          <string>Third-Party Licenses</string>
          </property>
         </widget>
        </item>

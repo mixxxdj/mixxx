@@ -1773,6 +1773,9 @@ elseif (UNIX)
   set(MIXXX_INSTALL_LICENSEDIR "${CMAKE_INSTALL_DOCDIR}")
 endif()
 
+target_compile_definitions(mixxx-lib PUBLIC
+  MIXXX_INSTALL_LICENSEDIR="${MIXXX_INSTALL_LICENSEDIR}"
+)
 
 if(WIN32)
   target_compile_definitions(mixxx-lib PUBLIC __WINDOWS__)
@@ -1961,12 +1964,66 @@ install(
 )
 
 # Licenses
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+
+set(MIXXX_PACK_LICENSE_OUT_DIR
+    "${CMAKE_CURRENT_BINARY_DIR}/${MIXXX_INSTALL_LICENSEDIR}"
+)
+set(MIXXX_PACK_LICENSE_FILE
+    "${MIXXX_PACK_LICENSE_OUT_DIR}/PACK_LICENSE"
+)
+set(MIXXX_PACK_LICENSES_DIR
+    "${MIXXX_PACK_LICENSE_OUT_DIR}/licenses"
+)
+
+set(_mixxx_pack_license_vcpkg_args)
+if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
+  list(
+    APPEND _mixxx_pack_license_vcpkg_args
+    --vcpkg-installed-dir
+    "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}"
+  )
+endif()
+
+add_custom_command(
+  OUTPUT
+    "${MIXXX_PACK_LICENSE_FILE}"
+  COMMAND
+    "${Python3_EXECUTABLE}"
+    "${CMAKE_SOURCE_DIR}/tools/generate_pack_license.py"
+    --output-dir "${MIXXX_PACK_LICENSE_OUT_DIR}"
+    ${_mixxx_pack_license_vcpkg_args}
+  DEPENDS
+    "${CMAKE_SOURCE_DIR}/tools/generate_pack_license.py"
+    "${CMAKE_SOURCE_DIR}/packaging/PACK_LICENSE"
+    "${CMAKE_SOURCE_DIR}/packaging/licenses/GPL-3.txt"
+    "${CMAKE_SOURCE_DIR}/packaging/debian/copyright"
+    "${CMAKE_SOURCE_DIR}/LICENSE"
+  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+  COMMENT "Generating PACK_LICENSE and licenses/"
+  VERBATIM
+)
+
+add_custom_target(
+  mixxx_pack_license ALL
+  DEPENDS
+    "${MIXXX_PACK_LICENSE_FILE}"
+)
+
+set_property(
+  DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES
+  "${MIXXX_PACK_LICENSE_FILE}"
+  "${MIXXX_PACK_LICENSES_DIR}"
+)
+
 install(
-  FILES
-    "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
-    "${CMAKE_CURRENT_SOURCE_DIR}/COPYING"
-  DESTINATION
-    "${MIXXX_INSTALL_LICENSEDIR}"
+  FILES "${MIXXX_PACK_LICENSE_FILE}"
+  DESTINATION "${MIXXX_INSTALL_LICENSEDIR}"
+)
+
+install(
+  DIRECTORY "${MIXXX_PACK_LICENSES_DIR}"
+  DESTINATION "${MIXXX_INSTALL_LICENSEDIR}"
 )
 
 # Documentation
@@ -3968,7 +4025,7 @@ set(CPACK_PACKAGE_INSTALL_DIRECTORY "Mixxx")
 set(CPACK_PACKAGE_EXECUTABLES "mixxx;Mixxx")
 set(CPACK_PACKAGE_ICON "${CMAKE_SOURCE_DIR}/res/images/mixxx_install_logo.bmp")
 set(CPACK_PACKAGE_HOMEPAGE_URL "https://www.mixxx.org/")
-set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/packaging/licenses/GPL-3.txt")
 set(CPACK_RESOURCE_FILE_README "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
 set(CPACK_STRIP_FILES ON)
 set(CPACK_CREATE_DESKTOP_LINKS "mixxx")
@@ -4053,20 +4110,12 @@ set(CPACK_DEBIAN_UPLOAD_PPA_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/packaging/CPackD
 set(CPACK_DEBIAN_INSTALL_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/packaging/CPackDebInstall.cmake")
 
 set(CPACK_WIX_UPGRADE_GUID "921DC99C-4DCF-478D-B950-50685CB9E6BE")
-set(CPACK_WIX_LICENSE_RTF "${CMAKE_CURRENT_BINARY_DIR}/packaging/wix/LICENSE.rtf")
 set(CPACK_WIX_PRODUCT_ICON "${CMAKE_SOURCE_DIR}/res/images/icons/ic_mixxx.ico")
 set(CPACK_WIX_PROPERTY_ARPHELPLINK "${CPACK_PACKAGE_HOMEPAGE_URL}")
 set(CPACK_WIX_UI_BANNER "${CMAKE_CURRENT_SOURCE_DIR}/packaging/wix/images/banner.bmp")
 set(CPACK_WIX_UI_DIALOG "${CMAKE_CURRENT_SOURCE_DIR}/packaging/wix/images/dialog.bmp")
 
 set(CPACK_PROJECT_CONFIG_FILE "${CMAKE_SOURCE_DIR}/packaging/CPackConfig.cmake" )
-
-if(WIN32)
-    # override not working default NSIS
-    set(CPACK_GENERATOR WIX)
-    # uses CMAKE_PROJECT_VERSION
-    configure_file(packaging/wix/LICENSE.rtf.in packaging/wix/LICENSE.rtf @ONLY)
-endif()
 
 include(CPack)
 
