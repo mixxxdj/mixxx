@@ -14,6 +14,12 @@ class QuantizeControl : public EngineControl {
     QuantizeControl(const QString& group, UserSettingsPointer pConfig);
     ~QuantizeControl() override;
 
+    /// In case of a seek this is called by EngineBuffer before setFrameInfo()
+    /// and ensures that `beat_prev` and `beat_next` are up to date when
+    /// BpmControl::updateBeatDistance() updates `beat_distance`
+    /// (BpmControl is instantiated and added to the EngineControl list after
+    /// QuantizeControl)
+    void notifySeek(mixxx::audio::FramePos position) override;
     void setFrameInfo(mixxx::audio::FramePos currentPosition,
             mixxx::audio::FramePos trackEndPosition,
             mixxx::audio::SampleRate sampleRate) override;
