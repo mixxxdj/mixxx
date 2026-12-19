@@ -1,10 +1,9 @@
 #pragma once
 
-#include <complex>
-#include <memory>
-#include <vector>
+#include <dsp/transforms/RealFFTFloat.h>
 
-class RealFFTFloat;
+#include <complex>
+#include <vector>
 
 namespace mixxx {
 
@@ -25,7 +24,6 @@ namespace mixxx {
 class ComplexSpectralDifference {
   public:
     explicit ComplexSpectralDifference(int windowSize);
-    ~ComplexSpectralDifference();
 
     /// Returns the detection function value of the next windowSize samples.
     double process(const double* pWindow);
@@ -34,7 +32,7 @@ class ComplexSpectralDifference {
     double processBin(int bin, std::complex<double> value);
 
     const int m_windowSize;
-    std::unique_ptr<RealFFTFloat> m_pFft;
+    RealFFTFloat m_fft;
     std::vector<float> m_window;
 
     /// Per bin: the magnitude of the previous spectrum, and the unit phasors

@@ -80,7 +80,7 @@ private:
     double mean_array(const d_vec_t &dfin, int start, int end);
     void filter_df(d_vec_t &df);
     void get_rcf(const d_vec_t &dfframe, const d_vec_t &wv, d_vec_t &rcf,
-                 RealFFTFloat *fft);
+                 RealFFTFloat &fft);
     void viterbi_decode(const d_mat_t &rcfmat, const d_vec_t &wv, i_vec_t &bp);
     int get_max_ind(const d_vec_t &df);
     void normalise_vec(d_vec_t &df);

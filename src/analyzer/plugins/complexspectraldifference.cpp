@@ -1,7 +1,5 @@
 #include "analyzer/plugins/complexspectraldifference.h"
 
-#include <dsp/transforms/RealFFTFloat.h>
-
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -10,7 +8,7 @@ namespace mixxx {
 
 ComplexSpectralDifference::ComplexSpectralDifference(int windowSize)
         : m_windowSize(windowSize),
-          m_pFft(std::make_unique<RealFFTFloat>(windowSize)),
+          m_fft(windowSize),
           m_window(windowSize),
           // The history starts with zero magnitudes and phases, as in qm-dsp.
           m_previousMagnitude(windowSize / 2 + 1, 0.0),
@@ -22,15 +20,13 @@ ComplexSpectralDifference::ComplexSpectralDifference(int windowSize)
     }
 }
 
-ComplexSpectralDifference::~ComplexSpectralDifference() = default;
-
 double ComplexSpectralDifference::process(const double* pWindow) {
-    float* pInput = m_pFft->input();
+    float* pInput = m_fft.input();
     for (int i = 0; i < m_windowSize; ++i) {
         pInput[i] = static_cast<float>(pWindow[i]) * m_window[i];
     }
 
-    const std::complex<float>* pSpectrum = m_pFft->forward();
+    const std::complex<float>* pSpectrum = m_fft.forward();
     double sum = 0;
     for (int bin = 0; bin <= m_windowSize / 2; ++bin) {
         sum += processBin(bin, pSpectrum[bin]);

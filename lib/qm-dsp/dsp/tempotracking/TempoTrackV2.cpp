@@ -31,7 +31,8 @@ namespace {
 
 // The largest product a[k] * b[k] for 0 <= k < n, with *index = k the first
 // index where it occurs. As in a search for a larger value starting from 0, it
-// is 0 with *index = -1 if no product is positive.
+// is 0 with *index = -1 if no product is positive. Two passes, so that the
+// first one vectorizes.
 double max_product(const double *a, const double *b, int n, int *index)
 {
     double maxval = 0.;
@@ -204,7 +205,7 @@ TempoTrackV2::calculateBeatPeriod(const vector<double> &df,
 
         // Apply the resonator comb filter (RCF) bank to the window
         // The result is a vector of filter responses for different periods.
-        get_rcf(dfframe, wv, rcf, &fft);
+        get_rcf(dfframe, wv, rcf, fft);
 
         // Append the result to rcfmat as a new column 
         rcfmat.push_back(d_vec_t());
@@ -220,7 +221,7 @@ TempoTrackV2::calculateBeatPeriod(const vector<double> &df,
 
 void
 TempoTrackV2::get_rcf(const d_vec_t &dfframe_in, const d_vec_t &wv, d_vec_t &rcf,
-                      RealFFTFloat *fft)
+                      RealFFTFloat &fft)
 {
     // calculate autocorrelation function
     // then rcf
@@ -240,21 +241,21 @@ TempoTrackV2::get_rcf(const d_vec_t &dfframe_in, const d_vec_t &wv, d_vec_t &rcf
     // acf[lag] = mean over n of dfframe[n] * dfframe[n + lag]. The sums are
     // the inverse FFT of the power spectrum of dfframe zero padded to at least
     // twice its length (so the circular autocorrelation is the linear one).
-    const int fft_len = MathUtilities::nextPowerOfTwo(2 * dfframe_len);
-    float *input = fft->input();
+    const int fft_len = fft.size();
+    float *input = fft.input();
     for (int n = 0; n < dfframe_len; n++) {
         input[n] = static_cast<float>(dfframe[n]);
     }
 
     std::fill(input + dfframe_len, input + fft_len, 0.f);
 
-    std::complex<float> *spectrum = fft->forward();
+    std::complex<float> *spectrum = fft.forward();
     for (int i = 0; i <= fft_len / 2; i++) {
         spectrum[i] = std::norm(spectrum[i]);
     }
 
     // The unnormalised inverse transform scales by fft_len.
-    const float *sums = fft->inverse();
+    const float *sums = fft.inverse();
     const double scale = 1. / fft_len;
     for (int lag = 0; lag < dfframe_len; lag++) {
         acf[lag] = sums[lag] * scale / (dfframe_len - lag);
