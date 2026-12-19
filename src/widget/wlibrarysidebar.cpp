@@ -428,7 +428,11 @@ void WLibrarySidebar::selectChildIndex(const QModelIndex& index, bool selectItem
 }
 
 QModelIndex WLibrarySidebar::selectedIndex() {
-    QModelIndexList selectedIndices = selectionModel()->selectedRows();
+    auto* pSelectionModel = selectionModel();
+    VERIFY_OR_DEBUG_ASSERT(pSelectionModel) {
+        return QModelIndex();
+    }
+    QModelIndexList selectedIndices = pSelectionModel->selectedRows();
     if (selectedIndices.isEmpty()) {
         return QModelIndex();
     }
