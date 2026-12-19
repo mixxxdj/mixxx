@@ -96,8 +96,8 @@
   Do not edit it manually.
   -->
   <releases>
-    <release version="2.7.0" type="development" date="2026-12-13" timestamp="1797156680"/>
-    <release version="2.6.0" type="development" date="2026-12-13" timestamp="1797156680">
+    <release version="2.7.0" type="development" date="2026-12-19" timestamp="1797636734"/>
+    <release version="2.6.0" type="development" date="2026-12-19" timestamp="1797636734">
       <description>
  <p>
   STEM File Support
@@ -1076,7 +1076,7 @@
  </ul>
 </description>
     </release>
-    <release version="2.5.7" type="development" date="2026-12-13" timestamp="1797156680">
+    <release version="2.5.7" type="stable" date="2026-12-19" timestamp="1797638400">
       <description>
  <p>
   Controller Mappings
@@ -1091,6 +1091,10 @@
   <li>
    Hercules DJControl Inpulse 500: fix Vinyl button, deck B Shift+Play and beat-align LED
    #17082
+  </li>
+  <li>
+   Hercules DJ Control MP3 e2: don't reset rate on load when sync is on
+   #17632
   </li>
   <li>
    Numark DJ2GO2 Touch: fix bug with preview deck
@@ -1243,6 +1247,15 @@
    #17642
    #17635
   </li>
+  <li>
+   Skip blank lines when importing M3U playlists
+   #17715
+  </li>
+  <li>
+   Update the play counter when deleting several playlists
+   #17648
+   #17647
+  </li>
  </ul>
  <p>
   Engine
@@ -1283,6 +1296,16 @@
    Fix Hotcue 350 hours before song start, caused by a race condition with quantize control
    #16743
    #16320
+  </li>
+  <li>
+   Ensure correct values for
+   beat_next
+   ,
+   beat_closest
+   and
+   beat_distance
+   after seek
+   #17663
   </li>
  </ul>
  <p>
@@ -1362,6 +1385,11 @@
    Fix Linux X11 dock integration
    #17422
    #16090
+  </li>
+  <li>
+   Improve attribution of thirid party licenses, accessible via the About Box
+   #17683
+   #17665
   </li>
  </ul>
  <p>
@@ -1468,6 +1496,14 @@
    AnalyzerKey: only weight the global key over the analyzed part in fast analysis
    #17654
    #17653
+  </li>
+  <li>
+   Waveform Overview: correct cue positions in vertical mode
+   #17689
+  </li>
+  <li>
+   Fix two small memory leaks in WSearchRelatedTracksMenu and WTrackProperty
+   #17702
   </li>
  </ul>
 </description>
@@ -1678,7 +1714,7 @@
  </ul>
 </description>
     </release>
-    <release version="2.5.5" type="development" date="2026-12-13" timestamp="1797156680">
+    <release version="2.5.5" type="development" date="2026-12-19" timestamp="1797636734">
       <description>
  <p>
   Note: Version 2.5.5 has been skipped following an issue in the release workflow.
