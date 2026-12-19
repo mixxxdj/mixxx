@@ -2436,12 +2436,13 @@ if(NOT Qt6_FOUND)
   fatal_error_missing_env()
 endif()
 
-# We need Qt 6.4 for ComponentBehavior: Bound
+# We need Qt 6.10 for the QML TreeView API: the TreeView.index(row, column) signature
+# changed after Qt 6.4 and the QT_QUICK_TABLEVIEW_COMPAT_VERSION workaround no longer works
 cmake_dependent_option(
   QML
   "Build with QML"
   ON
-  "Qt6_VERSION VERSION_GREATER_EQUAL 6.4"
+  "Qt6_VERSION VERSION_GREATER_EQUAL 6.10"
   OFF
 )
 if(QML)
@@ -4193,6 +4194,10 @@ if(QML)
 
   # qt_finalize_target takes care that the resources :/mixxx.org/imports/Mixxx/
   # and :/mixxx.org/imports/Mixxx/Controls are placed into beginning of the binary
+  # Set QT_QML_MODULE_NO_IMPORT_SCAN to avoid warnings about missing QML plugin
+  # targets. The plugins are loaded dynamically at runtime from the system Qt
+  # installation on Linux.
+  set_target_properties(mixxx PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
   qt_finalize_target(mixxx)
 
   install(
