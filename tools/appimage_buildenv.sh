@@ -150,6 +150,13 @@ case "$1" in
             return 1
         fi
 
+        if command -v appstream-util >/dev/null 2>&1; then
+            echo "Error: Legacy 'appstream-util' is installed ($(command -v appstream-util))." >&2
+            echo "appimagetool will invoke it and fail on 4K screenshots (>3200x1800)." >&2
+            echo "Please remove it (e.g., 'sudo apt-get remove appstream-util') and try again." >&2
+            return 1
+        fi
+
         # System packages required for the build: build tools plus X11/Mesa/GL
         # headers and utilities (Qt platform). All other third-party libraries
         # come from the VCPKG buildenv. (The vcpkg toolchain prepends the
