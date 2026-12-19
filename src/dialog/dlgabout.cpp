@@ -198,7 +198,10 @@ DlgAbout::DlgAbout()
             << "Louis Grandvaux"
             << "Shubham Shukla"
             << "Jing Yu"
-            << "Bhavesh Chawla";
+            << "Bhavesh Chawla"
+            << "Tibor Mach"
+            << "Jivitesh Singhi"
+            << "rishipadalwar";
 
     QStringList specialThanks;
     specialThanks

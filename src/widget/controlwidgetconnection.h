@@ -29,7 +29,10 @@ class ControlWidgetConnection : public QObject {
     virtual QString toDebugString() const = 0;
 
   protected slots:
-    virtual void slotControlValueChanged(double v) = 0;
+    // Reads the current value rather than taking it from the signal: a change from
+    // another thread is delivered queued and may arrive after the control has been
+    // set again on this thread.
+    virtual void slotControlValueChanged() = 0;
 
   protected:
     void setControlParameter(double parameter);
@@ -118,7 +121,7 @@ class ControlParameterWidgetConnection final : public ControlWidgetConnection {
     void setControlParameterUp(double v);
 
   private slots:
-    void slotControlValueChanged(double value) override;
+    void slotControlValueChanged() override;
 
   private:
     DirectionOption m_directionOption;
@@ -138,7 +141,7 @@ class ControlWidgetPropertyConnection final : public ControlWidgetConnection {
     QString toDebugString() const override;
 
   private slots:
-    void slotControlValueChanged(double v) override;
+    void slotControlValueChanged() override;
 
   private:
     const QString m_propertyName;

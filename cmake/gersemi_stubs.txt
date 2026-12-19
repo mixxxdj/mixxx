@@ -99,3 +99,6 @@ function(qt_add_android_permission target)
         "${multiValueArgs}"
     )
 endfunction()
+
+function(run_dh dh_command)
+endfunction()
