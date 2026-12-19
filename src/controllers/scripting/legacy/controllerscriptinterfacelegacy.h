@@ -7,7 +7,7 @@
 #include "util/alphabetafilter.h"
 #include "util/runtimeloggingcategory.h"
 
-class ControllerScriptEngineLegacy;
+class ControllerScriptEngineBase;
 class ControlObjectScript;
 class ScriptConnection;
 class ConfigKey;
@@ -50,7 +50,7 @@ class ControllerScriptInterfaceLegacy : public QObject {
     };
     Q_ENUM(Charset)
 
-    ControllerScriptInterfaceLegacy(ControllerScriptEngineLegacy* m_pEngine,
+    ControllerScriptInterfaceLegacy(ControllerScriptEngineBase* m_pEngine,
             const RuntimeLoggingCategory& logger);
 
     virtual ~ControllerScriptInterfaceLegacy();
@@ -154,6 +154,6 @@ class ControllerScriptInterfaceLegacy : public QObject {
     bool isTrackLoaded(const QString& group);
     double getDeckRate(const QString& group);
 
-    ControllerScriptEngineLegacy* m_pScriptEngineLegacy;
+    ControllerScriptEngineBase* m_pScriptEngineLegacy;
     const RuntimeLoggingCategory m_logger;
 };
