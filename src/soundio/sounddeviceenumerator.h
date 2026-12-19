@@ -16,6 +16,13 @@ class SoundDeviceEnumerator : public QObject {
     virtual void initialize() = 0;
     virtual void deinitialize() = 0;
 
+    /// Pause audio callbacks and wait for any in-flight callback to finish.
+    virtual void pauseCallbacks() {
+    }
+    /// Resume audio callbacks after device setup completes.
+    virtual void resumeCallbacks() {
+    }
+
     bool initialized() const {
         return m_initialized;
     }

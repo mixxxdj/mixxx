@@ -13,8 +13,10 @@
 #include <QMetaObject>
 #include <QSharedPointer>
 #include <QStringView>
+#include <chrono>
 #include <ranges>
 #include <string>
+#include <thread>
 
 #include "audio/types.h"
 #include "control/controlobject.h"
@@ -217,6 +219,7 @@ void PipewireEnumerator::initialize() {
     // so we can compare from Mixxx config and configure the devices
     m_coreSyncSeq = pw_core_sync(m_pPwCore, PW_ID_CORE, 0);
 
+    m_audioCallbackPaused.store(false, std::memory_order_release);
     pw_thread_loop_start(m_pPwThreadLoop);
 
     m_initialized = true;
@@ -531,6 +534,17 @@ void PipewireEnumerator::registryEventGlobalRemove(unsigned int id) {
     }
 }
 
+void PipewireEnumerator::pauseCallbacks() {
+    m_audioCallbackPaused.store(true, std::memory_order_seq_cst);
+    while (m_inAudioCallback.load(std::memory_order_seq_cst)) {
+        std::this_thread::sleep_for(std::chrono::microseconds(100));
+    }
+}
+
+void PipewireEnumerator::resumeCallbacks() {
+    m_audioCallbackPaused.store(false, std::memory_order_release);
+}
+
 std::vector<SoundDevicePointer> PipewireEnumerator::queryDevices() const {
     std::vector<SoundDevicePointer> devices;
     for (const auto& [id, pDevice] : m_soundDevices) {
@@ -581,11 +595,10 @@ std::string PipewireEnumerator::openDeviceInput(uint32_t deviceId,
     }
 
     PortPair& ports = m_inputs.at(input);
-    ports.activeDevice = deviceId;
-
     if (ports.active.load()) {
         closePorts(ports);
     }
+    ports.activeDevice = deviceId;
 
     ChannelGroup channelGroup = input.getChannelGroup();
     unsigned char channelBase = channelGroup.getChannelBase();
@@ -622,11 +635,10 @@ std::string PipewireEnumerator::openDeviceOutput(uint32_t deviceId, const AudioO
     }
 
     PortPair& ports = m_outputs.at(output);
-    ports.activeDevice = deviceId;
-
     if (ports.active.load()) {
         closePorts(ports);
     }
+    ports.activeDevice = deviceId;
 
     ChannelGroup channelGroup = output.getChannelGroup();
     unsigned char channelBase = channelGroup.getChannelBase();
@@ -652,21 +664,23 @@ std::string PipewireEnumerator::openDeviceOutput(uint32_t deviceId, const AudioO
 }
 
 void PipewireEnumerator::closePorts(PortPair& ports) {
+    pw_thread_loop_lock(m_pPwThreadLoop);
     const Port& left = m_ports.at(ports.left.id);
     const Port& right = m_ports.at(ports.right.id);
 
     qDebug() << "PipewireEnumerator::closePorts" << left.links.size() << right.links.size();
 
     for (uint32_t link : left.links) {
-        destroyLink(link);
+        pw_registry_destroy(m_pPwRegistry, link);
         qDebug() << "PipewireEnumerator::closePorts" << link;
     }
 
     for (uint32_t link : right.links) {
-        destroyLink(link);
+        pw_registry_destroy(m_pPwRegistry, link);
         qDebug() << "PipewireEnumerator::closePorts" << link;
     }
     ports.activeDevice = 0;
+    pw_thread_loop_unlock(m_pPwThreadLoop);
 }
 
 void PipewireEnumerator::closeDevices() {
@@ -686,6 +700,18 @@ void PipewireEnumerator::closeDevices() {
 }
 
 void PipewireEnumerator::callback(const spa_io_position* pos) {
+    m_inAudioCallback.store(true, std::memory_order_seq_cst);
+    if (m_audioCallbackPaused.load(std::memory_order_seq_cst)) {
+        m_inAudioCallback.store(false, std::memory_order_release);
+        return;
+    }
+    struct ScopedCallbackGuard {
+        std::atomic<bool>& active;
+        ~ScopedCallbackGuard() {
+            active.store(false, std::memory_order_release);
+        }
+    } callbackGuard{m_inAudioCallback};
+
     // This must be the very first call, else timeInfo becomes invalid
     m_clkRefTimer.restart();
     VisualPlayPosition::setCallbackEntryToDacSecs(
@@ -853,12 +879,6 @@ void PipewireEnumerator::updateAudioLatencyUsage(SINT samplerate, SINT framesPer
     }
     // measure time in Audio callback at the very last
     m_timeInAudioCallback += m_clkRefTimer.elapsed();
-}
-
-void PipewireEnumerator::destroyLink(uint32_t id) {
-    pw_thread_loop_lock(m_pPwThreadLoop);
-    pw_registry_destroy(m_pPwRegistry, id);
-    pw_thread_loop_unlock(m_pPwThreadLoop);
 }
 
 std::string PipewireEnumerator::createLink(uint32_t outNodeId,
