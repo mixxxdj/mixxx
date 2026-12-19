@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <cstdint>
 #include <limits>
 
 #include "analyzer/analyzer.h"
@@ -15,7 +16,6 @@
 class QImage;
 #endif
 
-class EngineFilterIIRBase;
 class QSqlDatabase;
 
 struct WaveformStride {
@@ -138,8 +138,39 @@ struct WaveformStride {
     float m_postScaleConversion;
 };
 
+/// The stride positions p > 0 with fmod(p, length) < 1, where a stride of the
+/// given length ends. They are calculated with exact integer arithmetic.
+class WaveformStrideEnds {
+  public:
+    /// Creates the stride ends for a stride of the given length in frames.
+    explicit WaveformStrideEnds(double length = 0);
+
+    /// Returns the next position, where a stride ends.
+    int next() const {
+        return m_next;
+    }
+
+    /// Moves to the stride end after next().
+    void advance();
+
+  private:
+    // length = m_lengthFraction / 2^m_shift
+    int64_t m_lengthFraction = 1;
+    int m_shift = 0;
+    // fmod(m_next, length) * 2^m_shift
+    int64_t m_remainder = 0;
+    int m_next = 0;
+};
+
 class AnalyzerWaveform : public Analyzer {
   public:
+    // TODO (vrince) Do we want to expose this as settings or whatever ?
+    /// The visual sample rate of the waveform and of the waveform summary
+    static constexpr int kMainWaveformSampleRate = 441;
+    /// The size of the waveform summary: two visual samples per pixel in a
+    /// full width overview in full HD
+    static constexpr int kSummaryWaveformSamples = 2 * 1920;
+
     AnalyzerWaveform(
             UserSettingsPointer pConfig,
             const QSqlDatabase& dbConnection);
@@ -154,6 +185,8 @@ class AnalyzerWaveform : public Analyzer {
     void cleanup() override;
 
   private:
+    class BandFilters;
+
     bool shouldAnalyze(TrackPointer tio) const;
 
     void storeCurrentStridePower();
@@ -161,7 +194,8 @@ class AnalyzerWaveform : public Analyzer {
 
     void createFilters(mixxx::audio::SampleRate sampleRate);
     void destroyFilters();
-    void storeIfGreater(float* pDest, float source);
+    bool storeStrideIfEnded();
+    bool storeSummaryIfEnded();
 
     mutable AnalysisDao m_analysisDao;
 
@@ -174,32 +208,11 @@ class AnalyzerWaveform : public Analyzer {
 
     int m_currentStride;
     int m_currentSummaryStride;
+    WaveformStrideEnds m_storeEnds;
+    WaveformStrideEnds m_summaryEnds;
     mixxx::audio::ChannelCount m_channelCount;
 
-    struct Filters {
-        std::unique_ptr<EngineFilterIIRBase> low;
-        std::unique_ptr<EngineFilterIIRBase> mid;
-        std::unique_ptr<EngineFilterIIRBase> high;
-    };
-
-    Filters m_filters;
-
-    struct Buffers {
-        std::vector<float> low;
-        std::vector<float> mid;
-        std::vector<float> high;
-
-        SINT size;
-
-        Buffers()
-                : low(),
-                  mid(),
-                  high(),
-                  size(0) {
-        }
-    };
-
-    Buffers m_buffers;
+    std::unique_ptr<BandFilters> m_filters;
 
     PerformanceTimer m_timer;
 
