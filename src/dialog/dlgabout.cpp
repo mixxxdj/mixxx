@@ -233,8 +233,8 @@ DlgAbout::DlgAbout()
             << "Bhavesh Chawla"
             << "Tibor Mach"
             << "Jivitesh Singhi"
-            << "rishipadalwar"
-            << "Joris Peeters";
+            << "Joris Peeters"
+            << "Ayushmaan Sharma";
 
     QStringList specialThanks;
     specialThanks
