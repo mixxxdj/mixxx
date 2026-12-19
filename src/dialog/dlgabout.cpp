@@ -217,7 +217,6 @@ DlgAbout::DlgAbout()
             << "Bhavesh Chawla"
             << "Tibor Mach"
             << "Jivitesh Singhi"
-            << "rishipadalwar"
             << "Joris Peeters"
             << "Ayushmaan Sharma";
 
