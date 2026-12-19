@@ -1,0 +1,354 @@
+<?xml version='1.0' encoding='utf-8'?>
+<MixxxControllerPreset mixxxVersion="2.6.0" schemaVersion="1">
+    <info>
+        <name>Traktor Kontrol S8</name>
+        <author>Swiftb0y</author>
+        <description>HID Mapping for Traktor Kontrol S8 (draft)</description>
+        <devices>
+            <product protocol="hid" vendor_id="0x17cc" product_id="0x1370" usage_page="0xff01" usage="0x0" interface_number="0x5" />
+        </devices>
+    </info>
+    <settings>
+        <group label="LOOP Mode: Loop Sizes (Top Pads)">
+            <row orientation="vertical">
+                <option
+                    variable="loopPadSize1"
+                    type="enum"
+                    label="First Pad">
+                    <value label="1/32">0.03125</value>
+                    <value label="1/16">0.0625</value>
+                    <value label="1/8" default="true">0.125</value>
+                    <value label="1/4">0.25</value>
+                    <value label="1/2">0.5</value>
+                    <value label="1">1</value>
+                    <value label="2">2</value>
+                    <value label="4">4</value>
+                    <value label="8">8</value>
+                    <value label="16">16</value>
+                    <value label="32">32</value>
+                </option>
+                <option
+                    variable="loopPadSize2"
+                    type="enum"
+                    label="Second Pad">
+                    <value label="1/32">0.03125</value>
+                    <value label="1/16">0.0625</value>
+                    <value label="1/8">0.125</value>
+                    <value label="1/4" default="true">0.25</value>
+                    <value label="1/2">0.5</value>
+                    <value label="1">1</value>
+                    <value label="2">2</value>
+                    <value label="4">4</value>
+                    <value label="8">8</value>
+                    <value label="16">16</value>
+                    <value label="32">32</value>
+                </option>
+                <option
+                    variable="loopPadSize3"
+                    type="enum"
+                    label="Third Pad">
+                    <value label="1/32">0.03125</value>
+                    <value label="1/16">0.0625</value>
+                    <value label="1/8">0.125</value>
+                    <value label="1/4">0.25</value>
+                    <value label="1/2" default="true">0.5</value>
+                    <value label="1">1</value>
+                    <value label="2">2</value>
+                    <value label="4">4</value>
+                    <value label="8">8</value>
+                    <value label="16">16</value>
+                    <value label="32">32</value>
+                </option>
+                <option
+                    variable="loopPadSize4"
+                    type="enum"
+                    label="Fourth Pad">
+                    <value label="1/32">0.03125</value>
+                    <value label="1/16">0.0625</value>
+                    <value label="1/8">0.125</value>
+                    <value label="1/4">0.25</value>
+                    <value label="1/2">0.5</value>
+                    <value label="1" default="true">1</value>
+                    <value label="2">2</value>
+                    <value label="4">4</value>
+                    <value label="8">8</value>
+                    <value label="16">16</value>
+                    <value label="32">32</value>
+                </option>
+            </row>
+        </group>
+        <group label="LOOP Mode: Beatjump Sizes (Bottom Pads)">
+            <row orientation="vertical">
+                <option
+                    variable="beatjumpPadSize1"
+                    type="enum"
+                    label="First Pad">
+                    <value label="- Loop" default="true">-loop</value>
+                    <value label="- 32">-32</value>
+                    <value label="- 16">-16</value>
+                    <value label="- 8">-8</value>
+                    <value label="- 4">-4</value>
+                    <value label="- 2">-2</value>
+                    <value label="- 1">-1</value>
+                    <value label="- 1/2">-0.5</value>
+                    <value label="- 1/4">-0.25</value>
+                    <value label="- 1/8">-0.125</value>
+                    <value label="- 1/16">-0.0625</value>
+                    <value label="- 1/32">-0.03125</value>
+                    <value label="+ 1/32">0.03125</value>
+                    <value label="+ 1/16">0.0625</value>
+                    <value label="+ 1/8">0.125</value>
+                    <value label="+ 1/4">0.25</value>
+                    <value label="+ 1/2">0.5</value>
+                    <value label="+ 1">1</value>
+                    <value label="+ 2">2</value>
+                    <value label="+ 4">4</value>
+                    <value label="+ 8">8</value>
+                    <value label="+ 16">16</value>
+                    <value label="+ 32">32</value>
+                    <value label="+ Loop">loop</value>
+                </option>
+                <option
+                    variable="beatjumpPadSize2"
+                    type="enum"
+                    label="Second Pad">
+                    <value label="- Loop">-loop</value>
+                    <value label="- 32">-32</value>
+                    <value label="- 16">-16</value>
+                    <value label="- 8">-8</value>
+                    <value label="- 4">-4</value>
+                    <value label="- 2">-2</value>
+                    <value label="- 1" default="true">-1</value>
+                    <value label="- 1/2">-0.5</value>
+                    <value label="- 1/4">-0.25</value>
+                    <value label="- 1/8">-0.125</value>
+                    <value label="- 1/16">-0.0625</value>
+                    <value label="- 1/32">-0.03125</value>
+                    <value label="+ 1/32">0.03125</value>
+                    <value label="+ 1/16">0.0625</value>
+                    <value label="+ 1/8">0.125</value>
+                    <value label="+ 1/4">0.25</value>
+                    <value label="+ 1/2">0.5</value>
+                    <value label="+ 1">1</value>
+                    <value label="+ 2">2</value>
+                    <value label="+ 4">4</value>
+                    <value label="+ 8">8</value>
+                    <value label="+ 16">16</value>
+                    <value label="+ 32">32</value>
+                    <value label="+ Loop">loop</value>
+                </option>
+                <option
+                    variable="beatjumpPadSize3"
+                    type="enum"
+                    label="Third Pad">
+                    <value label="- Loop">-loop</value>
+                    <value label="- 32">-32</value>
+                    <value label="- 16">-16</value>
+                    <value label="- 8">-8</value>
+                    <value label="- 4">-4</value>
+                    <value label="- 2">-2</value>
+                    <value label="- 1">-1</value>
+                    <value label="- 1/2">-0.5</value>
+                    <value label="- 1/4">-0.25</value>
+                    <value label="- 1/8">-0.125</value>
+                    <value label="- 1/16">-0.0625</value>
+                    <value label="- 1/32">-0.03125</value>
+                    <value label="+ 1/32">0.03125</value>
+                    <value label="+ 1/16">0.0625</value>
+                    <value label="+ 1/8">0.125</value>
+                    <value label="+ 1/4">0.25</value>
+                    <value label="+ 1/2">0.5</value>
+                    <value label="+ 1" default="true">1</value>
+                    <value label="+ 2">2</value>
+                    <value label="+ 4">4</value>
+                    <value label="+ 8">8</value>
+                    <value label="+ 16">16</value>
+                    <value label="+ 32">32</value>
+                    <value label="+ Loop">loop</value>
+                </option>
+                <option
+                    variable="beatjumpPadSize4"
+                    type="enum"
+                    label="Fourth Pad">
+                    <value label="- Loop">-loop</value>
+                    <value label="- 32">-32</value>
+                    <value label="- 16">-16</value>
+                    <value label="- 8">-8</value>
+                    <value label="- 4">-4</value>
+                    <value label="- 2">-2</value>
+                    <value label="- 1">-1</value>
+                    <value label="- 1/2">-0.5</value>
+                    <value label="- 1/4">-0.25</value>
+                    <value label="- 1/8">-0.125</value>
+                    <value label="- 1/16">-0.0625</value>
+                    <value label="- 1/32">-0.03125</value>
+                    <value label="+ 1/32">0.03125</value>
+                    <value label="+ 1/16">0.0625</value>
+                    <value label="+ 1/8">0.125</value>
+                    <value label="+ 1/4">0.25</value>
+                    <value label="+ 1/2">0.5</value>
+                    <value label="+ 1">1</value>
+                    <value label="+ 2">2</value>
+                    <value label="+ 4">4</value>
+                    <value label="+ 8">8</value>
+                    <value label="+ 16">16</value>
+                    <value label="+ 32">32</value>
+                    <value label="+ Loop" default="true">loop</value>
+                </option>
+            </row>
+        </group>
+        <group label="FREEZE Mode: Beatloop Roll Sizes">
+            <row orientation="vertical">
+                <option
+                    variable="rollPadSize1"
+                    type="enum"
+                    label="First Pad">
+                    <value label="1/32" default="true">0.03125</value>
+                    <value label="1/16">0.0625</value>
+                    <value label="1/8">0.125</value>
+                    <value label="1/4">0.25</value>
+                    <value label="1/2">0.5</value>
+                    <value label="1">1</value>
+                    <value label="2">2</value>
+                    <value label="4">4</value>
+                    <value label="8">8</value>
+                    <value label="16">16</value>
+                    <value label="32">32</value>
+                </option>
+                <option
+                    variable="rollPadSize2"
+                    type="enum"
+                    label="Second Pad">
+                    <value label="1/32">0.03125</value>
+                    <value label="1/16" default="true">0.0625</value>
+                    <value label="1/8">0.125</value>
+                    <value label="1/4">0.25</value>
+                    <value label="1/2">0.5</value>
+                    <value label="1">1</value>
+                    <value label="2">2</value>
+                    <value label="4">4</value>
+                    <value label="8">8</value>
+                    <value label="16">16</value>
+                    <value label="32">32</value>
+                </option>
+                <option
+                    variable="rollPadSize3"
+                    type="enum"
+                    label="Third Pad">
+                    <value label="1/32">0.03125</value>
+                    <value label="1/16">0.0625</value>
+                    <value label="1/8" default="true">0.125</value>
+                    <value label="1/4">0.25</value>
+                    <value label="1/2">0.5</value>
+                    <value label="1">1</value>
+                    <value label="2">2</value>
+                    <value label="4">4</value>
+                    <value label="8">8</value>
+                    <value label="16">16</value>
+                    <value label="32">32</value>
+                </option>
+                <option
+                    variable="rollPadSize4"
+                    type="enum"
+                    label="Fourth Pad">
+                    <value label="1/32">0.03125</value>
+                    <value label="1/16">0.0625</value>
+                    <value label="1/8">0.125</value>
+                    <value label="1/4" default="true">0.25</value>
+                    <value label="1/2">0.5</value>
+                    <value label="1">1</value>
+                    <value label="2">2</value>
+                    <value label="4">4</value>
+                    <value label="8">8</value>
+                    <value label="16">16</value>
+                    <value label="32">32</value>
+                </option>
+                <option
+                    variable="rollPadSize5"
+                    type="enum"
+                    label="Fifth Pad">
+                    <value label="1/32">0.03125</value>
+                    <value label="1/16">0.0625</value>
+                    <value label="1/8">0.125</value>
+                    <value label="1/4">0.25</value>
+                    <value label="1/2" default="true">0.5</value>
+                    <value label="1">1</value>
+                    <value label="2">2</value>
+                    <value label="4">4</value>
+                    <value label="8">8</value>
+                    <value label="16">16</value>
+                    <value label="32">32</value>
+                </option>
+                <option
+                    variable="rollPadSize6"
+                    type="enum"
+                    label="Sixth Pad">
+                    <value label="1/32">0.03125</value>
+                    <value label="1/16">0.0625</value>
+                    <value label="1/8">0.125</value>
+                    <value label="1/4">0.25</value>
+                    <value label="1/2">0.5</value>
+                    <value label="1" default="true">1</value>
+                    <value label="2">2</value>
+                    <value label="4">4</value>
+                    <value label="8">8</value>
+                    <value label="16">16</value>
+                    <value label="32">32</value>
+                </option>
+                <option
+                    variable="rollPadSize7"
+                    type="enum"
+                    label="Seventh Pad">
+                    <value label="1/32">0.03125</value>
+                    <value label="1/16">0.0625</value>
+                    <value label="1/8">0.125</value>
+                    <value label="1/4">0.25</value>
+                    <value label="1/2">0.5</value>
+                    <value label="1">1</value>
+                    <value label="2" default="true">2</value>
+                    <value label="4">4</value>
+                    <value label="8">8</value>
+                    <value label="16">16</value>
+                    <value label="32">32</value>
+                </option>
+                <option
+                    variable="rollPadSize8"
+                    type="enum"
+                    label="Eighth Pad">
+                    <value label="1/32">0.03125</value>
+                    <value label="1/16">0.0625</value>
+                    <value label="1/8">0.125</value>
+                    <value label="1/4">0.25</value>
+                    <value label="1/2">0.5</value>
+                    <value label="1">1</value>
+                    <value label="2">2</value>
+                    <value label="4" default="true">4</value>
+                    <value label="8">8</value>
+                    <value label="16">16</value>
+                    <value label="32">32</value>
+                </option>
+            </row>
+        </group>
+        <group label="Touch Strip">
+            <option
+                variable="touchstripJogFactor"
+                type="real"
+                min="0.01"
+                max="1.0"
+                step="0.01"
+                precision="2"
+                default="0.1"
+                label="Touch Strip Jog Sensitivity">
+                <description>
+                    Jog amount per touch strip step when nudging.
+                </description>
+            </option>
+        </group>
+    </settings>
+    <controller id="Traktor">
+        <scriptfiles>
+            <file filename="hid-components-0.0.js" functionprefix=""/>
+            <file filename="Traktor-Kontrol-S8.js" functionprefix="TraktorS8"/>
+        </scriptfiles>
+    </controller>
+</MixxxControllerPreset>
