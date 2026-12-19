@@ -1,10 +1,12 @@
 #include "waveformoverviewrenderer.h"
 
 #include <QPainter>
+#include <QVector3D>
 
 #include "util/math.h"
 #include "util/timer.h"
 #include "waveform/renderers/waveformsignalcolors.h"
+#include "waveform/renderers/waveformspectrumcolor.h"
 
 namespace waveformOverviewRenderer {
 
@@ -23,7 +25,19 @@ QImage render(ConstWaveformPointer pWaveform,
     QPainter painter(&image);
     painter.translate(0.0, static_cast<double>(image.height()) / 2.0);
 
-    if (type == mixxx::OverviewType::HSV) {
+    if (type == mixxx::OverviewType::Envelope) {
+        drawWaveformPartEnvelope(&painter,
+                pWaveform,
+                nullptr,
+                dataSize,
+                mono);
+    } else if (type == mixxx::OverviewType::Spectrum) {
+        drawWaveformPartSpectrum(&painter,
+                pWaveform,
+                nullptr,
+                dataSize,
+                mono);
+    } else if (type == mixxx::OverviewType::HSV) {
         drawWaveformPartHSV(&painter,
                 pWaveform,
                 nullptr,
@@ -323,6 +337,105 @@ void drawWaveformPartHSV(
     if (start) {
         *start = end;
     }
+}
+
+namespace {
+
+/// Draws the Spectrum overview, or with envelope = true the Envelope overview
+/// with solid columns in the full spectrum color.
+void drawSpectrumColoredPart(
+        QPainter* pPainter,
+        ConstWaveformPointer pWaveform,
+        int* start,
+        int end,
+        bool mono,
+        bool envelope) {
+    int startVal = 0;
+    if (start) {
+        startVal = *start;
+    }
+
+    if (mono) {
+        // Mono means we're going to paint from bottom to top with l+r.
+        const qreal dy = pPainter->deviceTransform().dy();
+        pPainter->resetTransform();
+        // shift y0 to bottom
+        pPainter->translate(0, 2 * dy);
+        // flip y-axis
+        pPainter->scale(1, -1);
+    }
+
+    for (int i = startVal; i < end; i += 2) {
+        const int x = i / 2;
+        const int allLeft = pWaveform->getAll(i);
+        const int allRight = pWaveform->getAll(i + 1);
+        if (!allLeft && !allRight) {
+            continue;
+        }
+
+        const float spectralPosition = waveformSpectrumColor::spectralPosition(
+                static_cast<float>(pWaveform->getLow(i) + pWaveform->getLow(i + 1)),
+                static_cast<float>(pWaveform->getMid(i) + pWaveform->getMid(i + 1)),
+                static_cast<float>(pWaveform->getHigh(i) + pWaveform->getHigh(i + 1)));
+        const float amplitude = static_cast<float>(std::max(allLeft, allRight)) / 255.f;
+        const QVector3D color = envelope
+                ? waveformSpectrumColor::color(spectralPosition)
+                : waveformSpectrumColor::color(spectralPosition) *
+                        waveformSpectrumColor::brightness(amplitude);
+        const auto drawColumn = envelope ? drawEnvelopeColumn : drawSpectrumColumn;
+
+        if (mono) {
+            drawColumn(pPainter, x, 0, allLeft + allRight, color);
+        } else {
+            drawColumn(pPainter, x, 0, -allLeft, color);
+            drawColumn(pPainter, x, 0, allRight, color);
+        }
+    }
+
+    if (start) {
+        *start = end;
+    }
+}
+
+} // namespace
+
+void drawWaveformPartSpectrum(
+        QPainter* pPainter,
+        ConstWaveformPointer pWaveform,
+        int* start,
+        int end,
+        bool mono) {
+    ScopedTimer t(QStringLiteral("waveformOverviewRenderer::drawNextPixmapPartSpectrum"));
+    drawSpectrumColoredPart(pPainter, pWaveform, start, end, mono, false);
+}
+
+void drawWaveformPartEnvelope(
+        QPainter* pPainter,
+        ConstWaveformPointer pWaveform,
+        int* start,
+        int end,
+        bool mono) {
+    ScopedTimer t(QStringLiteral("waveformOverviewRenderer::drawNextPixmapPartEnvelope"));
+    drawSpectrumColoredPart(pPainter, pWaveform, start, end, mono, true);
+}
+
+void drawSpectrumColumn(QPainter* pPainter, qreal x, qreal y0, qreal y1, const QVector3D& color) {
+    // Drawing a gradient per column is too expensive for the overview, so
+    // approximate the glow of the scrolling waveform with two segments.
+    constexpr qreal kCoreRatio = 0.6;
+    constexpr float kOuterAlpha = (1.0f + waveformSpectrumColor::kEdgeAlpha) / 2.0f;
+
+    const qreal yCore = y0 + (y1 - y0) * kCoreRatio;
+
+    pPainter->setPen(waveformSpectrumColor::toQColor(color, kOuterAlpha));
+    pPainter->drawLine(QPointF(x, yCore), QPointF(x, y1));
+    pPainter->setPen(waveformSpectrumColor::toQColor(waveformSpectrumColor::coreColor(color)));
+    pPainter->drawLine(QPointF(x, y0), QPointF(x, yCore));
+}
+
+void drawEnvelopeColumn(QPainter* pPainter, qreal x, qreal y0, qreal y1, const QVector3D& color) {
+    pPainter->setPen(waveformSpectrumColor::toQColor(color));
+    pPainter->drawLine(QPointF(x, y0), QPointF(x, y1));
 }
 
 } // namespace waveformOverviewRenderer

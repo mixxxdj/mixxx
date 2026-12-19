@@ -85,6 +85,10 @@ DlgPrefWaveform::DlgPrefWaveform(
             tr("Filtered"), QVariant::fromValue(OverviewType::Filtered));
     waveformOverviewComboBox->addItem(tr("HSV"), QVariant::fromValue(OverviewType::HSV));
     waveformOverviewComboBox->addItem(tr("RGB"), QVariant::fromValue(OverviewType::RGB));
+    waveformOverviewComboBox->addItem(
+            tr("Spectrum"), QVariant::fromValue(OverviewType::Spectrum));
+    waveformOverviewComboBox->addItem(
+            tr("Envelope"), QVariant::fromValue(OverviewType::Envelope));
     if (!ControlObject::exists(kOverviewTypeCfgKey)) {
         m_pTypeControl = std::make_unique<ControlPushButton>(kOverviewTypeCfgKey);
         m_pTypeControl->setStates(QMetaEnum::fromType<OverviewType>().keyCount());
@@ -125,8 +129,9 @@ DlgPrefWaveform::DlgPrefWaveform(
     // Sort the combobox items alphabetically
     waveformTypeComboBox->model()->sort(0);
 
-    // Populate zoom options.
-    for (int i = static_cast<int>(WaveformWidgetRenderer::s_waveformMinZoom);
+    // Populate zoom options. The default zoom is limited to whole steps, the
+    // zoom levels below 1 can only be reached interactively.
+    for (int i = 1;
             i <= static_cast<int>(WaveformWidgetRenderer::s_waveformMaxZoom);
             i++) {
         defaultZoomComboBox->addItem(QString::number(100 / static_cast<double>(i), 'f', 1) + " %");
@@ -710,7 +715,10 @@ void DlgPrefWaveform::updateWaveformTypeOptions(bool useWaveform) {
                         allshader::WaveformRendererSignalBase::Option::SplitStereoSignal));
     }
 
-    highDetailCheckBox->setEnabled(useWaveform && !qmlMode &&
+    // Only the spectrum and envelope waveforms support high detail on the scene graph
+    highDetailCheckBox->setEnabled(useWaveform &&
+            (!qmlMode || type == WaveformWidgetType::Spectrum ||
+                    type == WaveformWidgetType::Envelope) &&
             (supportedOptions &
                     allshader::WaveformRendererSignalBase::Option::HighDetail));
     highDetailCheckBox->setChecked(highDetailCheckBox->isEnabled() &&

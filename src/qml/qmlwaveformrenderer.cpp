@@ -11,12 +11,14 @@
 #include "util/assert.h"
 #include "waveform/renderers/allshader/waveformrenderbeat.h"
 #include "waveform/renderers/allshader/waveformrendererendoftrack.h"
+#include "waveform/renderers/allshader/waveformrendererenvelope.h"
 #include "waveform/renderers/allshader/waveformrendererfiltered.h"
 #include "waveform/renderers/allshader/waveformrendererhsv.h"
 #include "waveform/renderers/allshader/waveformrendererpreroll.h"
 #include "waveform/renderers/allshader/waveformrendererrgb.h"
 #include "waveform/renderers/allshader/waveformrenderersignalbase.h"
 #include "waveform/renderers/allshader/waveformrenderersimple.h"
+#include "waveform/renderers/allshader/waveformrendererspectrum.h"
 // #include "waveform/renderers/allshader/waveformrenderertextured.h"
 #include "waveform/renderers/waveformmark.h"
 #ifdef __STEM__
@@ -238,6 +240,56 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererHSV::create(
             pRenderer.get(),
             &allshader::WaveformRendererSignalBase::setIgnoreStem);
     return QmlWaveformRendererFactory::Renderer{pRenderer.get(), std::move(pRenderer)};
+}
+
+QmlWaveformRendererFactory::Renderer QmlWaveformRendererSpectrum::create(
+        WaveformWidgetRenderer* waveformWidget,
+        mixxx::qml::WaveformRendererSignalBaseOptions options) const {
+    std::unique_ptr<rendergraph::BaseNode> pNode;
+    allshader::WaveformRendererSignalBase* pRenderer;
+    if (m_envelope) {
+        auto pEnvelope = std::make_unique<allshader::WaveformRendererEnvelope>(
+                waveformWidget, options);
+        pRenderer = pEnvelope.get();
+        pNode = std::move(pEnvelope);
+    } else {
+        auto pSpectrum = std::make_unique<allshader::WaveformRendererSpectrum>(
+                waveformWidget, options);
+        pRenderer = pSpectrum.get();
+        pNode = std::move(pSpectrum);
+    }
+
+    pRenderer->setAxesColor(m_axesColor);
+    pRenderer->setIgnoreStem(m_ignoreStem);
+    pRenderer->setAllChannelVisualGain(m_gainAll);
+    pRenderer->setLowVisualGain(m_gainLow);
+    pRenderer->setMidVisualGain(m_gainMid);
+    pRenderer->setHighVisualGain(m_gainHigh);
+    connect(this,
+            &QmlWaveformRendererSpectrum::gainAllChanged,
+            pRenderer,
+            &allshader::WaveformRendererSignalBase::setAllChannelVisualGain);
+    connect(this,
+            &QmlWaveformRendererSpectrum::gainLowChanged,
+            pRenderer,
+            &allshader::WaveformRendererSignalBase::setLowVisualGain);
+    connect(this,
+            &QmlWaveformRendererSpectrum::gainMidChanged,
+            pRenderer,
+            &allshader::WaveformRendererSignalBase::setMidVisualGain);
+    connect(this,
+            &QmlWaveformRendererSpectrum::gainHighChanged,
+            pRenderer,
+            &allshader::WaveformRendererSignalBase::setHighVisualGain);
+    connect(this,
+            &QmlWaveformRendererSpectrum::axesColorChanged,
+            pRenderer,
+            &allshader::WaveformRendererSignalBase::setAxesColor);
+    connect(this,
+            &QmlWaveformRendererSpectrum::ignoreStemChanged,
+            pRenderer,
+            &allshader::WaveformRendererSignalBase::setIgnoreStem);
+    return QmlWaveformRendererFactory::Renderer{pRenderer, std::move(pNode)};
 }
 
 QmlWaveformRendererFactory::Renderer QmlWaveformRendererSimple::create(
