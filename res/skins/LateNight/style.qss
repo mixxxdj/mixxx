@@ -849,6 +849,14 @@ WEffectChainPresetButton::menu-indicator {
   qproperty-layoutAlignment: 'AlignTop';
 }
 
+#PreviewSyncBox[highlight="0"] {
+  border: 1px solid transparent;
+}
+
+#PreviewSyncBox[highlight="1"] {
+  border: 1px solid orange;
+}
+
 #PreviewTitleEjectRow {
   }
   #PreviewDeckTextBox {
