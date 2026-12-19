@@ -3977,6 +3977,9 @@ find_package(
 foreach(component ${QT_COMPONENTS})
   target_link_libraries(mixxx-lib PUBLIC Qt${QT_VERSION_MAJOR}::${component})
 endforeach()
+find_package(ICU REQUIRED COMPONENTS uc)
+
+target_link_libraries(mixxx-lib PRIVATE ICU::uc)
 if(QT_EXTRA_COMPONENTS)
   foreach(component ${QT_EXTRA_COMPONENTS})
     target_link_libraries(mixxx-lib PUBLIC Qt${QT_VERSION_MAJOR}::${component})
