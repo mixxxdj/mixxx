@@ -439,11 +439,15 @@ QModelIndex WLibrarySidebar::selectedIndex() {
 
 /// Refocus the selected item after right-click
 void WLibrarySidebar::focusSelectedIndex() {
+    auto* pSelectionModel = selectionModel();
+    VERIFY_OR_DEBUG_ASSERT(pSelectionModel) {
+        return;
+    }
     // After the context menu was activated (and closed, with or without clicking
     // an action), the currentIndex is the right-clicked item.
     // If if the currentIndex is not selected, make the selection the currentIndex
     QModelIndex selIndex = selectedIndex();
-    if (selIndex.isValid() && selIndex != selectionModel()->currentIndex()) {
+    if (selIndex.isValid() && selIndex != pSelectionModel->currentIndex()) {
         setCurrentIndex(selIndex);
     }
 }
