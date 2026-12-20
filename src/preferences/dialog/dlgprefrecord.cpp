@@ -2,16 +2,19 @@
 
 #include <QFileDialog>
 #include <QRadioButton>
+#include <QStandardItemModel>
 #include <QStandardPaths>
 
 #include "encoder/encoder.h"
 #include "encoder/encodermp3settings.h"
 #include "moc_dlgprefrecord.cpp"
 #include "recording/defs_recording.h"
+#include "util/assert.h"
 #include "util/sandbox.h"
 
 namespace {
 constexpr bool kDefaultCueEnabled = true;
+constexpr bool kDefaultTracklistAsComment = true;
 constexpr bool kDefaultCueFileAnnotationEnabled = false;
 } // anonymous namespace
 
@@ -84,30 +87,33 @@ DlgPrefRecord::DlgPrefRecord(QWidget* parent, UserSettingsPointer pConfig)
     // Setting miscellaneous
     CheckBoxRecordCueFile->setChecked(m_pConfig->getValue<bool>(
             ConfigKey(RECORDING_PREF_KEY, "CueEnabled"), kDefaultCueEnabled));
+    updateTracklistAsComment();
 
     CheckBoxUseCueFileAnnotation->setChecked(m_pConfig->getValue<bool>(
             ConfigKey(RECORDING_PREF_KEY, "cue_file_annotation_enabled"),
             kDefaultCueFileAnnotationEnabled));
 
     // Setting split
-    comboBoxSplitting->addItem(SPLIT_650MB);
-    comboBoxSplitting->addItem(SPLIT_700MB);
-    comboBoxSplitting->addItem(SPLIT_1024MB);
-    comboBoxSplitting->addItem(SPLIT_2048MB);
-    comboBoxSplitting->addItem(SPLIT_4096MB);
-    comboBoxSplitting->addItem(SPLIT_60MIN);
-    comboBoxSplitting->addItem(SPLIT_74MIN);
-    comboBoxSplitting->addItem(SPLIT_80MIN);
-    comboBoxSplitting->addItem(SPLIT_120MIN);
+    comboBoxSplitting->addItem(tr("650 MB"), SPLIT_650MB);
+    comboBoxSplitting->addItem(tr("700 MB (CD)"), SPLIT_700MB);
+    comboBoxSplitting->addItem(tr("1 GB"), SPLIT_1024MB);
+    comboBoxSplitting->addItem(tr("2 GB"), SPLIT_2048MB);
+    comboBoxSplitting->addItem(tr("4 GB"), SPLIT_4096MB);
+    comboBoxSplitting->addItem(tr("60 Minutes (CD)"), SPLIT_60MIN);
+    comboBoxSplitting->addItem(tr("74 Minutes (CD)"), SPLIT_74MIN);
+    comboBoxSplitting->addItem(tr("80 Minutes (CD)"), SPLIT_80MIN);
+    comboBoxSplitting->addItem(tr("120 Minutes"), SPLIT_120MIN);
+    comboBoxSplitting->addItem(tr("No Splitting"), SPLIT_NONE);
 
     QString fileSizeStr = m_pConfig->getValueString(ConfigKey(RECORDING_PREF_KEY, "FileSize"));
-    int index = comboBoxSplitting->findText(fileSizeStr);
+    int index = comboBoxSplitting->findData(fileSizeStr);
     if (index >= 0) {
         // Set file split size
         comboBoxSplitting->setCurrentIndex(index);
     } else {
-        // Use max RIFF size (4GB) as default index, since usually people don't want to split.
-        comboBoxSplitting->setCurrentIndex(4);
+        // Use 4 GB as the default since most users do not want to split.
+        comboBoxSplitting->setCurrentIndex(
+                comboBoxSplitting->findData(SPLIT_4096MB));
         saveSplitSize();
     }
 
@@ -166,6 +172,7 @@ void DlgPrefRecord::slotApply() {
     saveMetaData();
     saveEncoding();
     saveUseCueFile();
+    saveTracklistAsComment();
     saveUseCueFileAnnotation();
     saveSplitSize();
     saveChannelMode(); // saving channel preference (Mono/Stereo) to the config
@@ -211,13 +218,14 @@ void DlgPrefRecord::slotUpdate() {
     // Setting miscellaneous
     CheckBoxRecordCueFile->setChecked(m_pConfig->getValue<bool>(
             ConfigKey(RECORDING_PREF_KEY, "CueEnabled"), kDefaultCueEnabled));
+    updateTracklistAsComment();
 
     slotToggleCueEnabled();
     loadChannelMode(); // Load recording channel mode (Mono/Stereo) to keep the
                        // ui updated if reopening preferences
 
     QString fileSizeStr = m_pConfig->getValueString(ConfigKey(RECORDING_PREF_KEY, "FileSize"));
-    int index = comboBoxSplitting->findText(fileSizeStr);
+    int index = comboBoxSplitting->findData(fileSizeStr);
     if (index >= 0) {
         comboBoxSplitting->setCurrentIndex(index);
     }
@@ -237,20 +245,23 @@ void DlgPrefRecord::slotResetToDefaults() {
     LineEditAuthor->setText("");
 
     // 4GB splitting is the default
-    comboBoxSplitting->setCurrentIndex(4);
+    comboBoxSplitting->setCurrentIndex(comboBoxSplitting->findData(SPLIT_4096MB));
 
     // Sets 'Create a CUE file' checkbox value
     CheckBoxRecordCueFile->setChecked(kDefaultCueEnabled);
+    updateTracklistAsComment();
 
     // Sets 'Enable File Annotation in CUE file' checkbox value
     CheckBoxUseCueFileAnnotation->setChecked(kDefaultCueFileAnnotationEnabled);
 }
 
 void DlgPrefRecord::slotBrowseRecordingsDir() {
-    QString fd = QFileDialog::getExistingDirectory(this,
+    QString fd = QFileDialog::getExistingDirectory(
+            this,
             tr("Choose recordings directory"),
             m_pConfig->getValueString(
-                    ConfigKey(RECORDING_PREF_KEY, "Directory")));
+                    ConfigKey(RECORDING_PREF_KEY, "Directory")),
+            QFileDialog::ShowDirsOnly);
 
     if (fd != "") {
         // The user has picked a new directory via a file dialog. This means the
@@ -265,8 +276,11 @@ void DlgPrefRecord::slotBrowseRecordingsDir() {
 }
 
 void DlgPrefRecord::slotFormatChanged() {
-    QObject* senderObj = sender();
-    m_selFormat = EncoderFactory::getFactory().getFormatFor(senderObj->objectName());
+    auto* pSender = sender();
+    VERIFY_OR_DEBUG_ASSERT(pSender) {
+        return;
+    }
+    m_selFormat = EncoderFactory::getFactory().getFormatFor(pSender->objectName());
     setupEncoderUI();
 }
 
@@ -277,7 +291,9 @@ void DlgPrefRecord::setupEncoderUI() {
     if (settings->usesQualitySlider()) {
         qualityGroup->setVisible(true);
         SliderQuality->setMinimum(0);
-        SliderQuality->setMaximum(settings->getQualityValues().size() - 1);
+        SliderQuality->setMaximum(settings->getQualityValues().isEmpty()
+                        ? 0
+                        : static_cast<int>(settings->getQualityValues().size()) - 1);
         SliderQuality->setValue(settings->getQualityIndex());
         updateTextQuality();
     } else {
@@ -286,7 +302,9 @@ void DlgPrefRecord::setupEncoderUI() {
     if (settings->usesCompressionSlider()) {
         compressionGroup->setVisible(true);
         SliderCompression->setMinimum(0);
-        SliderCompression->setMaximum(settings->getCompressionValues().size() - 1);
+        SliderCompression->setMaximum(settings->getCompressionValues().isEmpty()
+                        ? 0
+                        : static_cast<int>(settings->getCompressionValues().size()) - 1);
         SliderCompression->setValue(settings->getCompression());
         updateTextCompression();
     } else {
@@ -309,7 +327,7 @@ void DlgPrefRecord::setupEncoderUI() {
         // >> buttongroup->addButton(radioButtonNoFFT);
         // >> buttongroup->addButton(radioButtonFFT);
 
-        EncoderSettings::OptionsGroup group = settings->getOptionGroups().first();
+        EncoderSettings::OptionsGroup group = settings->getOptionGroups().constFirst();
         labelOptionGroup->setText(group.groupName);
         int controlIdx = settings->getSelectedOption(group.groupCode);
         for (const QString& name : std::as_const(group.controlNames)) {
@@ -338,6 +356,9 @@ void DlgPrefRecord::setupEncoderUI() {
     if (m_selFormat.internalName == ENCODING_MP3) {
         updateTextQuality();
     }
+
+    updateTracklistAsComment();
+    updateSplitNoneItem();
 }
 
 // This is to load the recording channel mode (Mono/Stereo) from config
@@ -367,7 +388,7 @@ void DlgPrefRecord::updateTextQuality() {
     // I don't have a clean way to do it
     bool isVbr = false;
     if (m_selFormat.internalName == ENCODING_MP3) {
-        EncoderSettings::OptionsGroup group = settings->getOptionGroups().first();
+        EncoderSettings::OptionsGroup group = settings->getOptionGroups().constFirst();
         for (const QAbstractButton* widget : std::as_const(m_optionWidgets)) {
             if (widget->objectName() == group.groupCode) {
                 if (widget->isChecked() != Qt::Unchecked && widget->text() == "VBR") {
@@ -376,12 +397,24 @@ void DlgPrefRecord::updateTextQuality() {
             }
         }
     }
+    const int sliderValue = SliderQuality->value();
     if (isVbr) {
-        EncoderMp3Settings* settingsmp3 = static_cast<EncoderMp3Settings*>(&(*settings));
-        quality = settingsmp3->getVBRQualityValues().at(SliderQuality->value());
+        auto* pSettingsMp3 = dynamic_cast<EncoderMp3Settings*>(settings.get());
+        VERIFY_OR_DEBUG_ASSERT(pSettingsMp3) {
+            return;
+        }
+        const auto& qualityValues = pSettingsMp3->getVBRQualityValues();
+        VERIFY_OR_DEBUG_ASSERT(sliderValue >= 0 && sliderValue < qualityValues.size()) {
+            return;
+        }
+        quality = qualityValues.at(sliderValue);
         TextQuality->setText(QString(QString::number(quality) + " kbit/s"));
     } else {
-        quality = settings->getQualityValues().at(SliderQuality->value());
+        const auto& qualityValues = settings->getQualityValues();
+        VERIFY_OR_DEBUG_ASSERT(sliderValue >= 0 && sliderValue < qualityValues.size()) {
+            return;
+        }
+        quality = qualityValues.at(sliderValue);
         TextQuality->setText(QString(QString::number(quality) + " kbit/s"));
     }
 }
@@ -395,8 +428,50 @@ void DlgPrefRecord::updateTextCompression() {
     EncoderRecordingSettingsPointer settings =
             EncoderFactory::getFactory().getEncoderRecordingSettings(
                     m_selFormat, m_pConfig);
-    int quality = settings->getCompressionValues().at(SliderCompression->value());
+    const auto& compressionValues = settings->getCompressionValues();
+    const int sliderValue = SliderCompression->value();
+    VERIFY_OR_DEBUG_ASSERT(sliderValue >= 0 && sliderValue < compressionValues.size()) {
+        return;
+    }
+    int quality = compressionValues.at(sliderValue);
     TextCompression->setText(QString::number(quality));
+}
+
+void DlgPrefRecord::updateTracklistAsComment() {
+    CheckBoxTracklistAsComment->blockSignals(true);
+    if (m_selFormat.internalName == ENCODING_MP3 || m_selFormat.internalName == ENCODING_WAVE) {
+        CheckBoxTracklistAsComment->setEnabled(true);
+        CheckBoxTracklistAsComment->setChecked(m_pConfig->getValue(
+                ConfigKey(RECORDING_PREF_KEY, "tracklist_as_comment"), kDefaultTracklistAsComment));
+    } else {
+        CheckBoxTracklistAsComment->setEnabled(false);
+        CheckBoxTracklistAsComment->setChecked(false);
+    }
+    CheckBoxTracklistAsComment->blockSignals(true);
+}
+
+void DlgPrefRecord::updateSplitNoneItem() {
+    bool hasFileSizeCap = (m_selFormat.internalName == ENCODING_WAVE ||
+            m_selFormat.internalName == ENCODING_AIFF);
+    QStandardItemModel* pModel =
+            qobject_cast<QStandardItemModel*>(comboBoxSplitting->model());
+    if (!pModel) {
+        return;
+    }
+    int noneIndex = comboBoxSplitting->findData(SPLIT_NONE);
+    if (noneIndex < 0) {
+        return;
+    }
+    QStandardItem* pItem = pModel->item(noneIndex);
+    if (hasFileSizeCap) {
+        pItem->setFlags(pItem->flags() & ~Qt::ItemIsEnabled);
+        if (comboBoxSplitting->currentIndex() == noneIndex) {
+            int fallbackIndex = comboBoxSplitting->findData(SPLIT_4096MB);
+            comboBoxSplitting->setCurrentIndex(fallbackIndex >= 0 ? fallbackIndex : 0);
+        }
+    } else {
+        pItem->setFlags(pItem->flags() | Qt::ItemIsEnabled);
+    }
 }
 
 void DlgPrefRecord::slotGroupChanged() {
@@ -469,7 +544,7 @@ void DlgPrefRecord::saveEncoding() {
     if (!settings->getOptionGroups().isEmpty()) {
         // TODO (XXX): Right now i am supporting just one optiongroup.
         // The concept is already there for multiple groups
-        EncoderSettings::OptionsGroup group = settings->getOptionGroups().first();
+        EncoderSettings::OptionsGroup group = settings->getOptionGroups().constFirst();
         int i = 0;
         for (const QAbstractButton* widget : std::as_const(m_optionWidgets)) {
             if (widget->objectName() == group.groupCode) {
@@ -495,6 +570,11 @@ void DlgPrefRecord::saveUseCueFile() {
             ConfigValue(CheckBoxRecordCueFile->isChecked()));
 }
 
+void DlgPrefRecord::saveTracklistAsComment() {
+    m_pConfig->setValue(ConfigKey(RECORDING_PREF_KEY, "tracklist_as_comment"),
+            CheckBoxTracklistAsComment->isChecked());
+}
+
 void DlgPrefRecord::saveUseCueFileAnnotation() {
     m_pConfig->set(ConfigKey(RECORDING_PREF_KEY, "cue_file_annotation_enabled"),
             ConfigValue(CheckBoxUseCueFileAnnotation->isChecked()));
@@ -502,5 +582,5 @@ void DlgPrefRecord::saveUseCueFileAnnotation() {
 
 void DlgPrefRecord::saveSplitSize() {
     m_pConfig->set(ConfigKey(RECORDING_PREF_KEY, "FileSize"),
-            ConfigValue(comboBoxSplitting->currentText()));
+            ConfigValue(comboBoxSplitting->currentData().toString()));
 }

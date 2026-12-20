@@ -11,6 +11,10 @@
 #include "skin/legacy/launchimage.h"
 #include "skin/legacy/legacyskin.h"
 #include "skin/legacy/legacyskinparser.h"
+#ifdef MIXXX_USE_QML
+#include "skin/qml/qmlskin.h"
+#endif
+#include "util/cmdlineargs.h"
 #include "util/debug.h"
 #include "util/timer.h"
 
@@ -20,6 +24,9 @@ namespace mixxx {
 namespace skin {
 
 using legacy::LegacySkin;
+#ifdef MIXXX_USE_QML
+using qml::QmlSkin;
+#endif
 
 SkinLoader::SkinLoader(UserSettingsPointer pConfig)
         : m_pConfig(pConfig),
@@ -33,7 +40,12 @@ SkinLoader::~SkinLoader() {
 }
 
 QList<SkinPointer> SkinLoader::getUserSkins() const {
-    return getSkinsFromDir(getUserSkinDir());
+    std::optional<QDir> userSkinsDir = getUserSkinDir();
+    if (userSkinsDir) {
+        return getSkinsFromDir(*userSkinsDir);
+    }
+
+    return {};
 }
 
 QList<SkinPointer> SkinLoader::getSystemSkins() const {
@@ -60,9 +72,9 @@ QList<SkinPointer> SkinLoader::getSkinsFromDir(const QDir& dir) const {
 QList<QDir> SkinLoader::getSkinSearchPaths() const {
     QList<QDir> searchPaths;
 
-    const auto userSkinDir = getUserSkinDir();
-    if (!userSkinDir.path().isEmpty()) {
-        searchPaths.append(userSkinDir);
+    const std::optional<QDir> userSkinDir = getUserSkinDir();
+    if (userSkinDir) {
+        searchPaths.append(*userSkinDir);
     }
 
     searchPaths.append(getSytemSkinDir());
@@ -70,12 +82,12 @@ QList<QDir> SkinLoader::getSkinSearchPaths() const {
     return searchPaths;
 }
 
-QDir SkinLoader::getUserSkinDir() const {
+std::optional<QDir> SkinLoader::getUserSkinDir() const {
     QDir userSkinsPath(m_pConfig->getSettingsPath());
     if (userSkinsPath.cd(kSkinsDirName)) {
         return userSkinsPath;
     }
-    return {};
+    return std::nullopt;
 }
 
 QDir SkinLoader::getSytemSkinDir() const {
@@ -104,6 +116,7 @@ SkinPointer SkinLoader::getSkin(const QString& skinName) const {
             }
         }
     }
+
     return nullptr;
 }
 
@@ -130,7 +143,13 @@ SkinPointer SkinLoader::getConfiguredSkin() const {
     if (pSkin && pSkin->isValid()) {
         return pSkin;
     }
-    qWarning() << "Failed to find configured skin" << configSkin;
+
+    if (isDeveloperOnlyQmlSkin(configSkin)) {
+        qDebug() << "Configured QML skin" << configSkin
+                 << "is unavailable outside developer mode";
+    } else {
+        qWarning() << "Failed to find configured skin" << configSkin;
+    }
 
     // Fallback to default skin as last resort
     const QString defaultSkinName = getDefaultSkinName();
@@ -238,7 +257,38 @@ SkinPointer SkinLoader::skinFromDirectory(const QDir& dir) const {
         return pSkin;
     }
 
+#ifdef MIXXX_USE_QML
+    // This getDeveloper() check is technically redundant because the callers
+    // (getSystemSkins, getSkin) already check it before scanning QML paths.
+    // Kept here for defense-in-depth in case future callers forget the guard.
+    if (CmdlineArgs::Instance().getDeveloper()) {
+        pSkin = qml::QmlSkin::fromDirectory(dir);
+        if (pSkin && pSkin->isValid()) {
+            return pSkin;
+        }
+    }
+#endif
+
     return nullptr;
+}
+
+bool SkinLoader::isDeveloperOnlyQmlSkin([[maybe_unused]] const QString& skinName) const {
+#ifdef MIXXX_USE_QML
+    if (CmdlineArgs::Instance().getDeveloper()) {
+        return false;
+    }
+    const QList<QDir> skinSearchPaths = getSkinSearchPaths();
+    for (QDir dir : skinSearchPaths) {
+        if (!dir.cd(skinName)) {
+            continue;
+        }
+        SkinPointer pSkin = QmlSkin::fromDirectory(dir);
+        if (pSkin && pSkin->isValid()) {
+            return true;
+        }
+    }
+#endif
+    return false;
 }
 
 void SkinLoader::setupSpinnyCoverControls() {

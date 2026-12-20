@@ -3,6 +3,7 @@
 #include <QHeaderView>
 #include <QInputDialog>
 #include <QMessageBox>
+#include <QSignalBlocker>
 
 // this is needed to define SHOUT_META_* macros used in version guard
 #include <shoutidjc/shout.h>
@@ -227,8 +228,8 @@ void DlgPrefBroadcast::slotApply() {
     QMap<QString, QString> mountpoints;
     const QList<BroadcastProfilePtr> broadcastProfiles = m_pSettingsModel->profiles();
     for (const auto& profile : broadcastProfiles) {
-        QString profileName = profile->getProfileName();
-        qWarning() << "--> slotApply()" << profileName;
+        const QString profileName = profile->getProfileName();
+        kLogger.debug() << "saving settings for profile" << profileName;
         if (!profile->validPassword()) {
             m_allProfilesValid = false;
             QMessageBox::warning(this,
@@ -245,9 +246,8 @@ void DlgPrefBroadcast::slotApply() {
             continue;
         }
 
-        QString profileMountpoint = profile->getMountpoint();
+        const QString profileMountpoint = profile->getMountpoint();
         bool profileEnabled = profile->getEnabled();
-
         for (auto it = mountpoints.constBegin(); it != mountpoints.constEnd(); ++it) {
             if (it.value() == profileMountpoint) {
                 QString profileNameWithSameMountpoint = it.key();
@@ -682,14 +682,13 @@ void DlgPrefBroadcast::btnDisconnectAllClicked() {
 }
 
 void DlgPrefBroadcast::onSectionResized() {
-    float width = (float)connectionList->width();
+    const QSignalBlocker signalBlocker(sender());
 
-    sender()->blockSignals(true);
+    float width = static_cast<float>(connectionList->width());
     connectionList->setColumnWidth(kColumnEnabled, 100);
     connectionList->setColumnWidth(kColumnName, static_cast<int>(width * 0.65));
     // The last column is automatically resized to fill
     // the remaining width, thanks to stretchLastSection set to true.
-    sender()->blockSignals(false);
 }
 
 bool DlgPrefBroadcast::okayToClose() const {

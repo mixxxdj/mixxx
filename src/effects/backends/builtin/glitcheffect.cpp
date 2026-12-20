@@ -72,10 +72,8 @@ void GlitchEffect::processChannel(
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
         const mixxx::EngineParameters& engineParameters,
-        const EffectEnableState enableState,
+        const EffectEnableState,
         const GroupFeatureState& groupFeatures) {
-    Q_UNUSED(enableState);
-
     // The minimum of the parameter is zero so the exact center of the knob is 1 beat.
     double period = m_pDelayParameter->value();
 
@@ -89,7 +87,7 @@ void GlitchEffect::processChannel(
             }
         }
         period = std::max(period, 1 / 8.0);
-        delay_seconds = static_cast<int>(period * groupFeatures.beat_length->seconds);
+        delay_seconds = period * groupFeatures.beat_length->seconds;
         min_delay = 1 / 8.0 * groupFeatures.beat_length->seconds;
     } else {
         delay_seconds = period;

@@ -1,7 +1,10 @@
 #include "dialog/dlgabout.h"
 
 #include <QDebug>
+#include <QDesktopServices>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QLocale>
 
 #include "defs_urls.h"
@@ -9,6 +12,20 @@
 #include "util/color/color.h"
 #include "util/desktophelper.h"
 #include "util/versionstore.h"
+
+namespace {
+
+QDir findLicensesDir() {
+    QDir dir(QCoreApplication::applicationDirPath());
+    if (dir.dirName() == QLatin1String("bin")) {
+        dir.cdUp();
+    }
+    const QString licenseDir = QString::fromUtf8(MIXXX_INSTALL_LICENSEDIR);
+    dir.cd(licenseDir);
+    return dir;
+}
+
+} // namespace
 
 DlgAbout::DlgAbout()
         : QDialog(nullptr),
@@ -26,12 +43,35 @@ DlgAbout::DlgAbout()
     platform_label->setText(VersionStore::platform());
     QLocale locale;
     date_label->setText(locale.toString(VersionStore::date().toLocalTime(), QLocale::LongFormat));
+    trademark_label->setText(
+            QString("<a style=\"color:%1;\" href=\"%2\"><small>%3</small></a>")
+                    .arg(Color::blendColors(palette().link().color(),
+                                 palette().text().color())
+                                    .name(),
+                            MIXXX_TRADEMARK_URL,
+                            tr("Mixxx is a registered trademark of Mixxx e.V.")));
 
-    QFile licenseFile(":/LICENSE");
+    QDir dir = findLicensesDir();
+    QFile licenseFile(dir.filePath(QStringLiteral("PACK_LICENSE")));
     if (!licenseFile.open(QIODevice::ReadOnly)) {
-        qWarning() << "LICENSE file not found";
+        const QString absPath = QDir::cleanPath(QFileInfo(licenseFile).absoluteFilePath());
+        const QString warning = tr("License file not found: %1 %2")
+                                        .arg(absPath, findLicensesDir().path());
+        qWarning() << warning;
+        licenseText->setPlainText(warning);
+        btnThirdPartyLicenses->hide();
     } else {
         licenseText->setPlainText(licenseFile.readAll());
+        if (QFileInfo::exists(QStringLiteral("/.flatpak-info"))) {
+            // we can open the licenses folder via the host file browser
+            // We have a hint in the PACK_LICENSE about it.
+            btnThirdPartyLicenses->hide();
+        } else {
+            dir.cd(QStringLiteral("licenses"));
+            connect(btnThirdPartyLicenses, &QPushButton::clicked, this, [dir]() {
+                mixxx::DesktopHelper::openUrl(QUrl::fromLocalFile(dir.absolutePath()));
+            });
+        }
     }
 
     QString s_devTeam =
@@ -47,7 +87,6 @@ DlgAbout::DlgAbout()
 
     QStringList thisReleaseDevelopers;
     thisReleaseDevelopers
-            << "RJ Skerry-Ryan"
             << "Owen Williams"
             << "Daniel Sch&uuml;rmann"
             << "S&eacute;bastien Blaisot"
@@ -66,53 +105,30 @@ DlgAbout::DlgAbout()
     // New Contributors are added at the end.
     QStringList recentContributors;
     recentContributors
-            << "Be"
             << "Uwe Klotz"
             << "D&aacute;vid Szak&aacute;llas"
             << "Christian"
-            << "Geraldo Nascimento"
-            << "Allen Wittenauer"
-            << "Raphael Bigal"
             << "Filok"
-            << "Tobias Oszlanyi (OsZ)"
-            << "Neil Naveen"
             << "David Chocholat&yacute;"
             << "Jakob Leifhelm"
             << "Jakub Kopa&nacute;ko"
-            << "Saksham Hans"
-            << "Robbert van der Helm"
-            << "Andrew Burns"
-            << "Michael Wigard"
             << "Alexandre Bique"
             << "Milkii Brewster"
             << "djantti"
             << "Eugene Erokhin"
-            << "Ben Duval"
             << "Nicolau Leal Werneck"
-            << "David Guglielmi"
-            << "Chris H. Meyer"
-            << "Mariano Ntrougkas"
             << "Daniel Fernandes"
             << "Gr&eacute;goire Locqueville"
             << "grizeldi"
             << "codingspiderfox"
             << "Ashnidh Khandelwal"
             << "Sergey"
-            << "Raphael Quast"
             << "Christophe Henry"
             << "Lukas Waslowski"
-            << "Marcin Cie&#x15B;lak" // &#x15B; = &sacute; in HTML 5.0
-            << "HorstBaerbel"
-            << "gqzomer"
-            << "Bacadam"
             << "Leon Eckardt"
             << "Th&eacute;odore Noel"
-            << "Aquassaut"
             << "Morgan Nunan"
             << "FrankwaP"
-            << "Markus Kohlhase"
-            << "Daniel Fernandes"
-            << "Frank Grimy"
             << "Al Hadebe"
             << "Emilien Colombier"
             << "DJ aK"
@@ -149,7 +165,77 @@ DlgAbout::DlgAbout()
             << "Owen Turnbull"
             << "Benjamin Paker"
             << "J&eacute;r&ocirc;me Froissart"
-            << "Harshit Singh Hada";
+            << "Harshit Singh Hada"
+            << "Andrej Lajovic"
+            << "Pri-yan-shu"
+            << "Graham Hall"
+            << "Ayush Sah"
+            << "fixxiefixx"
+            << "Greg-Orca"
+            << "Iron-Wolf"
+            << "Swarnadip Kar"
+            << "Kevin Zheng"
+            << "yen3k"
+            << "Pappmann"
+            << "Sriram Varun Kumar"
+            << "Ahmed Salah"
+            << "Dheeraj Arora"
+            << "Pranav Jadhav"
+            << "Laura Mora"
+            << "Aleph Mota"
+            << "Carl Hedgren"
+            << "vespadj"
+            << "Tom&aacute;&scaron; Ba&#382;ant"
+            << "Serveny"
+            << "Robert Hendrickx"
+            << "Rishabh Saini"
+            << "Daniel Kinahan"
+            << "Anuj Nayak"
+            << "Jeff Magill"
+            << "Michael Scherer"
+            << "Simon Tegelid"
+            << "Lorenzo Manacorda"
+            << "Chris Tallon"
+            << "ecker00"
+            << "David L Morris"
+            << "Joshua Noeske"
+            << "konstruktiv"
+            << "Ry Currier"
+            << "Sanjana S."
+            << "Felix Dietz"
+            << "presentformyfriends"
+            << "JCCoynel"
+            << "Sean Champ"
+            << "Abdelrahman Medhat Saber"
+            << "Aleksei Kubantsev"
+            << "Felicia Hummel"
+            << "Pranav Jadhav"
+            << "Spgamer0407"
+            << "marcelomar21"
+            << "Felix Schnabel"
+            << "Kyohei Okuno"
+            << "MelGrubb"
+            << "nomiapps"
+            << "sergioalexo"
+            << "Ram&oacute;n Arnau"
+            << "Kameron Markham"
+            << "Samarth Deshpande"
+            << "rishipadalwar"
+            << "v1vendi"
+            << "Wouter Doeland"
+            << "muskan-creates352"
+            << "0cwa"
+            << "Nicolas Predella"
+            << "JCCoynel"
+            << "Konstantin Smirnov"
+            << "Louis Grandvaux"
+            << "Shubham Shukla"
+            << "Jing Yu"
+            << "Bhavesh Chawla"
+            << "Tibor Mach"
+            << "Jivitesh Singhi"
+            << "Joris Peeters"
+            << "Ayushmaan Sharma";
 
     QStringList specialThanks;
     specialThanks
@@ -169,7 +255,8 @@ DlgAbout::DlgAbout()
             << "Pau Arum&iacute;"
             << "David Garcia"
             << "Seb Ruiz"
-            << "Joseph Mattiello";
+            << "Joseph Mattiello"
+            << "timklop";
 
     QStringList pastDevelopers;
     pastDevelopers
@@ -200,7 +287,9 @@ DlgAbout::DlgAbout()
             << "Marcos Cardinot"
             << "Nicu Badescu"
             << "Sean Pappalardo"
-            << "S. Brandt";
+            << "S. Brandt"
+            << "RJ Skerry-Ryan"
+            << "Be";
 
     QStringList pastContributors;
     pastContributors
@@ -436,7 +525,28 @@ DlgAbout::DlgAbout()
             << "Alice Psykose"
             << "Florian Goth"
             << "Chase Durand"
-            << "John Last";
+            << "John Last"
+            << "Geraldo Nascimento"
+            << "Allen Wittenauer"
+            << "Raphael Bigal"
+            << "Tobias Oszlanyi (OsZ)"
+            << "Neil Naveen"
+            << "Saksham Hans"
+            << "Robbert van der Helm"
+            << "Andrew Burns"
+            << "Michael Wigard"
+            << "Ben Duval"
+            << "David Guglielmi"
+            << "Chris H. Meyer"
+            << "Mariano Ntrougkas"
+            << "Raphael Quast"
+            << "Marcin Cie&#x15B;lak" // &#x15B; = &sacute; in HTML 5.0
+            << "HorstBaerbel"
+            << "gqzomer"
+            << "Bacadam"
+            << "Aquassaut"
+            << "Markus Kohlhase"
+            << "Frank Grimy";
 
     QString sectionTemplate = QString(
         "<p align=\"center\"><b>%1</b></p><p align=\"center\">%2</p>");
@@ -454,7 +564,7 @@ DlgAbout::DlgAbout()
     textBrowser->setHtml(sections.join(""));
 
     textWebsiteLink->setText(
-            QString("<a style=\"color:%1;\" href=\"%2\">%3</a>")
+            QStringLiteral("<a style=\"color:%1;\" href=\"%2\">%3</a>")
                     .arg(Color::blendColors(palette().link().color(),
                                  palette().text().color())
                                     .name(),

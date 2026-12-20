@@ -222,7 +222,10 @@ void DlgLibraryExport::browseExportDirectory() {
             m_pConfig->getValue(ConfigKey("[Library]", kLastDirConfigItemName),
                     QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
     const auto exportDirectory = QFileDialog::getExistingDirectory(
-            nullptr, tr("Export Library To"), lastExportDirectory);
+            nullptr,
+            tr("Export Library To"),
+            lastExportDirectory,
+            QFileDialog::ShowDirsOnly);
     if (exportDirectory.isEmpty()) {
         return;
     }
@@ -322,8 +325,7 @@ void DlgLibraryExport::checkExistingDatabase() {
                 0, QString::fromStdString(db.version_name()), QVariant{-1});
         m_pVersionCombo->setEnabled(false);
 
-    } catch (std::exception& e) {
-        Q_UNUSED(e);
+    } catch (std::exception&) {
         m_pExistingDatabaseLabel->setText(
                 tr("A database already exists in the chosen directory, "
                    "but there was a problem loading it. Export is not "

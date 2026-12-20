@@ -3,6 +3,8 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <QApplication>
+#include <QRegularExpression>
 #include <QUrl>
 
 #include "controllers/defs_controllers.h"
@@ -22,75 +24,57 @@
 #include "moc_controller_mapping_validation_test.cpp"
 #include "soundio/soundmanager.h"
 
+namespace {
+const QRegularExpression kNonWordPattern(QStringLiteral("[^\\w]+"));
+}
+
 FakeMidiControllerJSProxy::FakeMidiControllerJSProxy()
         : ControllerJSProxy(nullptr) {
 }
 
-void FakeMidiControllerJSProxy::send(const QList<int>& data, unsigned int length) {
-    Q_UNUSED(data);
-    Q_UNUSED(length);
+void FakeMidiControllerJSProxy::send(const QList<int>&, unsigned int) {
     qInfo() << "LINT: Prefer to use sendSysexMsg instead of the generic alias send!";
 }
 
-void FakeMidiControllerJSProxy::sendSysexMsg(const QList<int>& data, unsigned int length) {
-    Q_UNUSED(data);
-    Q_UNUSED(length);
+void FakeMidiControllerJSProxy::sendSysexMsg(const QList<int>&, unsigned int) {
 }
 
-void FakeMidiControllerJSProxy::sendShortMsg(unsigned char status,
-        unsigned char byte1,
-        unsigned char byte2) {
-    Q_UNUSED(status);
-    Q_UNUSED(byte1);
-    Q_UNUSED(byte2);
+void FakeMidiControllerJSProxy::sendShortMsg(unsigned char,
+        unsigned char,
+        unsigned char) {
 }
 
 FakeHidControllerJSProxy::FakeHidControllerJSProxy()
         : ControllerJSProxy(nullptr) {
 }
 
-void FakeHidControllerJSProxy::send(const QList<int>& data, unsigned int length) {
-    Q_UNUSED(data);
-    Q_UNUSED(length);
-
+void FakeHidControllerJSProxy::send(const QList<int>&, unsigned int) {
     qInfo() << "LINT: Prefer to use sendOutputReport instead of send!";
 }
 
-void FakeHidControllerJSProxy::send(const QList<int>& dataList,
-        unsigned int length,
-        quint8 reportID,
-        bool useNonSkippingFIFO) {
-    Q_UNUSED(dataList);
-    Q_UNUSED(length);
-    Q_UNUSED(reportID);
-    Q_UNUSED(useNonSkippingFIFO);
-
+void FakeHidControllerJSProxy::send(const QList<int>&,
+        unsigned int,
+        quint8,
+        bool) {
     qInfo() << "LINT: Prefer to use sendOutputReport instead of send!";
 }
 
-void FakeHidControllerJSProxy::sendOutputReport(quint8 reportID,
-        const QByteArray& dataArray,
-        bool resendUnchangedReport) {
-    Q_UNUSED(reportID);
-    Q_UNUSED(dataArray);
-    Q_UNUSED(resendUnchangedReport);
+void FakeHidControllerJSProxy::sendOutputReport(quint8,
+        const QByteArray&,
+        bool) {
 }
 
 QByteArray FakeHidControllerJSProxy::getInputReport(
-        quint8 reportID) {
-    Q_UNUSED(reportID);
+        quint8) {
     return QByteArray();
 }
 
 void FakeHidControllerJSProxy::sendFeatureReport(
-        quint8 reportID, const QByteArray& reportData) {
-    Q_UNUSED(reportID);
-    Q_UNUSED(reportData);
+        quint8, const QByteArray&) {
 }
 
 QByteArray FakeHidControllerJSProxy::getFeatureReport(
-        quint8 reportID) {
-    Q_UNUSED(reportID);
+        quint8) {
     return QByteArray();
 }
 
@@ -98,15 +82,13 @@ FakeBulkControllerJSProxy::FakeBulkControllerJSProxy()
         : ControllerJSProxy(nullptr) {
 }
 
-void FakeBulkControllerJSProxy::send(const QList<int>& data, unsigned int length) {
-    Q_UNUSED(data);
-    Q_UNUSED(length);
+void FakeBulkControllerJSProxy::send(const QList<int>&, unsigned int) {
 }
 
 FakeController::FakeController()
         : Controller("Test Controller"),
           m_bMidiMapping(false)
-#ifdef __HID
+#ifdef __HID__
           ,
           m_bHidMapping(false)
 #endif
@@ -121,18 +103,25 @@ FakeController::~FakeController() {
 bool FakeController::isMappable() const {
     if (m_bMidiMapping) {
         return m_pMidiMapping->isMappable();
-#ifdef __HID
-    } else if (m_bHidMapping) {
-        return m_pHidMapping->isMappable();
-#endif
     }
+#ifdef __HID__
+    else if (m_bHidMapping) {
+        return m_pHidMapping->isMappable();
+    }
+#endif
     return false;
 }
 
-void LegacyControllerMappingValidationTest::SetUp() {
-    m_mappingPath = getTestDir().filePath(QStringLiteral("../../res/controllers/"));
-    m_pEnumerator.reset(new MappingInfoEnumerator(QList<QString>{m_mappingPath.absolutePath()}));
+#ifdef MIXXX_USE_QML
+void deleteTrack(Track* pTrack) {
+    // Delete track objects directly in unit tests with
+    // no main event loop
+    delete pTrack;
+};
+#endif
 
+void MappingTestFixture::SetUp() {
+#ifdef MIXXX_USE_QML
     // This setup mirrors coreservices -- it would be nice if we could use coreservices instead
     // but it does a lot of local disk / settings setup.
     auto pChannelHandleFactory = std::make_shared<ChannelHandleFactory>();
@@ -164,7 +153,7 @@ void LegacyControllerMappingValidationTest::SetUp() {
             nullptr,
             m_pConfig,
             dbConnectionPooler(),
-            [](Track* pTrack) { delete pTrack; });
+            deleteTrack);
 
     m_pRecordingManager = std::make_shared<RecordingManager>(m_pConfig, m_pEngine.get());
     CoverArtCache::createInstance();
@@ -177,34 +166,34 @@ void LegacyControllerMappingValidationTest::SetUp() {
             m_pRecordingManager.get());
 
     m_pPlayerManager->bindToLibrary(m_pLibrary.get());
-#ifdef MIXXX_USE_QML
     mixxx::qml::QmlPlayerManagerProxy::registerPlayerManager(m_pPlayerManager);
-#endif
     ControllerScriptEngineBase::registerPlayerManager(m_pPlayerManager);
     ControllerScriptEngineBase::registerTrackCollectionManager(m_pTrackCollectionManager);
+#endif
 }
 
-void LegacyControllerMappingValidationTest::TearDown() {
+void MappingTestFixture::TearDown() {
+#ifdef MIXXX_USE_QML
+    // Clean up in reverse order of initialization
     PlayerInfo::destroy();
     CoverArtCache::destroy();
-#ifdef MIXXX_USE_QML
     mixxx::qml::QmlPlayerManagerProxy::registerPlayerManager(nullptr);
-#endif
     ControllerScriptEngineBase::registerPlayerManager(nullptr);
     ControllerScriptEngineBase::registerTrackCollectionManager(nullptr);
+#endif
 }
 
-bool LegacyControllerMappingValidationTest::testLoadMapping(const MappingInfo& mapping) {
+bool MappingTestFixture::testLoadMapping(const QString& mappingPath) {
     std::shared_ptr<LegacyControllerMapping> pMapping =
             LegacyControllerMappingFileHandler::loadMapping(
-                    QFileInfo(mapping.getPath()), m_mappingPath);
+                    QFileInfo(mappingPath), QDir(RESOURCE_FOLDER "/controllers"));
     if (!pMapping) {
         return false;
     }
 
     FakeController controller;
     controller.setMapping(pMapping);
-    bool result = controller.applyMapping(getTestDir().filePath(QStringLiteral("../../res")));
+    bool result = controller.applyMapping(getTestDir().filePath(RESOURCE_FOLDER));
     controller.stopEngine();
     return result;
 }
@@ -244,39 +233,42 @@ bool lintMappingInfo(const MappingInfo& mapping) {
     return result;
 }
 
-TEST_F(LegacyControllerMappingValidationTest, MidiMappingsValid) {
-    foreach (const MappingInfo& mapping,
-            m_pEnumerator->getMappingsByExtension(MIDI_MAPPING_EXTENSION)) {
-        qDebug() << "Validating " << mapping.getPath();
-        std::string errorDescription = "Error while validating " + mapping.getPath().toStdString();
-        EXPECT_TRUE(mapping.isValid()) << errorDescription;
-        EXPECT_TRUE(lintMappingInfo(mapping)) << errorDescription;
-        EXPECT_TRUE(testLoadMapping(mapping)) << errorDescription;
-    }
+std::string PrintMappingName(const ::testing::TestParamInfo<std::string>& info) {
+    auto name = QFileInfo(QString::fromStdString(info.param));
+    return name.fileName().replace(kNonWordPattern, "_").toStdString();
 }
 
-#ifdef __HID__
-TEST_F(LegacyControllerMappingValidationTest, HidMappingsValid) {
-    foreach (const MappingInfo& mapping,
-            m_pEnumerator->getMappingsByExtension(HID_MAPPING_EXTENSION)) {
-        qDebug() << "Validating" << mapping.getPath();
-        std::string errorDescription = "Error while validating " + mapping.getPath().toStdString();
-        EXPECT_TRUE(mapping.isValid()) << errorDescription;
-        EXPECT_TRUE(lintMappingInfo(mapping)) << errorDescription;
-        EXPECT_TRUE(testLoadMapping(mapping)) << errorDescription;
-    }
+TEST_P(MappingTestFixture, ValidateMappingXML) {
+    QFileInfo mappingPath = QFileInfo(QString::fromStdString(GetParam()));
+    qDebug() << "ValidateMappingXML" << mappingPath;
+
+    MappingInfo mapping(mappingPath);
+    EXPECT_TRUE(mapping.isValid()) << "Error while validating XML file " << GetParam();
+    EXPECT_TRUE(lintMappingInfo(mapping)) << "Error while validating XML file " << GetParam();
 }
-#endif
+
+TEST_P(MappingTestFixture, LoadMapping) {
+    QString mappingPath = QString::fromStdString(GetParam());
+    qDebug() << "LoadMapping" << mappingPath;
+
+    EXPECT_TRUE(testLoadMapping(mappingPath)) << "Error while loading " << GetParam();
+}
 
 #ifdef __BULK__
-TEST_F(LegacyControllerMappingValidationTest, BulkMappingsValid) {
-    foreach (const MappingInfo& mapping,
-            m_pEnumerator->getMappingsByExtension(BULK_MAPPING_EXTENSION)) {
-        qDebug() << "Validating" << mapping.getPath();
-        std::string errorDescription = "Error while validating " + mapping.getPath().toStdString();
-        EXPECT_TRUE(mapping.isValid()) << errorDescription;
-        EXPECT_TRUE(lintMappingInfo(mapping)) << errorDescription;
-        EXPECT_TRUE(testLoadMapping(mapping)) << errorDescription;
-    }
-}
+INSTANTIATE_TEST_SUITE_P(BulkMappings,
+        MappingTestFixture,
+        ::testing::Values(CONTROLLER_BULK_MAPPINGS),
+        PrintMappingName);
 #endif
+
+#ifdef __HID__
+INSTANTIATE_TEST_SUITE_P(HidMappings,
+        MappingTestFixture,
+        ::testing::Values(CONTROLLER_HID_MAPPINGS),
+        PrintMappingName);
+#endif
+
+INSTANTIATE_TEST_SUITE_P(MidiMappings,
+        MappingTestFixture,
+        ::testing::Values(CONTROLLER_MIDI_MAPPINGS),
+        PrintMappingName);

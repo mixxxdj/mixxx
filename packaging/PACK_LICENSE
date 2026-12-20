@@ -1,0 +1,23 @@
+MIXXX
+PACKAGE LICENSE AND THIRD-PARTY ATTRIBUTIONS
+============================================
+
+Copyright (c) 2001-2026 Mixxx Development Team and contributors.
+
+Individual authors are listed in the About box.
+
+This combined software package is distributed under the terms of the GNU General Public License, version 3 (see licenses/GPL-3). Repository copyright and licensing details are documented in licenses/debian_copyright (copied from packaging/debian/copyright).
+
+Supporting files can be found in the licenses/ folder next to this file (which can be opened via the application's About box):
+
+- licenses/GPL-3.txt
+  Full verbatim GNU General Public License v3.0
+
+- licenses/debian_copyright
+  Debian packaging copyright & license file from the Mixxx repository
+
+- licenses/LICENSE
+  The Mixxx upstream LICENSE with App Store exception
+
+- licenses/<port>_copyright
+  Individual third-party package copyright and license notices

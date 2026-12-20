@@ -63,8 +63,24 @@ void QuantizeControl::setFrameInfo(mixxx::audio::FramePos currentPosition,
     }
 }
 
+void QuantizeControl::notifySeek(mixxx::audio::FramePos position) {
+    lookupBeatPositions(position);
+    updateClosestBeat(position);
+}
+
 void QuantizeControl::playPosChanged(mixxx::audio::FramePos position) {
     DEBUG_ASSERT(position.isValid());
+    // kInitialPlayPosition is used during track loading to indicate
+    // that no valid playback position has been set yet.
+    // It may happen this is called before we have valid position, so
+    // skip processing to avoid passing an extreme value to the beat
+    // lookup functions.
+    // The correct position will be set once the track is fully loaded and
+    // the engine processes the initial seek (e.g. to the cue point).
+    if (position == kInitialPlayPosition) {
+        return;
+    }
+
     // We only need to update the prev or next if the current sample is
     // out of range of the existing beat positions or if we've been forced to
     // do so.
@@ -75,7 +91,7 @@ void QuantizeControl::playPosChanged(mixxx::audio::FramePos position) {
             mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pCONextBeat->get());
     if (!prevBeatPosition.isValid() || position < prevBeatPosition ||
-            !nextBeatPosition.isValid() || position > nextBeatPosition) {
+            !nextBeatPosition.isValid() || position >= nextBeatPosition) {
         lookupBeatPositions(position);
     }
     updateClosestBeat(position);

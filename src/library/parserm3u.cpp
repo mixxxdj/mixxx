@@ -81,11 +81,12 @@ QList<QString> ParserM3u::parseAllLocations(const QString& playlistFile) {
 
     const QStringList fileLines = fileContents.split(kUniveralEndOfLineRegEx);
     for (const QString& line : fileLines) {
-        if (line.startsWith(kM3uCommentPrefix)) {
-            // Skip lines with comments
+        const QString trimmedLine = line.trimmed();
+        if (trimmedLine.isEmpty() || trimmedLine.startsWith(kM3uCommentPrefix)) {
+            // Skip blank lines and comments
             continue;
         }
-        paths.append(line);
+        paths.append(trimmedLine);
     }
     return paths;
 }

@@ -102,6 +102,16 @@ class EffectSlot : public QObject {
     void hideParameter(EffectParameterPointer pParameter);
     void showParameter(EffectParameterPointer pParameter);
     void swapParameters(EffectParameterType type, int index1, int index2);
+    void swapParameters(EffectParameterType firstType,
+            int firstIndex,
+            EffectParameterType secondType,
+            int secondIndex);
+
+    void moveParameter(EffectParameterType type,
+            int index,
+            EffectParameterType targetType,
+            int targetIndex,
+            bool after);
 
     void addEffectParameterSlot(EffectParameterType parameterType);
     EffectParameterSlotBasePointer getEffectParameterSlot(
@@ -117,7 +127,7 @@ class EffectSlot : public QObject {
         return m_group;
     }
 
-    void initalizeInputChannel(ChannelHandle inputChannel);
+    void initializeInputChannel(ChannelHandle inputChannel);
 
     EffectManifestPointer getManifest() const;
 
@@ -133,11 +143,13 @@ class EffectSlot : public QObject {
     void slotLoadedEffectRequest(double value);
     void slotClear(double v);
     void slotEffectSelector(double v);
+    void slotPresetListVisibleChanged(bool visible);
     void slotEffectMetaParameter(double v, bool force = false);
 
   signals:
     void effectChanged();
     void parametersChanged();
+    void presetListShowRequest(bool show);
 
   private slots:
     void updateEngineState();
@@ -188,6 +200,7 @@ class EffectSlot : public QObject {
     std::unique_ptr<ControlEncoder> m_pControlEffectSelector;
     std::unique_ptr<ControlObject> m_pControlClear;
     std::unique_ptr<ControlPotmeter> m_pControlMetaParameter;
+    std::unique_ptr<ControlPushButton> m_pControlShowPresetList;
 
     SoftTakeover m_metaknobSoftTakeover;
 
