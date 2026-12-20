@@ -1,6 +1,9 @@
 #include "waveform/renderers/allshader/waveformrendermark.h"
 
 #include <QPainterPath>
+#include <algorithm>
+#include <cmath>
+#include <limits>
 
 #include "engine/engine.h"
 #include "moc_waveformrendermark.cpp"
@@ -56,10 +59,13 @@ class WaveformMarkNode : public rendergraph::GeometryNode {
             int labelBoxIdx,
             qreal devicePixelRatio) {
 #ifdef MIXXX_DEBUG_ASSERTIONS_ENABLED
-        const float epsilon = 1e-4f;
+        // x and yOffset were already rounded to a pixel by the caller, so
+        // rounding them again must not change them, apart from float rounding
+        // noise (especially with /fp:fast). The noise grows with the value.
+        const float epsilon = 2.f * std::numeric_limits<float>::epsilon();
         auto roundToPixel = createFunctionRoundToPixel(static_cast<float>(devicePixelRatio));
-        DEBUG_ASSERT(std::abs(x - roundToPixel(x)) < epsilon);
-        DEBUG_ASSERT(std::abs(yOffset - roundToPixel(yOffset)) < epsilon);
+        DEBUG_ASSERT(std::abs(x - roundToPixel(x)) <= epsilon * std::abs(x));
+        DEBUG_ASSERT(std::abs(yOffset - roundToPixel(yOffset)) <= epsilon * std::abs(yOffset));
 #endif
         const float logicalTextureWidth = m_textureWidth / static_cast<float>(devicePixelRatio);
         const float logicalTextureHeight = m_textureHeight / static_cast<float>(devicePixelRatio);
