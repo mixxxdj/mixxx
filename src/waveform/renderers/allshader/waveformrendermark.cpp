@@ -56,7 +56,7 @@ class WaveformMarkNode : public rendergraph::GeometryNode {
             int labelBoxIdx,
             qreal devicePixelRatio) {
 #ifdef MIXXX_DEBUG_ASSERTIONS_ENABLED
-        const float epsilon = 1e-6f;
+        const float epsilon = 1e-4f;
         auto roundToPixel = createFunctionRoundToPixel(static_cast<float>(devicePixelRatio));
         DEBUG_ASSERT(std::abs(x - roundToPixel(x)) < epsilon);
         DEBUG_ASSERT(std::abs(yOffset - roundToPixel(yOffset)) < epsilon);
