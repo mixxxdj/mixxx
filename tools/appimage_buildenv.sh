@@ -148,7 +148,16 @@ case "$1" in
                 echo "Please install CMake >= 4.2 (e.g. from https://cmake.org/download/)"
             fi
             echo "and re-source this script."
-            return 1
+            _mixxx_fail
+            return $?
+        fi
+
+        if command -v appstream-util >/dev/null 2>&1; then
+            echo "Error: Legacy 'appstream-util' is installed ($(command -v appstream-util))." >&2
+            echo "appimagetool will invoke it and fail on 4K screenshots (>3200x1800)." >&2
+            echo "Please remove it (e.g., 'sudo apt-get remove appstream-util') and try again." >&2
+            _mixxx_fail
+            return $?
         fi
 
         # System packages required for the build: build tools plus X11/Mesa/GL
@@ -305,7 +314,7 @@ case "$1" in
                 libxcb-xfixes0-dev \
                 libxcb-xkb-dev \
                 libxcb-xinput-dev \
-                || { echo "ERROR: Failed to install AppImage system packages"; return 1; }
+                || { echo "ERROR: Failed to install AppImage system packages"; _mixxx_fail; return $?; }
         else
             echo "WARNING: The AppImage buildenv system-dependency step currently only"
             echo "automates Debian- and RHEL-based (dnf) systems. Please install the"
