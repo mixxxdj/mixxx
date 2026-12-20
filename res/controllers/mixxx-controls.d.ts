@@ -88,6 +88,13 @@ declare namespace MixxxControls {
         | `[Microphone${number}]`
 
         /**
+         * The [Mixer Profile] group contains controls for the
+         * crossfader curve and the mixing equalizer crossover frequencies. These are
+         * set in Preferences –> Mixer.
+         */
+        | '[Mixer Profile]'
+
+        /**
          * [Playlist] controls allow navigating the sidebar and tracks table directly without considering the currently focused widget. This is helpful when another application’s window is focused.
          * This group is going to be deprecated at some point, with its controls added to [Library] above.
          */
@@ -183,6 +190,7 @@ declare namespace MixxxControls {
         '[Library]': LibraryControl;
         '[Main]': MainControl;
         '[Master]': MasterControl;
+        '[Mixer Profile]': MixerProfileControl;
         '[Playlist]': PlaylistControl;
         '[Recording]': RecordingControl;
         '[Sampler]': SamplerControl;
@@ -983,6 +991,20 @@ declare namespace MixxxControls {
          * @since New in version 2.0.0.
          */
         | 'beats_translate_match_alignment'
+
+        /**
+         * Move beatgrid by the given number of ticks, earlier for negative
+         * values and later for positive values. Each tick moves the beatgrid by a
+         * small amount, equivalent to one press of
+         * beats_translate_earlier
+         * or beats_translate_later.
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range relative value
+         * @feedback The beatgrid moves left or right by a small amount per tick.
+         * @since New in version 2.5.0.
+         */
+        | 'beats_translate_move'
 
         /**
          * Restores the beatgrid state before the last beatgrid adjustment done with the above beats_ controls.
@@ -2919,6 +2941,16 @@ declare namespace MixxxControls {
 
     type LibraryControl =
         /**
+         * Replace the entire Auto DJ Queue with the selected track(s).
+         *
+         * @groups [Library]
+         * @range Binary
+         * @feedback Auto DJ playlist is replaced
+         * @since New in version 2.0.0.
+         */
+        | 'AutoDjAddReplace'
+
+        /**
          * Clear the search.
          *
          * @groups [Library]
@@ -3553,6 +3585,78 @@ declare namespace MixxxControls {
          */
         | 'talkoverDucking';
 
+    type MixerProfileControl =
+        /**
+         * Crossover frequency (in Hz) between the mid and high bands of the mixing
+         * equalizer. Set in
+         * Preferences –> Mixer via the High/Low Shelf EQ
+         * slider.
+         *
+         * @groups [Mixer Profile]
+         * @range frequency in Hz
+         * @feedback EQ crossover in preferences
+         * @since New in version 2.0.0.
+         */
+        | 'HiEQFrequency'
+
+        /**
+         * Crossover frequency (in Hz) between the low and mid bands of the mixing
+         * equalizer. Set in
+         * Preferences –> Mixer via the High/Low Shelf EQ
+         * slider.
+         *
+         * @groups [Mixer Profile]
+         * @range frequency in Hz
+         * @feedback EQ crossover in preferences
+         * @since New in version 2.0.0.
+         */
+        | 'LoEQFrequency'
+
+        /**
+         * Internal calibration parameter for the constant power crossfader curve,
+         * derived from xFaderCurve. Not
+         * stored in the configuration and not exposed in the preferences dialog.
+         *
+         * @groups [Mixer Profile]
+         * @range 0.3 .. 1
+         * @feedback None
+         * @since New in version 1.11.0.
+         */
+        | 'xFaderCalibration'
+
+        /**
+         * Adjust the steepness of the crossfader curve when using constant power
+         * mode. Higher values produce a sharper cut.
+         *
+         * @groups [Mixer Profile]
+         * @range 0.6 .. 1000
+         * @feedback Crossfader curve graph in preferences
+         * @since New in version 1.11.0.
+         */
+        | 'xFaderCurve'
+
+        /**
+         * Select the crossfader mode. A value of 0 selects additive blending, 1
+         * selects constant power blending.
+         *
+         * @groups [Mixer Profile]
+         * @range 0 .. 1
+         * @feedback Crossfader curve graph in preferences
+         * @since New in version 1.11.0.
+         */
+        | 'xFaderMode'
+
+        /**
+         * Reverse the crossfader assignment so that decks assigned to the left side
+         * are controlled by the right half of the crossfader travel and vice versa.
+         *
+         * @groups [Mixer Profile]
+         * @range binary
+         * @feedback Crossfader direction is reversed
+         * @since New in version 1.11.0.
+         */
+        | 'xFaderReverse';
+
     type PlaylistControl =
         /**
          * Performs the same action action like [Library],GoToItem does when the tracks table has focus
@@ -3690,6 +3794,26 @@ declare namespace MixxxControls {
 
     type SkinControl =
         /**
+         * Toggle between showing 2 and 4 effect units in the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Effect units are shown/hidden.
+         * @since New in version 2.4.0.
+         */
+        | 'show_4effectunits'
+
+        /**
+         * Toggle the display of cover art in the deck sections of the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Cover art in the decks is shown/hidden.
+         * @since New in version 2.4.0.
+         */
+        | 'show_coverart'
+
+        /**
          * Toggle the display of the effect rack in the user interface.
          *
          * @groups [Skin]
@@ -3720,6 +3844,36 @@ declare namespace MixxxControls {
         | 'show_maximized_library'
 
         /**
+         * Toggle the microphone and auxiliary section in the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Microphone and auxiliary section is shown/hidden.
+         * @since New in version 2.4.0: Replaces the deprecated [Microphone],show_microphone control.
+         */
+        | 'show_microphones'
+
+        /**
+         * Toggle the mixer section in the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Mixer section is shown/hidden.
+         * @since New in version 2.4.0.
+         */
+        | 'show_mixer'
+
+        /**
+         * Toggle the preview deck in the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Preview deck is shown/hidden.
+         * @since New in version 2.4.0: Replaces the deprecated [PreviewDeck],show_previewdeck control.
+         */
+        | 'show_preview_decks'
+
+        /**
          * Toggle the display of sampler banks in the user interface.
          *
          * @groups [Skin]
@@ -3728,6 +3882,26 @@ declare namespace MixxxControls {
          * @since New in version 2.4.0: Replaces the deprecated [Samplers],show_samplers control.
          */
         | 'show_samplers'
+
+        /**
+         * Toggle the skin settings panel in the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Skin settings panel is shown/hidden.
+         * @since New in version 2.4.0.
+         */
+        | 'show_settings'
+
+        /**
+         * Toggle the spinning vinyl widgets in the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Spinning vinyl widgets are shown/hidden.
+         * @since New in version 2.4.0.
+         */
+        | 'show_spinnies'
 
         /**
          * Toggle the STEM control section.
@@ -4105,15 +4279,6 @@ declare namespace MixxxControls {
             'num_effectunits';
 
         type ReadOnlyEffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIStemJControl =
-            /**
-             * Whether an EffectChain is loaded into the EffectUnit
-             *
-             * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]], [QuickEffectRack1_[ChannelI_StemJ]]
-             * @range binary
-             * @readonly
-             */
-            | 'loaded'
-
             /**
              * The number of effect chain presets available in this EffectUnit, including the
              * empty/passthrough preset “---”.
@@ -4805,6 +4970,16 @@ declare namespace MixxxControls {
              */
             | `VuMeter${number}`;
 
+        type DeprecatedMicrophoneControl =
+            /**
+             * Toggle the microphone section in skins.
+             *
+             * @groups [Microphone]
+             * @range binary
+             * @deprecated since  version 2.4.0: Use [Skin],show_microphones instead.
+             */
+            'show_microphone';
+
         type DeprecatedMicrophoneNControl =
             /**
              * (No description)
@@ -4814,6 +4989,16 @@ declare namespace MixxxControls {
              * @deprecated since  version 1.10.0: The control is not processed in the Mixer, which is also why there are no orientation controls for Microphones in the GUI.
              */
             'orientation' | DeprecatedAuxiliaryNMicrophoneNControl;
+
+        type DeprecatedPreviewDeckControl =
+            /**
+             * Toggle the preview deck in skins.
+             *
+             * @groups [PreviewDeck]
+             * @range binary
+             * @deprecated since  version 2.4.0: Use [Skin],show_preview_decks instead.
+             */
+            'show_previewdeck';
 
         type DeprecatedSamplersControl =
             /**
