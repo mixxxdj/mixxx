@@ -492,7 +492,7 @@ QMap<uint32_t, QStringList> parseMyTags(const QString& extDbPath) {
                     tableType != rekordbox_pdb_t::PAGE_TYPE_EXT_TAG_TRACKS) {
                 continue;
             }
-            const uint16_t lastIndex = table->last_page()->index();
+            const uint32_t lastIndex = table->last_page()->index();
             rekordbox_pdb_t::page_ref_t* currentRef = table->first_page();
             while (true) {
                 rekordbox_pdb_t::page_t* page = currentRef->body();
