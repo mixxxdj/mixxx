@@ -1,6 +1,6 @@
 # Changelog
 
-## [2.6.0](https://github.com/mixxxdj/mixxx/milestone/44) (Unreleased)
+## [2.6.0](https://github.com/mixxxdj/mixxx/milestone/44) (2026-12-21)
 
 ### STEM File Support
 
