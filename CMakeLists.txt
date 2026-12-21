@@ -2848,8 +2848,12 @@ if(UNIX AND NOT APPLE)
   if(INSTALL_USER_UDEV_RULES)
     set(MIXXX_UDEVDIR "${MIXXX_INSTALL_DATADIR}/udev")
     if(
-      CMAKE_INSTALL_PREFIX STREQUAL "/usr"
-      OR CMAKE_INSTALL_PREFIX STREQUAL "/"
+      NOT MIXXX_APPIMAGE
+      AND
+        (
+          CMAKE_INSTALL_PREFIX STREQUAL "/usr"
+          OR CMAKE_INSTALL_PREFIX STREQUAL "/"
+        )
     )
       # /usr and / install prefixes at treated by cmake GNUInstallDirs as
       # synonym for "system location". In this case we can look up the correct udevdir
