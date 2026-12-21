@@ -148,6 +148,12 @@ PioneerDDJ1000.unitNote = {
     // 0x7F after the jog-display unlock takes the jog screens off the Pioneer
     // logo into the deck view (rekordbox sends it at start-up).
     deckView: 0x40,
+    // rekordbox sends 0x7F here each time PAD FX 1 pad 4 or 8 (the right-hand
+    // pad of each row, both pages) is pressed: 0x2A for the pads, 0x2B for
+    // SHIFT + pad (captured, rekordbox 7.2.19, deck 1). The unit answers with
+    // a light effect; what exactly is still to be checked by eye.
+    padFxFlash: 0x2A,
+    padFxFlashShift: 0x2B,
 };
 
 PioneerDDJ1000.beatFxNote = {
@@ -2823,8 +2829,14 @@ PioneerDDJ1000.pad = function(_channel, control, value, status) {
 PioneerDDJ1000.padActions = {
     [PioneerDDJ1000.mode.hotCue]: (deck, page, pad, value, shifted) =>
         PioneerDDJ1000.padHotCue(deck, pad + 1 + (page - 1) * 8, value, shifted),
-    [PioneerDDJ1000.mode.padFx1]: (deck, page, pad, value) =>
-        PioneerDDJ1000.padEffect(deck, PioneerDDJ1000.padFx[PioneerDDJ1000.mode.padFx1][page - 1][pad], value),
+    [PioneerDDJ1000.mode.padFx1]: (deck, page, pad, value, shifted) => {
+        PioneerDDJ1000.padEffect(deck, PioneerDDJ1000.padFx[PioneerDDJ1000.mode.padFx1][page - 1][pad], value);
+        // The right-hand pad of each row also sets off the unit's light effect.
+        if (value > 0 && (pad === 3 || pad === 7)) {
+            const note = shifted ? PioneerDDJ1000.unitNote.padFxFlashShift : PioneerDDJ1000.unitNote.padFxFlash;
+            PioneerDDJ1000.send(PioneerDDJ1000.midiStatus.unit, note, 0x7F, true);
+        }
+    },
     [PioneerDDJ1000.mode.padFx2]: (deck, page, pad, value) =>
         PioneerDDJ1000.padEffect(deck, PioneerDDJ1000.padFx[PioneerDDJ1000.mode.padFx2][page - 1][pad], value),
     [PioneerDDJ1000.mode.beatJump]: (deck, page, pad, value) =>
@@ -3252,9 +3264,10 @@ PioneerDDJ1000.beatJumpColor = function(deck, pad) {
     return PioneerDDJ1000.beatJumpPadColors[held ? "held" : "idle"][pad >> 1];
 };
 
-// Sampler pads without a track colour: RGB 252, 0, 216, as the nearest pad
-// colour (step 56, between magenta 57 and pink 53).
-PioneerDDJ1000.samplerDefaultColor = DDJ1000Jog.padColorFor(0xFC00D8);
+// Sampler pads as rekordbox lights them (captured, rekordbox 7.2.19): an empty
+// slot 63, a loaded one 109 (the dim form of 45), and 45 while the sample is
+// pressed or playing. The sample's own track colour is not used.
+PioneerDDJ1000.samplerPadColors = {empty: 63, loaded: 109, playing: 45};
 
 PioneerDDJ1000.samplerColor = function(deck, pad) {
     const c = PioneerDDJ1000.color;
@@ -3263,19 +3276,12 @@ PioneerDDJ1000.samplerColor = function(deck, pad) {
         return c.off;
     }
     const sampler = `[Sampler${number}]`;
+    const colours = PioneerDDJ1000.samplerPadColors;
     if (!engine.getValue(sampler, "track_loaded")) {
-        return c.off;
+        return colours.empty;
     }
-    // The sample's track colour (set in Mixxx's library or on the sampler),
-    // or the default pink-magenta when it has none. Dim (the unit's half
-    // brightness) at rest, bright while the sample plays.
-    // Black (0) counts as none: tracks often come into the library with it
-    // (imported metadata), and a pad cannot show it.
-    const rgb = engine.getValue(sampler, "track_color");
-    const colour = rgb > 0 ? DDJ1000Jog.padColorFor(rgb) : PioneerDDJ1000.samplerDefaultColor;
-    // 64-127 are the dim forms of 0-63 (white 127 is dim 63).
-    const bright = colour >= 64 ? colour - 64 : colour;
-    return engine.getValue(sampler, "play") ? bright : PioneerDDJ1000.dim(bright);
+    const pressed = PioneerDDJ1000.isPressed(deck, PioneerDDJ1000.mode.sampler, pad);
+    return pressed || engine.getValue(sampler, "play") ? colours.playing : colours.loaded;
 };
 
 // KEYBOARD and KEY SHIFT: the current key shift is white, no shift yellow.
