@@ -1,5 +1,4 @@
-#ifndef REKORDBOX_PDB_H_
-#define REKORDBOX_PDB_H_
+#pragma once
 
 // This is a generated file! Please edit source .ksy file and use kaitai-struct-compiler to rebuild
 
@@ -7,6 +6,7 @@ class rekordbox_pdb_t;
 
 #include "kaitai/kaitaistruct.h"
 #include <stdint.h>
+#include <memory>
 #include <set>
 #include <vector>
 
@@ -21,18 +21,18 @@ class rekordbox_pdb_t;
  * the Pioneer Professional DJ ecosystem, because it is the format that
  * their rekordbox software uses to write USB and SD media which can be
  * mounted in DJ controllers and used to play and mix music.
- *
+ * 
  * It has been reverse-engineered to facilitate sophisticated
  * integrations with light and laser shows, videos, and other musical
  * instruments, by supporting deep knowledge of what is playing and
  * what is coming next through monitoring the network communications of
  * the players.
- *
+ * 
  * The file is divided into fixed-size blocks. The first block has a
  * header that establishes the block size, and lists the tables
  * available in the database, identifying their types and the index of
  * the first of the series of linked pages that make up that table.
- *
+ * 
  * Each table is made up of a series of rows which may be spread across
  * any number of pages. The pages start with a header describing the
  * page and linking to the next page. The rest of the page is used as a
@@ -40,14 +40,14 @@ class rekordbox_pdb_t;
  * structure that builds backwards from the end of the page. Each row
  * of a given type has a fixed size structure which links to any
  * variable-sized strings by their offsets within the page.
- *
+ * 
  * As changes are made to the table, some records may become unused,
  * and there may be gaps within the heap that are too small to be used
  * by other data. There is a bit map in the row index that identifies
  * which rows are actually present. Rows that are not present must be
  * ignored: they do not contain valid (or even necessarily well-formed)
  * data.
- *
+ * 
  * The majority of the work in reverse-engineering this format was
  * performed by @henrybetts and @flesniak, for which I am hugely
  * grateful. @GreyCat helped me learn the intricacies (and best
@@ -78,6 +78,8 @@ public:
     class row_group_t;
     class row_ref_t;
     class table_t;
+    class tag_row_t;
+    class tag_track_row_t;
     class track_row_t;
 
     enum page_type_t {
@@ -106,11 +108,28 @@ public:
 
 private:
     static const std::set<page_type_t> _values_page_type_t;
-    static std::set<page_type_t> _build_values_page_type_t();
 
 public:
 
-    rekordbox_pdb_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+    enum page_type_ext_t {
+        PAGE_TYPE_EXT_UNKNOWN_0 = 0,
+        PAGE_TYPE_EXT_UNKNOWN_1 = 1,
+        PAGE_TYPE_EXT_UNKNOWN_2 = 2,
+        PAGE_TYPE_EXT_TAGS = 3,
+        PAGE_TYPE_EXT_TAG_TRACKS = 4,
+        PAGE_TYPE_EXT_UNKNOWN_5 = 5,
+        PAGE_TYPE_EXT_UNKNOWN_6 = 6,
+        PAGE_TYPE_EXT_UNKNOWN_7 = 7,
+        PAGE_TYPE_EXT_UNKNOWN_8 = 8
+    };
+    static bool _is_defined_page_type_ext_t(page_type_ext_t v);
+
+private:
+    static const std::set<page_type_ext_t> _values_page_type_ext_t;
+
+public:
+
+    rekordbox_pdb_t(bool p_is_ext, kaitai::kstream* p__io, kaitai::kstruct* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
 private:
     void _read();
@@ -127,7 +146,7 @@ public:
 
     public:
 
-        album_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        album_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -138,7 +157,7 @@ public:
 
     private:
         bool f_name;
-        device_sql_string_t* m_name;
+        std::unique_ptr<device_sql_string_t> m_name;
 
     public:
 
@@ -148,23 +167,43 @@ public:
         device_sql_string_t* name();
 
     private:
-        uint16_t m__unnamed0;
+        bool f_ofs_name_far;
+        uint16_t m_ofs_name_far;
+        bool n_ofs_name_far;
+
+    public:
+        bool _is_null_ofs_name_far() { ofs_name_far(); return n_ofs_name_far; };
+
+    private:
+
+    public:
+
+        /**
+         * For names that might be further than 0xff bytes from the
+         * start of this row, this holds a two-byte offset, and is
+         * signalled by the subtype value.
+         */
+        uint16_t ofs_name_far();
+
+    private:
+        uint16_t m_subtype;
         uint16_t m_index_shift;
         uint32_t m__unnamed2;
         uint32_t m_artist_id;
         uint32_t m_id;
         uint32_t m__unnamed5;
         uint8_t m__unnamed6;
-        uint8_t m_ofs_name;
+        uint8_t m_ofs_name_near;
         rekordbox_pdb_t* m__root;
         rekordbox_pdb_t::row_ref_t* m__parent;
 
     public:
 
         /**
-         * Some kind of magic word? Usually 0x80, 0x00.
+         * Usually 0x80, but 0x84 means we have a long name offset
+         * embedded in the row.
          */
-        uint16_t _unnamed0() const { return m__unnamed0; }
+        uint16_t subtype() const { return m_subtype; }
 
         /**
          * TODO name from @flesniak, but what does it mean?
@@ -191,9 +230,9 @@ public:
 
         /**
          * The location of the variable-length name string, relative to
-         * the start of this row.
+         * the start of this row, unless subtype is 0x84.
          */
-        uint8_t ofs_name() const { return m_ofs_name; }
+        uint8_t ofs_name_near() const { return m_ofs_name_near; }
         rekordbox_pdb_t* _root() const { return m__root; }
         rekordbox_pdb_t::row_ref_t* _parent() const { return m__parent; }
     };
@@ -206,7 +245,7 @@ public:
 
     public:
 
-        artist_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        artist_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -217,7 +256,7 @@ public:
 
     private:
         bool f_name;
-        device_sql_string_t* m_name;
+        std::unique_ptr<device_sql_string_t> m_name;
 
     public:
 
@@ -296,7 +335,7 @@ public:
 
     public:
 
-        artwork_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        artwork_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -307,7 +346,7 @@ public:
 
     private:
         uint32_t m_id;
-        device_sql_string_t* m_path;
+        std::unique_ptr<device_sql_string_t> m_path;
         rekordbox_pdb_t* m__root;
         rekordbox_pdb_t::row_ref_t* m__parent;
 
@@ -323,7 +362,7 @@ public:
          * The variable-length file path string at which the art file
          * can be found.
          */
-        device_sql_string_t* path() const { return m_path; }
+        device_sql_string_t* path() const { return m_path.get(); }
         rekordbox_pdb_t* _root() const { return m__root; }
         rekordbox_pdb_t::row_ref_t* _parent() const { return m__parent; }
     };
@@ -336,7 +375,7 @@ public:
 
     public:
 
-        color_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        color_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -349,7 +388,7 @@ public:
         std::string m__unnamed0;
         uint16_t m_id;
         uint8_t m__unnamed2;
-        device_sql_string_t* m_name;
+        std::unique_ptr<device_sql_string_t> m_name;
         rekordbox_pdb_t* m__root;
         rekordbox_pdb_t::row_ref_t* m__parent;
 
@@ -366,7 +405,7 @@ public:
         /**
          * The variable-length string naming the color.
          */
-        device_sql_string_t* name() const { return m_name; }
+        device_sql_string_t* name() const { return m_name.get(); }
         rekordbox_pdb_t* _root() const { return m__root; }
         rekordbox_pdb_t::row_ref_t* _parent() const { return m__parent; }
     };
@@ -379,7 +418,7 @@ public:
 
     public:
 
-        device_sql_long_ascii_t(kaitai::kstream* p__io, rekordbox_pdb_t::device_sql_string_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        device_sql_long_ascii_t(kaitai::kstream* p__io, rekordbox_pdb_t::device_sql_string_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -419,7 +458,7 @@ public:
 
     public:
 
-        device_sql_long_utf16le_t(kaitai::kstream* p__io, rekordbox_pdb_t::device_sql_string_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        device_sql_long_utf16le_t(kaitai::kstream* p__io, rekordbox_pdb_t::device_sql_string_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -459,7 +498,7 @@ public:
 
     public:
 
-        device_sql_short_ascii_t(uint8_t p_length_and_kind, kaitai::kstream* p__io, rekordbox_pdb_t::device_sql_string_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        device_sql_short_ascii_t(uint8_t p_length_and_kind, kaitai::kstream* p__io, rekordbox_pdb_t::device_sql_string_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -510,7 +549,7 @@ public:
 
     public:
 
-        device_sql_string_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        device_sql_string_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -521,7 +560,7 @@ public:
 
     private:
         uint8_t m_length_and_kind;
-        kaitai::kstruct* m_body;
+        std::unique_ptr<kaitai::kstruct> m_body;
         rekordbox_pdb_t* m__root;
         kaitai::kstruct* m__parent;
 
@@ -533,7 +572,7 @@ public:
          * follow.
          */
         uint8_t length_and_kind() const { return m_length_and_kind; }
-        kaitai::kstruct* body() const { return m_body; }
+        kaitai::kstruct* body() const { return m_body.get(); }
         rekordbox_pdb_t* _root() const { return m__root; }
         kaitai::kstruct* _parent() const { return m__parent; }
     };
@@ -546,7 +585,7 @@ public:
 
     public:
 
-        genre_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        genre_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -557,7 +596,7 @@ public:
 
     private:
         uint32_t m_id;
-        device_sql_string_t* m_name;
+        std::unique_ptr<device_sql_string_t> m_name;
         rekordbox_pdb_t* m__root;
         rekordbox_pdb_t::row_ref_t* m__parent;
 
@@ -572,7 +611,7 @@ public:
         /**
          * The variable-length string naming the genre.
          */
-        device_sql_string_t* name() const { return m_name; }
+        device_sql_string_t* name() const { return m_name.get(); }
         rekordbox_pdb_t* _root() const { return m__root; }
         rekordbox_pdb_t::row_ref_t* _parent() const { return m__parent; }
     };
@@ -585,7 +624,7 @@ public:
 
     public:
 
-        history_entry_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        history_entry_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -630,7 +669,7 @@ public:
 
     public:
 
-        history_playlist_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        history_playlist_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -641,7 +680,7 @@ public:
 
     private:
         uint32_t m_id;
-        device_sql_string_t* m_name;
+        std::unique_ptr<device_sql_string_t> m_name;
         rekordbox_pdb_t* m__root;
         rekordbox_pdb_t::row_ref_t* m__parent;
 
@@ -656,7 +695,7 @@ public:
         /**
          * The variable-length string naming the playlist.
          */
-        device_sql_string_t* name() const { return m_name; }
+        device_sql_string_t* name() const { return m_name.get(); }
         rekordbox_pdb_t* _root() const { return m__root; }
         rekordbox_pdb_t::row_ref_t* _parent() const { return m__parent; }
     };
@@ -669,7 +708,7 @@ public:
 
     public:
 
-        key_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        key_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -681,7 +720,7 @@ public:
     private:
         uint32_t m_id;
         uint32_t m_id2;
-        device_sql_string_t* m_name;
+        std::unique_ptr<device_sql_string_t> m_name;
         rekordbox_pdb_t* m__root;
         rekordbox_pdb_t::row_ref_t* m__parent;
 
@@ -701,7 +740,7 @@ public:
         /**
          * The variable-length string naming the key.
          */
-        device_sql_string_t* name() const { return m_name; }
+        device_sql_string_t* name() const { return m_name.get(); }
         rekordbox_pdb_t* _root() const { return m__root; }
         rekordbox_pdb_t::row_ref_t* _parent() const { return m__parent; }
     };
@@ -714,7 +753,7 @@ public:
 
     public:
 
-        label_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        label_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -725,7 +764,7 @@ public:
 
     private:
         uint32_t m_id;
-        device_sql_string_t* m_name;
+        std::unique_ptr<device_sql_string_t> m_name;
         rekordbox_pdb_t* m__root;
         rekordbox_pdb_t::row_ref_t* m__parent;
 
@@ -740,7 +779,7 @@ public:
         /**
          * The variable-length string naming the label.
          */
-        device_sql_string_t* name() const { return m_name; }
+        device_sql_string_t* name() const { return m_name.get(); }
         rekordbox_pdb_t* _root() const { return m__root; }
         rekordbox_pdb_t::row_ref_t* _parent() const { return m__parent; }
     };
@@ -757,7 +796,7 @@ public:
 
     public:
 
-        page_t(kaitai::kstream* p__io, rekordbox_pdb_t::page_ref_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        page_t(kaitai::kstream* p__io, rekordbox_pdb_t::page_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -788,14 +827,14 @@ public:
 
         /**
          * The number of row groups that are present in the index. Each
-         * group can hold up to sixteen rows. All but the final one
-         * will hold sixteen rows.
+         * group can hold up to sixteen rows, but `row_present_flags`
+         * must be consulted to determine whether each is valid.
          */
         int32_t num_row_groups();
 
     private:
         bool f_row_groups;
-        std::vector<row_group_t*>* m_row_groups;
+        std::unique_ptr<std::vector<std::unique_ptr<row_group_t>>> m_row_groups;
         bool n_row_groups;
 
     public:
@@ -810,24 +849,37 @@ public:
          * can hold up to sixteen rows. Non-data pages do not have
          * actual rows, and attempting to parse them can crash.
          */
-        std::vector<row_group_t*>* row_groups();
+        std::vector<std::unique_ptr<row_group_t>>* row_groups();
 
     private:
         std::string m_gap;
         uint32_t m_page_index;
         page_type_t m_type;
-        page_ref_t* m_next_page;
-        uint32_t m__unnamed4;
-        std::string m__unnamed5;
+        bool n_type;
+
+    public:
+        bool _is_null_type() { type(); return n_type; };
+
+    private:
+        page_type_ext_t m_type_ext;
+        bool n_type_ext;
+
+    public:
+        bool _is_null_type_ext() { type_ext(); return n_type_ext; };
+
+    private:
+        std::unique_ptr<page_ref_t> m_next_page;
+        uint32_t m_sequence;
+        std::string m__unnamed6;
+        uint64_t m_num_row_offsets;
         uint64_t m_num_rows;
-        uint64_t m_num_rows_valid;
         uint8_t m_page_flags;
         uint16_t m_free_size;
         uint16_t m_used_size;
-        uint16_t m__unnamed11;
-        uint16_t m_unknown_not_num_rows_large;
-        uint16_t m__unnamed13;
+        uint16_t m_transaction_row_count;
+        uint16_t m_transaction_row_index;
         uint16_t m__unnamed14;
+        uint16_t m__unnamed15;
         std::string m_heap;
         bool n_heap;
 
@@ -858,18 +910,35 @@ public:
         page_type_t type() const { return m_type; }
 
         /**
+         * Identifies the type of information stored in the rows of this page in an exportExt.pdb file.
+         */
+        page_type_ext_t type_ext() const { return m_type_ext; }
+
+        /**
          * Index of the next page containing this type of rows. Points past
          * the end of the file if there are no more.
          */
-        page_ref_t* next_page() const { return m_next_page; }
+        page_ref_t* next_page() const { return m_next_page.get(); }
 
         /**
-         * @flesniak said: "sequence number (0->1: 8->13, 1->2: 22, 2->3: 27)"
+         * Sequence number updated to the value of sequence from the database
+         * header when this page is edited. The value is copied before the
+         * value of sequence in the database header is incremented, i.e.
+         * the one in the database header is the "next" page sequence number.
          */
-        uint32_t _unnamed4() const { return m__unnamed4; }
-        std::string _unnamed5() const { return m__unnamed5; }
+        uint32_t sequence() const { return m_sequence; }
+        std::string _unnamed6() const { return m__unnamed6; }
+
+        /**
+         * Seems to hold the number of row offsets that have ever been
+         * allocated, including those that are no longer valid.
+         */
+        uint64_t num_row_offsets() const { return m_num_row_offsets; }
+
+        /**
+         * The number of valid rows currently present in the page.
+         */
         uint64_t num_rows() const { return m_num_rows; }
-        uint64_t num_rows_valid() const { return m_num_rows_valid; }
 
         /**
          * @flesniak said: "strange pages: 0x44, 0x64; otherwise seen: 0x24, 0x34"
@@ -888,32 +957,27 @@ public:
         uint16_t used_size() const { return m_used_size; }
 
         /**
-         * @flesniak said: "(0->1: 2)"
+         * The number of rows touched in the last transaction on this page,
+         * or 0x1fff if the last transaction failed.
          */
-        uint16_t _unnamed11() const { return m__unnamed11; }
+        uint16_t transaction_row_count() const { return m_transaction_row_count; }
 
         /**
-         * Holds the value used for `num_rows` (as described above)
-         * when that is too large to fit into `num_rows_small`, and
-         * that situation seems to be indicated when this value is
-         * larger than `num_rows_small`, but not equal to `0x1fff`.
-         * This seems like some strange mechanism to deal with the fact
-         * that lots of tiny entries, such as are found in the
-         * `playlist_entries` table, are too big to count with a single
-         * byte. But why not just always use this value, then?
+         * The index of the first row touched in the last transaction on this page,
+         * or 0x1fff if the last transaction failed.
          */
-        uint16_t unknown_not_num_rows_large() const { return m_unknown_not_num_rows_large; }
+        uint16_t transaction_row_index() const { return m_transaction_row_index; }
 
         /**
          * @flesniak said: "1004 for strange blocks, 0 otherwise"
          */
-        uint16_t _unnamed13() const { return m__unnamed13; }
+        uint16_t _unnamed14() const { return m__unnamed14; }
 
         /**
          * @flesniak said: "always 0 except 1 for history pages, num
          * entries for strange pages?"
          */
-        uint16_t _unnamed14() const { return m__unnamed14; }
+        uint16_t _unnamed15() const { return m__unnamed15; }
         std::string heap() const { return m_heap; }
         rekordbox_pdb_t* _root() const { return m__root; }
         rekordbox_pdb_t::page_ref_t* _parent() const { return m__parent; }
@@ -929,7 +993,7 @@ public:
 
     public:
 
-        page_ref_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        page_ref_t(kaitai::kstream* p__io, kaitai::kstruct* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -940,7 +1004,7 @@ public:
 
     private:
         bool f_body;
-        page_t* m_body;
+        std::unique_ptr<page_t> m_body;
 
     public:
 
@@ -955,7 +1019,7 @@ public:
         rekordbox_pdb_t* m__root;
         kaitai::kstruct* m__parent;
         std::string m__raw_body;
-        kaitai::kstream* m__io__raw_body;
+        std::unique_ptr<kaitai::kstream> m__io__raw_body;
 
     public:
 
@@ -966,7 +1030,7 @@ public:
         rekordbox_pdb_t* _root() const { return m__root; }
         kaitai::kstruct* _parent() const { return m__parent; }
         std::string _raw_body() const { return m__raw_body; }
-        kaitai::kstream* _io__raw_body() const { return m__io__raw_body; }
+        kaitai::kstream* _io__raw_body() const { return m__io__raw_body.get(); }
     };
 
     /**
@@ -977,7 +1041,7 @@ public:
 
     public:
 
-        playlist_entry_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        playlist_entry_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -1023,7 +1087,7 @@ public:
 
     public:
 
-        playlist_tree_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        playlist_tree_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -1045,7 +1109,7 @@ public:
         uint32_t m_sort_order;
         uint32_t m_id;
         uint32_t m_raw_is_folder;
-        device_sql_string_t* m_name;
+        std::unique_ptr<device_sql_string_t> m_name;
         rekordbox_pdb_t* m__root;
         rekordbox_pdb_t::row_ref_t* m__parent;
 
@@ -1078,7 +1142,7 @@ public:
         /**
          * The variable-length string naming the playlist.
          */
-        device_sql_string_t* name() const { return m_name; }
+        device_sql_string_t* name() const { return m_name.get(); }
         rekordbox_pdb_t* _root() const { return m__root; }
         rekordbox_pdb_t::row_ref_t* _parent() const { return m__parent; }
     };
@@ -1094,7 +1158,7 @@ public:
 
     public:
 
-        row_group_t(uint16_t p_group_index, kaitai::kstream* p__io, rekordbox_pdb_t::page_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        row_group_t(uint16_t p_group_index, kaitai::kstream* p__io, rekordbox_pdb_t::page_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -1131,14 +1195,27 @@ public:
 
     private:
         bool f_rows;
-        std::vector<row_ref_t*>* m_rows;
+        std::unique_ptr<std::vector<std::unique_ptr<row_ref_t>>> m_rows;
 
     public:
 
         /**
          * The row offsets in this group.
          */
-        std::vector<row_ref_t*>* rows();
+        std::vector<std::unique_ptr<row_ref_t>>* rows();
+
+    private:
+        bool f_transaction_row_flags;
+        uint16_t m_transaction_row_flags;
+
+    public:
+
+        /**
+         * Each bit specifies whether a particular row was touched by
+         * the last transaction on this row group, using the same
+         * layout as row_present_flags.
+         */
+        uint16_t transaction_row_flags();
 
     private:
         uint16_t m_group_index;
@@ -1168,7 +1245,7 @@ public:
 
     public:
 
-        row_ref_t(uint16_t p_row_index, kaitai::kstream* p__io, rekordbox_pdb_t::row_group_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        row_ref_t(uint16_t p_row_index, kaitai::kstream* p__io, rekordbox_pdb_t::row_group_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -1179,7 +1256,7 @@ public:
 
     private:
         bool f_body;
-        kaitai::kstruct* m_body;
+        std::unique_ptr<kaitai::kstruct> m_body;
         bool n_body;
 
     public:
@@ -1193,6 +1270,23 @@ public:
          * The actual content of the row, as long as it is present.
          */
         kaitai::kstruct* body();
+
+    private:
+        bool f_body_ext;
+        std::unique_ptr<kaitai::kstruct> m_body_ext;
+        bool n_body_ext;
+
+    public:
+        bool _is_null_body_ext() { body_ext(); return n_body_ext; };
+
+    private:
+
+    public:
+
+        /**
+         * The actual content of the row in an exportExt.pdb file, as long as it is present.
+         */
+        kaitai::kstruct* body_ext();
 
     private:
         bool f_ofs_row;
@@ -1259,7 +1353,7 @@ public:
 
     public:
 
-        table_t(kaitai::kstream* p__io, rekordbox_pdb_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        table_t(kaitai::kstream* p__io, rekordbox_pdb_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -1270,9 +1364,22 @@ public:
 
     private:
         page_type_t m_type;
+        bool n_type;
+
+    public:
+        bool _is_null_type() { type(); return n_type; };
+
+    private:
+        page_type_ext_t m_type_ext;
+        bool n_type_ext;
+
+    public:
+        bool _is_null_type_ext() { type_ext(); return n_type_ext; };
+
+    private:
         uint32_t m_empty_candidate;
-        page_ref_t* m_first_page;
-        page_ref_t* m_last_page;
+        std::unique_ptr<page_ref_t> m_first_page;
+        std::unique_ptr<page_ref_t> m_last_page;
         rekordbox_pdb_t* m__root;
         rekordbox_pdb_t* m__parent;
 
@@ -1282,6 +1389,11 @@ public:
          * Identifies the kind of rows that are found in this table.
          */
         page_type_t type() const { return m_type; }
+
+        /**
+         * Identifies the kind of rows that are found in this table from an exportExt.pdb file.
+         */
+        page_type_ext_t type_ext() const { return m_type_ext; }
         uint32_t empty_candidate() const { return m_empty_candidate; }
 
         /**
@@ -1290,7 +1402,7 @@ public:
          * zero rows, but the next page it links to contains the start
          * of the meaningful data rows.
          */
-        page_ref_t* first_page() const { return m_first_page; }
+        page_ref_t* first_page() const { return m_first_page.get(); }
 
         /**
          * Holds the index of the last page that makes up this table.
@@ -1299,9 +1411,191 @@ public:
          * notice that the `next_page` link you followed took you to a
          * page of a different `type`.
          */
-        page_ref_t* last_page() const { return m_last_page; }
+        page_ref_t* last_page() const { return m_last_page.get(); }
         rekordbox_pdb_t* _root() const { return m__root; }
         rekordbox_pdb_t* _parent() const { return m__parent; }
+    };
+
+    /**
+     * A row that holds a tag name and its ID (found only in exportExt.pdb files).
+     */
+
+    class tag_row_t : public kaitai::kstruct {
+
+    public:
+
+        tag_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
+
+    private:
+        void _read();
+        void _clean_up();
+
+    public:
+        ~tag_row_t();
+
+    private:
+        bool f_is_category;
+        bool m_is_category;
+
+    public:
+
+        /**
+         * Indicates whether this row stores a tag category instead of a tag.
+         */
+        bool is_category();
+
+    private:
+        bool f_name;
+        std::unique_ptr<device_sql_string_t> m_name;
+
+    public:
+
+        /**
+         * The name of this tag or tag category.
+         */
+        device_sql_string_t* name();
+
+    private:
+        bool f_ofs_name_far;
+        uint16_t m_ofs_name_far;
+        bool n_ofs_name_far;
+
+    public:
+        bool _is_null_ofs_name_far() { ofs_name_far(); return n_ofs_name_far; };
+
+    private:
+
+    public:
+
+        /**
+         * For names that might be further than 0xff bytes from the
+         * start of this row, this holds a two-byte offset, and is
+         * signalled by the subtype value.
+         */
+        uint16_t ofs_name_far();
+
+    private:
+        uint16_t m_subtype;
+        uint16_t m_tag_index;
+        uint64_t m__unnamed2;
+        uint32_t m_category;
+        uint32_t m_category_pos;
+        uint32_t m_id;
+        uint32_t m_raw_is_category;
+        uint8_t m__unnamed7;
+        uint8_t m_ofs_name_near;
+        uint8_t m_ofs_unknown_near;
+        rekordbox_pdb_t* m__root;
+        rekordbox_pdb_t::row_ref_t* m__parent;
+
+    public:
+
+        /**
+         * Usually 0x0680, but 0x0684 means we have a long name offset
+         * embedded in the row.
+         */
+        uint16_t subtype() const { return m_subtype; }
+
+        /**
+         * Increasing index for each row in multiples of 0x20.
+         */
+        uint16_t tag_index() const { return m_tag_index; }
+
+        /**
+         * Seems to always be zero.
+         */
+        uint64_t _unnamed2() const { return m__unnamed2; }
+
+        /**
+         * The ID of the tag category this tag belongs to.
+         * If this row represents a tag category, this field is zero.
+         */
+        uint32_t category() const { return m_category; }
+
+        /**
+         * The zero-based position of this tag in its category.
+         * If this row represents a tag category, the zero-based position of the category itself in the category list.
+         */
+        uint32_t category_pos() const { return m_category_pos; }
+
+        /**
+         * The ID of this tag or tag category.
+         * Referenced by tag_track_row if this row is a tag.
+         */
+        uint32_t id() const { return m_id; }
+
+        /**
+         * Non-zero when this row stores a tag category instead of a tag.
+         */
+        uint32_t raw_is_category() const { return m_raw_is_category; }
+
+        /**
+         * @flesniak says: "always 0x03, maybe an unindexed empty string"
+         */
+        uint8_t _unnamed7() const { return m__unnamed7; }
+
+        /**
+         * The location of the variable-length name string, relative to
+         * the start of this row, unless subtype is 0x64.
+         */
+        uint8_t ofs_name_near() const { return m_ofs_name_near; }
+
+        /**
+         * Offset to a string that seems always to be empty.
+         */
+        uint8_t ofs_unknown_near() const { return m_ofs_unknown_near; }
+        rekordbox_pdb_t* _root() const { return m__root; }
+        rekordbox_pdb_t::row_ref_t* _parent() const { return m__parent; }
+    };
+
+    /**
+     * A row that associates a track and a tag (found only in exportExt.pdb files).
+     */
+
+    class tag_track_row_t : public kaitai::kstruct {
+
+    public:
+
+        tag_track_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
+
+    private:
+        void _read();
+        void _clean_up();
+
+    public:
+        ~tag_track_row_t();
+
+    private:
+        uint32_t m__unnamed0;
+        uint32_t m_track_id;
+        uint32_t m_tag_id;
+        uint32_t m__unnamed3;
+        rekordbox_pdb_t* m__root;
+        rekordbox_pdb_t::row_ref_t* m__parent;
+
+    public:
+
+        /**
+         * Seems to always be zero.
+         */
+        uint32_t _unnamed0() const { return m__unnamed0; }
+
+        /**
+         * The ID of the track that has a tag assigned to it.
+         */
+        uint32_t track_id() const { return m_track_id; }
+
+        /**
+         * The ID of the tag that has been assigned to a track.
+         */
+        uint32_t tag_id() const { return m_tag_id; }
+
+        /**
+         * Seems to always be 0x03 0x00 0x00 0x00.
+         */
+        uint32_t _unnamed3() const { return m__unnamed3; }
+        rekordbox_pdb_t* _root() const { return m__root; }
+        rekordbox_pdb_t::row_ref_t* _parent() const { return m__parent; }
     };
 
     /**
@@ -1314,7 +1608,7 @@ public:
 
     public:
 
-        track_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = 0, rekordbox_pdb_t* p__root = 0);
+        track_row_t(kaitai::kstream* p__io, rekordbox_pdb_t::row_ref_t* p__parent = nullptr, rekordbox_pdb_t* p__root = nullptr);
 
     private:
         void _read();
@@ -1325,7 +1619,7 @@ public:
 
     private:
         bool f_analyze_date;
-        device_sql_string_t* m_analyze_date;
+        std::unique_ptr<device_sql_string_t> m_analyze_date;
 
     public:
 
@@ -1336,7 +1630,7 @@ public:
 
     private:
         bool f_analyze_path;
-        device_sql_string_t* m_analyze_path;
+        std::unique_ptr<device_sql_string_t> m_analyze_path;
 
     public:
 
@@ -1350,7 +1644,7 @@ public:
 
     private:
         bool f_autoload_hot_cues;
-        device_sql_string_t* m_autoload_hot_cues;
+        std::unique_ptr<device_sql_string_t> m_autoload_hot_cues;
 
     public:
 
@@ -1364,7 +1658,7 @@ public:
 
     private:
         bool f_comment;
-        device_sql_string_t* m_comment;
+        std::unique_ptr<device_sql_string_t> m_comment;
 
     public:
 
@@ -1375,7 +1669,7 @@ public:
 
     private:
         bool f_date_added;
-        device_sql_string_t* m_date_added;
+        std::unique_ptr<device_sql_string_t> m_date_added;
 
     public:
 
@@ -1386,7 +1680,7 @@ public:
 
     private:
         bool f_file_path;
-        device_sql_string_t* m_file_path;
+        std::unique_ptr<device_sql_string_t> m_file_path;
 
     public:
 
@@ -1397,7 +1691,7 @@ public:
 
     private:
         bool f_filename;
-        device_sql_string_t* m_filename;
+        std::unique_ptr<device_sql_string_t> m_filename;
 
     public:
 
@@ -1408,7 +1702,7 @@ public:
 
     private:
         bool f_isrc;
-        device_sql_string_t* m_isrc;
+        std::unique_ptr<device_sql_string_t> m_isrc;
 
     public:
 
@@ -1420,7 +1714,7 @@ public:
 
     private:
         bool f_kuvo_public;
-        device_sql_string_t* m_kuvo_public;
+        std::unique_ptr<device_sql_string_t> m_kuvo_public;
 
     public:
 
@@ -1434,7 +1728,7 @@ public:
 
     private:
         bool f_message;
-        device_sql_string_t* m_message;
+        std::unique_ptr<device_sql_string_t> m_message;
 
     public:
 
@@ -1445,7 +1739,7 @@ public:
 
     private:
         bool f_mix_name;
-        device_sql_string_t* m_mix_name;
+        std::unique_ptr<device_sql_string_t> m_mix_name;
 
     public:
 
@@ -1456,7 +1750,7 @@ public:
 
     private:
         bool f_release_date;
-        device_sql_string_t* m_release_date;
+        std::unique_ptr<device_sql_string_t> m_release_date;
 
     public:
 
@@ -1467,7 +1761,7 @@ public:
 
     private:
         bool f_texter;
-        device_sql_string_t* m_texter;
+        std::unique_ptr<device_sql_string_t> m_texter;
 
     public:
 
@@ -1478,7 +1772,7 @@ public:
 
     private:
         bool f_title;
-        device_sql_string_t* m_title;
+        std::unique_ptr<device_sql_string_t> m_title;
 
     public:
 
@@ -1489,7 +1783,7 @@ public:
 
     private:
         bool f_unknown_string_2;
-        device_sql_string_t* m_unknown_string_2;
+        std::unique_ptr<device_sql_string_t> m_unknown_string_2;
 
     public:
 
@@ -1501,7 +1795,7 @@ public:
 
     private:
         bool f_unknown_string_3;
-        device_sql_string_t* m_unknown_string_3;
+        std::unique_ptr<device_sql_string_t> m_unknown_string_3;
 
     public:
 
@@ -1514,7 +1808,7 @@ public:
 
     private:
         bool f_unknown_string_4;
-        device_sql_string_t* m_unknown_string_4;
+        std::unique_ptr<device_sql_string_t> m_unknown_string_4;
 
     public:
 
@@ -1527,7 +1821,7 @@ public:
 
     private:
         bool f_unknown_string_5;
-        device_sql_string_t* m_unknown_string_5;
+        std::unique_ptr<device_sql_string_t> m_unknown_string_5;
 
     public:
 
@@ -1538,7 +1832,7 @@ public:
 
     private:
         bool f_unknown_string_6;
-        device_sql_string_t* m_unknown_string_6;
+        std::unique_ptr<device_sql_string_t> m_unknown_string_6;
 
     public:
 
@@ -1549,7 +1843,7 @@ public:
 
     private:
         bool f_unknown_string_7;
-        device_sql_string_t* m_unknown_string_7;
+        std::unique_ptr<device_sql_string_t> m_unknown_string_7;
 
     public:
 
@@ -1560,7 +1854,7 @@ public:
 
     private:
         bool f_unknown_string_8;
-        device_sql_string_t* m_unknown_string_8;
+        std::unique_ptr<device_sql_string_t> m_unknown_string_8;
 
     public:
 
@@ -1570,7 +1864,7 @@ public:
         device_sql_string_t* unknown_string_8();
 
     private:
-        uint16_t m__unnamed0;
+        uint16_t m_subtype;
         uint16_t m_index_shift;
         uint32_t m_bitmask;
         uint32_t m_sample_rate;
@@ -1601,16 +1895,17 @@ public:
         uint8_t m_rating;
         uint16_t m__unnamed29;
         uint16_t m__unnamed30;
-        std::vector<uint16_t>* m_ofs_strings;
+        std::unique_ptr<std::vector<uint16_t>> m_ofs_strings;
         rekordbox_pdb_t* m__root;
         rekordbox_pdb_t::row_ref_t* m__parent;
 
     public:
 
         /**
-         * Some kind of magic word? Usually 0x24, 0x00.
+         * Seems to always be 0x24, and bit 0x04 being set means it uses sixteen-bit offsets,
+         * as it does in other tables. Track rows are always big enough to need that size offsets.
          */
-        uint16_t _unnamed0() const { return m__unnamed0; }
+        uint16_t subtype() const { return m_subtype; }
 
         /**
          * TODO name from @flesniak, but what does it mean?
@@ -1780,7 +2075,7 @@ public:
          * The location, relative to the start of this row, of a
          * variety of variable-length strings.
          */
-        std::vector<uint16_t>* ofs_strings() const { return m_ofs_strings; }
+        std::vector<uint16_t>* ofs_strings() const { return m_ofs_strings.get(); }
         rekordbox_pdb_t* _root() const { return m__root; }
         rekordbox_pdb_t::row_ref_t* _parent() const { return m__parent; }
     };
@@ -1793,7 +2088,8 @@ private:
     uint32_t m__unnamed4;
     uint32_t m_sequence;
     std::string m_gap;
-    std::vector<table_t*>* m_tables;
+    std::unique_ptr<std::vector<std::unique_ptr<table_t>>> m_tables;
+    bool m_is_ext;
     rekordbox_pdb_t* m__root;
     kaitai::kstruct* m__parent;
 
@@ -1829,8 +2125,7 @@ public:
     uint32_t _unnamed4() const { return m__unnamed4; }
 
     /**
-     * @flesniak said: "Always incremented by at least one,
-     * sometimes by two or three."
+     * Sequence number incremented during every edit of the database.
      */
     uint32_t sequence() const { return m_sequence; }
 
@@ -1844,9 +2139,13 @@ public:
     /**
      * Describes and links to the tables present in the database.
      */
-    std::vector<table_t*>* tables() const { return m_tables; }
+    std::vector<std::unique_ptr<table_t>>* tables() const { return m_tables.get(); }
+
+    /**
+     * Indicates whether the database schema is export or exportExt.
+     * Set this to true when parsing an exportExt.pdb file.
+     */
+    bool is_ext() const { return m_is_ext; }
     rekordbox_pdb_t* _root() const { return m__root; }
     kaitai::kstruct* _parent() const { return m__parent; }
 };
-
-#endif  // REKORDBOX_PDB_H_
