@@ -11,9 +11,13 @@
 
 class ControlProxy;
 class VisualPlayPosition;
-class VSyncThread;
+class VSyncTimeProvider;
 class QPainter;
 class WaveformRendererAbstract;
+
+namespace rendergraph {
+class Context;
+}
 
 class WaveformWidgetRenderer {
   public:
@@ -28,23 +32,35 @@ class WaveformWidgetRenderer {
     };
 
   public:
-    explicit WaveformWidgetRenderer(const QString& group);
+    explicit WaveformWidgetRenderer(const QString& group = {});
     virtual ~WaveformWidgetRenderer();
 
     bool init();
     virtual bool onInit() {return true;}
 
     void setup(const QDomNode& node, const SkinContext& context);
-    void onPreRender(VSyncThread* vsyncThread);
+    void fetchVSyncPositions(VSyncTimeProvider* pVsyncThread);
+    void onPreRender();
     void draw(QPainter* painter, QPaintEvent* event);
 
     const QString& getGroup() const {
         return m_group;
     }
 
+    virtual void setGroup(const QString& group) {
+        m_group = group;
+        init();
+    }
+
     const TrackPointer& getTrackInfo() const {
         return m_pTrack;
     }
+
+#ifdef __STEM__
+    uint getSelectedStems() const {
+        return m_selectedStems;
+    }
+#endif
 
     bool isSlipActive() const {
         return m_pos[::WaveformRendererAbstract::Play] != m_pos[::WaveformRendererAbstract::Slip];
@@ -109,24 +125,11 @@ class WaveformWidgetRenderer {
     int getTotalVSample() const {
         return m_totalVSamples;
     }
-    double getZoomFactor() const {
+    double getZoom() const {
         return m_zoomFactor;
     }
-    double getGain(bool applyCompensation) const {
-        // m_gain was always multiplied by 2.0, according to a comment:
-        //
-        //   "This gain adjustment compensates for an arbitrary /2 gain chop in
-        //   EnginePregain. See the comment there."
-        //
-        // However, no comment there seems to explain this, and it resulted
-        // in renderers that use the filtered.all data for the amplitude, to
-        // be twice the expected value.
-        // But without this compensation, renderers that use the combined
-        // lo, mid, hi values became much lower than expected. By making this
-        // optional we move the decision to each renderer whether to apply the
-        // compensation or not, in order to have a more similar amplitude across
-        // waveform renderers
-        return applyCompensation ? m_gain * 2.f : m_gain;
+    double getGain() const {
+        return m_gain;
     }
     double getTrackSamples() const {
         return m_trackSamples;
@@ -136,7 +139,7 @@ class WaveformWidgetRenderer {
         return m_alphaBeatGrid;
     }
 
-    virtual void resizeRenderer(int width, int height, float devicePixelRatio);
+    virtual void resizeRenderer(int width, int height, qreal devicePixelRatio);
 
     int getHeight() const {
         return m_height;
@@ -144,7 +147,7 @@ class WaveformWidgetRenderer {
     int getWidth() const {
         return m_width;
     }
-    float getDevicePixelRatio() const {
+    qreal getDevicePixelRatio() const {
         return m_devicePixelRatio;
     }
     int getLength() const {
@@ -170,6 +173,14 @@ class WaveformWidgetRenderer {
         return renderer;
     }
 
+#ifdef __STEM__
+    void selectStem(mixxx::StemChannelSelection stemMask);
+#endif
+
+    void addRenderer(WaveformRendererAbstract* renderer) {
+        m_rendererStack.push_back(renderer);
+    }
+
     void setTrack(TrackPointer track);
     void setMarkPositions(const QList<WaveformMarkOnScreen>& markPositions) {
         m_markPositions = markPositions;
@@ -181,7 +192,7 @@ class WaveformWidgetRenderer {
 
     void setPlayMarkerPosition(double newPos) {
         VERIFY_OR_DEBUG_ASSERT(newPos >= 0.0 && newPos <= 1.0) {
-            newPos = math_clamp(newPos, 0.0, 1.0);
+            newPos = std::clamp(newPos, 0.0, 1.0);
         }
         m_playMarkerPosition = newPos;
     }
@@ -192,15 +203,26 @@ class WaveformWidgetRenderer {
         return m_trackSamples <= 0.0 || m_pos[::WaveformRendererAbstract::Play] == -1;
     }
 
+    void setContext(rendergraph::Context* pContext) {
+        m_pContext = pContext;
+    }
+
+    rendergraph::Context* getContext() const {
+        return m_pContext;
+    }
+
   protected:
-    const QString m_group;
+    QString m_group;
     TrackPointer m_pTrack;
+#ifdef __STEM__
+    uint m_selectedStems;
+#endif
     QList<WaveformRendererAbstract*> m_rendererStack;
     Qt::Orientation m_orientation;
     int m_dimBrightThreshold;
     int m_height;
     int m_width;
-    float m_devicePixelRatio;
+    qreal m_devicePixelRatio;
     WaveformSignalColors m_colors;
     QColor m_passthroughLabelColor;
 
@@ -219,13 +241,16 @@ class WaveformWidgetRenderer {
     QSharedPointer<VisualPlayPosition> m_visualPlayPosition;
     int m_posVSample[2];
     int m_totalVSamples;
-    ControlProxy* m_pRateRatioCO;
-    ControlProxy* m_pGainControlObject;
+    std::unique_ptr<ControlProxy> m_pRateRatioCO;
+    std::unique_ptr<ControlProxy> m_pGainControlObject;
+    std::unique_ptr<ControlProxy> m_pTrackSamplesControlObject;
     double m_gain;
-    ControlProxy* m_pTrackSamplesControlObject;
     double m_trackSamples;
     double m_scaleFactor;
     double m_playMarkerPosition;   // 0.0 - left, 0.5 - center, 1.0 - right
+
+    // used by allshader waveformrenderers when used with rendergraph nodes
+    rendergraph::Context* m_pContext;
 
 #ifdef WAVEFORMWIDGETRENDERER_DEBUG
     PerformanceTimer* m_timer;
@@ -250,6 +275,10 @@ private:
     void drawPassthroughLabel(QPainter* painter);
 
     bool m_passthroughEnabled;
+
+    // Stores play and slip positions (normalized 0.0 to 1.0) calculated for the next VSync
+    double m_truePos[2];
+
     double m_pos[2];
     double m_truePosSample[2];
 };

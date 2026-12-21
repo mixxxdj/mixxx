@@ -1,14 +1,607 @@
 # Changelog
 
-## [2.5.7](https://github.com/mixxxdj/mixxx/milestone/56) (unreleased)
+## [2.6.0](https://github.com/mixxxdj/mixxx/milestone/44) (Unreleased)
+
+### STEM File Support
+
+* Add support for playing NI STEM files (.stem.mp4) using FFmpeg for ALAC and AAC
+  [#13044](https://github.com/mixxxdj/mixxx/pull/13044)
+  [#16318](https://github.com/mixxxdj/mixxx/pull/16318)
+  [#16494](https://github.com/mixxxdj/mixxx/pull/16494)
+  [#16434](https://github.com/mixxxdj/mixxx/issues/16434)
+  [#16493](https://github.com/mixxxdj/mixxx/issues/16493)
+  [#16451](https://github.com/mixxxdj/mixxx/pull/16451)
+  [#16134](https://github.com/mixxxdj/mixxx/pull/16134)
+  [#13268](https://github.com/mixxxdj/mixxx/pull/13268)
+  [#13070](https://github.com/mixxxdj/mixxx/pull/13070)
+  [#14244](https://github.com/mixxxdj/mixxx/pull/14244)
+  [#13612](https://github.com/mixxxdj/mixxx/pull/13612)
+  [#13784](https://github.com/mixxxdj/mixxx/pull/13784)
+  [#14695](https://github.com/mixxxdj/mixxx/pull/14695)
+  [#14645](https://github.com/mixxxdj/mixxx/pull/14645)
+  [#13948](https://github.com/mixxxdj/mixxx/pull/13948)
+  [#15246](https://github.com/mixxxdj/mixxx/pull/15246)
+  [#14572](https://github.com/mixxxdj/mixxx/issues/14572)
+  [#15494](https://github.com/mixxxdj/mixxx/pull/15494)
+  [#14769](https://github.com/mixxxdj/mixxx/issues/14769)
+  [#15655](https://github.com/mixxxdj/mixxx/pull/15655)
+  [#15593](https://github.com/mixxxdj/mixxx/issues/15593)
+  [#17185](https://github.com/mixxxdj/mixxx/pull/17185)
+  [#17159](https://github.com/mixxxdj/mixxx/pull/17159)
+  [#17158](https://github.com/mixxxdj/mixxx/issues/17158)
+  [#17463](https://github.com/mixxxdj/mixxx/pull/17463)
+* Add stem controls and waveforms
+  [#13086](https://github.com/mixxxdj/mixxx/pull/13086)
+  [#14951](https://github.com/mixxxdj/mixxx/pull/14951)
+  [#14870](https://github.com/mixxxdj/mixxx/issues/14870)
+  [#15494](https://github.com/mixxxdj/mixxx/pull/15494)
+  [#14769](https://github.com/mixxxdj/mixxx/issues/14769)
+  [#15386](https://github.com/mixxxdj/mixxx/pull/15386)
+  [#15383](https://github.com/mixxxdj/mixxx/issues/15383)
+  [#15656](https://github.com/mixxxdj/mixxx/pull/15656)
+  [#15317](https://github.com/mixxxdj/mixxx/issues/15317)
+  [#15384](https://github.com/mixxxdj/mixxx/issues/15384)
+  [#15686](https://github.com/mixxxdj/mixxx/pull/15686)
+  [#15668](https://github.com/mixxxdj/mixxx/issues/15668)
+  [#17301](https://github.com/mixxxdj/mixxx/pull/17301)
+  [#16113](https://github.com/mixxxdj/mixxx/pull/16113)
+  [#16112](https://github.com/mixxxdj/mixxx/issues/16112)
+  [#16756](https://github.com/mixxxdj/mixxx/pull/16756)
+  [#16856](https://github.com/mixxxdj/mixxx/pull/16856)
+  [#16848](https://github.com/mixxxdj/mixxx/issues/16848)
+  [#16823](https://github.com/mixxxdj/mixxx/pull/16823)
+  [#16818](https://github.com/mixxxdj/mixxx/issues/16818)
+  [#15158](https://github.com/mixxxdj/mixxx/pull/15158)
+  [#16019](https://github.com/mixxxdj/mixxx/pull/16019)
+  [#16017](https://github.com/mixxxdj/mixxx/issues/16017)
+  [#15714](https://github.com/mixxxdj/mixxx/pull/15714)
+  [#13751](https://github.com/mixxxdj/mixxx/pull/13751)
+  [#13749](https://github.com/mixxxdj/mixxx/issues/13749)
+  [#13960](https://github.com/mixxxdj/mixxx/pull/13960)
+  [#16452](https://github.com/mixxxdj/mixxx/pull/16452)
+  [#13655](https://github.com/mixxxdj/mixxx/pull/13655)
+  [#14291](https://github.com/mixxxdj/mixxx/pull/14291)
+  [#17181](https://github.com/mixxxdj/mixxx/pull/17181)
+  [#17027](https://github.com/mixxxdj/mixxx/pull/17027)
+  [#17026](https://github.com/mixxxdj/mixxx/issues/17026)
+  [#17025](https://github.com/mixxxdj/mixxx/pull/17025)
+  [#16987](https://github.com/mixxxdj/mixxx/issues/16987)
+  [#14928](https://github.com/mixxxdj/mixxx/pull/14928)
+  [#14764](https://github.com/mixxxdj/mixxx/issues/14764)
+  [#17416](https://github.com/mixxxdj/mixxx/pull/17416)
+  [#17410](https://github.com/mixxxdj/mixxx/issues/17410)
+  [#17475](https://github.com/mixxxdj/mixxx/pull/17475)
+* Add analyser support for stem
+  [#13106](https://github.com/mixxxdj/mixxx/pull/13106)
+  [#16398](https://github.com/mixxxdj/mixxx/pull/16398)
+* Add quick effect support on stem
+  [#13123](https://github.com/mixxxdj/mixxx/pull/13123)
+  [#15743](https://github.com/mixxxdj/mixxx/pull/15743)
+  [#15530](https://github.com/mixxxdj/mixxx/pull/15530)
+  [#17382](https://github.com/mixxxdj/mixxx/pull/17382)
+* Multithreaded Rubberband (Smooth keylock support)
+  [#13143](https://github.com/mixxxdj/mixxx/pull/13143)
+  [#13649](https://github.com/mixxxdj/mixxx/pull/13649)
+  [#17464](https://github.com/mixxxdj/mixxx/pull/17464)
+* Allow cloning stem decks
+  [#15501](https://github.com/mixxxdj/mixxx/pull/15501)
+  [#15093](https://github.com/mixxxdj/mixxx/issues/15093)
+  [#15510](https://github.com/mixxxdj/mixxx/pull/15510)
+
+### Library
+
+* Add color coding for Key column with custom color palettes
+  [#13390](https://github.com/mixxxdj/mixxx/pull/13390)
+  [#13497](https://github.com/mixxxdj/mixxx/pull/13497)
+  [#13475](https://github.com/mixxxdj/mixxx/pull/13475)
+  [#15839](https://github.com/mixxxdj/mixxx/pull/15839)
+* Add overview column with small waveform
+  [#14140](https://github.com/mixxxdj/mixxx/pull/14140)
+  [#15368](https://github.com/mixxxdj/mixxx/pull/15368)
+  [#15366](https://github.com/mixxxdj/mixxx/issues/15366)
+  [#15431](https://github.com/mixxxdj/mixxx/pull/15431)
+* Engine DJ (Engine Prime): update support for schemas 1.0.1 to 4.3.0 via libdjinterop 0.27.1
+  [#15696](https://github.com/mixxxdj/mixxx/pull/15696)
+  [#16133](https://github.com/mixxxdj/mixxx/pull/16133)
+  [#16329](https://github.com/mixxxdj/mixxx/pull/16329)
+* Engine DJ (Engine Prime): add support for playlists export [#14741](https://github.com/mixxxdj/mixxx/pull/14741)
+* Rhythmbox: fix imports
+  [#15798](https://github.com/mixxxdj/mixxx/pull/15798)
+  [#15770](https://github.com/mixxxdj/mixxx/pull/15770)
+* iTunes: Add iOS importer using the Media Player framework [#12690](https://github.com/mixxxdj/mixxx/pull/12690)
+* Library scan: add progress bar, plus some improvements
+  [#15517](https://github.com/mixxxdj/mixxx/pull/15517)
+  [#16457](https://github.com/mixxxdj/mixxx/pull/16457)
+* Library scan: log summary and show popup (opt-out)
+  [#13427](https://github.com/mixxxdj/mixxx/pull/13427)
+  [#10720](https://github.com/mixxxdj/mixxx/issues/10720)
+  [#15089](https://github.com/mixxxdj/mixxx/pull/15089)
+  [#15085](https://github.com/mixxxdj/mixxx/issues/15085)
+* Library scan: Fix track relocation query
+  [#16578](https://github.com/mixxxdj/mixxx/pull/16578)
+  [#16579](https://github.com/mixxxdj/mixxx/pull/16579)
+* Library scan: display rediscovered tracks [#15938](https://github.com/mixxxdj/mixxx/pull/15938)
+* Search: add BPM lock filter `bpm:locked`
+  [#14590](https://github.com/mixxxdj/mixxx/pull/14590)
+  [#14583](https://github.com/mixxxdj/mixxx/issues/14583)
+* Search: add `directory` filter [#15701](https://github.com/mixxxdj/mixxx/pull/15701)
+* Search: add filter shortcuts, eg. t|title, a|artist, cm|comment, y|year, lo|location
+  [#15115](https://github.com/mixxxdj/mixxx/pull/15115)
+  [#15101](https://github.com/mixxxdj/mixxx/issues/15101)
+  [#16315](https://github.com/mixxxdj/mixxx/pull/16315)
+  [#16312](https://github.com/mixxxdj/mixxx/issues/16312)
+  [#16920](https://github.com/mixxxdj/mixxx/pull/16920)
+  [#16972](https://github.com/mixxxdj/mixxx/pull/16972)
+* Search: add constant BPM filter `bpm:const`
+  [#14642](https://github.com/mixxxdj/mixxx/pull/14642)
+  [#11064](https://github.com/mixxxdj/mixxx/issues/11064)
+  [#16589](https://github.com/mixxxdj/mixxx/pull/16589)
+* Search: fix 'not' operator
+  [#15923](https://github.com/mixxxdj/mixxx/pull/15923)
+  [#15918](https://github.com/mixxxdj/mixxx/issues/15918)
+* Search: include half/double for fuzzy BPM search (~bpm:100)
+  [#16703](https://github.com/mixxxdj/mixxx/pull/16703)
+  [#17148](https://github.com/mixxxdj/mixxx/pull/17148)
+* Search Related: use compact BPM query `bpm:100-115` instead of `bpm:>=100 bpm:<=115` [#16701](https://github.com/mixxxdj/mixxx/pull/16701)
+* Track menu: warn before opening more than 10 tracks in file browser
+  [#15828](https://github.com/mixxxdj/mixxx/pull/15828)
+  [#15819](https://github.com/mixxxdj/mixxx/issues/15819)
+* Track menu: create/update menus only on demand, eg. not for showing the Track Info dialog
+  [#16492](https://github.com/mixxxdj/mixxx/pull/16492)
+* Track menu: allow to load hidden tracks from the hidden tracks table [#16385](https://github.com/mixxxdj/mixxx/pull/16385)
+* Track menu, purge: allow to hide further success popups in the current session [#13807](https://github.com/mixxxdj/mixxx/pull/13807)
+* Track Info: fit small screens, scrollable, resizable
+  [#15073](https://github.com/mixxxdj/mixxx/pull/15073)
+  [#14421](https://github.com/mixxxdj/mixxx/issues/14421)
+  [#16470](https://github.com/mixxxdj/mixxx/pull/16470)
+  [#15037](https://github.com/mixxxdj/mixxx/pull/15037)
+  [#13632](https://github.com/mixxxdj/mixxx/pull/13632)
+* Tracks table: right-align playlist position, played and ReplayGain column
+  [#16906](https://github.com/mixxxdj/mixxx/pull/16906)
+  [#15144](https://github.com/mixxxdj/mixxx/pull/15144)
+  [#14997](https://github.com/mixxxdj/mixxx/issues/14997)
+  [#17573](https://github.com/mixxxdj/mixxx/pull/17573)
+* Tracks table: also apply library font size to header
+  [#15392](https://github.com/mixxxdj/mixxx/pull/15392)
+  [#15476](https://github.com/mixxxdj/mixxx/pull/15476)
+* Track table: add shuffle action to header menu [#13392](https://github.com/mixxxdj/mixxx/pull/13392)
+* Track table: restore BPM and Bitrate column width [#13571](https://github.com/mixxxdj/mixxx/pull/13571)
+* Track table: fix set 'played' color for unselected tracks [#16531](https://github.com/mixxxdj/mixxx/pull/16531)
+* Track table (Computer and Recording): sort correctly by file creation and modification date
+  [#16527](https://github.com/mixxxdj/mixxx/pull/16527)
+  [#16588](https://github.com/mixxxdj/mixxx/pull/16588)
+* Track table: avoid re-sorting table when purging/hiding tracks
+  [#15872](https://github.com/mixxxdj/mixxx/pull/15872)
+  [#12565](https://github.com/mixxxdj/mixxx/issues/12565)
+* Track table: add track drop indicator line [#15228](https://github.com/mixxxdj/mixxx/pull/15228)
+* Track Table: disable inline track editing on iOS to not enable on-screen keyboard [#13494](https://github.com/mixxxdj/mixxx/pull/13494)
+* Add a rebindable keyboard shortcut for editing items as a replacement for F2 [#13148](https://github.com/mixxxdj/mixxx/pull/13148)
+* DeveloperTools: restore searchbar shortcut Ctrl+F
+  [#14761](https://github.com/mixxxdj/mixxx/pull/14761)
+* CmdlineArgs: Add `--rescan-library` for rescanning on startup [#13661](https://github.com/mixxxdj/mixxx/pull/13661)
+* Track File Export: add 'Apply to all' checkbox, remove ".. All" buttons [#13614](https://github.com/mixxxdj/mixxx/pull/13614)
+* Playlists: add 'Unlock all' and 'Delete all unlocked' menu actions
+  [#14091](https://github.com/mixxxdj/mixxx/pull/14091)
+  [#8960](https://github.com/mixxxdj/mixxx/issues/8960)
+* Playlists: Don't allow to delete locked playlists
+  [#17631](https://github.com/mixxxdj/mixxx/pull/17631)
+  [#17630](https://github.com/mixxxdj/mixxx/issues/17630)
+* Library: enable drag'n'drop of directories
+  [#15688](https://github.com/mixxxdj/mixxx/pull/15688)
+  [#5100](https://github.com/mixxxdj/mixxx/issues/5100)
+* Fix incoorrect displayed Loop cue after track load
+  [#16455](https://github.com/mixxxdj/mixxx/pull/16455)
+  [#17111](https://github.com/mixxxdj/mixxx/pull/17111)
+  [#17092](https://github.com/mixxxdj/mixxx/issues/17092)
+  [#17093](https://github.com/mixxxdj/mixxx/issues/17093)
+  [#16088](https://github.com/mixxxdj/mixxx/pull/16088)
+  [#16465](https://github.com/mixxxdj/mixxx/pull/16465)
+* macOs: allow to move settings folder to an external drive using --settings-path
+  [#15489](https://github.com/mixxxdj/mixxx/issues/15489)
+  [#16119](https://github.com/mixxxdj/mixxx/pull/16119)
+* macOS: fix sandboxed Traktor collection access
+  [#16205](https://github.com/mixxxdj/mixxx/pull/16205)
+  [#16192](https://github.com/mixxxdj/mixxx/issues/16192)
+* Fix lost BPM lock on tracks without a beatgrid
+  [#16587](https://github.com/mixxxdj/mixxx/pull/16587)
+  [#15196](https://github.com/mixxxdj/mixxx/issues/15196)
+* Sidebar: fix bold state for root items when a trackset contains the selected track
+  [#16568](https://github.com/mixxxdj/mixxx/pull/16568)
+* Add `stars_up`/`stars_down` and `set_bpmlock` controls
+  [#15976](https://github.com/mixxxdj/mixxx/pull/15976)
+  [#17319](https://github.com/mixxxdj/mixxx/pull/17319)
+* Add case-insensitive parsing for Lancelot key notation [#14318](https://github.com/mixxxdj/mixxx/pull/14318)
+* Tag Fetcher: show the real error when Cover Art Archive fails
+  [#17427](https://github.com/mixxxdj/mixxx/pull/17427)
+  [#11903](https://github.com/mixxxdj/mixxx/issues/11903)
+* Apply library font preference to feature pages
+  [#17553](https://github.com/mixxxdj/mixxx/pull/17553)
+  [#10040](https://github.com/mixxxdj/mixxx/issues/10040)
+
+### Effects
+
+* Compressor: improved makeup gain time constant calculations
+  [#13237](https://github.com/mixxxdj/mixxx/issues/13237)
+  [#13261](https://github.com/mixxxdj/mixxx/pull/13261)
+* White Noise: enhance leveling and fix crackling
+  [#15979](https://github.com/mixxxdj/mixxx/pull/15979)
+  [#15949](https://github.com/mixxxdj/mixxx/pull/15949)
+* Quick Effects: fix crackling noise when switching
+  [#15796](https://github.com/mixxxdj/mixxx/pull/15796)
+  [#15794](https://github.com/mixxxdj/mixxx/issues/15794)
+* Update tremolo effect label to tremolo/trans
+  [#16550](https://github.com/mixxxdj/mixxx/pull/16550)
+  [#8870](https://github.com/mixxxdj/mixxx/issues/8870)
+* macOs: fix crash when AU manifest loading times out [#16298](https://github.com/mixxxdj/mixxx/pull/16298)
+* Add control to show/hide effect/chain preset popup [#15984](https://github.com/mixxxdj/mixxx/pull/15984)
+* AudioUnit: fix crash due to off-by-one error in parameter syncing [#15919](https://github.com/mixxxdj/mixxx/pull/15919)
+
+### Waveforms
+
+* Add minute markers on horizontal waveform overview
+  [#13401](https://github.com/mixxxdj/mixxx/pull/13401)
+  [#5843](https://github.com/mixxxdj/mixxx/issues/5843)
+  [#13648](https://github.com/mixxxdj/mixxx/pull/13648)
+  [#13489](https://github.com/mixxxdj/mixxx/pull/13489)
+* Add slip waveform to Textured/'High details' type
+  [#14039](https://github.com/mixxxdj/mixxx/pull/14039)
+  [#13422](https://github.com/mixxxdj/mixxx/pull/13422)
+  [#15837](https://github.com/mixxxdj/mixxx/pull/15837)
+  [#15834](https://github.com/mixxxdj/mixxx/issues/15834)
+* Waveform and Overview: Scale by ReplayGain and unify scaling
+  [#14309](https://github.com/mixxxdj/mixxx/pull/14309)
+  [#14331](https://github.com/mixxxdj/mixxx/pull/14331)
+  [#13416](https://github.com/mixxxdj/mixxx/pull/13416)
+  [#13474](https://github.com/mixxxdj/mixxx/pull/13474)
+  [#13472](https://github.com/mixxxdj/mixxx/issues/13472)
+  [#16666](https://github.com/mixxxdj/mixxx/pull/16666)
+  [#14463](https://github.com/mixxxdj/mixxx/pull/14463)
+* Simplify waveform combobox in preferences
+  [#13220](https://github.com/mixxxdj/mixxx/issues/13220)
+  [#6428](https://github.com/mixxxdj/mixxx/issues/6428)
+  [#13226](https://github.com/mixxxdj/mixxx/issues/13226)
+  [#15277](https://github.com/mixxxdj/mixxx/pull/15277)
+  [#14801](https://github.com/mixxxdj/mixxx/issues/14801)
+  [#15272](https://github.com/mixxxdj/mixxx/issues/15272)
+  [#15349](https://github.com/mixxxdj/mixxx/pull/15349)
+  [#15338](https://github.com/mixxxdj/mixxx/issues/15338)
+  [#13615](https://github.com/mixxxdj/mixxx/pull/13615)
+* Rendergraph: Add rendergraph library and use it for waveform rendering
+  [#13737](https://github.com/mixxxdj/mixxx/pull/13737)
+  [#14007](https://github.com/mixxxdj/mixxx/pull/14007)
+  [#14021](https://github.com/mixxxdj/mixxx/pull/14021)
+  [#14191](https://github.com/mixxxdj/mixxx/pull/14191)
+  [#14185](https://github.com/mixxxdj/mixxx/pull/14185)
+  [#14188](https://github.com/mixxxdj/mixxx/pull/14188)
+  [#14192](https://github.com/mixxxdj/mixxx/pull/14192)
+  [#14190](https://github.com/mixxxdj/mixxx/pull/14190)
+  [#14186](https://github.com/mixxxdj/mixxx/pull/14186)
+  [#14189](https://github.com/mixxxdj/mixxx/pull/14189)
+  [#14187](https://github.com/mixxxdj/mixxx/pull/14187)
+  [#13470](https://github.com/mixxxdj/mixxx/pull/13470)
+  [#14461](https://github.com/mixxxdj/mixxx/pull/14461)
+  [#14726](https://github.com/mixxxdj/mixxx/pull/14726)
+  [#14706](https://github.com/mixxxdj/mixxx/issues/14706)
+  [#14953](https://github.com/mixxxdj/mixxx/pull/14953)
+  [#14262](https://github.com/mixxxdj/mixxx/issues/14262)
+  [#14461](https://github.com/mixxxdj/mixxx/pull/14461)
+  [#14470](https://github.com/mixxxdj/mixxx/pull/14470)
+  [#14464](https://github.com/mixxxdj/mixxx/issues/14464)
+  [#14453](https://github.com/mixxxdj/mixxx/issues/14453)
+  [#14469](https://github.com/mixxxdj/mixxx/issues/14469)
+  [#14467](https://github.com/mixxxdj/mixxx/issues/14467)
+  [#15846](https://github.com/mixxxdj/mixxx/pull/15846)
+  [#15103](https://github.com/mixxxdj/mixxx/issues/15103)
+  [#15797](https://github.com/mixxxdj/mixxx/pull/15797)
+  [#15968](https://github.com/mixxxdj/mixxx/pull/15968)
+  [#16088](https://github.com/mixxxdj/mixxx/pull/16088)
+  [#16075](https://github.com/mixxxdj/mixxx/issues/16075)
+  [#15967](https://github.com/mixxxdj/mixxx/issues/15967)
+  [#15841](https://github.com/mixxxdj/mixxx/pull/15841)
+  [#15834](https://github.com/mixxxdj/mixxx/issues/15834)
+  [#15507](https://github.com/mixxxdj/mixxx/pull/15507)
+  [#14546](https://github.com/mixxxdj/mixxx/issues/14546)
+  [#14952](https://github.com/mixxxdj/mixxx/pull/14952)
+  [#14317](https://github.com/mixxxdj/mixxx/issues/14317)
+  [#15419](https://github.com/mixxxdj/mixxx/pull/15419)
+  [#15374](https://github.com/mixxxdj/mixxx/issues/15374)
+  [#13474](https://github.com/mixxxdj/mixxx/pull/13474)
+  [#13472](https://github.com/mixxxdj/mixxx/issues/13472)
+  [#16666](https://github.com/mixxxdj/mixxx/pull/16666)
+  [#13969](https://github.com/mixxxdj/mixxx/pull/13969)
+  [#17325](https://github.com/mixxxdj/mixxx/pull/17325)
+  [#16297](https://github.com/mixxxdj/mixxx/issues/16297)
+  [#13491](https://github.com/mixxxdj/mixxx/pull/13491)
+  [#17394](https://github.com/mixxxdj/mixxx/pull/17394)
+  [#17725](https://github.com/mixxxdj/mixxx/pull/17725)
+  [#14656](https://github.com/mixxxdj/mixxx/pull/14656)
+  [#14037](https://github.com/mixxxdj/mixxx/issues/14037)
+* Fix: waveform overview seeking
+  [#13947](https://github.com/mixxxdj/mixxx/pull/13947)
+  [#13946](https://github.com/mixxxdj/mixxx/issues/13946)
+* Maintain OpenGL ES Support
+  [#13381](https://github.com/mixxxdj/mixxx/pull/13381)
+  [#13380](https://github.com/mixxxdj/mixxx/issues/13380)
+  [#13382](https://github.com/mixxxdj/mixxx/pull/13382)
+  [#17280](https://github.com/mixxxdj/mixxx/pull/17280)
+  [#17279](https://github.com/mixxxdj/mixxx/issues/17279)
+  [#17329](https://github.com/mixxxdj/mixxx/issues/17329)
+* Don't allow to set up GL waveforms if GL is not available
+  [#15762](https://github.com/mixxxdj/mixxx/pull/15762)
+  [#14561](https://github.com/mixxxdj/mixxx/issues/14561)
+  [#16236](https://github.com/mixxxdj/mixxx/pull/16236)
+  [#16213](https://github.com/mixxxdj/mixxx/issues/16213)
+  [#15874](https://github.com/mixxxdj/mixxx/pull/15874)
+  [#15863](https://github.com/mixxxdj/mixxx/issues/15863)
+* Warn when running OpenGL waveforms on Wayland
+  [#16014](https://github.com/mixxxdj/mixxx/pull/16014)
+  [#16013](https://github.com/mixxxdj/mixxx/issues/16013)
+* Stacked waveform: fix EQ scaling
+  [#17129](https://github.com/mixxxdj/mixxx/pull/17129)
+  [#17128](https://github.com/mixxxdj/mixxx/issues/17128)
+* Stacked waveform: select always Stereo [#17582](https://github.com/mixxxdj/mixxx/pull/17582)
+* Use configured RGB colors in overview renderer [#17065](https://github.com/mixxxdj/mixxx/pull/17065)
+
+### Auto-DJ
+
+* Add transition mode 'Skip Silence, Start with Xfader centered' [#13628](https://github.com/mixxxdj/mixxx/pull/13628)
+* Add crossafder recenter option when turning off (default off)
+  [#13303](https://github.com/mixxxdj/mixxx/pull/13303)
+  [#11571](https://github.com/mixxxdj/mixxx/issues/11571)
+* Add context menu action for enabling/disabling the Auto DJ [#13593](https://github.com/mixxxdj/mixxx/pull/13593)
+* Fix Auto DJ sometimes stopping at end of a track
+  [#16885](https://github.com/mixxxdj/mixxx/pull/16885)
+  [#15260](https://github.com/mixxxdj/mixxx/issues/15260)
+* Reset Auto DJ when deck orientation changes
+  [#15963](https://github.com/mixxxdj/mixxx/pull/15963)
+  [#15962](https://github.com/mixxxdj/mixxx/issues/15962)
+* Confirm dialog for Auto DJ queue replace action
+  [#15149](https://github.com/mixxxdj/mixxx/pull/15149)
+  [#14956](https://github.com/mixxxdj/mixxx/issues/14952)
+
+### Controller Mappings
+
+* Behringer DDM4000 & BCR2000: remove XML input declarations from mapping [#14285](https://github.com/mixxxdj/mixxx/pull/14285)
+* Hercules DJControl Inpulse 500: add new mapping [#14316](https://github.com/mixxxdj/mixxx/pull/14316)
+* Hercules DJControl Starlight: add EffectChain superknob control [#14126](https://github.com/mixxxdj/mixxx/pull/14126)
+* Midi Fighter Spectra: add stems layer [#14932](https://github.com/mixxxdj/mixxx/pull/14932)
+* Midi Fighter Twister: add stems layer [#14931](https://github.com/mixxxdj/mixxx/pull/14931)
+* Numark Mixstream Pro: add new mapping [#15732](https://github.com/mixxxdj/mixxx/pull/15732)
+* Numark Mixtrack 3: update scripts
+  [#14193](https://github.com/mixxxdj/mixxx/pull/14193)
+  [#14180](https://github.com/mixxxdj/mixxx/pull/14180)
+* Numark Mixtrack Platinum: add stems support [#15768](https://github.com/mixxxdj/mixxx/pull/15768)
+* Numark NS4FX: add new mapping
+  [#15829](https://github.com/mixxxdj/mixxx/pull/15829)
+  [#15948](https://github.com/mixxxdj/mixxx/pull/15948)
+  [#15894](https://github.com/mixxxdj/mixxx/pull/15894)
+* Pioneer CDJ-350: fix incorrect name in controller mapping [#15683](https://github.com/mixxxdj/mixxx/pull/15683)
+* Pioneer DDJ-FLX4: fix obsolete hotcue status keys [#15555](https://github.com/mixxxdj/mixxx/pull/15555)
+* Pioneer DDJ-FLX4: implement Key Shift [#15674](https://github.com/mixxxdj/mixxx/pull/15674)
+* Pioneer DDJ-FLX4: support for stems [#15528](https://github.com/mixxxdj/mixxx/pull/15528)
+* Pioneer DDJ-FLX4: map shift+cue to start_stop [#16002](https://github.com/mixxxdj/mixxx/pull/16002)
+* Reloop Beatmix 2/4: implement shift+jog wheel seek
+  [#15575](https://github.com/mixxxdj/mixxx/pull/15575)
+  [#12334](https://github.com/mixxxdj/mixxx/issues/12334)
+* Reloop Ready: add new mapping
+  [#4513](https://github.com/mixxxdj/mixxx/pull/4513)
+* Traktor MX2: add new Mapping
+  [#16246](https://github.com/mixxxdj/mixxx/pull/16246)
+  [#16566](https://github.com/mixxxdj/mixxx/pull/16566)
+  [#16561](https://github.com/mixxxdj/mixxx/issues/16561)
+* Traktor Kontrol Z1: fix crossfader cut
+  [#14451](https://github.com/mixxxdj/mixxx/pull/14451)
+  [#14450](https://github.com/mixxxdj/mixxx/issues/14450)
+* Traktor Kontrol Z1: Remove unsupported HID Feature Report 0xD3 from mapping
+  [#16182](https://github.com/mixxxdj/mixxx/pull/16182)
+  [#16172](https://github.com/mixxxdj/mixxx/issues/16172)
+* Traktor Kontrol S2 Mk3: Change jogwheel to use scratch2
+  [#15792](https://github.com/mixxxdj/mixxx/pull/15792)
+* Traktor Kontrol S3: small updates and fixes [#14340](https://github.com/mixxxdj/mixxx/pull/14340)
+* Traktor Kontrol S3: map library column sort to on unused star track button [#16442](https://github.com/mixxxdj/mixxx/pull/16442)
+* Traktor Kontrol S4 MK2: check for deck undefined [#14445](https://github.com/mixxxdj/mixxx/pull/14445)
+* Traktor Kontrol S4 MK3: add controller setting color [#15650](https://github.com/mixxxdj/mixxx/pull/15650)
+* Traktor Kontrol S4 MK3: various improvements [#15216](https://github.com/mixxxdj/mixxx/pull/15216)
+* Traktor Kontrol S4 MK3: Add alternative modes for a few controls. [#15664](https://github.com/mixxxdj/mixxx/pull/15664)
+* Traktor Kontrol S4 MK3: fix order of hotcue colors (for color select mode) [#16723](https://github.com/mixxxdj/mixxx/pull/16723)
+* Traktor Kontrol S4 MK3: fix default pad layout mapping [#17460](https://github.com/mixxxdj/mixxx/pull/17460)
+* Yaeltex Minimixxx: fix shift-pitch behavior [#16655](https://github.com/mixxxdj/mixxx/pull/16655)
+
+### Controller Backend
+
+* Add screen renderer to support controllers with a screen
+  [#11407](https://github.com/mixxxdj/mixxx/pull/11407)
+  [#13334](https://github.com/mixxxdj/mixxx/pull/13334)
+  [#15524](https://github.com/mixxxdj/mixxx/pull/15524)
+  [#15566](https://github.com/mixxxdj/mixxx/pull/15566)
+* Expose convertCharset convenience function to controllers
+  [#13935](https://github.com/mixxxdj/mixxx/pull/13935)
+  [#14108](https://github.com/mixxxdj/mixxx/pull/14108)
+* New Control: "beats_translate_half" to move beatgrid a half beat
+  [#14279](https://github.com/mixxxdj/mixxx/pull/14279)
+  [#10811](https://github.com/mixxxdj/mixxx/issues/10811)
+* Controller Settings: Improve click event filter [#14355](https://github.com/mixxxdj/mixxx/pull/14355)
+* Controller Settings: Add a collapsible group box [#14324](https://github.com/mixxxdj/mixxx/pull/14324)
+* Controller Settings: Add a file and color controller setting types [#13669](https://github.com/mixxxdj/mixxx/pull/13669)
+* Deprecate `lodash.mixxx.js`, and `script.deepMerge` [#13460](https://github.com/mixxxdj/mixxx/pull/13460)
+* Allow to enable MIDI Through Port in non-developer sessions [#13909](https://github.com/mixxxdj/mixxx/pull/13909)
+* Controller engine: add convenience functions `isBrakeActive()`, `isSpinbackActive()` and `isSoftStartActive()` [#14925](https://github.com/mixxxdj/mixxx/pull/14925)
+* Add TypeScript mixxx controls definitions
+  [#15441](https://github.com/mixxxdj/mixxx/pull/15441)
+  [#16105](https://github.com/mixxxdj/mixxx/pull/16105)
+  [#16525](https://github.com/mixxxdj/mixxx/pull/16525)
+  [#16657](https://github.com/mixxxdj/mixxx/pull/16657)
+  [#16824](https://github.com/mixxxdj/mixxx/pull/16824)
+  [#16922](https://github.com/mixxxdj/mixxx/pull/16922)
+
+### Audio Engine
+
+* Keylock: add rubberband R3 short window support "Rubberband R3 SW (fast, high quality)" [#16752](https://github.com/mixxxdj/mixxx/pull/16752)
+* Avoid automatic key offset after track load with keylock mode 'Keep current key'
+  [#16460](https://github.com/mixxxdj/mixxx/pull/16460)
+  [#12027](https://github.com/mixxxdj/mixxx/issues/12027)
+* Sync: use the current BPM instead of the file one for calculating target BPM
+  [#13671](https://github.com/mixxxdj/mixxx/pull/13671)
+  [#12738](https://github.com/mixxxdj/mixxx/issues/12738)
+* Sync: prefer playing inaudible decks over stopped non-sync decks [#14580](https://github.com/mixxxdj/mixxx/pull/14580)
+* Sync: clamp user offset values to less than 1 beat [#15906](https://github.com/mixxxdj/mixxx/pull/15906)
+* Always quantize loop endpoints to closest beat
+  [#16724](https://github.com/mixxxdj/mixxx/pull/16724)
+  [#16612](https://github.com/mixxxdj/mixxx/issues/16612)
+* Correctly seek to saved loop with quantize enabled
+  [#16552](https://github.com/mixxxdj/mixxx/pull/16552)
+  [#16551](https://github.com/mixxxdj/mixxx/issues/16551)
+* Use correct detected channel count on CoreAudio [#14372](https://github.com/mixxxdj/mixxx/pull/14372)
+* Improve beat detection
+  [#15127](https://github.com/mixxxdj/mixxx/pull/15127)
+  [#15067](https://github.com/mixxxdj/mixxx/pull/15067)
+  [#15657](https://github.com/mixxxdj/mixxx/pull/15657)
+  [#15076](https://github.com/mixxxdj/mixxx/pull/15076)
+* Broadcasting: improve Network clock underrun compensation
+  [#15433](https://github.com/mixxxdj/mixxx/pull/15433)
+  [#15259](https://github.com/mixxxdj/mixxx/pull/15259)
+* Fix crash when Media Foundation returns no sample
+  [#17151](https://github.com/mixxxdj/mixxx/pull/17151)
+  [#15638](https://github.com/mixxxdj/mixxx/issues/15638)
+* Deck cloning: avoid stuck `reloop_toggle` button [#16466](https://github.com/mixxxdj/mixxx/pull/16466)
+* Fix false positive "First sound has been moved!" warnings at the very first sample
+  [#16185](https://github.com/mixxxdj/mixxx/pull/16185)
+  [#16183](https://github.com/mixxxdj/mixxx/issues/16183)
+  [#16054](https://github.com/mixxxdj/mixxx/pull/16054)
+
+### Preferences
+
+* Controllers: reorganize content into tabs and add more info
+  [#14006](https://github.com/mixxxdj/mixxx/pull/14006)
+  [#14354](https://github.com/mixxxdj/mixxx/pull/14354)
+  [#13896](https://github.com/mixxxdj/mixxx/pull/13896)
+  [#15844](https://github.com/mixxxdj/mixxx/pull/15844)
+  [#16851](https://github.com/mixxxdj/mixxx/pull/16851)
+  [#16852](https://github.com/mixxxdj/mixxx/pull/16852)
+  [#15627](https://github.com/mixxxdj/mixxx/pull/15627)
+  [#15027](https://github.com/mixxxdj/mixxx/pull/15027)
+  [#14606](https://github.com/mixxxdj/mixxx/pull/14606)
+* Mixer: Show 'real' crossfader configuration and fix graph
+  [#14124](https://github.com/mixxxdj/mixxx/pull/14124)
+  [#13848](https://github.com/mixxxdj/mixxx/pull/13848)
+* Effects: Left/Right key in effect lists trigger hide/unhide [#14205](https://github.com/mixxxdj/mixxx/pull/14205)
+* Sound Hardware: default to WASAPI on Windows instead of ASIO and polish the view
+  [#16989](https://github.com/mixxxdj/mixxx/pull/16989)
+  [#14346](https://github.com/mixxxdj/mixxx/pull/14346)
+  [#13450](https://github.com/mixxxdj/mixxx/pull/13450)
+  [#16184](https://github.com/mixxxdj/mixxx/pull/16184)
+* Library, Track Search: fix accidental use of wrong preference controls [#13592](https://github.com/mixxxdj/mixxx/pull/13592)
+* Interface: use main window screen to detect if skin fits
+  [#15824](https://github.com/mixxxdj/mixxx/pull/15824)
+  [#15823](https://github.com/mixxxdj/mixxx/issues/15823)
+* Recording: check target folder writability and reject non-persistent `tmpfs`/`ramfs` storage
+  [#17333](https://github.com/mixxxdj/mixxx/pull/17333)
+  [#17284](https://github.com/mixxxdj/mixxx/issues/17284)
+* Colors: fix reset to defaults, Hotcue & Loop Cue color [#16641](https://github.com/mixxxdj/mixxx/pull/16641)
+* Avoid scroll stop over disabled checkboxes [#16508](https://github.com/mixxxdj/mixxx/pull/16508)
+
+### Skins
+
+* Reduce skin load time, by creating some menus only on demand and fix warnings
+  [#16941](https://github.com/mixxxdj/mixxx/pull/16941)
+  [#16944](https://github.com/mixxxdj/mixxx/pull/16944)
+  [#16393](https://github.com/mixxxdj/mixxx/pull/16393)
+* Hotcues: Allow swapping via dragging and dropping hotcue buttons
+  [#13394](https://github.com/mixxxdj/mixxx/pull/13394)
+  [#14367](https://github.com/mixxxdj/mixxx/pull/14367)
+  [#16304](https://github.com/mixxxdj/mixxx/pull/16304)
+  [#16302](https://github.com/mixxxdj/mixxx/issues/16302)
+* Hotcues: Add controls to order Hotcues by position in the track
+  [#13808](https://github.com/mixxxdj/mixxx/pull/13808)
+  [#14423](https://github.com/mixxxdj/mixxx/pull/14423)
+  [#17102](https://github.com/mixxxdj/mixxx/pull/17102)
+  [#17091](https://github.com/mixxxdj/mixxx/issues/17091)
+  [#17730](https://github.com/mixxxdj/mixxx/pull/17730)
+* Drop Hotcue or main Cue button onto Play button to latch `play`
+  [#14179](https://github.com/mixxxdj/mixxx/pull/14179)
+  [#14178](https://github.com/mixxxdj/mixxx/pull/14178)
+  [#14753](https://github.com/mixxxdj/mixxx/pull/14753)
+* Always show tooltips if Ctrl key is pressed [#14078](https://github.com/mixxxdj/mixxx/pull/14078)
+* Latenight, Tango and Deere: Add STEM controls
+  [#15492](https://github.com/mixxxdj/mixxx/pull/15492)
+  [#15310](https://github.com/mixxxdj/mixxx/issues/15310)
+  [#15309](https://github.com/mixxxdj/mixxx/issues/15309)
+  [#14752](https://github.com/mixxxdj/mixxx/issues/14752)
+  [#15877](https://github.com/mixxxdj/mixxx/pull/15877)
+  [#15876](https://github.com/mixxxdj/mixxx/pull/15876)
+  [#15885](https://github.com/mixxxdj/mixxx/pull/15885)
+  [#15878](https://github.com/mixxxdj/mixxx/issues/15878)
+  [#13537](https://github.com/mixxxdj/mixxx/pull/13537)
+  [#14745](https://github.com/mixxxdj/mixxx/pull/14745)
+  [#15493](https://github.com/mixxxdj/mixxx/pull/15493)
+  [#14242](https://github.com/mixxxdj/mixxx/issues/14242)
+  [#15535](https://github.com/mixxxdj/mixxx/pull/15535)
+  [#15533](https://github.com/mixxxdj/mixxx/issues/15533)
+* Update cue & play indicators on paused decks when switching cue mode
+  [#14930](https://github.com/mixxxdj/mixxx/pull/14930)
+  [#9928](https://github.com/mixxxdj/mixxx/issues/9928)
+* Time widget: make ShowSeconds only show seconds, no extra locale info
+  [#15805](https://github.com/mixxxdj/mixxx/pull/15805)
+  [#15804](https://github.com/mixxxdj/mixxx/issues/15804)
+* Fix seeking to the very start using mouse on the Waveform Overview
+  [#16371](https://github.com/mixxxdj/mixxx/pull/16371)
+  [#16306](https://github.com/mixxxdj/mixxx/issues/16306)
+* LateNight: polished details
+  [#17076](https://github.com/mixxxdj/mixxx/pull/17076)
+  [#17075](https://github.com/mixxxdj/mixxx/pull/17075)
+  [#16469](https://github.com/mixxxdj/mixxx/pull/16469)
+  [#15855](https://github.com/mixxxdj/mixxx/issues/15855)
+  [#16665](https://github.com/mixxxdj/mixxx/pull/16665)
+  [#16872](https://github.com/mixxxdj/mixxx/pull/16872)
+  [#16255](https://github.com/mixxxdj/mixxx/pull/16255)
+  [#14243](https://github.com/mixxxdj/mixxx/issues/14243)
+* Show the current control value in skin widgets [#17598](https://github.com/mixxxdj/mixxx/pull/17598)
+* Fix loading shipped fonts [#17717](https://github.com/mixxxdj/mixxx/pull/17717)
+
+### Target support
+
+* Windows and macOS: Update to Qt 6.8.3 (requires MSVC 2022) [#14655](https://github.com/mixxxdj/mixxx/pull/14655)
+* Allow any taglib  [#14694](https://github.com/mixxxdj/mixxx/pull/14694)
+* Add Flatpak build workflows and publish at [downloads.mixxx.org](https://downloads.mixxx.org/flatpak)
+  [#15695](https://github.com/mixxxdj/mixxx/pull/15695)
+  [#15922](https://github.com/mixxxdj/mixxx/pull/15922)
+  [#15935](https://github.com/mixxxdj/mixxx/pull/15935)
+  [#16144](https://github.com/mixxxdj/mixxx/pull/16144)
+  [#16061](https://github.com/mixxxdj/mixxx/pull/16061)
+  [#16241](https://github.com/mixxxdj/mixxx/pull/16241)
+  [#15695](https://github.com/mixxxdj/mixxx/pull/15695)
+  [#15922](https://github.com/mixxxdj/mixxx/pull/15922)
+  [#15958](https://github.com/mixxxdj/mixxx/pull/15958)
+  [#16720](https://github.com/mixxxdj/mixxx/pull/16720)
+  [#17205](https://github.com/mixxxdj/mixxx/pull/17205)
+  [#16810](https://github.com/mixxxdj/mixxx/pull/16810)
+  [#16515](https://github.com/mixxxdj/mixxx/pull/16515)
+  [#15958](https://github.com/mixxxdj/mixxx/pull/15958)
+  [#17694](https://github.com/mixxxdj/mixxx/pull/17694)
+* Provide an AppImage build: Supports glibc >= 2.28 (>= Ubuntu Cosmic 18.10)
+  [#17298](https://github.com/mixxxdj/mixxx/pull/17298)
+  [#17461](https://github.com/mixxxdj/mixxx/pull/17461)
+* Retire Ubuntu 22.04 (Jammy) PPA builds. Use Flatpak instead [#14784](https://github.com/mixxxdj/mixxx/pull/14784)
+* Windows MSI: fix incorrect install scope, a known issue with CPack and WiX toolset 3.x
+  [#15056](https://github.com/mixxxdj/mixxx/issues/15056)
+  [#15060](https://github.com/mixxxdj/mixxx/pull/15060)
+  [#16173](https://github.com/mixxxdj/mixxx/pull/16173)
+  [#17296](https://github.com/mixxxdj/mixxx/pull/17296)
+  [#17300](https://github.com/mixxxdj/mixxx/pull/17300)
+  [#15045](https://github.com/mixxxdj/mixxx/pull/15045)
+
+## [2.5.7](https://github.com/mixxxdj/mixxx/milestone/56) (2026-12-19)
 
 ### Controller Mappings
 
 * Allen & Heath Xone K3: Update midi mappings (backport [#16453](https://github.com/mixxxdj/mixxx/pull/16453)) [#16496](https://github.com/mixxxdj/mixxx/pull/16496)
 * Hercules DJControl Inpulse 500: fix Vinyl button, deck B Shift+Play and beat-align LED [#17082](https://github.com/mixxxdj/mixxx/pull/17082)
+* Hercules DJ Control MP3 e2: don't reset rate on load when sync is on [#17632](https://github.com/mixxxdj/mixxx/pull/17632)
 * Numark DJ2GO2 Touch: fix bug with preview deck [#16844](https://github.com/mixxxdj/mixxx/pull/16844)
 * Numark Mixtrack 3: fix settings bool evaluation [#16708](https://github.com/mixxxdj/mixxx/pull/16708)
 * Pioneer DDJ-400: unmap headphones mixing knob [#17121](https://github.com/mixxxdj/mixxx/pull/17121)
+* Pioneer DDJ-SX: fix isuue with 2-deck skins [#17477](https://github.com/mixxxdj/mixxx/pull/17477)
+* Reloop Beatpad: Fix typo in group tags for ShiftBtn [#17455](https://github.com/mixxxdj/mixxx/pull/17455)
 * Vestax VCI-400: fix VU meters, midi.sendShortMsg() [#16180](https://github.com/mixxxdj/mixxx/pull/16180)
 
 ### Controller Backend
@@ -35,9 +628,20 @@
 * Fix false-positive missing tracks
   [#16685](https://github.com/mixxxdj/mixxx/pull/16685)
   [#13533](https://github.com/mixxxdj/mixxx/issues/13533)
+* Search: stop re-search when entering the search box [#17471](https://github.com/mixxxdj/mixxx/pull/17471)
 * Rekordbox: detect databases in hidden .PIONEER directory
   [#16895](https://github.com/mixxxdj/mixxx/pull/16895)
   [#16894](https://github.com/mixxxdj/mixxx/issues/16894)
+* Rekordbox: fix empty USB device and first-open crash in the macOS sandbox
+  [#17441](https://github.com/mixxxdj/mixxx/pull/17441)
+  [#13624](https://github.com/mixxxdj/mixxx/issues/13624)
+* Rekordbox: fix shade of red track color [#17576](https://github.com/mixxxdj/mixxx/pull/17576)
+* Rekordbox: fix importing loop cues
+  [#17578](https://github.com/mixxxdj/mixxx/pull/17578)
+  [#16986](https://github.com/mixxxdj/mixxx/issues/16986)
+* Recordbox and Serato: fix empty library when sorting for key
+  [#17484](https://github.com/mixxxdj/mixxx/pull/17484)
+  [#17535](https://github.com/mixxxdj/mixxx/pull/17535)
 * Track table header: throw warning when storing the state fails [#17072](https://github.com/mixxxdj/mixxx/pull/17072)
 * Row colors: fix missing opacity of track colors
   [#17043](https://github.com/mixxxdj/mixxx/pull/17043)
@@ -53,6 +657,19 @@
   [16846](https://github.com/mixxxdj/mixxx/issues/16846)
 * Track menu > Crates: Enter toggles checkbox [#17320](https://github.com/mixxxdj/mixxx/pull/17320)
 * Track header menu: fix Enter keypress behavior [#17324](https://github.com/mixxxdj/mixxx/pull/17324)
+* Fix hiding tracks when removing a music directory
+  [#17457](https://github.com/mixxxdj/mixxx/pull/17457)
+  [#14790](https://github.com/mixxxdj/mixxx/issues/14790)
+* Don't lose the library directory when relinking it into itself
+  [#17561](https://github.com/mixxxdj/mixxx/pull/17561)
+  [#17560](https://github.com/mixxxdj/mixxx/issues/17560)
+* Don't temporary hide the track rows when hiding is cancelled
+  [#17642](https://github.com/mixxxdj/mixxx/pull/17642)
+  [#17635](https://github.com/mixxxdj/mixxx/issues/17635)
+* Skip blank lines when importing M3U playlists [#17715](https://github.com/mixxxdj/mixxx/pull/17715)
+* Update the play counter when deleting several playlists
+  [#17648](https://github.com/mixxxdj/mixxx/pull/17648)
+  [#17647](https://github.com/mixxxdj/mixxx/issues/17647)
 
 ### Engine
 
@@ -72,11 +689,13 @@
 * Fix Hotcue 350 hours before song start, caused by a race condition with quantize control
   [#16743](https://github.com/mixxxdj/mixxx/pull/16743)
   [#16320](https://github.com/mixxxdj/mixxx/issues/16320)
+* Ensure correct values for `beat_next`, `beat_closest` and `beat_distance` after seek [#17663](https://github.com/mixxxdj/mixxx/pull/17663)
 
 ### Preferences
 
 * Fix warning/violated debug assertion when opening Preferences (backport [#16257](https://github.com/mixxxdj/mixxx/pull/16257)) [#16274](https://github.com/mixxxdj/mixxx/pull/16274)
 * Color Preferences: avoid crash when saving palette after color row drag'n'drop [#17228](https://github.com/mixxxdj/mixxx/pull/17228)
+* DlgPrefWaveform: fix stray colon in OpenGL status [#17409](https://github.com/mixxxdj/mixxx/pull/17409)
 
 ### Target support
 
@@ -102,11 +721,17 @@
 * Flatpak: generate public key from Github secrets.
   [#17239](https://github.com/mixxxdj/mixxx/pull/17239)
   [#17257](https://github.com/mixxxdj/mixxx/pull/17257)
-* Fix Upload PPA issues
+* Ubuntu: fix upload to PPA
   [#16990](https://github.com/mixxxdj/mixxx/pull/16990)
   [#16981](https://github.com/mixxxdj/mixxx/pull/16981)
   [#17107](https://github.com/mixxxdj/mixxx/pull/17107)
   [#17124](https://github.com/mixxxdj/mixxx/pull/17124)
+* Fix Linux X11 dock integration
+  [#17422](https://github.com/mixxxdj/mixxx/pull/17422)
+  [#16090](https://github.com/mixxxdj/mixxx/issues/16090)
+* Improve attribution of thirid party licenses, accessible via the About Box
+  [#17683](https://github.com/mixxxdj/mixxx/pull/17683)
+  [#17665](https://github.com/mixxxdj/mixxx/pull/17665)
 
 ### Miscellaneous
 
@@ -125,6 +750,7 @@
 * FFmpeg: use the default AAC decoder and warn about known seeking issues. [#17218](https://github.com/mixxxdj/mixxx/pull/17218)
 * Fix flaky unittests test
   [#16275](https://github.com/mixxxdj/mixxx/pull/16275)
+  [#17375](https://github.com/mixxxdj/mixxx/pull/17375)
   [#12554](https://github.com/mixxxdj/mixxx/issues/12554)
   [#16332](https://github.com/mixxxdj/mixxx/pull/16332)
   [#16290](https://github.com/mixxxdj/mixxx/pull/16290)
@@ -133,6 +759,8 @@
   [#17003](https://github.com/mixxxdj/mixxx/pull/17003)
   [#17260](https://github.com/mixxxdj/mixxx/pull/17260)
   [#17337](https://github.com/mixxxdj/mixxx/pull/17337)
+  [#17496](https://github.com/mixxxdj/mixxx/pull/17496)
+  [#10441](https://github.com/mixxxdj/mixxx/issues/10441)
 * Run all tests [#17058](https://github.com/mixxxdj/mixxx/pull/17058)
 * Skins: Fix tiny battery icons [#16801](https://github.com/mixxxdj/mixxx/pull/16801)
 * Fix broadcasting using libshout-idjc >= 2.4.6, by using the correct usage flag
@@ -157,6 +785,11 @@
 * Fix MIDI learning wizard not showing up
   [#17343](https://github.com/mixxxdj/mixxx/pull/17343)
   [#17155](https://github.com/mixxxdj/mixxx/issues/17155)
+* AnalyzerKey: only weight the global key over the analyzed part in fast analysis
+  [#17654](https://github.com/mixxxdj/mixxx/pull/17654)
+  [#17653](https://github.com/mixxxdj/mixxx/issues/17653)
+* Waveform Overview: correct cue positions in vertical mode [#17689](https://github.com/mixxxdj/mixxx/pull/17689)
+* Fix two small memory leaks in WSearchRelatedTracksMenu and WTrackProperty [#17702](https://github.com/mixxxdj/mixxx/pull/17702)
 
 ## [2.5.6](https://github.com/mixxxdj/mixxx/milestone/53) (2026-03-25)
 
@@ -170,7 +803,6 @@
   [#15770](https://github.com/mixxxdj/mixxx/pull/15770)
 * WTrackMenu: warn before opening more than 10 tracks in file browser
   [#15828](https://github.com/mixxxdj/mixxx/pull/15828)
-  [#15819](https://github.com/mixxxdj/mixxx/issues/15819)
 * Fix "dataChanged() called with an invalid index range" warning
   [#15937](https://github.com/mixxxdj/mixxx/pull/15937)
   [#14610](https://github.com/mixxxdj/mixxx/issues/14610)
@@ -389,9 +1021,9 @@ Note: Version 2.5.5 has been skipped following an issue in the release workflow.
 ### Controller Mappings
 
 * Icon P1-Nano MIDI 1: new mapping [#14602](https://github.com/mixxxdj/mixxx/pull/14602)
-* Traktor Kontrol S2 Mk1: Fix effect light on application start [#15102](https://github.com/mixxxdj/mixxx/pull/15102)
-* Traktor Kontrol S4 Mk3: tempo offset per deck [#14882](https://github.com/mixxxdj/mixxx/pull/14882)
-* Traktor Kontrol S4 Mk3: don`t duplicate beatloop_activate behaviour [#14992](https://github.com/mixxxdj/mixxx/pull/14992)
+* Traktor Kontrol S2 MK1: Fix effect light on application start [#15102](https://github.com/mixxxdj/mixxx/pull/15102)
+* Traktor Kontrol S4 MK3: tempo offset per deck [#14882](https://github.com/mixxxdj/mixxx/pull/14882)
+* Traktor Kontrol S4 MK3: don`t duplicate beatloop_activate behaviour [#14992](https://github.com/mixxxdj/mixxx/pull/14992)
 * Traktor Kontrol S3: allow full library navigation [#14980](https://github.com/mixxxdj/mixxx/pull/14980)
 * Traktor Kontrol S3: fix hotcue color output [#15185](https://github.com/mixxxdj/mixxx/pull/15185)
 * Numark NS6II: map the shiftbutton messages to decks 1/3 and 2/4 [#15229](https://github.com/mixxxdj/mixxx/pull/15229)
@@ -408,6 +1040,7 @@ Note: Version 2.5.5 has been skipped following an issue in the release workflow.
   [#15143](https://github.com/mixxxdj/mixxx/pull/15143)
   [#15088](https://github.com/mixxxdj/mixxx/issues/15088)
 * Reverb effect: Fix memory leak [#15262](https://github.com/mixxxdj/mixxx/pull/15262)
+* create Vinyl Control controls and proxies only for main decks [#15175](https://github.com/mixxxdj/mixxx/pull/15175)
 
 ### Vinyl Control
 
@@ -847,9 +1480,6 @@ Note: Version 2.5.5 has been skipped following an issue in the release workflow.
   [#13930](https://github.com/mixxxdj/mixxx/pull/13930)
 * Require a minimum movement before initiating the drag&drop of tracks [#12903](https://github.com/mixxxdj/mixxx/pull/12903)
 * Add type toggle to cue popup [#13215](https://github.com/mixxxdj/mixxx/pull/13215)
-* Effect Meta Knob: draws arc from default meta position
-  [#12638](https://github.com/mixxxdj/mixxx/pull/12638)
-  [#12634](https://github.com/mixxxdj/mixxx/issues/12634)
 * Handle not supported files when dragging to waveforms and spinnies
   [#13206](https://github.com/mixxxdj/mixxx/issues/13206)
 * Tooltips: Improve `rate_up/down` description regarding pitch vs. speed [#12590](https://github.com/mixxxdj/mixxx/pull/12590)
@@ -896,6 +1526,7 @@ Note: Version 2.5.5 has been skipped following an issue in the release workflow.
 * Add backend for Audio Unit (AU) plugins on macOS
   [#12112](https://github.com/mixxxdj/mixxx/pull/12112)
   [#13938](https://github.com/mixxxdj/mixxx/pull/13938)
+  [#13887](https://github.com/mixxxdj/mixxx/pull/13887)
 * Effect Meta knob: Draw arc from default meta position
   [#12638](https://github.com/mixxxdj/mixxx/pull/12638)
   [#12634](https://github.com/mixxxdj/mixxx/issues/12634)
@@ -1014,7 +1645,8 @@ Note: Version 2.5.5 has been skipped following an issue in the release workflow.
 ### Controller Backend
 
 * Send sysex to all handlers [#12827](https://github.com/mixxxdj/mixxx/pull/12827)
-* Speed up midi sysex receive [#12843](https://github.com/mixxxdj/mixxx/pull/12843)
+* Speed up midi sysex receive
+  [#12843](https://github.com/mixxxdj/mixxx/pull/12843)
 * Add control for showing a deck's track menu [#10825](https://github.com/mixxxdj/mixxx/pull/10825)
 * Removed old examples HID keyboard and HID trackpad [#12977](https://github.com/mixxxdj/mixxx/pull/12977)
 * Reduce log noise with HID device
@@ -1036,8 +1668,6 @@ Note: Version 2.5.5 has been skipped following an issue in the release workflow.
 * Controller IO table: Fix display text for Action/control delegate [#13188](https://github.com/mixxxdj/mixxx/pull/13188)
 * Drop lodash dependency in ComponentJS [#12779](https://github.com/mixxxdj/mixxx/pull/12779)
 * Support for bulk devices on Windows and Mac [#13008](https://github.com/mixxxdj/mixxx/pull/13008)
-* Drop lodash dependency in ComponentJS
-  [#12779](https://github.com/mixxxdj/mixxx/pull/12779)
 * Fix pending reference to the old mapping after selecting 'No mapping' [#13907](https://github.com/mixxxdj/mixxx/pull/13907)
 * Fix crash with GoToItem when no app windows has the focus [#13657](https://github.com/mixxxdj/mixxx/pull/13657)
 
@@ -1180,9 +1810,6 @@ Note: Version 2.5.5 has been skipped following an issue in the release workflow.
   [#13248](https://github.com/mixxxdj/mixxx/issues/13248)
 * Recording: with empty config, save default split size immediately
   [#13304](https://github.com/mixxxdj/mixxx/pull/13304)
-* Allow to drop files with supported MIME type regardless off the file extensions
-  [#13209](https://github.com/mixxxdj/mixxx/pull/13209)
-  [#13204](https://github.com/mixxxdj/mixxx/issues/13204)
 * Add support for Ubuntu Oracular Oriole and remove Lunar Lobster
   [#13348](https://github.com/mixxxdj/mixxx/pull/13348)
 * Recordbox: Fix string decoding issues
@@ -1559,7 +2186,8 @@ Note: Version 2.5.5 has been skipped following an issue in the release workflow.
 * Traktor library: fix importing track key [#4701](https://github.com/mixxxdj/mixxx/pull/4701)
 * Fix exporting m3u files with tracks and special characters by using the URL format [#4752](https://github.com/mixxxdj/mixxx/pull/4752)
 * Library Scanner: Sort files before adding them [#10919](https://github.com/mixxxdj/mixxx/pull/10919)
-* Library Scanner: Fix track relocation query [#12462](https://github.com/mixxxdj/mixxx/pull/12462)
+* Library Scanner: Fix track relocation query
+  [#12462](https://github.com/mixxxdj/mixxx/pull/12462)
 * MenuBar: Add shortcut for rescanning library [#11136](https://github.com/mixxxdj/mixxx/pull/11136)
 * Playlists: simplify import function, add whitespace before the # suffix [#12246](https://github.com/mixxxdj/mixxx/pull/12246)
 * Destroy PlayerInfo after EngineRecord is stopped to fix a debug assertion [#12341](https://github.com/mixxxdj/mixxx/pull/12341) [#12242](https://github.com/mixxxdj/mixxx/issues/12242)

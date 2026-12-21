@@ -5,9 +5,12 @@
 
 #include "control/controlproxy.h"
 #include "track/track.h"
+#include "util/assert.h"
 #include "util/math.h"
+#include "waveform/isynctimeprovider.h"
 #include "waveform/renderers/waveformrendererabstract.h"
 #include "waveform/visualplayposition.h"
+#include "waveform/vsyncthread.h"
 #include "waveform/waveform.h"
 
 const double WaveformWidgetRenderer::s_waveformMinZoom = 1.0;
@@ -21,11 +24,14 @@ constexpr int kDefaultDimBrightThreshold = 127;
 
 WaveformWidgetRenderer::WaveformWidgetRenderer(const QString& group)
         : m_group(group),
+#ifdef __STEM__
+          m_selectedStems(mixxx::StemChannelSelection()),
+#endif
           m_orientation(Qt::Horizontal),
           m_dimBrightThreshold(kDefaultDimBrightThreshold),
           m_height(-1),
           m_width(-1),
-          m_devicePixelRatio(1.0f),
+          m_devicePixelRatio(1.0),
 
           m_trackPixelCount(0.0),
 
@@ -36,13 +42,11 @@ WaveformWidgetRenderer::WaveformWidgetRenderer(const QString& group)
           // Really create some to manage those;
           m_visualPlayPosition(nullptr),
           m_totalVSamples(0),
-          m_pRateRatioCO(nullptr),
-          m_pGainControlObject(nullptr),
           m_gain(1.0),
-          m_pTrackSamplesControlObject(nullptr),
-          m_trackSamples(0),
+          m_trackSamples(0.0),
           m_scaleFactor(1.0),
           m_playMarkerPosition(s_defaultPlayMarkerPosition),
+          m_pContext(nullptr),
           m_passthroughEnabled(false) {
     //qDebug() << "WaveformWidgetRenderer";
     for (int type = ::WaveformRendererAbstract::Play;
@@ -51,6 +55,7 @@ WaveformWidgetRenderer::WaveformWidgetRenderer(const QString& group)
         m_firstDisplayedPosition[type] = 0.0;
         m_lastDisplayedPosition[type] = 0.0;
         m_posVSample[type] = 0.0;
+        m_truePos[type] = 0.0;
         m_pos[type] = -1.0; // disable renderers
         m_truePosSample[type] = -1.0;
     }
@@ -76,38 +81,64 @@ WaveformWidgetRenderer::~WaveformWidgetRenderer() {
         delete m_rendererStack[i];
     }
 
-    delete m_pRateRatioCO;
-    delete m_pGainControlObject;
-    delete m_pTrackSamplesControlObject;
-
 #ifdef WAVEFORMWIDGETRENDERER_DEBUG
     delete m_timer;
 #endif
 }
 
 bool WaveformWidgetRenderer::init() {
-    //qDebug() << "WaveformWidgetRenderer::init, m_group=" << m_group;
+    m_trackPixelCount = 0.0;
+    m_visualSamplePerPixel = 1.0;
+    m_audioSamplePerPixel = 1.0;
+    m_totalVSamples = 0;
+    m_gain = 1.0;
+    m_trackSamples = 0.0;
+
+    for (int type = ::WaveformRendererAbstract::Play;
+            type <= ::WaveformRendererAbstract::Slip;
+            type++) {
+        m_firstDisplayedPosition[type] = 0.0;
+        m_lastDisplayedPosition[type] = 0.0;
+        m_posVSample[type] = 0.0;
+        m_pos[type] = -1.0; // disable renderers
+        m_truePosSample[type] = -1.0;
+    }
+
+    VERIFY_OR_DEBUG_ASSERT(!m_group.isEmpty()) {
+        return false;
+    }
 
     m_visualPlayPosition = VisualPlayPosition::getVisualPlayPosition(m_group);
 
-    m_pRateRatioCO = new ControlProxy(
-            m_group, "rate_ratio");
-    m_pGainControlObject = new ControlProxy(
-            m_group, "total_gain");
-    m_pTrackSamplesControlObject = new ControlProxy(
-            m_group, "track_samples");
+    m_pRateRatioCO = std::make_unique<ControlProxy>(
+            m_group, QStringLiteral("rate_ratio"));
+    m_pGainControlObject = std::make_unique<ControlProxy>(
+            m_group, QStringLiteral("total_gain"));
+    m_pTrackSamplesControlObject = std::make_unique<ControlProxy>(
+            m_group, QStringLiteral("track_samples"));
 
-    for (int i = 0; i < m_rendererStack.size(); ++i) {
-        if (!m_rendererStack[i]->init()) {
+    for (auto* pRendered : std::as_const(m_rendererStack)) {
+        VERIFY_OR_DEBUG_ASSERT(pRendered->init()) {
             return false;
         }
     }
     return true;
 }
 
-void WaveformWidgetRenderer::onPreRender(VSyncThread* vsyncThread) {
+void WaveformWidgetRenderer::fetchVSyncPositions(VSyncTimeProvider* pVsyncThread) {
     if (m_passthroughEnabled) {
-        // disables renderers in draw()
+        return;
+    }
+
+    m_visualPlayPosition->getPlaySlipAtNextVSync(
+            pVsyncThread,
+            m_truePos + ::WaveformRendererAbstract::Play,
+            m_truePos + ::WaveformRendererAbstract::Slip);
+}
+
+void WaveformWidgetRenderer::onPreRender() {
+    if (m_passthroughEnabled) {
+        // Disables renderers in draw()
         for (int type = ::WaveformRendererAbstract::Play;
                 type <= ::WaveformRendererAbstract::Slip;
                 type++) {
@@ -117,15 +148,14 @@ void WaveformWidgetRenderer::onPreRender(VSyncThread* vsyncThread) {
         return;
     }
 
-    // For a valid track to render we need
+    // For a valid track to render we need valid samples
     m_trackSamples = m_pTrackSamplesControlObject->get();
     if (m_trackSamples <= 0) {
         return;
     }
 
-    //Fetch parameters before rendering in order the display all sub-renderers with the same values
+    // Fetch parameters before rendering in order to display all sub-renderers with the same values
     double rateRatio = m_pRateRatioCO->get();
-
     m_gain = m_pGainControlObject->get();
 
     // Compute visual sample to pixel ratio
@@ -143,14 +173,8 @@ void WaveformWidgetRenderer::onPreRender(VSyncThread* vsyncThread) {
         }
     }
 
-    double truePos[2]{0};
-    m_visualPlayPosition->getPlaySlipAtNextVSync(vsyncThread,
-            truePos + ::WaveformRendererAbstract::Play,
-            truePos + ::WaveformRendererAbstract::Slip);
-    // truePlayPos = -1 happens, when a new track is in buffer but m_visualPlayPosition was not updated
-
     if (m_audioSamplePerPixel > 0) {
-        // Track length in pixels.
+        // Track length in pixels
         m_trackPixelCount = m_trackSamples / 2.0 / m_audioSamplePerPixel;
         double leftOffset = m_playMarkerPosition;
         double rightOffset = 1.0 - m_playMarkerPosition;
@@ -166,14 +190,17 @@ void WaveformWidgetRenderer::onPreRender(VSyncThread* vsyncThread) {
         //        "displayedLengthRight=" << displayedLengthRight;
 
         m_totalVSamples = static_cast<int>(m_trackPixelCount * m_visualSamplePerPixel);
+
         for (int type = ::WaveformRendererAbstract::Play;
                 type <= ::WaveformRendererAbstract::Slip;
                 type++) {
             // Avoid pixel jitter in play position by rounding to the nearest track
-            // pixel.
-            m_pos[type] = round(truePos[type] * m_trackPixelCount) / m_trackPixelCount;
+            // pixel. Use device pixels, so that the waveform only moves by whole
+            // device pixels also with a fractional device pixel ratio.
+            const double trackDevicePixelCount = m_trackPixelCount * m_devicePixelRatio;
+            m_pos[type] = round(m_truePos[type] * trackDevicePixelCount) / trackDevicePixelCount;
             m_posVSample[type] = static_cast<int>(m_pos[type] * m_totalVSamples);
-            m_truePosSample[type] = truePos[type] * static_cast<double>(m_trackSamples);
+            m_truePosSample[type] = m_truePos[type] * m_trackSamples;
             m_firstDisplayedPosition[type] = m_pos[type] - displayedLengthLeft;
             m_lastDisplayedPosition[type] = m_pos[type] + displayedLengthRight;
         }
@@ -182,7 +209,7 @@ void WaveformWidgetRenderer::onPreRender(VSyncThread* vsyncThread) {
         for (int type = ::WaveformRendererAbstract::Play;
                 type <= ::WaveformRendererAbstract::Slip;
                 type++) {
-            m_pos[type] = -1.0; // disable renderers
+            m_pos[type] = -1.0; // Disable renderers
             m_truePosSample[type] = -1.0;
         }
     }
@@ -262,8 +289,8 @@ void WaveformWidgetRenderer::draw(QPainter* painter, QPaintEvent* event) {
 }
 
 void WaveformWidgetRenderer::drawPlayPosmarker(QPainter* painter) {
-    const int lineX = static_cast<int>(m_width * m_playMarkerPosition);
-    const int lineY = static_cast<int>(m_height * m_playMarkerPosition);
+    const int lineX = std::lround(m_width * m_playMarkerPosition);
+    const int lineY = std::lround(m_height * m_playMarkerPosition);
 
     // draw dim outlines to increase playpos/waveform contrast
     painter->setOpacity(0.5);
@@ -373,7 +400,7 @@ void WaveformWidgetRenderer::setPassThroughEnabled(bool enabled) {
     }
 }
 
-void WaveformWidgetRenderer::resizeRenderer(int width, int height, float devicePixelRatio) {
+void WaveformWidgetRenderer::resizeRenderer(int width, int height, qreal devicePixelRatio) {
     m_width = width;
     m_height = height;
     m_devicePixelRatio = devicePixelRatio;
@@ -416,10 +443,16 @@ void WaveformWidgetRenderer::setDisplayBeatGridAlpha(int alpha) {
     m_alphaBeatGrid = alpha;
 }
 
+#ifdef __STEM__
+void WaveformWidgetRenderer::selectStem(mixxx::StemChannelSelection stemMask) {
+    m_selectedStems = stemMask;
+}
+#endif
+
 void WaveformWidgetRenderer::setTrack(TrackPointer track) {
     m_pTrack = track;
     //used to postpone first display until track sample is actually available
-    m_trackSamples = -1;
+    m_trackSamples = -1.0;
 
     for (int i = 0; i < m_rendererStack.size(); ++i) {
         m_rendererStack[i]->onSetTrack();

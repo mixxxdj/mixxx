@@ -5,15 +5,15 @@
 
 #include "control/controlproxy.h"
 #include "track/cue.h"
+#include "waveform/renderers/waveformsignalcolors.h"
 #include "waveform/waveformmarklabel.h"
 
 class SkinContext;
-class WaveformSignalColors;
 class QOpenGLTexture;
 
 namespace allshader {
 class WaveformRenderMark;
-}
+} // namespace allshader
 
 class WaveformMark {
   public:
@@ -32,11 +32,29 @@ class WaveformMark {
             int priority,
             const WaveformSignalColors& signalColors,
             int hotCue = Cue::kNoHotCue);
+
+    WaveformMark(
+            const QString& group,
+            QString positionControl,
+            const QString& visibilityControl,
+            const QString& textColor,
+            const QString& markAlign,
+            const QString& text,
+            const QString& pixmapPath,
+            const QString& iconPath,
+            QColor color,
+            int priority,
+            int hotCue = Cue::kNoHotCue,
+            const WaveformSignalColors& signalColors = {});
     ~WaveformMark();
 
     // Disable copying
     WaveformMark(const WaveformMark&) = delete;
     WaveformMark& operator=(const WaveformMark&) = delete;
+
+    float getOffset() const {
+        return m_offset;
+    }
 
     int getHotCue() const {
         return m_iHotCue;
@@ -50,16 +68,6 @@ class WaveformMark {
         return m_pPositionCO && m_pPositionCO->valid();
     }
 
-    template<typename Receiver, typename Slot>
-    void connectSamplePositionChanged(Receiver receiver, Slot slot) const {
-        m_pPositionCO->connectValueChanged(receiver, slot, Qt::AutoConnection);
-    };
-    template<typename Receiver, typename Slot>
-    void connectSampleEndPositionChanged(Receiver receiver, Slot slot) const {
-        if (m_pEndPositionCO) {
-            m_pEndPositionCO->connectValueChanged(receiver, slot, Qt::AutoConnection);
-        }
-    };
     double getSamplePosition() const {
         return m_pPositionCO->get();
     }
@@ -150,7 +158,7 @@ class WaveformMark {
     // Check if a point (in image coordinates) lies on drawn image.
     bool contains(QPoint point, Qt::Orientation orientation) const;
 
-    QImage generateImage(float devicePixelRatio);
+    QImage generateImage(qreal devicePixelRatio);
 
     QColor m_textColor;
     QString m_text;
@@ -159,6 +167,7 @@ class WaveformMark {
     QString m_iconPath;
 
     float m_linePosition;
+    float m_offset;
     float m_breadth;
 
     // When there are overlapping marks, level is increased for each overlapping mark,

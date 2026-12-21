@@ -28,6 +28,9 @@
 #include "util/defs.h"
 #include "util/sample.h"
 #include "util/types.h"
+#ifdef __RUBBERBAND__
+#include "engine/bufferscalers/rubberbandworkerpool.h"
+#endif
 
 using ::testing::Return;
 using ::testing::_;
@@ -137,6 +140,18 @@ class BaseSignalPathTest : public MixxxTest, SoundSourceProviderRegistration {
 
     ~BaseSignalPathTest() override = default;
 
+    void SetUp() override {
+#ifdef __RUBBERBAND__
+        RubberBandWorkerPool::createInstance();
+#endif
+    }
+
+    void TearDown() override {
+#ifdef __RUBBERBAND__
+        RubberBandWorkerPool::destroy();
+#endif
+    }
+
     void addDeck(EngineDeck* pDeck) {
         ControlObject::set(ConfigKey(pDeck->getGroup(), "main_mix"), 1.0);
         ControlObject::set(ConfigKey(pDeck->getGroup(), "rate_dir"), kDefaultRateDir);
@@ -144,21 +159,38 @@ class BaseSignalPathTest : public MixxxTest, SoundSourceProviderRegistration {
         m_pNumDecks->set(m_pNumDecks->get() + 1);
     }
 
-    void loadTrack(Deck* pDeck, TrackPointer pTrack) {
-        EngineDeck* pEngineDeck = pDeck->getEngineDeck();
-        pDeck->slotEjectTrack(1.0);
-        DEBUG_ASSERT(!pEngineDeck->getEngineBuffer()->isTrackLoaded());
-        pDeck->slotLoadTrack(pTrack, false);
+    testing::AssertionResult loadTrack(Deck* pDeck, const TrackPointer& pTrack) {
+        auto* pEngineBuffer = pDeck->getEngineDeck()->getEngineBuffer();
+        bool trackControlsUpdated = false;
+        QObject observer;
+        QObject::connect(pDeck,
+                &BaseTrackPlayerImpl::newTrackLoaded,
+                &observer,
+                [&](TrackPointer pLoadedTrack) {
+                    if (pLoadedTrack == pTrack) {
+                        trackControlsUpdated = true;
+                    }
+                });
 
-        // Wait for the track to load.
+        pDeck->slotEjectTrack(1.0);
+        DEBUG_ASSERT(!pEngineBuffer->isTrackLoaded());
+        pDeck->slotLoadTrack(pTrack,
+#ifdef __STEM__
+                mixxx::StemChannelSelection(),
+#endif
+                false);
+
         ProcessBuffer();
-        for (int i = 0; i < 2000; ++i) {
-            if (pEngineDeck->getEngineBuffer()->isTrackLoaded()) {
-                break;
-            }
-            QTest::qSleep(1); // sleep 1 ms for waiting 2 s at max
+
+        constexpr int kLoadTimeoutMs = 5000;
+        if (QTest::qWaitFor(
+                    [&] { return trackControlsUpdated && pEngineBuffer->isTrackLoaded(); },
+                    kLoadTimeoutMs)) {
+            return testing::AssertionSuccess();
         }
-        DEBUG_ASSERT(pEngineDeck->getEngineBuffer()->isTrackLoaded());
+        return testing::AssertionFailure()
+                << "Timed out loading " << qPrintable(pTrack->getLocation())
+                << " on " << qPrintable(pDeck->getGroup());
     }
 
     // Asserts that the contents of the output buffer matches a reference
@@ -170,19 +202,19 @@ class BaseSignalPathTest : public MixxxTest, SoundSourceProviderRegistration {
     // Use tools/AudioPlot.py to look at the reference file and make sure it
     // looks correct.  Each line of the generated file contains the left sample
     // followed by the right sample.
-    void assertBufferMatchesReference(const CSAMPLE* pBuffer,
-            const int iBufferSize,
+
+    void assertBufferMatchesReference(std::span<const CSAMPLE> buffer,
             const QString& reference_title,
             const double delta = .0001) {
         QFile f(getTestDir().filePath(QStringLiteral("reference_buffers/") + reference_title));
         bool pass = true;
-        int i = 0;
+        std::size_t i = 0;
         // If the file is not there, we will fail and write out the .actual
         // reference file.
         if (f.open(QFile::ReadOnly | QFile::Text)) {
             QTextStream in(&f);
             // Note: We will only compare as many values as there are in the reference file.
-            for (; i < iBufferSize && !in.atEnd(); i += 2) {
+            for (; i < buffer.size() && !in.atEnd(); i += 2) {
                 QStringList line = in.readLine().split(',');
                 if (line.length() != 2) {
                     qWarning() << "Unexpected line length in reference file";
@@ -194,14 +226,14 @@ class BaseSignalPathTest : public MixxxTest, SoundSourceProviderRegistration {
                 ASSERT_TRUE(ok);
                 const double gold_value1 = line[1].toDouble(&ok);
                 ASSERT_TRUE(ok);
-                if (fabs(gold_value0 - pBuffer[i]) > delta) {
+                if (fabs(gold_value0 - buffer[i]) > delta) {
                     qWarning() << "Golden check failed at index" << i << ", "
-                               << gold_value0 << "vs" << pBuffer[i];
+                               << gold_value0 << "vs" << buffer[i];
                     pass = false;
                 }
-                if (fabs(gold_value1 - pBuffer[i + 1]) > delta) {
+                if (fabs(gold_value1 - buffer[i + 1]) > delta) {
                     qWarning() << "Golden check failed at index" << i + 1 << ", "
-                               << gold_value1 << "vs" << pBuffer[i + 1];
+                               << gold_value1 << "vs" << buffer[i + 1];
                     pass = false;
                 }
             }
@@ -216,8 +248,8 @@ class BaseSignalPathTest : public MixxxTest, SoundSourceProviderRegistration {
                     QStringLiteral("reference_buffers/") + fname_actual));
             ASSERT_TRUE(actual.open(QFile::WriteOnly | QFile::Text));
             QTextStream out(&actual);
-            for (int i = 0; i < iBufferSize; i += 2) {
-                out << QString("%1,%2\n").arg(pBuffer[i]).arg(pBuffer[i + 1]);
+            for (std::size_t i = 0; i < buffer.size(); i += 2) {
+                out << QString("%1,%2\n").arg(buffer[i]).arg(buffer[i + 1]);
             }
             actual.close();
             EXPECT_TRUE(false);
@@ -266,12 +298,17 @@ class BaseSignalPathTest : public MixxxTest, SoundSourceProviderRegistration {
 
 class SignalPathTest : public BaseSignalPathTest {
   protected:
-    SignalPathTest() {
+    void SetUp() override {
+        BaseSignalPathTest::SetUp();
         const QString kTrackLocationTest = getTestDir().filePath(QStringLiteral("sine-30.wav"));
         TrackPointer pTrack(Track::newTemporary(kTrackLocationTest));
 
-        loadTrack(m_pMixerDeck1.get(), pTrack);
-        loadTrack(m_pMixerDeck2.get(), pTrack);
-        loadTrack(m_pMixerDeck3.get(), pTrack);
+        ASSERT_TRUE(loadTrack(m_pMixerDeck1.get(), pTrack));
+        ASSERT_TRUE(loadTrack(m_pMixerDeck2.get(), pTrack));
+        ASSERT_TRUE(loadTrack(m_pMixerDeck3.get(), pTrack));
+    }
+
+    void TearDown() override {
+        BaseSignalPathTest::TearDown();
     }
 };

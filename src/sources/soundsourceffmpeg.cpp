@@ -53,6 +53,9 @@ constexpr int64_t kavStreamDecoderFrameDelayAAC = 2112;
 
 constexpr SINT kMaxSamplesPerMP3Frame = 1152;
 
+// Note: The fist audio stream can be at any stream index after other stream types
+constexpr int kFirstAudioStream = -1;
+
 const Logger kLogger("SoundSourceFFmpeg");
 
 int64_t getStreamStartTime(const AVStream& avStream) {
@@ -535,19 +538,24 @@ QString SoundSourceProviderFFmpeg::getVersionString() const {
     return QString::fromUtf8(av_version_info());
 }
 
-SoundSourceFFmpeg::SoundSourceFFmpeg(const QUrl& url)
+SoundSourceFFmpeg::SoundSourceFFmpeg(const QUrl& url, int wantedStreamIndex)
         : SoundSource(url),
           m_pavStream(nullptr),
           m_pavDecodedFrame(nullptr),
           m_seekPrerollFrameCount(0),
           m_pavPacket(av_packet_alloc()),
           m_pavResampledFrame(nullptr),
-          m_avutilVersion(avutil_version()) {
+          m_avutilVersion(avutil_version()),
+          m_wantedStreamIndex(wantedStreamIndex) {
     DEBUG_ASSERT(m_pavPacket);
 #if LIBAVUTIL_VERSION_INT >= AV_VERSION_INT(57, 28, 100) // FFmpeg 5.1
     av_channel_layout_default(&m_avStreamChannelLayout, 0);
     av_channel_layout_default(&m_avResampledChannelLayout, 0);
 #endif
+}
+
+SoundSourceFFmpeg::SoundSourceFFmpeg(const QUrl& url)
+        : SoundSourceFFmpeg(url, kFirstAudioStream) {
 }
 
 SoundSourceFFmpeg::~SoundSourceFFmpeg() {
@@ -613,13 +621,26 @@ SoundSource::OpenResult SoundSourceFFmpeg::tryOpen(
     const int av_find_best_stream_result = av_find_best_stream(
             m_pavInputFormatContext,
             AVMEDIA_TYPE_AUDIO,
-            /*wanted_stream_nb*/ -1,
+            m_wantedStreamIndex,
             /*related_stream*/ -1,
             &pDecoder,
             /*flags*/ 0);
     if (av_find_best_stream_result < 0) {
         switch (av_find_best_stream_result) {
         case AVERROR_STREAM_NOT_FOUND:
+            if (m_wantedStreamIndex >= 0) {
+                // This happens if m_wantedStreamIndex is not an audio stream
+                if (m_pavInputFormatContext->nb_streams <=
+                        static_cast<unsigned int>(m_wantedStreamIndex)) {
+                    kLogger.warning().noquote()
+                            << "cannot find stream" << m_wantedStreamIndex;
+                } else {
+                    kLogger.warning().noquote()
+                            << "stream" << m_wantedStreamIndex << "isn't an audio stream";
+                }
+                return OpenResult::Failed;
+            }
+            // called with kFirstAudioStream
             kLogger.warning()
                     << "av_find_best_stream() failed to find an audio stream";
             break;
@@ -680,12 +701,20 @@ SoundSource::OpenResult SoundSourceFFmpeg::tryOpen(
         // A dedicated number of channels for the output signal
         // has been requested. Forward this to FFmpeg to avoid
         // manual resampling or post-processing after decoding.
+        const int requestChannels = std::min(
+                static_cast<int>(params.getSignalInfo().getChannelCount()),
+#if LIBAVUTIL_VERSION_INT >= AV_VERSION_INT(57, 28, 100) // FFmpeg 5.1
+                pavStream->codecpar->ch_layout.nb_channels
+#else
+                av_get_channel_layout_nb_channels(pavStream->codecpar->channel_layout)
+#endif
+        );
 #if LIBAVUTIL_VERSION_INT >= AV_VERSION_INT(57, 28, 100) // FFmpeg 5.1
         av_channel_layout_default(&pavCodecContext->ch_layout,
-                params.getSignalInfo().getChannelCount());
+                requestChannels);
 #else
         pavCodecContext->request_channel_layout =
-                av_get_default_channel_layout(params.getSignalInfo().getChannelCount());
+                av_get_default_channel_layout(requestChannels);
 #endif
     }
 

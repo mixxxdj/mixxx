@@ -11,7 +11,7 @@ QuantizeControl::QuantizeControl(const QString& group,
         UserSettingsPointer pConfig)
         : EngineControl(group, pConfig) {
     m_pCOQuantizeEnabled = new ControlPushButton(ConfigKey(group, "quantize"), true, 1.0);
-    m_pCOQuantizeEnabled->setButtonMode(ControlPushButton::TOGGLE);
+    m_pCOQuantizeEnabled->setButtonMode(mixxx::control::ButtonMode::Toggle);
     m_pCONextBeat = new ControlObject(ConfigKey(group, "beat_next"));
     m_pCONextBeat->setKbdRepeatable(true);
     m_pCONextBeat->set(mixxx::audio::kInvalidFramePos.toEngineSamplePosMaybeInvalid());
@@ -63,6 +63,11 @@ void QuantizeControl::setFrameInfo(mixxx::audio::FramePos currentPosition,
     }
 }
 
+void QuantizeControl::notifySeek(mixxx::audio::FramePos position) {
+    lookupBeatPositions(position);
+    updateClosestBeat(position);
+}
+
 void QuantizeControl::playPosChanged(mixxx::audio::FramePos position) {
     DEBUG_ASSERT(position.isValid());
     // kInitialPlayPosition is used during track loading to indicate
@@ -86,7 +91,7 @@ void QuantizeControl::playPosChanged(mixxx::audio::FramePos position) {
             mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pCONextBeat->get());
     if (!prevBeatPosition.isValid() || position < prevBeatPosition ||
-            !nextBeatPosition.isValid() || position > nextBeatPosition) {
+            !nextBeatPosition.isValid() || position >= nextBeatPosition) {
         lookupBeatPositions(position);
     }
     updateClosestBeat(position);

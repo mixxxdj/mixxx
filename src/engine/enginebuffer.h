@@ -9,6 +9,7 @@
 #include "audio/frame.h"
 #include "audio/types.h"
 #include "control/controlvalue.h"
+#include "control/pollingcontrolproxy.h"
 #include "engine/cachingreader/cachingreader.h"
 #include "engine/engineobject.h"
 #include "engine/slipmodestate.h"
@@ -87,6 +88,7 @@ class EngineBuffer : public EngineObject {
 #ifdef __RUBBERBAND__
         RubberBandFaster = 1,
         RubberBandFiner = 2,
+        RubberBandR3ShortWindow = 3,
 #endif
     };
 
@@ -95,14 +97,16 @@ class EngineBuffer : public EngineObject {
             KeylockEngine::SoundTouch,
 #ifdef __RUBBERBAND__
             KeylockEngine::RubberBandFaster,
-            KeylockEngine::RubberBandFiner
+            KeylockEngine::RubberBandFiner,
+            KeylockEngine::RubberBandR3ShortWindow,
 #endif
     };
 
     EngineBuffer(const QString& group,
             UserSettingsPointer pConfig,
             EngineChannel* pChannel,
-            EngineMixer* pMixingEngine);
+            EngineMixer* pMixingEngine,
+            mixxx::audio::ChannelCount maxSupportedChannel);
     virtual ~EngineBuffer();
 
     void bindWorkers(EngineWorkerScheduler* pWorkerScheduler);
@@ -110,6 +114,9 @@ class EngineBuffer : public EngineObject {
     QString getGroup() const;
     // Return the current rate (not thread-safe)
     double getSpeed() const;
+    mixxx::audio::ChannelCount getChannelCount() const {
+        return m_channelCount;
+    }
     bool getScratching() const;
     bool isReverse() const;
     /// Returns current bpm value (not thread-safe)
@@ -132,10 +139,10 @@ class EngineBuffer : public EngineObject {
     void requestSyncMode(SyncMode mode);
 
     // The process methods all run in the audio callback.
-    void process(CSAMPLE* pOut, const int iBufferSize) override;
-    void processSlip(int iBufferSize);
+    void process(CSAMPLE* pOut, const std::size_t bufferSize) override;
+    void processSlip(std::size_t bufferSize);
     void postProcessLocalBpm();
-    void postProcess(const int iBufferSize);
+    void postProcess(const std::size_t bufferSize);
 
     /// Returns the seek position iff a seek is currently queued but not yet
     /// processed. If no seek was queued, and invalid frame position is returned.
@@ -166,21 +173,26 @@ class EngineBuffer : public EngineObject {
     static QString getKeylockEngineName(KeylockEngine engine) {
         switch (engine) {
         case KeylockEngine::SoundTouch:
-            return tr("Soundtouch (faster)");
+            return tr("Soundtouch (fastest, low quality)");
 #ifdef __RUBBERBAND__
         case KeylockEngine::RubberBandFaster:
-            return tr("Rubberband (better)");
+            return tr("Rubberband (fast, medium quality)");
         case KeylockEngine::RubberBandFiner:
             if (EngineBufferScaleRubberBand::isEngineFinerAvailable()) {
-                return tr("Rubberband R3 (near-hi-fi quality)");
+                return tr("Rubberband R3 MW (slow, highest quality)");
+            }
+            [[fallthrough]];
+        case KeylockEngine::RubberBandR3ShortWindow:
+            if (EngineBufferScaleRubberBand::isEngineFinerAvailable()) {
+                return tr("Rubberband R3 SW (fast, high quality)");
             }
             [[fallthrough]];
 #endif
         default:
 #ifdef __RUBBERBAND__
-            return tr("Unknown, using Rubberband (better)");
+            return tr("Unknown, using Rubberband (fast, medium quality)");
 #else
-            return tr("Unknown, using Soundtouch");
+            return tr("Unknown, using Soundtouch (fastest, low quality)");
 #endif
         }
     }
@@ -193,6 +205,7 @@ class EngineBuffer : public EngineObject {
         case KeylockEngine::RubberBandFaster:
             return true;
         case KeylockEngine::RubberBandFiner:
+        case KeylockEngine::RubberBandR3ShortWindow:
             return EngineBufferScaleRubberBand::isEngineFinerAvailable();
 #endif
         default:
@@ -211,7 +224,20 @@ class EngineBuffer : public EngineObject {
     // Request that the EngineBuffer load a track. Since the process is
     // asynchronous, EngineBuffer will emit a trackLoaded signal when the load
     // has completed.
-    void loadTrack(TrackPointer pTrack, bool play, EngineChannel* pChannelToCloneFrom);
+#ifdef __STEM__
+    void loadTrack(TrackPointer pTrack,
+            mixxx::StemChannelSelection stemMask,
+            bool play,
+            EngineChannel* pChannelToCloneFrom);
+
+    mixxx::StemChannelSelection getStemMask() const {
+        return m_stemMask;
+    }
+#else
+    void loadTrack(TrackPointer pTrack,
+            bool play,
+            EngineChannel* pChannelToCloneFrom);
+#endif
 
     void setChannelIndex(int channelIndex) {
         m_channelIndex = channelIndex;
@@ -242,7 +268,8 @@ class EngineBuffer : public EngineObject {
     void slotTrackLoaded(
             TrackPointer pTrack,
             mixxx::audio::SampleRate trackSampleRate,
-            double trackNumSamples);
+            mixxx::audio::ChannelCount trackChannelCount,
+            mixxx::audio::FramePos trackNumFrame);
     void slotTrackLoadFailed(TrackPointer pTrack,
             const QString& reason);
     // Fired when passthrough mode is enabled or disabled.
@@ -260,9 +287,9 @@ class EngineBuffer : public EngineObject {
     void addControl(EngineControl* pControl);
 
     void enableIndependentPitchTempoScaling(bool bEnable,
-                                            const int iBufferSize);
+            const std::size_t bufferSize);
 
-    void updateIndicators(double rate, int iBufferSize);
+    void updateIndicators(double rate, std::size_t bufferSize);
 
     void hintReader(const double rate);
 
@@ -274,7 +301,7 @@ class EngineBuffer : public EngineObject {
     // Read one buffer from the current scaler into the crossfade buffer.  Used
     // for transitioning from one scaler to another, or reseeking a scaler
     // to prevent pops.
-    void readToCrossfadeBuffer(const int iBufferSize);
+    void readToCrossfadeBuffer(const std::size_t bufferSize);
 
     // Reset buffer playpos and set file playpos.
     void setNewPlaypos(mixxx::audio::FramePos playpos);
@@ -289,7 +316,7 @@ class EngineBuffer : public EngineObject {
     bool updateIndicatorsAndModifyPlay(bool newPlay, bool oldPlay);
     void notifyTrackLoaded(TrackPointer pNewTrack, TrackPointer pOldTrack);
     void processTrackLocked(CSAMPLE* pOutput,
-            const int iBufferSize,
+            const std::size_t bufferSize,
             mixxx::audio::SampleRate sampleRate);
 
     // Holds the name of the control group
@@ -334,7 +361,7 @@ class EngineBuffer : public EngineObject {
     // List of hints to provide to the CachingReader
     HintVector m_hintList;
 
-    // The current sample to play in the file.
+    // The current frame to play in the file.
     mixxx::audio::FramePos m_playPos;
 
     // The previous callback's speed. Used to check if the scaler parameters
@@ -376,7 +403,7 @@ class EngineBuffer : public EngineObject {
     // during seek and loading of a new track
     QMutex m_pause;
     // Used in update of playpos slider
-    int m_iSamplesSinceLastIndicatorUpdate;
+    std::size_t m_samplesSinceLastIndicatorUpdate;
 
     // The location where the track would have been had slip not been engaged
     mixxx::audio::FramePos m_slipPos;
@@ -387,6 +414,7 @@ class EngineBuffer : public EngineObject {
 
     SlipModeState m_slipModeState;
 
+    // Track samples are always given assuming a stereo track
     ControlObject* m_pTrackSamples;
     ControlObject* m_pTrackSampleRate;
 
@@ -397,7 +425,7 @@ class EngineBuffer : public EngineObject {
 
     ControlPushButton* m_pSlipButton;
 
-    ControlObject* m_pQuantize;
+    PollingControlProxy m_quantize;
     ControlPotmeter* m_playposSlider;
     ControlProxy* m_pSampleRate;
     ControlProxy* m_pKeylockEngine;
@@ -464,6 +492,9 @@ class EngineBuffer : public EngineObject {
     // 0 to guarantee we see a change on the first callback.
     mixxx::audio::SampleRate m_sampleRate;
 
+    // The current channel count of the loaded track
+    mixxx::audio::ChannelCount m_channelCount;
+
     TrackPointer m_pCurrentTrack;
 #ifdef __SCALER_DEBUG__
     QFile df;
@@ -474,9 +505,13 @@ class EngineBuffer : public EngineObject {
     // to eliminate clicks and pops.
     CSAMPLE* m_pCrossfadeBuffer;
     bool m_bCrossfadeReady;
-    int m_iLastBufferSize;
+    std::size_t m_lastBufferSize;
 
     QSharedPointer<VisualPlayPosition> m_visualPlayPos;
+
+#ifdef __STEM__
+    mixxx::StemChannelSelection m_stemMask;
+#endif
 };
 
 Q_DECLARE_METATYPE(EngineBuffer::KeylockEngine)

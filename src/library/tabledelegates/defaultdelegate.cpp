@@ -32,7 +32,7 @@ void DefaultDelegate::paint(
     opt.features &= ~QStyleOptionViewItem::Alternate;
 
     if (opt.state & QStyle::State_Selected) {
-        setHighlightedTextColor(opt, index);
+        setTextColor(opt, index);
     }
     // TODO Guarantee font/bg contrast with ALL track colors
 
@@ -72,7 +72,7 @@ void DefaultDelegate::paintItemBackground(
     painter->fillRect(option.rect, bgBrush);
 }
 
-void DefaultDelegate::setHighlightedTextColor(
+void DefaultDelegate::setTextColor(
         QStyleOptionViewItem& option,
         const QModelIndex& index) const {
     // Get the palette's selected text color

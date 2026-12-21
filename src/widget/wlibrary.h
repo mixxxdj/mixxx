@@ -8,6 +8,7 @@
 #include "library/libraryview.h"
 #include "skin/legacy/skincontext.h"
 #include "util/compatibility/qmutex.h"
+#include "waveform/renderers/waveformsignalcolors.h"
 #include "widget/wbasewidget.h"
 
 class LibraryView;
@@ -30,7 +31,7 @@ class WLibrary : public QStackedWidget, public WBaseWidget {
     // registration was successful. Registered widget must implement the
     // LibraryView interface.
     bool registerView(const QString& name, QWidget* view);
-
+    void setFeaturePageFont(const QFont& font);
     LibraryView* getActiveView() const;
     WTrackTableView* getCurrentTrackTableView() const;
     // This returns true if the current view is or has a WTracksTableView and
@@ -55,6 +56,10 @@ class WLibrary : public QStackedWidget, public WBaseWidget {
         return m_bShowButtonText;
     }
 
+    WaveformSignalColors getOverviewSignalColors() const {
+        return m_overviewSignalColors;
+    }
+
   signals:
     FocusWidget setLibraryFocus(FocusWidget newFocus);
 
@@ -77,4 +82,5 @@ class WLibrary : public QStackedWidget, public WBaseWidget {
     QMap<QString, QWidget*> m_viewMap;
     double m_trackTableBackgroundColorOpacity;
     bool m_bShowButtonText;
+    WaveformSignalColors m_overviewSignalColors;
 };

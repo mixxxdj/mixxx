@@ -6,12 +6,12 @@ QT_FORWARD_DECLARE_CLASS(QDomNode)
 QT_FORWARD_DECLARE_CLASS(QPaintEvent)
 QT_FORWARD_DECLARE_CLASS(QPainter)
 
+namespace rendergraph {
+class Node;
+}
+
 class SkinContext;
 class WaveformWidgetRenderer;
-
-namespace allshader {
-class WaveformRendererAbstract;
-}
 
 class WaveformRendererAbstract {
   public:
@@ -23,7 +23,7 @@ class WaveformRendererAbstract {
         Slip
     };
     explicit WaveformRendererAbstract(
-            WaveformWidgetRenderer* waveformWidgetRenderer);
+            WaveformWidgetRenderer* pWaveformWidgetRenderer);
     virtual ~WaveformRendererAbstract();
 
     virtual bool init() {return true; }
@@ -32,8 +32,7 @@ class WaveformRendererAbstract {
 
     virtual void onResize() {}
     virtual void onSetTrack() {}
-    virtual allshader::WaveformRendererAbstract* allshaderWaveformRenderer() {
-        return nullptr;
+    virtual void update() {
     }
 
   protected:
@@ -51,7 +50,7 @@ class WaveformRendererAbstract {
         m_scaleFactor = scaleFactor;
     }
 
-    WaveformWidgetRenderer* m_waveformRenderer;
+    WaveformWidgetRenderer* m_pWaveformRenderer;
 
   private:
 

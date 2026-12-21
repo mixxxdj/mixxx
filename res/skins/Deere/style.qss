@@ -1,7 +1,7 @@
 /*
   Deere , Skin for Mixxx 1.12.x
   www.mixxx.org
-  Copyright (C) 2010-2015 RJ Ryan <rryan@mixxx.org>, S.Brandt <s.brandt@mixxx.org>
+  Copyright (C) 2014-2026 Mixxx development team
   This file is part of the "Deere" Skin for Mixxx
   "Deere" is licensed under the Creative Commons Attribution-ShareAlike 3.0 Unported license.
   http://creativecommons.org/licenses/by-sa/3.0/
@@ -17,9 +17,15 @@
 
 */
 
+/* Label for empty stems */
+#StemLabelEmpty {
+  color: #FFFFFF;
+}
+
 /*******************************************************************************
  ** BORDER *********************************************************************
  *******************************************************************************/
+
 /* These definitions put a faint border around all the widgets. We have to be
    tricky with top/bottom-ness to get things right. */
 #DeckControls {
@@ -261,7 +267,9 @@ WLibrarySidebar::item:selected,
 WLibrarySidebar::item:selected:focus {
   outline: none;
 }
-WLibrarySidebar::item:!selected:focus {
+WLibrarySidebar::item:!selected:focus,
+/* This, in conjunction with the c++ counterpart, styles only items hovered while dragging */
+WLibrarySidebar[dragHover="true"]::item:hover {
   outline: none;
   border: 1px solid white;
 }
@@ -280,6 +288,8 @@ WTrackTableView {
   /* This is the color used to paint the text of played tracks.
      BaseTrackTableModel::data() uses this to override Qt::ForegroundRole (QBrush). */
   qproperty-trackPlayedColor: #555;
+  /* Color for the track drop indicator line, ie. target position in playlist */
+  qproperty-dropIndicatorColor: #006596; /* blue like the track selection color */
 }
 
 WTrackTableView:focus,
@@ -385,9 +395,8 @@ WTrackTableViewHeader {
 }
 
 WTrackTableViewHeader::section {
-  height: 1.1em;
   font-weight: bold;
-  padding: 0.1em -1em 0.1em 0.1em;
+  padding: 2px;
   background-color: #1A1A1A;
   border-top: none;
   border-left: none;
@@ -874,12 +883,10 @@ WBeatSpinBox,
 WOverview #PassthroughLabel,
 /* all context menus */
 #MainMenu, #MainMenu QMenu,
-WLibrarySidebar,
 WLibrarySidebar QMenu,
 WTrackTableViewHeader,
 WTrackTableViewHeader QMenu,
 WTrackTableViewHeader::section,
-WLibraryTextBrowser,
 WLibraryTextBrowser QMenu,
 QLineEdit QMenu,
 QPlainTextEdit QMenu,
@@ -896,7 +903,6 @@ WEffectSelector,
 WEffectSelector QAbstractScrollArea,
 WEffectChainPresetSelector,
 WEffectChainPresetSelector QAbstractScrollArea,
-WSearchLineEdit,
 WSearchLineEdit QAbstractScrollArea,
 #fadeModeCombobox,
 #fadeModeCombobox QAbstractScrollArea,
@@ -1440,10 +1446,10 @@ WEffectChainPresetButton::menu-indicator {
   background-color: #333333;
 }
 
-WWidget, WLabel {
-  /* All labels should default to a grey that is readable on black. */
+WWidget, WLabel,
+#ToolBar WWidget, #ToolBar WLabel {
+  /* All labels in toolbar should default to a grey that is readable on black. */
   color: #D2D2D2;
-  font-size: 12px;
 }
 
 /* Track text, etc. should be in the deck color. */
@@ -1481,12 +1487,15 @@ WNumberRate {
   margin: 1px;
 }
 
-#EQKillButton[value="1"] {
+#EQKillButton[value="1"], #StemMuteButton[value="0"] {
   background-color: #bb0000;
   }
-  #EQKillButton[value="1"]:hover {
+  #EQKillButton[value="1"]:hover, #StemMuteButton[value="1"]:hover {
     background-color: #e30000;
   }
+#StemMuteButton[value="0"]:hover {
+  background-color: #0080BE;
+}
 
 #SmallCircleButton {
   border: 2px solid #333333;
@@ -2064,6 +2073,7 @@ QToolTip,
 WLibrarySidebar QMenu,
 WLibrarySidebar QMenu::item,
 WTrackTableViewHeader QMenu,
+WTrackTableViewHeader QMenu::item,
 WTrackTableViewHeader QMenu QCheckBox,
 WLibraryTextBrowser QMenu,
 WLibraryTextBrowser QMenu::item,
@@ -2120,6 +2130,7 @@ WSearchLineEdit QAbstractScrollArea,
   #MainMenu QMenu::indicator:unchecked:selected,
   WLibrarySidebar QMenu::item:selected,
   WLibrarySidebar QMenu::indicator:unchecked:selected,
+  WTrackTableViewHeader QMenu::item:selected,
   WTrackTableViewHeader QMenu QCheckBox:selected,
   WTrackTableViewHeader QMenu QCheckBox:focus,
   WTrackTableViewHeader QMenu QCheckBox:hover,

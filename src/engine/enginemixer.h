@@ -4,6 +4,7 @@
 #include <QVarLengthArray>
 #include <array>
 #include <atomic>
+#include <gsl/pointers>
 #include <memory>
 
 #include "audio/types.h"
@@ -19,6 +20,7 @@
 #include "soundio/soundmanagerutil.h"
 #include "util/parented_ptr.h"
 #include "util/samplebuffer.h"
+#include "util/types.h"
 
 class EngineWorkerScheduler;
 class EngineVuMeter;
@@ -47,15 +49,20 @@ class EngineMixer : public QObject, public AudioSource {
 
     // Get access to the sample buffers. None of these are thread safe. Only to
     // be called by SoundManager.
-    const CSAMPLE* buffer(const AudioOutput& output) const override;
+    std::span<const CSAMPLE> buffer(const AudioOutput& output) const override;
 
     ChannelHandleAndGroup registerChannelGroup(const QString& group) {
         return ChannelHandleAndGroup(
                    m_pChannelHandleFactory->getOrCreateHandle(group), group);
     }
 
+    ChannelHandleAndGroup getChannelGroup(const QString& group) {
+        return ChannelHandleAndGroup(
+                m_pChannelHandleFactory->handleForGroup(group), group);
+    }
+
     // Register the sound I/O that does not correspond to any EngineChannel object
-    void registerNonEngineChannelSoundIO(SoundManager* pSoundManager);
+    void registerNonEngineChannelSoundIO(gsl::not_null<SoundManager*> pSoundManager);
 
     // WARNING: These methods are called by the main thread. They should only
     // touch the volatile bool connected indicators (see below). However, when
@@ -67,12 +74,11 @@ class EngineMixer : public QObject, public AudioSource {
     void onInputConnected(const AudioInput& input);
     void onInputDisconnected(const AudioInput& input);
 
-    void process(const int iBufferSize);
+    void process(const std::size_t bufferSize);
 
     // Add an EngineChannel to the mixing engine. This is not thread safe --
     // only call it before the engine has started mixing.
-    // TODO: take std::unique_ptr<EngineChannel> instead.
-    void addChannel(EngineChannel* pChannel);
+    void addChannel(std::unique_ptr<EngineChannel> pChannel);
     EngineChannel* getChannel(const QString& group);
     static inline CSAMPLE_GAIN gainForOrientation(EngineChannel::ChannelOrientation orientation,
             CSAMPLE_GAIN leftGain,
@@ -95,13 +101,13 @@ class EngineMixer : public QObject, public AudioSource {
     }
 
     // These are really only exposed for tests to use.
-    const CSAMPLE* getMainBuffer() const;
-    const CSAMPLE* getBoothBuffer() const;
-    const CSAMPLE* getHeadphoneBuffer() const;
-    const CSAMPLE* getOutputBusBuffer(unsigned int i) const;
-    const CSAMPLE* getDeckBuffer(unsigned int i) const;
-    const CSAMPLE* getChannelBuffer(const QString& name) const;
-    const CSAMPLE* getSidechainBuffer() const;
+    std::span<const CSAMPLE> getMainBuffer() const;
+    std::span<const CSAMPLE> getBoothBuffer() const;
+    std::span<const CSAMPLE> getHeadphoneBuffer() const;
+    std::span<const CSAMPLE> getOutputBusBuffer(unsigned int i) const;
+    std::span<const CSAMPLE> getDeckBuffer(unsigned int i) const;
+    std::span<const CSAMPLE> getChannelBuffer(const QString& name) const;
+    std::span<const CSAMPLE> getSidechainBuffer() const;
 
     EngineSideChain* getSideChain() const {
         return m_pEngineSideChain.get();
@@ -253,13 +259,13 @@ class EngineMixer : public QObject, public AudioSource {
     // m_activeBusChannels, m_activeHeadphoneChannels, and
     // m_activeTalkoverChannels with each channel that is active for the
     // respective output.
-    void processChannels(int iBufferSize);
+    void processChannels(std::size_t bufferSize);
 
     ChannelHandleFactoryPointer m_pChannelHandleFactory;
-    void applyMainEffects(int bufferSize);
+    void applyMainEffects(std::size_t bufferSize);
     void processHeadphones(
             const CSAMPLE_GAIN mainMixGainInHeadphones,
-            int iBufferSize);
+            std::size_t bufferSize);
     bool sidechainMixRequired() const;
 
     // non-owning. lifetime bound to EffectsManager
@@ -286,9 +292,17 @@ class EngineMixer : public QObject, public AudioSource {
     mixxx::SampleBuffer m_talkover;
     mixxx::SampleBuffer m_talkoverHeadphones;
     mixxx::SampleBuffer m_sidechainMix;
+    // Temporary buffers for ChannelMixer, used to rebuild the
+    // post-fader mix of channels with sub-channels (stem decks): two areas of
+    // kMaxEngineSamples samples, the first as a per-sub-channel work buffer
+    // and the second as the mix buffer of the headphone pass.
+    mixxx::SampleBuffer m_channelMixerTempBuffer;
 
     parented_ptr<EngineWorkerScheduler> m_pWorkerScheduler;
     std::unique_ptr<EngineSync> m_pEngineSync;
+
+    // List of channels added to the engine. (depends on m_pEngineSync)
+    QVarLengthArray<std::unique_ptr<ChannelInfo>, kPreallocatedChannels> m_channels;
 
     std::unique_ptr<ControlObject> m_pMainGain;
     std::unique_ptr<ControlObject> m_pBoothGain;
@@ -343,8 +357,4 @@ class EngineMixer : public QObject, public AudioSource {
     // TODO (Swiftb0y): remove volatile (probably supposed to be std::atomic instead).
     volatile bool m_bBusOutputConnected[3];
     bool m_bExternalRecordBroadcastInputConnected;
-
-    // Owning list of channels added to the engine.
-    // Keep at last position, it needs to be destroyed first
-    QVarLengthArray<std::unique_ptr<ChannelInfo>, kPreallocatedChannels> m_channels;
 };

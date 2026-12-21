@@ -2,6 +2,7 @@
 #include <gtest/gtest.h>
 
 #include "test/librarytest.h"
+#include "track/globaltrackcache.h"
 #include "track/track.h"
 
 using ::testing::UnorderedElementsAre;
@@ -55,6 +56,35 @@ TEST_F(TrackDAOTest, detectMovedTracks) {
 
     QSet<QString> trackLocations = trackDAO.getAllTrackLocations();
     EXPECT_THAT(trackLocations, UnorderedElementsAre(newFile.location(), otherFile.location()));
+}
+
+// Regression test for the bug where a BPM-locked track without a beatgrid
+// loses its lock when reloaded from the database.
+// https://github.com/mixxxdj/mixxx/issues/15196
+TEST_F(TrackDAOTest, bpmLockPreservedForTrackWithoutBeats) {
+    const mixxx::FileInfo fileInfo(
+            QDir(QDir::tempPath()), QStringLiteral("bpmlocked-no-beats.mp3"));
+    TrackPointer pTrack = Track::newTemporary(mixxx::FileAccess(fileInfo));
+    pTrack->setDuration(135);
+    // Lock the BPM although the track has no beatgrid at all.
+    pTrack->setBpmLocked(true);
+    ASSERT_FALSE(pTrack->getBeats());
+    ASSERT_TRUE(pTrack->isBpmLocked());
+
+    const TrackId trackId = internalCollection()->addTrack(pTrack, false);
+    ASSERT_TRUE(trackId.isValid());
+
+    // Dropping the last reference evicts the track from the cache
+    // synchronously (eviction runs as a direct call on this thread), so the
+    // lookup below reloads it from the database instead of returning the
+    // cached in-memory object whose lock flag was never lost.
+    pTrack.reset();
+    ASSERT_TRUE(GlobalTrackCacheLocker().isEmpty());
+
+    const TrackPointer pReloaded = internalCollection()->getTrackById(trackId);
+    ASSERT_TRUE(pReloaded);
+    EXPECT_FALSE(pReloaded->getBeats());
+    EXPECT_TRUE(pReloaded->isBpmLocked());
 }
 
 TEST_F(TrackDAOTest, markTrackLocationsAsVerifiedRecoversPresentFilesOnly) {
@@ -128,4 +158,62 @@ TEST_F(TrackDAOTest, markTrackLocationsAsVerifiedRecoversPresentFilesOnly) {
             << "fs_deleted must be preserved for a file no longer in the directory";
     EXPECT_EQ(1, readQuery.value(1).toInt())
             << "needs_verification must remain set so verifyRemainingTracks can confirm deletion";
+}
+
+TEST_F(TrackDAOTest, deletingHistoryPlaylistsUpdatesPlayCounter) {
+    const TrackPointer pTrack = getOrAddTrackByLocation(
+            getTestDir().filePath(QStringLiteral("id3-test-data/cover-test-png.mp3")));
+    ASSERT_TRUE(pTrack);
+    const TrackId trackId = pTrack->getId();
+    ASSERT_TRUE(trackId.isValid());
+
+    PlaylistDAO& playlistDao = internalCollection()->getPlaylistDAO();
+    const int historyId = playlistDao.createPlaylist(
+            QStringLiteral("history"), PlaylistDAO::PLHT_SET_LOG);
+    ASSERT_NE(kInvalidPlaylistId, historyId);
+    ASSERT_TRUE(playlistDao.appendTrackToPlaylist(trackId, historyId));
+
+    QSqlQuery query(dbConnection());
+    ASSERT_TRUE(query.prepare("UPDATE library SET timesplayed=1 WHERE id=:id"));
+    query.bindValue(":id", trackId.toVariant());
+    ASSERT_TRUE(query.exec());
+
+    ASSERT_TRUE(playlistDao.deletePlaylists(QStringList{QString::number(historyId)}));
+
+    ASSERT_TRUE(query.prepare("SELECT timesplayed FROM library WHERE id=:id"));
+    query.bindValue(":id", trackId.toVariant());
+    ASSERT_TRUE(query.exec());
+    ASSERT_TRUE(query.next());
+    EXPECT_EQ(0, query.value(0).toInt());
+}
+
+TEST_F(TrackDAOTest, swappedHotcuesAreSaved) {
+    TrackPointer pTrack = getOrAddTrackByLocation(
+            getTestDir().filePath(QStringLiteral("id3-test-data/artist.mp3")));
+    ASSERT_TRUE(pTrack);
+    const TrackId trackId = pTrack->getId();
+    pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            0,
+            mixxx::audio::FramePos(1000),
+            mixxx::audio::kInvalidFramePos);
+    pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            1,
+            mixxx::audio::FramePos(5000),
+            mixxx::audio::kInvalidFramePos);
+    pTrack.reset();
+    ASSERT_TRUE(GlobalTrackCacheLocker().isEmpty());
+
+    // cues loaded from the db are clean the swap has to mark them dirty
+    pTrack = trackCollectionManager()->getTrackById(trackId);
+    ASSERT_TRUE(pTrack);
+    pTrack->swapHotcues(0, 1);
+    pTrack.reset();
+    ASSERT_TRUE(GlobalTrackCacheLocker().isEmpty());
+
+    pTrack = trackCollectionManager()->getTrackById(trackId);
+    ASSERT_TRUE(pTrack);
+    ASSERT_TRUE(pTrack->findHotcueByIndex(0));
+    ASSERT_TRUE(pTrack->findHotcueByIndex(1));
+    EXPECT_EQ(mixxx::audio::FramePos(5000), pTrack->findHotcueByIndex(0)->getPosition());
+    EXPECT_EQ(mixxx::audio::FramePos(1000), pTrack->findHotcueByIndex(1)->getPosition());
 }

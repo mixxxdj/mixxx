@@ -144,11 +144,36 @@ QList<TrackId> PlaylistDAO::getTrackIds(const int playlistId) const {
         return trackIds;
     }
 
+    const int trackIdColumn = query.record().indexOf(PLAYLISTTRACKSTABLE_TRACKID);
+    while (query.next()) {
+        trackIds.append(TrackId(query.value(trackIdColumn)));
+    }
+    return trackIds;
+}
+
+QList<TrackId> PlaylistDAO::getTrackIdsInPlaylistOrder(const int playlistId) const {
+    QList<TrackId> trackIds;
+
+    QSqlQuery query(m_database);
+    query.prepare(QStringLiteral(
+            "SELECT track_id FROM PlaylistTracks "
+            "WHERE playlist_id = :id ORDER BY position ASC"));
+    query.bindValue(":id", playlistId);
+    if (!query.exec()) {
+        LOG_FAILED_QUERY(query);
+        return trackIds;
+    }
+
     const int trackIdColumn = query.record().indexOf("track_id");
     while (query.next()) {
         trackIds.append(TrackId(query.value(trackIdColumn)));
     }
     return trackIds;
+}
+
+QList<TrackId> PlaylistDAO::getAutoDJTrackIds() const {
+    const int iAutoDJPlaylistId = getPlaylistIdFromName(AUTODJ_TABLE);
+    return getTrackIds(iAutoDJPlaylistId);
 }
 
 int PlaylistDAO::getPlaylistIdFromName(const QString& name) const {
@@ -235,6 +260,19 @@ bool PlaylistDAO::deletePlaylists(const QStringList& idStringList) {
 
     qInfo() << "Deleting" << idStringList.size() << "playlists";
 
+    QSet<TrackId> playedTrackIds;
+    auto selectPlayedTracks = FwdSqlQuery(m_database,
+            QString("SELECT DISTINCT PlaylistTracks.track_id FROM PlaylistTracks "
+                    "JOIN Playlists ON PlaylistTracks.playlist_id=Playlists.id "
+                    "WHERE Playlists.id IN (%1) AND Playlists.hidden=%2")
+                    .arg(idString, QString::number(PLHT_SET_LOG)));
+    if (!selectPlayedTracks.execPrepared()) {
+        return false;
+    }
+    while (selectPlayedTracks.next()) {
+        playedTrackIds.insert(TrackId(selectPlayedTracks.fieldValue(0)));
+    }
+
     // delete tracks assigned to these playlists
     auto deleteTracks = FwdSqlQuery(m_database,
             QString("DELETE FROM PlaylistTracks WHERE playlist_id IN (%1)")
@@ -251,7 +289,38 @@ bool PlaylistDAO::deletePlaylists(const QStringList& idStringList) {
     }
 
     emit deleted(kInvalidPlaylistId);
+    if (!playedTrackIds.isEmpty()) {
+        emit tracksRemovedFromPlayedHistory(playedTrackIds);
+    }
     return true;
+}
+
+bool PlaylistDAO::deletePlaylistsByType(
+        PlaylistDAO::HiddenType type,
+        bool unlockedOnly) {
+    QString queryStr =
+            "SELECT id FROM Playlists "
+            "WHERE hidden = :type";
+    if (unlockedOnly) {
+        queryStr.append(" AND locked = 0");
+    }
+    QSqlQuery query(m_database);
+    query.prepare(queryStr);
+    query.bindValue(":type", static_cast<int>(type));
+    if (!query.exec()) {
+        LOG_FAILED_QUERY(query);
+        return false;
+    }
+
+    QStringList idStringList;
+    while (query.next()) {
+        idStringList.append(query.value(0).toString());
+    }
+    qInfo() << "Prepared deletion of" << idStringList.size()
+            << QString(unlockedOnly ? "unlocked" : QString())
+            << "playlists of type" << type;
+
+    return deletePlaylists(idStringList);
 }
 
 bool PlaylistDAO::deleteUnlockedPlaylists(QStringList&& idStringList) {
@@ -265,7 +334,7 @@ bool PlaylistDAO::deleteUnlockedPlaylists(QStringList&& idStringList) {
     // select locked playlists
     query.prepare(QStringLiteral(
             "SELECT id FROM Playlists WHERE id IN (%1) AND locked = 1")
-                          .arg(idString));
+                    .arg(idString));
     if (!query.exec()) {
         LOG_FAILED_QUERY(query);
         return false;
@@ -355,6 +424,29 @@ bool PlaylistDAO::setPlaylistLocked(const int playlistId, const bool locked) {
     }
     emit lockChanged(QSet<int>{playlistId});
     return true;
+}
+
+int PlaylistDAO::setPlaylistsLockedByType(const HiddenType hidden, const bool lock) {
+    QSqlQuery query(m_database);
+    query.prepare(
+            mixxx::DbConnection::collateLexicographically(
+                    QString("SELECT id, name FROM Playlists "
+                            "WHERE hidden = %1 "
+                            "ORDER BY name")
+                            .arg(hidden)));
+
+    QSet<int> playlistIds;
+
+    if (!query.exec()) {
+        LOG_FAILED_QUERY(query);
+        return playlistIds.size();
+    }
+
+    while (query.next()) {
+        playlistIds.insert(query.value(0).toInt());
+    }
+
+    return setPlaylistsLocked(playlistIds, lock);
 }
 
 int PlaylistDAO::setPlaylistsLocked(const QSet<int>& playlistIds, const bool lock) {
@@ -539,6 +631,32 @@ QList<QPair<int, QString>> PlaylistDAO::getPlaylists(const HiddenType hidden) co
     }
     return playlists;
 }
+QList<QPair<int, QString>> PlaylistDAO::getUnlockedPlaylists(const HiddenType hidden) const {
+    // qDebug() << "PlaylistDAO::getPlaylists(hidden =" << hidden
+    //          << QThread::currentThread() << m_database.connectionName();
+
+    QSqlQuery query(m_database);
+    query.prepare(
+            mixxx::DbConnection::collateLexicographically(
+                    QString("SELECT id, name FROM Playlists "
+                            "WHERE hidden = %1 AND locked = 0 "
+                            "ORDER BY name")
+                            .arg(hidden)));
+
+    QList<QPair<int, QString>> playlists;
+
+    if (!query.exec()) {
+        LOG_FAILED_QUERY(query);
+        return playlists;
+    }
+
+    while (query.next()) {
+        const int id = query.value(0).toInt();
+        const QString name = query.value(1).toString();
+        playlists.append(qMakePair(id, name));
+    }
+    return playlists;
+}
 
 int PlaylistDAO::getPlaylistId(const int index) const {
     //qDebug() << "PlaylistDAO::getPlaylistId"
@@ -693,8 +811,9 @@ void PlaylistDAO::removeTracksFromPlaylist(int playlistId, const QList<int>& pos
 void PlaylistDAO::removeTracksFromPlaylistInner(int playlistId, int position) {
     QSqlQuery query(m_database);
     query.prepare(QStringLiteral(
-            "SELECT track_id FROM PlaylistTracks "
-            "WHERE playlist_id=:id AND position=:position"));
+            "SELECT %1 FROM PlaylistTracks "
+            "WHERE playlist_id=:id AND position=:position")
+                    .arg(PLAYLISTTRACKSTABLE_TRACKID));
     query.bindValue(":id", playlistId);
     query.bindValue(":position", position);
 
@@ -708,7 +827,7 @@ void PlaylistDAO::removeTracksFromPlaylistInner(int playlistId, int position) {
                  << position << "in playlist:" << playlistId;
         return;
     }
-    TrackId trackId(query.value(query.record().indexOf("track_id")));
+    TrackId trackId(query.value(query.record().indexOf(PLAYLISTTRACKSTABLE_TRACKID)));
 
     // Delete the track from the playlist.
     query.prepare(QStringLiteral(

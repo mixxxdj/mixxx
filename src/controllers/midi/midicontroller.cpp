@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "control/controlobject.h"
+#include "control/controlpotmeter.h"
 #include "controllers/defs_controllers.h"
 #include "controllers/midi/midioutputhandler.h"
 #include "controllers/midi/midiutils.h"
@@ -34,7 +35,6 @@ bool MidiInputHandleJSProxy::disconnect() {
 
 MidiController::MidiController(const QString& deviceName)
         : Controller(deviceName) {
-    setDeviceCategory(tr("MIDI Controller"));
 }
 
 void MidiController::slotBeforeEngineShutdown() {
@@ -75,6 +75,22 @@ QList<std::shared_ptr<AbstractLegacyControllerSetting>> MidiController::getMappi
     return m_pMapping->getSettings();
 }
 
+#ifdef MIXXX_USE_QML
+QList<LegacyControllerMapping::QMLModuleInfo> MidiController::getMappingModules() {
+    if (!m_pMapping) {
+        return {};
+    }
+    return m_pMapping->getModules();
+}
+
+QList<LegacyControllerMapping::ScreenInfo> MidiController::getMappingInfoScreens() {
+    if (!m_pMapping) {
+        return {};
+    }
+    return m_pMapping->getInfoScreens();
+}
+#endif
+
 int MidiController::close() {
     destroyOutputHandlers();
     return 0;
@@ -86,9 +102,9 @@ bool MidiController::matchMapping(const MappingInfo& mapping) {
     return false;
 }
 
-bool MidiController::applyMapping() {
+bool MidiController::applyMapping(const QString& resourcePath) {
     // Handles the engine
-    bool result = Controller::applyMapping();
+    bool result = Controller::applyMapping(resourcePath);
 
     // Only execute this code if this is an output device
     if (isOutputDevice()) {
@@ -314,7 +330,7 @@ void MidiController::processInputMapping(const MidiInputMapping& mapping,
     MidiOpCode opCode = MidiUtils::opCodeFromStatus(status);
 
     if (mapping.options.testFlag(MidiOption::Script)) {
-        ControllerScriptEngineLegacy* pEngine = getScriptEngine();
+        auto pEngine = getScriptEngine();
         if (pEngine == nullptr) {
             return;
         }
@@ -464,7 +480,11 @@ void MidiController::processInputMapping(const MidiInputMapping& mapping,
 
     if (mapping.options.testFlag(MidiOption::SoftTakeover)) {
         // This is the only place to enable it if it isn't already.
-        m_st.enable(pCO);
+        auto* pControlPotmeter = qobject_cast<ControlPotmeter*>(pCO);
+        if (!pControlPotmeter) {
+            return;
+        }
+        m_st.enable(gsl::not_null(pControlPotmeter));
         if (m_st.ignore(pCO, pCO->getParameterForMidi(newValue))) {
             return;
         }
@@ -482,7 +502,7 @@ double MidiController::computeValue(
     }
 
     if (options.testFlag(MidiOption::Invert)) {
-        return 127. - newmidivalue;
+        newmidivalue = 127. - newmidivalue;
     }
 
     if (options & (MidiOption::Rot64 | MidiOption::Rot64Invert)) {
@@ -498,73 +518,53 @@ double MidiController::computeValue(
         } else {
             tempval -= diff;
         }
-        return (tempval < 0. ? 0. : (tempval > 127. ? 127.0 : tempval));
-    }
-
-    if (options.testFlag(MidiOption::Rot64Fast)) {
+        newmidivalue = tempval < 0. ? 0. : (tempval > 127. ? 127.0 : tempval);
+    } else if (options.testFlag(MidiOption::Rot64Fast)) {
         tempval = prevmidivalue;
         diff = newmidivalue - 64.;
         diff *= 1.5;
         tempval += diff;
-        return (tempval < 0. ? 0. : (tempval > 127. ? 127.0 : tempval));
-    }
-
-    if (options.testFlag(MidiOption::Diff)) {
-        //Interpret 7-bit signed value using two's compliment.
+        newmidivalue = tempval < 0. ? 0. : (tempval > 127. ? 127.0 : tempval);
+    } else if (options.testFlag(MidiOption::Diff)) {
+        // Interpret 7-bit signed value using two's compliment.
         if (newmidivalue >= 64.) {
             newmidivalue = newmidivalue - 128.;
         }
-        //Apply sensitivity to signed value. FIXME
-       // if(sensitivity > 0)
+        // Apply sensitivity to signed value. FIXME
+        // if(sensitivity > 0)
         //    _newmidivalue = _newmidivalue * ((double)sensitivity / 50.);
-        //Apply new value to current value.
+        // Apply new value to current value.
         newmidivalue = prevmidivalue + newmidivalue;
-    }
-
-    if (options.testFlag(MidiOption::SelectKnob)) {
-        //Interpret 7-bit signed value using two's compliment.
+    } else if (options.testFlag(MidiOption::SelectKnob)) {
+        // Interpret 7-bit signed value using two's compliment.
+        // Since this is a selection knob, we do not want to inherit previous values.
         if (newmidivalue >= 64.) {
             newmidivalue = newmidivalue - 128.;
         }
-        //Apply sensitivity to signed value. FIXME
-        //if(sensitivity > 0)
+        // FIXME Apply sensitivity to signed value
+        // if (sensitivity > 0)
         //    _newmidivalue = _newmidivalue * ((double)sensitivity / 50.);
-        //Since this is a selection knob, we do not want to inherit previous values.
-    }
-
-    if (options.testFlag(MidiOption::Button)) {
-        newmidivalue = newmidivalue != 0;
-    }
-
-    if (options.testFlag(MidiOption::Switch)) {
-        newmidivalue = 1;
-    }
-
-    if (options.testFlag(MidiOption::Spread64)) {
-        //qDebug() << "MIDI_OPT_SPREAD64";
-        // BJW: Spread64: Distance away from centre point (aka "relative CC")
-        // Uses a similar non-linear scaling formula as ControlTTRotary::getValueFromWidget()
-        // but with added sensitivity adjustment. This formula is still experimental.
-
+    } else if (options.testFlag(MidiOption::Button)) {
+        return newmidivalue != 0;
+    } else if (options.testFlag(MidiOption::Switch)) {
+        return 1;
+    } else if (options.testFlag(MidiOption::Spread64)) {
+        // Distance away from centre point (aka "relative CC")
         newmidivalue = newmidivalue - 64.;
-        //FIXME
-        //double distance = _newmidivalue - 64.;
+
+        // FIXME
+        // Use a similar non-linear scaling formula as ControlTTRotary::getValueFromWidget()
+        // but with added sensitivity adjustment. This formula is still experimental.
+        // double distance = _newmidivalue - 64.;
         // _newmidivalue = distance * distance * sensitivity / 50000.;
-        //if (distance < 0.)
+        // if (distance < 0.)
         //    _newmidivalue = -newmidivalue;
-
-        //qDebug() << "Spread64: in " << distance << "  out " << newmidivalue;
-    }
-
-    if (options.testFlag(MidiOption::HercJog)) {
+    } else if (options.testFlag(MidiOption::HercJog)) {
         if (newmidivalue > 64.) {
             newmidivalue -= 128.;
         }
         newmidivalue += prevmidivalue;
-        //if (_prevmidivalue != 0.0) { qDebug() << "AAAAAAAAAAAA" << prevmidivalue; }
-    }
-
-    if (options.testFlag(MidiOption::HercJogFast)) {
+    } else if (options.testFlag(MidiOption::HercJogFast)) {
         if (newmidivalue > 64.) {
             newmidivalue -= 128.;
         }
@@ -609,7 +609,7 @@ void MidiController::processInputMapping(const MidiInputMapping& mapping,
                                          mixxx::Duration timestamp) {
     // Custom script handler
     if (mapping.options.testFlag(MidiOption::Script)) {
-        ControllerScriptEngineLegacy* pEngine = getScriptEngine();
+        auto pEngine = getScriptEngine();
         if (pEngine == nullptr) {
             return;
         }
@@ -623,7 +623,7 @@ void MidiController::processInputMapping(const MidiInputMapping& mapping,
 QJSValue MidiController::makeInputHandler(unsigned char status,
         unsigned char control,
         const QJSValue& scriptCode) {
-    auto* pEngine = getScriptEngine();
+    auto pEngine = getScriptEngine();
     if (pEngine == nullptr) {
         return QJSValue();
     }

@@ -30,7 +30,7 @@ WEffectChainPresetSelector QAbstractScrollArea,
 WTrackTableViewHeader,
 WTrackTableViewHeader::section {
   /* On Linux all weight variants of Open Sans are identified
-  as "Open Sans".
+  as "Open Sans" and we need to set the `font-weight`.
   On Windows however, the semi-bold variant is identified as
   "Open Sans Semibold", so look for that first. */
   font-family: "Open Sans Semibold", "Open Sans";
@@ -83,7 +83,6 @@ QLabel#labelRecFilename {
 QToolTip,
 WLibrarySidebar QMenu,
 WTrackTableViewHeader QMenu,
-WLibraryTextBrowser,
 WLibraryTextBrowser QMenu,
 WTrackMenu,
 WTrackMenu QMenu,
@@ -172,7 +171,6 @@ WSearchLineEdit::item:selected,
 }
 
   WLibrarySidebar QMenu::indicator,
-  WTrackTableViewHeader QMenu::indicator,
   WTrackMenu QMenu QCheckBox::indicator,
   WEffectChainPresetButton QMenu QCheckBox::indicator {
     /* Note that the border is added to the base size of 0.7em x 0.7em
@@ -205,8 +203,6 @@ WSearchLineEdit::item:selected,
     background-color: transparent;
   }
 
-  WSearchRelatedTracksMenu #SearchSelectedAction::indicator {
-  }
   WSearchRelatedTracksMenu #SearchSelectedAction::indicator:disabled {
     image: url(skins:LateNight/palemoon/buttons/btn__search_disabled.svg);
   }
@@ -317,19 +313,24 @@ WRecordingDuration {
 }
 
 WTrackTableViewHeader::item {
-  /* Don't set a font size to pick up the system font size. */
   border-bottom: 1px solid #000;
   }
-  WTrackTableViewHeader::section {
+/* This is now set in c++ WTrackTableViewHeader::paintSection()
+   which also works around a Qt bug with the sort indicator */
+/*WTrackTableViewHeader::section {
     height: 1.1em;
     border: 0;
     padding: 0.1em;
-  }
-  WTrackTableViewHeader::up-arrow,
+  }*/
+  /*WTrackTableViewHeader::up-arrow,
   WTrackTableViewHeader::down-arrow {
     width: 0.8em;
-    padding: 0 0.15em;
-  }
+    padding: 0 0.3em;
+  }*/
+  /*WTrackTableViewHeader::up-arrow,
+  WTrackTableViewHeader::down-arrow {
+    padding: 0 1px;
+  }*/
 
 /* Prevent OS-style checkbox from being rendered underneath the custom style. */
 #LibraryBPMButton::item,
@@ -400,6 +401,13 @@ WOverview QLabel {
   }
 /************** ToolBar *******************************************************/
 
+
+
+/************** Waveforms *****************************************************/
+
+#StemChannel_ControlContainer {
+  margin: 0px 3px 0px 2px;
+}
 
 
 /************** Decks *********************************************************/
@@ -648,7 +656,7 @@ WEffectChainPresetSelector {
   /* QuickEffect selector of left-hand decks and in 4-decks mixer
     has it's down arrow on the left side, below the QuickEffect toggle */
   WEffectChainPresetSelector#QuickEffectSelectorLeft {
-    padding: 0px -5px 0px -1px;
+    padding: 0px -3px 0px -1px;
     margin: 0px;
     text-align: left;
     }
@@ -657,11 +665,17 @@ WEffectChainPresetSelector {
       subcontrol-position: left center;
     }
   WEffectChainPresetSelector#QuickEffectSelectorRight {
-    padding: 0px -1px 0px -5px;
+    padding: 0px -1px 0px -3px;
     margin: 0px;
     text-align: right;
+  }
+  WEffectChainPresetSelector#StemQuickEffectSelector {
+    padding: 0px -5px 0px 2px;
+    margin: 0px;
+    text-align: left;
     }
-    WEffectChainPresetSelector#QuickEffectSelectorRight::drop-down {
+    WEffectChainPresetSelector#QuickEffectSelectorRight::drop-down,
+    WEffectChainPresetSelector#StemQuickEffectSelector::drop-down {
       subcontrol-origin: margin;
       subcontrol-position: right center;
     }

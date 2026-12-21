@@ -96,7 +96,1031 @@
   Do not edit it manually.
   -->
   <releases>
-    <release version="2.5.7" type="development" date="2026-11-01" timestamp="1793521885">
+    <release version="2.6.0" type="development" date="2026-12-19" timestamp="1797719589">
+      <description>
+ <p>
+  STEM File Support
+ </p>
+ <ul>
+  <li>
+   Add support for playing NI STEM files (.stem.mp4) using FFmpeg for ALAC and AAC
+   #13044
+   #16318
+   #16494
+   #16434
+   #16493
+   #16451
+   #16134
+   #13268
+   #13070
+   #14244
+   #13612
+   #13784
+   #14695
+   #14645
+   #13948
+   #15246
+   #14572
+   #15494
+   #14769
+   #15655
+   #15593
+   #17185
+   #17159
+   #17158
+   #17463
+  </li>
+  <li>
+   Add stem controls and waveforms
+   #13086
+   #14951
+   #14870
+   #15494
+   #14769
+   #15386
+   #15383
+   #15656
+   #15317
+   #15384
+   #15686
+   #15668
+   #17301
+   #16113
+   #16112
+   #16756
+   #16856
+   #16848
+   #16823
+   #16818
+   #15158
+   #16019
+   #16017
+   #15714
+   #13751
+   #13749
+   #13960
+   #16452
+   #13655
+   #14291
+   #17181
+   #17027
+   #17026
+   #17025
+   #16987
+   #14928
+   #14764
+   #17416
+   #17410
+   #17475
+  </li>
+  <li>
+   Add analyser support for stem
+   #13106
+   #16398
+  </li>
+  <li>
+   Add quick effect support on stem
+   #13123
+   #15743
+   #15530
+   #17382
+  </li>
+  <li>
+   Multithreaded Rubberband (Smooth keylock support)
+   #13143
+   #13649
+   #17464
+  </li>
+  <li>
+   Allow cloning stem decks
+   #15501
+   #15093
+   #15510
+  </li>
+ </ul>
+ <p>
+  Library
+ </p>
+ <ul>
+  <li>
+   Add color coding for Key column with custom color palettes
+   #13390
+   #13497
+   #13475
+   #15839
+  </li>
+  <li>
+   Add overview column with small waveform
+   #14140
+   #15368
+   #15366
+   #15431
+  </li>
+  <li>
+   Engine DJ (Engine Prime): update support for schemas 1.0.1 to 4.3.0 via libdjinterop 0.27.1
+   #15696
+   #16133
+   #16329
+  </li>
+  <li>
+   Engine DJ (Engine Prime): add support for playlists export
+   #14741
+  </li>
+  <li>
+   Rhythmbox: fix imports
+   #15798
+   #15770
+  </li>
+  <li>
+   iTunes: Add iOS importer using the Media Player framework
+   #12690
+  </li>
+  <li>
+   Library scan: add progress bar, plus some improvements
+   #15517
+   #16457
+  </li>
+  <li>
+   Library scan: log summary and show popup (opt-out)
+   #13427
+   #10720
+   #15089
+   #15085
+  </li>
+  <li>
+   Library scan: Fix track relocation query
+   #16578
+   #16579
+  </li>
+  <li>
+   Library scan: display rediscovered tracks
+   #15938
+  </li>
+  <li>
+   Search: add BPM lock filter
+   bpm:locked
+   #14590
+   #14583
+  </li>
+  <li>
+   Search: add
+   directory
+   filter
+   #15701
+  </li>
+  <li>
+   Search: add filter shortcuts, eg. t|title, a|artist, cm|comment, y|year, lo|location
+   #15115
+   #15101
+   #16315
+   #16312
+   #16920
+   #16972
+  </li>
+  <li>
+   Search: add constant BPM filter
+   bpm:const
+   #14642
+   #11064
+   #16589
+  </li>
+  <li>
+   Search: fix 'not' operator
+   #15923
+   #15918
+  </li>
+  <li>
+   Search: include half/double for fuzzy BPM search (~bpm:100)
+   #16703
+   #17148
+  </li>
+  <li>
+   Search Related: use compact BPM query
+   bpm:100-115
+   instead of
+   bpm:&gt;=100 bpm:&lt;=115
+   #16701
+  </li>
+  <li>
+   Track menu: warn before opening more than 10 tracks in file browser
+   #15828
+   #15819
+  </li>
+  <li>
+   Track menu: create/update menus only on demand, eg. not for showing the Track Info dialog
+   #16492
+  </li>
+  <li>
+   Track menu: allow to load hidden tracks from the hidden tracks table
+   #16385
+  </li>
+  <li>
+   Track menu, purge: allow to hide further success popups in the current session
+   #13807
+  </li>
+  <li>
+   Track Info: fit small screens, scrollable, resizable
+   #15073
+   #14421
+   #16470
+   #15037
+   #13632
+  </li>
+  <li>
+   Tracks table: right-align playlist position, played and ReplayGain column
+   #16906
+   #15144
+   #14997
+   #17573
+  </li>
+  <li>
+   Tracks table: also apply library font size to header
+   #15392
+   #15476
+  </li>
+  <li>
+   Track table: add shuffle action to header menu
+   #13392
+  </li>
+  <li>
+   Track table: restore BPM and Bitrate column width
+   #13571
+  </li>
+  <li>
+   Track table: fix set 'played' color for unselected tracks
+   #16531
+  </li>
+  <li>
+   Track table (Computer and Recording): sort correctly by file creation and modification date
+   #16527
+   #16588
+  </li>
+  <li>
+   Track table: avoid re-sorting table when purging/hiding tracks
+   #15872
+   #12565
+  </li>
+  <li>
+   Track table: add track drop indicator line
+   #15228
+  </li>
+  <li>
+   Track Table: disable inline track editing on iOS to not enable on-screen keyboard
+   #13494
+  </li>
+  <li>
+   Add a rebindable keyboard shortcut for editing items as a replacement for F2
+   #13148
+  </li>
+  <li>
+   DeveloperTools: restore searchbar shortcut Ctrl+F
+   #14761
+  </li>
+  <li>
+   CmdlineArgs: Add
+   --rescan-library
+   for rescanning on startup
+   #13661
+  </li>
+  <li>
+   Track File Export: add 'Apply to all' checkbox, remove ".. All" buttons
+   #13614
+  </li>
+  <li>
+   Playlists: add 'Unlock all' and 'Delete all unlocked' menu actions
+   #14091
+   #8960
+  </li>
+  <li>
+   Playlists: Don't allow to delete locked playlists
+   #17631
+   #17630
+  </li>
+  <li>
+   Library: enable drag'n'drop of directories
+   #15688
+   #5100
+  </li>
+  <li>
+   Fix incoorrect displayed Loop cue after track load
+   #16455
+   #17111
+   #17092
+   #17093
+   #16088
+   #16465
+  </li>
+  <li>
+   macOs: allow to move settings folder to an external drive using --settings-path
+   #15489
+   #16119
+  </li>
+  <li>
+   macOS: fix sandboxed Traktor collection access
+   #16205
+   #16192
+  </li>
+  <li>
+   Fix lost BPM lock on tracks without a beatgrid
+   #16587
+   #15196
+  </li>
+  <li>
+   Sidebar: fix bold state for root items when a trackset contains the selected track
+   #16568
+  </li>
+  <li>
+   Add
+   stars_up
+   /
+   stars_down
+   and
+   set_bpmlock
+   controls
+   #15976
+   #17319
+  </li>
+  <li>
+   Add case-insensitive parsing for Lancelot key notation
+   #14318
+  </li>
+  <li>
+   Tag Fetcher: show the real error when Cover Art Archive fails
+   #17427
+   #11903
+  </li>
+  <li>
+   Apply library font preference to feature pages
+   #17553
+   #10040
+  </li>
+ </ul>
+ <p>
+  Effects
+ </p>
+ <ul>
+  <li>
+   Compressor: improved makeup gain time constant calculations
+   #13237
+   #13261
+  </li>
+  <li>
+   White Noise: enhance leveling and fix crackling
+   #15979
+   #15949
+  </li>
+  <li>
+   Quick Effects: fix crackling noise when switching
+   #15796
+   #15794
+  </li>
+  <li>
+   Update tremolo effect label to tremolo/trans
+   #16550
+   #8870
+  </li>
+  <li>
+   macOs: fix crash when AU manifest loading times out
+   #16298
+  </li>
+  <li>
+   Add control to show/hide effect/chain preset popup
+   #15984
+  </li>
+  <li>
+   AudioUnit: fix crash due to off-by-one error in parameter syncing
+   #15919
+  </li>
+ </ul>
+ <p>
+  Waveforms
+ </p>
+ <ul>
+  <li>
+   Add minute markers on horizontal waveform overview
+   #13401
+   #5843
+   #13648
+   #13489
+  </li>
+  <li>
+   Add slip waveform to Textured/'High details' type
+   #14039
+   #13422
+   #15837
+   #15834
+  </li>
+  <li>
+   Waveform and Overview: Scale by ReplayGain and unify scaling
+   #14309
+   #14331
+   #13416
+   #13474
+   #13472
+   #16666
+   #14463
+  </li>
+  <li>
+   Simplify waveform combobox in preferences
+   #13220
+   #6428
+   #13226
+   #15277
+   #14801
+   #15272
+   #15349
+   #15338
+   #13615
+  </li>
+  <li>
+   Rendergraph: Add rendergraph library and use it for waveform rendering
+   #13737
+   #14007
+   #14021
+   #14191
+   #14185
+   #14188
+   #14192
+   #14190
+   #14186
+   #14189
+   #14187
+   #13470
+   #14461
+   #14726
+   #14706
+   #14953
+   #14262
+   #14461
+   #14470
+   #14464
+   #14453
+   #14469
+   #14467
+   #15846
+   #15103
+   #15797
+   #15968
+   #16088
+   #16075
+   #15967
+   #15841
+   #15834
+   #15507
+   #14546
+   #14952
+   #14317
+   #15419
+   #15374
+   #13474
+   #13472
+   #16666
+   #13969
+   #17325
+   #16297
+   #13491
+   #17394
+   #17725
+   #14656
+   #14037
+  </li>
+  <li>
+   Fix: waveform overview seeking
+   #13947
+   #13946
+  </li>
+  <li>
+   Maintain OpenGL ES Support
+   #13381
+   #13380
+   #13382
+   #17280
+   #17279
+   #17329
+  </li>
+  <li>
+   Don't allow to set up GL waveforms if GL is not available
+   #15762
+   #14561
+   #16236
+   #16213
+   #15874
+   #15863
+  </li>
+  <li>
+   Warn when running OpenGL waveforms on Wayland
+   #16014
+   #16013
+  </li>
+  <li>
+   Stacked waveform: fix EQ scaling
+   #17129
+   #17128
+  </li>
+  <li>
+   Stacked waveform: select always Stereo
+   #17582
+  </li>
+  <li>
+   Use configured RGB colors in overview renderer
+   #17065
+  </li>
+ </ul>
+ <p>
+  Auto-DJ
+ </p>
+ <ul>
+  <li>
+   Add transition mode 'Skip Silence, Start with Xfader centered'
+   #13628
+  </li>
+  <li>
+   Add crossafder recenter option when turning off (default off)
+   #13303
+   #11571
+  </li>
+  <li>
+   Add context menu action for enabling/disabling the Auto DJ
+   #13593
+  </li>
+  <li>
+   Fix Auto DJ sometimes stopping at end of a track
+   #16885
+   #15260
+  </li>
+  <li>
+   Reset Auto DJ when deck orientation changes
+   #15963
+   #15962
+  </li>
+  <li>
+   Confirm dialog for Auto DJ queue replace action
+   #15149
+   #14956
+  </li>
+ </ul>
+ <p>
+  Controller Mappings
+ </p>
+ <ul>
+  <li>
+   Behringer DDM4000 &amp; BCR2000: remove XML input declarations from mapping
+   #14285
+  </li>
+  <li>
+   Hercules DJControl Inpulse 500: add new mapping
+   #14316
+  </li>
+  <li>
+   Hercules DJControl Starlight: add EffectChain superknob control
+   #14126
+  </li>
+  <li>
+   Midi Fighter Spectra: add stems layer
+   #14932
+  </li>
+  <li>
+   Midi Fighter Twister: add stems layer
+   #14931
+  </li>
+  <li>
+   Numark Mixstream Pro: add new mapping
+   #15732
+  </li>
+  <li>
+   Numark Mixtrack 3: update scripts
+   #14193
+   #14180
+  </li>
+  <li>
+   Numark Mixtrack Platinum: add stems support
+   #15768
+  </li>
+  <li>
+   Numark NS4FX: add new mapping
+   #15829
+   #15948
+   #15894
+  </li>
+  <li>
+   Pioneer CDJ-350: fix incorrect name in controller mapping
+   #15683
+  </li>
+  <li>
+   Pioneer DDJ-FLX4: fix obsolete hotcue status keys
+   #15555
+  </li>
+  <li>
+   Pioneer DDJ-FLX4: implement Key Shift
+   #15674
+  </li>
+  <li>
+   Pioneer DDJ-FLX4: support for stems
+   #15528
+  </li>
+  <li>
+   Pioneer DDJ-FLX4: map shift+cue to start_stop
+   #16002
+  </li>
+  <li>
+   Reloop Beatmix 2/4: implement shift+jog wheel seek
+   #15575
+   #12334
+  </li>
+  <li>
+   Reloop Ready: add new mapping
+   #4513
+  </li>
+  <li>
+   Traktor MX2: add new Mapping
+   #16246
+   #16566
+   #16561
+  </li>
+  <li>
+   Traktor Kontrol Z1: fix crossfader cut
+   #14451
+   #14450
+  </li>
+  <li>
+   Traktor Kontrol Z1: Remove unsupported HID Feature Report 0xD3 from mapping
+   #16182
+   #16172
+  </li>
+  <li>
+   Traktor Kontrol S2 Mk3: Change jogwheel to use scratch2
+   #15792
+  </li>
+  <li>
+   Traktor Kontrol S3: small updates and fixes
+   #14340
+  </li>
+  <li>
+   Traktor Kontrol S3: map library column sort to on unused star track button
+   #16442
+  </li>
+  <li>
+   Traktor Kontrol S4 MK2: check for deck undefined
+   #14445
+  </li>
+  <li>
+   Traktor Kontrol S4 MK3: add controller setting color
+   #15650
+  </li>
+  <li>
+   Traktor Kontrol S4 MK3: various improvements
+   #15216
+  </li>
+  <li>
+   Traktor Kontrol S4 MK3: Add alternative modes for a few controls.
+   #15664
+  </li>
+  <li>
+   Traktor Kontrol S4 MK3: fix order of hotcue colors (for color select mode)
+   #16723
+  </li>
+  <li>
+   Traktor Kontrol S4 MK3: fix default pad layout mapping
+   #17460
+  </li>
+  <li>
+   Yaeltex Minimixxx: fix shift-pitch behavior
+   #16655
+  </li>
+ </ul>
+ <p>
+  Controller Backend
+ </p>
+ <ul>
+  <li>
+   Add screen renderer to support controllers with a screen
+   #11407
+   #13334
+   #15524
+   #15566
+  </li>
+  <li>
+   Expose convertCharset convenience function to controllers
+   #13935
+   #14108
+  </li>
+  <li>
+   New Control: "beats_translate_half" to move beatgrid a half beat
+   #14279
+   #10811
+  </li>
+  <li>
+   Controller Settings: Improve click event filter
+   #14355
+  </li>
+  <li>
+   Controller Settings: Add a collapsible group box
+   #14324
+  </li>
+  <li>
+   Controller Settings: Add a file and color controller setting types
+   #13669
+  </li>
+  <li>
+   Deprecate
+   lodash.mixxx.js
+   , and
+   script.deepMerge
+   #13460
+  </li>
+  <li>
+   Allow to enable MIDI Through Port in non-developer sessions
+   #13909
+  </li>
+  <li>
+   Controller engine: add convenience functions
+   isBrakeActive()
+   ,
+   isSpinbackActive()
+   and
+   isSoftStartActive()
+   #14925
+  </li>
+  <li>
+   Add TypeScript mixxx controls definitions
+   #15441
+   #16105
+   #16525
+   #16657
+   #16824
+   #16922
+  </li>
+ </ul>
+ <p>
+  Audio Engine
+ </p>
+ <ul>
+  <li>
+   Keylock: add rubberband R3 short window support "Rubberband R3 SW (fast, high quality)"
+   #16752
+  </li>
+  <li>
+   Avoid automatic key offset after track load with keylock mode 'Keep current key'
+   #16460
+   #12027
+  </li>
+  <li>
+   Sync: use the current BPM instead of the file one for calculating target BPM
+   #13671
+   #12738
+  </li>
+  <li>
+   Sync: prefer playing inaudible decks over stopped non-sync decks
+   #14580
+  </li>
+  <li>
+   Sync: clamp user offset values to less than 1 beat
+   #15906
+  </li>
+  <li>
+   Always quantize loop endpoints to closest beat
+   #16724
+   #16612
+  </li>
+  <li>
+   Correctly seek to saved loop with quantize enabled
+   #16552
+   #16551
+  </li>
+  <li>
+   Use correct detected channel count on CoreAudio
+   #14372
+  </li>
+  <li>
+   Improve beat detection
+   #15127
+   #15067
+   #15657
+   #15076
+  </li>
+  <li>
+   Broadcasting: improve Network clock underrun compensation
+   #15433
+   #15259
+  </li>
+  <li>
+   Fix crash when Media Foundation returns no sample
+   #17151
+   #15638
+  </li>
+  <li>
+   Deck cloning: avoid stuck
+   reloop_toggle
+   button
+   #16466
+  </li>
+  <li>
+   Fix false positive "First sound has been moved!" warnings at the very first sample
+   #16185
+   #16183
+   #16054
+  </li>
+ </ul>
+ <p>
+  Preferences
+ </p>
+ <ul>
+  <li>
+   Controllers: reorganize content into tabs and add more info
+   #14006
+   #14354
+   #13896
+   #15844
+   #16851
+   #16852
+   #15627
+   #15027
+   #14606
+  </li>
+  <li>
+   Mixer: Show 'real' crossfader configuration and fix graph
+   #14124
+   #13848
+  </li>
+  <li>
+   Effects: Left/Right key in effect lists trigger hide/unhide
+   #14205
+  </li>
+  <li>
+   Sound Hardware: default to WASAPI on Windows instead of ASIO and polish the view
+   #16989
+   #14346
+   #13450
+   #16184
+  </li>
+  <li>
+   Library, Track Search: fix accidental use of wrong preference controls
+   #13592
+  </li>
+  <li>
+   Interface: use main window screen to detect if skin fits
+   #15824
+   #15823
+  </li>
+  <li>
+   Recording: check target folder writability and reject non-persistent
+   tmpfs
+   /
+   ramfs
+   storage
+   #17333
+   #17284
+  </li>
+  <li>
+   Colors: fix reset to defaults, Hotcue &amp; Loop Cue color
+   #16641
+  </li>
+  <li>
+   Avoid scroll stop over disabled checkboxes
+   #16508
+  </li>
+ </ul>
+ <p>
+  Skins
+ </p>
+ <ul>
+  <li>
+   Reduce skin load time, by creating some menus only on demand and fix warnings
+   #16941
+   #16944
+   #16393
+  </li>
+  <li>
+   Hotcues: Allow swapping via dragging and dropping hotcue buttons
+   #13394
+   #14367
+   #16304
+   #16302
+  </li>
+  <li>
+   Hotcues: Add controls to order Hotcues by position in the track
+   #13808
+   #14423
+   #17102
+   #17091
+   #17730
+  </li>
+  <li>
+   Drop Hotcue or main Cue button onto Play button to latch
+   play
+   #14179
+   #14178
+   #14753
+  </li>
+  <li>
+   Always show tooltips if Ctrl key is pressed
+   #14078
+  </li>
+  <li>
+   Latenight, Tango and Deere: Add STEM controls
+   #15492
+   #15310
+   #15309
+   #14752
+   #15877
+   #15876
+   #15885
+   #15878
+   #13537
+   #14745
+   #15493
+   #14242
+   #15535
+   #15533
+  </li>
+  <li>
+   Update cue &amp; play indicators on paused decks when switching cue mode
+   #14930
+   #9928
+  </li>
+  <li>
+   Time widget: make ShowSeconds only show seconds, no extra locale info
+   #15805
+   #15804
+  </li>
+  <li>
+   Fix seeking to the very start using mouse on the Waveform Overview
+   #16371
+   #16306
+  </li>
+  <li>
+   LateNight: polished details
+   #17076
+   #17075
+   #16469
+   #15855
+   #16665
+   #16872
+   #16255
+   #14243
+  </li>
+  <li>
+   Show the current control value in skin widgets
+   #17598
+  </li>
+  <li>
+   Fix loading shipped fonts
+   #17717
+  </li>
+ </ul>
+ <p>
+  Target support
+ </p>
+ <ul>
+  <li>
+   Windows and macOS: Update to Qt 6.8.3 (requires MSVC 2022)
+   #14655
+  </li>
+  <li>
+   Allow any taglib
+   #14694
+  </li>
+  <li>
+   Add Flatpak build workflows and publish at
+   downloads.mixxx.org
+   #15695
+   #15922
+   #15935
+   #16144
+   #16061
+   #16241
+   #15695
+   #15922
+   #15958
+   #16720
+   #17205
+   #16810
+   #16515
+   #15958
+   #17694
+  </li>
+  <li>
+   Provide an AppImage build: Supports glibc &gt;= 2.28 (&gt;= Ubuntu Cosmic 18.10)
+   #17298
+   #17461
+  </li>
+  <li>
+   Retire Ubuntu 22.04 (Jammy) PPA builds. Use Flatpak instead
+   #14784
+  </li>
+  <li>
+   Windows MSI: fix incorrect install scope, a known issue with CPack and WiX toolset 3.x
+   #15056
+   #15060
+   #16173
+   #17296
+   #17300
+   #15045
+  </li>
+ </ul>
+</description>
+    </release>
+    <release version="2.5.7" type="stable" date="2026-12-19" timestamp="1797638400">
       <description>
  <p>
   Controller Mappings
@@ -113,6 +1137,10 @@
    #17082
   </li>
   <li>
+   Hercules DJ Control MP3 e2: don't reset rate on load when sync is on
+   #17632
+  </li>
+  <li>
    Numark DJ2GO2 Touch: fix bug with preview deck
    #16844
   </li>
@@ -123,6 +1151,14 @@
   <li>
    Pioneer DDJ-400: unmap headphones mixing knob
    #17121
+  </li>
+  <li>
+   Pioneer DDJ-SX: fix isuue with 2-deck skins
+   #17477
+  </li>
+  <li>
+   Reloop Beatpad: Fix typo in group tags for ShiftBtn
+   #17455
   </li>
   <li>
    Vestax VCI-400: fix VU meters, midi.sendShortMsg()
@@ -180,9 +1216,32 @@
    #13533
   </li>
   <li>
+   Search: stop re-search when entering the search box
+   #17471
+  </li>
+  <li>
    Rekordbox: detect databases in hidden .PIONEER directory
    #16895
    #16894
+  </li>
+  <li>
+   Rekordbox: fix empty USB device and first-open crash in the macOS sandbox
+   #17441
+   #13624
+  </li>
+  <li>
+   Rekordbox: fix shade of red track color
+   #17576
+  </li>
+  <li>
+   Rekordbox: fix importing loop cues
+   #17578
+   #16986
+  </li>
+  <li>
+   Recordbox and Serato: fix empty library when sorting for key
+   #17484
+   #17535
   </li>
   <li>
    Track table header: throw warning when storing the state fails
@@ -216,6 +1275,30 @@
   <li>
    Track header menu: fix Enter keypress behavior
    #17324
+  </li>
+  <li>
+   Fix hiding tracks when removing a music directory
+   #17457
+   #14790
+  </li>
+  <li>
+   Don't lose the library directory when relinking it into itself
+   #17561
+   #17560
+  </li>
+  <li>
+   Don't temporary hide the track rows when hiding is cancelled
+   #17642
+   #17635
+  </li>
+  <li>
+   Skip blank lines when importing M3U playlists
+   #17715
+  </li>
+  <li>
+   Update the play counter when deleting several playlists
+   #17648
+   #17647
   </li>
  </ul>
  <p>
@@ -258,6 +1341,16 @@
    #16743
    #16320
   </li>
+  <li>
+   Ensure correct values for
+   beat_next
+   ,
+   beat_closest
+   and
+   beat_distance
+   after seek
+   #17663
+  </li>
  </ul>
  <p>
   Preferences
@@ -272,6 +1365,10 @@
   <li>
    Color Preferences: avoid crash when saving palette after color row drag'n'drop
    #17228
+  </li>
+  <li>
+   DlgPrefWaveform: fix stray colon in OpenGL status
+   #17409
   </li>
  </ul>
  <p>
@@ -322,11 +1419,21 @@
    #17257
   </li>
   <li>
-   Fix Upload PPA issues
+   Ubuntu: fix upload to PPA
    #16990
    #16981
    #17107
    #17124
+  </li>
+  <li>
+   Fix Linux X11 dock integration
+   #17422
+   #16090
+  </li>
+  <li>
+   Improve attribution of thirid party licenses, accessible via the About Box
+   #17683
+   #17665
   </li>
  </ul>
  <p>
@@ -370,6 +1477,7 @@
   <li>
    Fix flaky unittests test
    #16275
+   #17375
    #12554
    #16332
    #16290
@@ -378,6 +1486,8 @@
    #17003
    #17260
    #17337
+   #17496
+   #10441
   </li>
   <li>
    Run all tests
@@ -426,6 +1536,19 @@
    #17343
    #17155
   </li>
+  <li>
+   AnalyzerKey: only weight the global key over the analyzed part in fast analysis
+   #17654
+   #17653
+  </li>
+  <li>
+   Waveform Overview: correct cue positions in vertical mode
+   #17689
+  </li>
+  <li>
+   Fix two small memory leaks in WSearchRelatedTracksMenu and WTrackProperty
+   #17702
+  </li>
  </ul>
 </description>
     </release>
@@ -448,7 +1571,6 @@
   <li>
    WTrackMenu: warn before opening more than 10 tracks in file browser
    #15828
-   #15819
   </li>
   <li>
    Fix "dataChanged() called with an invalid index range" warning
@@ -636,7 +1758,7 @@
  </ul>
 </description>
     </release>
-    <release version="2.5.5" type="development" date="2026-11-01" timestamp="1793521885">
+    <release version="2.5.5" type="development" date="2026-12-19" timestamp="1797719589">
       <description>
  <p>
   Note: Version 2.5.5 has been skipped following an issue in the release workflow.
@@ -946,15 +2068,15 @@
    #14602
   </li>
   <li>
-   Traktor Kontrol S2 Mk1: Fix effect light on application start
+   Traktor Kontrol S2 MK1: Fix effect light on application start
    #15102
   </li>
   <li>
-   Traktor Kontrol S4 Mk3: tempo offset per deck
+   Traktor Kontrol S4 MK3: tempo offset per deck
    #14882
   </li>
   <li>
-   Traktor Kontrol S4 Mk3: don`t duplicate beatloop_activate behaviour
+   Traktor Kontrol S4 MK3: don`t duplicate beatloop_activate behaviour
    #14992
   </li>
   <li>
@@ -999,6 +2121,10 @@
   <li>
    Reverb effect: Fix memory leak
    #15262
+  </li>
+  <li>
+   create Vinyl Control controls and proxies only for main decks
+   #15175
   </li>
  </ul>
  <p>
@@ -1936,11 +3062,6 @@
    #13215
   </li>
   <li>
-   Effect Meta Knob: draws arc from default meta position
-   #12638
-   #12634
-  </li>
-  <li>
    Handle not supported files when dragging to waveforms and spinnies
    #13206
   </li>
@@ -2053,6 +3174,7 @@
    Add backend for Audio Unit (AU) plugins on macOS
    #12112
    #13938
+   #13887
   </li>
   <li>
    Effect Meta knob: Draw arc from default meta position
@@ -2357,10 +3479,6 @@
    #13008
   </li>
   <li>
-   Drop lodash dependency in ComponentJS
-   #12779
-  </li>
-  <li>
    Fix pending reference to the old mapping after selecting 'No mapping'
    #13907
   </li>
@@ -2641,11 +3759,6 @@
   <li>
    Recording: with empty config, save default split size immediately
    #13304
-  </li>
-  <li>
-   Allow to drop files with supported MIME type regardless off the file extensions
-   #13209
-   #13204
   </li>
   <li>
    Add support for Ubuntu Oracular Oriole and remove Lunar Lobster

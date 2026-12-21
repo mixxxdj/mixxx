@@ -4,10 +4,12 @@
 #include <QPointer>
 #include <QSet>
 #include <QString>
+#include <gsl/pointers>
 
 #include "library/dao/playlistdao.h"
 #include "library/trackset/basetracksetfeature.h"
 #include "track/trackid.h"
+#include "util/parented_ptr.h"
 
 class WLibrary;
 class KeyboardEventFilter;
@@ -58,6 +60,12 @@ class BasePlaylistFeature : public BaseTrackSetFeature {
     void renameItem(const QModelIndex& index) override;
     void deleteItem(const QModelIndex& index) override;
 
+#ifdef __ENGINEPRIME__
+  signals:
+    void exportAllPlaylists();
+    void exportPlaylist(int playlistId);
+#endif
+
   protected slots:
     virtual void slotDeletePlaylist();
     void slotDuplicatePlaylist();
@@ -83,8 +91,8 @@ class BasePlaylistFeature : public BaseTrackSetFeature {
     virtual void updateChildModel(const QSet<int>& playlistIds);
     virtual void clearChildModel();
 
-    /// borrows pChild which must not be null, TODO: use gsl::not_null
-    virtual void decorateChild(TreeItem* pChild, int playlistId) = 0;
+    /// borrows pChild which must not be null
+    virtual void decorateChild(gsl::strict_not_null<TreeItem*> pChild, int playlistId) = 0;
     virtual void addToAutoDJ(PlaylistDAO::AutoDJSendLoc loc);
 
     int playlistIdFromIndex(const QModelIndex& index) const;
@@ -101,19 +109,23 @@ class BasePlaylistFeature : public BaseTrackSetFeature {
     QPointer<WLibrarySidebar> m_pSidebarWidget;
     QPointer<WLibrary> m_pLibraryWidget;
 
-    QAction* m_pCreatePlaylistAction;
-    QAction* m_pDeletePlaylistAction;
-    QAction* m_pAddToAutoDJAction;
-    QAction* m_pAddToAutoDJTopAction;
-    QAction* m_pAddToAutoDJReplaceAction;
-    QAction* m_pRenamePlaylistAction;
-    QAction* m_pLockPlaylistAction;
-    QAction* m_pImportPlaylistAction;
-    QAction* m_pCreateImportPlaylistAction;
-    QAction* m_pExportPlaylistAction;
-    QAction* m_pExportTrackFilesAction;
-    QAction* m_pDuplicatePlaylistAction;
-    QAction* m_pAnalyzePlaylistAction;
+    parented_ptr<QAction> m_pCreatePlaylistAction;
+    parented_ptr<QAction> m_pDeletePlaylistAction;
+    parented_ptr<QAction> m_pAddToAutoDJAction;
+    parented_ptr<QAction> m_pAddToAutoDJTopAction;
+    parented_ptr<QAction> m_pAddToAutoDJReplaceAction;
+    parented_ptr<QAction> m_pRenamePlaylistAction;
+    parented_ptr<QAction> m_pLockPlaylistAction;
+    parented_ptr<QAction> m_pImportPlaylistAction;
+    parented_ptr<QAction> m_pCreateImportPlaylistAction;
+    parented_ptr<QAction> m_pExportPlaylistAction;
+    parented_ptr<QAction> m_pExportTrackFilesAction;
+    parented_ptr<QAction> m_pDuplicatePlaylistAction;
+    parented_ptr<QAction> m_pAnalyzePlaylistAction;
+#ifdef __ENGINEPRIME__
+    parented_ptr<QAction> m_pExportAllPlaylistsToEngineAction;
+    parented_ptr<QAction> m_pExportPlaylistToEngineAction;
+#endif
 
     PlaylistTableModel* m_pPlaylistTableModel;
     QSet<int> m_playlistIdsOfSelectedTrack;
@@ -128,7 +140,7 @@ class BasePlaylistFeature : public BaseTrackSetFeature {
     void initActions();
     void connectPlaylistDAO();
     virtual QString getRootViewHtml() const = 0;
-    void markTreeItem(TreeItem* pTreeItem);
+    bool markTreeItem(TreeItem* pTreeItem);
     QString fetchPlaylistLabel(int playlistId);
 
 

@@ -37,8 +37,7 @@ EngineTalkoverDucking::EngineTalkoverDucking(
             static_cast<unsigned int>(m_pSampleRate->get() / 2));
 
     m_pTalkoverDucking = new ControlPushButton(ConfigKey(m_group, "talkoverDucking"));
-    m_pTalkoverDucking->setButtonMode(ControlPushButton::TOGGLE);
-    m_pTalkoverDucking->setStates(3);
+    m_pTalkoverDucking->setBehavior(mixxx::control::ButtonMode::Toggle, 3);
     m_pTalkoverDucking->set(
             m_pConfig->getValue<double>(
                 ConfigKey(m_group, "duckMode"), AUTO));
@@ -84,7 +83,7 @@ CSAMPLE EngineTalkoverDucking::getGain(int numFrames) {
     case EngineTalkoverDucking::MANUAL:
         return static_cast<CSAMPLE>(calculateCompressedGain(numFrames));
     default:
-        DEBUG_ASSERT("!Unknown Ducking mode");
+        DEBUG_ASSERT(!"Unknown Ducking mode");
         return 1.0f;
     }
 }
