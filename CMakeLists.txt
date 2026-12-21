@@ -178,8 +178,7 @@ if(
 
         if(BUILDENV_DOWNLOAD_ATTEMPT LESS BUILDENV_DOWNLOAD_MAX_ATTEMPTS)
           math(
-            EXPR
-            BUILDENV_DOWNLOAD_NEXT_ATTEMPT
+            EXPR BUILDENV_DOWNLOAD_NEXT_ATTEMPT
             "${BUILDENV_DOWNLOAD_ATTEMPT} + 1"
           )
           message(
@@ -191,8 +190,7 @@ if(
           )
           # Exponential backoff: 1s, 2s, 4s, ...
           math(
-            EXPR
-            BUILDENV_DOWNLOAD_WAIT_SECONDS
+            EXPR BUILDENV_DOWNLOAD_WAIT_SECONDS
             "${BUILDENV_DOWNLOAD_WAIT_SECONDS} * 2"
           )
         else()
@@ -2394,6 +2392,11 @@ elseif(UNIX)
   set(MIXXX_INSTALL_LICENSEDIR "${CMAKE_INSTALL_DOCDIR}")
 endif()
 
+target_compile_definitions(
+  mixxx-lib
+  PUBLIC MIXXX_INSTALL_LICENSEDIR="${MIXXX_INSTALL_LICENSEDIR}"
+)
+
 if(WIN32)
   target_compile_definitions(mixxx-lib PUBLIC __WINDOWS__)
 
@@ -2438,12 +2441,13 @@ if(NOT Qt6_FOUND)
   fatal_error_missing_env()
 endif()
 
-# We need Qt 6.4 for ComponentBehavior: Bound
+# We need Qt 6.10 for the QML TreeView API: the TreeView.index(row, column) signature
+# changed after Qt 6.4 and the QT_QUICK_TABLEVIEW_COMPAT_VERSION workaround no longer works
 cmake_dependent_option(
   QML
   "Build with QML"
   ON
-  "Qt6_VERSION VERSION_GREATER_EQUAL 6.4"
+  "Qt6_VERSION VERSION_GREATER_EQUAL 6.10"
   OFF
 )
 if(QML)
@@ -2689,10 +2693,59 @@ install(
 )
 
 # Licenses
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+
+set(
+  MIXXX_PACK_LICENSE_OUT_DIR
+  "${CMAKE_CURRENT_BINARY_DIR}/${MIXXX_INSTALL_LICENSEDIR}"
+)
+set(MIXXX_PACK_LICENSE_FILE "${MIXXX_PACK_LICENSE_OUT_DIR}/PACK_LICENSE")
+set(MIXXX_PACK_LICENSES_DIR "${MIXXX_PACK_LICENSE_OUT_DIR}/licenses")
+
+set(_mixxx_pack_license_vcpkg_args)
+if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
+  list(
+    APPEND _mixxx_pack_license_vcpkg_args
+    --vcpkg-installed-dir
+    "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}"
+  )
+endif()
+
+add_custom_command(
+  OUTPUT "${MIXXX_PACK_LICENSE_FILE}"
+  COMMAND
+    "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/generate_pack_license.py"
+    --output-dir "${MIXXX_PACK_LICENSE_OUT_DIR}"
+    ${_mixxx_pack_license_vcpkg_args}
+  DEPENDS
+    "${CMAKE_SOURCE_DIR}/tools/generate_pack_license.py"
+    "${CMAKE_SOURCE_DIR}/packaging/PACK_LICENSE"
+    "${CMAKE_SOURCE_DIR}/packaging/licenses/GPL-3.txt"
+    "${CMAKE_SOURCE_DIR}/packaging/debian/copyright"
+    "${CMAKE_SOURCE_DIR}/LICENSE"
+  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+  COMMENT "Generating PACK_LICENSE and licenses/"
+  VERBATIM
+)
+
+add_custom_target(mixxx_pack_license ALL DEPENDS "${MIXXX_PACK_LICENSE_FILE}")
+
+set_property(
+  DIRECTORY
+  APPEND
+  PROPERTY
+    ADDITIONAL_CLEAN_FILES
+      "${MIXXX_PACK_LICENSE_FILE}"
+      "${MIXXX_PACK_LICENSES_DIR}"
+)
+
 install(
-  FILES
-    "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
-    "${CMAKE_CURRENT_SOURCE_DIR}/COPYING"
+  FILES "${MIXXX_PACK_LICENSE_FILE}"
+  DESTINATION "${MIXXX_INSTALL_LICENSEDIR}"
+)
+
+install(
+  DIRECTORY "${MIXXX_PACK_LICENSES_DIR}"
   DESTINATION "${MIXXX_INSTALL_LICENSEDIR}"
 )
 
@@ -3009,6 +3062,7 @@ if(BUILD_TESTING)
   set(
     src-mixxx-test
     src/test/analyserwaveformtest.cpp
+    src/test/analyzerkey_test.cpp
     src/test/analyzersilence_test.cpp
     src/test/audiotaperpot_test.cpp
     src/test/autodjprocessor_test.cpp
@@ -3039,6 +3093,7 @@ if(BUILD_TESTING)
     src/test/controlobjectaliastest.cpp
     src/test/controlobjectscripttest.cpp
     src/test/controlpotmetertest.cpp
+    src/test/controlwidgetconnection_test.cpp
     src/test/coreservicestest.cpp
     src/test/coverartcache_test.cpp
     src/test/coverartutils_test.cpp
@@ -3086,6 +3141,7 @@ if(BUILD_TESTING)
     src/test/performancetimer_test.cpp
     src/test/playcountertest.cpp
     src/test/playermanagertest.cpp
+    src/test/playlistdaotest.cpp
     src/test/playlisttest.cpp
     src/test/portmidicontroller_test.cpp
     src/test/portmidienumeratortest.cpp
@@ -4192,6 +4248,10 @@ if(QML)
 
   # qt_finalize_target takes care that the resources :/mixxx.org/imports/Mixxx/
   # and :/mixxx.org/imports/Mixxx/Controls are placed into beginning of the binary
+  # Set QT_QML_MODULE_NO_IMPORT_SCAN to avoid warnings about missing QML plugin
+  # targets. The plugins are loaded dynamically at runtime from the system Qt
+  # installation on Linux.
+  set_target_properties(mixxx PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
   qt_finalize_target(mixxx)
 
   install(
@@ -5465,18 +5525,14 @@ find_package(LibUSB)
 option(HID "USB HID controller support" ON)
 if(HID)
   # hidapi 0.14.0 is the first release, that contains bus type information
-  find_package(hidapi 0.14.0)
-  if(NOT hidapi_FOUND)
-    message(FATAL_ERROR "hidapi >= 0.14.0 not found!")
+  find_package(hidapi 0.14.0 REQUIRED)
+  # hidapi has two backends on Linux, one using the kernel's hidraw API and one using libusb.
+  # libusb obviously does not support Bluetooth HID devices, so use the hidraw backend. The
+  # libusb backend is the default, so hidraw needs to be selected explicitly at link time.
+  if(CMAKE_SYSTEM_NAME STREQUAL Linux)
+    target_link_libraries(mixxx-lib PRIVATE hidapi::hidraw)
   else()
-    # hidapi has two backends on Linux, one using the kernel's hidraw API and one using libusb.
-    # libusb obviously does not support Bluetooth HID devices, so use the hidraw backend. The
-    # libusb backend is the default, so hidraw needs to be selected explicitly at link time.
-    if(CMAKE_SYSTEM_NAME STREQUAL Linux)
-      target_link_libraries(mixxx-lib PRIVATE hidapi::hidraw)
-    else()
-      target_link_libraries(mixxx-lib PRIVATE hidapi::hidapi)
-    endif()
+    target_link_libraries(mixxx-lib PRIVATE hidapi::hidapi)
   endif()
   target_sources(
     mixxx-lib
@@ -5673,7 +5729,10 @@ set(CPACK_PACKAGE_INSTALL_DIRECTORY "Mixxx")
 set(CPACK_PACKAGE_EXECUTABLES "mixxx;Mixxx")
 set(CPACK_PACKAGE_ICON "${CMAKE_SOURCE_DIR}/res/images/mixxx_install_logo.bmp")
 set(CPACK_PACKAGE_HOMEPAGE_URL "https://www.mixxx.org/")
-set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+set(
+  CPACK_RESOURCE_FILE_LICENSE
+  "${CMAKE_CURRENT_SOURCE_DIR}/packaging/licenses/GPL-3.txt"
+)
 set(CPACK_RESOURCE_FILE_README "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
 set(CPACK_STRIP_FILES ON)
 set(CPACK_CREATE_DESKTOP_LINKS "mixxx")
@@ -5779,10 +5838,6 @@ set(
 # Use WiX toolset version >= 4.0 for building Windows installers.
 set(CPACK_WIX_VERSION 4)
 set(CPACK_WIX_UPGRADE_GUID "921DC99C-4DCF-478D-B950-50685CB9E6BE")
-set(
-  CPACK_WIX_LICENSE_RTF
-  "${CMAKE_CURRENT_BINARY_DIR}/packaging/wix/LICENSE.rtf"
-)
 set(CPACK_WIX_PRODUCT_ICON "${CMAKE_SOURCE_DIR}/res/images/icons/ic_mixxx.ico")
 set(CPACK_WIX_PROPERTY_ARPHELPLINK "${CPACK_PACKAGE_HOMEPAGE_URL}")
 set(
@@ -5797,9 +5852,6 @@ set(
 set(CPACK_PROJECT_CONFIG_FILE "${CMAKE_SOURCE_DIR}/packaging/CPackConfig.cmake")
 
 if(WIN32)
-  # override not working default NSIS
-  set(CPACK_GENERATOR WIX)
-
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64")
     if(${CMAKE_VERSION} VERSION_LESS "3.24")
       message(FATAL_ERROR "WIX: Need CMake version >= 3.24 for ARM64")
@@ -5833,9 +5885,6 @@ if(WIN32)
     CPACK_WIX_PATCH_FILE
     "${CMAKE_CURRENT_BINARY_DIR}/packaging/wix/MixxxUpgradePatch.xml"
   )
-
-  # uses CMAKE_PROJECT_VERSION
-  configure_file(packaging/wix/LICENSE.rtf.in packaging/wix/LICENSE.rtf @ONLY)
 endif()
 
 include(CPack)
