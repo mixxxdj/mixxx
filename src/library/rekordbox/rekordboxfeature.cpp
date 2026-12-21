@@ -7,6 +7,7 @@
 #include <QDir>
 #include <QMap>
 #include <QMessageBox>
+#include <QSet>
 #include <QSettings>
 #include <QString>
 #include <QStringList>
@@ -494,7 +495,13 @@ QMap<uint32_t, QStringList> parseMyTags(const QString& extDbPath) {
             }
             const uint32_t lastIndex = table->last_page()->index();
             rekordbox_pdb_t::page_ref_t* currentRef = table->first_page();
+            QSet<uint32_t> visitedPages;
             while (true) {
+                // Guard against a cyclic page chain that never reaches lastIndex
+                if (visitedPages.contains(currentRef->index())) {
+                    break;
+                }
+                visitedPages.insert(currentRef->index());
                 rekordbox_pdb_t::page_t* page = currentRef->body();
                 if (page->is_data_page()) {
                     for (const auto& rowgroup : *page->row_groups()) {
