@@ -1,83 +1,47 @@
-// Pioneer DDJ-1000 jog-display HID driver for Mixxx.
-//
-// This is the HID half of the DDJ-1000 mapping. The MIDI half
-// (Pioneer-DDJ-1000.midi.xml) handles all controls AND runs the SysEx cert
-// handshake that unlocks the unit's HID "performance mode". This half owns the
-// jog screens: it streams the 0x21 status frames that keep the deck view alive
-// and, when a track is loaded, pushes the 0x2F beat grid and the 0x2C overview
-// waveform for that deck.
-//
-// The two mappings are separate Mixxx controllers for one physical unit and do
-// not share JS state. They don't need to: this driver streams unconditionally
-// and watches its own HID input head (0x00 0x20 = performance mode) to learn
-// when the MIDI side has unlocked the unit, re-pushing the render context then.
-//
-// Packet builders and the (shared) handshake crypto are in
-// Pioneer-DDJ-1000-jog-lib.js (DDJ1000Jog).
-//
-// WAVEFORM DATA: stock Mixxx exposes no track overview waveform to controller
-// scripts. This branch adds a small core hook, engine.getWaveformSummary(group,
-// columns), returning the analysed overview as N columns of [all, low, mid,
-// high] amplitudes. This driver uses it and only falls back to a synthesized
-// placeholder pattern when the hook is absent (stock Mixxx) or the overview is
-// not analysed yet (it retries while analysis runs). Everything else here --
-// beat grid, status, playing state, duration -- is real engine data too.
+// Pioneer DDJ-1000 jog screens (HID). The MIDI mapping handles the controls
+// and the handshake that unlocks the HID performance mode; this mapping
+// streams the deck status and, per loaded track, the beat grid, hot cues,
+// cover art and overview waveform.
+
+/* global DDJ1000Jog */
 
 // eslint-disable-next-line no-var
 var PioneerDDJ1000HID = {};
 
 PioneerDDJ1000HID.config = {
-    // Paced sender tick. rekordbox streams 0x21 at ~120 Hz per deck; 8 ms
-    // matches that. Needs this branch's 5 ms timer floor -- stock Mixxx clamps
-    // timers to 20 ms (50 Hz), which still works, just less smoothly.
+    // Status stream period (rekordbox: ~120 Hz).
     tickMs: 8,
-    // Keep the red SLIP view this long after slip_enabled goes off, longer
-    // than the MIDI mapping's slip-return gap (slipReturnMs, 50 ms).
+    // Keeps the SLIP screen red through the MIDI mapping's slip-return gap.
     slipHoldMs: 150,
-    // End of track warning: in the last endWarningSeconds of a playing track
-    // the jog ring blinks, one on/off step per endWarningSlowMs at the start
-    // down to endWarningFastMs at the end (rekordbox: ~1 s steps at 20-25 s
-    // left, ~0.2 s in the last second).
+    // The jog ring blinks in the last seconds of a playing track, faster
+    // towards the end.
     endWarningSeconds: 30,
     endWarningSlowMs: 1000,
     endWarningFastMs: 200,
-    burstChunk: 3,          // burst packets per tick (~375/s, as before)
-    idleDeckEvery: 125,     // empty decks only need a slow keepalive (~1 s, in ticks)
-    slewGain: 0.15,         // fraction of the position error corrected per tick
-    snapMs: 150,            // larger errors (seek, hot cue, scratch) jump at once
-    maxLagMs: 12,           // never trail/lead the engine by more than ~1 audio buffer
-    // Shown until the analysed waveform is ready: "empty" draws nothing (and
-    // clears the previous track's); "sine" | "square" | "ramp" | "flat" are test patterns.
-    wavePattern: "empty",
-    renderDelayMs: 120,     // wait after a load before pushing context (let analysis settle)
-    // Re-check for the analysed waveform every this many ms while the track
-    // stays loaded: analysis can take minutes behind a busy queue. A check is
-    // cheap (the hook returns an empty array until the overview is complete).
-    waveRetryMs: 500,
-    artTries: 20,           // cover art loads from disk: give up after this many checks
+    burstChunk: 3,          // queued packets sent per tick
+    idleDeckEvery: 125,     // keepalive period of an empty deck, in ticks
+    slewGain: 0.15,         // share of the position error corrected per tick
+    snapMs: 150,            // larger errors jump at once
+    maxLagMs: 12,           // most the shown position may differ from the engine
+    renderDelayMs: 120,     // wait after a load before sending the track data
+    waveRetryMs: 500,       // re-check for the analysed waveform
+    artTries: 20,           // cover art checks before giving up
 };
 
-// HID deck N maps to Mixxx [ChannelN]. The left jog shows deck 1 or 3, the
-// right jog deck 2 or 4; the unit routes a deck's data to the right screen.
+// The left jog shows deck 1 or 3, the right one deck 2 or 4.
 PioneerDDJ1000HID.decks = [1, 2, 3, 4];
 
 PioneerDDJ1000HID.group = function(deck) {
     return "[Channel" + deck + "]";
 };
 
-// Everything goes through Mixxx's non-skipping HID output FIFO (all our reports
-// share reportID 0, so the skipping/coalescing path can't carry a multi-packet
-// transfer). That FIFO holds only 32 reports and the IO thread drains one per
-// loop, so we must NOT dump a 73-packet waveform in one go -- it overflows and
-// packets are dropped. Instead a single paced tick flushes a bounded chunk of
-// the burst queue (beat grid / waveform, which take priority) or, when the queue
-// is empty, streams the current status frame for each loaded deck. That keeps
-// the FIFO well under 32 while still giving a continuous status keepalive.
+// All reports share report ID 0, so multi-packet transfers must use the
+// non-skipping output queue. It holds 32 reports, so long transfers are queued
+// here and sent a few packets per tick.
 PioneerDDJ1000HID.sendReport = function(report) {
     controller.send(report, report.length, 0, true);
 };
 
-// Queue burst packets; the paced tick drains them a chunk at a time.
 PioneerDDJ1000HID.pending = [];
 PioneerDDJ1000HID.sendBurst = function(packets) {
     for (let i = 0; i < packets.length; i++) {
@@ -90,14 +54,9 @@ PioneerDDJ1000HID.tick = function() {
     const cfg = PioneerDDJ1000HID.config;
     const pending = PioneerDDJ1000HID.pending;
     const idleTick = (PioneerDDJ1000HID.tickCount++ % cfg.idleDeckEvery) === 0;
-    // Status first, every tick, so a burst (track load, cue edit) never stalls
-    // the platter; then a bounded chunk of the burst queue. An empty deck gets
-    // the "no track" status (trackLoaded:false) as a slow keepalive, so the jog
-    // shows rekordbox's not-loaded view instead of its loading spinner -- but
-    // only while the other deck on the same jog (1/3 left, 2/4 right) is empty
-    // too. rekordbox never sends status for an empty deck once a track is up;
-    // our "no track" frames for deck 3 landed on the left jog in the middle of
-    // deck 1's stream and made its platter stutter.
+    // Status every tick, then a few queued packets. An empty deck gets a slow
+    // "no track" keepalive, but only while the other deck on its jog is empty
+    // too: otherwise it makes that deck's platter stutter.
     const master = PioneerDDJ1000HID.masterDeck();
     PioneerDDJ1000HID.decks.forEach((deck) => {
         const st = PioneerDDJ1000HID.state[deck];
@@ -118,8 +77,6 @@ PioneerDDJ1000HID.tick = function() {
             }));
             return;
         }
-        // Read duration live (it may not have been set when the track first
-        // loaded).
         const group = PioneerDDJ1000HID.group(deck);
         const durationMs = Math.round(engine.getValue(group, "duration") * 1000) || st.durationMs;
         const elapsedMs = PioneerDDJ1000HID.smoothElapsedMs(deck, group,
@@ -131,13 +88,9 @@ PioneerDDJ1000HID.tick = function() {
         const loopEnd = engine.getValue(group, "loop_end_position");
         PioneerDDJ1000HID.sendReport(DDJ1000Jog.statusPacket({
             deck: deck,
-            // The master deck: shows the MASTER icon.
             master: deck === master,
             sync: engine.getValue(group, "sync_enabled") > 0,
-            // The playhead is white only while the deck plays: the unit draws
-            // it red on the paused bit (which also dims the platter) and on
-            // the touched bit. Touched = the hand holds the record (MIDI
-            // mapping) or the jog drives the deck (scratch, free spin).
+            // The playhead is white only while playing.
             paused: !st.playing,
             touched: engine.getValue("[ControllerShared]", `jog_touch_${deck}`) > 0 ||
                 PioneerDDJ1000HID.scratching(group),
@@ -150,12 +103,9 @@ PioneerDDJ1000HID.tick = function() {
             cueMs: cue >= 0 ? PioneerDDJ1000HID.samplesToMs(group, cue) : -1,
             bpm: bpm,
             ratePct: (ratio - 1) * 100,
-            // TEMPO RANGE (SHIFT + MASTER TEMPO): the label next to the tempo.
             tempoRange: engine.getValue(group, "rateRange"),
-            // The key now playing and its shift, as the MIDI key display.
             keyCode: DDJ1000Jog.keyCode(engine.getValue(group, "key")),
             keyShift: engine.getValue(group, "pitch"),
-            // The deck's loop: drawn while it runs, kept (off) once left.
             loop: loopStart >= 0 && loopEnd > loopStart ? {
                 inMs: PioneerDDJ1000HID.samplesToMs(group, loopStart),
                 outMs: PioneerDDJ1000HID.samplesToMs(group, loopEnd),
@@ -170,9 +120,7 @@ PioneerDDJ1000HID.tick = function() {
     }
 };
 
-// The loop's length in beats, for the jog screen's loop label ("1/4", "2",
-// "--" ...). Measured against the real beat period (gridOf); file_bpm is
-// rounded and only the fallback.
+// The loop's length in beats, for the loop label.
 PioneerDDJ1000HID.loopBeats = function(group, start, end) {
     const grid = PioneerDDJ1000HID.gridOf(group);
     const bpm = engine.getValue(group, "file_bpm");
@@ -183,19 +131,13 @@ PioneerDDJ1000HID.loopBeats = function(group, start, end) {
     return (PioneerDDJ1000HID.samplesToMs(group, end) - PioneerDDJ1000HID.samplesToMs(group, start)) / period;
 };
 
-// The MASTER deck for the MASTER icon (0x21 byte 5 bit 7, one deck only). The
-// MIDI mapping picks it (SHIFT + BEAT SYNC, else automatic) and shares it in
-// [ControllerShared],master_deck (0 = none).
+// The MASTER deck, picked by the MIDI mapping (0 = none).
 PioneerDDJ1000HID.masterDeck = function() {
     return engine.getValue("[ControllerShared]", "master_deck");
 };
 
-// SLIP turns the jog screen red. The MIDI mapping returns to the slip position
-// by switching slip_enabled off for a moment (slipReturnMs, 50 ms); hold the
-// red view through such a gap instead of flashing the screen.
-// SLIP REVERSE (reverseroll) switches slip_enabled on by itself; that alone
-// does not turn the screen red. If SLIP was on when it started, the screen
-// stays red through it.
+// SLIP turns the jog screen red. The red is held through the MIDI mapping's
+// short slip-return gap. SLIP REVERSE alone does not turn it red.
 PioneerDDJ1000HID.slipping = function(deck, group) {
     const st = PioneerDDJ1000HID.state[deck];
     const now = Date.now();
@@ -214,7 +156,6 @@ PioneerDDJ1000HID.slipping = function(deck, group) {
     }
     st.rolling = false;
     if (engine.getValue(group, "slip_enabled") > 0) {
-        // Just after a roll, slip_enabled may still be the roll's own.
         if (st.rollRed || now - (st.rollSeenAt || 0) >= hold) {
             st.slipSeenAt = now;
             return true;
@@ -224,8 +165,6 @@ PioneerDDJ1000HID.slipping = function(deck, group) {
     return held();
 };
 
-// The jog ring is lit, except near the end of a playing track, where it
-// blinks faster the closer the end is.
 PioneerDDJ1000HID.ringLit = function(deck, playing, leftMs) {
     const cfg = PioneerDDJ1000HID.config;
     const st = PioneerDDJ1000HID.state[deck];
@@ -246,9 +185,7 @@ PioneerDDJ1000HID.ringLit = function(deck, playing, leftMs) {
     return lit;
 };
 
-// The jog screen is bright while the deck is on air and dimmed otherwise.
-// rekordbox follows the channel fader; also treat a crossfader that fully
-// cuts the deck's side as off air.
+// The jog screen is dimmed while the channel fader or crossfader mutes the deck.
 PioneerDDJ1000HID.onAir = function(group) {
     if (engine.getValue(group, "volume") <= 0) {
         return false;
@@ -258,20 +195,14 @@ PioneerDDJ1000HID.onAir = function(group) {
     return !((orientation === 0 && xfader >= 0.99) || (orientation === 2 && xfader <= -0.99));
 };
 
-// engine.isScratching() only sees scratches started by THIS script; the scratch
-// is started by the MIDI mapping (a separate controller), so read the engine's
-// shared scratch2_enable control instead.
+// engine.isScratching() only sees this script's scratches; the MIDI mapping
+// starts them.
 PioneerDDJ1000HID.scratching = function(group) {
     return engine.getValue(group, "scratch2_enable") > 0;
 };
 
-// The estimate above re-anchors on every 15 Hz playposition update, and the
-// anchor's timestamp is when the callback reached the script, not when the
-// engine produced it -- so each re-anchor nudges the position a few ms forward
-// or back, which reads as judder at ~120 Hz. Instead run our own clock at the
-// playing speed and steer it toward the estimate a little each tick, never
-// faster than 1.5x or slower than 0.5x real speed so it can't run backwards.
-// Large errors (seek, hot cue, scratch, pause) snap immediately.
+// The shown position runs on its own clock at the playing speed and is
+// steered towards the engine position, so the platter spins without judder.
 PioneerDDJ1000HID.smoothElapsedMs = function(deck, group, target, durationMs) {
     const cfg = PioneerDDJ1000HID.config;
     const st = PioneerDDJ1000HID.state[deck];
@@ -288,8 +219,6 @@ PioneerDDJ1000HID.smoothElapsedMs = function(deck, group, target, durationMs) {
         if (Math.abs(err) <= cfg.snapMs) {
             const limit = Math.abs(step) * 0.5;
             ms = predicted + Math.max(-limit, Math.min(limit, err * cfg.slewGain));
-            // Hard bound: a nudge or bend changes the speed without a scratch,
-            // and the slew alone would let the platter trail the hand.
             ms = Math.max(target - cfg.maxLagMs, Math.min(target + cfg.maxLagMs, ms));
         }
     }
@@ -298,14 +227,10 @@ PioneerDDJ1000HID.smoothElapsedMs = function(deck, group, target, durationMs) {
     return ms;
 };
 
-// Mixxx cue/hotcue positions are in (stereo) samples.
 PioneerDDJ1000HID.samplesToMs = function(group, samples) {
     return samples * 1000 / ((engine.getValue(group, "track_samplerate") || 44100) * 2);
 };
 
-// Hot cues 1..16 as the unit's 0x30 list, each in the colour its pad lights
-// (saved loops orange, others their Mixxx colour; the unit's colour
-// numbering is the pad palette, not RGB).
 PioneerDDJ1000HID.hotCuePackets = function(deck) {
     const group = PioneerDDJ1000HID.group(deck);
     const cues = [];
@@ -323,16 +248,8 @@ PioneerDDJ1000HID.hotCuePackets = function(deck) {
     return DDJ1000Jog.hotCuePackets(deck, PioneerDDJ1000HID.state[deck].durationMs, cues);
 };
 
-// Mixxx updates playposition only 15 times a second, and the unit draws the
-// spinning platter straight from the position we stream, so sending the raw
-// value makes the platter step at 15 Hz. Between updates, advance it by the
-// time passed at the current playing speed (as the MIDI mapping's
-// estimateElapsed does for the standard-mode platter).
+// The engine position, else playposition (15 Hz) advanced at the playing speed.
 PioneerDDJ1000HID.estimateElapsedMs = function(deck, group, durationMs) {
-    // Preferred: this branch's engine hook, the position as of the latest audio
-    // buffer (what the waveforms render from). It also moves while scratching
-    // or nudging a paused deck. Stock Mixxx lacks it; the estimate below is the
-    // fallback.
     if (typeof engine.getEnginePlayPosition === "function") {
         const enginePos = engine.getEnginePlayPosition(group);
         if (enginePos >= 0) {
@@ -385,14 +302,11 @@ PioneerDDJ1000HID.init = function() {
         PioneerDDJ1000HID.connect(group, "playposition", (v) => {
             PioneerDDJ1000HID.state[deck].position = {value: v, at: Date.now()};
         });
-        // Re-send the hot-cue list when one changes, as rekordbox does. Batched
-        // through a short one-shot so clearing/setting several is one transfer.
         for (let n = 1; n <= 16; n++) {
             ["status", "position", "type", "color"].forEach((key) => {
                 PioneerDDJ1000HID.connect(group, `hotcue_${n}_${key}`, () => PioneerDDJ1000HID.cuesChanged(deck));
             });
         }
-        // Pick up a track already loaded when the mapping starts.
         if (engine.getValue(group, "track_loaded") > 0.5) {
             PioneerDDJ1000HID.onLoad(deck, 1);
         }
@@ -415,9 +329,7 @@ PioneerDDJ1000HID.shutdown = function() {
             engine.stopTimer(st.cueTimer);
         }
     });
-    // Drop any queued burst and let the stream stop; performance mode reverts on
-    // its own within ~1 s, returning the jog to the standard view. (We can't
-    // reliably pace a clear burst while shutting down.)
+    // Without the stream the unit leaves performance mode on its own.
     PioneerDDJ1000HID.pending = [];
     PioneerDDJ1000HID.connections.forEach((c) => c.disconnect());
     PioneerDDJ1000HID.connections = [];
@@ -432,7 +344,7 @@ PioneerDDJ1000HID.connect = function(group, key, cb) {
 };
 
 // ---------------------------------------------------------------------------
-// Track load -> render context (beat grid + waveform)
+// Track data
 // ---------------------------------------------------------------------------
 PioneerDDJ1000HID.onLoad = function(deck, loaded) {
     const st = PioneerDDJ1000HID.state[deck];
@@ -447,27 +359,20 @@ PioneerDDJ1000HID.onLoad = function(deck, loaded) {
     st.artTries = 0;
     st.gotRealWave = false;
     st.gridSent = false;
-    // Set again by renderContext(); until then no grid goes out (sendGrid).
     st.durationMs = 0;
     st.placeholderSent = false;
     st.artSent = false;
     st.cuesSent = false;
-    // Defer: at the instant track_loaded fires, duration/bpm may not be set yet.
+    // duration and bpm may not be set yet when track_loaded fires.
     st.loadTimer = engine.beginTimer(PioneerDDJ1000HID.config.renderDelayMs, () => {
         st.loadTimer = 0;
         PioneerDDJ1000HID.renderContext(deck);
     }, true);
 };
 
-// The track's beat grid as the unit's 0x2F list. Scripts cannot read Mixxx's
-// beats, so it is rebuilt as a constant grid: the beat period from file_bpm
-// (the track grid's tempo), the phase from the next beat (beat_next, else
-// beat_prev). Two adjacent beats are no good for the period: grids imported
-// with whole-ms beats (rekordbox) give 599/600 ms in turn, and every such
-// "change" resent the grid, which blanks the unit's beat ruler while it
-// arrives. Without file_bpm the period falls back to beat_next - beat_prev.
-// The first listed beat counts as beat 1 of a bar. The unit draws its beat
-// ruler under the waveform from this list.
+// Scripts cannot read the beats, so the grid is rebuilt as a constant one:
+// the period from file_bpm (beat_next - beat_prev without it), the phase
+// from beat_next.
 PioneerDDJ1000HID.gridOf = function(group) {
     const prev = engine.getValue(group, "beat_prev");
     const next = engine.getValue(group, "beat_next");
@@ -497,9 +402,8 @@ PioneerDDJ1000HID.sendGrid = function(deck) {
     st.grid = grid;
 };
 
-// Whether two grids differ enough to resend: beat periods that would drift
-// more than 5 ms apart over the track, or beats more than 5 ms apart (whole-ms
-// beat positions jitter by 1-2 ms and must not resend the grid).
+// Whether a grid moved more than 5 ms anywhere in the track. Resending blanks
+// the beat ruler for a moment.
 PioneerDDJ1000HID.gridMoved = function(a, b, durationMs) {
     if (!a || !b) {
         return true;
@@ -512,9 +416,7 @@ PioneerDDJ1000HID.gridMoved = function(a, b, durationMs) {
     return Math.min(d, a.period - d) > 5;
 };
 
-// Mixxx's grid appeared or changed (analysis finished, or the grid was moved
-// or re-tempoed): send it. beat_next also changes on every beat while
-// playing, which leaves the grid as it is.
+// beat_next changes on every beat, so only a moved grid is resent.
 PioneerDDJ1000HID.gridChanged = function(deck) {
     const st = PioneerDDJ1000HID.state[deck];
     if (!st || !st.loaded) {
@@ -540,34 +442,26 @@ PioneerDDJ1000HID.cuesChanged = function(deck) {
     }, true);
 };
 
-// Send the static render context ONCE per load: beat grid, then the waveform.
-// The overview waveform must be sent as few times as possible -- re-sending it
-// forces a full redraw on the unit (visible blink) and floods the single HID IO
-// thread, which makes the whole jog display lag. So the waveform goes out at
-// most twice: a placeholder immediately, then the real analysed data once it is
-// ready. Retries only re-check for data; they never re-send the placeholder.
+// Sends a loaded track's data once, in rekordbox's order: beat grid, hot cues,
+// cover art, waveform. The waveform goes out at most twice (empty, then the
+// analysed one): every resend redraws the screen and slows the stream.
 PioneerDDJ1000HID.renderContext = function(deck) {
     const group = PioneerDDJ1000HID.group(deck);
     const st = PioneerDDJ1000HID.state[deck];
     const durationS = engine.getValue(group, "duration");
     st.durationMs = Math.round((durationS || 0) * 1000);
 
-    // Beat grid once (gridChanged() resends it when Mixxx's grid changes).
     if (!st.gridSent) {
         PioneerDDJ1000HID.sendGrid(deck);
     }
 
-    // Cue lists once, right after the grid (rekordbox order: 0x2F, 0x30, 0x2D).
     if (!st.cuesSent && st.durationMs > 0) {
         PioneerDDJ1000HID.sendBurst(PioneerDDJ1000HID.hotCuePackets(deck));
         PioneerDDJ1000HID.sendBurst(DDJ1000Jog.cueInfoPackets(deck, st.durationMs));
         st.cuesSent = true;
     }
 
-    // Cover art once (rekordbox sends it after the grid, before the waveform).
-    // Like the waveform it needs an engine hook; getCoverArt returns an empty
-    // array until the track's cover is available, so a failed attempt just
-    // retries on the next pass.
+    // getCoverArt returns nothing until the cover is loaded.
     if (!st.artSent && st.artTries < PioneerDDJ1000HID.config.artTries
             && typeof engine.getCoverArt === "function") {
         st.artTries++;
@@ -578,7 +472,7 @@ PioneerDDJ1000HID.renderContext = function(deck) {
         }
     }
 
-    // Real analysed overview if the engine hook has it yet.
+    // getWaveformSummary returns nothing until the track is analysed.
     let realPoints = null;
     if (typeof engine.getWaveformSummary === "function") {
         const summary = engine.getWaveformSummary(group, DDJ1000Jog.WAVE_POINTS);
@@ -589,12 +483,11 @@ PioneerDDJ1000HID.renderContext = function(deck) {
     if (realPoints) {
         PioneerDDJ1000HID.sendBurst(DDJ1000Jog.wavePackets(deck, realPoints, false, true));
         st.gotRealWave = true;
-        return; // done -- no more waveform sends for this track
+        return;
     }
-    // No real data yet: show the placeholder once, then only re-check (no resend).
     if (!st.placeholderSent) {
         PioneerDDJ1000HID.sendBurst(DDJ1000Jog.wavePackets(
-            deck, DDJ1000Jog.patternPoints(PioneerDDJ1000HID.config.wavePattern), false, true));
+            deck, DDJ1000Jog.emptyWavePoints(), false, true));
         st.placeholderSent = true;
     }
     if (!st.loadTimer) {
@@ -608,10 +501,8 @@ PioneerDDJ1000HID.renderContext = function(deck) {
 };
 
 // ---------------------------------------------------------------------------
-// Input: detect performance-mode unlock from the HID input head (00 20).
-// When the MIDI side completes the handshake the unit flips its input head to
-// 0x00 0x20; that's our cue to (re-)push each loaded deck's render context, in
-// case we pushed it while the unit was still in standard mode and ignored it.
+// Input reports start with 00 20 in performance mode: resend the track data
+// then, as the unit ignores it before.
 // ---------------------------------------------------------------------------
 PioneerDDJ1000HID.incomingData = function(data) {
     const bytes = (data instanceof ArrayBuffer) ? new Uint8Array(data) : data;

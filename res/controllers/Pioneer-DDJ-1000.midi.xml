@@ -2,7 +2,7 @@
 <MixxxControllerPreset mixxxVersion="2.5.0" schemaVersion="1">
     <info>
         <name>Pioneer DDJ-1000</name>
-        <author>Serhii O. Pashchenko</author>
+        <author>Sergio Alexo, Danylo Cherevashko</author>
         <description>4-deck mapping for the Pioneer DDJ-1000: all eight pad modes, jog displays, BEAT FX, SOUND COLOR FX, memory cues and loop adjust.</description>
         <manual>pioneer_ddj_1000</manual>
     </info>
@@ -46,12 +46,9 @@
             <option variable="jogDisplays" type="boolean" default="false"
                 label="Drive the jog screens (also enable the &quot;Pioneer DDJ-1000 (Jog Displays)&quot; HID mapping)">
                 <description>
-                    Off: plain MIDI only -- the unit stays in its standard mode exactly as before.
-                    On: this mapping runs the SysEx handshake that flips the unit into performance
-                    mode so the jog screens can be driven. Only turn this on together with the
-                    separate "Pioneer DDJ-1000 (Jog Displays)" HID controller mapping, which actually
-                    draws the waveform, beat grid and artwork; on its own, performance mode leaves the
-                    jog screens blank.
+                    Puts the unit in the mode in which the "Pioneer DDJ-1000 (Jog Displays)" HID
+                    mapping draws the waveform, beat grid and artwork on the jog screens. Without
+                    that mapping the jog screens stay blank.
                 </description>
             </option>
         </group>
@@ -63,7 +60,7 @@
         </scriptfiles>
         <controls>
             <control>
-                <description>Jog-display unlock: parse incoming cert SysEx (0x11 ready / 0x13 reply / 0x15 accept)</description>
+                <description>Jog-display unlock: SysEx replies</description>
                 <group>[Master]</group>
                 <key>PioneerDDJ1000.incomingData</key>
                 <status>0xF0</status>

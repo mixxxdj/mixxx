@@ -18,8 +18,8 @@
 //     colours by itself as soon as it switches to it, so the colours of all
 //     modes are kept up to date, not only those of the mode on screen.
 //   * Pad LEDs take a colour number on a hue wheel: 1 blue, 21 green,
-//     29 yellow, 41 red, 61 purple; 127 is near-white and 0 dims the pad.
-//     (Palette first charted for the DDJ-FLX10 by Veezuhz.)
+//     29 yellow, 41 red, 61 purple; 64-126 are the same colours dim, 127 is
+//     near-white and 0 dims the pad.
 //
 // Changes to Mixxx's own state: Mixxx's headphone mix (setting
 // hardwareHeadphoneMix), the tempo range (setting tempoRange), effect unit 1's
@@ -27,6 +27,8 @@
 // (setting colorFxNeedsButton) are put back in shutdown(), unless they were
 // changed again meanwhile; see PioneerDDJ1000.override(). Memory cues are
 // stored as hot cues 17-36.
+
+/* global DDJ1000Jog */
 
 // eslint-disable-next-line no-var
 var PioneerDDJ1000 = {};
@@ -42,17 +44,14 @@ PioneerDDJ1000.config = {
     vinylRpm: 33 + 1 / 3,
     scratchAlpha: 1 / 8,
     scratchBeta: 1 / 8 / 32,
-    // PLAY on a playing deck brakes it to a stop instead of cutting it.
-    // Factor 60 stops from 1x in ~0.5 s, matching rekordbox.
+    // PLAY on a playing deck brakes it to a stop in ~0.5 s.
     pauseBrake: true,
     pauseBrakeFactor: 60,
-    // With the jog displays on, the pads and LEDs are lit after the
-    // jog-display unlock (colours sent before it do not survive: BEAT JUMP
-    // came up purple), or after this long if the unlock does not come.
+    // With the jog displays on, the lights are sent after the jog-display
+    // unlock (the unit drops colours sent before it), or after this long.
     unlockWaitMs: 5000,
-    // VINYL starts on for every deck: once the lights are up, it is sent
-    // again after this long, and the unit's own VINYL reports are ignored
-    // until then (they could switch it off at startup).
+    // VINYL is switched on for every deck this long after the lights are up;
+    // the unit's own VINYL reports are ignored until then.
     vinylSettleMs: 1500,
     // Pitch bend: Mixxx "jog" units per full turn of the outer ring.
     bendPerRevolution: 200,
@@ -81,8 +80,8 @@ PioneerDDJ1000.config = {
     // At most this many sampler banks of 8 pads. Only banks of samplers that
     // exist in Mixxx are used; the mapping never adds samplers.
     samplerBanks: 8,
-    // After FX SELECT moves or an effect name goes to the FX screen, the unit
-    // flickers its BEAT FX ON/OFF state for ~70 ms; ignore it this long.
+    // The unit's BEAT FX ON/OFF reports are ignored this long after FX SELECT
+    // moves or an effect name is sent: it flickers them.
     beatFxStateGlitchMs: 200,
     // Time for Mixxx to load a Beat FX chain preset before its BEAT value is set.
     beatFxPresetLoadMs: 150,
@@ -94,12 +93,10 @@ PioneerDDJ1000.config = {
     // the last tapAverage intervals.
     tapResetMs: 2000,
     tapAverage: 4,
-    // Mixxx's shortest timer. The display predicts the position between
-    // Mixxx's 15-per-second position updates, so the bar turns smoothly.
     displayIntervalMs: 20,
     blinkMs: 250,
-    // Launch fader sync: ask for the position dump once the MIDI output is up,
-    // then arm rate soft-takeover after the dumped tempo has landed.
+    // At startup, ask the unit for its fader positions once the MIDI output
+    // is up, and arm tempo soft-takeover once they have arrived.
     stateRequestMs: 300,
     rateTakeoverMs: 900,
 };
@@ -145,13 +142,9 @@ PioneerDDJ1000.unitNote = {
     loadAnimation: 0x00, // plays the jog ring's track load animation
     loopRunning: 0x04, // LOOP IN / OUT send LOOP 1/2X / 2X while it is on
     slipOn: 0x24,
-    // 0x7F after the jog-display unlock takes the jog screens off the Pioneer
-    // logo into the deck view (rekordbox sends it at start-up).
+    // After the jog-display unlock: jog screens leave the logo.
     deckView: 0x40,
-    // rekordbox sends 0x7F here each time PAD FX 1 pad 4 or 8 (the right-hand
-    // pad of each row, both pages) is pressed: 0x2A for the pads, 0x2B for
-    // SHIFT + pad (captured, rekordbox 7.2.19, deck 1). The unit answers with
-    // a light effect; what exactly is still to be checked by eye.
+    // PAD FX 1 right-hand pads (with and without SHIFT): light effect.
     padFxFlash: 0x2A,
     padFxFlashShift: 0x2B,
 };
@@ -159,9 +152,8 @@ PioneerDDJ1000.unitNote = {
 PioneerDDJ1000.beatFxNote = {
     beatDown: 0x4A, beatUp: 0x4B,
     auto: 0x66, tap: 0x6B, // SHIFT + BEAT < / >
-    on: 0x47, // the MIDI spec's press note; the unit was never seen sending it
-    // The unit latches BEAT FX ON/OFF itself and reports it here (0x7F on,
-    // 0x00 off), also in the 03 01 dump; rekordbox lights the button here too.
+    on: 0x47, // the MIDI spec's press note
+    // The unit latches BEAT FX ON/OFF itself and reports the state here.
     state: 0x46,
     release: 0x43, // RELEASE FX is SHIFT + BEAT FX ON/OFF
     select: 0x20, // FX SELECT positions are 0x20-0x2D
@@ -242,8 +234,7 @@ PioneerDDJ1000.keyShiftPages = [
 PioneerDDJ1000.keyShiftPad = (deck, pad) =>
     PioneerDDJ1000.keyShiftPages[PioneerDDJ1000.deck[deck].keyPage][pad];
 
-// The PAD FX chain presets that tools/install_effects.py (ddj1000-mixxx repo)
-// installs right after the 12 BEAT FX ones, in this order.
+// The PAD FX chain presets, expected right after the 12 BEAT FX presets.
 PioneerDDJ1000.padFxPresets = [
     "Sweep", "Flanger", "Echo 1/4", "Echo 1/2", "Echo 1", "Reverb",
     "Trans", "Crush", "Filter LFO", "MT Delay", "Dub Echo", "Space",
@@ -274,8 +265,7 @@ PioneerDDJ1000.padFx = (function() {
     const withColor = (colour) => (entry) => Object.assign(entry, {color: colour});
     return {
         // rekordbox's PAD FX 1. Colours are the bright form; idle pads light
-        // dim, as rekordbox's 73 78 65 69 86 120 (REKORDBOX_LEDS.md). The pads
-        // marked R in rekordbox are its release FX.
+        // dim.
         [PioneerDDJ1000.mode.padFx1]: [
             [
                 {roll: 1 / 2, color: 9}, {preset: "Sweep", color: 14},
@@ -405,7 +395,6 @@ PioneerDDJ1000.newDeckState = function() {
         vinyl: true,
         touched: false,
         freeSpin: false,
-        // Set once a released platter has been handed back to playback.
         handedBack: false,
         handedBackAt: 0,
         // After CUE the paused deck is pinned to the cue point: a jog moved
@@ -423,16 +412,15 @@ PioneerDDJ1000.newDeckState = function() {
         // Pads whose colour blinks, by pad note: [mode, page, pad].
         blinking: {},
         loopAdjust: null,
-        // LOOP IN pressed, LOOP OUT not yet: LOOP IN blinks.
+        shift: false,
         loopInPending: false,
         search: null,
         searchHeld: false,
         keySync: false,
         reverseTimer: 0,
-        // SLIP mode as set with the SLIP button. Mixxx's slip_enabled also
-        // goes on and off for loop rolls, PAD FX and returns.
+        // SLIP as set with the button; slip_enabled also changes for loop
+        // rolls, PAD FX and slip returns.
         slipMode: false,
-        // Running while slip is briefly off to return to the slip position.
         slipReturnTimer: 0,
         gridMode: null,
         gridRemainder: 0,
@@ -640,33 +628,24 @@ PioneerDDJ1000.init = function() {
     PioneerDDJ1000.connectGlobal();
     PioneerDDJ1000.applyColorFx();
     PioneerDDJ1000.timer = engine.beginTimer(PioneerDDJ1000.config.displayIntervalMs, PioneerDDJ1000.tick);
-    // Only run the jog-display handshake (which flips the unit into performance
-    // mode) when the user has opted in alongside the HID mapping; otherwise stay
-    // plain MIDI. jogStart() is a no-op while jog.enabled is false.
+    // The jog-display handshake runs only with the jogDisplays setting on,
+    // which goes together with the HID mapping.
     PioneerDDJ1000.jog.enabled = PioneerDDJ1000.setting("jogDisplays", false);
     PioneerDDJ1000.jogStart();
 
-    // Sync the mixer and tempo faders to the hardware on launch. The unit does
-    // not report its fader/knob positions on its own, but answers a 03 01
-    // request with a full CC dump of every tempo, trim, EQ and volume fader
-    // (this is what rekordbox sends on connect). Both timers are deferred
-    // because Mixxx opens the MIDI output only after init() returns: the
-    // request goes out once the port is up, and rate soft-takeover is armed
-    // only after the dumped tempo has been applied -- armed any earlier it
-    // would swallow the sync value and leave the tempo unsynced.
+    // Ask for the fader positions, then arm tempo soft-takeover; armed
+    // earlier it would ignore the reported tempo.
     PioneerDDJ1000.syncRequestTimer = engine.beginTimer(
         PioneerDDJ1000.config.stateRequestMs, PioneerDDJ1000.requestControlPositions, true);
     PioneerDDJ1000.rateTakeoverTimer = engine.beginTimer(
         PioneerDDJ1000.config.rateTakeoverMs, PioneerDDJ1000.armRateSoftTakeover, true);
 };
 
-// Ask the unit to dump every fader/knob position (see buildRequestState).
 PioneerDDJ1000.requestControlPositions = function() {
     PioneerDDJ1000.syncRequestTimer = 0;
     PioneerDDJ1000.jogSend(DDJ1000Jog.buildRequestState());
 };
 
-// Arm soft-takeover on each deck's tempo, after the launch dump has synced it.
 PioneerDDJ1000.armRateSoftTakeover = function() {
     PioneerDDJ1000.rateTakeoverTimer = 0;
     PioneerDDJ1000.decks.forEach((deck) => {
@@ -710,32 +689,21 @@ PioneerDDJ1000.shutdown = function() {
 };
 
 // ---------------------------------------------------------------------------
-// Jog-display unlock (MIDI SysEx handshake)
+// Jog-display unlock
 // ---------------------------------------------------------------------------
-// The jog screens live on the unit's HID interface, but that interface only
-// accepts artwork/beatgrid/waveform data once the unit has been moved into
-// "performance mode" by a SysEx cert handshake on the MIDI interface. This
-// mapping runs that handshake (and the arm poll + keepalive); the separate HID
-// mapping (Pioneer-DDJ-1000.hid.xml) then drives the screens. The crypto is in
-// Pioneer-DDJ-1000-jog-lib.js (DDJ1000Jog) -- FNV-1a, no per-unit secret.
-//
-// State: idle -> arming (send 50 01 until the unit answers 0x11 ready) ->
-// challenging (sent 0x12, wait for 0x13) -> unlocked (got 0x15); once unlocked
-// the arm poll keeps beaconing as a keepalive, as performance mode does not
-// latch. See DDJ1000_JOG_WAVEFORM_SOLVED.md.
+// The HID mapping can draw the jog screens only once a SysEx handshake has
+// put the unit in performance mode: arming (50 01 until 0x11) ->
+// challenging (0x12, wait for 0x13) -> responded (0x14, wait for 0x15) ->
+// unlocked. The arm poll goes on as a keepalive.
 
 PioneerDDJ1000.jog = {
-    // Off by default: with only this MIDI mapping enabled the unit stays in
-    // plain MIDI mode exactly as before. init() turns it on from the
-    // "jogDisplays" setting, which the user ticks together with the separate
-    // HID mapping that actually draws the screens.
     enabled: false,
     state: "idle",
     hc: null,
     armTimer: 0,
     unlocked: false,
-    armPeriodMs: 200,   // ~5 polls/s, matching rekordbox
-    retryMs: 800,       // give up waiting for 0x13/0x15 and re-challenge
+    armPeriodMs: 200,
+    retryMs: 800,       // re-challenge when 0x13 / 0x15 does not come
     stateSince: 0,
     lastReplyMs: 0,
 };
@@ -770,22 +738,16 @@ PioneerDDJ1000.jogStart = function() {
     }
     PioneerDDJ1000.jog.unlocked = false;
     PioneerDDJ1000.jogSetState("arming");
-    // The arm poll doubles as arming (before unlock) and keepalive (after), so
-    // one periodic timer serves both for the whole session. The state machine
-    // is self-healing: a lost 0x13/0x15 times out and re-challenges, so it can
-    // never get wedged.
     PioneerDDJ1000.jog.armTimer = engine.beginTimer(PioneerDDJ1000.jog.armPeriodMs, () => {
         const jog = PioneerDDJ1000.jog;
         PioneerDDJ1000.jogSend(DDJ1000Jog.buildArm());
         const waited = Date.now() - jog.stateSince;
         if (jog.state === "ready") {
-            // Unit is armed; issue a fresh challenge and wait for 0x13.
             jog.hc = PioneerDDJ1000.jogRandomChallenge();
             PioneerDDJ1000.jogSend(DDJ1000Jog.buildMsg12(jog.hc));
             PioneerDDJ1000.jogSetState("challenging");
         } else if ((jog.state === "challenging" || jog.state === "responded") &&
                    waited > jog.retryMs) {
-            // No 0x13 / 0x15 came back in time; retry from the challenge.
             PioneerDDJ1000.jogSetState("ready");
         }
     });
@@ -800,9 +762,7 @@ PioneerDDJ1000.jogStop = function() {
     PioneerDDJ1000.jog.unlocked = false;
 };
 
-// Called by Mixxx for every incoming MIDI message, SysEx included. We only act
-// on the unit's cert replies (0x11 ready, 0x13 challenge reply, 0x15 accept);
-// everything else is left to the normal <control> mappings.
+// Handshake replies (SysEx 0x11, 0x13, 0x15).
 PioneerDDJ1000.incomingData = function(data) {
     if (typeof DDJ1000Jog === "undefined") {
         return;
@@ -817,8 +777,7 @@ PioneerDDJ1000.incomingData = function(data) {
     }
     PioneerDDJ1000.jog.lastReplyMs = Date.now();
     if (type === 0x11) {
-        // Ready beacon. Seen while arming (expected) or again after an unlock
-        // if the unit reverted to idle -- in both cases, (re)challenge.
+        // Ready: also after an unlock, when the unit has fallen back.
         if (PioneerDDJ1000.jog.state === "arming" || PioneerDDJ1000.jog.unlocked) {
             PioneerDDJ1000.jog.unlocked = false;
             PioneerDDJ1000.jogSetState("ready");
@@ -828,9 +787,6 @@ PioneerDDJ1000.incomingData = function(data) {
         if (!reply || reply.r === null) {
             return;
         }
-        // Self-check: the unit's answer must match our firmware-derived
-        // prediction. We send 0x14 regardless (the unit decides), but log a
-        // mismatch so a firmware change is noticed.
         const match = (DDJ1000Jog.predictUnitAnswer(PioneerDDJ1000.jog.hc, reply.r) >>> 0) ===
             (reply.unitAnswer >>> 0);
         if (!match) {
@@ -842,13 +798,11 @@ PioneerDDJ1000.incomingData = function(data) {
         if (!PioneerDDJ1000.jog.unlocked) {
             PioneerDDJ1000.jog.unlocked = true;
             PioneerDDJ1000.jogSetState("unlocked");
-            engine.log("DDJ-1000 jog: performance mode unlocked (0x15 accept)");
-            // Take the jog screens off the logo into the deck view.
+            engine.log("DDJ-1000 jog: performance mode unlocked");
             midi.sendShortMsg(PioneerDDJ1000.midiStatus.unit, PioneerDDJ1000.unitNote.deckView, 0x7F);
-            // Send the FX screen (name, beat, BPM) again in performance mode.
+            // Resend the FX screen and the lights.
             PioneerDDJ1000.beatFx.screen = {name: null, beat: null, bpm: null};
             PioneerDDJ1000.beatFx.screenQueue = [];
-            // Light the pads and LEDs now that the unit is in performance mode.
             if (PioneerDDJ1000.lightTimer) {
                 engine.stopTimer(PioneerDDJ1000.lightTimer);
                 PioneerDDJ1000.lightTimer = 0;
@@ -881,9 +835,8 @@ PioneerDDJ1000.open = function() {
     }
 };
 
-// Startup only: a while after the lights are up, switch VINYL on for every
-// deck (the unit takes the VINYL light as its state, as with rekordbox,
-// which sends it on connect) and from then on follow the unit's reports.
+// Startup: switch VINYL on for every deck (the unit takes the light as its
+// state), then follow the unit's reports.
 PioneerDDJ1000.settleVinyl = function() {
     if (!PioneerDDJ1000.vinylSettling || PioneerDDJ1000.vinylTimer) {
         return;
@@ -964,8 +917,7 @@ PioneerDDJ1000.connectDeck = function(deck) {
     PioneerDDJ1000.connect("[App]", "indicator_500ms", () => PioneerDDJ1000.updatePlayLed(deck));
     light("cue_indicator", [n.cue, n.cueShift]);
     light("sync_enabled", [n.beatSync]);
-    // The master deck's BEAT SYNC is lit under SHIFT (note 0x5C), the other
-    // decks' stay dark.
+    // The master deck's BEAT SYNC is lit under SHIFT.
     ["play", "track_loaded"].forEach((key) => {
         PioneerDDJ1000.connect(group, key, () => PioneerDDJ1000.updateMaster());
     });
@@ -980,6 +932,14 @@ PioneerDDJ1000.connectDeck = function(deck) {
     light("reverseroll", [n.slipReverse]);
     light("pfl", [n.headphoneCue]);
 
+    // Moving a loop end needs a playing loop: stop when either ends.
+    ["play", "loop_enabled"].forEach((key) => {
+        PioneerDDJ1000.listen(group, key, (value) => {
+            if (!value && PioneerDDJ1000.deck[deck].loopAdjust) {
+                PioneerDDJ1000.setLoopAdjust(deck, null);
+            }
+        });
+    });
     PioneerDDJ1000.connect(group, "loop_enabled", (value) => {
         if (value > 0) {
             PioneerDDJ1000.deck[deck].loopInPending = false;
@@ -1108,7 +1068,6 @@ PioneerDDJ1000.onLoad = function(deck, loaded) {
 
 PioneerDDJ1000.secondsPerRevolution = () => 60 / PioneerDDJ1000.config.vinylRpm;
 
-// Mixxx key number to the unit's key code (shared with the jog screen).
 PioneerDDJ1000.keyCode = (key) => DDJ1000Jog.keyCode(key);
 
 // Angle of a platter spinning at 33 1/3 after the given number of seconds.
@@ -1165,10 +1124,7 @@ PioneerDDJ1000.updateDisplayInfo = function(deck) {
 
 // From the timer: the time and the position bar.
 PioneerDDJ1000.updateClock = function(deck) {
-    // In HID performance mode the jog screen is driven over HID (the separate
-    // jog-display mapping). Sending the MIDI-mode clock/position here as well
-    // fights that display and pulls the unit back toward the standard view, so
-    // suppress the MIDI jog-display stream while unlocked.
+    // In performance mode the HID mapping draws the jog screens.
     if (PioneerDDJ1000.jog.unlocked) {
         return;
     }
@@ -1195,9 +1151,8 @@ PioneerDDJ1000.updateClock = function(deck) {
 // Transport, tempo, key
 // ---------------------------------------------------------------------------
 
-// Pausing a playing deck brakes it like a turntable, as rekordbox does (its
-// captured position runs down from 1x to 0 in about half a second). Pressing
-// PLAY again during the brake cancels it and the deck plays on.
+// Pausing a playing deck brakes it like a turntable; PLAY during the brake
+// cancels it.
 PioneerDDJ1000.play = function(_channel, _control, value, _status, group) {
     if (!value) {
         return;
@@ -1206,9 +1161,7 @@ PioneerDDJ1000.play = function(_channel, _control, value, _status, group) {
     const cfg = PioneerDDJ1000.config;
     PioneerDDJ1000.deck[deck].cuePinned = false;
     PioneerDDJ1000.deck[deck].cueJogAt = 0;
-    // A scratch left running on an untouched platter (a flick or backspin
-    // that has not handed back yet) would override PLAY: end it first so one
-    // press always plays or pauses.
+    // A scratch still running on an untouched platter would override PLAY.
     if (engine.isScratching(deck) && !PioneerDDJ1000.deck[deck].touched
             && !engine.isBrakeActive(deck) && !engine.isSpinbackActive(deck)) {
         PioneerDDJ1000.endScratch(deck);
@@ -1223,8 +1176,6 @@ PioneerDDJ1000.play = function(_channel, _control, value, _status, group) {
             engine.setValue(group, "play", 0);
         }
     } else {
-        // With SLIP on, a pause keeps the track running underneath: play on
-        // from where it would have been.
         engine.setValue(group, "play", 1);
         PioneerDDJ1000.slipReturn(deck);
     }
@@ -1257,7 +1208,7 @@ PioneerDDJ1000.watchCuePin = function(deck, now) {
     }
     const group = PioneerDDJ1000.group(deck);
     if (engine.getValue(group, "play") && !engine.isScratching(deck)) {
-        state.cuePinned = false; // playing again: the pin is over
+        state.cuePinned = false;
         state.cueJogAt = 0;
         return;
     }
@@ -1299,10 +1250,9 @@ PioneerDDJ1000.tempoRange = function(_channel, _control, value, _status, group) 
     engine.setValue(group, "rateRange", next === undefined ? ranges[0] : next);
 };
 
-// The MASTER deck lives in [ControllerShared],master_deck (0 = none), so the
-// HID mapping can show the MASTER icon on it. It is not tied to sync:
-// BEAT SYNC never moves it, only SHIFT + BEAT SYNC (by hand) or the automatic
-// rule (DDJ1000Jog.pickMaster) when the master stops or is unloaded.
+// The MASTER deck, shared with the HID mapping in
+// [ControllerShared],master_deck (0 = none). Set with SHIFT + BEAT SYNC, or
+// automatically when the master stops or is unloaded; BEAT SYNC leaves it.
 PioneerDDJ1000.masterGroup = "[ControllerShared]";
 PioneerDDJ1000.master = 0;
 PioneerDDJ1000.masterWasPlaying = false;
@@ -1349,7 +1299,6 @@ PioneerDDJ1000.updateMaster = function() {
         return {deck: deck, loaded: engine.getValue(group, "track_loaded") > 0,
             playing: engine.getValue(group, "play") > 0};
     });
-    // A deck picked by hand counts as not playing until checked here.
     const wasPlaying = stored === previous && PioneerDDJ1000.masterWasPlaying;
     const master = DDJ1000Jog.pickMaster(stored, decks, wasPlaying);
     PioneerDDJ1000.master = master;
@@ -1395,17 +1344,10 @@ PioneerDDJ1000.keyReset = function(_channel, _control, value, _status, group) {
 // Loops
 // ---------------------------------------------------------------------------
 
-// LOOP IN / OUT and their 1/2X / 2X variants. While a loop point is being
-// adjusted any of them ends the adjustment instead.
+// LOOP IN / OUT and their 1/2X / 2X variants. They work as usual while a
+// loop point is being adjusted; only SHIFT + LOOP IN / OUT end that.
 PioneerDDJ1000.loopButton = function(key) {
     return function(_channel, _control, value, _status, group) {
-        const deck = PioneerDDJ1000.deckFromGroup(group);
-        if (PioneerDDJ1000.deck[deck].loopAdjust) {
-            if (value) {
-                PioneerDDJ1000.setLoopAdjust(deck, null);
-            }
-            return;
-        }
         engine.setValue(group, key, value ? 1 : 0);
     };
 };
@@ -1413,15 +1355,44 @@ PioneerDDJ1000.loopButton = function(key) {
 PioneerDDJ1000.loopInButton = PioneerDDJ1000.loopButton("loop_in");
 PioneerDDJ1000.loopOutButton = PioneerDDJ1000.loopButton("loop_out");
 
+// SHIFT + LOOP IN / OUT while looping arrive as the plain notes: start or
+// stop moving that loop end with the jog. Returns true when it did.
+PioneerDDJ1000.shiftLoopAdjust = function(deck, group, value, which) {
+    const state = PioneerDDJ1000.deck[deck];
+    if (!state.shift || !(engine.getValue(group, "loop_enabled") || state.loopAdjust)) {
+        return false;
+    }
+    if (value) {
+        PioneerDDJ1000.toggleLoopAdjust(deck, group, which);
+    }
+    return true;
+};
+
+// Start moving a loop end (only while the deck plays and loops), or stop if
+// that end is already being moved. The other end switches over.
+PioneerDDJ1000.toggleLoopAdjust = function(deck, group, which) {
+    const state = PioneerDDJ1000.deck[deck];
+    if (state.loopAdjust === which) {
+        PioneerDDJ1000.setLoopAdjust(deck, null);
+    } else if (engine.getValue(group, "play") && engine.getValue(group, "loop_enabled")) {
+        PioneerDDJ1000.setLoopAdjust(deck, which);
+    }
+};
+
 // LOOP IN sets the loop start; its button blinks from then until the loop
 // runs (LOOP OUT, or anything else that starts one), as on rekordbox.
 PioneerDDJ1000.loopIn = function(channel, control, value, status, group) {
     const deck = PioneerDDJ1000.deckFromGroup(group);
     const state = PioneerDDJ1000.deck[deck];
+    if (PioneerDDJ1000.shiftLoopAdjust(deck, group, value, "in")) {
+        return;
+    }
     if (value && !state.loopAdjust && !engine.getValue(group, "loop_enabled")) {
+        // A new loop starts here. Forget the old loop's end first: Mixxx
+        // starts looping at once when LOOP IN lands before a stored end.
+        engine.setValue(group, "loop_end_position", -1);
         state.loopInPending = true;
-        // IN/CUE: with no loop running it is also a real-time cue, as on a
-        // CDJ: the CUE point moves to the playhead (quantized like the loop).
+        // Also a real-time cue, as on a CDJ.
         engine.setValue(group, "cue_set", 1);
         state.cuePinned = false;
         state.cueJogAt = 0;
@@ -1432,22 +1403,53 @@ PioneerDDJ1000.loopIn = function(channel, control, value, status, group) {
 
 PioneerDDJ1000.loopOut = function(channel, control, value, status, group) {
     const deck = PioneerDDJ1000.deckFromGroup(group);
+    if (PioneerDDJ1000.shiftLoopAdjust(deck, group, value, "out")) {
+        return;
+    }
+    // With no loop running LOOP OUT only closes a loop begun with LOOP IN;
+    // it does not bring back an old loop's start (SHIFT + LOOP OUT: RELOOP).
+    if (!engine.getValue(group, "loop_enabled") && !PioneerDDJ1000.deck[deck].loopInPending) {
+        return;
+    }
     PioneerDDJ1000.loopOutButton(channel, control, value, status, group);
     if (value) {
         PioneerDDJ1000.deck[deck].loopInPending = false;
         PioneerDDJ1000.updateLoopLeds(deck);
     }
 };
-PioneerDDJ1000.loopHalve = PioneerDDJ1000.loopButton("loop_halve");
-PioneerDDJ1000.loopDouble = PioneerDDJ1000.loopButton("loop_double");
+
+// LOOP 1/2X / 2X. Mixxx leaves a loop alone whose length is not
+// beatloop_size beats, so halve or double such a loop here.
+PioneerDDJ1000.loopResize = function(key, factor) {
+    const button = PioneerDDJ1000.loopButton(key);
+    return function(channel, control, value, status, group) {
+        const start = engine.getValue(group, "loop_start_position");
+        const end = engine.getValue(group, "loop_end_position");
+        const bpm = engine.getValue(group, "file_bpm");
+        const size = engine.getValue(group, "beatloop_size");
+        if (!engine.getValue(group, "loop_enabled") || start < 0 || end <= start || bpm <= 0 || size <= 0) {
+            button(channel, control, value, status, group);
+            return;
+        }
+        const beats = (end - start) / PioneerDDJ1000.samplesPerSecond(group) * bpm / 60;
+        if (Math.abs(beats - size) / size < 0.01) {
+            button(channel, control, value, status, group);
+        } else if (value) {
+            // Keep the end on a whole stereo frame.
+            const length = 2 * Math.round((end - start) * factor / 2);
+            engine.setValue(group, "loop_end_position", start + Math.max(2, length));
+        }
+    };
+};
+
+PioneerDDJ1000.loopHalve = PioneerDDJ1000.loopResize("loop_halve", 0.5);
+PioneerDDJ1000.loopDouble = PioneerDDJ1000.loopResize("loop_double", 2);
 
 // SHIFT + LOOP IN: move the loop-in point with the jog until pressed again.
 PioneerDDJ1000.loopInAdjust = function(_channel, _control, value, _status, group) {
-    if (!value || engine.getValue(group, "loop_start_position") < 0) {
-        return;
+    if (value) {
+        PioneerDDJ1000.toggleLoopAdjust(PioneerDDJ1000.deckFromGroup(group), group, "in");
     }
-    const deck = PioneerDDJ1000.deckFromGroup(group);
-    PioneerDDJ1000.setLoopAdjust(deck, PioneerDDJ1000.deck[deck].loopAdjust === "in" ? null : "in");
 };
 
 // SHIFT + LOOP OUT: adjust loop-out while looping, otherwise RELOOP.
@@ -1458,7 +1460,7 @@ PioneerDDJ1000.loopOutShift = function(_channel, _control, value, _status, group
     const deck = PioneerDDJ1000.deckFromGroup(group);
     const adjusting = PioneerDDJ1000.deck[deck].loopAdjust;
     if (engine.getValue(group, "loop_enabled") || adjusting) {
-        PioneerDDJ1000.setLoopAdjust(deck, adjusting === "out" ? null : "out");
+        PioneerDDJ1000.toggleLoopAdjust(deck, group, "out");
     } else {
         engine.setValue(group, "reloop_toggle", 1);
     }
@@ -1469,9 +1471,7 @@ PioneerDDJ1000.setLoopAdjust = function(deck, which) {
     PioneerDDJ1000.updateLoopLeds(deck);
 };
 
-// PLAY, as on a CDJ: lit while the deck plays, blinking once a second
-// (Mixxx's indicator_500ms) while a loaded deck is stopped, dark with no
-// track.
+// PLAY: lit while playing, blinking while a loaded deck is stopped.
 PioneerDDJ1000.updatePlayLed = function(deck) {
     const group = PioneerDDJ1000.group(deck);
     const n = PioneerDDJ1000.deckNote;
@@ -1485,8 +1485,7 @@ PioneerDDJ1000.updatePlayLed = function(deck) {
     PioneerDDJ1000.deckLed(deck, n.playShift, on);
 };
 
-// SLIP: lit while SLIP is on (also through the brief slip_enabled gap of a
-// slip return), blinking while SLIP REVERSE is held.
+// SLIP: lit while on, blinking while SLIP REVERSE is held.
 PioneerDDJ1000.updateSlipLed = function(deck) {
     const state = PioneerDDJ1000.deck[deck];
     if (!state) {
@@ -1505,15 +1504,13 @@ PioneerDDJ1000.updateLoopLeds = function(deck) {
     if (!state) {
         return;
     }
-    // The loop buttons are lit while no loop runs and blink while one does,
-    // as on rekordbox. While a loop end is being moved with the jog, that
-    // end's button blinks and the other stays lit; after LOOP IN, before
-    // LOOP OUT, LOOP IN blinks.
+    // Lit with no loop, blinking while looping. While a loop end is moved
+    // only its button blinks; after LOOP IN, LOOP IN blinks.
     const n = PioneerDDJ1000.deckNote;
     const looping = engine.getValue(PioneerDDJ1000.group(deck), "loop_enabled") > 0;
     const lit = (end) => {
         if (state.loopAdjust) {
-            return state.loopAdjust === end ? PioneerDDJ1000.blink : true;
+            return state.loopAdjust === end ? PioneerDDJ1000.blink : false;
         }
         if (looping) {
             return PioneerDDJ1000.blink;
@@ -1524,10 +1521,8 @@ PioneerDDJ1000.updateLoopLeds = function(deck) {
     PioneerDDJ1000.deckLed(deck, n.loopInShift, lit("in"));
     PioneerDDJ1000.deckLed(deck, n.loopOut, lit("out"));
     PioneerDDJ1000.deckLed(deck, n.loopOutShift, lit("out"));
-    // 4 BEAT LOOP is lit, not blinking, while a loop runs; dark otherwise.
-    const beatLoop = looping;
-    PioneerDDJ1000.deckLed(deck, n.beatLoop4, beatLoop);
-    PioneerDDJ1000.deckLed(deck, n.beatLoop4Shift, beatLoop);
+    PioneerDDJ1000.deckLed(deck, n.beatLoop4, looping);
+    PioneerDDJ1000.deckLed(deck, n.beatLoop4Shift, looping);
 };
 
 PioneerDDJ1000.moveLoopPoint = function(deck, ticks) {
@@ -1553,10 +1548,7 @@ PioneerDDJ1000.beatLoop4 = function(_channel, _control, value, _status, group) {
     if (!value) {
         return;
     }
-    const deck = PioneerDDJ1000.deckFromGroup(group);
-    if (PioneerDDJ1000.deck[deck].loopAdjust) {
-        PioneerDDJ1000.setLoopAdjust(deck, null);
-    } else if (engine.getValue(group, "loop_enabled")) {
+    if (engine.getValue(group, "loop_enabled")) {
         engine.setValue(group, "loop_enabled", 0);
     } else {
         engine.setValue(group, "beatloop_4_activate", 1);
@@ -1595,17 +1587,12 @@ PioneerDDJ1000.slip = function(_channel, _control, value, _status, group) {
     }
     state.slipMode = !state.slipMode;
     engine.setValue(group, "slip_enabled", state.slipMode ? 1 : 0);
-    // Redraw: slip_enabled may not have changed (it is already off during
-    // a return, or already on during a loop roll).
     PioneerDDJ1000.updateSlipLed(deck);
     PioneerDDJ1000.sendUnit(PioneerDDJ1000.unitNote.slipOn, deck, state.slipMode);
 };
 
-// Mixxx only returns to the slip position when slip_enabled is switched off,
-// while rekordbox's SLIP returns as soon as a scratch, pause, loop or reverse
-// ends. So switch slip off briefly and back on. Switching it on again also
-// takes up the deck's current speed: the engine keeps the speed it had when
-// slip was switched on (zero when SLIP was pressed on a paused deck).
+// Mixxx returns to the slip position only when slip is switched off, so it
+// is switched off briefly when a scratch, pause, loop or reverse ends.
 PioneerDDJ1000.slipReturn = function(deck) {
     if (!PioneerDDJ1000.deck[deck].slipMode) {
         return;
@@ -1639,7 +1626,7 @@ PioneerDDJ1000.vinyl = function(_channel, _control, value, _status, group) {
 // The unit also reports its VINYL state on its own.
 PioneerDDJ1000.vinylState = function(_channel, _control, value, _status, group) {
     if (PioneerDDJ1000.vinylSettling) {
-        return; // startup: VINYL is switched on by settleVinyl()
+        return;
     }
     PioneerDDJ1000.setVinyl(PioneerDDJ1000.deckFromGroup(group), value > 0);
 };
@@ -1736,8 +1723,11 @@ PioneerDDJ1000.gridSlideState = function(_channel, _control, value, _status, gro
     PioneerDDJ1000.deck[PioneerDDJ1000.deckFromGroup(group)].gridMode = value ? "slide" : null;
 };
 
-// SHIFT is resolved inside the unit, which sends different notes.
-PioneerDDJ1000.shift = function() {};
+// SHIFT is mostly resolved inside the unit, which sends different notes; but
+// SHIFT + LOOP IN / OUT while looping sends the plain notes, so keep track.
+PioneerDDJ1000.shift = function(_channel, _control, value, _status, group) {
+    PioneerDDJ1000.deck[PioneerDDJ1000.deckFromGroup(group)].shift = value > 0;
+};
 
 // ---------------------------------------------------------------------------
 // SEARCH, CUE/LOOP CALL, MEMORY
@@ -1826,8 +1816,7 @@ PioneerDDJ1000.cueCall = function(direction) {
         const target = direction < 0 ? Math.max.apply(null, candidates) : Math.min.apply(null, candidates);
         PioneerDDJ1000.seekSamples(group, target);
         if (!engine.getValue(group, "play")) {
-            // A called cue becomes the CUE point, as on a CDJ. This replaces
-            // the track's stored cue point (noted in the manual).
+            // A called cue becomes the CUE point, as on a CDJ.
             engine.setValue(group, "cue_set", 1);
         }
     };
@@ -1900,9 +1889,7 @@ PioneerDDJ1000.spinSpeed = function(state, now) {
     return Math.abs(total) * 10 / PioneerDDJ1000.playingTicksPerSecond(); // 1.0 = playing speed
 };
 
-// The hand on the platter holds the record (vinyl mode). Shared in
-// [ControllerShared],jog_touch_N for the HID mapping: the jog screen draws its
-// playhead red while it is set.
+// Shared with the HID mapping, which draws the playhead red.
 PioneerDDJ1000.setJogHeld = function(deck, held) {
     engine.setValue(PioneerDDJ1000.masterGroup, `jog_touch_${deck}`, held ? 1 : 0);
 };
@@ -1924,9 +1911,7 @@ PioneerDDJ1000.jogTouch = function(_channel, _control, value, _status, group) {
     } else {
         PioneerDDJ1000.setJogHeld(deck, false);
         if (engine.isScratching(deck)) {
-            // The platter is heavy: let go of it spinning and the record keeps
-            // following it (through the outer ring) until it slows down. The
-            // speed it had under the hand counts until the ring reports.
+            // Let go spinning, the record follows the platter until it slows.
             state.freeSpin = true;
         }
     }
@@ -1943,9 +1928,7 @@ PioneerDDJ1000.jogScratch = function(_channel, _control, value, _status, group) 
         PioneerDDJ1000.recordSpin(state, ticks, Date.now());
         engine.scratchTick(deck, ticks);
     } else if (engine.isScratching(deck)) {
-        // Untouched and handed back: the platter is coasting while Mixxx
-        // ramps back to playback. Feeding these ticks would reset the ramp
-        // and the record would follow the spinning platter.
+        // Coasting while Mixxx ramps back to playback.
         state.settledAt = Date.now();
     } else {
         PioneerDDJ1000.bend(group, ticks);
@@ -1975,8 +1958,7 @@ PioneerDDJ1000.jogRing = function(_channel, _control, value, _status, group) {
         PioneerDDJ1000.recordSpin(state, ticks, Date.now());
         engine.scratchTick(deck, ticks);
     } else if (state.settling) {
-        // The platter is still coasting after a scratch or backspin; bending
-        // with it would play the track off-speed (and off-key).
+        // Still coasting after a scratch: do not bend.
         state.settledAt = Date.now();
     } else if (!engine.isScratching(deck)) {
         PioneerDDJ1000.bend(group, ticks);
@@ -2004,25 +1986,18 @@ PioneerDDJ1000.endScratch = function(deck) {
 PioneerDDJ1000.watchFreeSpin = function(deck, now) {
     const state = PioneerDDJ1000.deck[deck];
     if (state.settling && now - state.settledAt > 150) {
-        state.settling = false; // platter has come to rest
+        state.settling = false;
     }
-    // A brake or backspin runs as a scratch too (scratch2_enable), with the
-    // platter untouched; it is not a released platter, so leave it alone --
-    // ending it here would cut every brake off on the next tick.
+    // Brakes and backspins run as scratches too.
     if (state.touched || !engine.isScratching(deck) ||
             engine.isBrakeActive(deck) || engine.isSpinbackActive(deck)) {
         state.freeSpin = false;
         state.handedBack = false;
         return;
     }
-    // Already handed back: Mixxx is ramping the record up to speed. Calling
-    // scratchDisable again resets its "last movement" time, which makes the
-    // ramp read the platter as stopped for a step; doing that every tick kept
-    // the speed dipping and the scratch from ever ending (audible flutter).
+    // Handed back once only: calling scratchDisable during the ramp restarts
+    // it. A ramp that does not end is cut short.
     if (state.handedBack) {
-        // The ramp back to playback should take well under a second. If the
-        // deck is still scratching after that, end the scratch outright
-        // rather than leave the record following the platter.
         if (now - state.handedBackAt > PioneerDDJ1000.config.handBackTimeoutMs) {
             PioneerDDJ1000.endScratch(deck);
         }
@@ -2036,8 +2011,7 @@ PioneerDDJ1000.watchFreeSpin = function(deck, now) {
         state.handedBackAt = now;
         state.settling = true;
         state.settledAt = now;
-        // With SLIP on the track jumps back at once, so there is no speed to
-        // ramp back up to.
+        // No ramp with SLIP on: the track jumps back at once.
         engine.scratchDisable(deck, !state.slipMode);
         PioneerDDJ1000.slipReturn(deck);
     }
@@ -2049,7 +2023,9 @@ PioneerDDJ1000.jogShiftTop = function(_channel, _control, value, _status, group)
     const deck = PioneerDDJ1000.deckFromGroup(group);
     const ticks = PioneerDDJ1000.jogDelta(value);
     const mode = PioneerDDJ1000.deck[deck].gridMode;
-    if (mode === "adjust") {
+    if (PioneerDDJ1000.deck[deck].loopAdjust) {
+        PioneerDDJ1000.moveLoopPoint(deck, ticks);
+    } else if (mode === "adjust") {
         PioneerDDJ1000.gridStep(deck, ticks, "beats_adjust_faster", "beats_adjust_slower");
     } else if (mode === "slide") {
         PioneerDDJ1000.gridStep(deck, ticks, "beats_translate_later", "beats_translate_earlier");
@@ -2061,7 +2037,9 @@ PioneerDDJ1000.jogShiftTop = function(_channel, _control, value, _status, group)
 PioneerDDJ1000.jogShiftRing = function(_channel, _control, value, _status, group) {
     const deck = PioneerDDJ1000.deckFromGroup(group);
     const ticks = PioneerDDJ1000.jogDelta(value);
-    if (PioneerDDJ1000.deck[deck].gridMode) {
+    if (PioneerDDJ1000.deck[deck].loopAdjust) {
+        PioneerDDJ1000.moveLoopPoint(deck, ticks);
+    } else if (PioneerDDJ1000.deck[deck].gridMode) {
         PioneerDDJ1000.gridStep(deck, ticks, "beats_translate_later", "beats_translate_earlier");
     } else {
         PioneerDDJ1000.searchByJog(group, ticks, 1);
@@ -2117,11 +2095,9 @@ PioneerDDJ1000.browseShift = function(_channel, _control, value) {
     });
 };
 
-// Rotary press: load the selected track to the deck on that side, or, when
-// the tree has focus, open the folder (Mixxx's GoToItem: a folder expands
-// and keeps the focus, an item without subfolders moves it to the track
-// list; BACK switches between them). Pressed twice quickly: instant double from
-// the other deck on the same side.
+// Rotary press: load the selected track to the deck on that side, or open
+// the folder when the tree has focus. Pressed twice quickly: instant double
+// from the other deck on the same side.
 PioneerDDJ1000.browsePress = function(_channel, control, value) {
     if (!value) {
         return;
@@ -2187,10 +2163,8 @@ PioneerDDJ1000.samplerCue = function(_channel, _control, value) {
 // SOUND COLOR FX (the decks' Quick Effects)
 // ---------------------------------------------------------------------------
 
-// The SOUND COLOR FX buttons latch in the unit: each press sends one message
-// with the button's new state (7F on, 00 off), not a press and a release.
-// A 00 for a button that is not the lit one is ignored (it is the unit
-// turning the old one off when another is pressed).
+// The SOUND COLOR FX buttons latch in the unit, which sends each new state.
+// An off for a button that is not the lit one is ignored.
 PioneerDDJ1000.colorFxButton = function(_channel, control, value) {
     const which = (control & 0x03) + 1;
     if (value) {
@@ -2207,12 +2181,9 @@ PioneerDDJ1000.colorFxButton = function(_channel, control, value) {
 PioneerDDJ1000.colorFxState = PioneerDDJ1000.colorFxButton;
 
 // Each button loads its Quick Effect chain preset on every deck (settings
-// colorFxPreset1-4, default 1-4 = the "DDJ CFX - Dub Echo/Pitch/Noise/Filter"
-// presets tools/install_effects.py puts first in the Quick Effect list; 0
-// keeps the decks' own). By default (setting colorFxNeedsButton) the COLOR
-// knobs do nothing until a button is lit, as in rekordbox: the Quick Effect
-// is switched off. With that setting off the knobs always work, and with no
-// button lit the FILTER preset is loaded so they act as a plain filter.
+// colorFxPreset1-4; 0 keeps the decks' own). With colorFxNeedsButton the
+// COLOR knobs do nothing until a button is lit; without it they act as the
+// FILTER preset with no button lit.
 PioneerDDJ1000.applyColorFx = function() {
     const which = PioneerDDJ1000.colorFx;
     const preset = PioneerDDJ1000.setting(`colorFxPreset${which || 4}`, which || 4);
@@ -2283,12 +2254,10 @@ PioneerDDJ1000.beatText = function() {
     return current.param.values[current.index];
 };
 
-// What the BEAT < / > value sets in Mixxx: parameter 1 of the chain's first
-// effect, which the DDJ Beat presets (tools/install_effects.py) make Echo's
-// time (beats, up to 2), Flanger's speed (1/4-32 beats), Phaser's period
-// (beats, up to 4), Reverb's decay (0-1) or Pitch shift's pitch (octaves).
-// Values past Mixxx's range are clamped; the sign of ENIGMA JET / MOBIUS
-// values has no Mixxx counterpart and is dropped.
+// The BEAT < / > value sets parameter 1 of the chain's first effect: Echo's
+// time, Flanger's speed, Phaser's period (all in beats), Reverb's decay or
+// Pitch shift's pitch. Values past Mixxx's range are clamped; signs are
+// dropped.
 PioneerDDJ1000.beatFxParamKind = {
     "LOW CUT ECHO": "echo", "ECHO": "echo", "MT DELAY": "echo", "SPIRAL": "echo", "TRANS": "echo",
     "REVERB": "reverb",
@@ -2413,34 +2382,28 @@ PioneerDDJ1000.beatFxOn = function(_channel, _control, value) {
     }
 };
 
-// The unit flickers its BEAT FX ON/OFF report for a moment after FX SELECT
-// moves or an effect name arrives (0a), and can end on the wrong state.
 PioneerDDJ1000.ignoreBeatFxState = function() {
     const fx = PioneerDDJ1000.beatFx;
-    // The name goes out up to two ticks later, so start the window from then.
     fx.ignoreStateUntil = Date.now() + PioneerDDJ1000.config.beatFxStateGlitchMs +
         PioneerDDJ1000.config.displayIntervalMs * (fx.screenQueue.length + 1);
 };
 
-// What the DDJ-1000 actually sends for BEAT FX ON/OFF: its latched state.
+// BEAT FX ON/OFF as the unit latched it. The unit lights the button itself.
 PioneerDDJ1000.beatFxState = function(_channel, _control, value) {
     const fx = PioneerDDJ1000.beatFx;
     if (Date.now() < fx.ignoreStateUntil) {
         fx.resyncState = true;
         return;
     }
-    // The unit already lights the button for the state it reports: record it
-    // as sent so it is not echoed back.
     PioneerDDJ1000.sent[`${PioneerDDJ1000.midiStatus.beatFx}:${PioneerDDJ1000.beatFxNote.state}`] = value > 0 ? 0x7F : 0x00;
     if ((value > 0) !== PioneerDDJ1000.beatFx.on) {
         PioneerDDJ1000.setBeatFx(value > 0);
     }
 };
 
-// Until the knobs are first moved, effect unit 1 keeps Mixxx's effects, routing
-// and mix. Where those would leave BEAT FX ON silent (Mixxx starts every unit
-// with no effects, routed nowhere, mix fully dry), load the first chain
-// preset, route the unit to Main and set the mix halfway.
+// The unit reports FX SELECT, CH SELECT and LEVEL/DEPTH only once moved.
+// Until then, where effect unit 1 would be silent, load the first chain
+// preset, route it to Main and set the mix halfway.
 PioneerDDJ1000.prepareBeatFx = function() {
     const fx = PioneerDDJ1000.beatFx;
     const unit = PioneerDDJ1000.beatFxUnit;
@@ -2460,10 +2423,7 @@ PioneerDDJ1000.prepareBeatFx = function() {
     }
 };
 
-// Mixxx starts every effect in a standard unit switched off (each has its own
-// button in the GUI) and chain presets do not store that switch, so a loaded
-// Beat FX chain stays silent. BEAT FX ON/OFF is the only switch here: keep the
-// unit's effects on.
+// Chain presets do not store the effects' own switches.
 PioneerDDJ1000.enableBeatFxSlots = function() {
     const unit = PioneerDDJ1000.beatFxUnit;
     PioneerDDJ1000.numberedGroups(engine.getValue(unit, "num_effectslots"),
@@ -2471,11 +2431,8 @@ PioneerDDJ1000.enableBeatFxSlots = function() {
         .forEach((slot) => PioneerDDJ1000.override(slot, "enabled", 1));
 };
 
-// The unit takes the 0x46 light as its BEAT FX ON/OFF state and reports every
-// change back on 0x46, so the light is only sent for a real change (light:
-// false while FX SELECT / CH SELECT briefly switch the effect off and on).
-// tail: switching an echo or reverb off lets it ring out (startBeatFxTail);
-// otherwise the effect stops at once.
+// The unit takes the BEAT FX ON/OFF light as its state, so light is false
+// for a brief off and on. tail: an echo or reverb switched off rings out.
 PioneerDDJ1000.setBeatFx = function(on, light = true, tail = light) {
     const fx = PioneerDDJ1000.beatFx;
     const roll = PioneerDDJ1000.rollType();
@@ -2493,9 +2450,7 @@ PioneerDDJ1000.setBeatFx = function(on, light = true, tail = light) {
         fx.rolling.forEach((deck) => PioneerDDJ1000.startRoll(deck, PioneerDDJ1000.beatValue(), fx.rollSlip));
     }
     fx.on = on;
-    if (!on && wasOn && tail && !roll && PioneerDDJ1000.startBeatFxTail()) {
-        // The unit stays enabled until the tail is over.
-    } else {
+    if (on || !wasOn || !tail || roll || !PioneerDDJ1000.startBeatFxTail()) {
         engine.setValue(PioneerDDJ1000.beatFxUnit, "enabled", on && !roll ? 1 : 0);
     }
     if (light) {
@@ -2513,15 +2468,10 @@ PioneerDDJ1000.stopRoll = function(deck, slip) {
     engine.setValue(PioneerDDJ1000.group(deck), slip ? "beatlooproll_activate" : "loop_enabled", 0);
 };
 
-// BEAT FX OFF with an echo or reverb on: as on the DJM, the effect stops
-// taking in sound but what it holds rings out, also when the channel fader
-// was pulled down just before. Their SEND knob (parameter4 of Mixxx's Echo
-// and Reverb, both with more than 3 parameters) goes to 0 and the unit stays
-// on for the tail. With SEND at 0 they pass the dry signal at full level,
-// plus the tail. Other effects in the chain (LOW CUT ECHO's filter, 3
-// parameters) would go on filtering the dry signal: they are switched off
-// for the tail. Returns false when the effect has no tail (it is then
-// switched off at once).
+// BEAT FX OFF on an echo or reverb: its SEND (parameter4 of Mixxx's Echo
+// and Reverb) goes to 0 and the unit stays on while the tail rings out. The
+// chain's other effects are switched off meanwhile. Returns false when the
+// effect has no tail.
 PioneerDDJ1000.beatFxTailEffects = ["LOW CUT ECHO", "ECHO", "MT DELAY", "SPIRAL", "REVERB"];
 PioneerDDJ1000.beatFxTail = null;
 
@@ -2620,12 +2570,8 @@ PioneerDDJ1000.beatStep = function(direction, note) {
 PioneerDDJ1000.beatDown = PioneerDDJ1000.beatStep(-1, PioneerDDJ1000.beatFxNote.beatDown);
 PioneerDDJ1000.beatUp = PioneerDDJ1000.beatStep(1, PioneerDDJ1000.beatFxNote.beatUp);
 
-// With software connected the FX screen shows only what the host sends
-// (DDJ1000Jog.buildFxName/Beat/Bpm): the FX SELECT name, the beat value and
-// the BPM of the deck CH SELECT points at. For MASTER, MIC and SAMPLER, and
-// before the unit has reported CH SELECT, the BPM is the sync leader's, else
-// the first playing deck's.
-// The BPM of the deck the FX screen follows, or 0.
+// The FX screen shows the BPM of the CH SELECT deck; for MASTER, MIC and
+// SAMPLER that of the sync leader, else the first playing deck. 0 if none.
 PioneerDDJ1000.fxDeckBpm = function() {
     const deck = PioneerDDJ1000.fxBpmDeck();
     return deck ? engine.getValue(PioneerDDJ1000.group(deck), "bpm") : 0;
@@ -2642,11 +2588,9 @@ PioneerDDJ1000.fxBpmDeck = function() {
         || null;
 };
 
-// The unit keeps only the last of several FX screen messages that arrive
-// together (rekordbox spaces them 2-4 ms apart), so they are queued and sent
-// one per tick. It redraws the value under the effect name (0b) only after a
-// name (0a), and ignores names that are not its own effect names, so a beat
-// change resends the name. Order as rekordbox: name, beat, BPM.
+// The unit keeps only the last of several FX screen messages sent together,
+// so they go out one per tick. It redraws the beat value only after a name,
+// so a beat change resends the name.
 PioneerDDJ1000.updateFxScreen = function() {
     const fx = PioneerDDJ1000.beatFx;
     const queued = fx.screenQueue.shift();
@@ -2655,7 +2599,6 @@ PioneerDDJ1000.updateFxScreen = function() {
         return;
     }
     if (fx.resyncState && Date.now() >= fx.ignoreStateUntil) {
-        // Put the unit's latched BEAT FX state (and light) back to ours.
         fx.resyncState = false;
         PioneerDDJ1000.send(PioneerDDJ1000.midiStatus.beatFx, PioneerDDJ1000.beatFxNote.state, fx.on ? 0x7F : 0x00, true);
     }
@@ -2664,11 +2607,9 @@ PioneerDDJ1000.updateFxScreen = function() {
     const deckBpm = PioneerDDJ1000.fxDeckBpm();
     if (fx.tapBpm !== null && !PioneerDDJ1000.rollType() &&
         Math.abs(deckBpm - (fx.tapDeckBpm || 0)) > 0.01) {
-        // The deck's tempo changed: rescale the effect to the tapped BPM.
         PioneerDDJ1000.applyBeatFxParam();
     }
     const bpm = fx.tapBpm !== null ? fx.tapBpm : deckBpm;
-    // rekordbox sends 120.00 for an empty deck.
     const value = Math.round((bpm > 0 ? bpm : 120) * 100);
     const beat = PioneerDDJ1000.beatText();
     const tap = fx.tapBpm !== null;
@@ -2690,10 +2631,8 @@ PioneerDDJ1000.updateFxScreen = function() {
     PioneerDDJ1000.jogSend(fx.screenQueue.shift());
 };
 
-// SHIFT + BEAT < / > (AUTO / TAP in rekordbox). TAP sets the FX BPM from the
-// taps; AUTO goes back to the deck's BPM. Mixxx effects always follow the
-// deck's tempo, so with a tapped BPM the beat-based effects are scaled by
-// deck BPM / tapped BPM (see applyBeatFxParam).
+// SHIFT + BEAT < / >: AUTO and TAP. Mixxx effects follow the deck's tempo,
+// so with a tapped BPM their beat values are scaled to it.
 PioneerDDJ1000.beatAuto = function(_channel, _control, value) {
     PioneerDDJ1000.beatFxLed(PioneerDDJ1000.beatFxNote.auto, value > 0);
     const fx = PioneerDDJ1000.beatFx;
@@ -2721,7 +2660,6 @@ PioneerDDJ1000.beatTap = function(_channel, _control, value) {
         return;
     }
     const interval = (fx.taps[fx.taps.length - 1] - fx.taps[0]) / (fx.taps.length - 1);
-    // The FX screen shows up to 999.99.
     fx.tapBpm = PioneerDDJ1000.clamp(60000 / interval, 20, 999);
     PioneerDDJ1000.applyBeatFxParam();
 };
@@ -2831,7 +2769,6 @@ PioneerDDJ1000.padActions = {
         PioneerDDJ1000.padHotCue(deck, pad + 1 + (page - 1) * 8, value, shifted),
     [PioneerDDJ1000.mode.padFx1]: (deck, page, pad, value, shifted) => {
         PioneerDDJ1000.padEffect(deck, PioneerDDJ1000.padFx[PioneerDDJ1000.mode.padFx1][page - 1][pad], value);
-        // The right-hand pad of each row also sets off the unit's light effect.
         if (value > 0 && (pad === 3 || pad === 7)) {
             const note = shifted ? PioneerDDJ1000.unitNote.padFxFlashShift : PioneerDDJ1000.unitNote.padFxFlash;
             PioneerDDJ1000.send(PioneerDDJ1000.midiStatus.unit, note, 0x7F, true);
@@ -2854,7 +2791,7 @@ PioneerDDJ1000.padActions = {
 PioneerDDJ1000.padHotCue = function(deck, number, value, shifted) {
     const group = PioneerDDJ1000.group(deck);
     if (value && !shifted) {
-        PioneerDDJ1000.deck[deck].cuePinned = false; // a hot cue moves the deck on purpose
+        PioneerDDJ1000.deck[deck].cuePinned = false;
     }
     if (shifted) {
         if (value) {
@@ -2864,8 +2801,8 @@ PioneerDDJ1000.padHotCue = function(deck, number, value, shifted) {
     }
     const state = PioneerDDJ1000.deck[deck];
     state.loopCuePressed = state.loopCuePressed || {};
-    // A saved loop on a playing deck always restarts from its start and
-    // loops, as in rekordbox, instead of Mixxx's on/off toggle.
+    // A saved loop on a playing deck restarts from its start instead of
+    // toggling.
     if (value && engine.getValue(group, "play")
             && engine.getValue(group, `hotcue_${number}_status`) > 0
             && engine.getValue(group, `hotcue_${number}_type`) === 4) {
@@ -2878,9 +2815,7 @@ PioneerDDJ1000.padHotCue = function(deck, number, value, shifted) {
         delete state.loopCuePressed[number];
         return;
     }
-    // Sets the cue (or saves the running loop) when empty, otherwise jumps;
-    // held while paused it previews. A new hot cue gets a random colour,
-    // never orange (kept for loops) and never the last one again.
+    // A new hot cue gets a random colour.
     const empty = value && !engine.getValue(group, `hotcue_${number}_status`);
     engine.setValue(group, `hotcue_${number}_activate`, value ? 1 : 0);
     if (empty && engine.getValue(group, `hotcue_${number}_status`)
@@ -2927,14 +2862,8 @@ PioneerDDJ1000.padRoll = function(deck, beats, value) {
     }
 };
 
-// Vinyl brake or backspin while held. Slip keeps the track running
-// underneath, so a deck that was playing carries on where it would have been;
-// a deck that was paused stays paused, where it was.
-//
-// Mixxx runs one brake or backspin per deck, so with several of these pads
-// held the newest one plays. Releasing an older pad changes nothing;
-// releasing the newest hands the deck to the pad held before it, and the
-// deck is only put back once no such pad is held.
+// Vinyl brake or backspin while held, with slip, so a playing deck carries on
+// where it would have been. With several such pads held the newest plays.
 PioneerDDJ1000.padTrick = function(deck, spinback, value) {
     const group = PioneerDDJ1000.group(deck);
     const state = PioneerDDJ1000.deck[deck];
@@ -2947,7 +2876,6 @@ PioneerDDJ1000.padTrick = function(deck, spinback, value) {
     };
     const held = state.heldTricks;
     if (value) {
-        // With two trick pads held, keep the state from before the first.
         if (!state.trickRestore) {
             state.trickRestore = {
                 play: engine.getValue(group, "play"),
@@ -2964,7 +2892,6 @@ PioneerDDJ1000.padTrick = function(deck, spinback, value) {
     }
     if (held.length) {
         if (index === held.length) {
-            // The running trick was let go: carry on with the previous pad.
             run(spinback, false);
             run(held[held.length - 1], true);
         }
@@ -2994,8 +2921,6 @@ PioneerDDJ1000.holdUnit = function(deck, unitNumber, slot) {
         PioneerDDJ1000.releaseUnit(unitNumber);
     }
     const saved = {enabled: engine.getValue(unit, "enabled"), routing: {}, slots: {}};
-    // Every route, not just the decks': a unit also routed to Main or to the
-    // samplers would otherwise still reach the whole mix.
     PioneerDDJ1000.routingGroups().forEach((group) => {
         const key = `group_${group}_enable`;
         saved.routing[key] = engine.getValue(unit, key);
@@ -3151,10 +3076,6 @@ PioneerDDJ1000.padKeyShift = function(deck, semitones, value) {
 // Performance pads: colours
 // ---------------------------------------------------------------------------
 
-// Pad colours are sent when something they show changes (see connectPads()
-// and connectSamplers()), when a pad is pressed, and on the blink for the
-// pads that blink. send() skips colours the unit already has.
-
 // Send one pad's colour on both its channels (with and without SHIFT).
 PioneerDDJ1000.renderPad = function(deck, mode, page, pad) {
     const state = PioneerDDJ1000.deck[deck];
@@ -3233,9 +3154,7 @@ PioneerDDJ1000.hotCueColor = function(deck, number) {
     if (!status) {
         return PioneerDDJ1000.color.off;
     }
-    // A saved loop lights orange, as in rekordbox, and blinks while it runs;
-    // a hot cue lights in its Mixxx colour (DDJ1000Jog.hotCueColor, shared
-    // with the jog screen). Both bright, as rekordbox's hot cues.
+    // A saved loop lights orange and blinks while it runs.
     const type = engine.getValue(group, `hotcue_${number}_type`);
     const colour = DDJ1000Jog.hotCueColor(type, engine.getValue(group, `hotcue_${number}_color`));
     if (type === 4 && status === 2) {
@@ -3250,13 +3169,9 @@ PioneerDDJ1000.padFxColor = function(deck, mode, page, pad) {
     return PioneerDDJ1000.isPressed(deck, mode, pad) ? colour : PioneerDDJ1000.dim(colour);
 };
 
-// On the unit, colour numbers 64-127 are the dim form of the colour 64 lower
-// (1-63 are bright). rekordbox lights idle pads dim and held or active pads
-// bright; the mapping copies its numbers (REKORDBOX_LEDS.md).
 PioneerDDJ1000.dim = (colour) => colour + 64;
 
-// Red and orange in a checkerboard, one colour per size, the same on every
-// page; held pads bright. rekordbox: idle 106/101, held 42/38.
+// Red and orange in a checkerboard, one colour per size; held pads bright.
 PioneerDDJ1000.beatJumpPadColors = {idle: [106, 101, 101, 106], held: [42, 38, 38, 42]};
 
 PioneerDDJ1000.beatJumpColor = function(deck, pad) {
@@ -3264,9 +3179,6 @@ PioneerDDJ1000.beatJumpColor = function(deck, pad) {
     return PioneerDDJ1000.beatJumpPadColors[held ? "held" : "idle"][pad >> 1];
 };
 
-// Sampler pads as rekordbox lights them (captured, rekordbox 7.2.19): an empty
-// slot 63, a loaded one 109 (the dim form of 45), and 45 while the sample is
-// pressed or playing. The sample's own track colour is not used.
 PioneerDDJ1000.samplerPadColors = {empty: 63, loaded: 109, playing: 45};
 
 PioneerDDJ1000.samplerColor = function(deck, pad) {
@@ -3297,10 +3209,8 @@ PioneerDDJ1000.semitoneColor = function(deck, mode, page, pad) {
     return mode === PioneerDDJ1000.mode.keyboard ? c.purple : c.pink;
 };
 
-// KEY SHIFT: shifts up orange (rekordbox's 39), down azure (its 9), both as
-// rekordbox sends them; the deck's current shift blinks, as rekordbox blinks
-// it. KEY SYNC green, KEY RESET yellow, SEMITONE UP / DOWN amber: dim, bright
-// while held.
+// KEY SHIFT: up orange, down azure, the current shift blinking. KEY SYNC,
+// KEY RESET and SEMITONE UP / DOWN dim, bright while held.
 PioneerDDJ1000.keyShiftColor = function(deck, pad) {
     const c = PioneerDDJ1000.color;
     const entry = PioneerDDJ1000.keyShiftPad(deck, pad);
@@ -3318,9 +3228,7 @@ PioneerDDJ1000.keyShiftColor = function(deck, pad) {
     return colour;
 };
 
-// Page 1 yellowish, page 2 more orange, dim; the running loop's pad, and a
-// held pad, bright. rekordbox: idle 100/102, held 37 on page 1 (page 2's
-// bright 38 is 102 less 64, not captured).
+// Dim per page; the running loop's pad and a held pad bright.
 PioneerDDJ1000.beatLoopPadColors = [36, 38];
 
 PioneerDDJ1000.beatLoopColor = function(deck, page, pad) {
