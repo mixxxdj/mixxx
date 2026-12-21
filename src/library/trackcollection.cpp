@@ -168,7 +168,7 @@ DirectoryDAO::AddResult TrackCollection::addDirectory(const mixxx::FileInfo& roo
     case DirectoryDAO::AddResult::SqlError:
         break;
     default:
-        DEBUG_ASSERT("unreachable");
+        DEBUG_ASSERT(!"unreachable");
         return DirectoryDAO::AddResult::SqlError;
     }
     return result;
@@ -187,7 +187,7 @@ DirectoryDAO::RemoveResult TrackCollection::removeDirectory(const mixxx::FileInf
     case DirectoryDAO::RemoveResult::SqlError:
         break;
     default:
-        DEBUG_ASSERT("unreachable");
+        DEBUG_ASSERT(!"unreachable");
         return DirectoryDAO::RemoveResult::SqlError;
     }
     return result;
@@ -355,7 +355,17 @@ bool TrackCollection::hideTracks(const QList<TrackId>& trackIds) {
 void TrackCollection::hideAllTracks(const QDir& rootDir) {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
 
-    m_trackDao.hideAllTracks(rootDir);
+    const QList<TrackRef> trackRefs = m_trackDao.getAllTrackRefs(rootDir);
+    if (trackRefs.isEmpty()) {
+        return;
+    }
+    QList<TrackId> trackIds;
+    trackIds.reserve(trackRefs.size());
+    for (const auto& trackRef : trackRefs) {
+        DEBUG_ASSERT(trackRef.hasId());
+        trackIds.append(trackRef.getId());
+    }
+    hideTracks(trackIds);
 }
 
 bool TrackCollection::unhideTracks(const QList<TrackId>& trackIds) {
