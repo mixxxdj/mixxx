@@ -100,7 +100,7 @@ CueControl::CueControl(const QString& group,
           m_pStopButton(ControlObject::getControl(ConfigKey(group, "stop"))),
           m_bypassCueSetByPlay(false),
           m_pCurrentSavedLoopControl(nullptr),
-          m_trackMutex(QT_RECURSIVE_MUTEX_INIT) {
+          m_trackMutex(QRecursiveMutex()) {
     createControls();
     connectControls();
 
@@ -278,12 +278,14 @@ void CueControl::createControls() {
     m_pOutroEndActivate = std::make_unique<ControlPushButton>(
             ConfigKey(m_group, "outro_end_activate"));
 
+#ifdef __VINYLCONTROL__
     if (PlayerManager::isDeckGroup(m_group)) {
         m_pVinylControlEnabled = std::make_unique<ControlProxy>(
                 m_group, "vinylcontrol_enabled");
         m_pVinylControlMode = std::make_unique<ControlProxy>(
                 m_group, "vinylcontrol_mode");
     }
+#endif
 
     m_pHotcueFocus = std::make_unique<ControlObject>(ConfigKey(m_group, "hotcue_focus"));
     setHotcueFocusIndex(Cue::kNoHotCue);
@@ -572,7 +574,7 @@ void CueControl::detachCue(HotcueControl* pControl) {
 // via seekOnLoad(). There is the theoretical and pending issue of a delayed control
 // command intended for the old track that might be performed instead.
 void CueControl::trackLoaded(TrackPointer pNewTrack) {
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     if (m_pLoadedTrack) {
         disconnect(m_pLoadedTrack.get(), nullptr, this, nullptr);
 
@@ -609,6 +611,10 @@ void CueControl::trackLoaded(TrackPointer pNewTrack) {
             &CueControl::trackAnalyzed,
             Qt::DirectConnection);
 
+    // Note: this has to be a direct connection so we can synchronously update
+    // cue position COs. WOverview and WaveformRenderMarkBase for example are
+    // also listening to cuesUpdated() (queued connections) and need the new
+    // positions when they iterate over the cues to update the marks and ranges.
     connect(m_pLoadedTrack.get(),
             &Track::cuesUpdated,
             this,
@@ -713,7 +719,7 @@ void CueControl::slotCueModeChanged(double) {
 }
 
 void CueControl::loadCuesFromTrack() {
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     if (!m_pLoadedTrack) {
         return;
     }
@@ -857,7 +863,12 @@ void CueControl::loadCuesFromTrack() {
 }
 
 void CueControl::trackAnalyzed() {
-    if (frameInfo().currentPosition != m_usedSeekOnLoadPosition.getValue()) {
+    // A seek that is still queued in the engine buffer counts as the current position
+    mixxx::audio::FramePos position = getEngineBuffer()->queuedSeekPosition();
+    if (!position.isValid()) {
+        position = frameInfo().currentPosition;
+    }
+    if (position != m_usedSeekOnLoadPosition.getValue()) {
         // the track is already manual cued, don't re-cue
         return;
     }
@@ -894,14 +905,11 @@ void CueControl::trackCuesUpdated() {
     loadCuesFromTrack();
 }
 
-void CueControl::trackBeatsUpdated(mixxx::BeatsPointer pBeats) {
-    Q_UNUSED(pBeats);
+void CueControl::trackBeatsUpdated(mixxx::BeatsPointer) {
     loadCuesFromTrack();
 }
 
-void CueControl::quantizeChanged(double v) {
-    Q_UNUSED(v);
-
+void CueControl::quantizeChanged(double) {
     // check if we were at the cue point before
     bool wasTrackAtCue = getTrackAt() == TrackAt::Cue;
     bool wasTrackAtIntro = isTrackAtIntroCue();
@@ -946,7 +954,7 @@ void CueControl::hotcueSet(HotcueControl* pControl, double value, HotcueSetMode 
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     if (!m_pLoadedTrack) {
         return;
     }
@@ -1330,7 +1338,7 @@ void CueControl::hotcueClear(HotcueControl* pControl, double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     if (!m_pLoadedTrack) {
         return;
     }
@@ -1351,7 +1359,7 @@ void CueControl::hotcueSwap(HotcueControl* pControl, double v) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     if (!m_pLoadedTrack) {
         return;
     }
@@ -1366,7 +1374,7 @@ void CueControl::hotcueSwap(HotcueControl* pControl, double v) {
 
 void CueControl::hotcuePositionChanged(
         HotcueControl* pControl, double value) {
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     if (!m_pLoadedTrack) {
         return;
     }
@@ -1446,7 +1454,7 @@ void CueControl::cueSet(double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     const mixxx::audio::FramePos position = getQuantizedCurrentPosition();
     TrackPointer pLoadedTrack = m_pLoadedTrack;
     lock.unlock();
@@ -1477,7 +1485,7 @@ void CueControl::cueGoto(double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     // Seek to cue point
     const auto mainCuePosition =
             mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
@@ -1499,7 +1507,7 @@ void CueControl::cueGotoAndPlay(double value) {
     }
 
     cueGoto(value);
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     // Start playing if not already
 
     // End previewing to not jump back if a sticking finger on a cue
@@ -1726,7 +1734,7 @@ void CueControl::cueDefault(double v) {
 }
 
 void CueControl::pause(double v) {
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     // qDebug() << "CueControl::pause()" << v;
     if (v > 0.0) {
         m_pPlay->set(0.0);
@@ -1734,7 +1742,7 @@ void CueControl::pause(double v) {
 }
 
 void CueControl::playStutter(double v) {
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     // qDebug() << "playStutter" << v;
     if (v > 0.0) {
         if (m_pPlay->toBool()) {
@@ -1756,7 +1764,7 @@ void CueControl::introStartSet(double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
 
     const mixxx::audio::FramePos position = getQuantizedCurrentPosition();
     if (!position.isValid()) {
@@ -1815,7 +1823,7 @@ void CueControl::introStartClear(double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     const auto introEndPosition =
             mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroEndPosition->get());
@@ -1856,7 +1864,7 @@ void CueControl::introEndSet(double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
 
     const mixxx::audio::FramePos position = getQuantizedCurrentPosition();
     if (!position.isValid()) {
@@ -1915,7 +1923,7 @@ void CueControl::introEndClear(double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     const auto introStart =
             mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroStartPosition->get());
@@ -1941,7 +1949,7 @@ void CueControl::introEndActivate(double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     const auto introEnd =
             mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pIntroEndPosition->get());
@@ -1959,7 +1967,7 @@ void CueControl::outroStartSet(double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
 
     const mixxx::audio::FramePos position = getQuantizedCurrentPosition();
     if (!position.isValid()) {
@@ -2018,7 +2026,7 @@ void CueControl::outroStartClear(double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     const auto outroEnd =
             mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroEndPosition->get());
@@ -2044,7 +2052,7 @@ void CueControl::outroStartActivate(double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     const auto outroStart =
             mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroStartPosition->get());
@@ -2062,7 +2070,7 @@ void CueControl::outroEndSet(double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
 
     const mixxx::audio::FramePos position = getQuantizedCurrentPosition();
     if (!position.isValid()) {
@@ -2121,7 +2129,7 @@ void CueControl::outroEndClear(double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     const auto outroStart =
             mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroStartPosition->get());
@@ -2147,7 +2155,7 @@ void CueControl::outroEndActivate(double value) {
         return;
     }
 
-    auto lock = lockMutex(&m_trackMutex);
+    auto lock = QMutexLocker(&m_trackMutex);
     const auto outroEnd =
             mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                     m_pOutroEndPosition->get());

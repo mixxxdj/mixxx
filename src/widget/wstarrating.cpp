@@ -15,9 +15,7 @@ WStarRating::WStarRating(QWidget* pParent)
           m_visualStarRating(m_starCount) {
 }
 
-void WStarRating::setup(const QDomNode& node, const SkinContext& context) {
-    Q_UNUSED(node);
-    Q_UNUSED(context);
+void WStarRating::setup(const QDomNode&, const SkinContext&) {
     setMouseTracking(true);
     setFocusPolicy(Qt::NoFocus);
 }
@@ -53,11 +51,7 @@ void WStarRating::paintEvent(QPaintEvent * /*unused*/) {
 }
 
 void WStarRating::mouseMoveEvent(QMouseEvent *event) {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     const int pos = event->position().toPoint().x();
-#else
-    const int pos = event->x();
-#endif
     int star = m_visualStarRating.starAtPosition(pos, rect());
 
     if (star == StarRating::kInvalidStarCount) {

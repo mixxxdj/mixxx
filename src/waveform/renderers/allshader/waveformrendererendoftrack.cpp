@@ -9,7 +9,6 @@
 #include "rendergraph/geometry.h"
 #include "rendergraph/material/rgbamaterial.h"
 #include "rendergraph/vertexupdaters/rgbavertexupdater.h"
-#include "util/colorcomponents.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "waveform/waveformwidgetfactory.h"
 #include "widget/wskincolor.h"
@@ -35,25 +34,23 @@ WaveformRendererEndOfTrack::WaveformRendererEndOfTrack(
     setUsePreprocess(true);
 }
 
-void WaveformRendererEndOfTrack::draw(QPainter* painter, QPaintEvent* event) {
-    Q_UNUSED(painter);
-    Q_UNUSED(event);
+void WaveformRendererEndOfTrack::draw(QPainter*, QPaintEvent*) {
     DEBUG_ASSERT(false);
 }
 
 bool WaveformRendererEndOfTrack::init() {
     m_timer.restart();
 
-    if (m_waveformRenderer->getGroup().isEmpty()) {
+    if (m_pWaveformRenderer->getGroup().isEmpty()) {
         m_pEndOfTrackControl.reset();
         m_pTimeRemainingControl.reset();
         return true;
     }
 
     m_pEndOfTrackControl = std::make_unique<ControlProxy>(
-            m_waveformRenderer->getGroup(), "end_of_track");
+            m_pWaveformRenderer->getGroup(), "end_of_track");
     m_pTimeRemainingControl = std::make_unique<ControlProxy>(
-            m_waveformRenderer->getGroup(), "time_remaining");
+            m_pWaveformRenderer->getGroup(), "time_remaining");
 
     return true;
 }
@@ -80,6 +77,10 @@ bool WaveformRendererEndOfTrack::preprocessInner() {
         return false;
     }
 
+    if (m_remainingTimeTriggerSeconds <= 0) {
+        return false;
+    }
+
     const int elapsed = m_timer.elapsed().toIntegerMillis() % kBlinkingPeriodMillis;
 
     const double blinkIntensity =
@@ -93,9 +94,9 @@ bool WaveformRendererEndOfTrack::preprocessInner() {
 
     const double alpha = std::clamp(criticalIntensity * blinkIntensity, 0.0, 1.0);
 
-    QSizeF size(m_waveformRenderer->getWidth(), m_waveformRenderer->getHeight());
+    QSizeF size(m_pWaveformRenderer->getWidth(), m_pWaveformRenderer->getHeight());
     float r, g, b, a;
-    getRgbF(m_color, &r, &g, &b, &a);
+    m_color.getRgbF(&r, &g, &b, &a);
 
     const float posx0 = 0.f;
     const float posx1 = static_cast<float>(size.width()) / 2.f;

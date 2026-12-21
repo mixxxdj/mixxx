@@ -2,6 +2,7 @@
 
 #include <QDomNode>
 
+#include "engine/engine.h"
 #include "moc_waveformrenderbeat.cpp"
 #include "rendergraph/geometry.h"
 #include "rendergraph/material/unicolormaterial.h"
@@ -9,6 +10,8 @@
 #include "skin/legacy/skincontext.h"
 #include "track/track.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
+#include "waveform/waveform.h"
+#include "waveform/waveformwidgetfactory.h"
 #include "widget/wskincolor.h"
 
 using namespace rendergraph;
@@ -28,9 +31,7 @@ void WaveformRenderBeat::setup(const QDomNode& node, const SkinContext& skinCont
     m_color = WSkinColor::getCorrectColor(m_color).toRgb();
 }
 
-void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* event) {
-    Q_UNUSED(painter);
-    Q_UNUSED(event);
+void WaveformRenderBeat::draw(QPainter*, QPaintEvent*) {
     DEBUG_ASSERT(false);
 }
 
@@ -42,11 +43,20 @@ void WaveformRenderBeat::preprocess() {
 }
 
 bool WaveformRenderBeat::preprocessInner() {
-    const TrackPointer trackInfo = m_waveformRenderer->getTrackInfo();
+    const TrackPointer trackInfo = m_pWaveformRenderer->getTrackInfo();
 
-    if (!trackInfo || (m_isSlipRenderer && !m_waveformRenderer->isSlipActive())) {
+    if (!trackInfo || (m_isSlipRenderer && !m_pWaveformRenderer->isSlipActive())) {
         return false;
     }
+
+#ifdef __STEM__
+    const bool isStemTrack = trackInfo && trackInfo->hasStem() &&
+            trackInfo->getWaveform() && trackInfo->getWaveform()->hasStem();
+    const bool splitStemTracks = isStemTrack && WaveformWidgetFactory::isCreated() &&
+            WaveformWidgetFactory::instance()->isStemSplitTracks();
+#else
+    constexpr bool splitStemTracks = false;
+#endif
 
     auto positionType = m_isSlipRenderer ? ::WaveformRendererAbstract::Slip
                                          : ::WaveformRendererAbstract::Play;
@@ -57,7 +67,7 @@ bool WaveformRenderBeat::preprocessInner() {
     }
 
 #ifndef __SCENEGRAPH__
-    int alpha = m_waveformRenderer->getBeatGridAlpha();
+    int alpha = m_pWaveformRenderer->getBeatGridAlpha();
     if (alpha == 0) {
         return false;
     }
@@ -66,20 +76,20 @@ bool WaveformRenderBeat::preprocessInner() {
 
     if (!m_color.alpha()) {
         // Don't render the beatgrid lines is there are fully transparent
-        return true;
+        return false;
     }
 
-    const float devicePixelRatio = m_waveformRenderer->getDevicePixelRatio();
+    const qreal devicePixelRatio = m_pWaveformRenderer->getDevicePixelRatio();
 
-    const double trackSamples = m_waveformRenderer->getTrackSamples();
+    const double trackSamples = m_pWaveformRenderer->getTrackSamples();
     if (trackSamples <= 0.0) {
         return false;
     }
 
     const double firstDisplayedPosition =
-            m_waveformRenderer->getFirstDisplayedPosition(positionType);
+            m_pWaveformRenderer->getFirstDisplayedPosition(positionType);
     const double lastDisplayedPosition =
-            m_waveformRenderer->getLastDisplayedPosition(positionType);
+            m_pWaveformRenderer->getLastDisplayedPosition(positionType);
 
     const auto startPosition = mixxx::audio::FramePos::fromEngineSamplePos(
             firstDisplayedPosition * trackSamples);
@@ -90,7 +100,7 @@ bool WaveformRenderBeat::preprocessInner() {
         return false;
     }
 
-    const float rendererBreadth = m_waveformRenderer->getBreadth();
+    const float rendererBreadth = m_pWaveformRenderer->getBreadth();
 
     const int numVerticesPerLine = 6; // 2 triangles
 
@@ -105,17 +115,24 @@ bool WaveformRenderBeat::preprocessInner() {
         numBeatsInRange++;
     }
 
-    const int reserved = numBeatsInRange * numVerticesPerLine;
+    const int numBoxesPerBeat = (m_isSlipRenderer && splitStemTracks)
+            ? mixxx::kMaxSupportedStems
+            : 1;
+    const int reserved = numBeatsInRange * numVerticesPerLine * numBoxesPerBeat;
     geometry().allocate(reserved);
 
     VertexUpdater vertexUpdater{geometry().vertexDataAs<Geometry::Point2D>()};
+
+    const float boxBreadth = splitStemTracks
+            ? rendererBreadth / static_cast<float>(mixxx::kMaxSupportedStems)
+            : rendererBreadth;
 
     for (auto it = trackBeats->iteratorFrom(startPosition);
             it != trackBeats->cend() && *it <= endPosition;
             ++it) {
         double beatPosition = it->toEngineSamplePos();
         double xBeatPoint =
-                m_waveformRenderer->transformSamplePositionInRendererWorld(
+                m_pWaveformRenderer->transformSamplePositionInRendererWorld(
                         beatPosition, positionType);
 
         xBeatPoint = qRound(xBeatPoint * devicePixelRatio) / devicePixelRatio;
@@ -123,8 +140,16 @@ bool WaveformRenderBeat::preprocessInner() {
         const float x1 = static_cast<float>(xBeatPoint);
         const float x2 = x1 + 1.f;
 
-        vertexUpdater.addRectangle({x1, 0.f},
-                {x2, m_isSlipRenderer ? rendererBreadth / 2 : rendererBreadth});
+        if (m_isSlipRenderer && splitStemTracks) {
+            for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; ++stemIdx) {
+                const float posy1 = stemIdx * boxBreadth;
+                const float posy2 = posy1 + boxBreadth / 2.f;
+                vertexUpdater.addRectangle({x1, posy1}, {x2, posy2});
+            }
+        } else {
+            vertexUpdater.addRectangle({x1, 0.f},
+                    {x2, m_isSlipRenderer ? rendererBreadth / 2 : rendererBreadth});
+        }
     }
     markDirtyGeometry();
 

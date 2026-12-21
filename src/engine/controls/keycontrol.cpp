@@ -103,6 +103,7 @@ KeyControl::KeyControl(const QString& group,
     m_pRateRatio->connectValueChanged(this, &KeyControl::slotRateChanged,
             Qt::DirectConnection);
 
+#ifdef __VINYLCONTROL__
     // VinylControl is only available on main decks
     if (PlayerManager::isDeckGroup(group)) {
         m_pVCEnabled = make_parented<ControlProxy>(group, "vinylcontrol_enabled", this);
@@ -111,6 +112,7 @@ KeyControl::KeyControl(const QString& group,
         m_pVCRate = make_parented<ControlProxy>(group, "vinylcontrol_rate", this);
         m_pVCRate->connectValueChanged(this, &KeyControl::slotRateChanged, Qt::DirectConnection);
     }
+#endif
 
     m_pKeylock = make_parented<ControlProxy>(group, "keylock", this);
     m_pKeylock->connectValueChanged(this, &KeyControl::slotRateChanged,
@@ -357,8 +359,7 @@ void KeyControl::setEngineKey(double key, double key_distance) {
 /// This is called when pitch is changed either by user interaction,
 /// or when BaseTrackPlayerImpl resets the pitch on track load per configuration
 /// AND key is locked with KeylockMode::LockCurrentKey
-void KeyControl::slotPitchChanged(double pitch) {
-    Q_UNUSED(pitch)
+void KeyControl::slotPitchChanged(double) {
     m_updatePitchRequest = 1;
     updatePitch();
 }
@@ -399,8 +400,7 @@ void KeyControl::updatePitch() {
 /// This is called when pitch_adjust is changed either by user interaction,
 /// or when BaseTrackPlayerImpl resets the pitch on track load per configuration
 /// AND key is unlocked or locked with LockOriginalKey
-void KeyControl::slotPitchAdjustChanged(double pitchAdjust) {
-    Q_UNUSED(pitchAdjust);
+void KeyControl::slotPitchAdjustChanged(double) {
     m_updatePitchAdjustRequest = 1;
     updatePitchAdjust();
 }

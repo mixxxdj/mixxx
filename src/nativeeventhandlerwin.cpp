@@ -9,15 +9,9 @@
 // clang-format on
 
 bool WindowsEventHandler::nativeEventFilter(
-        const QByteArray& eventType,
+        const QByteArray&,
         void* message,
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-        long* result) {
-#else
-        qintptr* result) {
-#endif
-    Q_UNUSED(eventType);
-    Q_UNUSED(result);
+        qintptr*) {
     MSG* msg = reinterpret_cast<MSG*>(message);
     if (msg && msg->message == WM_NCLBUTTONDOWN) {
         // Trigger the modal loop to prevent 500ms wait in Event Loop

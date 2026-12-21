@@ -32,7 +32,7 @@ class SkinLoader : public QObject {
     SkinPointer getConfiguredSkin() const;
     QString getDefaultSkinName() const;
     QList<QDir> getSkinSearchPaths() const;
-    QDir getUserSkinDir() const;
+    std::optional<QDir> getUserSkinDir() const;
     QDir getSytemSkinDir() const;
     QList<SkinPointer> getUserSkins() const;
     QList<SkinPointer> getSystemSkins() const;
