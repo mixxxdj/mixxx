@@ -503,6 +503,10 @@ QMap<uint32_t, QStringList> parseMyTags(const QString& extDbPath) {
                 }
                 visitedPages.insert(currentRef->index());
                 rekordbox_pdb_t::page_t* page = currentRef->body();
+                // The chain may end by linking to a page of another type, see the schema
+                if (page->type_ext() != tableType) {
+                    break;
+                }
                 if (page->is_data_page()) {
                     for (const auto& rowgroup : *page->row_groups()) {
                         for (const auto& rowRef : *rowgroup->rows()) {
