@@ -166,10 +166,10 @@ var DDJ1000Jog = (function() {
     }
 
     function buildMsg14(r) {
-        var ans = hostAnswer(r);
+        const answer = hostAnswer(r);
         var blocks = block(1, strBytes("PioneerDJ"))
             .concat(block(2, strBytes("rekordbox")))
-            .concat(block(4, nibblesOf(be32(ans))))
+            .concat(block(4, nibblesOf(be32(answer))))
             .concat(block(5, nibblesOf(TAG5)));
         return wrap(0x14, blocks);
     }
