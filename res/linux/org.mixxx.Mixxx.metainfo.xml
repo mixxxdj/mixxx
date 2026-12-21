@@ -96,7 +96,7 @@
   Do not edit it manually.
   -->
   <releases>
-    <release version="2.6.0" type="development" date="2026-12-19" timestamp="1797719589">
+    <release version="2.6.0" type="development" date="2026-12-21" timestamp="1797834563">
       <description>
  <p>
   STEM File Support
@@ -129,6 +129,7 @@
    #17159
    #17158
    #17463
+   #17711
   </li>
   <li>
    Add stem controls and waveforms
@@ -295,6 +296,10 @@
    #17148
   </li>
   <li>
+   Search: avoid dis/appearing modified tracks
+   #17331
+  </li>
+  <li>
    Search Related: use compact BPM query
    bpm:100-115
    instead of
@@ -454,6 +459,11 @@
    #17553
    #10040
   </li>
+  <li>
+   Remove outdated leave knote of deleted playlist
+   #17634
+   #17633
+  </li>
  </ul>
  <p>
   Effects
@@ -540,6 +550,7 @@
    #14191
    #14185
    #14188
+   #17753
    #14192
    #14190
    #14186
@@ -1103,6 +1114,7 @@
    Provide an AppImage build: Supports glibc &gt;= 2.28 (&gt;= Ubuntu Cosmic 18.10)
    #17298
    #17461
+   #17686
   </li>
   <li>
    Retire Ubuntu 22.04 (Jammy) PPA builds. Use Flatpak instead
@@ -1116,6 +1128,10 @@
    #17296
    #17300
    #15045
+  </li>
+  <li>
+   Package the manual PDF when DOWNLOAD_MANUAL is enabled
+   #17556
   </li>
  </ul>
 </description>
@@ -1758,7 +1774,7 @@
  </ul>
 </description>
     </release>
-    <release version="2.5.5" type="development" date="2026-12-19" timestamp="1797719589">
+    <release version="2.5.5" type="development" date="2026-12-21" timestamp="1797834563">
       <description>
  <p>
   Note: Version 2.5.5 has been skipped following an issue in the release workflow.
