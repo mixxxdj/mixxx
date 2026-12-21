@@ -673,9 +673,10 @@ var DDJ1000Jog = (function() {
 
     // rekordbox's 16 hot cue colours as the pad LED number (captured from
     // rekordbox 7.2.19, REKORDBOX_LEDS.md in the ddj1000-mixxx notes). The jog
-    // screen's hot-cue list (0x30) uses its own number for three of them:
-    // pad 34 -> 32, 37 -> 36, 39 -> 38; the rest are equal.
-    var HOTCUE_PAD_COLORS = [1, 5, 9, 14, 18, 22, 26, 30, 34, 37, 39, 42, 45, 49, 56, 60];
+    // screen's hot-cue list (0x30) uses its own number for two of them:
+    // pad 34 -> 32 and 39 -> 38; the rest are equal. 37 (jog 36) is the
+    // orange of saved loops, not one of the 16.
+    var HOTCUE_PAD_COLORS = [1, 5, 9, 14, 18, 22, 26, 30, 34, 39, 42, 45, 49, 56, 60, 62];
     var JOG_HOTCUE_COLORS = {34: 32, 37: 36, 39: 38};
 
     // The number the jog screen's hot-cue list takes for a pad colour.
@@ -700,18 +701,13 @@ var DDJ1000Jog = (function() {
 
     // The colour a hot cue lights in, on pads (the jog list converts it with
     // jogCueColor): a saved loop (Mixxx type 4) orange, as in rekordbox;
-    // anything else the nearest of rekordbox's 16 hot cue colours, except that
-    // orange is kept for loops: a hot cue that lands on it lights amber (34)
-    // or red-orange (39) instead.
+    // anything else the nearest of rekordbox's 16 hot cue colours (orange, 37,
+    // is not one of them, so it stays free for loops).
     function hotCueColor(type, rgb) {
         if (type === 4) {
             return COLOR_ORANGE;
         }
-        var step = padColorFor(rgb);
-        var colour = nearestHotCueColor(step);
-        if (colour === COLOR_ORANGE) {
-            return step <= COLOR_ORANGE ? 34 : 39;
-        }
+        var colour = nearestHotCueColor(padColorFor(rgb));
         return colour;
     }
 
@@ -1020,15 +1016,16 @@ if (typeof module !== "undefined" && module.exports) {
         // Hot cue colours: rekordbox's 16 pad numbers, and the three the jog list writes differently.
         J.HOTCUE_PAD_COLORS.forEach(function(c) {
             var jog = J.jogCueColor(c);
-            assert(c === 34 ? jog === 32 : c === 37 ? jog === 36 : c === 39 ? jog === 38 : jog === c,
+            assert(c === 34 ? jog === 32 : c === 39 ? jog === 38 : jog === c,
                 "jog colour for pad " + c);
         });
         assert(J.hotCueColor(4, 0x123456) === 37, "loops stay orange");
+        assert(J.jogCueColor(37) === 36 && J.jogCueColor(62) === 62, "jog colours for loop orange and 62");
         assert(J.HOTCUE_PAD_COLORS.indexOf(J.hotCueColor(0, 0x28E214)) >= 0, "green hot cue is a rekordbox colour");
         assert(J.hotCueColor(0, 0x28E214) === 22, "green hot cue is 22");
         [0x305AFF, 0xE62828, 0xC3AF04, 0xAA42FF, 0xFF127B, 0x10B176, 0xFF8800].forEach(function(rgb) {
             var c = J.hotCueColor(0, rgb);
-            assert(J.HOTCUE_PAD_COLORS.indexOf(c) >= 0 && c !== 37, "hot cue colour " + rgb.toString(16) + " -> " + c);
+            assert(J.HOTCUE_PAD_COLORS.indexOf(c) >= 0, "hot cue colour " + rgb.toString(16) + " -> " + c);
         });
         var hp = J.hotCuePackets(1, 60000, [{slot: 0, ms: 1000, color: 37}, {slot: 1, ms: 2000, color: 22}]);
         assert(hp[0][6 + 4 + 1] === 36 && hp[0][6 + 4 + 6 + 1] === 22, "0x30 list writes the jog numbers");
