@@ -431,6 +431,14 @@ int BulkController::open(const QString& resourcePath) {
         }
     }
 
+    if (m_inEndpoints.isEmpty() && !m_outEndpoint.has_value()) {
+        qCWarning(m_logBase) << "USB Bulk device" << getName()
+                             << "has no usable endpoints in its mapping. Mappings using the "
+                                "in_epaddr/out_epaddr/interface_number attributes must be "
+                                "updated to <interface> and <endpoint> child elements.";
+        return -1;
+    }
+
 #ifdef __ANDROID__
     QJniObject context = QNativeInterface::QAndroidApplication::context();
     QJniObject USB_SERVICE =
