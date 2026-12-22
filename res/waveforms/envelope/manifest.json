@@ -1,0 +1,6 @@
+{
+    "name": "Envelope",
+    "author": "Mixxx",
+    "description": "A solid outline of the track's level in a color from red (bass) through violet to cyan (treble), thicker for bass, like Traktor's envelope waveform.",
+    "contract": 1
+}

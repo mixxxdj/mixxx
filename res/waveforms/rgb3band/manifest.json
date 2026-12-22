@@ -1,0 +1,9 @@
+{
+    "name": "RGB 3-Band",
+    "author": "Mixxx",
+    "description": "Low, mid and high as mirrored peak envelopes in blue, amber and white, scaled to each track's level, like Rekordbox's 3-band waveform.",
+    "contract": 1,
+    "parameters": [
+        { "name": "release", "default": 1.0, "min": 0.0, "max": 3.0 }
+    ]
+}

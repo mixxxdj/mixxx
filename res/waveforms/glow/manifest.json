@@ -1,0 +1,11 @@
+{
+    "name": "Glow",
+    "author": "Mixxx",
+    "description": "Stacked bands with anti-aliased edges and a soft halo that flashes on every beat.",
+    "contract": 1,
+    "parameters": [
+        { "name": "glow", "default": 0.5, "min": 0.0, "max": 1.0 },
+        { "name": "glowSize", "default": 8.0, "min": 1.0, "max": 30.0 },
+        { "name": "beatFlash", "default": 0.4, "min": 0.0, "max": 1.0 }
+    ]
+}

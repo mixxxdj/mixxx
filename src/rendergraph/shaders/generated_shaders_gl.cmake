@@ -10,4 +10,6 @@ set(
   texture.vert.gl
   unicolor.frag.gl
   unicolor.vert.gl
+  waveformsignal.frag.gl
+  waveformsignal.vert.gl
 )

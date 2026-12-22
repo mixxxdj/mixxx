@@ -1,0 +1,158 @@
+//// GENERATED - EDITS WILL BE OVERWRITTEN
+
+struct buf
+{
+    mat4 matrix;
+    vec4 frame;
+    vec4 frameOffset;
+    vec4 layout_;
+    vec4 gain;
+    vec4 lowColor;
+    vec4 midColor;
+    vec4 highColor;
+    vec4 axesColor;
+    vec4 view;
+    vec4 params0;
+    vec4 params1;
+    vec4 params2;
+    vec4 params3;
+    vec4 options;
+    vec4 signalColor;
+    vec4 stemGain;
+    vec4 stemOrder;
+    vec4 stemStyle;
+    vec4 stemColor0;
+    vec4 stemColor1;
+    vec4 stemColor2;
+    vec4 stemColor3;
+    vec4 lowFilteredColor;
+    vec4 midFilteredColor;
+    vec4 highFilteredColor;
+    vec4 stack;
+    vec4 stackArea;
+    vec4 trackLevel;
+    vec4 trackPeak;
+    vec4 deckState;
+    vec4 positions;
+    vec4 beatGrid;
+    vec4 trackColor;
+    vec4 marks[24];
+};
+
+uniform buf ubuf;
+
+uniform sampler2D texture1;
+
+varying vec2 vPosition;
+
+vec3 texel(float row, float f, float channel)
+{
+    float framesPerRow = ubuf.layout_.x * 0.5;
+    float rowInLevel = floor((f + 0.5) / framesPerRow);
+    float column = (2.0 * (f - (rowInLevel * framesPerRow))) + channel;
+    return texture2D(texture1, vec2((column + 0.5) / ubuf.layout_.x, ((row + rowInLevel) + 0.5) / ubuf.layout_.y)).xyz;
+}
+
+vec3 peaks(float first, float last, float channel)
+{
+    float span = max(last - first, 1.0);
+    int level = int(clamp(floor(log2(span)) - 2.0, ubuf.view.y, ubuf.gain.w));
+    float framesPerRow = ubuf.layout_.x * 0.5;
+    float row = 0.0;
+    float size = ubuf.frame.w;
+    for (int k = 0; k < 32; k++)
+    {
+        if (k >= level)
+        {
+            break;
+        }
+        if (float(k) >= ubuf.view.y)
+        {
+            row += ceil(size / framesPerRow);
+        }
+        size = ceil(size * 0.5);
+    }
+    float scale = floor(exp2(float(level)) + 0.5);
+    float start = max(floor(first / scale), 0.0);
+    float stop = min(ceil(last / scale), size);
+    vec3 result = vec3(0.0);
+    vec3 _189;
+    for (int i = 0; i < 10; i++)
+    {
+        float f = start + float(i);
+        if (f >= stop)
+        {
+            break;
+        }
+        if (channel > 1.5)
+        {
+            float param = row;
+            float param_1 = f;
+            float param_2 = 0.0;
+            float param_3 = row;
+            float param_4 = f;
+            float param_5 = 1.0;
+            _189 = max(texel(param, param_1, param_2), texel(param_3, param_4, param_5));
+        }
+        else
+        {
+            float param_6 = row;
+            float param_7 = f;
+            float param_8 = channel;
+            _189 = texel(param_6, param_7, param_8);
+        }
+        result = max(result, _189);
+    }
+    return result * 255.0;
+}
+
+void main()
+{
+    float column = floor((vPosition.x * ubuf.frame.z) + 0.5);
+    float center = ubuf.frameOffset.x + (column * ubuf.frame.y);
+    float halfRange = ubuf.frame.y * 0.5;
+    float first = ubuf.frame.x + floor((center - halfRange) + 0.5);
+    float last = max(ubuf.frame.x + floor((center + halfRange) + 0.5), first + 1.0);
+    float offset = (vPosition.y - (ubuf.layout_.z * 0.5)) + 0.0009765625;
+    float channel = (offset < 0.0) ? 0.0 : 1.0;
+    if ((ubuf.options.z > 0.5) && (offset > 0.0))
+    {
+        gl_FragData[0] = vec4(0.0);
+        return;
+    }
+    float param = first;
+    float param_1 = last;
+    float param_2 = (ubuf.options.x > 0.5) ? 2.0 : channel;
+    vec3 data = peaks(param, param_1, param_2);
+    vec3 height = (data * ubuf.gain.xyz) * ubuf.layout_.w;
+    float dist = abs(offset);
+    if (dist <= height.z)
+    {
+        gl_FragData[0] = vec4(ubuf.highColor.xyz * ubuf.highColor.w, ubuf.highColor.w);
+    }
+    else
+    {
+        if (dist <= height.y)
+        {
+            gl_FragData[0] = vec4(ubuf.midColor.xyz * ubuf.midColor.w, ubuf.midColor.w);
+        }
+        else
+        {
+            if (dist <= height.x)
+            {
+                gl_FragData[0] = vec4(ubuf.lowColor.xyz * ubuf.lowColor.w, ubuf.lowColor.w);
+            }
+            else
+            {
+                if (dist <= 0.5)
+                {
+                    gl_FragData[0] = vec4(ubuf.axesColor.xyz * ubuf.axesColor.w, ubuf.axesColor.w);
+                }
+                else
+                {
+                    gl_FragData[0] = vec4(0.0);
+                }
+            }
+        }
+    }
+}

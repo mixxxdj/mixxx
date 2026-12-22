@@ -105,5 +105,8 @@
         <file>shaders/passthrough.vert</file>
         <file>shaders/rgbsignal.frag</file>
         <file>shaders/stackedsignal.frag</file>
+        <file>waveforms/sdk/main.glsl</file>
+        <file>waveforms/sdk/prelude.glsl</file>
+        <file>waveforms/sdk/vulkan.glsl</file>
     </qresource>
 </RCC>
