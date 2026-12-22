@@ -918,11 +918,9 @@ void ControllerScriptInterfaceLegacy::brake(int deck, bool activate, double fact
              << ", factor:" << factor << ", rate:" << rate;
     // PlayerManager::groupForDeck is 0-indexed.
     const QString group = PlayerManager::groupForDeck(deck - 1);
-    // enable/disable scratch2 mode
+    // Only enabled once a ramp is started below, so a deck that has nothing to
+    // brake is never moved by scratch2
     ControlObjectScript* pScratch2Enable = getControlObjectScript(group, "scratch2_enable");
-    if (pScratch2Enable != nullptr) {
-        pScratch2Enable->set(activate ? 1 : 0);
-    }
 
     // Used for killing the current timer when both enabling or disabling
     // Don't kill timer yet! This may be a brake init while currently spinning back
@@ -930,6 +928,9 @@ void ControllerScriptInterfaceLegacy::brake(int deck, bool activate, double fact
     int timerId = m_scratchTimers.key(deck);
 
     if (!activate) {
+        if (pScratch2Enable != nullptr) {
+            pScratch2Enable->set(0);
+        }
         m_brakeActive[deck] = false;
         m_spinbackActive[deck] = false;
         stopScratchTimer(timerId);
@@ -950,6 +951,10 @@ void ControllerScriptInterfaceLegacy::brake(int deck, bool activate, double fact
         if (m_spinbackActive[deck] || m_brakeActive[deck]) {
             return;
         }
+        // A stopped deck has nothing to brake
+        if (!isDeckPlaying(group)) {
+            return;
+        }
         m_brakeActive[deck] = true;
         m_spinbackActive[deck] = false;
         // Let's fetch the current rate to create a seamless brake process
@@ -965,11 +970,14 @@ void ControllerScriptInterfaceLegacy::brake(int deck, bool activate, double fact
         // Brake towards zero from the current direction (negative in reverse)
         m_rampTo[deck] = std::copysign(kBrakeRampToRate, initRate);
     } else { // -kBrakeRampToRate <= rate <= kBrakeRampToRate
-        // This filters stopped deck and rare case of very low initial rates
+        // Rare case of very low initial rates: stop at once
         m_brakeActive[deck] = false;
         m_spinbackActive[deck] = false;
         stopScratchTimer(timerId);
         stopDeck(group);
+        if (pScratch2Enable != nullptr) {
+            pScratch2Enable->set(0);
+        }
         return;
     }
     stopScratchTimer(timerId);
@@ -981,6 +989,11 @@ void ControllerScriptInterfaceLegacy::brake(int deck, bool activate, double fact
     ControlObjectScript* pScratch2 = getControlObjectScript(group, "scratch2");
     if (pScratch2 != nullptr) {
         pScratch2->set(initRate);
+    }
+    // Enable scratch2 mode after setting the rate, so the ramp never starts
+    // with a stale rate
+    if (pScratch2Enable != nullptr) {
+        pScratch2Enable->set(1);
     }
 
     // setup the filter with default alpha and beta*factor

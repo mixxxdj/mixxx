@@ -1828,10 +1828,38 @@ TEST_F(ControllerScriptEngineLegacyRampTest, brake_stoppedDeckStaysStopped) {
     ASSERT_DOUBLE_EQ(0.0, m_pPlay->get());
 
     EXPECT_TRUE(evaluateAndAssert("engine.brake(1, true);"));
-    processTicksUntilDone();
+
+    // Nothing to brake, so scratching must not be enabled, not even until
+    // the first tick
+    EXPECT_FALSE(isBrakeActive());
+    EXPECT_FALSE(isRampRunning());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pPlay->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, brake_veryLowRateStopsDeckAtOnce) {
+    m_pPlay->set(1.0);
+
+    EXPECT_TRUE(evaluateAndAssert("engine.brake(1, true, 1, 0);"));
 
     EXPECT_FALSE(isBrakeActive());
-    EXPECT_DOUBLE_EQ(0.0, m_pScratch2->get());
+    EXPECT_FALSE(isRampRunning());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pPlay->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, brake_veryLowRateEndsRunningSpinback) {
+    m_pPlay->set(1.0);
+    EXPECT_TRUE(evaluateAndAssert("engine.spinback(1, true);"));
+    processTicks(100);
+    ASSERT_DOUBLE_EQ(1.0, m_pScratch2Enable->get());
+
+    EXPECT_TRUE(evaluateAndAssert("engine.brake(1, true, 1, 0);"));
+
+    // The ramp's timer is stopped, so scratching must not stay enabled
+    EXPECT_FALSE(isSpinbackActive());
+    EXPECT_FALSE(isRampRunning());
     EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
     EXPECT_DOUBLE_EQ(0.0, m_pPlay->get());
 }
