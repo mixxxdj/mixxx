@@ -131,17 +131,10 @@ set(DPUT_FAILED FALSE)
 set(CPACK_DEBIAN_DEBUILD_SOURCE_ALWAYS "-sa")
 
 foreach(release ${CPACK_DEBIAN_DISTRIBUTION_RELEASES})
-  if(release STREQUAL "jammy")
-    set(
-      CPACK_DEBIAN_PACKAGE_BUILD_DEPENDS_EXTRA
-      "libqt6shadertools6-dev, libqt6core5compat6-dev,"
-    )
-  else()
-    set(
-      CPACK_DEBIAN_PACKAGE_BUILD_DEPENDS_EXTRA
-      "qt6-shadertools-dev, qt6-5compat-dev,"
-    )
-  endif()
+  set(
+    CPACK_DEBIAN_PACKAGE_BUILD_DEPENDS_EXTRA
+    "qt6-shadertools-dev, qt6-5compat-dev,"
+  )
 
   configure_file(
     ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/packaging/debian/control.in
