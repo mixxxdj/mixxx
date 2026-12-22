@@ -6,6 +6,13 @@
 #include <QUrl>
 #include <QtGlobal>
 
+#include <QApplication>
+#include <QDir>
+#include <QMessageBox>
+#include <QTemporaryFile>
+#include <QTimer>
+#include <QFile>
+
 #include "library/parser.h"
 #include "library/parsercsv.h"
 #include "library/parserm3u.h"
@@ -180,6 +187,80 @@ TEST_F(PlaylistTest, M3uEndOfLine) {
     EXPECT_TRUE(entries.at(2).endsWith(QStringLiteral("lf.mp3")));
     EXPECT_TRUE(entries.at(3).endsWith(QStringLiteral("EuroSign\u20AC.mp3")));
     EXPECT_TRUE(entries.at(4).endsWith(QStringLiteral("end.mp3")));
+}
+
+
+TEST_F(PlaylistTest, WriteM3uFileAsciiPath) {
+    QTemporaryFile m3uFile;
+    ASSERT_TRUE(m3uFile.open());
+    const QString fileName = m3uFile.fileName();
+    m3uFile.close();
+
+    const QString trackPath =
+            QDir::temp().absoluteFilePath(QStringLiteral("ascii-track.mp3"));
+
+    ASSERT_TRUE(ParserM3u::writeM3UFile(fileName, {trackPath}, false));
+
+    QFile outputFile(fileName);
+    ASSERT_TRUE(outputFile.open(QIODevice::ReadOnly));
+
+    const QByteArray contents = outputFile.readAll();
+    EXPECT_TRUE(contents.contains(trackPath.toLatin1()));
+}
+
+TEST_F(PlaylistTest, WriteM3uFileWindows1250Path) {
+    QTemporaryFile m3uFile;
+    ASSERT_TRUE(m3uFile.open());
+    const QString fileName = m3uFile.fileName();
+    m3uFile.close();
+
+    const QString trackPath =
+            QDir::temp().absoluteFilePath(QStringLiteral("München.mp3"));
+
+    ASSERT_TRUE(ParserM3u::writeM3UFile(fileName, {trackPath}, false));
+
+    QFile outputFile(fileName);
+    ASSERT_TRUE(outputFile.open(QIODevice::ReadOnly));
+
+    const QByteArray contents = outputFile.readAll();
+
+    // The character ü is encoded as 0xFC in Windows-1250.
+    const QByteArray encodedTrack =
+            QByteArray("M") + char(0xFC) + "nchen.mp3";
+
+    EXPECT_TRUE(contents.contains(encodedTrack));
+}
+
+TEST_F(PlaylistTest, WriteM3uFileCjkPath) {
+    QTemporaryFile m3uFile;
+    ASSERT_TRUE(m3uFile.open());
+    const QString fileName = m3uFile.fileName();
+    m3uFile.close();
+
+    const QString trackPath =
+            QDir::temp().absoluteFilePath(QStringLiteral("東京.mp3"));
+
+    const QString expectedUrl =
+            QUrl::fromLocalFile(trackPath).toString(QUrl::FullyEncoded);
+
+    // Automatically dismiss the special-character warning.
+    QTimer::singleShot(0, [] {
+        auto* messageBox = qobject_cast<QMessageBox*>(
+                QApplication::activeModalWidget());
+
+        if (messageBox) {
+            messageBox->accept();
+        }
+    });
+
+    ASSERT_TRUE(ParserM3u::writeM3UFile(fileName, {trackPath}, false));
+
+    QFile outputFile(fileName);
+    ASSERT_TRUE(outputFile.open(QIODevice::ReadOnly));
+
+    const QByteArray contents = outputFile.readAll();
+
+    EXPECT_TRUE(contents.contains(expectedUrl.toLatin1()));
 }
 
 TEST_F(PlaylistTest, CsvEndOfLine) {
