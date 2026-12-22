@@ -132,7 +132,7 @@ void EchoEffect::processChannel(
     const auto pingpong_frac = static_cast<CSAMPLE_GAIN>(m_pPingPongParameter->value());
 
     double delay_seconds;
-    if (groupFeatures.beat_length.has_value()) {
+    if (groupFeatures.beat_length.has_value() && groupFeatures.beat_length->seconds > 0) {
         // period is a number of beats
         if (m_pQuantizeParameter->toBool()) {
             period = std::max(roundToFraction(period, 4), 1 / 8.0);
