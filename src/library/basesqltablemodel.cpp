@@ -289,11 +289,14 @@ void BaseSqlTableModel::doSelect(bool sortOnly) {
 
     if (m_trackSource) {
         // A sort-only select() re-orders the current result set without
-        // re-applying the search filter, so tracks neither disappear nor pop
-        // in when only the sort column or order changes (see bug #17304).
-        // BaseTrackCache::sort() handles an empty previous result by leaving
-        // the view empty instead of re-filtering.
-        if (sortOnly) {
+        // re-applying the search filter. This is only valid when there is a
+        // previous result set to re-order (from a prior filterAndSort()) AND
+        // that result set was built with the current search and extra filter.
+        // Otherwise sort() would re-order stale data and the view would show
+        // tracks matching an outdated filter instead of the current one.
+        if (sortOnly && !m_trackSortOrder.isEmpty() &&
+                m_lastAppliedSearch == m_currentSearch &&
+                m_lastAppliedSearchFilter == m_currentSearchFilter) {
             m_trackSource->sort(m_trackSourceOrderBy,
                     &m_trackSortOrder);
         } else {
@@ -304,6 +307,11 @@ void BaseSqlTableModel::doSelect(bool sortOnly) {
                     m_sortColumns,
                     m_tableColumns.size() - 1, // exclude the 1st column with the id
                     &m_trackSortOrder);
+            // Remember the filter that was applied so that subsequent
+            // sortOnly() calls know whether they may safely re-order or need
+            // to re-apply the filter first.
+            m_lastAppliedSearch = m_currentSearch;
+            m_lastAppliedSearchFilter = m_currentSearchFilter;
         }
 
         // Re-map track IDs to their position in m_trackSortOrder, which was

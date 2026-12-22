@@ -182,6 +182,11 @@ class BaseSqlTableModel : public BaseTrackTableModel {
     TrackPos2Row m_trackPosToRow;
     QString m_currentSearch;
     QString m_currentSearchFilter;
+    // The search and extra filter that were last applied to m_trackSortOrder
+    // via filterAndSort(). Used to detect when sortOnly would re-order stale
+    // data instead of re-applying the current filter.
+    QString m_lastAppliedSearch;
+    QString m_lastAppliedSearchFilter;
     QVector<QHash<int, QVariant>> m_headerInfo;
     QString m_trackSourceOrderBy;
 
