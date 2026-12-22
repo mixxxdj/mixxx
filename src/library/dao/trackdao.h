@@ -7,6 +7,7 @@
 #include <QSet>
 #include <QString>
 #include <QtSql/QSqlQuery>
+#include <functional>
 #include <memory>
 
 #include "library/dao/dao.h"
@@ -73,10 +74,15 @@ class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackC
     QString getTrackLocation(TrackId trackId) const;
 
     // Only used by friend class LibraryScanner, but public for testing!
+    //
+    // Missing tracks for which isIgnoredTrackLocation returns true are not
+    // considered as moved. Their files have been excluded from the scan and
+    // are still at their location.
     bool detectMovedTracks(
             QList<RelocatedTrack>* pRelocatedTracks,
             const QStringList& addedTracks,
-            volatile const bool* pCancel) const;
+            volatile const bool* pCancel,
+            const std::function<bool(const QString&)>& isIgnoredTrackLocation = {}) const;
 
     // Only used by friend class TrackCollection, but public for testing!
     bool saveTrack(Track* pTrack) const;

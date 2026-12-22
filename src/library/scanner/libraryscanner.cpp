@@ -1,6 +1,7 @@
 #include "library/scanner/libraryscanner.h"
 
 #include "library/coverartutils.h"
+#include "library/dao/settingsdao.h"
 #include "library/library_decl.h"
 #include "library/queryutil.h"
 #include "library/scanner/importfilestask.h"
@@ -230,9 +231,29 @@ void LibraryScanner::slotStartScan() {
     QStringList directoryBlacklist = ScannerUtil::getDirectoryBlacklist();
     m_numRelocatedTracks = 0;
 
+    QStringList rootDirPaths;
+    rootDirPaths.reserve(m_libraryRootDirs.size());
+    for (const mixxx::FileInfo& rootDir : std::as_const(m_libraryRootDirs)) {
+        rootDirPaths.append(rootDir.location());
+    }
+    const mixxx::ScanIgnorePatterns ignorePatterns(
+            SettingsDAO(m_libraryHashDao.database())
+                    .getValue(mixxx::ScanIgnorePatterns::kSettingsName));
+    if (!ignorePatterns.isEmpty()) {
+        kLogger.info()
+                << "Applying"
+                << ignorePatterns.size()
+                << "exclusion pattern(s)";
+    }
+
     m_scannerGlobal = ScannerGlobalPointer(
-            new ScannerGlobal(trackLocations, directoryHashes, extensionFilter,
-                              coverExtensionFilter, directoryBlacklist));
+            new ScannerGlobal(trackLocations,
+                    directoryHashes,
+                    extensionFilter,
+                    coverExtensionFilter,
+                    directoryBlacklist,
+                    rootDirPaths,
+                    ignorePatterns));
 
     m_scannerGlobal->startTimer();
 
@@ -386,9 +407,12 @@ void LibraryScanner::cleanUpScan() {
     {
         QList<RelocatedTrack> relocatedTracks;
         if (!m_trackDao.detectMovedTracks(
-                &relocatedTracks,
-                m_scannerGlobal->addedTracks(),
-                m_scannerGlobal->shouldCancelPointer())) {
+                    &relocatedTracks,
+                    m_scannerGlobal->addedTracks(),
+                    m_scannerGlobal->shouldCancelPointer(),
+                    [this](const QString& location) {
+                        return m_scannerGlobal->isTrackLocationIgnored(location);
+                    })) {
             kLogger.info()
                     << "Detecting moved files has been canceled or aborted";
             return;

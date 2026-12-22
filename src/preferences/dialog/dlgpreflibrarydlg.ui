@@ -100,6 +100,89 @@
        </widget>
       </item>
 
+      <item row="5" column="0" colspan="2">
+       <widget class="QLabel" name="label_scan_ignore_patterns">
+        <property name="text">
+         <string>Exclude files and directories from the scan. One pattern per line in &lt;a href=&quot;https://git-scm.com/docs/gitignore#_pattern_format&quot;&gt;.gitignore format&lt;/a&gt;, relative to each music directory:</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+        <property name="openExternalLinks">
+         <bool>true</bool>
+        </property>
+        <property name="buddy">
+         <cstring>plainTextEdit_scan_ignore_patterns</cstring>
+        </property>
+       </widget>
+      </item>
+
+      <item row="6" column="0" colspan="2">
+       <widget class="QPlainTextEdit" name="plainTextEdit_scan_ignore_patterns">
+        <property name="maximumSize">
+         <size>
+          <width>16777215</width>
+          <height>120</height>
+         </size>
+        </property>
+        <property name="toolTip">
+         <string>Tracks that are already in the library and match a pattern are marked as missing by the next rescan. They return when the pattern is removed.</string>
+        </property>
+        <property name="tabChangesFocus">
+         <bool>true</bool>
+        </property>
+        <property name="lineWrapMode">
+         <enum>QPlainTextEdit::NoWrap</enum>
+        </property>
+        <property name="placeholderText">
+         <string notr="true">/Podcasts/
+samples/
+*.m4a</string>
+        </property>
+       </widget>
+      </item>
+
+      <item row="7" column="0" colspan="2">
+       <layout class="QHBoxLayout" name="horizontalLayout_scan_ignore_patterns">
+        <item>
+         <widget class="QPushButton" name="pushButton_test_scan_ignore_patterns">
+          <property name="toolTip">
+           <string>Count the tracks in the library that are affected by the patterns above, without scanning or changing anything.</string>
+          </property>
+          <property name="text">
+           <string>Test changes</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="label_scan_ignore_patterns_result">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+            <horstretch>1</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="text">
+           <string/>
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pushButton_view_scan_ignore_patterns">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
+          <property name="text">
+           <string>View list</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+
      </layout>
     </widget>
    </item>
