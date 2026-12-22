@@ -244,7 +244,7 @@ TEST_F(PlaylistTest, WriteM3uFileCjkPath) {
             QUrl::fromLocalFile(trackPath).toString(QUrl::FullyEncoded);
 
     // Automatically dismiss the special-character warning.
-    QTimer::singleShot(0, [] {
+    QTimer::singleShot(0, QApplication::instance(), [] {
         auto* messageBox = qobject_cast<QMessageBox*>(
                 QApplication::activeModalWidget());
 
