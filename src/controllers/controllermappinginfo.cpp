@@ -233,10 +233,10 @@ ProductInfo MappingInfo::parseBulkProduct(QXmlStreamReader& xml) {
     // Check for HID-specific attributes which are not allowed for bulk protocol
     if (xmlElementAttributes.hasAttribute(QStringLiteral("usage_page"))) {
         qCCritical(kLogger) << "Product info element for bulk contains "
-                               "unallowed UsagePage attribute";
+                               "disallowed UsagePage attribute";
     }
     if (xmlElementAttributes.hasAttribute(QStringLiteral("usage"))) {
-        qCCritical(kLogger) << "Product info element for bulk contains unallowed Usage attribute";
+        qCCritical(kLogger) << "Product info element for bulk contains disallowed Usage attribute";
     }
 
     // Interfaces and endpoints are described by child elements
@@ -309,11 +309,11 @@ ProductInfo MappingInfo::parseHIDProduct(const QXmlStreamAttributes& xmlElementA
     // Check for bulk-specific attributes which are not allowed for hid protocol
     if (xmlElementAttributes.hasAttribute(QStringLiteral("in_epaddr"))) {
         qCCritical(kLogger) << "Product info element for hid contains "
-                               "unallowed in_epaddr attribute";
+                               "disallowed in_epaddr attribute";
     }
     if (xmlElementAttributes.hasAttribute(QStringLiteral("out_epaddr"))) {
         qCCritical(kLogger) << "Product info element for hid contains "
-                               "unallowed out_epaddr attribute";
+                               "disallowed out_epaddr attribute";
     }
     productInfo.interface_number =
             xmlElementAttributes.value(QStringLiteral("interface_number"))
