@@ -1,17 +1,16 @@
 #include <gtest/gtest.h>
 
+#include <QApplication>
 #include <QDataStream>
 #include <QDebug>
-#include <QTemporaryFile>
-#include <QUrl>
-#include <QtGlobal>
-
-#include <QApplication>
 #include <QDir>
+#include <QFile>
 #include <QMessageBox>
+#include <QTemporaryDir>
 #include <QTemporaryFile>
 #include <QTimer>
-#include <QFile>
+#include <QUrl>
+#include <QtGlobal>
 
 #include "library/parser.h"
 #include "library/parsercsv.h"
@@ -189,7 +188,6 @@ TEST_F(PlaylistTest, M3uEndOfLine) {
     EXPECT_TRUE(entries.at(4).endsWith(QStringLiteral("end.mp3")));
 }
 
-
 TEST_F(PlaylistTest, WriteM3uFileAsciiPath) {
     QTemporaryFile m3uFile;
     ASSERT_TRUE(m3uFile.open());
@@ -197,7 +195,7 @@ TEST_F(PlaylistTest, WriteM3uFileAsciiPath) {
     m3uFile.close();
 
     const QString trackPath =
-            QDir::temp().absoluteFilePath(QStringLiteral("ascii-track.mp3"));
+            QDir::root().absoluteFilePath(QStringLiteral("ascii-track.mp3"));
 
     ASSERT_TRUE(ParserM3u::writeM3UFile(fileName, {trackPath}, false));
 
@@ -215,7 +213,7 @@ TEST_F(PlaylistTest, WriteM3uFileWindows1250Path) {
     m3uFile.close();
 
     const QString trackPath =
-            QDir::temp().absoluteFilePath(QStringLiteral("München.mp3"));
+            QDir::root().absoluteFilePath(QStringLiteral("München.mp3"));
 
     ASSERT_TRUE(ParserM3u::writeM3UFile(fileName, {trackPath}, false));
 
@@ -237,14 +235,18 @@ TEST_F(PlaylistTest, WriteM3uFileCjkPath) {
     const QString fileName = m3uFile.fileName();
     m3uFile.close();
 
-    const QString trackPath =
+    const QString cjkTrackPath =
             QDir::temp().absoluteFilePath(QStringLiteral("東京.mp3"));
+    const QString asciiTrackPath =
+            QDir::temp().absoluteFilePath(QStringLiteral("b.mp3"));
 
     const QString expectedUrl =
-            QUrl::fromLocalFile(trackPath).toString(QUrl::FullyEncoded);
+            QUrl::fromLocalFile(cjkTrackPath).toString(QUrl::FullyEncoded);
 
-    // Automatically dismiss the special-character warning.
-    QTimer::singleShot(0, [] {
+    const QString unexpectedAsciiUrl =
+            QUrl::fromLocalFile(asciiTrackPath).toString(QUrl::FullyEncoded);
+
+    QTimer::singleShot(0, QApplication::instance(), [] {
         auto* messageBox = qobject_cast<QMessageBox*>(
                 QApplication::activeModalWidget());
 
@@ -253,7 +255,8 @@ TEST_F(PlaylistTest, WriteM3uFileCjkPath) {
         }
     });
 
-    ASSERT_TRUE(ParserM3u::writeM3UFile(fileName, {trackPath}, false));
+    ASSERT_TRUE(ParserM3u::writeM3UFile(
+            fileName, {cjkTrackPath, asciiTrackPath}, false));
 
     QFile outputFile(fileName);
     ASSERT_TRUE(outputFile.open(QIODevice::ReadOnly));
@@ -261,6 +264,46 @@ TEST_F(PlaylistTest, WriteM3uFileCjkPath) {
     const QByteArray contents = outputFile.readAll();
 
     EXPECT_TRUE(contents.contains(expectedUrl.toLatin1()));
+
+    EXPECT_TRUE(contents.contains(asciiTrackPath.toLatin1()));
+    EXPECT_FALSE(contents.contains(unexpectedAsciiUrl.toLatin1()));
+}
+
+TEST_F(PlaylistTest, WriteM3uFileRelativePathInCjkDirectory) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+
+    const QString cjkDirectory =
+            tempDir.filePath(QStringLiteral("東京"));
+    ASSERT_TRUE(QDir().mkpath(cjkDirectory));
+
+    const QString playlistPath =
+            QDir(cjkDirectory).filePath(QStringLiteral("playlist.m3u"));
+    const QString trackPath =
+            QDir(cjkDirectory).filePath(QStringLiteral("b.mp3"));
+
+    const QString expectedUrl =
+            QUrl::fromLocalFile(trackPath).toString(QUrl::FullyEncoded);
+
+    QTimer::singleShot(0, QApplication::instance(), [] {
+        auto* messageBox = qobject_cast<QMessageBox*>(
+                QApplication::activeModalWidget());
+
+        if (messageBox) {
+            messageBox->accept();
+        }
+    });
+
+    ASSERT_TRUE(ParserM3u::writeM3UFile(
+            playlistPath, {trackPath}, true));
+
+    QFile outputFile(playlistPath);
+    ASSERT_TRUE(outputFile.open(QIODevice::ReadOnly));
+
+    const QByteArray contents = outputFile.readAll();
+
+    EXPECT_TRUE(contents.contains(expectedUrl.toLatin1()));
+    EXPECT_FALSE(contents.contains("b.mp3\n"));
 }
 
 TEST_F(PlaylistTest, CsvEndOfLine) {
