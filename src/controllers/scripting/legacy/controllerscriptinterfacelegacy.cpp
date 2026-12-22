@@ -47,6 +47,11 @@ ControllerScriptInterfaceLegacy::ControllerScriptInterfaceLegacy(
     // Initialize arrays used for testing and pointers
     for (int i = 0; i < kDecks; ++i) {
         m_dx[i] = 0.0;
+        m_intervalAccumulator[i] = 0;
+        m_rampTo[i] = 0.0;
+        // Same as in scratchEnable(), so brake() and spinback() behave the
+        // same whether or not the deck has been scratched before
+        m_rampFactor[i] = 0.001;
         m_scratchFilters[i] = new AlphaBetaFilter();
         m_ramp[i] = false;
         m_brakeActive[i] = false;
