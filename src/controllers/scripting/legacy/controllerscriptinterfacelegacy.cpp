@@ -1086,7 +1086,7 @@ bool ControllerScriptInterfaceLegacy::isSpinbackActive(int deck) {
                         .arg(QString::number(deck)));
         return false;
     }
-    return m_softStartActive[deck];
+    return m_spinbackActive[deck];
 }
 
 bool ControllerScriptInterfaceLegacy::isSoftStartActive(int deck) {
