@@ -525,6 +525,7 @@ int BulkController::open(const QString& resourcePath) {
 
             releaseInterfaces();
             libusb_close(m_pHandle);
+            m_pHandle = nullptr;
             return -1;
         } else {
             qCDebug(m_logBase) << "Claimed interface" << interfaceNumber << "for" << getName();
