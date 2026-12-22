@@ -5407,9 +5407,12 @@ list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "fonts-ubuntu")
 if(QT6)
   list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "libqt6sql6-sqlite")
   list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-qpa-plugins")
-  if(QT_VERSION VERSION_GREATER_EQUAL 6.8)
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-svg-plugins")
-  endif()
+  # The package that contains the SVG plugin depends on the Qt version.
+  # Let apt check it at install time, not the machine that builds the package.
+  list(
+    APPEND CPACK_DEBIAN_PACKAGE_DEPENDS
+    "qt6-svg-plugins | libqt6svg6 (<< 6.8)"
+  )
   if(QML)
     list(
       APPEND CPACK_DEBIAN_PACKAGE_DEPENDS
