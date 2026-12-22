@@ -135,6 +135,18 @@ foreach(release ${CPACK_DEBIAN_DISTRIBUTION_RELEASES})
     CPACK_DEBIAN_PACKAGE_BUILD_DEPENDS_EXTRA
     "qt6-shadertools-dev, qt6-5compat-dev,"
   )
+  if(release STREQUAL "noble")
+    string(
+      REPLACE ", qt6-svg-plugins"
+      ""
+      CPACK_DEBIAN_PACKAGE_DEPENDS
+      "${CPACK_DEBIAN_PACKAGE_DEPENDS}"
+    )
+  else()
+    if(NOT CPACK_DEBIAN_PACKAGE_DEPENDS MATCHES ", qt6-svg-plugins")
+      string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS ", qt6-svg-plugins")
+    endif()
+  endif()
 
   configure_file(
     ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/packaging/debian/control.in
