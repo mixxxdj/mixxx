@@ -257,8 +257,9 @@ void EngineRecord::process(const CSAMPLE* pBuffer, const std::size_t bufferSize)
             }
         }
 
-        // update frames counting and recorded duration (seconds)
-        m_frames += encoderBufferSize / 2;
+        // Count elapsed frames from the stereo input, before any downmixing
+        // changes the number of samples passed to the encoder.
+        m_frames += bufferSize / 2;
         unsigned long lastDuration = m_recordedDuration;
         m_recordedDuration = m_frames / m_sampleRate;
 
