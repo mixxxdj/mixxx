@@ -2,7 +2,7 @@
 
 ## [2.7.0](https://github.com/mixxxdj/mixxx/milestone/47) (Unreleased)
 
-## [2.6.0](https://github.com/mixxxdj/mixxx/milestone/44) (Unreleased)
+## [2.6.0](https://github.com/mixxxdj/mixxx/milestone/44) (2026-12-21)
 
 ### STEM File Support
 
@@ -32,6 +32,7 @@
   [#17159](https://github.com/mixxxdj/mixxx/pull/17159)
   [#17158](https://github.com/mixxxdj/mixxx/issues/17158)
   [#17463](https://github.com/mixxxdj/mixxx/pull/17463)
+  [#17711](https://github.com/mixxxdj/mixxx/pull/17711)
 * Add stem controls and waveforms
   [#13086](https://github.com/mixxxdj/mixxx/pull/13086)
   [#14951](https://github.com/mixxxdj/mixxx/pull/14951)
@@ -144,6 +145,7 @@
 * Search: include half/double for fuzzy BPM search (~bpm:100)
   [#16703](https://github.com/mixxxdj/mixxx/pull/16703)
   [#17148](https://github.com/mixxxdj/mixxx/pull/17148)
+* Search: avoid dis/appearing modified tracks [#17331](https://github.com/mixxxdj/mixxx/pull/17331)
 * Search Related: use compact BPM query `bpm:100-115` instead of `bpm:>=100 bpm:<=115` [#16701](https://github.com/mixxxdj/mixxx/pull/16701)
 * Track menu: warn before opening more than 10 tracks in file browser
   [#15828](https://github.com/mixxxdj/mixxx/pull/15828)
@@ -219,6 +221,9 @@
 * Apply library font preference to feature pages
   [#17553](https://github.com/mixxxdj/mixxx/pull/17553)
   [#10040](https://github.com/mixxxdj/mixxx/issues/10040)
+* Remove outdated leave knote of deleted playlist
+  [#17634](https://github.com/mixxxdj/mixxx/pull/17634)
+  [#17633](https://github.com/mixxxdj/mixxx/issues/17633)
 
 ### Effects
 
@@ -275,6 +280,7 @@
   [#14191](https://github.com/mixxxdj/mixxx/pull/14191)
   [#14185](https://github.com/mixxxdj/mixxx/pull/14185)
   [#14188](https://github.com/mixxxdj/mixxx/pull/14188)
+  [#17753](https://github.com/mixxxdj/mixxx/pull/17753)
   [#14192](https://github.com/mixxxdj/mixxx/pull/14192)
   [#14190](https://github.com/mixxxdj/mixxx/pull/14190)
   [#14186](https://github.com/mixxxdj/mixxx/pull/14186)
@@ -583,6 +589,7 @@
 * Provide an AppImage build: Supports glibc >= 2.28 (>= Ubuntu Cosmic 18.10)
   [#17298](https://github.com/mixxxdj/mixxx/pull/17298)
   [#17461](https://github.com/mixxxdj/mixxx/pull/17461)
+  [#17686](https://github.com/mixxxdj/mixxx/pull/17686)
 * Retire Ubuntu 22.04 (Jammy) PPA builds. Use Flatpak instead [#14784](https://github.com/mixxxdj/mixxx/pull/14784)
 * Windows MSI: fix incorrect install scope, a known issue with CPack and WiX toolset 3.x
   [#15056](https://github.com/mixxxdj/mixxx/issues/15056)
@@ -591,6 +598,7 @@
   [#17296](https://github.com/mixxxdj/mixxx/pull/17296)
   [#17300](https://github.com/mixxxdj/mixxx/pull/17300)
   [#15045](https://github.com/mixxxdj/mixxx/pull/15045)
+* Package the manual PDF when DOWNLOAD_MANUAL is enabled [#17556](https://github.com/mixxxdj/mixxx/pull/17556)
 
 ## [2.5.7](https://github.com/mixxxdj/mixxx/milestone/56) (2026-12-19)
 

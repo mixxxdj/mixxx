@@ -205,10 +205,8 @@ void WTrackTableView::loadTrackModel(QAbstractItemModel* pNewModel, bool restore
     // which would cause a small GUI freeze
     TrackModel* pCurrModel = getTrackModel();
     if (pCurrModel == pNewTrackModel) {
-        // Re-sort the table even if the track model is the same. This only
-        // re-orders the tracks of the current result set, it does not
-        // re-collect the rows from the database. The model has been
-        // refreshed by its feature, e.g. on activation or after changes.
+        // Re-sort the table even if the track model is the same. This triggers
+        // a select() if the table is dirty.
         doSortByColumn(horizontalHeader()->sortIndicatorSection(),
                 horizontalHeader()->sortIndicatorOrder());
 
@@ -384,7 +382,9 @@ void WTrackTableView::loadTrackModel(QAbstractItemModel* pNewModel, bool restore
 
 void WTrackTableView::initTrackMenu() {
     auto* pTrackModel = getTrackModel();
-    DEBUG_ASSERT(pTrackModel);
+    VERIFY_OR_DEBUG_ASSERT(pTrackModel) {
+        return;
+    }
 
     if (m_pTrackMenu) {
         m_pTrackMenu->deleteLater();

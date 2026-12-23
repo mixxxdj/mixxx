@@ -192,10 +192,6 @@ void BaseSqlTableModel::replaceRows(
 }
 
 void BaseSqlTableModel::select() {
-    doSelect(false);
-}
-
-void BaseSqlTableModel::doSelect(bool sortOnly) {
     if (!m_bInitialized) {
         return;
     }
@@ -291,27 +287,16 @@ void BaseSqlTableModel::doSelect(bool sortOnly) {
     }
 
     if (m_trackSource) {
-        // A sort-only select() re-orders the current result set without
-        // re-applying the search filter, so tracks neither disappear nor pop
-        // in when only the sort column or order changes (see bug #17304).
-        // BaseTrackCache::sort() handles an empty previous result by leaving
-        // the view empty instead of re-filtering.
-        if (sortOnly) {
-            m_trackSource->sort(m_trackSourceOrderBy,
-                    &m_trackSortOrder);
-        } else {
-            m_trackSource->filterAndSort(trackIds,
-                    m_currentSearch,
-                    m_currentSearchFilter,
-                    m_trackSourceOrderBy,
-                    m_sortColumns,
-                    m_tableColumns.size() - 1, // exclude the 1st column with the id
-                    &m_trackSortOrder);
-        }
+        m_trackSource->filterAndSort(trackIds,
+                m_currentSearch,
+                m_currentSearchFilter,
+                m_trackSourceOrderBy,
+                m_sortColumns,
+                m_tableColumns.size() - 1, // exclude the 1st column with the id
+                &m_trackSortOrder);
 
-        // Re-map track IDs to their position in m_trackSortOrder, which was
-        // (re)populated by sort() or filterAndSort(). Tracks not present get -1
-        // and are removed below.
+        // Re-sort the track IDs since filterAndSort can change their order or mark
+        // them for removal (by setting their row to -1).
         for (auto& rowInfo : rowInfos) {
             // If the sort is not a track column then we will sort only to
             // separate removed tracks (order == -1) from present tracks (order ==
@@ -591,12 +576,7 @@ void BaseSqlTableModel::sort(int column, Qt::SortOrder order) {
         qDebug() << this << "sort()" << column << order;
     }
     setSort(column, order);
-    // Only re-order the tracks of the current result set instead of
-    // re-collecting them from the database. Otherwise tracks whose
-    // properties have been edited to no longer match the current search
-    // query would unexpectedly disappear from the table, and tracks that
-    // now match it would unexpectedly pop in, see bug #17304.
-    doSelect(true);
+    select();
 }
 
 int BaseSqlTableModel::rowCount(const QModelIndex& parent) const {
@@ -904,14 +884,6 @@ void BaseSqlTableModel::removeTrackRows(const QSet<TrackId>& trackIdsToRemove) {
         if (trackIdsToRemove.contains(rowInfo.trackId)) {
             it.remove();
         }
-    }
-
-    // Also remove the tracks from the cached result set of the track
-    // source, otherwise they would re-appear in the table on the next
-    // re-sorting (BaseSqlTableModel::sort() only re-orders the current
-    // result set without re-evaluating the search query).
-    for (const TrackId& trackId : std::as_const(trackIdsToRemove)) {
-        m_trackSortOrder.remove(trackId);
     }
 
     // Recreate TrackId2Rows, taken from select()
