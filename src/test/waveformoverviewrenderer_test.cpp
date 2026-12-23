@@ -208,6 +208,48 @@ TEST_F(WaveformOverviewRendererTest, ShaderDrawsTheSignalWhereItIs) {
     EXPECT_LE(drawn, 40 / 2 + 2);
 }
 
+// 1.5 frames per pixel: the middle one of 3 frames is on the edge of 2 pixels
+// and counts half for each, as when Qt scales the QPainter overview.
+TEST_F(WaveformOverviewRendererTest, ShaderBlendsFramesByArea) {
+    if (!hasOpenGl()) {
+        GTEST_SKIP() << "no OpenGL context on this platform";
+    }
+    allshader::WaveformShaderLibrary library(config());
+    const auto pPackage = library.find(QStringLiteral("rgb"));
+    ASSERT_NE(pPackage, nullptr);
+
+    constexpr int kFrames = 300;
+    auto pWaveform = WaveformPointer(
+            new Waveform(100, kFrames, 100, -1, mixxx::kMaxSupportedStems));
+    for (int i = 0; i < kFrames * 2; ++i) {
+        WaveformData& data = pWaveform->data()[i];
+        const bool middle = (i / 2) % 3 == 1;
+        data.filtered.low = middle ? 0 : 255;
+        data.filtered.mid = 0;
+        data.filtered.high = middle ? 255 : 0;
+        data.filtered.all = 255;
+    }
+    pWaveform->setCompletion(kFrames * 2);
+
+    waveformOverviewShader::Request request;
+    request.pWaveform = pWaveform;
+    request.frameCount = kFrames;
+    request.pixelSize = QSize(200, 40);
+    request.pPackage = pPackage;
+    request.type = mixxx::OverviewType::RGB;
+    // Without colors in the skin: red, green and blue.
+    request.colors.setup(QDomElement(), SkinContext(config(), QStringLiteral("test")));
+    bool failed = true;
+    const QImage image = waveformOverviewShader::render(request, &failed);
+    ASSERT_FALSE(failed);
+    for (int x : {0, 1, 100, 101, 198, 199}) {
+        const QColor pixel = image.pixelColor(x, 10);
+        // 2/3 low in red and 1/3 high in blue; 16 samples per pixel.
+        EXPECT_NEAR(pixel.red(), 170, 16) << x;
+        EXPECT_NEAR(pixel.blue(), 85, 16) << x;
+    }
+}
+
 // The overview sees the track's duration, beat grid and marks in overview
 // px.
 TEST_F(WaveformOverviewRendererTest, ShaderSeesTheTrackData) {
