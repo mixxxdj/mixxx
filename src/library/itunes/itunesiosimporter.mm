@@ -107,7 +107,7 @@ class ImporterImpl {
             return;
         }
 
-        int i = 0;
+        int i = 1;
         for (MPMediaItem* item in mpPlaylist.items) {
             if (m_pImporter->canceled()) {
                 return;

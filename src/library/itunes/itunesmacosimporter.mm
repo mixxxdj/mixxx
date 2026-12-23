@@ -153,7 +153,7 @@ class ImporterImpl {
             return;
         }
 
-        int i = 0;
+        int i = 1;
         for (ITLibMediaItem* item in itPlaylist.items) {
             if (m_pImporter->canceled()) {
                 return;
