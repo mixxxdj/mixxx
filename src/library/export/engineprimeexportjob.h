@@ -4,6 +4,7 @@
 #include <QList>
 #include <QSet>
 #include <QSharedPointer>
+#include <QStringList>
 #include <QThread>
 #include <memory>
 
@@ -45,7 +46,10 @@ class EnginePrimeExportJob : public QThread {
     void jobProgress(int progress);
 
     /// Inform of a completed export job.
-    void completed(int numTracksExported, int numCratesExported, int numPlaylistsExported);
+    void completed(int numTracksExported,
+            int numCratesExported,
+            int numPlaylistsExported,
+            const QStringList& skippedTracks);
 
     /// Inform of a failed export job.
     void failed(const QString& message);
