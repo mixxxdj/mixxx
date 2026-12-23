@@ -30,6 +30,11 @@ TrackPointer newTrack() {
     return pTrack;
 }
 
+// Equal but for rounding, which differs where the compiler fuses the
+// multiplication and addition of a position.
+#define EXPECT_NEAR_VECTOR(actual, expected) \
+    EXPECT_LT(((actual) - (expected)).length(), 1e-3f)
+
 TEST(WaveformMarkUniformsTest, TrackMarksInDrawingOrder) {
     TrackPointer pTrack = newTrack();
     pTrack->createAndAddCue(mixxx::CueType::Outro,
@@ -64,17 +69,17 @@ TEST(WaveformMarkUniformsTest, TrackMarksInDrawingOrder) {
     EXPECT_EQ(marks[5].kind, Kind::Loop);
 
     // In px: frame / 100 - 10.
-    EXPECT_EQ(WaveformMarkUniforms::markRange(marks[0], kSampleToX),
+    EXPECT_NEAR_VECTOR(WaveformMarkUniforms::markRange(marks[0], kSampleToX),
             QVector4D(0.f, 10.f, 3.f, 1.f));
     EXPECT_EQ(WaveformMarkUniforms::markColor(marks[0]), QVector4D(1.f, 0.f, 0.f, 1.f));
     // A cue point ends where it starts.
-    EXPECT_EQ(WaveformMarkUniforms::markRange(marks[1], kSampleToX),
+    EXPECT_NEAR_VECTOR(WaveformMarkUniforms::markRange(marks[1], kSampleToX),
             QVector4D(20.f, 20.f, 2.f, 3.f));
-    EXPECT_EQ(WaveformMarkUniforms::markRange(marks[3], kSampleToX),
+    EXPECT_NEAR_VECTOR(WaveformMarkUniforms::markRange(marks[3], kSampleToX),
             QVector4D(-5.f, -5.f, 4.f, 0.f));
     // The skin colors the main cue, intro, outro and loop.
     EXPECT_EQ(WaveformMarkUniforms::markColor(marks[2]), QVector4D());
-    EXPECT_EQ(WaveformMarkUniforms::markRange(marks[5], kSampleToX),
+    EXPECT_NEAR_VECTOR(WaveformMarkUniforms::markRange(marks[5], kSampleToX),
             QVector4D(10.f, 20.f, 6.f, 0.f));
 
     // The library's cues, without the deck's loop.
@@ -135,7 +140,7 @@ TEST(WaveformMarkUniformsTest, DropsUnnumberedLoopsAndKeepsOneEnd) {
     pTrack->createAndAddCue(mixxx::CueType::Outro, Cue::kNoHotCue, FramePos(), FramePos(5000));
     const WaveformMarkUniforms::Marks marks = WaveformMarkUniforms::trackMarks(*pTrack);
     ASSERT_EQ(marks.size(), 1u);
-    EXPECT_EQ(WaveformMarkUniforms::markRange(marks[0], kSampleToX),
+    EXPECT_NEAR_VECTOR(WaveformMarkUniforms::markRange(marks[0], kSampleToX),
             QVector4D(40.f, 40.f, 5.f, 0.f));
 }
 
@@ -163,7 +168,7 @@ TEST(WaveformMarkUniformsTest, SetsZerosAfterTheMarks) {
             kSampleToX);
     ASSERT_EQ(values.size(), static_cast<std::size_t>(2 * Material::kMaxMarks));
     EXPECT_EQ(values.begin()->first, static_cast<int>(Material::Marks));
-    EXPECT_EQ(values[Material::Marks], QVector4D(0.f, 10.f, 2.f, 1.f));
+    EXPECT_NEAR_VECTOR(values[Material::Marks], QVector4D(0.f, 10.f, 2.f, 1.f));
     EXPECT_EQ(values[Material::Marks + 1], QVector4D(1.f, 0.f, 0.f, 1.f));
     for (int uniform = Material::Marks + 2; uniform < Material::UniformCount; ++uniform) {
         EXPECT_EQ(values[uniform], QVector4D()) << uniform;

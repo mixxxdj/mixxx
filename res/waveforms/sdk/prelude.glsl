@@ -189,7 +189,7 @@ vec3 waveformPeaks(float x, float channel) {
 }
 
 vec4 waveformStemColor(float stem) {
-    return stem < 0.5 ? ubuf.stemColor0
+    return stem < 0.5    ? ubuf.stemColor0
             : stem < 1.5 ? ubuf.stemColor1
             : stem < 2.5 ? ubuf.stemColor2
                          : ubuf.stemColor3;

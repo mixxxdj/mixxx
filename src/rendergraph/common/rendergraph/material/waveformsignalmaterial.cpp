@@ -15,11 +15,12 @@
 #include "rendergraph/materialshader.h"
 #include "rendergraph/materialtype.h"
 #ifdef RENDERGRAPH_QSHADER
+#include <rhi/qshader.h>
+
 #include <QFile>
 #include <QOpenGLFunctions>
 #include <QQuickWindow>
 #include <optional>
-#include <rhi/qshader.h>
 #endif
 #ifdef RENDERGRAPH_SHADER_BAKER
 #include <rhi/qshaderbaker.h>
@@ -91,7 +92,8 @@ QString bakedShaderError(const QShader& baked) {
     if (description.uniformBlocks() != builtIn.uniformBlocks()) {
         return QStringLiteral("its uniforms differ from this Mixxx's; bake it again");
     }
-    for (const auto& sampler : description.combinedImageSamplers()) {
+    const auto samplers = description.combinedImageSamplers();
+    for (const auto& sampler : samplers) {
         if (!builtIn.combinedImageSamplers().contains(sampler)) {
             return QStringLiteral("it has an unknown sampler %1")
                     .arg(QString::fromLatin1(sampler.name));
@@ -267,8 +269,10 @@ std::optional<QShader> runTimeBakedShader(const WaveformSignalMaterial::Source& 
     // QSaveFile's temporary files of a Mixxx that quit while writing; a day
     // old, so not another's being written.
     const QDateTime dayAgo = QDateTime::currentDateTime().addDays(-1);
-    for (const QFileInfo& temporary : QDir(source.bakeCacheDirectory)
-                    .entryInfoList({QStringLiteral("waveform-*.qsb.*")}, QDir::Files)) {
+    const QFileInfoList temporaries = QDir(source.bakeCacheDirectory)
+                                              .entryInfoList({QStringLiteral("waveform-*.qsb.*")},
+                                                      QDir::Files);
+    for (const QFileInfo& temporary : temporaries) {
         if (temporary.lastModified() < dayAgo) {
             QFile::remove(temporary.filePath());
         }
@@ -499,7 +503,6 @@ MaterialType* WaveformSignalMaterial::type() const {
     static MaterialType type;
     return &type;
 }
-
 
 std::unique_ptr<MaterialShader> WaveformSignalMaterial::createShader() const {
     if (m_pSource) {

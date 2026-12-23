@@ -306,7 +306,8 @@ bool WaveformRendererSignalShader::preprocessInner() {
         return false;
     }
 
-    const float devicePixelRatio = m_pWaveformRenderer->getDevicePixelRatio();
+    const float devicePixelRatio =
+            static_cast<float>(m_pWaveformRenderer->getDevicePixelRatio());
     const int length = m_pWaveformRenderer->getLength();
     const int breadth = m_pWaveformRenderer->getBreadth();
     const int pixelLength = static_cast<int>(length * devicePixelRatio);

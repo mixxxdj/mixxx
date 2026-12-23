@@ -27,6 +27,11 @@ double playSample(double frame) {
 
 const mixxx::audio::SampleRate kSampleRate(44100);
 
+// Equal but for rounding, which differs where the compiler fuses the
+// multiplication and addition of a position.
+#define EXPECT_NEAR_VECTOR(actual, expected) \
+    EXPECT_LT(((actual) - (expected)).length(), 1e-3f)
+
 TEST(WaveformDeckUniformsTest, ConstantGrid) {
     // 120 BPM: 22050 frames per beat, the first beat at frame 1000.
     const mixxx::BeatsPointer pBeats = mixxx::Beats::fromConstTempo(
@@ -35,13 +40,13 @@ TEST(WaveformDeckUniformsTest, ConstantGrid) {
         return WaveformDeckUniforms::beatGrid(pBeats.get(), playSample(frame), sampleToX);
     };
     // Between beats 5 and 6: the second beat of the second bar.
-    EXPECT_EQ(grid(1000 + 5 * 22050 + 100),
+    EXPECT_NEAR_VECTOR(grid(1000 + 5 * 22050 + 100),
             QVector4D((1000 + 5 * 22050) / kFramesPerPx, 220.5f, 1.f, 4.f));
     // On beat 8, the first of the third bar.
-    EXPECT_EQ(grid(1000 + 8 * 22050),
+    EXPECT_NEAR_VECTOR(grid(1000 + 8 * 22050),
             QVector4D((1000 + 8 * 22050) / kFramesPerPx, 220.5f, 0.f, 4.f));
     // Before the first beat: the last beat of the bar before it.
-    EXPECT_EQ(grid(500), QVector4D((1000 - 22050) / kFramesPerPx, 220.5f, 3.f, 4.f));
+    EXPECT_NEAR_VECTOR(grid(500), QVector4D((1000 - 22050) / kFramesPerPx, 220.5f, 3.f, 4.f));
 }
 
 TEST(WaveformDeckUniformsTest, BeatMap) {
@@ -50,7 +55,7 @@ TEST(WaveformDeckUniformsTest, BeatMap) {
     // The local grid: the beat at 3500 and the length to the next one. Bars
     // start on the first marker, so the beat at 3500 is the third of its
     // bar.
-    EXPECT_EQ(WaveformDeckUniforms::beatGrid(pBeats.get(), playSample(3600), sampleToX),
+    EXPECT_NEAR_VECTOR(WaveformDeckUniforms::beatGrid(pBeats.get(), playSample(3600), sampleToX),
             QVector4D(35.f, 20.f, 2.f, 4.f));
 }
 
@@ -70,9 +75,9 @@ TEST(WaveformDeckUniformsTest, OverviewValues) {
             WaveformDeckUniforms::overviewValues(pBeats.get(), 180.0, sampleToX);
     const WaveformDeckUniforms::Values neutral = WaveformDeckUniforms::neutralValues();
     EXPECT_EQ(values.deckState, neutral.deckState);
-    EXPECT_EQ(values.positions, QVector4D(0.f, 0.f, 0.f, 180.f));
+    EXPECT_NEAR_VECTOR(values.positions, QVector4D(0.f, 0.f, 0.f, 180.f));
     // The grid at the track's start: the beat before the first one.
-    EXPECT_EQ(values.beatGrid, QVector4D((1000 - 22050) / kFramesPerPx, 220.5f, 3.f, 4.f));
+    EXPECT_NEAR_VECTOR(values.beatGrid, QVector4D((1000 - 22050) / kFramesPerPx, 220.5f, 3.f, 4.f));
     EXPECT_EQ(values.trackColor, neutral.trackColor);
     EXPECT_EQ(WaveformDeckUniforms::overviewValues(nullptr, 0.0, sampleToX).beatGrid,
             neutral.beatGrid);
@@ -97,7 +102,7 @@ TEST(WaveformDeckUniformsTest, Values) {
     WaveformDeckUniforms::Values values =
             uniforms.values(*pTrack, playSample(3000), playSample(1000), true, shifted);
     EXPECT_EQ(values.deckState, QVector4D(0.f, 1.f, 0.5f, 1.f));
-    EXPECT_EQ(values.positions, QVector4D(20.f, 0.f, 1.f, 180.f));
+    EXPECT_NEAR_VECTOR(values.positions, QVector4D(20.f, 0.f, 1.f, 180.f));
     EXPECT_EQ(values.beatGrid, QVector4D(0.f, 0.f, 0.f, 4.f));
     EXPECT_EQ(values.trackColor, QVector4D(0.f, 0.f, 0.f, 0.f));
 
@@ -105,7 +110,7 @@ TEST(WaveformDeckUniformsTest, Values) {
     pTrack->setColor(mixxx::RgbColor(0xFF0000));
     values = uniforms.values(*pTrack, playSample(3000), playSample(1000), false, shifted);
     EXPECT_EQ(values.deckState, QVector4D(0.f, 1.f, 0.5f, 0.5f));
-    EXPECT_EQ(values.positions, QVector4D(20.f, 0.f, 0.f, 180.f));
+    EXPECT_NEAR_VECTOR(values.positions, QVector4D(20.f, 0.f, 0.f, 180.f));
     EXPECT_EQ(values.trackColor, QVector4D(1.f, 0.f, 0.f, 1.f));
 }
 

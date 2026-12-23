@@ -28,9 +28,9 @@
 
 namespace {
 
-using rendergraph::WaveformSignalMaterial;
 using allshader::WaveformPeakPyramid;
 using allshader::WaveformShaderPackage;
+using rendergraph::WaveformSignalMaterial;
 using waveformOverviewShader::Request;
 
 const mixxx::Logger kLogger("waveformOverviewShader");

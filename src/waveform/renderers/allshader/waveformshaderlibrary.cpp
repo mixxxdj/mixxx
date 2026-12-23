@@ -134,7 +134,8 @@ WaveformShaderLibrary::WaveformShaderLibrary(UserSettingsPointer pConfig, QObjec
 
 void WaveformShaderLibrary::watchSearchDirectories() {
     const QStringList watched = m_watcher.directories();
-    for (const QString& directory : searchDirectories()) {
+    const QStringList searched = searchDirectories();
+    for (const QString& directory : searched) {
         // The parent, such as the settings directory, changes often.
         const QString parent = QFileInfo(directory).path();
         const bool exists = QFileInfo::exists(directory);
@@ -225,7 +226,8 @@ QStringList WaveformShaderLibrary::searchDirectories() const {
 
 QStringList WaveformShaderLibrary::findAvailableNames() const {
     QStringList names;
-    for (const QString& directory : searchDirectories()) {
+    const QStringList searched = searchDirectories();
+    for (const QString& directory : searched) {
         const QStringList entries = QDir(directory).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
         for (const QString& entry : entries) {
             if (!isValidName(entry)) {
@@ -251,7 +253,8 @@ QStringList WaveformShaderLibrary::findAvailableNames() const {
 }
 
 QString WaveformShaderLibrary::packageDirectory(const QString& name) const {
-    for (const QString& searchDirectory : searchDirectories()) {
+    const QStringList searched = searchDirectories();
+    for (const QString& searchDirectory : searched) {
         const QString directory = QDir(searchDirectory).filePath(name);
         if (QFileInfo::exists(QDir(directory).filePath(kManifestFile))) {
             return directory;
@@ -268,7 +271,7 @@ std::shared_ptr<const WaveformShaderPackage> WaveformShaderLibrary::find(
     // Spelled like the listed directory, which shadows the bundled one in any
     // case also on case-sensitive file systems.
     QString name = requestedName;
-    for (const QString& available : m_availableNames) {
+    for (const QString& available : std::as_const(m_availableNames)) {
         if (available.compare(requestedName, Qt::CaseInsensitive) == 0) {
             name = available;
             break;
@@ -447,7 +450,8 @@ void WaveformShaderLibrary::slotFileChanged(const QString& path) {
         m_changedDirectories.insert(directory);
         m_reloadTimer.start();
     }
-    for (const QString& searchDirectory : searchDirectories()) {
+    const QStringList searched = searchDirectories();
+    for (const QString& searchDirectory : searched) {
         // The parent is watched only while the search directory is missing;
         // most of its changes are other files.
         // Or a directory in it that is no loaded package (yet).
@@ -493,12 +497,12 @@ void WaveformShaderLibrary::reloadChanged() {
             }
         }
     }
-    for (const QString& directory : directories) {
+    for (const QString& directory : std::as_const(directories)) {
         const QString name = QFileInfo(directory).fileName();
         if (!QFileInfo::exists(QDir(directory).filePath(kManifestFile))) {
             // Deleted: drawn without it, like a package not found, until it
             // is back.
-            if (m_packages.remove(directory) > 0) {
+            if (m_packages.remove(directory)) {
                 qWarning() << "Waveform shader" << directory << "was removed";
                 m_removedDirectories.insert(directory);
                 changed = true;
