@@ -126,7 +126,7 @@ WaveformShaderLibrary::WaveformShaderLibrary(UserSettingsPointer pConfig, QObjec
             this,
             &WaveformShaderLibrary::slotFileChanged);
     // Watched instead of the settings directory, which changes often.
-    QDir().mkpath(searchDirectories().first());
+    QDir().mkpath(searchDirectories().constFirst());
     m_availableNames = findAvailableNames();
     qInfo() << "Waveform shaders found:" << m_availableNames;
     watchSearchDirectories();
@@ -152,8 +152,8 @@ void WaveformShaderLibrary::watchSearchDirectories() {
         // A package directory still without its manifest, which may be
         // written into it later.
         const QDir searchDirectory(directory);
-        for (const QString& entry :
-                searchDirectory.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        const QStringList entries = searchDirectory.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+        for (const QString& entry : entries) {
             const QString package = searchDirectory.filePath(entry);
             if (isValidName(entry) && !watched.contains(package) &&
                     !QFileInfo::exists(QDir(package).filePath(kManifestFile))) {
