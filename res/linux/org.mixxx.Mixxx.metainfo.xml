@@ -96,6 +96,24 @@
   Do not edit it manually.
   -->
   <releases>
+    <release version="2.6.1" type="stable" date="2026-12-22" timestamp="1797897600">
+      <description>
+ <ul>
+  <li>
+   Library: Revert "Tracks: don't reselect when sorting"
+   #17762
+  </li>
+  <li>
+   Library: fix(widget): guard null track model in WTrackTableView::initTrackMenu
+   #17763
+  </li>
+  <li>
+   Effects: Fix Tremolo crash when the beat length is zero
+   #17759
+  </li>
+ </ul>
+</description>
+    </release>
     <release version="2.6.0" type="stable" date="2026-12-21" timestamp="1797811200">
       <description>
  <p>
@@ -1774,7 +1792,7 @@
  </ul>
 </description>
     </release>
-    <release version="2.5.5" type="development" date="2026-12-21" timestamp="1797838098">
+    <release version="2.5.5" type="development" date="2026-12-22" timestamp="1797937373">
       <description>
  <p>
   Note: Version 2.5.5 has been skipped following an issue in the release workflow.

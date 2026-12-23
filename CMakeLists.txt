@@ -584,7 +584,7 @@ elseif(APPLE)
   endif()
 endif()
 
-project(mixxx VERSION 2.6.0 LANGUAGES C CXX)
+project(mixxx VERSION 2.6.1 LANGUAGES C CXX)
 # Work around missing version suffixes support https://gitlab.kitware.com/cmake/cmake/-/issues/16716
 set(MIXXX_VERSION_PRERELEASE "") # set to "alpha" "beta" or ""
 
@@ -5588,4 +5588,16 @@ if(APPLE AND MACOS_BUNDLE)
     @ONLY
   )
   install(SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/BundleInstall.cmake")
+endif()
+
+if(CMAKE_GENERATOR STREQUAL "Xcode")
+  # Generate hierarchical source groups that mirror the folder structure when
+  # using Xcode. Has to be done after all sources have been added.
+  get_target_property(MIXXX_LIB_SOURCES mixxx-lib SOURCES)
+  list(FILTER MIXXX_LIB_SOURCES INCLUDE REGEX "^src/.*") # Ignore files outside src, e.g. lib/apple
+  source_group(
+    TREE ${CMAKE_CURRENT_SOURCE_DIR}/src
+    PREFIX "Source Files"
+    FILES ${MIXXX_LIB_SOURCES}
+  )
 endif()
