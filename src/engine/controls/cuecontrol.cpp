@@ -863,7 +863,12 @@ void CueControl::loadCuesFromTrack() {
 }
 
 void CueControl::trackAnalyzed() {
-    if (frameInfo().currentPosition != m_usedSeekOnLoadPosition.getValue()) {
+    // A seek that is still queued in the engine buffer counts as the current position
+    mixxx::audio::FramePos position = getEngineBuffer()->queuedSeekPosition();
+    if (!position.isValid()) {
+        position = frameInfo().currentPosition;
+    }
+    if (position != m_usedSeekOnLoadPosition.getValue()) {
         // the track is already manual cued, don't re-cue
         return;
     }
@@ -900,14 +905,11 @@ void CueControl::trackCuesUpdated() {
     loadCuesFromTrack();
 }
 
-void CueControl::trackBeatsUpdated(mixxx::BeatsPointer pBeats) {
-    Q_UNUSED(pBeats);
+void CueControl::trackBeatsUpdated(mixxx::BeatsPointer) {
     loadCuesFromTrack();
 }
 
-void CueControl::quantizeChanged(double v) {
-    Q_UNUSED(v);
-
+void CueControl::quantizeChanged(double) {
     // check if we were at the cue point before
     bool wasTrackAtCue = getTrackAt() == TrackAt::Cue;
     bool wasTrackAtIntro = isTrackAtIntroCue();

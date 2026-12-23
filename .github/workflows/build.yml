@@ -54,10 +54,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Ubuntu 24.04
-            os: ubuntu-24.04
+          - name: Ubuntu 26.04
+            os: ubuntu-26.04
             cmake_args: >-
-              -DQT6=ON
               -DQML=ON
               -DBULK=ON
               -DFFMPEG=ON
@@ -73,7 +72,7 @@ jobs:
             cpack_generator: DEB
             buildenv_basepath: /home/runner/buildenv
             buildenv_script: tools/debian_buildenv.sh
-            artifacts_name: Ubuntu 24.04 Qt6 DEB
+            artifacts_name: Ubuntu 26.04 Qt6 DEB
             artifacts_path: build/*.deb
             artifacts_slug: ubuntu-jammy
           - name: macOS 15 x64
@@ -84,7 +83,6 @@ jobs:
               -DHSS1394=ON
               -DMACOS_BUNDLE=ON
               -DMODPLUG=ON
-              -DQT6=ON
               -DQML=OFF
               -DWAVPACK=ON
               -DVCPKG_TARGET_TRIPLET=x64-osx-min1100-release
@@ -107,7 +105,6 @@ jobs:
               -DHSS1394=ON
               -DMACOS_BUNDLE=ON
               -DMODPLUG=ON
-              -DQT6=ON
               -DQML=ON
               -DWAVPACK=ON
               -DVCPKG_TARGET_TRIPLET=arm64-osx-min1100-release
@@ -134,7 +131,6 @@ jobs:
               -DMAD=ON
               -DMEDIAFOUNDATION=ON
               -DMODPLUG=ON
-              -DQT6=ON
               -DQML=ON
               -DWAVPACK=ON
               -DVCPKG_TARGET_TRIPLET=x64-windows-release
@@ -161,7 +157,6 @@ jobs:
               -DMAD=ON
               -DMEDIAFOUNDATION=ON
               -DMODPLUG=ON
-              -DQT6=ON
               -DQML=ON
               -DWAVPACK=ON
               -DVCPKG_TARGET_TRIPLET=arm64-windows-release
@@ -178,11 +173,10 @@ jobs:
             artifacts_slug: windows-winarm
             arch: arm64
           - name: Android 15 arm64
-            os: ubuntu-24.04
+            os: ubuntu-26.04
             # DBUILD_TESTING=OFF: error: OpenMP support and version of OpenMP (31, 40 or 45) differs
             cmake_args: >-
               -DBULK=ON
-              -DQT6=ON
               -DQML=ON
               -DHID=ON
               -DVCPKG_TARGET_TRIPLET=arm64-android
@@ -206,7 +200,6 @@ jobs:
           - name: AppImage Linux x86_64
             os: ubuntu-22.04
             cmake_args: >-
-              -DQT6=ON
               -DQML=ON
               -DMIXXX_APPIMAGE=ON
               -DINSTALL_USER_UDEV_RULES=OFF
@@ -227,7 +220,7 @@ jobs:
             buildenv_script: tools/appimage_release_buildenv.sh
             artifacts_name: AppImage Linux x86_64
             artifacts_path: build/*.AppImage
-            artifacts_slug: linux-appimage
+            artifacts_slug: linux-appimage-x86_64
             arch: x86_64
 
     env:
@@ -247,6 +240,23 @@ jobs:
       artifact-windows-win64: ${{ steps.prepare_deploy.outputs.artifact-windows-win64 }}
       artifact-windows-winarm: ${{ steps.prepare_deploy.outputs.artifact-windows-winarm }}
     steps:
+      - name: "[Rocky8] Install base tools"
+        # The rockylinux:8 container has no git, so install it before the
+        # checkout step to avoid the git-archive tarball fallback (which
+        # omits .git).  python39 runs the AppImage floor-deps check (Rocky
+        # 8's default python3 is 3.6, too old for
+        # subprocess.run(capture_output=...)).
+        #
+        # The container defaults to the "C" locale, which trips Qt's
+        # "Detected locale ... not UTF-8" warning on every configure, so set
+        # a UTF-8 locale for all subsequent steps.
+        if: matrix.container == 'rockylinux:8'
+        run: |
+          dnf install -y git python39
+          alternatives --set python3 /usr/bin/python3.9
+          echo "LANG=C.UTF-8" >> "${GITHUB_ENV}"
+          echo "LC_ALL=C.UTF-8" >> "${GITHUB_ENV}"
+
       - name: "Check out repository"
         uses: actions/checkout@v7
         with:
@@ -266,7 +276,7 @@ jobs:
 
       - name: "[macOS] Set up cmake"
         uses: jwlawson/actions-setup-cmake@v2.2
-        # Ubuntu 24.04 should use the CMake version from the repos.
+        # Ubuntu 26.04 should use the CMake version from the repos.
         if: runner.os == 'macOS'
         with:
           # This should always match the minimum required version in
@@ -275,7 +285,7 @@ jobs:
 
       - name: "[Windows] Set up cmake"
         uses: jwlawson/actions-setup-cmake@v2.2
-        # Ubuntu 24.04 should use the CMake version from the repos.
+        # Ubuntu 26.04 should use the CMake version from the repos.
         # On Windows ARM64 this action installs the x64 version which has unwanted side effects
         if: runner.os == 'Windows' && runner.arch != 'ARM64'
         with:
@@ -298,10 +308,16 @@ jobs:
           $cmakePath | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           $env:Path += ";$cmakePath"
 
-      - name: "[macOS] install ccache and make"
+      - name: "[macOS] install ccache"
         if: runner.os == 'macOS'
+        env:
+          CCACHE_VERSION: "4.14.4"
         run: |
-          brew install ccache
+          curl -fsSL "https://github.com/ccache/ccache/releases/download/v${CCACHE_VERSION}/ccache-${CCACHE_VERSION}-darwin.tar.gz" | tar -xz -C /tmp
+          mkdir -p "$HOME/.local/bin"
+          mv "/tmp/ccache-${CCACHE_VERSION}-darwin/ccache" "$HOME/.local/bin/ccache"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/ccache" --version
 
       - name: "[macOS/Windows] Get build environment name"
         if: runner.os != 'Linux'
@@ -370,6 +386,15 @@ jobs:
         run: ${{ matrix.buildenv_script }} setup
         env:
           BUILDENV_BASEPATH: ${{ matrix.buildenv_basepath }}
+
+      - name: "[Rocky8] Config ALSA null device"
+        # The container has no sound card; point ALSA at a null device so the
+        # test suite can initialize the audio engine.  The alsa-lib package
+        # installs its own /etc/asound.conf during the setup step above, so
+        # this must run after it.  Both the default and the sysdefault PCM
+        # (which PortAudio requests) map to the null type.
+        if: matrix.container == 'rockylinux:8'
+        run: printf 'pcm.!default {\n  type null\n}\npcm.sysdefault null\n' > /etc/asound.conf
 
       - name: "[Windows] Set up build environment"
         if: matrix.buildenv_script != null && runner.os == 'Windows'
@@ -483,8 +508,10 @@ jobs:
       - name: "[Ubuntu/macOS] Drop ccache entries not used by this build"
         # The saved cache would otherwise keep every object it ever held and
         # grow to --max-size on each branch. Entries this build used have a
-        # fresh timestamp; everything else is stale.
-        if: runner.os != 'windows' && steps.ccache_cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref_type == 'branch'
+        # fresh timestamp; everything else is stale.  The AppImage jobs are
+        # excluded: they run in the Rocky 8 container, whose ccache
+        # predates --evict-older-than.
+        if: runner.os != 'windows' && matrix.cpack_generator != 'AppImage' && steps.ccache_cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref_type == 'branch'
         run: |
           ${{ matrix.compiler_cache }} --evict-older-than "$(( $(date +%s) - CCACHE_BUILD_START ))s"
           ${{ matrix.compiler_cache }} --show-stats
@@ -500,7 +527,9 @@ jobs:
       - name: "[Ubuntu/macOS] Delete outdated ccache caches"
         # Every source change creates a new cache entry for this branch. Drop
         # the older ones so they don't evict the caches of other branches.
-        if: steps.ccache_save.outcome == 'success'
+        # The AppImage jobs are excluded for the same ccache-version reason
+        # as the drop step above.
+        if: matrix.cpack_generator != 'AppImage' && steps.ccache_save.outcome == 'success'
         run: |
           # A build of a newer commit may have saved its cache already
           if [ "$(gh api "repos/$GH_REPO/commits/$GITHUB_REF" --jq .sha)" != "$GITHUB_SHA" ]; then
@@ -580,6 +609,24 @@ jobs:
           dotnet.exe tool install --global wix --version 6.0.2
           wix extension add --global WixToolset.UI.wixext/6.0.2
 
+      - name: "[AppImage] Import signing GPG key"
+        # Sign the AppImage with the release GPG key, like the Flatpak
+        # publishing.  The secret is only passed on release builds; on develop
+        # and pull-request builds it is empty and the step is a no-op.  The
+        # import and the MIXXX_APPIMAGE_SIGN switch make CPackConfig.cmake pass
+        # --sign to appimagetool.
+        # This job runs in a container, where run blocks use /bin/sh (unlike
+        # the host-runner Ubuntu job below), so feed the key over stdin instead
+        # of bash-only process substitution.
+        if: startsWith(matrix.buildenv_script, 'tools/appimage_')
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.DASCHUER_AT_MIXXX_DOT_ORG_GPG_PRIVATE_KEY }}
+        run: |
+          if [ -n "${GPG_PRIVATE_KEY}" ]; then
+            printf '%s' "${GPG_PRIVATE_KEY}" | gpg --batch --import
+            echo "MIXXX_APPIMAGE_SIGN=ON" >> "${GITHUB_ENV}"
+          fi
+
       - name: "Package"
         id: package
         if: matrix.cpack_generator != null
@@ -606,6 +653,20 @@ jobs:
           # name becomes the file name (the AppImage already is compressed,
           # so re-zipping it is wasted work).
           archive: "false"
+
+      - name: "[AppImage] Check floor dependencies"
+        # The AppImage delegates fontconfig, alsa and the base system stack to
+        # the host (freetype and harfbuzz are bundled), so the shipped binary
+        # must not reference symbols or symbol versions the floor (the Rocky 8
+        # build host, glibc 2.28) cannot provide.  Headers from newer vcpkg
+        # ports can introduce them; walk the packaged AppImage's
+        # dynamic-linking closure against its bundled libraries and the build
+        # host's own libraries and fail on anything unsatisfiable.
+        if: matrix.cpack_generator == 'AppImage'
+        run: |
+          APPIMAGE=$(ls build/*.AppImage | head -1)
+          echo "Checking ${APPIMAGE}"
+          python3 tools/check_appimage_floor_deps.py "${APPIMAGE}"
 
       - name: "[AppImage] Smoke test"
         # Run the packaged AppImage once.  This catches loader-level failures
@@ -644,13 +705,13 @@ jobs:
           path: ${{ github.workspace }}/build/_CPack_Packages/win64/WIX/wix.log
 
       - name: "[Ubuntu] Import DEB package maintainer GPG key"
-        if: matrix.name == 'Ubuntu 24.04' && env.GPG_PRIVATE_KEY != null
+        if: matrix.name == 'Ubuntu 26.04' && env.GPG_PRIVATE_KEY != null
         env:
           GPG_PRIVATE_KEY: ${{ secrets.DASCHUER_AT_MIXXX_DOT_ORG_GPG_PRIVATE_KEY }}
         run: gpg --import <(echo "$GPG_PRIVATE_KEY")
 
       - name: "[Ubuntu] Set up for Launchpad PPA SSH upload"
-        if: matrix.name == 'Ubuntu 24.04' && env.PPA_SSH_KEY != null
+        if: matrix.name == 'Ubuntu 26.04' && env.PPA_SSH_KEY != null
         env:
           PPA_SSH_KEY: ${{ secrets.PPA_SSH_PRIVATE_KEY }}
         run: |
@@ -672,15 +733,15 @@ jobs:
 
       - name: "Package for PPA"
         # No need to do the PPA build for both Ubuntu versions
-        if: matrix.name == 'Ubuntu 24.04'
+        if: matrix.name == 'Ubuntu 26.04'
         run: |
           if [[ "${{ inputs.ref }}" == "refs/heads/main" ]] && [[ "${{ github.repository }}" == "mixxxdj/mixxx" ]]; then
             CPACK_ARGS="-D DEB_UPLOAD_PPA=ssh-ppa:mixxx/nightlies"
-          elif [[ "${{ inputs.ref }}" == "refs/heads/2.6" ]] && [[ "${{ github.repository }}" == "mixxxdj/mixxx" ]]; then
+          elif [[ "${{ inputs.ref }}" == "refs/heads/2.7" ]] && [[ "${{ github.repository }}" == "mixxxdj/mixxx" ]]; then
             CPACK_ARGS="-D DEB_UPLOAD_PPA=ssh-ppa:mixxx/mixxxbetas"
           elif [[ "${{ inputs.ref }}" =~ ^refs/tags/[0-9]+\.[0-9]+\.[0-9]+$ ]] && [[ "${{ github.repository }}" == "mixxxdj/mixxx" ]]; then
             CPACK_ARGS="-D DEB_UPLOAD_PPA=ssh-ppa:mixxx/mixxx"
-          elif [[ "${{ inputs.ref }}" == "refs/heads/2.5" ]] && [[ "${{ github.repository }}" == "mixxxdj/mixxx" ]]; then
+          elif [[ "${{ inputs.ref }}" == "refs/heads/2.6" ]] && [[ "${{ github.repository }}" == "mixxxdj/mixxx" ]]; then
             CPACK_ARGS="-D DEB_UPLOAD_PPA=ssh-ppa:mixxx/mixxxpatches"
           else
             # only build the source DEB, do not upload
@@ -724,6 +785,7 @@ jobs:
         # output using the artifacts_slug value.
         # The AppImage publishes via appimage.yml, not via the generic path.
         id: prepare_deploy
+        # The AppImage is published via the appimage.yml reusable workflow.
         if: inputs.publish && matrix.artifacts_path != null && matrix.cpack_generator != 'AppImage'
         shell: bash
         run: >
@@ -841,9 +903,9 @@ jobs:
       matrix:
         variant:
           - arch: x86_64
-            runner: ubuntu-24.04
+            runner: ubuntu-26.04
           - arch: aarch64
-            runner: ubuntu-24.04-arm
+            runner: ubuntu-26.04-arm
     runs-on: ${{ matrix.variant.runner }}
     steps:
       - name: "Recover host disk space"

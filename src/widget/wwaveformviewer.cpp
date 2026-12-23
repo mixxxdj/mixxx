@@ -54,8 +54,7 @@ void WWaveformViewer::setup(const QDomNode& node, const SkinContext& context) {
     }
 }
 
-void WWaveformViewer::resizeEvent(QResizeEvent* event) {
-    Q_UNUSED(event);
+void WWaveformViewer::resizeEvent(QResizeEvent*) {
     if (m_pWaveformWidget) {
         // Note m_waveformWidget is a WaveformWidgetAbstract,
         // so this calls the method of WaveformWidgetAbstract,
@@ -65,8 +64,7 @@ void WWaveformViewer::resizeEvent(QResizeEvent* event) {
     }
 }
 
-void WWaveformViewer::showEvent(QShowEvent* event) {
-    Q_UNUSED(event);
+void WWaveformViewer::showEvent(QShowEvent*) {
     if (m_pWaveformWidget) {
         // We leave it up to Qt to set the size of the derived
         // waveform widget, but we still need to set the size
@@ -239,9 +237,7 @@ void WWaveformViewer::slotTrackUnloaded(TrackPointer pOldTrack) {
     slotLoadingTrack(pOldTrack, TrackPointer());
 }
 
-void WWaveformViewer::slotLoadingTrack(TrackPointer pNewTrack, TrackPointer pOldTrack) {
-    Q_UNUSED(pNewTrack);
-    Q_UNUSED(pOldTrack);
+void WWaveformViewer::slotLoadingTrack(TrackPointer, TrackPointer) {
     if (m_pWaveformWidget) {
         m_pWaveformWidget->setTrack(TrackPointer());
     }
@@ -287,12 +283,16 @@ void WWaveformViewer::setPlayMarkerPosition(double position) {
 void WWaveformViewer::setWaveformWidget(WaveformWidgetAbstract* pWaveformWidget) {
     if (m_pWaveformWidget) {
         QWidget* pWidget = m_pWaveformWidget->getWidget();
-        disconnect(pWidget);
+        if (pWidget) {
+            disconnect(pWidget);
+        }
     }
     m_pWaveformWidget = pWaveformWidget;
     if (m_pWaveformWidget) {
         QWidget* pWidget = m_pWaveformWidget->getWidget();
-        DEBUG_ASSERT(pWidget);
+        VERIFY_OR_DEBUG_ASSERT(pWidget) {
+            return;
+        }
         connect(pWidget,
                 &QWidget::destroyed,
                 this,
@@ -300,7 +300,7 @@ void WWaveformViewer::setWaveformWidget(WaveformWidgetAbstract* pWaveformWidget)
                     // The pointer must be considered as dangling!
                     m_pWaveformWidget = nullptr;
                 });
-        m_pWaveformWidget->getWidget()->setMouseTracking(true);
+        pWidget->setMouseTracking(true);
 #ifdef MIXXX_USE_QOPENGL
         if (m_pWaveformWidget->getGLWidget()) {
             // The OpenGLWindow used to display the waveform widget interferes with the

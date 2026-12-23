@@ -487,8 +487,7 @@ void TagFetcher::slotCoverArtArchiveImageTaskFailed(
 void TagFetcher::slotCoverArtArchiveImageTaskNetworkError(
         QNetworkReply::NetworkError errorCode,
         const QString& errorString,
-        const mixxx::network::WebResponseWithContent& responseWithContent) {
-    Q_UNUSED(responseWithContent);
+        const mixxx::network::WebResponseWithContent&) {
     DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
     if (m_pCoverArtArchiveImageTask.get() != sender()) {
         // stray call from an already aborted try

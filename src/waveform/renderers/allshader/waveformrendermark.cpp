@@ -1,6 +1,9 @@
 #include "waveform/renderers/allshader/waveformrendermark.h"
 
 #include <QPainterPath>
+#include <algorithm>
+#include <cmath>
+#include <limits>
 
 #include "engine/engine.h"
 #include "moc_waveformrendermark.cpp"
@@ -64,10 +67,13 @@ class WaveformMarkNode : public rendergraph::GeometryNode {
             int labelBoxIdx,
             qreal devicePixelRatio) {
 #ifdef MIXXX_DEBUG_ASSERTIONS_ENABLED
-        const float epsilon = 1e-6f;
+        // x and yOffset were already rounded to a pixel by the caller, so
+        // rounding them again must not change them, apart from float rounding
+        // noise (especially with /fp:fast). The noise grows with the value.
+        const float epsilon = 2.f * std::numeric_limits<float>::epsilon();
         auto roundToPixel = createFunctionRoundToPixel(static_cast<float>(devicePixelRatio));
-        DEBUG_ASSERT(std::abs(x - roundToPixel(x)) < epsilon);
-        DEBUG_ASSERT(std::abs(yOffset - roundToPixel(yOffset)) < epsilon);
+        DEBUG_ASSERT(std::abs(x - roundToPixel(x)) <= epsilon * std::abs(x));
+        DEBUG_ASSERT(std::abs(yOffset - roundToPixel(yOffset)) <= epsilon * std::abs(yOffset));
 #endif
         const float logicalTextureWidth = m_textureWidth / static_cast<float>(devicePixelRatio);
         const float logicalTextureHeight = m_textureHeight / static_cast<float>(devicePixelRatio);
@@ -77,10 +83,10 @@ class WaveformMarkNode : public rendergraph::GeometryNode {
                 geometry().vertexDataAs<Geometry::TexturedPoint2D>()};
         // End mark images have the line centered, see WaveformMark::performImageGeneration
         const float linePosition = m_isEndMark
-                ? static_cast<float>(m_textureWidth / devicePixelRatio / 2.f)
+                ? m_textureWidth / static_cast<float>(devicePixelRatio) / 2.f
                 : m_pOwner->m_linePosition;
-        const float u1 = (m_pOwner->m_linePosition - 1.5f) / logicalTextureWidth;
-        const float u2 = (m_pOwner->m_linePosition + 1.5f) / logicalTextureWidth;
+        const float u1 = (linePosition - 1.5f) / logicalTextureWidth;
+        const float u2 = (linePosition + 1.5f) / logicalTextureWidth;
         const float vLine = (labelBoxIdx == 0) ? 0.9f : 0.1f;
         for (int boxIdx = 0; boxIdx < numBoxes; ++boxIdx) {
             const float y = boxIdx * boxBreadth + yOffset;
@@ -393,7 +399,7 @@ void allshader::WaveformRenderMark::update() {
     updateMarkImages();
 
     const double playPosition = m_pWaveformRenderer->getTruePosSample(positionType);
-    double nextMarkPosition = std::numeric_limits<double>::max();
+    double nextMarkPosition = m_defaultNextMarkPosition;
 
     GeometryNode* pRangeChild = static_cast<GeometryNode*>(m_pRangeNodesParent->firstChild());
 

@@ -701,12 +701,18 @@ void DlgPrefWaveform::updateWaveformTypeOptions(bool useWaveform) {
     splitLeftRightCheckBox->setEnabled(useWaveform &&
             (supportedOptions &
                     allshader::WaveformRendererSignalBase::Option::SplitStereoSignal));
+    // Stacked waveform always supports stereo coloration, so auto-tick it
+    if (type == WaveformWidgetType::Stacked) {
+        splitLeftRightCheckBox->setChecked(true);
+    } else {
+        splitLeftRightCheckBox->setChecked(useWaveform &&
+                (supportedOptions &
+                        allshader::WaveformRendererSignalBase::Option::SplitStereoSignal));
+    }
+
     highDetailCheckBox->setEnabled(useWaveform && !qmlMode &&
             (supportedOptions &
                     allshader::WaveformRendererSignalBase::Option::HighDetail));
-    splitLeftRightCheckBox->setChecked(splitLeftRightCheckBox->isEnabled() &&
-            (currentOptions &
-                    allshader::WaveformRendererSignalBase::Option::SplitStereoSignal));
     highDetailCheckBox->setChecked(highDetailCheckBox->isEnabled() &&
             (currentOptions & allshader::WaveformRendererSignalBase::Option::HighDetail));
 #else
@@ -922,8 +928,8 @@ void DlgPrefWaveform::slotSetUntilMarkTextHeightLimit(int index) {
 }
 
 #ifdef __STEM__
-void DlgPrefWaveform::slotStemOpacity(float value) {
-    WaveformWidgetFactory::instance()->setStemOpacity(value);
+void DlgPrefWaveform::slotStemOpacity(double value) {
+    WaveformWidgetFactory::instance()->setStemOpacity(static_cast<float>(value));
 }
 
 void DlgPrefWaveform::slotStemReorderOnChange(bool value) {
