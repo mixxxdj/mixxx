@@ -223,6 +223,10 @@ DlgPrefWaveform::DlgPrefWaveform(
             &QCheckBox::clicked,
             this,
             &DlgPrefWaveform::slotSetWaveformOptionHighDetail);
+    connect(visualizeEqGainCheckBox,
+            &QCheckBox::clicked,
+            this,
+            &DlgPrefWaveform::slotSetWaveformOptionVisualizeEqGain);
     connect(defaultZoomComboBox,
             QOverload<int>::of(&QComboBox::currentIndexChanged),
             this,
@@ -683,21 +687,22 @@ void DlgPrefWaveform::updateWaveformAcceleration(WaveformWidgetType::Type type) 
 void DlgPrefWaveform::updateWaveformTypeOptions(bool useWaveform) {
     splitLeftRightCheckBox->blockSignals(true);
     highDetailCheckBox->blockSignals(true);
+    visualizeEqGainCheckBox->blockSignals(true);
 
-#ifdef MIXXX_USE_QOPENGL
     auto* pFactory = WaveformWidgetFactory::instance();
 
     auto type = static_cast<WaveformWidgetType::Type>(waveformTypeComboBox->currentData().toInt());
-#ifdef MIXXX_USE_QML
-    const bool qmlMode = isQtQuickWaveformRenderActive();
-#else
-    constexpr bool qmlMode = false;
-#endif
     WaveformWidgetBackend backend = pFactory->getBackendFromConfig();
     allshader::WaveformRendererSignalBase::Options currentOptions = pFactory->getWaveformOptions();
     allshader::WaveformRendererSignalBase::Options supportedOptions =
             pFactory->getWaveformOptionsSupportedByType(type, backend);
 
+#ifdef MIXXX_USE_QOPENGL
+#ifdef MIXXX_USE_QML
+    const bool qmlMode = isQtQuickWaveformRenderActive();
+#else
+    constexpr bool qmlMode = false;
+#endif
     splitLeftRightCheckBox->setEnabled(useWaveform &&
             (supportedOptions &
                     allshader::WaveformRendererSignalBase::Option::SplitStereoSignal));
@@ -719,9 +724,16 @@ void DlgPrefWaveform::updateWaveformTypeOptions(bool useWaveform) {
     splitLeftRightCheckBox->setVisible(false);
     highDetailCheckBox->setVisible(false);
 #endif
+    visualizeEqGainCheckBox->setEnabled(useWaveform &&
+            (supportedOptions &
+                    allshader::WaveformRendererSignalBase::Option::IgnoreEqGain));
+    visualizeEqGainCheckBox->setChecked(visualizeEqGainCheckBox->isEnabled() &&
+            !(currentOptions &
+                    allshader::WaveformRendererSignalBase::Option::IgnoreEqGain));
 
     splitLeftRightCheckBox->blockSignals(false);
     highDetailCheckBox->blockSignals(false);
+    visualizeEqGainCheckBox->blockSignals(false);
 }
 
 void DlgPrefWaveform::updateEnableUntilMark() {
