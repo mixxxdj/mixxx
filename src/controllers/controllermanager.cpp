@@ -117,7 +117,7 @@ QString firstAvailableFilename(QSet<QString>& filenames,
     return filename;
 }
 
-bool controllerCompare(Controller *a,Controller *b) {
+bool controllerCompare(Controller const* a, Controller const* b) {
     return a->getName() < b->getName();
 }
 
@@ -377,7 +377,7 @@ void ControllerManager::pollIfAnyControllersOpen() {
     locker.unlock();
 
     bool shouldPoll = false;
-    for (Controller* pController : controllers) {
+    for (Controller const* pController : controllers) {
         if (pController->isOpen() && pController->isPolling()) {
             shouldPoll = true;
         }
