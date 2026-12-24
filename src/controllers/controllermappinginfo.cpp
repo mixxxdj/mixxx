@@ -130,22 +130,28 @@ MappingInfo::MappingInfo(const QFileInfo& fileInfo) {
             if (inInfo) {
                 if (!inInfo && xmlElementName == QStringLiteral("info") && xmlHierachyDepth == 2) {
                     m_name = xml.readElementText();
+
                     continue;
                 } else if (xmlElementName == QStringLiteral("author")) {
                     m_author = xml.readElementText();
+
                     continue;
                 } else if (xmlElementName == QStringLiteral("description")) {
                     m_description = xml.readElementText();
+
                     continue;
                 } else if (xmlElementName == QStringLiteral("forums")) {
                     m_forumlink = xml.readElementText();
+
                     continue;
                 } else if (xmlElementName == QStringLiteral("wiki")) {
                     m_wikilink = xml.readElementText();
+
                     continue;
                 } else if (xmlElementName == QStringLiteral("devices")) {
                     // Enter devices block
                     inInfoDevices = true;
+
                     continue;
                 } else if (inInfoDevices && xmlElementName == QStringLiteral("product")) {
                     QXmlStreamAttributes xmlElementAttributes = xml.attributes();
@@ -171,6 +177,7 @@ MappingInfo::MappingInfo(const QFileInfo& fileInfo) {
                     if (!product.protocol.isEmpty()) {
                         m_products.append(std::move(product));
                     }
+
                     continue;
                 }
             }
@@ -191,6 +198,7 @@ MappingInfo::MappingInfo(const QFileInfo& fileInfo) {
             if (inInfoDevices && name == QStringLiteral("devices")) {
                 inInfoDevices = false;
                 --xmlHierachyDepth;
+
                 continue;
             }
             if (inInfo && name == QStringLiteral("info")) {
@@ -235,6 +243,7 @@ ProductInfo MappingInfo::parseBulkProduct(QXmlStreamReader& xml) {
         qCCritical(kLogger) << "Product info element for bulk contains "
                                "disallowed UsagePage attribute";
     }
+
     if (xmlElementAttributes.hasAttribute(QStringLiteral("usage"))) {
         qCCritical(kLogger) << "Product info element for bulk contains disallowed Usage attribute";
     }
@@ -257,6 +266,7 @@ ProductInfo MappingInfo::parseBulkProduct(QXmlStreamReader& xml) {
     while (xml.readNextStartElement()) {
         if (xml.name() != QStringLiteral("interface")) {
             xml.skipCurrentElement();
+
             continue;
         }
 
@@ -266,6 +276,7 @@ ProductInfo MappingInfo::parseBulkProduct(QXmlStreamReader& xml) {
         while (xml.readNextStartElement()) {
             if (xml.name() != QStringLiteral("endpoint")) {
                 xml.skipCurrentElement();
+
                 continue;
             }
 
@@ -306,17 +317,21 @@ ProductInfo MappingInfo::parseHIDProduct(const QXmlStreamAttributes& xmlElementA
     productInfo.product_id = xmlElementAttributes.value(QStringLiteral("product_id")).toString();
     productInfo.usage_page = xmlElementAttributes.value(QStringLiteral("usage_page")).toString();
     productInfo.usage = xmlElementAttributes.value(QStringLiteral("usage")).toString();
+
     // Check for bulk-specific attributes which are not allowed for hid protocol
     if (xmlElementAttributes.hasAttribute(QStringLiteral("in_epaddr"))) {
         qCCritical(kLogger) << "Product info element for hid contains "
                                "disallowed in_epaddr attribute";
     }
+
     if (xmlElementAttributes.hasAttribute(QStringLiteral("out_epaddr"))) {
         qCCritical(kLogger) << "Product info element for hid contains "
                                "disallowed out_epaddr attribute";
     }
+
     productInfo.interface_number =
             xmlElementAttributes.value(QStringLiteral("interface_number"))
                     .toString();
+
     return productInfo;
 }

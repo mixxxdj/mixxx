@@ -86,6 +86,7 @@ QList<Controller*> BulkEnumerator::queryDevices() {
         const uint16_t idProduct = static_cast<unsigned short>(
                 pUsbDevice->callMethod<jint>("getProductId"));
         ;
+
         if (is_interesting(idVendor, idProduct)) {
             BulkController* pCurrentDevice =
                     new BulkController(pUsbDevice);
@@ -96,6 +97,7 @@ QList<Controller*> BulkEnumerator::queryDevices() {
     VERIFY_OR_DEBUG_ASSERT(m_pContext) {
         return {};
     }
+
     libusb_device** ppList;
     ssize_t cnt = libusb_get_device_list(m_pContext, &ppList);
     ssize_t i = 0;
@@ -118,7 +120,9 @@ QList<Controller*> BulkEnumerator::queryDevices() {
             m_devices.push_back(pCurrentDevice);
         }
     }
+
     libusb_free_device_list(ppList, 1);
 #endif
+
     return m_devices;
 }

@@ -55,6 +55,7 @@ std::optional<std::uint8_t> BulkController::parseInterfaceNumber(const QString& 
 
     if (!ok) {
         qCWarning(m_logBase) << "Invalid bulk interface number: " << value;
+
         return std::nullopt;
     }
 
@@ -90,6 +91,7 @@ void BulkReader::handleTransfer(libusb_transfer* pTransfer) {
                     pTransfer->actual_length);
             emit incomingData(byteArray, mixxx::Time::elapsed());
         }
+
         if (m_stop.loadAcquire() == 0) {
             const int error = libusb_submit_transfer(pTransfer);
             if (error == 0) {
@@ -100,6 +102,7 @@ void BulkReader::handleTransfer(libusb_transfer* pTransfer) {
             qWarning() << "Cannot resubmit bulk transfer for endpoint"
                        << pTransfer->endpoint << ":" << libusb_error_name(error);
         }
+
         break;
     case LIBUSB_TRANSFER_CANCELLED:
     case LIBUSB_TRANSFER_ERROR:
@@ -124,6 +127,7 @@ libusb_transfer* BulkReader::transfer_create(const BulkEndpoint& endpoint, unsig
             static_cast<std::size_t>(endpoint.length) * sizeof(unsigned char)));
     if (buffer == nullptr) {
         libusb_free_transfer(pTransfer);
+
         return nullptr;
     }
 
@@ -290,6 +294,7 @@ QList<LegacyControllerMapping::ScriptFileInfo> BulkController::getMappingScriptF
     if (!m_pMapping) {
         return {};
     }
+
     return m_pMapping->getScriptFiles();
 }
 
@@ -297,6 +302,7 @@ QList<std::shared_ptr<AbstractLegacyControllerSetting>> BulkController::getMappi
     if (!m_pMapping) {
         return {};
     }
+
     return m_pMapping->getSettings();
 }
 
@@ -323,17 +329,20 @@ bool BulkController::matchMapping(const MappingInfo& mapping) {
             return true;
         }
     }
+
     return false;
 }
 
 bool BulkController::matchProductInfo(const ProductInfo& product) const {
     int value;
     bool ok;
+
     // Product and vendor match is always required
     value = product.vendor_id.toInt(&ok, 16);
     if (!ok || m_vendorId != value) {
         return false;
     }
+
     value = product.product_id.toInt(&ok, 16);
     if (!ok || m_productId != value) {
         return false;
@@ -357,14 +366,12 @@ int BulkController::open(const QString& resourcePath) {
         for (const auto& product : m_pMapping->productMatch()) {
             bool ok = false;
             const auto vendorId = static_cast<std::uint16_t>(product.vendor_id.toUInt(&ok, 16));
-
             if (!ok || vendorId != m_vendorId) {
                 continue;
             }
 
             ok = false;
             const auto productId = static_cast<std::uint16_t>(product.product_id.toUInt(&ok, 16));
-
             if (!ok || productId != m_productId) {
                 continue;
             }
@@ -393,7 +400,6 @@ int BulkController::open(const QString& resourcePath) {
             qCWarning(m_logBase) << "USB Bulk device" << getName()
                                  << "has invalid interface number"
                                  << interfaceInfo.number << "in its mapping";
-
             continue;
         }
 
@@ -449,6 +455,7 @@ int BulkController::open(const QString& resourcePath) {
     auto usbManager = context.callObjectMethod("getSystemService",
             "(Ljava/lang/String;)Ljava/lang/Object;",
             USB_SERVICE.object());
+
     if (!usbManager.isValid()) {
         qDebug() << "usbManager invalid";
         return -1;
@@ -463,13 +470,16 @@ int BulkController::open(const QString& resourcePath) {
                 "PendingIntent;)V",
                 m_androidUsbDevice,
                 pendingIntent);
+
         // Wait for permission
         if (!mixxx::android::waitForPermission(m_androidUsbDevice)) {
             qDebug() << "access to device wasn't granted";
             return -1;
         }
+
         m_sUID = m_androidUsbDevice.callMethod<jstring>("getSerialNumber").toString();
     }
+
     m_androidConnection = usbManager.callMethod<jobject>("openDevice",
             "(Landroid/hardware/usb/UsbDevice;)Landroid/hardware/usb/"
             "UsbDeviceConnection;",
@@ -512,6 +522,7 @@ int BulkController::open(const QString& resourcePath) {
         qCWarning(m_logBase) << "Unable to open USB Bulk device" << getName();
         return -1;
     }
+
     if (libusb_set_auto_detach_kernel_driver(m_pHandle, true) == LIBUSB_ERROR_NOT_SUPPORTED) {
         qCDebug(m_logBase) << "unable to automatically detach kernel driver for" << getName();
     }
@@ -549,8 +560,10 @@ int BulkController::open(const QString& resourcePath) {
         // audio directly, like when scratching
         m_pReader->start(QThread::HighPriority);
     }
+
     applyMapping(resourcePath);
     setOpen(true);
+
     return 0;
 }
 
@@ -590,6 +603,7 @@ int BulkController::close() {
 #endif
     m_pHandle = nullptr;
     setOpen(false);
+
     return 0;
 }
 
@@ -611,6 +625,7 @@ void BulkController::send(const QList<int>& data, unsigned int) {
     foreach (int datum, data) {
         temp.append(static_cast<char>(datum));
     }
+
     sendBytes(temp);
 }
 
@@ -636,10 +651,12 @@ bool BulkController::sendBytes(const QByteArray& data) {
     if (ret < 0) {
         qCWarning(m_logOutput) << "Unable to send data to" << getName()
                                << "serial #" << m_sUID << "-" << libusb_error_name(ret);
+
         return false;
     } else if (CmdlineArgs::Instance().getControllerDebug()) {
         qCDebug(m_logOutput) << transferred << "bytes sent to" << getName()
                              << "serial #" << m_sUID;
     }
+
     return true;
 }

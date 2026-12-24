@@ -39,16 +39,19 @@ class LegacyControllerMappingFileHandlerTest
     void TearDown() override {
         mixxx::Time::setTestMode(false);
     }
+
     std::shared_ptr<LegacyControllerMapping> load(const QDomElement&,
             const QString&,
             const QDir&) override {
         throw std::runtime_error("not implemented");
     }
+
     static QFileInfo findLibraryPath(std::shared_ptr<LegacyControllerMapping>,
             const QString& dirname,
             const QDir&) {
         return QFileInfo(QDir("/dummy/path/").absoluteFilePath(dirname));
     }
+
     static QFileInfo findScriptFile(std::shared_ptr<LegacyControllerMapping>,
             const QString& filename,
             const QDir&) {
@@ -163,6 +166,7 @@ class MockLegacyControllerMapping : public LegacyControllerMapping {
     bool saveMapping(const QString&) const override {
         throw std::runtime_error("not implemented");
     }
+
     bool isMappable() const override {
         throw std::runtime_error("not implemented");
     }
@@ -223,6 +227,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canParseScreenMapping) {
             )EOF"));
 
     auto mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -267,6 +272,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingTargetFPS) {
             )EOF"));
 
     auto mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -292,6 +298,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingTargetFPS) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -320,6 +327,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingTargetFPS) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -353,6 +361,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingTargetFPS) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -383,6 +392,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingTargetFPS) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -419,6 +429,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingSize) {
             )EOF"));
 
     auto mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -444,6 +455,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingSize) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -472,6 +484,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingSize) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -503,6 +516,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingSize) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -534,6 +548,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingSize) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -569,6 +584,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingBitFormatDefinition)
             )EOF"));
 
     auto mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -617,6 +633,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingBitFormatDefinition)
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -645,6 +662,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingBitFormatDefinition)
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -678,6 +696,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingBitFormatDefinition)
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -711,6 +730,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingBitFormatDefinition)
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -744,6 +764,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingBitFormatDefinition)
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -785,6 +806,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraBoolPropertiesD
                         .toUtf8());
 
         mapping = std::make_shared<MockLegacyControllerMapping>();
+
         // This file always gets added
         EXPECT_CALL(*mapping,
                 addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -797,6 +819,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraBoolPropertiesD
                     QString("Unable to parse the field \"reversed\" as a "
                             "boolean in the screen definition."));
         }
+
         EXPECT_CALL(*mapping, addScreenInfo(FieldsAre(_, _, _, _, _, _, _, false, _)));
 
         addScriptFilesToMapping(
@@ -804,6 +827,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraBoolPropertiesD
                 mapping,
                 QDir());
     }
+
     for (const QString& falseValue : std::as_const(kTrueValue)) {
         doc.setContent(
                 QString(R"EOF(
@@ -831,6 +855,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraBoolPropertiesD
                 mapping,
                 QDir());
     }
+
     // raw
     expectedWarning = &kExpectedWarning[0];
     for (const QString& falseValue : std::as_const(kFalseValue)) {
@@ -865,6 +890,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraBoolPropertiesD
                 mapping,
                 QDir());
     }
+
     for (const QString& falseValue : std::as_const(kTrueValue)) {
         doc.setContent(
                 QString(R"EOF(
@@ -878,6 +904,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraBoolPropertiesD
                         .toUtf8());
 
         mapping = std::make_shared<MockLegacyControllerMapping>();
+
         // This file always gets added
         EXPECT_CALL(*mapping,
                 addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -908,6 +935,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraIntPropertiesDe
                 )EOF"));
 
     auto mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -934,6 +962,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraIntPropertiesDe
                 )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -960,6 +989,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraIntPropertiesDe
                 )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -1000,6 +1030,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraIntPropertiesDe
                 )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -1030,6 +1061,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraIntPropertiesDe
     ASSERT_ALL_EXPECTED_MSG();
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -1070,6 +1102,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canParseHybridMapping) {
             )EOF"));
 
     auto mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -1118,6 +1151,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canSerializeMappingToFile) {
                                "built with QML support"));
     }
 #endif
+
     foreach (const MappingInfo& mapping,
             m_pEnumerator->getMappingsByExtension(MIDI_MAPPING_EXTENSION)) {
         qDebug() << "Validating " << mapping.getPath();
@@ -1136,6 +1170,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canSerializeMappingToFile) {
 
         assertMappings(pMapping.get(), pSerializedMapping.get());
     }
+
 #ifdef __BULK__
     foreach (const MappingInfo& mapping,
             m_pEnumerator->getMappingsByExtension(BULK_MAPPING_EXTENSION)) {
