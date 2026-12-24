@@ -553,13 +553,13 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
 
     QDomElement info = doc.createElement("info");
     rootNode.appendChild(info);
-    if (mapping.name().length() > 0) {
+    if (!mapping.name().isEmpty()) {
         addTextTag(doc, info, "name", mapping.name());
     }
-    if (mapping.author().length() > 0) {
+    if (!mapping.author().isEmpty()) {
         addTextTag(doc, info, "author", mapping.author());
     }
-    if (mapping.description().length() > 0) {
+    if (!mapping.description().isEmpty()) {
         addTextTag(doc, info, "description", mapping.description());
     }
     if (!mapping.forumlink().isEmpty()) {
