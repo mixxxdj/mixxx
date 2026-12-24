@@ -1,3 +1,4 @@
+/* eslint-disable no-undef */
 // Pioneer DDJ-SX2 mapping for Mixxx
 // Based on tildearrow's mapping for the DDJ-SX2
 // Modifications by Krafting, eXWoLL(+Assistant)
@@ -45,6 +46,11 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+// NOTE: Must use `var` (not `let`/`const`) so the binding is attached to the
+// global object. `const`/`let` create block-scoped bindings that are NOT
+// visible from other script contexts (e.g. the inline <function> code in the
+// XML mapping), which would break with "PioneerDDJSX2 is not defined".
+// eslint-disable-next-line no-var
 var PioneerDDJSX2 = {};
 
 // Guidelines :
@@ -173,26 +179,52 @@ PioneerDDJSX2.channels = {
     0x03: {}
 };
 
-// Deck & Pad State
-PioneerDDJSX2.shiftState = [0, 0, 0, 0]; // Shift button state per deck
-PioneerDDJSX2.reverse = [0, 0, 0, 0]; // Reverse playback state
-PioneerDDJSX2.vinylOn = [1, 1, 1, 1]; // Vinyl Mode enabled
-PioneerDDJSX2.padMode = [0, 0, 0, 0]; // Current Pad Mode (Hotcue, Roll, Slicer, etc.)
-// 0: 8% of max, 1: 16%, 2: 32%, 3: 64%
-PioneerDDJSX2.tempoRange = [0, 0, 0, 0];
-PioneerDDJSX2.closestBeatToLoopIn = [0, 0, 0, 0];
+// Per-deck state.
+// All per-deck values live in one object per deck (instead of parallel
+// arrays) so an index mistake can only corrupt a single deck's own fields,
+// never the state of another deck.
+PioneerDDJSX2.decks = [];
+for (let i = 0; i < 4; i++) {
+    PioneerDDJSX2.decks[i] = {
+        // Buttons & modes
+        shiftState: 0, // Shift button state
+        reverse: 0, // Reverse playback state
+        vinylOn: 1, // Vinyl Mode enabled
+        padMode: 0, // Current Pad Mode (Hotcue, Roll, Slicer, etc.)
+        tempoRange: 0, // 0: 8% of max, 1: 16%, 2: 32%, 3: 64%
+        closestBeatToLoopIn: 0,
+        // Jogwheel & Grid
+        gridSlide: 0, // Modifier state for Slide Grid
+        gridAdjust: 0, // Modifier state for Adjust Grid
+        turnTablePos: 0, // Current virtual rotation position
+        finalTurnPos: -1, // Last sent LED position (deduplication)
+        // LED optimization & beat tracking
+        // Critical for SX2: throttles MIDI messages to prevent bus saturation
+        lastLightUpdate: 0,
+        currentBeat: 0,
+        // Pad parameters
+        beatjumpPrec: 2, // Precision for Beatjump/Slicer
+        rollWindow: 4, // Start index of the 4-length roll window (default: [1/2, 1, 2, 4]); even values 0-8, 5 positions
+        rollJumpSize: 8, // Beatjump size for ROLL mode (index into loopIntervals, default: 8 beats = 2 bars)
+        // Sampler
+        samplerBank: 0, // Offset for sampler banks (0=1-8, 1=9-16, etc)
+        // LOAD button hold state.
+        // Set true on press, false on release.
+        // Used to intercept rotary input for QuickEffect cycling.
+        loadHeld: false,
+        // Tracks whether the rotary was turned while LOAD was held.
+        // If true on LOAD release, the normal track-load is suppressed.
+        loadRotaryUsed: false,
+        // Tracks last playposition to detect manual jumps
+        lastPlayPosition: 0,
+        // Slicer
+        slicerTick: 0,
+        // TAP button (SHIFT+CUE) long-press timer.
+        tapHoldTimer: null
+    };
+}
+
 PioneerDDJSX2.isBraking = 0; // Tracks if deck is currently in braking animation
-
-// Jogwheel & Grid State
-PioneerDDJSX2.gridSlide = [0, 0, 0, 0]; // Modifier state for Slide Grid
-PioneerDDJSX2.gridAdjust = [0, 0, 0, 0]; // Modifier state for Adjust Grid
-PioneerDDJSX2.TurnTablePos = [0, 0, 0, 0]; // Current virtual rotation position
-PioneerDDJSX2.FinalTurnPos = [-1, -1, -1, -1]; // Last sent LED position (deduplication)
-
-// LED Optimization State
-// Critical for SX2: Throttles MIDI messages to prevent bus saturation
-PioneerDDJSX2.lastLightUpdate = [0, 0, 0, 0];
-PioneerDDJSX2.currentBeat = [0, 0, 0, 0];
 PioneerDDJSX2.blinkState = 0; // Toggles every timer tick for blinking LEDs
 
 // Hotcue Warning Red Center Lights LED
@@ -203,28 +235,16 @@ PioneerDDJSX2.isThereHotCue = [];
 PioneerDDJSX2.curPanel = 0; // Tracks visible GUI panels
 PioneerDDJSX2.curView = 0; // Tracks visible waveform views
 
-// Pad Parameters
-PioneerDDJSX2.rollPrec = [2, 2, 2, 2]; // Precision for Roll loop sizes
-PioneerDDJSX2.beat = [0, 0, 0, 0]; // Current beat calculation for Slicer/LEDs
-PioneerDDJSX2.beatjumpPrec = [2, 2, 2, 2]; // Precision for Beatjump/Slicer
-
 // Sampler State
 PioneerDDJSX2.samplerVolume = 1.0;
 PioneerDDJSX2.sampleVolume = new Array(64).fill(0.9);
-PioneerDDJSX2.samplerBank = [0, 0, 0, 0]; // Offset for sampler banks (0=1-8, 1=9-16, etc)
-
-// LOAD button hold state per channel.
-// Set true on press, false on release.
-// Used to intercept rotary input for QuickEffect cycling.
-PioneerDDJSX2.loadHeld = [false, false, false, false];
-
-// Tracks whether the rotary was turned while LOAD was held.
-// If true on LOAD release, the normal track-load is suppressed.
-PioneerDDJSX2.loadRotaryUsed = [false, false, false, false];
 
 // Effects State
-PioneerDDJSX2.currentEffect = [3, 3]; // Selected FX unit
+PioneerDDJSX2.currentEffect = [3, 3]; // Selected FX unit (3 = normal, 0/1/2 = editing effect 1/2/3)
 PioneerDDJSX2.currentEffectparamset = [0, 0, 0, 0, 0, 0, 0, 0];
+// Long-press timer for the BEATS button, per FX rack (0 = FX1, 1 = FX2).
+// Holding BEATS ~1s resets that rack back to normal mode.
+PioneerDDJSX2.fxBeatsHoldTimer = [null, null];
 
 // Kill/mute state for EQ and Filter knobs, per deck (0-3).
 // Each knob tracks:
@@ -269,8 +289,8 @@ PioneerDDJSX2.KillThreshold = 0.005;
 
 // Returns true if any of the four shift buttons is currently held.
 // Used so kills can be triggered from either side of the controller.
-PioneerDDJSX2.anyShiftHeld = function() {
-    return PioneerDDJSX2.shiftState.some(function(v) { return v > 0; });
+PioneerDDJSX2.AnyShiftHeld = function() {
+    return PioneerDDJSX2.decks.some(function(d) { return d.shiftState > 0; });
 };
 
 // 14-bit MIDI Cache
@@ -330,6 +350,10 @@ PioneerDDJSX2.settings = {
     tempoRanges: [0.08, 0.16, 0.32, 0.64],
     rollColors: [0x19, 0x20, 0x13, 0x0e, 0x05],
     beatjumpColors: [0x3c, 0x3A, 0x38, 0x36, 0x34, 0x32, 0x30, 0x2e, 0x2c, 0x2a, 0x28],
+    // ROLL mode beatjump pads (lower row) LED colors: side pads red, middle pads orange
+    rollBeatJumpSideColor: 0x29, // 41 = 0xFF0000 red
+    rollBeatJumpMiddleColor: 0x24, // 36 = 0xFF9000 orange
+
     cueLoopColors: [0x30, 0x35, 0x3A, 0x01, 0x05, 0x0a, 0x10, 0x15, 0x1a, 0x24, 0x27, 0x2a],
     NeedleSearchBehaviour: engine.getSetting("NeedleSearchBehaviour"),
     LoadBehaviour: engine.getSetting("LoadBehaviour"),
@@ -341,7 +365,8 @@ PioneerDDJSX2.settings = {
     DoNotTrickController: engine.getSetting("DoNotTrickController"),
     SoftStartTime: engine.getSetting("SoftStartTime"),
     BrakeTime: engine.getSetting("BrakeTime"),
-    UseShiftToBreak: engine.getSetting("UseShiftToBreak")
+    UseShiftToBreak: engine.getSetting("UseShiftToBreak"),
+    ExtendedSorting: engine.getSetting("ExtendedSorting")
 };
 
 // Groups for efficient lookup
@@ -357,7 +382,7 @@ PioneerDDJSX2.groups = {
 };
 
 // Populate Enums dynamically
-for (var i = 0; i < 64; i++) {
+for (let i = 0; i < 64; i++) {
     PioneerDDJSX2.groups.samplerGroups[`[Sampler${  i + 1  }]`] = i;
 }
 for (let i = 1; i <= 24; i++) {
@@ -384,7 +409,7 @@ PioneerDDJSX2.init = function(_id) {
         engine.beginTimer(3000, function() {
 
             // -- FX Knobs --
-            for (var j = 1; j <= 4; j++) {
+            for (let j = 1; j <= 4; j++) {
                 engine.softTakeover("[EffectRack1_EffectUnit1_Effect1]", `parameter${  j}`, true);
                 engine.softTakeover("[EffectRack1_EffectUnit2_Effect1]", `parameter${  j}`, true);
                 engine.softTakeover("[EffectRack1_EffectUnit1_Effect2]", `parameter${  j}`, true);
@@ -402,7 +427,7 @@ PioneerDDJSX2.init = function(_id) {
             engine.softTakeover("[EffectRack1_EffectUnit2_Effect3]", "meta", true);
 
             // -- Per Channel Controls --
-            for (var i = 1; i <= 4; i++) {
+            for (let i = 1; i <= 4; i++) {
 
                 // Filter Knobs
                 engine.softTakeover(`[QuickEffectRack1_[Channel${  i  }]]`, "super1", true);
@@ -437,7 +462,7 @@ PioneerDDJSX2.init = function(_id) {
     PioneerDDJSX2.BindControlConnections();
 
     // Turn off Deck Lights initially to ensure clean state
-    for (var i = 0; i < 8; i++) {
+    for (let i = 0; i < 8; i++) {
         midi.sendShortMsg(0xBB, i, 0);
     }
 
@@ -445,15 +470,24 @@ PioneerDDJSX2.init = function(_id) {
     for (let i = 0; i < 4; i++) {
         // Slip LED
         midi.sendShortMsg(0x90 + i, 0x0D, 0x7F);
-        engine.setValue(`[Channel${  i + 1  }]`, "rateRange", PioneerDDJSX2.settings.tempoRanges[PioneerDDJSX2.tempoRange[i]]);
+        engine.setValue(`[Channel${  i + 1  }]`, "rateRange", PioneerDDJSX2.settings.tempoRanges[PioneerDDJSX2.decks[i].tempoRange]);
         PioneerDDJSX2.RepaintSampler(i);
+        // LOAD button LED: always on (normal and shift notes, so it stays on while SHIFT is held)
+        midi.sendShortMsg(0x9B, i, 0x7F);
+        midi.sendShortMsg(0x96, 0x46 + i, 0x7F);
+        midi.sendShortMsg(0x96, [0x58, 0x59, 0x60, 0x61][i], 0x7F);
     }
 
     PioneerDDJSX2.FXLeds();
 
+    // Restore the quantize indicator (ADJUST button) LED state from engine
+    for (let i = 1; i <= 4; i++) {
+        PioneerDDJSX2.QuantizeLeds(engine.getValue(`[Channel${  i  }]`, "quantize"), `[Channel${  i  }]`, "quantize");
+    }
+
     // Restore Hotcues LED state from engine
     for (let i = 1; i <= 4; i++) {
-        for (var j = 1; j <= 16; j++) {
+        for (let j = 1; j <= 16; j++) {
             PioneerDDJSX2.HotCuePerformancePadLed(engine.getValue(`[Channel${  i  }]`, `hotcue_${  j  }_status`), `[Channel${  i  }]`, `hotcue_${  j  }_status`);
         }
     }
@@ -482,7 +516,7 @@ PioneerDDJSX2.init = function(_id) {
 PioneerDDJSX2.shutdown = function() {
     PioneerDDJSX2.UnbindControlConnections();
     // Turn off center lights
-    for (var i = 0; i < 8; i++) {
+    for (let i = 0; i < 8; i++) {
         midi.sendShortMsg(0xBB, i, 0);
     };
 
@@ -527,8 +561,8 @@ PioneerDDJSX2.doTimer = function() {
         midi.sendSysexMsg(PioneerDDJSX2.keepAlive, PioneerDDJSX2.keepAlive.length);
     }
 
-    // Handle blinking LEDs (Slip Mode and Reverse) for each Deck
-    for (var i = 0; i < 4; i++) {
+    // Handle blinking LEDs for each Deck
+    for (let i = 0; i < 4; i++) {
         // Slip Blink
         if (engine.getValue(`[Channel${  i + 1  }]`, "slip_enabled")) {
             midi.sendShortMsg(0x90 + i, 0x40, PioneerDDJSX2.blinkState ? 0x7F : 0x00); // Slip Button normal
@@ -537,14 +571,31 @@ PioneerDDJSX2.doTimer = function() {
         }
 
         // Reverse Blink
-        if (PioneerDDJSX2.reverse[i]) {
+        if (PioneerDDJSX2.decks[i].reverse) {
             midi.sendShortMsg(0x90 + i, 0x38, PioneerDDJSX2.blinkState ? 0x7F : 0x00); // Reverse Button when shifting
             midi.sendShortMsg(0x90 + i, 0x15, PioneerDDJSX2.blinkState ? 0x7F : 0x00); // Reverse Button normal
         } else {
             midi.sendShortMsg(0x90 + i, 0x38, 0x00); // Reverse Button when shifting
             midi.sendShortMsg(0x90 + i, 0x15, 0x00); // Reverse Button normal
         }
+
+        // Quantize on the ADJUST button (0x79).
+        // Sadly, we cannot use the HOTCUE button itself to show the state...
+        if (engine.getValue(`[Channel${  i + 1  }]`, "quantize")) {
+            midi.sendShortMsg(0x90 + i, 0x79, 0x7F);
+        }
     }
+    // FX edit-mode indicator: while a rack is in edit mode, blink the ON
+    // button of the effect being edited plus the TAP button. This is the only
+    // visible warning that the knobs/BEATS behave differently in this mode.
+    for (let i = 0; i < 2; i++) {
+        if (PioneerDDJSX2.currentEffect[i] !== 3) {
+            const effect = PioneerDDJSX2.currentEffect[i];
+            midi.sendShortMsg(0x94 + i, 0x47 + effect, PioneerDDJSX2.blinkState ? 0x7F : 0x00);
+            midi.sendShortMsg(0x94 + i, 0x4a, PioneerDDJSX2.blinkState ? 0x7F : 0x00);
+        }
+    }
+
     // Toggle blink state for next tick
     PioneerDDJSX2.blinkState = !PioneerDDJSX2.blinkState;
 };
@@ -556,8 +607,8 @@ PioneerDDJSX2.doTimer = function() {
 // Binds Mixxx Engine signals (e.g., "play", "vu_meter") to script functions.
 // This allows the controller LEDs to react to changes in the software UI.
 PioneerDDJSX2.BindControlConnections = function() {
-    for (var i = 1; i <= 4; i++) {
-        var group = `[Channel${  i  }]`;
+    for (let i = 1; i <= 4; i++) {
+        const group = `[Channel${  i  }]`;
 
         // CRITICAL: JOGWHEEL & SLICER FEEDBACK
         PioneerDDJSX2.conns.push(engine.makeConnection(group, "playposition", PioneerDDJSX2.DeckLights));
@@ -571,6 +622,7 @@ PioneerDDJSX2.BindControlConnections = function() {
         PioneerDDJSX2.conns.push(engine.makeConnection(group, "vu_meter", PioneerDDJSX2.VuMeter));
         PioneerDDJSX2.conns.push(engine.makeConnection(group, "play_indicator", PioneerDDJSX2.PlayLeds));
         PioneerDDJSX2.conns.push(engine.makeConnection(group, "sync_enabled", PioneerDDJSX2.SyncLights));
+        PioneerDDJSX2.conns.push(engine.makeConnection(group, "quantize", PioneerDDJSX2.QuantizeLeds));
         PioneerDDJSX2.conns.push(engine.makeConnection(group, "cue_indicator", PioneerDDJSX2.CueLeds));
         PioneerDDJSX2.conns.push(engine.makeConnection(group, "pfl", PioneerDDJSX2.HeadphoneCueLed));
         PioneerDDJSX2.conns.push(engine.makeConnection(group, "keylock", PioneerDDJSX2.KeyLockLeds));
@@ -585,10 +637,9 @@ PioneerDDJSX2.BindControlConnections = function() {
         PioneerDDJSX2.conns.push(engine.makeConnection(group, "track_samples", PioneerDDJSX2.LoadActions));
         PioneerDDJSX2.conns.push(engine.makeConnection(group, "pitch_adjust", PioneerDDJSX2.PitchAdjust));
         PioneerDDJSX2.conns.push(engine.makeConnection(group, "repeat", PioneerDDJSX2.ParamLights));
-        PioneerDDJSX2.conns.push(engine.makeConnection(group, "quantize", PioneerDDJSX2.QuantizeLights));
 
         // HOTCUES (Status and Color)
-        for (var j = 1; j <= 16; j++) {
+        for (let j = 1; j <= 16; j++) {
             PioneerDDJSX2.conns.push(engine.makeConnection(group, `hotcue_${  j  }_status`, PioneerDDJSX2.HotCuePerformancePadLed));
             PioneerDDJSX2.conns.push(engine.makeConnection(group, `hotcue_${  j  }_color`, PioneerDDJSX2.HotCuePerformancePadLed));
         }
@@ -611,7 +662,7 @@ PioneerDDJSX2.BindControlConnections = function() {
     }
 
     // Sampler Connections (Play/Load state)
-    var numSamplers = engine.getValue("[App]", "num_samplers");
+    const numSamplers = engine.getValue("[App]", "num_samplers");
     for (let i = 1; i <= numSamplers; i++) {
         PioneerDDJSX2.conns.push(engine.makeConnection(`[Sampler${  i  }]`, "play", PioneerDDJSX2.SamplerLight));
         PioneerDDJSX2.conns.push(engine.makeConnection(`[Sampler${  i  }]`, "track_loaded", PioneerDDJSX2.SamplerLight));
@@ -620,7 +671,7 @@ PioneerDDJSX2.BindControlConnections = function() {
 
 // Unbinds all connections. Used during Shutdown.
 PioneerDDJSX2.UnbindControlConnections = function() {
-    for (var i = 0; i < PioneerDDJSX2.conns.length; i++) {
+    for (let i = 0; i < PioneerDDJSX2.conns.length; i++) {
         if (PioneerDDJSX2.conns[i]) {
             PioneerDDJSX2.conns[i].disconnect();
         }
@@ -640,32 +691,32 @@ PioneerDDJSX2.DeckLights = function(_value, group, _control) {
     const channel = PioneerDDJSX2.groups.channelGroups[group];
 
     // THROTTLE: Limit update rate to ~30ms to prevent controller freeze
-    var now = Date.now();
-    if (now - PioneerDDJSX2.lastLightUpdate[channel] < 30) {
+    const now = Date.now();
+    if (now - PioneerDDJSX2.decks[channel].lastLightUpdate < 30) {
         return;
     }
-    PioneerDDJSX2.lastLightUpdate[channel] = now;
+    PioneerDDJSX2.decks[channel].lastLightUpdate = now;
 
-    var trackSamples = engine.getValue(group, "track_samples");
-    var trackRate = engine.getValue(group, "track_samplerate");
+    const trackSamples = engine.getValue(group, "track_samples");
+    const trackRate = engine.getValue(group, "track_samplerate");
 
     if (!trackSamples || !trackRate) {
         return;
     }
 
     // Calculate rotation position for WHITE outer ring
-    PioneerDDJSX2.TurnTablePos[channel] = (engine.getValue(group, "playposition") * (trackSamples / trackRate) / 2);
-    var finalPos = Math.floor(1 + (PioneerDDJSX2.TurnTablePos[channel] * 39.96) % 0x48);
+    PioneerDDJSX2.decks[channel].turnTablePos = (engine.getValue(group, "playposition") * (trackSamples / trackRate) / 2);
+    const finalPos = Math.floor(1 + (PioneerDDJSX2.decks[channel].turnTablePos * 39.96) % 0x48);
 
     // This calculate the track progress to show it to the user.
-    var trackProgression = Math.floor(1 + engine.getValue(group, "playposition") * 72);
+    const trackProgression = Math.floor(1 + engine.getValue(group, "playposition") * 72);
 
     // Only send MIDI if position changed to reduce traffic
-    if (finalPos !== PioneerDDJSX2.FinalTurnPos[channel]) {
-        PioneerDDJSX2.FinalTurnPos[channel] = finalPos;
+    if (finalPos !== PioneerDDJSX2.decks[channel].finalTurnPos) {
+        PioneerDDJSX2.decks[channel].finalTurnPos = finalPos;
 
         // Check if the song is soon at the end
-        var isEndOfTrack = engine.getValue(group, "end_of_track");
+        const isEndOfTrack = engine.getValue(group, "end_of_track");
 
         // END-OF-TRACK WARNING BLINK (WHITE outer ring)
         if (isEndOfTrack === 1 && !engine.isScratching(channel + 1)) {
@@ -699,24 +750,24 @@ PioneerDDJSX2.UpdateCenterBeatLights = function(value, group, _control) {
 
     // WIP: This handles the whole red center light blinking when a hot cue is getting close (It will blink 4 times, meaning the hotcue is close by 8 beats)
     // The code is there, the blinking happens, this could probably be better, maybe also be put in a setting option later ?
-    var trackSampleRate = engine.getValue(group, "track_samplerate");
-    var playposition = engine.getValue(group, "playposition");
-    var duration = engine.getValue(group, "duration");
-    var bpm = engine.getValue(group, "file_bpm");
+    const trackSampleRate = engine.getValue(group, "track_samplerate");
+    const playposition = engine.getValue(group, "playposition");
+    const duration = engine.getValue(group, "duration");
+    const bpm = engine.getValue(group, "file_bpm");
     // Get infos for each hotcues
-    for (var i = 1; i <= 16; i++) {
-        var hotcuePos = engine.getValue(group, `hotcue_${  i  }_position`);
+    for (let i = 1; i <= 16; i++) {
+        const hotcuePos = engine.getValue(group, `hotcue_${  i  }_position`);
         // Check if hotcue is defined
         if (hotcuePos >= 0 && hotcuePos !== undefined) {
             // Get the current hotcue position in the track in seconds
-            var realHotCuePos = (hotcuePos / trackSampleRate / 2);
+            const realHotCuePos = (hotcuePos / trackSampleRate / 2);
             // Get track positionn in secondes
             // playposition is a percentage of the duration between 0 and 1
-            var trackPositionInSeconds = (playposition * duration);
+            const trackPositionInSeconds = (playposition * duration);
             // Calculate beats per seconds
-            var secondsPerBeat = 60 / bpm;
+            const secondsPerBeat = 60 / bpm;
             // Number of beats before making the LEDs blink
-            var numberOfBeats = 8;
+            const numberOfBeats = 8;
             // We check if the hotcue is before the playhead, and just before the playhead by 4 beats
             if (realHotCuePos >= trackPositionInSeconds && realHotCuePos <= (trackPositionInSeconds + (secondsPerBeat * numberOfBeats))) {
                 midi.sendShortMsg(0xBB, 0x04 + channel, PioneerDDJSX2.HotCueLEDStatus[i] ? 0 : 4);
@@ -729,40 +780,40 @@ PioneerDDJSX2.UpdateCenterBeatLights = function(value, group, _control) {
     }
 
     // We chech if ANY hotcue is closeby, if yes we store it so the red center light doesn't get overwritten by the bar-by-bar lights
-    var isThereDefinitelyHotCue = false;
-    for (var j = 1; j <= PioneerDDJSX2.isThereHotCue.length; j++) {
+    let isThereDefinitelyHotCue = false;
+    for (let j = 1; j <= PioneerDDJSX2.isThereHotCue.length; j++) {
         if (PioneerDDJSX2.isThereHotCue[j] === true) {
             isThereDefinitelyHotCue = true;
             break;
         }
     }
 
-    var rawSetting = engine.getSetting("CenterRedLightsBehavior");
-    var barByBarMode = (rawSetting === null) ? true : Boolean(Number(rawSetting));
+    const rawSetting = engine.getSetting("CenterRedLightsBehavior");
+    const barByBarMode = (rawSetting === null) ? true : Boolean(Number(rawSetting));
 
     // Increment beat counter
-    PioneerDDJSX2.currentBeat[channel]++;
+    PioneerDDJSX2.decks[channel].currentBeat++;
     if (!isThereDefinitelyHotCue) {
         if (barByBarMode) {
             // ===== MODE 1: BAR-BY-BAR (Checkbox ON) =====
             // 32 beat cycle (8 bars): 4 bars ON + 4 bars OFF
 
-            if (PioneerDDJSX2.currentBeat[channel] > 32) {
-                PioneerDDJSX2.currentBeat[channel] = 1;
+            if (PioneerDDJSX2.decks[channel].currentBeat > 32) {
+                PioneerDDJSX2.decks[channel].currentBeat = 1;
             }
 
-            var barNumber = Math.ceil(PioneerDDJSX2.currentBeat[channel] / 4);
+            const barNumber = Math.ceil(PioneerDDJSX2.decks[channel].currentBeat / 4);
             midi.sendShortMsg(0xBB, 0x04 + channel, barNumber);
 
         } else {
             // ===== MODE 0: BEAT-BY-BEAT (Checkbox OFF, default) =====
             // 8 beat cycle: 4 beats ON + 4 beats OFF
 
-            if (PioneerDDJSX2.currentBeat[channel] > 8) {
-                PioneerDDJSX2.currentBeat[channel] = 1;
+            if (PioneerDDJSX2.decks[channel].currentBeat > 8) {
+                PioneerDDJSX2.decks[channel].currentBeat = 1;
             }
 
-            midi.sendShortMsg(0xBB, 0x04 + channel, PioneerDDJSX2.currentBeat[channel]);
+            midi.sendShortMsg(0xBB, 0x04 + channel, PioneerDDJSX2.decks[channel].currentBeat);
         }
     }
 };
@@ -771,13 +822,15 @@ PioneerDDJSX2.UpdateCenterBeatLights = function(value, group, _control) {
 PioneerDDJSX2.LoadActions = function(_value, group, _control) {
     const channel = PioneerDDJSX2.groups.channelGroups[group];
     // Reset beat counter to 0 so first beat = LED 1
-    PioneerDDJSX2.currentBeat[channel] = 0;
+    PioneerDDJSX2.decks[channel].currentBeat = 0;
 
     // Turn off center red LEDs
     midi.sendShortMsg(0xBB, 0x04 + channel, 0);
 
-    // Light up load button
+    // Light up load button (normal and shift notes, so it stays on while SHIFT is held)
     midi.sendShortMsg(0x9B, channel, 0x7F);
+    midi.sendShortMsg(0x96, 0x46 + channel, 0x7F);
+    midi.sendShortMsg(0x96, [0x58, 0x59, 0x60, 0x61][channel], 0x7F);
 };
 
 // Update Lights for the Parameters buttons
@@ -788,78 +841,65 @@ PioneerDDJSX2.ParamLights = function(_value, group, _control) {
     const channel = PioneerDDJSX2.groups.channelGroups[group];
     // For the repeat setting of each channels
     // SHIFT + Rec Flip Button
-    var isRepeat = engine.getValue(group, "repeat");
+    const isRepeat = engine.getValue(group, "repeat");
     midi.sendShortMsg(0x90 + channel, 0x5A, isRepeat ? 0x7F : 0x00);
 };
 
-// Function to set PAD MODE Leds when needed
-PioneerDDJSX2.QuantizeLights = function(_value, group, _control) {
-    const channel = PioneerDDJSX2.groups.channelGroups[group];
-
-    var isQuantize = engine.getValue(group, "quantize");
-    midi.sendShortMsg(0x90 + channel, 0x79, isQuantize ? 0x7F : 0x00);
-};
-
-// Track last playposition to detect manual jumps
-PioneerDDJSX2.lastPlayPosition = [0, 0, 0, 0];
-
 PioneerDDJSX2.ResetBeatCounter = function(value, group, _control) {
     const channel = PioneerDDJSX2.groups.channelGroups[group];
-    var lastPos = PioneerDDJSX2.lastPlayPosition[channel];
+    const lastPos = PioneerDDJSX2.decks[channel].lastPlayPosition;
 
     // Only reset if this is a JUMP (difference > 0.001 = ~0.1% of track)
     // Normal playback moves very smoothly, jumps are much larger
-    var positionDiff = Math.abs(value - lastPos);
+    const positionDiff = Math.abs(value - lastPos);
 
     if (positionDiff > 0.001) {
         // This is a manual jump (needle drop, hotcue, waveform click)
-        PioneerDDJSX2.currentBeat[channel] = 0;
+        PioneerDDJSX2.decks[channel].currentBeat = 0;
         midi.sendShortMsg(0xBB, 0x04 + channel, 0);
     }
 
     // Store current position for next comparison
-    PioneerDDJSX2.lastPlayPosition[channel] = value;
+    PioneerDDJSX2.decks[channel].lastPlayPosition = value;
 };
 
 // Slicer Lights
 // Handles the chasing lights on the pads when Slicer mode is active.
-PioneerDDJSX2.slicerTick = [0, 0, 0, 0];
-
 PioneerDDJSX2.SlicerLights = function(_value, group, _control) {
     const channel = PioneerDDJSX2.groups.channelGroups[group];
 
     // Exit immediately if not in Slicer mode
-    if (PioneerDDJSX2.padMode[channel] !== 2 && PioneerDDJSX2.padMode[channel] !== 6) {
+    if (PioneerDDJSX2.decks[channel].padMode !== 2 && PioneerDDJSX2.decks[channel].padMode !== 6) {
         return;
     }
 
-    PioneerDDJSX2.slicerTick[channel] = (PioneerDDJSX2.slicerTick[channel] + 1) % 8;
+    PioneerDDJSX2.decks[channel].slicerTick = (PioneerDDJSX2.decks[channel].slicerTick + 1) % 8;
 
-    var slicePosition = PioneerDDJSX2.slicerTick[channel];
+    const slicePosition = PioneerDDJSX2.decks[channel].slicerTick;
 
     // Colors
-    var isLoop = (PioneerDDJSX2.padMode[channel] === 6);
-    var offset = isLoop ? 0x60 : 0x20;
-    var onColor = isLoop ? 0x28 : 0x01;
-    var offColor = isLoop ? 0x01 : 0x28;
+    const isLoop = (PioneerDDJSX2.decks[channel].padMode === 6);
+    const offset = isLoop ? 0x60 : 0x20;
+    const onColor = isLoop ? 0x28 : 0x01;
+    const offColor = isLoop ? 0x01 : 0x28;
 
     // Update all 8 pads
-    for (var i = 0; i < 8; i++) {
-        var isActive = (slicePosition === i);
+    for (let i = 0; i < 8; i++) {
+        const isActive = (slicePosition === i);
         midi.sendShortMsg(0x97 + channel, offset + i, isActive ? onColor : offColor);
     }
 };
 
 // Updates the Performance Pads for Hotcues and Hotcues Loops
 PioneerDDJSX2.HotCuePerformancePadLed = function(value, group, control) {
-    var channel = PioneerDDJSX2.groups.channelGroups[group];
-    var i = PioneerDDJSX2.groups.hotcueIndex[control];
+    const channel = PioneerDDJSX2.groups.channelGroups[group];
+    const i = PioneerDDJSX2.groups.hotcueIndex[control];
 
     if (i === undefined || value === 2) {
         return;
     }
 
-    var color = 0;
+    let color = 0;
     if (value === 1) {
         // Map Mixxx Hotcue color to Pioneer MIDI Color
         color = PioneerDDJSX2.padColors.getValueForNearestColor(engine.getValue(group, `hotcue_${  i  }_color`));
@@ -887,7 +927,7 @@ PioneerDDJSX2.PlayLeds = function(value, group, _control) {
 // Updates VU Meter LEDs
 PioneerDDJSX2.VuMeter = function(value, group, _control) {
     const level = value * 0x7F;
-    var channel = 0xB0 + PioneerDDJSX2.groups.channelGroups[group];
+    const channel = 0xB0 + PioneerDDJSX2.groups.channelGroups[group];
     midi.sendShortMsg(channel, 0x02, level);
 };
 
@@ -897,12 +937,21 @@ PioneerDDJSX2.SyncLights = function(value, group, _control) {
     midi.sendShortMsg(0x90 + channel, 0x58, value ? 0x7F : 0x00);
 };
 
+// Updates the quantize indicator on the ADJUST button (0x79).
+// Driven by a connection to the quantize control. The "on" state is also kept alive by doTimer,
+// while the "off" state is only ever set here on change, so the periodic timer never fights
+// with the ADJUST button's own pressed-state LED (grid adjust).
+PioneerDDJSX2.QuantizeLeds = function(value, group, _control) {
+    const channel = PioneerDDJSX2.groups.channelGroups[group];
+    midi.sendShortMsg(0x90 + channel, 0x79, value ? 0x7F : 0x00);
+};
+
 // Clears all LEDs on a specific deck (used on Eject)
 PioneerDDJSX2.UnloadLights = function(_value, group, _control) {
     const channel = PioneerDDJSX2.groups.channelGroups[group];
 
     // Clear all pads LEDs
-    for (var k = 0; k < 0x30; k++) {
+    for (let k = 0; k < 0x30; k++) {
         midi.sendShortMsg(0x97 + channel, k, 0x00);
     }
     for (let k = 0x40; k < 0x70; k++) {
@@ -958,7 +1007,7 @@ PioneerDDJSX2.LoopLights = function(_value, group, _control) {
 
     // For the loop anchor of each channels
     // Reloop Exit Button
-    var isAnchor = engine.getValue(group, "loop_anchor");
+    const isAnchor = engine.getValue(group, "loop_anchor");
     midi.sendShortMsg(0x90 + channel, 0x4D, isAnchor ? 0x7F : 0x00);
 };
 
@@ -981,8 +1030,16 @@ PioneerDDJSX2.PitchAdjust = function(value, group, _control) {
 
 // FX Status LEDs
 PioneerDDJSX2.SetFXLed = function(note) {
+    // Shift-variant notes for the FX1/FX2 ASSIGN buttons (status 0x96). The
+    // firmware shows these notes' LED state while the physical SHIFT button is held.
+    const shiftNotes = { 0x4C: 0x70, 0x4D: 0x71, 0x4E: 0x72, 0x4F: 0x73, 0x50: 0x54, 0x51: 0x55, 0x52: 0x56, 0x53: 0x57 };
     return function(value, _group, _control) {
-        midi.sendShortMsg(0x96, note, value ? 0x7F : 0x00);
+        const color = value ? 0x7F : 0x00;
+        midi.sendShortMsg(0x96, note, color);
+        const shiftNote = shiftNotes[note];
+        if (shiftNote !== undefined) {
+            midi.sendShortMsg(0x96, shiftNote, color);
+        }
     };
 };
 PioneerDDJSX2.FX1CH1 = PioneerDDJSX2.SetFXLed(0x4C);
@@ -1013,19 +1070,35 @@ PioneerDDJSX2.RateLights = function(_value, group, _control) {
 
 // Updates FX Unit On/Off LEDs
 PioneerDDJSX2.FXLeds = function() {
-    for (var i = 0; i < 2; i++) {
-        for (var j = 0; j < 3; j++) {
-            midi.sendShortMsg(0x94 + i, 0x47 + j, engine.getValue(`[EffectRack1_EffectUnit${  i + 1  }_Effect${  j + 1  }]`, "enabled") ? 0x7F : 0x00);
+    for (let i = 0; i < 2; i++) {
+        const editing = PioneerDDJSX2.currentEffect[i] !== 3;
+        for (let j = 0; j < 3; j++) {
+            // In edit mode, the edited effect's ON button is blinked by doTimer.
+            if (editing && j === PioneerDDJSX2.currentEffect[i]) {
+                continue;
+            }
+            const color = engine.getValue(`[EffectRack1_EffectUnit${  i + 1  }_Effect${  j + 1  }]`, "enabled") ? 0x7F : 0x00;
+            // Send to both the normal and the shift notes: the firmware shows the
+            // shift note state while the physical SHIFT button is held
+            midi.sendShortMsg(0x94 + i, 0x47 + j, color);
+            midi.sendShortMsg(0x94 + i, 0x63 + j, color);
         }
-        midi.sendShortMsg(0x94 + i, 0x4a, engine.getValue(`[EffectRack1_EffectUnit${  i + 1  }]`, "mix_mode") ? 0x7F : 0x00);
+        // In edit mode, the TAP button is blinked by doTimer.
+        if (!editing) {
+            const color = engine.getValue(`[EffectRack1_EffectUnit${  i + 1  }]`, "mix_mode") ? 0x7F : 0x00;
+            // Send to both the normal and the shift notes: the firmware shows the
+            // shift note state while the physical SHIFT button is held
+            midi.sendShortMsg(0x94 + i, 0x4a, color);
+            midi.sendShortMsg(0x94 + i, 0x66, color);
+        }
     }
 };
 
 // Feedback for Roll Pads (Unused)
 PioneerDDJSX2.RollPerformancePadLed = function(value, group, control) {
-    var channel = PioneerDDJSX2.groups.channelGroups[group];
-    var padIndex = 0;
-    for (var i = 0; i < 8; i++) {
+    const channel = PioneerDDJSX2.groups.channelGroups[group];
+    let padIndex = 0;
+    for (let i = 0; i < 8; i++) {
         if (control === `beatloop_${  PioneerDDJSX2.settings.loopIntervals[i + 2]  }_enabled`) {
             break;
         }
@@ -1040,112 +1113,102 @@ PioneerDDJSX2.RollPerformancePadLed = function(value, group, control) {
 // 7. JOGWHEEL & SCRATCHING
 // =============================================================================
 
-// Calculates the delta movement of the jogwheel
-PioneerDDJSX2.getJogWheelDelta = function(value) {
+// Util funciton, calculates the delta movement of the jogwheel
+PioneerDDJSX2.GetJogWheelDelta = function(value) {
     return value - 0x40;
 };
 
 // Enables/Disables scratching engine for a specific deck
-PioneerDDJSX2.toggleScratch = function(channel, isEnabled) {
-    var deck = channel + 1;
+PioneerDDJSX2.ToggleScratch = function(channel, isEnabled) {
+    const deck = channel + 1;
     PioneerDDJSX2.channels[channel].disableScratchTimer = 0;
     if (isEnabled) {
+        // engine.setValue(`[Channel${  deck  }]`, "scratch_position_enable", 1);
         engine.scratchEnable(deck, PioneerDDJSX2.settings.jogResolution, PioneerDDJSX2.settings.vinylSpeed, PioneerDDJSX2.settings.alpha, PioneerDDJSX2.settings.beta);
     } else {
         engine.scratchDisable(deck);
     }
 };
 
+// Touched the Jog Platter (top surface) when vinyl mode is active (Default)
+PioneerDDJSX2.JogScratchTouch = function(channel, _control, value) {
+    const deck = channel + 1;
+
+    // if (value !== 0 && this.vinylMode) {
+    if (value !== 0) {
+        engine.scratchEnable(deck, PioneerDDJSX2.settings.jogResolution, PioneerDDJSX2.settings.vinylSpeed, PioneerDDJSX2.settings.alpha, PioneerDDJSX2.settings.beta);
+    } else {
+        engine.scratchDisable(deck);
+    }
+};
+
+// Turned the Jog Platter (top surface) - Scratching or Grid Adjust when vinyl mode is active (Default)
+PioneerDDJSX2.JogScratchTurn = function(channel, _control, value, _status, _group) {
+    const deck = channel + 1;
+    // Wheel center at 64; <64 rew >64 fwd
+    const newVal = value - 64;
+
+    // We can scratch, or is we hold the GRID ADJUST button we can turn the jog to adjust the platter
+    if (engine.isScratching(deck) && !PioneerDDJSX2.decks[channel].gridSlide && !PioneerDDJSX2.decks[channel].gridAdjust) {
+        engine.scratchTick(deck, newVal);
+    } else if (PioneerDDJSX2.decks[channel].gridSlide) {
+        engine.setValue(`[Channel${  deck  }]`, (value < 64) ? "beats_translate_earlier" : "beats_translate_later", 1);
+    } else if (PioneerDDJSX2.decks[channel].gridAdjust) {
+        engine.setValue(`[Channel${  deck  }]`, (value < 64) ? "beats_adjust_faster" : "beats_adjust_slower", 1);
+    } else {
+        // Else pitchBend
+        engine.setValue(`[Channel${  deck  }]`, "jog", newVal * 0.8);
+    }
+};
+
+// Outer Jog Ring Touch (Seeking when Vinyl mode is off)
+PioneerDDJSX2.JogSeekTouch = function(channel, _control, value) {
+    if (!engine.getValue(`[Channel${  channel + 1  }]`, "play")) {
+        PioneerDDJSX2.ToggleScratch(channel, value === 0x7F);
+    }
+};
+
+// Outer Jog Ring Turn (Seeking or Nudging, when Vinyl mode is off)
+PioneerDDJSX2.JogSeekTurn = function(channel, _control, value) {
+    const deck = channel + 1;
+    if (engine.isScratching(deck)) {
+        engine.scratchTick(deck, PioneerDDJSX2.GetJogWheelDelta(value));
+    } else {
+        PioneerDDJSX2.PitchBend(channel, PioneerDDJSX2.GetJogWheelDelta(value));
+    }
+};
+
+// Seek through track (Shift + Side of the Jog Turn)
+PioneerDDJSX2.JogSeek = function(channel, _control, value) {
+    engine.setValue(`[Channel${  channel + 1  }]`, "beatjump", PioneerDDJSX2.GetJogWheelDelta(value) / 16);
+};
+
+
 // Handles pitch bending (nudging) via the outer jog ring
-PioneerDDJSX2.pitchBend = function(channel, movement) {
-    var deck = channel + 1;
+// When turning the side of the platter
+PioneerDDJSX2.PitchBend = function(channel, movement) {
+    const deck = channel + 1;
     movement = movement / 5;
     movement = movement > 3 ? 3 : movement;
     movement = movement < -3 ? -3 : movement;
     engine.setValue(`[Channel${  deck  }]`, "jog", movement);
 };
-
-// Safety timer: Disables scratch if touch is lost
-PioneerDDJSX2.scheduleDisableScratch = function(channel) {
-    PioneerDDJSX2.channels[channel].disableScratchTimer = engine.beginTimer(PioneerDDJSX2.settings.safeScratchTimeout, function() {
-        PioneerDDJSX2.toggleScratch(channel, false);
-    }, true);
-};
-
-PioneerDDJSX2.unscheduleDisableScratch = function(channel) {
-    if (PioneerDDJSX2.channels[channel].disableScratchTimer) {
-        engine.stopTimer(PioneerDDJSX2.channels[channel].disableScratchTimer);
-    }
-};
-
-PioneerDDJSX2.postponeDisableScratch = function(channel) {
-    PioneerDDJSX2.unscheduleDisableScratch(channel);
-    PioneerDDJSX2.scheduleDisableScratch(channel);
-};
-
-// Touched the Jog Platter (top surface)
-PioneerDDJSX2.jogScratchTouch = function(channel, _control, value) {
-    if (value === 0x7F && PioneerDDJSX2.vinylOn[channel]) {
-        PioneerDDJSX2.unscheduleDisableScratch(channel);
-        PioneerDDJSX2.toggleScratch(channel, true);
-    } else {
-        PioneerDDJSX2.scheduleDisableScratch(channel);
-    }
-};
-
-// Turned the Jog Platter (top surface) - Scratching or Grid Adjust
-PioneerDDJSX2.jogScratchTurn = function(channel, _control, value) {
-    const deck = channel + 1;
-    if (engine.isScratching(deck) && !PioneerDDJSX2.gridSlide[channel] && !PioneerDDJSX2.gridAdjust[channel]) {
-        engine.scratchTick(deck, PioneerDDJSX2.getJogWheelDelta(value));
-    } else {
-        if (PioneerDDJSX2.gridSlide[channel]) {
-            engine.setValue(`[Channel${  deck  }]`, (value < 64) ? "beats_translate_earlier" : "beats_translate_later", 1);
-        }
-        if (PioneerDDJSX2.gridAdjust[channel]) {
-            engine.setValue(`[Channel${  deck  }]`, (value < 64) ? "beats_adjust_faster" : "beats_adjust_slower", 1);
-        }
-    }
-};
-
-// Outer Jog Ring Touch (Seeking)
-PioneerDDJSX2.jogSeekTouch = function(channel, _control, value) {
-    if (!engine.getValue(`[Channel${  channel + 1  }]`, "play")) {
-        PioneerDDJSX2.toggleScratch(channel, value === 0x7F);
-    }
-};
-
-// Outer Jog Ring Turn (Seeking or Nudging)
-PioneerDDJSX2.jogSeekTurn = function(channel, _control, value) {
+PioneerDDJSX2.JogPitchBend = function(channel, _control, value) {
     const deck = channel + 1;
     if (engine.isScratching(deck)) {
-        engine.scratchTick(deck, PioneerDDJSX2.getJogWheelDelta(value));
-    } else {
-        PioneerDDJSX2.pitchBend(channel, PioneerDDJSX2.getJogWheelDelta(value));
-    }
-};
-
-// Seek through track (Shift + Jog Turn)
-PioneerDDJSX2.jogSeek = function(channel, _control, value) {
-    engine.setValue(`[Channel${  channel + 1  }]`, "beatjump", PioneerDDJSX2.getJogWheelDelta(value) / 16);
-};
-
-PioneerDDJSX2.jogPitchBend = function(channel, _control, value) {
-    const deck = channel + 1;
-    if (engine.isScratching(deck)) {
-        engine.scratchTick(deck, PioneerDDJSX2.getJogWheelDelta(value));
-        PioneerDDJSX2.postponeDisableScratch(channel);
+        engine.scratchTick(deck, PioneerDDJSX2.GetJogWheelDelta(value));
     } else {
         if (engine.getValue(`[Channel${  deck  }]`, "play")) {
-            PioneerDDJSX2.pitchBend(channel, PioneerDDJSX2.getJogWheelDelta(value));
+            PioneerDDJSX2.PitchBend(channel, PioneerDDJSX2.GetJogWheelDelta(value));
         }
     }
 };
+
 
 // Toggle Vinyl Mode (Shift + Slip)
 PioneerDDJSX2.ToggleVinyl = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.vinylOn[channel] = !PioneerDDJSX2.vinylOn[channel];
+        PioneerDDJSX2.decks[channel].vinylOn = !PioneerDDJSX2.decks[channel].vinylOn;
     }
 };
 
@@ -1157,11 +1220,12 @@ PioneerDDJSX2.ToggleVinyl = function(channel, _control, value, _status, _group) 
 // Handles Logic for SoftStart/Braking if Shift is pressed/configured
 PioneerDDJSX2.Play = function(_channel, control, value, _status, group) {
     const deck = script.deckFromGroup(group);
-    var isPlaying = engine.getValue(group, "play");
-    var lastHotcue = engine.getValue(group, "hotcue_focus");
-    if (lastHotcue !== 0) {
-        var isLastHotcuePlaying = (lastHotcue !== -1) ? engine.getValue(group, `hotcue_${  lastHotcue  }_status`) : 0;
-    };
+    const isPlaying = engine.getValue(group, "play");
+    const lastHotcue = engine.getValue(group, "hotcue_focus");
+    let isLastHotcuePlaying = 0;
+    if (lastHotcue !== 0 && lastHotcue !== -1) {
+        isLastHotcuePlaying = engine.getValue(group, `hotcue_${  lastHotcue  }_status`);
+    }
 
     if (value === 0x7F) {
         if (((control === 71 && PioneerDDJSX2.settings.UseShiftToBreak === false) || (control !== 71 && PioneerDDJSX2.settings.UseShiftToBreak === true)) && isLastHotcuePlaying !== 2) {
@@ -1209,11 +1273,9 @@ PioneerDDJSX2.DeckToggle = function(channel, _control, value, _status, _group) {
 
 PioneerDDJSX2.NeedleSearch = function(_channel, control, value, _status, group) {
     // For isShifted, 3 = Not Shifting ; 28 = Shifting
-    var isShifted = control;
-    var isPlaying = engine.getValue(group, "play");
-
-    // var actualPlayPosition = 1/value;
-    var actualPlayPosition = value / 0x7F;
+    const isShifted = control;
+    const isPlaying = engine.getValue(group, "play");
+    const actualPlayPosition = value / 0x7F;
 
     // Check if it is Shifted and apply the NeedleSearchBehaviour setting if the song is playing
     if (isShifted === 3 && isPlaying) {
@@ -1287,7 +1349,7 @@ PioneerDDJSX2.InputSelect = function(channel, _control, value, _status, _group) 
 PioneerDDJSX2.LoopIn = function(channel, _control, value, _status, _group) {
     engine.setValue(`[Channel${  channel + 1  }]`, "loop_in", value ? 1 : 0);
     if (value === 0x7F) {
-        PioneerDDJSX2.closestBeatToLoopIn[channel] = engine.getValue(`[Channel${  channel + 1  }]`, "beat_closest");
+        PioneerDDJSX2.decks[channel].closestBeatToLoopIn = engine.getValue(`[Channel${  channel + 1  }]`, "beat_closest");
     }
 };
 
@@ -1296,14 +1358,14 @@ PioneerDDJSX2.LoopIn = function(channel, _control, value, _status, _group) {
 // Needs ideas
 PioneerDDJSX2.FourBeat = function(channel, _control, value, _status, group) {
     if (value === 0x7F) {
-        var loop_enable = engine.getValue(channel, "loop_enabled");
+        const loopEnabled = engine.getValue(group, "loop_enabled");
 
-        engine.setValue(group, "loop_start_position", PioneerDDJSX2.closestBeatToLoopIn[channel]);
-        engine.setValue(group, "loop_end_position", PioneerDDJSX2.closestBeatToLoopIn[channel] + engine.getValue(group, "track_samplerate") * (480 / engine.getValue(group, "file_bpm")));
+        engine.setValue(group, "loop_start_position", PioneerDDJSX2.decks[channel].closestBeatToLoopIn);
+        engine.setValue(group, "loop_end_position", PioneerDDJSX2.decks[channel].closestBeatToLoopIn + engine.getValue(group, "track_samplerate") * (480 / engine.getValue(group, "file_bpm")));
 
         // If loop is not enabled, we enable it
-        if (!loop_enable) {
-            engine.setValue(channel, "reloop_toggle", 1);
+        if (!loopEnabled) {
+            engine.setValue(group, "reloop_toggle", 1);
         }
     }
 };
@@ -1313,7 +1375,6 @@ PioneerDDJSX2.FourBeat = function(channel, _control, value, _status, group) {
 PioneerDDJSX2.ReloopExit = function(_channel, _control, value, _status, group) {
     if (value === 0x7F) {
         script.toggleControl(group, "loop_anchor");
-        var isAnchor = engine.getValue(group, "loop_anchor");
     }
 };
 
@@ -1330,7 +1391,7 @@ PioneerDDJSX2.SlipMode = function(channel, control, _value, _status, _group) {
 // Clearing on release means each new shift press starts a fresh gesture —
 // the knob position at the moment shift is pressed becomes the new anchor.
 PioneerDDJSX2.Shift = function(channel, _control, value, _status, _group) {
-    PioneerDDJSX2.shiftState[channel] = value;
+    PioneerDDJSX2.decks[channel].shiftState = value;
     if (value === 0) {
         const knobTypes = ["eqHigh", "eqMid", "eqLow", "filter"];
         for (let i = 0; i < 4; i++) {
@@ -1346,19 +1407,19 @@ PioneerDDJSX2.Shift = function(channel, _control, value, _status, _group) {
 // Reverse Button (Toggle)
 PioneerDDJSX2.Reverse = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.reverse[channel] = !PioneerDDJSX2.reverse[channel];
-        engine.setValue(`[Channel${  channel + 1  }]`, "reverse", PioneerDDJSX2.reverse[channel]);
+        PioneerDDJSX2.decks[channel].reverse = !PioneerDDJSX2.decks[channel].reverse;
+        engine.setValue(`[Channel${  channel + 1  }]`, "reverse", PioneerDDJSX2.decks[channel].reverse);
     }
 };
 
 // Reverse Button (Hold - Censor)
 PioneerDDJSX2.ReverseHold = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.reverse[channel] = 1;
-        engine.setValue(`[Channel${  channel + 1  }]`, "reverse", PioneerDDJSX2.reverse[channel]);
+        PioneerDDJSX2.decks[channel].reverse = 1;
+        engine.setValue(`[Channel${  channel + 1  }]`, "reverse", PioneerDDJSX2.decks[channel].reverse);
     } else {
-        PioneerDDJSX2.reverse[channel] = 0;
-        engine.setValue(`[Channel${  channel + 1  }]`, "reverse", PioneerDDJSX2.reverse[channel]);
+        PioneerDDJSX2.decks[channel].reverse = 0;
+        engine.setValue(`[Channel${  channel + 1  }]`, "reverse", PioneerDDJSX2.decks[channel].reverse);
     }
 };
 
@@ -1368,7 +1429,11 @@ PioneerDDJSX2.AutoLoop = function(channel, _control, value, _status, _group) {
         if (engine.getValue(`[Channel${  channel + 1  }]`, "loop_enabled")) {
             engine.setValue(`[Channel${  channel + 1  }]`, "reloop_toggle", 1);
         } else {
-            engine.setValue(`[Channel${  channel + 1  }]`, "beatloop_activate", 1);
+            if (engine.getValue(`[Channel${  channel + 1  }]`, "slip_enabled")) {
+                engine.setValue(`[Channel${  channel + 1  }]`, "beatlooproll_activate", 1);
+            } else {
+                engine.setValue(`[Channel${  channel + 1  }]`, "beatloop_activate", 1);
+            }
         }
     }
 };
@@ -1380,15 +1445,15 @@ PioneerDDJSX2.AutoLoop = function(channel, _control, value, _status, _group) {
 // Tempo/Rate Slider (14-bit)
 PioneerDDJSX2.RateSlider = function(channel, control, value, _status, _group) {
     const deckGroup = `[Channel${  channel + 1  }]`;
-    var storage = PioneerDDJSX2.midi14bit.tempo;
+    const storage = PioneerDDJSX2.midi14bit.tempo;
     if (control === 0x00) {
         storage[channel] = value;
         return;
     }
     if (control === 0x20) {
-        var msb = storage[channel];
-        var value14bit = (msb << 7) | value;
-        var rate;
+        const msb = storage[channel];
+        const value14bit = (msb << 7) | value;
+        let rate;
         // Calculate centered rate (-1 to 1)
         if (value14bit < 8192) {
             rate = (value14bit - 8192) / 8192;
@@ -1397,14 +1462,14 @@ PioneerDDJSX2.RateSlider = function(channel, control, value, _status, _group) {
         }
 
         rate = -rate;
-        var fileBPM = engine.getValue(deckGroup, "file_bpm");
-        var tempoRange = engine.getValue(deckGroup, "rateRange");
+        const fileBPM = engine.getValue(deckGroup, "file_bpm");
+        const tempoRange = engine.getValue(deckGroup, "rateRange");
 
         // BPM Quantization logic for smoother sliders
         if (fileBPM > 0 && tempoRange > 0) {
-            var bpmChange = rate * tempoRange * fileBPM;
-            var quantizedBpmChange = Math.round(bpmChange * 10) / 10;
-            var quantizedRate = quantizedBpmChange / (tempoRange * fileBPM);
+            const bpmChange = rate * tempoRange * fileBPM;
+            const quantizedBpmChange = Math.round(bpmChange * 10) / 10;
+            const quantizedRate = quantizedBpmChange / (tempoRange * fileBPM);
             engine.setValue(deckGroup, "rate", quantizedRate);
         } else {
             engine.setValue(deckGroup, "rate", rate);
@@ -1415,25 +1480,25 @@ PioneerDDJSX2.RateSlider = function(channel, control, value, _status, _group) {
 // Channel Volume Faders (14-bit)
 PioneerDDJSX2.VolumeSlider = function(channel, control, value, _status, _group) {
     const deckGroup = `[Channel${  channel + 1  }]`;
-    var storage = PioneerDDJSX2.midi14bit.volume;
+    const storage = PioneerDDJSX2.midi14bit.volume;
     if (control === 0x13) {
         storage[channel] = value;
         engine.setParameter(deckGroup, "volume", value / 127);
     } else if (control === 0x33) {
-        var value14bit = (storage[channel] << 7) | value;
+        const value14bit = (storage[channel] << 7) | value;
         engine.setParameter(deckGroup, "volume", value14bit / 16383.0);
     }
 };
 
 // EQ Knobs (14-bit)
 PioneerDDJSX2.EQHigh = function(channel, control, value) {
-    PioneerDDJSX2.handle14bitEQ(channel, control, value, PioneerDDJSX2.midi14bit.eqHigh, 0x07, 0x27, "parameter3");
+    PioneerDDJSX2.Handle14bitEQ(channel, control, value, PioneerDDJSX2.midi14bit.eqHigh, 0x07, 0x27, "parameter3");
 };
 PioneerDDJSX2.EQMid = function(channel, control, value) {
-    PioneerDDJSX2.handle14bitEQ(channel, control, value, PioneerDDJSX2.midi14bit.eqMid, 0x0B, 0x2B, "parameter2");
+    PioneerDDJSX2.Handle14bitEQ(channel, control, value, PioneerDDJSX2.midi14bit.eqMid, 0x0B, 0x2B, "parameter2");
 };
 PioneerDDJSX2.EQLow = function(channel, control, value) {
-    PioneerDDJSX2.handle14bitEQ(channel, control, value, PioneerDDJSX2.midi14bit.eqLow, 0x0F, 0x2F, "parameter1");
+    PioneerDDJSX2.Handle14bitEQ(channel, control, value, PioneerDDJSX2.midi14bit.eqLow, 0x0F, 0x2F, "parameter1");
 };
 
 // The SX2 sends two MIDI messages per knob tick: MSB first, then LSB.
@@ -1447,7 +1512,7 @@ PioneerDDJSX2.EQMSBRange = 64.0;
 PioneerDDJSX2.EQ14BitMid = 8192;
 PioneerDDJSX2.EQ14BitRange = 8192.0;
 
-PioneerDDJSX2.handle14bitEQ = function(channel, control, value, storage, msbCC, lsbCC, param) {
+PioneerDDJSX2.Handle14bitEQ = function(channel, control, value, storage, msbCC, lsbCC, param) {
     const group = `[EqualizerRack1_[Channel${ channel + 1 }]_Effect1]`;
     const knobTypeMap = {
         "parameter3": "eqHigh",
@@ -1455,7 +1520,7 @@ PioneerDDJSX2.handle14bitEQ = function(channel, control, value, storage, msbCC, 
         "parameter1": "eqLow",
     };
 
-    var knobType = knobTypeMap[param];
+    const knobType = knobTypeMap[param];
 
     if (control === msbCC) {
         storage[channel] = value;
@@ -1465,7 +1530,7 @@ PioneerDDJSX2.handle14bitEQ = function(channel, control, value, storage, msbCC, 
     } else if (control === lsbCC) {
         const value14bit = (storage[channel] << 7) | value;
         const paramValue = ((value14bit - PioneerDDJSX2.EQ14BitMid) / PioneerDDJSX2.EQ14BitRange + 1) / 2;
-        if (PioneerDDJSX2.handleEQKill(channel, knobType, param, paramValue)) {
+        if (PioneerDDJSX2.HandleEQKill(channel, knobType, param, paramValue)) {
             return;
         }
         engine.setParameter(group, param, paramValue);
@@ -1493,7 +1558,7 @@ PioneerDDJSX2.Filter = function(_channel, control, value, _status, _group) {
         const offset = control - PioneerDDJSX2.FilterLSBBaseCC;
         const value14bit = (storage[offset] << 7) | value;
         const paramValue = ((value14bit - PioneerDDJSX2.EQ14BitMid) / PioneerDDJSX2.EQ14BitRange + 1) / 2;
-        PioneerDDJSX2.handleFilterKill(offset, paramValue);
+        PioneerDDJSX2.HandleFilterKill(offset, paramValue);
         engine.setParameter(`[QuickEffectRack1_[Channel${ offset + 1 }]]`, "super1", paramValue);
     }
 };
@@ -1501,9 +1566,9 @@ PioneerDDJSX2.Filter = function(_channel, control, value, _status, _group) {
 // Trim/Pregain Knobs (14-bit)
 // Includes special curve mapping because SX2 hardware trim knobs are logarithmic/weird.
 PioneerDDJSX2.Pregain = function(channel, control, value) {
-    var group = `[Channel${  channel + 1  }]`;
-    var cache = PioneerDDJSX2.midi14bit.pregain;
-    var value14bit;
+    const group = `[Channel${  channel + 1  }]`;
+    const cache = PioneerDDJSX2.midi14bit.pregain;
+    let value14bit;
 
     // 1. DUAL-UPDATE LOGIC (Linear and single-curved approaches didn"t work with these knobs)
     if (control === 0x04) {
@@ -1518,14 +1583,14 @@ PioneerDDJSX2.Pregain = function(channel, control, value) {
     // 2. ASYMMETRIC MAPPING
     // Center: 8192 (Standard MIDI center)
     // Max: 12550 (Calibrated to hardware log)
-    var centerVal = 8192.0;
-    var maxVal = 12550.0;
-    var gainValue;
+    const centerVal = 8192.0;
+    const maxVal = 12550.0;
+    let gainValue;
 
     if (value14bit <= centerVal) {
         // ZONE A: 0 to Center (12 o"clock)
         // Map MIDI (0 -> 8192) to Gain (0.0 -> 1.0)
-        var norm = value14bit / centerVal;
+        const norm = value14bit / centerVal;
 
         // x^3 suppresses the value in the early stages.
         // 9 o"clock physical read significantly lower in software.
@@ -1566,7 +1631,7 @@ PioneerDDJSX2.Pregain = function(channel, control, value) {
 PioneerDDJSX2.EQParamCenter = 0.5;
 
 // Clears gesture tracking state between shift sessions.
-PioneerDDJSX2.clearKillGesture = function(state) {
+PioneerDDJSX2.ClearKillGesture = function(state) {
     state.anchor = null;
     state.lastToggleDir = null;
 };
@@ -1576,7 +1641,7 @@ PioneerDDJSX2.clearKillGesture = function(state) {
 // a small threshold before muting triggers. Once muted, you can keep turning
 // the same direction without re-triggering. Turn back past the threshold to unmute.
 // This makes "mute → keep turning → reverse to unmute" work smoothly.
-PioneerDDJSX2.killShouldToggle = function(state, newParamValue) {
+PioneerDDJSX2.KillShouldToggle = function(state, newParamValue) {
     if (state.anchor === null) {
         state.anchor = newParamValue;
         return false;
@@ -1614,13 +1679,13 @@ PioneerDDJSX2.killShouldToggle = function(state, newParamValue) {
 // When kill is active, the EQ kill button in the Mixxx UI is pressed, which
 // silences that frequency band. On restore, the button is released and the
 // current knob position is applied immediately.
-PioneerDDJSX2.handleEQKill = function(channel, knobType, paramName, newParamValue) {
+PioneerDDJSX2.HandleEQKill = function(channel, knobType, paramName, newParamValue) {
     const state = PioneerDDJSX2.killState[channel][knobType];
-    const isShifted = PioneerDDJSX2.anyShiftHeld();
+    const isShifted = PioneerDDJSX2.AnyShiftHeld();
     const group = `[EqualizerRack1_[Channel${ channel + 1 }]_Effect1]`;
 
     if (isShifted) {
-        if (PioneerDDJSX2.killShouldToggle(state, newParamValue)) {
+        if (PioneerDDJSX2.KillShouldToggle(state, newParamValue)) {
             state.killed = !state.killed;
             engine.setValue(group, `button_${ paramName }`, state.killed ? 1 : 0);
             if (!state.killed) {
@@ -1631,7 +1696,7 @@ PioneerDDJSX2.handleEQKill = function(channel, knobType, paramName, newParamValu
     }
 
     // Shift not held: clear gesture memory and check position-based restore.
-    PioneerDDJSX2.clearKillGesture(state);
+    PioneerDDJSX2.ClearKillGesture(state);
 
     if (state.killed) {
         const atCenter = Math.abs(newParamValue - PioneerDDJSX2.EQParamCenter) < PioneerDDJSX2.KillTolerance;
@@ -1659,20 +1724,20 @@ PioneerDDJSX2.handleEQKill = function(channel, knobType, paramName, newParamValu
 //
 // Shift held + knob moved KillThreshold >> toggles filter enabled/disabled.
 // Knob returned to center (0.5) without shift >> re-enables filter.
-PioneerDDJSX2.handleFilterKill = function(channel, newParamValue) {
+PioneerDDJSX2.HandleFilterKill = function(channel, newParamValue) {
     const state = PioneerDDJSX2.killState[channel].filter;
-    const isShifted = PioneerDDJSX2.anyShiftHeld();
+    const isShifted = PioneerDDJSX2.AnyShiftHeld();
     const group = `[QuickEffectRack1_[Channel${ channel + 1 }]]`;
 
     if (isShifted) {
-        if (PioneerDDJSX2.killShouldToggle(state, newParamValue)) {
+        if (PioneerDDJSX2.KillShouldToggle(state, newParamValue)) {
             state.killed = !state.killed;
             engine.setValue(group, "enabled", state.killed ? 0 : 1);
         }
         return false;
     }
 
-    PioneerDDJSX2.clearKillGesture(state);
+    PioneerDDJSX2.ClearKillGesture(state);
 
     if (state.killed) {
         const atCenter = Math.abs(newParamValue - PioneerDDJSX2.EQParamCenter) < PioneerDDJSX2.KillTolerance;
@@ -1689,23 +1754,101 @@ PioneerDDJSX2.handleFilterKill = function(channel, newParamValue) {
 // 9. FX SECTION
 // =============================================================================
 
-// Handle Beats Knob (Turning) - Adjusts Wet/Dry Mix
-PioneerDDJSX2.EffectJog = function(value, _group, control) {
+// BEATS knob (rotation): adjusts the Wet/Dry mix.
+PioneerDDJSX2.BeatsKnob = function(value, _group, control) {
+    const unit = value - 3; // 1 = FX1, 2 = FX2
     if (control > 63) {
-        engine.setValue(`[EffectRack1_EffectUnit${  value - 3  }]`, "mix", engine.getValue(`[EffectRack1_EffectUnit${  value - 3  }]`, "mix") - 0.0625 * (128 - control));
+        engine.setValue(`[EffectRack1_EffectUnit${  unit  }]`, "mix", engine.getValue(`[EffectRack1_EffectUnit${  unit  }]`, "mix") - 0.0625 * (128 - control));
     } else {
-        engine.setValue(`[EffectRack1_EffectUnit${  value - 3  }]`, "mix", engine.getValue(`[EffectRack1_EffectUnit${  value - 3  }]`, "mix") + 0.0625 * (control));
+        engine.setValue(`[EffectRack1_EffectUnit${  unit  }]`, "mix", engine.getValue(`[EffectRack1_EffectUnit${  unit  }]`, "mix") + 0.0625 * (control));
     }
 };
 
-// Beats Button Press (Cycles selected effect focus)
-PioneerDDJSX2.BeatsPressFX = function(channel, _control, value, _status, _group) {
-    if (value === 0x7F) {
-        PioneerDDJSX2.currentEffect[channel - 4]++;
-        if (PioneerDDJSX2.currentEffect[channel - 4] > 3) {
-            PioneerDDJSX2.currentEffect[channel - 4] = 0;
+// SHIFT + BEATS knob (rotation): cycle the effect loaded in the slot currently
+// being edited (CW = next, CCW = previous in that slot's effect list).
+// Only active in edit mode; in normal mode no slot is selected, so it does nothing.
+PioneerDDJSX2.ShiftBeatsKnob = function(value, _group, control) {
+    const rack = value - 4; // 0 = FX1, 1 = FX2
+    if (PioneerDDJSX2.currentEffect[rack] === 3) {
+        return; // Normal mode: no slot is being edited.
+    }
+    const unit = value - 3; // 1 = FX1, 2 = FX2
+    const effectNumer = PioneerDDJSX2.currentEffect[rack] + 1;
+    const delta = (control > 63) ? -1 : 1; // CCW = previous, CW = next
+    engine.setValue(`[EffectRack1_EffectUnit${  unit  }_Effect${  effectNumer  }]`, "effect_selector", delta);
+    // The new effect has a different parameter layout, so reset the knob
+    // parameter-set offset for this slot and refresh the FX LEDs.
+    PioneerDDJSX2.currentEffectparamset[rack * 4 + PioneerDDJSX2.currentEffect[rack]] = 0;
+    PioneerDDJSX2.SetFXEditMode(rack, PioneerDDJSX2.currentEffect[rack]);
+};
+
+// Set the FX edit mode for a rack and apply side effects: open the FX rack when
+// any rack enters edit mode, close it when none are, and refresh the FX LEDs.
+PioneerDDJSX2.SetFXEditMode = function(rack, mode) {
+    PioneerDDJSX2.currentEffect[rack] = mode;
+    const anyEditing = PioneerDDJSX2.currentEffect[0] !== 3 || PioneerDDJSX2.currentEffect[1] !== 3;
+    // curPanel holds the user's panel selection and is left untouched. The
+    // effect rack is shown when the selected panel shows it OR a rack is in
+    // edit mode, so leaving edit mode does not hide a rack the user selected.
+    const showRack = (((PioneerDDJSX2.curPanel & 2) >> 1) === 1) || anyEditing;
+    engine.setValue("[Skin]", "show_effectrack", showRack ? 1 : 0);
+    // While editing, reveal the effect parameters in BOTH racks
+    // instead of only the metaknobs, so you can see what is being changed.
+    const showParams = anyEditing ? 1 : 0;
+    engine.setValue("[EffectRack1_EffectUnit1]", "show_parameters", showParams);
+    engine.setValue("[EffectRack1_EffectUnit2]", "show_parameters", showParams);
+    PioneerDDJSX2.FXLeds();
+};
+
+// Advance the FX edit: shift to the next parameter set (3 params) of the current
+// effect, or move to the next effect once the current one is exhausted. A short
+// BEATS press calls this.
+PioneerDDJSX2.AdvanceFXParam = function(rack) {
+    const unit = rack + 1; // 1 = FX1, 2 = FX2
+    if (PioneerDDJSX2.currentEffect[rack] === 3) {
+        // Normal mode: enter edit mode on effect 1.
+        PioneerDDJSX2.currentEffectparamset[rack * 4] = 0;
+        PioneerDDJSX2.SetFXEditMode(rack, 0);
+        return;
+    }
+    const effectNumer = PioneerDDJSX2.currentEffect[rack] + 1;
+    const idEffect = rack * 4 + PioneerDDJSX2.currentEffect[rack];
+    const numParams = engine.getValue(`[EffectRack1_EffectUnit${  unit  }_Effect${  effectNumer  }]`, "num_parameters");
+    const maxSet = Math.max(1, Math.ceil(numParams / 3));
+    if (PioneerDDJSX2.currentEffectparamset[idEffect] < maxSet - 1) {
+        // Next parameter set of the current effect.
+        PioneerDDJSX2.currentEffectparamset[idEffect]++;
+        PioneerDDJSX2.SetFXEditMode(rack, PioneerDDJSX2.currentEffect[rack]);
+    } else {
+        // Current effect exhausted: move to the next effect.
+        const next = (PioneerDDJSX2.currentEffect[rack] + 1) % 4;
+        if (next !== 3) {
+            PioneerDDJSX2.currentEffectparamset[rack * 4 + next] = 0;
         }
-        PioneerDDJSX2.FXLeds();
+        PioneerDDJSX2.SetFXEditMode(rack, next);
+    }
+};
+
+// BEATS button press: a short press (released before ~1s) advances the FX edit
+// (parameter set / next effect); holding ~1s resets the rack back to normal mode.
+PioneerDDJSX2.BeatsPressFX = function(channel, _control, value, _status, _group) {
+    const rack = channel - 4; // 0 = FX1, 1 = FX2
+    if (value === 0x7F) {
+        // Press: start the long-press timer for the reset to normal mode.
+        if (PioneerDDJSX2.fxBeatsHoldTimer[rack] !== null) {
+            engine.stopTimer(PioneerDDJSX2.fxBeatsHoldTimer[rack]);
+        }
+        PioneerDDJSX2.fxBeatsHoldTimer[rack] = engine.beginTimer(1000, function() {
+            PioneerDDJSX2.fxBeatsHoldTimer[rack] = null;
+            PioneerDDJSX2.SetFXEditMode(rack, 3);
+        }, 1);
+    } else {
+        // Release: not held long enough, so it was a short press -> advance.
+        if (PioneerDDJSX2.fxBeatsHoldTimer[rack] !== null) {
+            engine.stopTimer(PioneerDDJSX2.fxBeatsHoldTimer[rack]);
+            PioneerDDJSX2.fxBeatsHoldTimer[rack] = null;
+            PioneerDDJSX2.AdvanceFXParam(rack);
+        }
     }
 };
 
@@ -1717,10 +1860,10 @@ PioneerDDJSX2.ShiftBeatsPressFX = function(channel, _control, value, _status, _g
         //  (0 = first effect settings)
         //  (1 = second effect settings)
         //  (2 = third effect settings)
-        var id_effect = ((channel === 5) ? (4) : (0)) + PioneerDDJSX2.currentEffect[channel - 4];
-        PioneerDDJSX2.currentEffectparamset[id_effect]++;
-        if (PioneerDDJSX2.currentEffectparamset[id_effect] >= (engine.getValue(`[EffectRack1_EffectUnit${  channel - 3  }_Effect${  PioneerDDJSX2.currentEffect[channel - 4] + 1  }]`, "num_parameters") / 3)) {
-            PioneerDDJSX2.currentEffectparamset[id_effect] = 0;
+        const idEffect = ((channel === 5) ? (4) : (0)) + PioneerDDJSX2.currentEffect[channel - 4];
+        PioneerDDJSX2.currentEffectparamset[idEffect]++;
+        if (PioneerDDJSX2.currentEffectparamset[idEffect] >= (engine.getValue(`[EffectRack1_EffectUnit${  channel - 3  }_Effect${  PioneerDDJSX2.currentEffect[channel - 4] + 1  }]`, "num_parameters") / 3)) {
+            PioneerDDJSX2.currentEffectparamset[idEffect] = 0;
         }
         PioneerDDJSX2.FXLeds();
     }
@@ -1746,8 +1889,8 @@ PioneerDDJSX2.EffectKnob = function(value, group, control) {
             break;
         }
     } else {
-        var effectNumer = PioneerDDJSX2.currentEffect[value-4] + 1;
-        var offsetNumer = (PioneerDDJSX2.currentEffectparamset[((value-4)*4)+PioneerDDJSX2.currentEffect[value-4]]*3);
+        const effectNumer = PioneerDDJSX2.currentEffect[value-4] + 1;
+        const offsetNumer = (PioneerDDJSX2.currentEffectparamset[((value-4)*4)+PioneerDDJSX2.currentEffect[value-4]]*3);
         switch (group) {
         case 2:
             engine.setParameter(`[EffectRack1_EffectUnit${  value - 3  }_Effect${  effectNumer  }]`, `parameter${  1 + offsetNumer}`, control/0x7F);
@@ -1780,6 +1923,32 @@ PioneerDDJSX2.EffectTap = function(channel, _control, value, _status, _group) {
     }
 };
 
+// TAP button (SHIFT + CUE): tap out the beat to adjust the deck's tempo (rate).
+// HOLD the button (long press) to reset the deck's tempo back to the original
+// BPM. 
+PioneerDDJSX2.TapBpm = function(_channel, _control, value, _status, group) {
+    const deck = script.deckFromGroup(group);
+    const state = PioneerDDJSX2.decks[deck - 1];
+    if (value === 0x7F) {
+        // Press: register the tap immediately so the tap timing stays responsive.
+        bpm.tapButton(deck);
+        // Start the long-press timer. If the button is still held when it fires, reset the tempo to the original BPM.
+        if (state.tapHoldTimer !== null) {
+            engine.stopTimer(state.tapHoldTimer);
+        }
+        state.tapHoldTimer = engine.beginTimer(1000, function() {
+            state.tapHoldTimer = null;
+            engine.setValue(`[Channel${  deck  }]`, "rate", 0);
+        }, 1);
+    } else {
+        // Release: the button was not held long enough, so it was a tap.
+        if (state.tapHoldTimer !== null) {
+            engine.stopTimer(state.tapHoldTimer);
+            state.tapHoldTimer = null;
+        }
+    }
+};
+
 // =============================================================================
 // 10. VIEW, GRID, & PANELS
 // =============================================================================
@@ -1794,8 +1963,13 @@ PioneerDDJSX2.PanelSelect = function(_channel, control, value, _status, _group) 
         if (PioneerDDJSX2.curPanel > 3) {
             PioneerDDJSX2.curPanel = 0;
         }
+        // The effect rack is shown when the selected panel shows it OR a rack
+        // is in FX edit mode, so cycling panels never hides the rack while
+        // editing. curPanel itself keeps the user's selection untouched.
+        const anyEditing = PioneerDDJSX2.currentEffect[0] !== 3 || PioneerDDJSX2.currentEffect[1] !== 3;
+        const showRack = (((PioneerDDJSX2.curPanel & 2) >> 1) === 1) || anyEditing;
         engine.setValue("[Skin]", "show_samplers", (PioneerDDJSX2.curPanel & 1));
-        engine.setValue("[Skin]", "show_effectrack", (PioneerDDJSX2.curPanel & 2) >> 1);
+        engine.setValue("[Skin]", "show_effectrack", showRack ? 1 : 0);
     }
 };
 
@@ -1804,7 +1978,7 @@ PioneerDDJSX2.ViewButton = function(_channel, _control, value, _status, _group) 
     if (value === 0x7F) {
         PioneerDDJSX2.curView++;
         if (PioneerDDJSX2.curView > 7) {
-            PioneerDDJSX2.curPanel = 0;
+            PioneerDDJSX2.curView = 0;
         }
 
         engine.setValue("[Skin]", "show_4decks", PioneerDDJSX2.curView & 1);
@@ -1813,13 +1987,13 @@ PioneerDDJSX2.ViewButton = function(_channel, _control, value, _status, _group) 
 
 // Enable Grid Slide Mode (used with Jog Wheel)
 PioneerDDJSX2.SetGridSlide = function(channel, _control, value, _status, _group) {
-    PioneerDDJSX2.gridSlide[channel] = value ? 1 : 0;
+    PioneerDDJSX2.decks[channel].gridSlide = value ? 1 : 0;
     midi.sendShortMsg(0x90 + channel, 0x0a, value ? 0x7F : 0x00);
 };
 
 // Enable Grid Adjust Mode (used with Jog Wheel)
 PioneerDDJSX2.SetGridAdjust = function(channel, _control, value, _status, _group) {
-    PioneerDDJSX2.gridAdjust[channel] = value ? 1 : 0;
+    PioneerDDJSX2.decks[channel].gridAdjust = value ? 1 : 0;
     midi.sendShortMsg(0x90 + channel, 0x79, value ? 0x7F : 0x00);
 };
 
@@ -1835,7 +2009,7 @@ PioneerDDJSX2.ClearGrid = function(channel, _control, value, _status, _group) {
 
 // Plays sampler or Loads selected track if empty
 PioneerDDJSX2.SamplerPlay = function(channel, control, value, _status, _group) {
-    const sampler = `[Sampler${  1 + (control & 7) + (PioneerDDJSX2.samplerBank[channel - 7] * 8)  }]`;
+    const sampler = `[Sampler${  1 + (control & 7) + (PioneerDDJSX2.decks[channel - 7].samplerBank * 8)  }]`;
     if (value === 0x7F) {
         if (engine.getValue(sampler, "track_loaded")) {
             engine.setParameter(sampler, "start_play", value & 1);
@@ -1847,9 +2021,9 @@ PioneerDDJSX2.SamplerPlay = function(channel, control, value, _status, _group) {
 
 // Stops sampler (Short press) or Ejects (Long press)
 PioneerDDJSX2.SamplerStop = function(channel, control, value, _status, _group) {
-    const sampler = `[Sampler${  1 + (control & 7) + (PioneerDDJSX2.samplerBank[channel - 7] * 8)  }]`;
-    var isPlaying = engine.getValue(sampler, "play");
-    var trackLoaded = engine.getValue(sampler, "track_loaded");
+    const sampler = `[Sampler${  1 + (control & 7) + (PioneerDDJSX2.decks[channel - 7].samplerBank * 8)  }]`;
+    const isPlaying = engine.getValue(sampler, "play");
+    const trackLoaded = engine.getValue(sampler, "track_loaded");
 
     if (value === 0x7F) {
         if (trackLoaded && !isPlaying) {
@@ -1867,13 +2041,13 @@ PioneerDDJSX2.SamplerLight = function(value, group, _control) {
         return;
     }
 
-    var loaded = engine.getValue(group, "track_loaded");
-    var isPlaying = engine.getValue(group, "play");
+    const loaded = engine.getValue(group, "track_loaded");
+    const isPlaying = engine.getValue(group, "play");
 
-    for (var i = 0; i < 4; i++) {
-        if ((PioneerDDJSX2.samplerBank[i] << 3) === (sampler & (~7))) {
-            var offset = (sampler & 7);
-            var color = 0;
+    for (let i = 0; i < 4; i++) {
+        if ((PioneerDDJSX2.decks[i].samplerBank << 3) === (sampler & (~7))) {
+            const offset = (sampler & 7);
+            let color;
 
             if (!loaded) {
                 color = 0;
@@ -1884,10 +2058,10 @@ PioneerDDJSX2.SamplerLight = function(value, group, _control) {
                 color = 0x7F;
             }
 
-            if (PioneerDDJSX2.padMode[i] === 3) {
+            if (PioneerDDJSX2.decks[i].padMode === 3) {
                 midi.sendShortMsg(0x97 + i, 0x30 + offset, color);
                 midi.sendShortMsg(0x97 + i, 0x38 + offset, color);
-            } else if (PioneerDDJSX2.padMode[i] === 7) {
+            } else if (PioneerDDJSX2.decks[i].padMode === 7) {
                 midi.sendShortMsg(0x97 + i, 0x70 + offset, color);
                 midi.sendShortMsg(0x97 + i, 0x78 + offset, color);
             }
@@ -1897,7 +2071,7 @@ PioneerDDJSX2.SamplerLight = function(value, group, _control) {
 
 // Set Sampler Gain (Velocity sensitive)
 PioneerDDJSX2.SetSampleGain = function(group, control, value) {
-    var where = (control & 7) + (PioneerDDJSX2.samplerBank[group - 7] * 8);
+    const where = (control & 7) + (PioneerDDJSX2.decks[group - 7].samplerBank * 8);
     PioneerDDJSX2.sampleVolume[where] = value / 0x7F;
     engine.setParameter(`[Sampler${  1 + where  }]`, "pregain", PioneerDDJSX2.samplerVolume * PioneerDDJSX2.sampleVolume[where]);
 };
@@ -1905,29 +2079,29 @@ PioneerDDJSX2.SetSampleGain = function(group, control, value) {
 // Master Sampler Volume Knob
 PioneerDDJSX2.SetSamplerVol = function(_value, _group, control) {
     PioneerDDJSX2.samplerVolume = control / 0x7F;
-    var num = engine.getValue("[App]", "num_samplers");
-    for (var i = 0; i < num; i++) {
+    const num = engine.getValue("[App]", "num_samplers");
+    for (let i = 0; i < num; i++) {
         engine.setParameter(`[Sampler${  i + 1  }]`, "pregain", PioneerDDJSX2.samplerVolume * PioneerDDJSX2.sampleVolume[i]);
     }
 };
 
 // Refreshes all sampler LEDs (used when switching banks)
 PioneerDDJSX2.RepaintSampler = function(channel) {
-    for (var i = 0; i < 8; i++) {
-        var ai = i + PioneerDDJSX2.samplerBank[channel] * 8;
-        var prefix = `[Sampler${  ai + 1  }]`;
-        var loaded = engine.getValue(prefix, "track_loaded");
-        var playing = engine.getValue(prefix, "play");
+    for (let i = 0; i < 8; i++) {
+        const ai = i + PioneerDDJSX2.decks[channel].samplerBank * 8;
+        const prefix = `[Sampler${  ai + 1  }]`;
+        const loaded = engine.getValue(prefix, "track_loaded");
+        const playing = engine.getValue(prefix, "play");
 
-        var color = 0;
+        let color = 0;
         if (loaded) {
             color = playing ? 0x40 : 0x7F;
         }
 
-        if (PioneerDDJSX2.padMode[channel] === 3) {
+        if (PioneerDDJSX2.decks[channel].padMode === 3) {
             midi.sendShortMsg(0x97 + channel, 0x30 + i, color);
             midi.sendShortMsg(0x97 + channel, 0x38 + i, color);
-        } else if (PioneerDDJSX2.padMode[channel] === 7) {
+        } else if (PioneerDDJSX2.decks[channel].padMode === 7) {
             midi.sendShortMsg(0x97 + channel, 0x70 + i, color);
             midi.sendShortMsg(0x97 + channel, 0x78 + i, color);
         }
@@ -1936,20 +2110,20 @@ PioneerDDJSX2.RepaintSampler = function(channel) {
 // Cycle Tempo Ranges
 PioneerDDJSX2.SetTempoRange = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.tempoRange[channel]++;
-        if (PioneerDDJSX2.tempoRange[channel] > 3) {
-            PioneerDDJSX2.tempoRange[channel] = 0;
+        PioneerDDJSX2.decks[channel].tempoRange++;
+        if (PioneerDDJSX2.decks[channel].tempoRange > 3) {
+            PioneerDDJSX2.decks[channel].tempoRange = 0;
         }
-        engine.setValue(`[Channel${  channel + 1  }]`, "rateRange", PioneerDDJSX2.settings.tempoRanges[PioneerDDJSX2.tempoRange[channel]]);
+        engine.setValue(`[Channel${  channel + 1  }]`, "rateRange", PioneerDDJSX2.settings.tempoRanges[PioneerDDJSX2.decks[channel].tempoRange]);
     }
 };
 
 // Previous Sampler Bank
 PioneerDDJSX2.SamplerParam1L = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.samplerBank[channel]--;
-        if (PioneerDDJSX2.samplerBank[channel] < 0) {
-            PioneerDDJSX2.samplerBank[channel] = 0;
+        PioneerDDJSX2.decks[channel].samplerBank--;
+        if (PioneerDDJSX2.decks[channel].samplerBank < 0) {
+            PioneerDDJSX2.decks[channel].samplerBank = 0;
         } else {
             PioneerDDJSX2.RepaintSampler(channel);
         }
@@ -1959,9 +2133,9 @@ PioneerDDJSX2.SamplerParam1L = function(channel, _control, value, _status, _grou
 // Next Sampler Bank
 PioneerDDJSX2.SamplerParam1R = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.samplerBank[channel]++;
-        if (PioneerDDJSX2.samplerBank[channel] > 7) {
-            PioneerDDJSX2.samplerBank[channel] = 7;
+        PioneerDDJSX2.decks[channel].samplerBank++;
+        if (PioneerDDJSX2.decks[channel].samplerBank > 7) {
+            PioneerDDJSX2.decks[channel].samplerBank = 7;
         } else {
             PioneerDDJSX2.RepaintSampler(channel);
         }
@@ -1969,47 +2143,25 @@ PioneerDDJSX2.SamplerParam1R = function(channel, _control, value, _status, _grou
     midi.sendShortMsg(0x90 + channel, 0x2F, 0x7F);
 };
 
-// Decrease Roll Size with Parameter 1
-PioneerDDJSX2.RollParam1L = function(channel, _control, value, _status, _group) {
-    if (value === 0x7F) {
-        PioneerDDJSX2.rollPrec[channel]--;
-        if (PioneerDDJSX2.rollPrec[channel] < 0) {
-            PioneerDDJSX2.rollPrec[channel] = 0;
-        }
-        midi.sendShortMsg(0x90 + channel, 0x1E, PioneerDDJSX2.settings.rollColors[PioneerDDJSX2.rollPrec[channel]]);
-    }
-};
-
-// Increase Roll Size with Parameter 1
-PioneerDDJSX2.RollParam1R = function(channel, _control, value, _status, _group) {
-    if (value === 0x7F) {
-        PioneerDDJSX2.rollPrec[channel]++;
-        if (PioneerDDJSX2.rollPrec[channel] > 4) {
-            PioneerDDJSX2.rollPrec[channel] = 4;
-        }
-        midi.sendShortMsg(0x90 + channel, 0x1E, PioneerDDJSX2.settings.rollColors[PioneerDDJSX2.rollPrec[channel]]);
-    }
-};
-
 // Decrease Slicer Precision with Parameter 1
 PioneerDDJSX2.SlicerParam1L = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.beatjumpPrec[channel]--;
-        if (PioneerDDJSX2.beatjumpPrec[channel] < 0) {
-            PioneerDDJSX2.beatjumpPrec[channel] = 0;
+        PioneerDDJSX2.decks[channel].beatjumpPrec--;
+        if (PioneerDDJSX2.decks[channel].beatjumpPrec < 0) {
+            PioneerDDJSX2.decks[channel].beatjumpPrec = 0;
         }
-        midi.sendShortMsg(0x90 + channel, 0x20, PioneerDDJSX2.settings.beatjumpColors[PioneerDDJSX2.beatjumpPrec[channel]]);
+        midi.sendShortMsg(0x90 + channel, 0x20, PioneerDDJSX2.settings.beatjumpColors[PioneerDDJSX2.decks[channel].beatjumpPrec]);
     }
 };
 
 // Increase Slicer Precision with Parameter 1
 PioneerDDJSX2.SlicerParam1R = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.beatjumpPrec[channel]++;
-        if (PioneerDDJSX2.beatjumpPrec[channel] > 8) {
-            PioneerDDJSX2.beatjumpPrec[channel] = 8;
+        PioneerDDJSX2.decks[channel].beatjumpPrec++;
+        if (PioneerDDJSX2.decks[channel].beatjumpPrec > 8) {
+            PioneerDDJSX2.decks[channel].beatjumpPrec = 8;
         }
-        midi.sendShortMsg(0x90 + channel, 0x20, PioneerDDJSX2.settings.beatjumpColors[PioneerDDJSX2.beatjumpPrec[channel]]);
+        midi.sendShortMsg(0x90 + channel, 0x20, PioneerDDJSX2.settings.beatjumpColors[PioneerDDJSX2.decks[channel].beatjumpPrec]);
     }
 };
 
@@ -2040,7 +2192,7 @@ PioneerDDJSX2.CueLoopParam1L = function(_channel, _control, _value, _status, _gr
 // Enable HotCue Mode
 PioneerDDJSX2.SetHotCueMode = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.padMode[channel] = 0;
+        PioneerDDJSX2.decks[channel].padMode = 0;
         midi.sendShortMsg(0x90 + channel, 0x1B, 0x7F);
     }
 };
@@ -2048,15 +2200,27 @@ PioneerDDJSX2.SetHotCueMode = function(channel, _control, value, _status, _group
 // Enable Roll Mode
 PioneerDDJSX2.SetRollMode = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.padMode[channel] = 1;
-        midi.sendShortMsg(0x90 + channel, 0x1E, PioneerDDJSX2.settings.rollColors[PioneerDDJSX2.rollPrec[channel]]);
+        PioneerDDJSX2.decks[channel].padMode = 1;
+        // ROLL mode button LED shows the current window position (5 colors, one per position)
+        midi.sendShortMsg(0x90 + channel, 0x1E, PioneerDDJSX2.settings.rollColors[PioneerDDJSX2.decks[channel].rollWindow / 2]);
+        // Beatjump pads (lower row) LEDs are on by default: side pads red, middle pads orange.
+        // Send to both the normal and the shift notes so the LEDs stay on while SHIFT is held.
+        const sideColor = PioneerDDJSX2.settings.rollBeatJumpSideColor;
+        const middleColor = PioneerDDJSX2.settings.rollBeatJumpMiddleColor;
+        for (let i = 0; i < 4; i++) {
+            const color = (i === 0 || i === 3) ? sideColor : middleColor;
+            midi.sendShortMsg(0x97 + channel, 0x14 + i, color);
+            midi.sendShortMsg(0x97 + channel, 0x1C + i, color);
+        }
+        // Roll pads (upper row) LEDs reflect the active rolls (rolls persist across mode changes)
+        PioneerDDJSX2.RepaintRollPads(channel, _group);
     }
 };
 
 // Enable Slicer Mode
 PioneerDDJSX2.SetSlicerMode = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.padMode[channel] = 2;
+        PioneerDDJSX2.decks[channel].padMode = 2;
         midi.sendShortMsg(0x90 + channel, 0x20, 0x7F);
     }
 };
@@ -2064,7 +2228,7 @@ PioneerDDJSX2.SetSlicerMode = function(channel, _control, value, _status, _group
 // Enable Sampler Mode
 PioneerDDJSX2.SetSamplerMode = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.padMode[channel] = 3;
+        PioneerDDJSX2.decks[channel].padMode = 3;
         PioneerDDJSX2.RepaintSampler(channel);
         midi.sendShortMsg(0x90 + channel, 0x22, 0x7F);
     }
@@ -2073,15 +2237,15 @@ PioneerDDJSX2.SetSamplerMode = function(channel, _control, value, _status, _grou
 // Enable Cue Loop Mode
 PioneerDDJSX2.SetCueLoopMode = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.padMode[channel] = 4;
-        midi.sendShortMsg(0x90 + channel, 0x69, 0x7F);
+        PioneerDDJSX2.decks[channel].padMode = 4;
+        midi.sendShortMsg(0x90 + channel, 0x69, 0x09); // sky blue
     }
 };
 
 // Enable Saved Loop Mode
 PioneerDDJSX2.SetSavedLoopMode = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.padMode[channel] = 5;
+        PioneerDDJSX2.decks[channel].padMode = 5;
         midi.sendShortMsg(0x90 + channel, 0x6b, 0x7F);
     }
 };
@@ -2089,15 +2253,15 @@ PioneerDDJSX2.SetSavedLoopMode = function(channel, _control, value, _status, _gr
 // Enable Slicer Loop Mode
 PioneerDDJSX2.SetSlicerLoopMode = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.padMode[channel] = 6;
-        midi.sendShortMsg(0x90 + channel, 0x6d, 0x7F);
+        PioneerDDJSX2.decks[channel].padMode = 6;
+        midi.sendShortMsg(0x90 + channel, 0x6d, 0x04); // dark blue
     }
 };
 
 // Enable Velocity Sampler Mode
 PioneerDDJSX2.SetVelocitySamplerMode = function(channel, _control, value, _status, _group) {
     if (value === 0x7F) {
-        PioneerDDJSX2.padMode[channel] = 7;
+        PioneerDDJSX2.decks[channel].padMode = 7;
         PioneerDDJSX2.RepaintSampler(channel);
         midi.sendShortMsg(0x90 + channel, 0x6f, 0x7F);
     }
@@ -2107,11 +2271,11 @@ PioneerDDJSX2.SetVelocitySamplerMode = function(channel, _control, value, _statu
 PioneerDDJSX2.SavedLoop = function(channel, control, value, _status, group) {
     const deck = channel - 6;
 
-    var interval = PioneerDDJSX2.settings.loopIntervals[control - 0x50 + 4];
-    var isAutoLoopEnabled = engine.getValue(group, `beatloop_${  interval  }_enabled`);
+    const interval = PioneerDDJSX2.settings.loopIntervals[control - 0x50 + 4];
+    const isAutoLoopEnabled = engine.getValue(group, `beatloop_${  interval  }_enabled`);
 
     if (value === 0x7F) {
-        for (var i = 0; i < 8; i++) {
+        for (let i = 0; i < 8; i++) {
             midi.sendShortMsg(0x97 + deck - 1, 80 + i, 0x00);
         }
 
@@ -2125,15 +2289,21 @@ PioneerDDJSX2.SavedLoop = function(channel, control, value, _status, group) {
     }
 };
 
+// SHIFT + pad in SAVED LOOP mode. Intentionally a no-op: in Serato this clears the
+// saved loop, but here the pads already toggle the beatloop on/off, so there is
+// nothing extra to clear. The binding is kept in the XML so the pads stay "used".
+PioneerDDJSX2.SavedLoopShiftPad = function(_channel, _control, _value, _status, _group) {
+};
+
 // Logic for Beat Jump Pads
 // TODO(XXX) : BeatJump is mapped to Slicer, create a real Slicer or wait for Mixxx to implement one.
 PioneerDDJSX2.BeatJump = function(channel, control, value, _status, group) {
     const deck = channel - 7;
 
-    const which = (control & 3) + PioneerDDJSX2.beatjumpPrec[deck];
+    const which = (control & 3) + PioneerDDJSX2.decks[deck].beatjumpPrec;
 
     if (value === 0x7F) {
-        var interval = PioneerDDJSX2.settings.loopIntervals[which];
+        const interval = PioneerDDJSX2.settings.loopIntervals[which];
         if (control & 4) {
             engine.setValue(group, `beatjump_${  interval  }_backward`, 1);
         } else {
@@ -2143,19 +2313,116 @@ PioneerDDJSX2.BeatJump = function(channel, control, value, _status, group) {
     midi.sendShortMsg(0x97 + deck, control, (value === 0x7F) ? (PioneerDDJSX2.settings.beatjumpColors[which]) : (0x00));
 };
 
-// Logic for Roll Pads
-PioneerDDJSX2.RollPerformancePad = function(channel, control, value, _status, group) {
-    const deck = channel - 6;
+// =============================================================================
+// ROLL mode: upper row (pads 1-4) = beatloop roll, lower row (pads 5-8) = beatjump.
+// The four upper pads always control a window of four roll lengths (default
+// 1/2, 1, 2, 4 beats); PARAMETER LEFT/RIGHT swipe the window two lengths at a
+// time. A regular pad press rolls while held and stops on release; SHIFT + a
+// pad activates the roll for the displayed length and it stays active (deleting
+// any other active roll). The lower row pads beatjump: the side pads jump
+// backward and forward, the middle pads adjust the jump amount. The beatjump
+// LEDs are on at all times (side red, middle orange).
+// =============================================================================
 
-    var interval = PioneerDDJSX2.settings.loopIntervals[control - 0x10 + PioneerDDJSX2.rollPrec[channel - 7]];
+// Repaint the four roll pad LEDs (upper row) from the active roll state
+PioneerDDJSX2.RepaintRollPads = function(deck, group) {
+    const rollWindow = PioneerDDJSX2.decks[deck].rollWindow;
+    for (let i = 0; i < 4; i++) {
+        const name = `beatlooproll_${  PioneerDDJSX2.settings.loopIntervals[rollWindow + i]  }_activate`;
+        const color = engine.getValue(group, name) ? (PioneerDDJSX2.settings.rollColors[0]) : (0x00);
+        // Send to both the normal and the shift notes: the firmware shows the
+        // shift note state while the physical SHIFT button is held
+        midi.sendShortMsg(0x97 + deck, 0x10 + i, color);
+        midi.sendShortMsg(0x97 + deck, 0x18 + i, color);
+    }
+};
+
+// Upper row: Roll pads (pads 1-4, notes 0x10-0x13) and their SHIFT variants
+// (notes 0x18-0x1B). A regular press rolls while held and stops on release;
+// SHIFT + a pad activates the roll for the displayed length and it stays
+// active. Pressing a pad stops the other active rolls.
+PioneerDDJSX2.RollPad = function(channel, control, value, _status, group) {
+    const deck = channel - 7;
+    const rollWindow = PioneerDDJSX2.decks[deck].rollWindow;
+    const isShift = control >= 0x18;
+    const padIndex = isShift ? (control - 0x18) : (control - 0x10);
+    const interval = PioneerDDJSX2.settings.loopIntervals[rollWindow + padIndex];
+    const controlName = `beatlooproll_${  interval  }_activate`;
 
     if (value === 0x7F) {
-        engine.setValue(group, `beatlooproll_${  interval  }_activate`, 1);
-    } else {
-        engine.setValue(group, `beatlooproll_${  interval  }_activate`, 0);
+        // On press: stop the other active rolls, then start this one
+        for (const length of PioneerDDJSX2.settings.loopIntervals) {
+            const name = `beatlooproll_${  length  }_activate`;
+            if (name !== controlName && engine.getValue(group, name)) {
+                engine.setValue(group, name, 0);
+            }
+        }
+        engine.setValue(group, controlName, 1);
+    } else if (!isShift) {
+        // Regular pad release: stop the roll
+        engine.setValue(group, controlName, 0);
     }
 
-    midi.sendShortMsg(0x97 + deck - 1, control, (value === 0x7F) ? (PioneerDDJSX2.settings.rollColors[PioneerDDJSX2.rollPrec[channel - 7]]) : (0x00));
+    // Pads stay lit while their roll is active
+    PioneerDDJSX2.RepaintRollPads(deck, group);
+};
+
+// Lower row: Beatjump pads (pads 5-8, notes 0x14-0x17)
+// Pad 5 jumps backward, pad 8 jumps forward, pads 6/7 decrease/increase the jump amount.
+// LEDs are always on: side pads red, middle pads orange.
+PioneerDDJSX2.RollBeatJump = function(channel, control, value, _status, group) {
+    const deck = channel - 7;
+
+    if (value === 0x7F) {
+        const rollJumpSize = PioneerDDJSX2.decks[deck].rollJumpSize;
+        const interval = PioneerDDJSX2.settings.loopIntervals[rollJumpSize];
+
+        if (control === 0x14) {
+            engine.setValue(group, `beatjump_${  interval  }_backward`, 1);
+        } else if (control === 0x17) {
+            engine.setValue(group, `beatjump_${  interval  }_forward`, 1);
+        } else if (control === 0x15) {
+            if (PioneerDDJSX2.decks[deck].rollJumpSize > 0) {
+                PioneerDDJSX2.decks[deck].rollJumpSize--;
+            }
+        } else if (control === 0x16) {
+            if (PioneerDDJSX2.decks[deck].rollJumpSize < 11) {
+                PioneerDDJSX2.decks[deck].rollJumpSize++;
+            }
+        }
+    }
+
+    // LEDs stay on: side pads (5/8) red, middle pads (6/7) orange.
+    // Send to both the normal and the shift notes so the LEDs stay on while SHIFT is held.
+    const color = (control === 0x14 || control === 0x17) ? (PioneerDDJSX2.settings.rollBeatJumpSideColor) : (PioneerDDJSX2.settings.rollBeatJumpMiddleColor);
+    midi.sendShortMsg(0x97 + deck, control, color);
+    midi.sendShortMsg(0x97 + deck, control + 0x08, color);
+};
+
+// Swipe the roll length window two lengths down with Parameter 1 LEFT
+PioneerDDJSX2.RollParam1L = function(channel, _control, value, _status, group) {
+    if (value === 0x7F) {
+        if (PioneerDDJSX2.decks[channel].rollWindow > 0) {
+            PioneerDDJSX2.decks[channel].rollWindow -= 2;
+        }
+        // ROLL mode button LED shows the current window position (5 colors, one per position)
+        midi.sendShortMsg(0x90 + channel, 0x1E, PioneerDDJSX2.settings.rollColors[PioneerDDJSX2.decks[channel].rollWindow / 2]);
+        // Repaint the roll pad LEDs so the active roll LED follows the window
+        PioneerDDJSX2.RepaintRollPads(channel, group);
+    }
+};
+
+// Swipe the roll length window two lengths up with Parameter 1 RIGHT
+PioneerDDJSX2.RollParam1R = function(channel, _control, value, _status, group) {
+    if (value === 0x7F) {
+        if (PioneerDDJSX2.decks[channel].rollWindow < 8) {
+            PioneerDDJSX2.decks[channel].rollWindow += 2;
+        }
+        // ROLL mode button LED shows the current window position (5 colors, one per position)
+        midi.sendShortMsg(0x90 + channel, 0x1E, PioneerDDJSX2.settings.rollColors[PioneerDDJSX2.decks[channel].rollWindow / 2]);
+        // Repaint the roll pad LEDs so the active roll LED follows the window
+        PioneerDDJSX2.RepaintRollPads(channel, group);
+    }
 };
 
 // =============================================================================
@@ -2173,6 +2440,14 @@ PioneerDDJSX2.SortButtons = {
     97: {column: 1,}, // Tracknumber
 };
 
+// Extended sort columns, used with the LEFT SHIFT + LOAD when the ExtendedSorting setting is enabled.
+PioneerDDJSX2.ExtendedSortButtons = {
+    88: {column: 20,}, // Key
+    89: {column: 19,}, // Rating
+    96: {column: 8,}, // Grouping
+    97: {column: 6,}, // Genre
+};
+
 // Rotary Selector Navigation - Works across ALL library widgets.
 // Uses [Library],MoveVertical which handles sidebar, tracks, searchbox, and dialogs.
 // If any channel's LOAD is held, cycle that channel's QuickEffect preset
@@ -2186,7 +2461,7 @@ PioneerDDJSX2.RotarySelector = function(_channel, _control, value, _status, _gro
     // Check if any channel's LOAD button is currently held
     let loadChannel = -1;
     for (let i = 0; i < 4; i++) {
-        if (PioneerDDJSX2.loadHeld[i]) {
+        if (PioneerDDJSX2.decks[i].loadHeld) {
             loadChannel = i;
             break;
         }
@@ -2195,7 +2470,7 @@ PioneerDDJSX2.RotarySelector = function(_channel, _control, value, _status, _gro
     if (loadChannel !== -1) {
         // LOAD is held — mark rotary as used (suppresses track load on release)
         // and cycle the QuickEffect preset for that channel
-        PioneerDDJSX2.loadRotaryUsed[loadChannel] = true;
+        PioneerDDJSX2.decks[loadChannel].loadRotaryUsed = true;
 
         const filterGroup = `[QuickEffectRack1_[Channel${ loadChannel + 1 }]]`;
         if (delta > 0) {
@@ -2211,13 +2486,31 @@ PioneerDDJSX2.RotarySelector = function(_channel, _control, value, _status, _gro
     engine.setValue("[Library]", "MoveVertical", delta);
 };
 
-// Sort Library via Shift + Load Buttons
+// Sort Library via Shift + Load Buttons.
+// - RIGHT SHIFT + LOAD: standard sorting (SortButtons), unchanged.
+// - LEFT SHIFT + LOAD: extended sorting (ExtendedSortButtons) when the
+//   ExtendedSorting setting is enabled; otherwise standard sorting.
+// The left/right side is decided by which SHIFT button is currently held
+// (decks 1 & 3 sit on the left of the controller, decks 2 & 4 on the right).
 PioneerDDJSX2.SortLibrary = function(_channel, control, value, _status, _group) {
-    if (value === 0x7F) {
-        const sortButton = PioneerDDJSX2.SortButtons[control];
-        if (sortButton) {
-            engine.setValue("[Library]", "sort_column_toggle", sortButton.column);
+    if (value !== 0x7F) {
+        return;
+    }
+
+    // Detect whether a left-side deck's SHIFT button is currently held.
+    let leftShiftHeld = false;
+    for (let i = 0; i < 4; i++) {
+        if ((i === 0 || i === 2) && PioneerDDJSX2.decks[i].shiftState > 0) {
+            leftShiftHeld = true;
+            break;
         }
+    }
+
+    const useExtended = PioneerDDJSX2.settings.ExtendedSorting && leftShiftHeld;
+    const sortMap = useExtended ? PioneerDDJSX2.ExtendedSortButtons : PioneerDDJSX2.SortButtons;
+    const sortButton = sortMap[control];
+    if (sortButton) {
+        engine.setValue("[Library]", "sort_column_toggle", sortButton.column);
     }
 };
 
@@ -2230,13 +2523,13 @@ PioneerDDJSX2.LoadSelectedTrack = function(_channel, _control, value, _status, g
     const channel = script.deckFromGroup(group) - 1;
     if (value === 0x7F) {
         // Press — arm hold state only, do NOT load yet
-        PioneerDDJSX2.loadHeld[channel] = true;
-        PioneerDDJSX2.loadRotaryUsed[channel] = false;
+        PioneerDDJSX2.decks[channel].loadHeld = true;
+        PioneerDDJSX2.decks[channel].loadRotaryUsed = false;
     } else {
         // Release — clear hold state
-        PioneerDDJSX2.loadHeld[channel] = false;
+        PioneerDDJSX2.decks[channel].loadHeld = false;
         // Only load if the rotary was not used during the hold
-        if (!PioneerDDJSX2.loadRotaryUsed[channel]) {
+        if (!PioneerDDJSX2.decks[channel].loadRotaryUsed) {
             engine.setValue(group, "LoadSelectedTrack", 1);
             if (PioneerDDJSX2.settings.LoadBehaviour && !engine.getValue(group, "play")) {
                 for (let i = 1; i <= 4; i++) {
@@ -2262,7 +2555,7 @@ PioneerDDJSX2.BackButton = function(_channel, _control, value, _status) {
 // - In tracks/searchbox/dialogs: Uses GoToItem to load track or confirm action
 PioneerDDJSX2.RotarySelectorClick = function(_channel, _control, value, _status) {
     if (value === 0x7F) {
-        var focusedWidget = engine.getValue("[Library]", "focused_widget");
+        const focusedWidget = engine.getValue("[Library]", "focused_widget");
 
         if (focusedWidget === 0) {
             // In sidebar - toggle expansion or jump to tracks
@@ -2276,7 +2569,7 @@ PioneerDDJSX2.RotarySelectorClick = function(_channel, _control, value, _status)
 
 // Shift + Rotary Click - Loads selected track to preview deck
 // Always uses GoToItem regardless of focused widget
-PioneerDDJSX2.rotarySelectorShiftedClick = function(_channel, _control, value) {
+PioneerDDJSX2.RotarySelectorShiftedClick = function(_channel, _control, value) {
     if (value === 0x7F) {
         engine.setValue("[Library]", "GoToItem", 1);
     }
@@ -2370,7 +2663,6 @@ PioneerDDJSX2.FlipRec = function(_channel, _control, value, _status, group) {
 PioneerDDJSX2.FlipLoop = function(_channel, _control, value, _status, group) {
     if (value === 0x7F) {
         script.toggleControl(group, "repeat");
-        var isRepeat = engine.getValue(group, "repeat");
     }
 };
 
