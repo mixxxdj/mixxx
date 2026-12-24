@@ -148,7 +148,7 @@ void BulkReader::stop() {
     }
 
     qInfo() << "Cancelling bulk transfers";
-    std::lock_guard<std::mutex> lock(m_transfersMutex);
+    std::lock_guard lock(m_transfersMutex);
 
     for (libusb_transfer* pTransfer : std::as_const(m_inTransfers)) {
         // Fails harmlessly for transfers which are not in flight
@@ -158,7 +158,7 @@ void BulkReader::stop() {
 
 void BulkReader::run() {
     {
-        std::lock_guard<std::mutex> lock(m_transfersMutex);
+        std::lock_guard lock(m_transfersMutex);
 
         for (const auto& endpoint : m_inEndpoints) {
             libusb_transfer* pTransfer = transfer_create(endpoint, 500);
@@ -203,7 +203,7 @@ void BulkReader::run() {
     }
 
     {
-        std::lock_guard<std::mutex> lock(m_transfersMutex);
+        std::lock_guard lock(m_transfersMutex);
 
         for (libusb_transfer* pTransfer : std::as_const(m_inTransfers)) {
             libusb_free_transfer(pTransfer);
