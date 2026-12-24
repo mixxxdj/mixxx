@@ -412,7 +412,7 @@ void LegacyControllerMappingFileHandler::parseMappingSettingsElement(
 }
 
 QDomElement LegacyControllerMappingFileHandler::getControllerNode(
-        const QDomElement& root) {
+        const QDomElement& root) const {
     if (root.isNull()) {
         return QDomElement();
     }

@@ -142,7 +142,7 @@ class BulkController : public Controller {
     // 0x0.
     bool sendBytes(const QByteArray& data) override;
 
-    bool matchProductInfo(const ProductInfo& product);
+    bool matchProductInfo(const ProductInfo& product) const;
     void releaseInterfaces();
 
     libusb_context* m_pContext;

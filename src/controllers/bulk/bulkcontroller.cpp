@@ -326,7 +326,7 @@ bool BulkController::matchMapping(const MappingInfo& mapping) {
     return false;
 }
 
-bool BulkController::matchProductInfo(const ProductInfo& product) {
+bool BulkController::matchProductInfo(const ProductInfo& product) const {
     int value;
     bool ok;
     // Product and vendor match is always required
