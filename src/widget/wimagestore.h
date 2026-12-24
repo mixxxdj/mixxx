@@ -15,13 +15,17 @@ struct ImageKey {
     bool operator==(const ImageKey& other) const = default;
 };
 
+namespace std {
+
 template<>
-struct std::hash<ImageKey> {
+struct hash<ImageKey> {
     size_t operator()(const ImageKey& key, size_t seed = std::hash<int>{}(0)) const {
         return std::hash<QString>()(key.path) ^
                 std::hash<double>()(key.scaleFactor) ^ seed;
     }
 };
+
+} // namespace std
 
 class WImageStore {
   public:
