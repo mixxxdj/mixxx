@@ -14,13 +14,13 @@
 #endif
 
 #include "controllers/bulk/bulkcontroller.h"
-#include "controllers/bulk/bulksupported.h"
 #include "moc_bulkenumerator.cpp"
 #include "util/assert.h"
 
 #ifndef __ANDROID__
-BulkEnumerator::BulkEnumerator()
+BulkEnumerator::BulkEnumerator(QSet<BulkDeviceId> supportedDevices)
         : ControllerEnumerator(),
+          m_supportedDevices(std::move(supportedDevices)),
           m_pContext(nullptr) {
     int r;
     r = libusb_init(&m_pContext);
@@ -30,7 +30,10 @@ BulkEnumerator::BulkEnumerator()
     }
 }
 #else
-BulkEnumerator::BulkEnumerator() = default;
+BulkEnumerator::BulkEnumerator(QSet<BulkDeviceId> supportedDevices)
+        : ControllerEnumerator(),
+          m_supportedDevices(std::move(supportedDevices)) {
+}
 #endif
 
 BulkEnumerator::~BulkEnumerator() {
@@ -45,12 +48,8 @@ BulkEnumerator::~BulkEnumerator() {
 #endif
 }
 
-static bool is_interesting(const uint16_t idVendor, const uint16_t idProduct) {
-    return std::any_of(std::cbegin(bulk_supported),
-            std::cend(bulk_supported),
-            [&](const auto& dev) {
-                return dev.key.vendor_id == idVendor && dev.key.product_id == idProduct;
-            });
+bool BulkEnumerator::is_interesting(std::uint16_t idVendor, std::uint16_t idProduct) {
+    return m_supportedDevices.contains({idVendor, idProduct});
 }
 
 QList<Controller*> BulkEnumerator::queryDevices() {
@@ -87,6 +86,7 @@ QList<Controller*> BulkEnumerator::queryDevices() {
         const uint16_t idProduct = static_cast<unsigned short>(
                 pUsbDevice->callMethod<jint>("getProductId"));
         ;
+
         if (is_interesting(idVendor, idProduct)) {
             BulkController* pCurrentDevice =
                     new BulkController(pUsbDevice);
@@ -97,6 +97,7 @@ QList<Controller*> BulkEnumerator::queryDevices() {
     VERIFY_OR_DEBUG_ASSERT(m_pContext) {
         return {};
     }
+
     libusb_device** ppList;
     ssize_t cnt = libusb_get_device_list(m_pContext, &ppList);
     ssize_t i = 0;
@@ -115,12 +116,13 @@ QList<Controller*> BulkEnumerator::queryDevices() {
                 continue;
             }
 
-            BulkController* pCurrentDevice =
-                    new BulkController(m_pContext, pHandle, &desc);
+            auto* pCurrentDevice = new BulkController(m_pContext, pHandle, &desc);
             m_devices.push_back(pCurrentDevice);
         }
     }
+
     libusb_free_device_list(ppList, 1);
 #endif
+
     return m_devices;
 }
