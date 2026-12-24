@@ -467,23 +467,28 @@ tr	Mount
 vi	Samplerate
 fr,sl,cs	Stem
 fr	Gain (dB)
-sl,sv,cs,ko,zh,zh_CN,zh_HK,zh_TW	AGC
+*	AGC
 ar	Space
 fr	bytes
 ta	ExtraBold
 ta	Biquad Full Kill Equalizer
 cs	Abs/Rel
-cs,ko,zh,zh_CN,zh_HK,zh_TW	 Hz
-cs	Ok
+*	 Hz
+cs,fr	Ok
 cs	N/A
-ko,zh,zh_CN,zh_HK,zh_TW	4/5 BPM
-ko,zh,zh_CN,zh_HK,zh_TW	5/4 BPM
-ko	ISO 8601 (yyyy-MM-dd)
-ko,zh,zh_CN,zh_HK,zh_TW	1/2 BPM
-ko,zh,zh_CN,zh_HK,zh_TW	2x BPM
-cs,zh,zh_CN,zh_HK,zh_TW	650 MB
-cs	700 MB (CD)
-cs,zh,zh_CN,zh_HK,zh_TW	1 GB
-cs,zh,zh_CN,zh_HK,zh_TW	2 GB
-cs,zh,zh_CN,zh_HK,zh_TW	4 GB
-cs,zh,zh_CN,zh_HK,zh_TW	HDMI
+*	4/5 BPM
+*	5/4 BPM
+*	ISO 8601 (yyyy-MM-dd)
+*	1/2 BPM
+*	2x BPM
+*	650 MB
+*	700 MB (CD)
+*	1 GB
+*	2 GB
+*	4 GB
+*	HDMI
+*	%1 - %2
+fr	Audio
+ja	Null
+ja	HID Usage-Page:
+ja	HID Usage:
