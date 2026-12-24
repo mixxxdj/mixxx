@@ -1,7 +1,10 @@
 #include "dialog/dlgabout.h"
 
 #include <QDebug>
+#include <QDesktopServices>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QLocale>
 
 #include "defs_urls.h"
@@ -9,6 +12,20 @@
 #include "util/color/color.h"
 #include "util/desktophelper.h"
 #include "util/versionstore.h"
+
+namespace {
+
+QDir findLicensesDir() {
+    QDir dir(QCoreApplication::applicationDirPath());
+    if (dir.dirName() == QLatin1String("bin")) {
+        dir.cdUp();
+    }
+    const QString licenseDir = QString::fromUtf8(MIXXX_INSTALL_LICENSEDIR);
+    dir.cd(licenseDir);
+    return dir;
+}
+
+} // namespace
 
 DlgAbout::DlgAbout()
         : QDialog(nullptr),
@@ -34,11 +51,27 @@ DlgAbout::DlgAbout()
                             MIXXX_TRADEMARK_URL,
                             tr("Mixxx is a registered trademark of Mixxx e.V.")));
 
-    QFile licenseFile(":/LICENSE");
+    QDir dir = findLicensesDir();
+    QFile licenseFile(dir.filePath(QStringLiteral("PACK_LICENSE")));
     if (!licenseFile.open(QIODevice::ReadOnly)) {
-        qWarning() << "LICENSE file not found";
+        const QString absPath = QDir::cleanPath(QFileInfo(licenseFile).absoluteFilePath());
+        const QString warning = tr("License file not found: %1 %2")
+                                        .arg(absPath, findLicensesDir().path());
+        qWarning() << warning;
+        licenseText->setPlainText(warning);
+        btnThirdPartyLicenses->hide();
     } else {
         licenseText->setPlainText(licenseFile.readAll());
+        if (QFileInfo::exists(QStringLiteral("/.flatpak-info"))) {
+            // we can open the licenses folder via the host file browser
+            // We have a hint in the PACK_LICENSE about it.
+            btnThirdPartyLicenses->hide();
+        } else {
+            dir.cd(QStringLiteral("licenses"));
+            connect(btnThirdPartyLicenses, &QPushButton::clicked, this, [dir]() {
+                mixxx::DesktopHelper::openUrl(QUrl::fromLocalFile(dir.absolutePath()));
+            });
+        }
     }
 
     QString s_devTeam =
@@ -198,7 +231,11 @@ DlgAbout::DlgAbout()
             << "Louis Grandvaux"
             << "Shubham Shukla"
             << "Jing Yu"
-            << "Bhavesh Chawla";
+            << "Bhavesh Chawla"
+            << "Tibor Mach"
+            << "Jivitesh Singhi"
+            << "Joris Peeters"
+            << "Ayushmaan Sharma";
 
     QStringList specialThanks;
     specialThanks

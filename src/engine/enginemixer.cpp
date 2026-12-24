@@ -483,7 +483,7 @@ void EngineMixer::process(const std::size_t bufferSize) {
         m_pTalkoverDucking->setAboveThreshold(!m_activeTalkoverChannels.isEmpty());
         break;
     default:
-        DEBUG_ASSERT("!Unknown Ducking mode");
+        DEBUG_ASSERT(!"Unknown Ducking mode");
         m_pTalkoverDucking->setAboveThreshold(false);
         break;
     }

@@ -148,7 +148,7 @@ void TremoloEffect::processChannel(
         gain = 0;
     }
 
-    int framePerPeriod;
+    int framePerPeriod = 0;
     double rate = m_pRateParameter->value();
     if (gf.beat_length.has_value() && gf.beat_fraction_buffer_end.has_value()) {
         if (m_pQuantizeParameter->toBool()) {
@@ -162,7 +162,10 @@ void TremoloEffect::processChannel(
         const auto framePerBeat = static_cast<int>(
                 gf.beat_length->seconds * engineParameters.sampleRate());
         framePerPeriod = static_cast<int>(framePerBeat / rate);
-    } else {
+    }
+    if (framePerPeriod <= 0) {
+        // No usable beat length, e.g. when the previous and next beat are
+        // at the same position. Use the rate in Hz instead.
         framePerPeriod = static_cast<int>(engineParameters.sampleRate() / rate);
     }
 
