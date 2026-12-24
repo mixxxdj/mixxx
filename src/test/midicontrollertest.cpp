@@ -68,7 +68,7 @@ class MidiControllerTest : public MixxxTest {
         m_pController.reset(new MockMidiController());
         m_pMapping = std::make_shared<LegacyMidiControllerMapping>();
         m_pController->startEngine();
-        m_pController->m_pScriptEngineLegacy->initialize();
+        m_pController->m_pScriptEngine->initialize();
     }
 
     void addMapping(const MidiInputMapping& mapping) {
@@ -89,7 +89,7 @@ class MidiControllerTest : public MixxxTest {
     }
 
     bool evaluateAndAssert(const QString& code) {
-        return m_pController->m_pScriptEngineLegacy->jsEngine()->evaluate(code).isError();
+        return m_pController->m_pScriptEngine->jsEngine()->evaluate(code).isError();
     }
 
     int getInputMappingCount() {
@@ -97,7 +97,7 @@ class MidiControllerTest : public MixxxTest {
     }
 
     void shutdownController() {
-        m_pController->m_pScriptEngineLegacy->shutdown();
+        m_pController->m_pScriptEngine->shutdown();
     }
 
     std::shared_ptr<LegacyMidiControllerMapping> m_pMapping;

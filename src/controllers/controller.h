@@ -8,7 +8,7 @@
 #include "util/runtimeloggingcategory.h"
 
 class ControllerJSProxy;
-class ControllerScriptEngineLegacy;
+class ControllerScriptEngineBase;
 
 enum class PhysicalTransportProtocol {
     UNKNOWN,
@@ -86,8 +86,8 @@ class Controller : public QObject {
         return m_bLearning;
     }
 
-    inline std::shared_ptr<ControllerScriptEngineLegacy> getScriptEngine() const {
-        return m_pScriptEngineLegacy;
+    inline std::shared_ptr<ControllerScriptEngineBase> getScriptEngine() const {
+        return m_pScriptEngine;
     }
 
     virtual bool matchMapping(const MappingInfo& mapping) = 0;
@@ -97,7 +97,7 @@ class Controller : public QObject {
     void openChanged(bool bOpen);
 
     /// Emitted when the controller has started a new engine.
-    void engineStarted(const ControllerScriptEngineLegacy* engine);
+    void engineStarted(const ControllerScriptEngineBase* engine);
 
     /// Emitted when the controller has stopped its engine.
     void engineStopped();
@@ -192,7 +192,7 @@ class Controller : public QObject {
   private:
     /// Controllers have multiple ownership over an engine.
     /// A ControllerScriptEngine must not own a controller.
-    std::shared_ptr<ControllerScriptEngineLegacy> m_pScriptEngineLegacy;
+    std::shared_ptr<ControllerScriptEngineBase> m_pScriptEngine;
 
     // Verbose and unique description of device type, defaults to empty
     QString m_sDeviceCategory;

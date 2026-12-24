@@ -188,8 +188,13 @@ QList<QmlControllerScreenElement*> QmlControllerMappingProxy::loadScreens(
     auto* pScriptEngine = pController->internal()->getScriptEngine().get();
 
     QList<QmlControllerScreenElement*> screenElements;
-    auto connectToEngine = [](const ControllerScriptEngineLegacy* engine,
+    auto connectToEngine = [](const ControllerScriptEngineBase* pEngine,
                                    QmlControllerScreenElement* pElement) {
+        // Only the legacy engine renders screens.
+        const auto* engine = qobject_cast<const ControllerScriptEngineLegacy*>(pEngine);
+        if (!engine) {
+            return;
+        }
         connect(engine,
                 &ControllerScriptEngineLegacy::previewRenderedScreen,
                 pElement,
@@ -200,7 +205,7 @@ QList<QmlControllerScreenElement*> QmlControllerMappingProxy::loadScreens(
         connect(pController->internal(),
                 &Controller::engineStarted,
                 pElement,
-                [connectToEngine, pElement](const ControllerScriptEngineLegacy* engine) {
+                [connectToEngine, pElement](const ControllerScriptEngineBase* engine) {
                     pElement->clear();
                     connectToEngine(engine, pElement);
                 });

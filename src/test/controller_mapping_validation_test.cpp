@@ -93,8 +93,6 @@ FakeController::FakeController()
           m_bHidMapping(false)
 #endif
 {
-    startEngine();
-    getScriptEngine()->setTesting(true);
 }
 
 FakeController::~FakeController() {
@@ -193,6 +191,9 @@ bool MappingTestFixture::testLoadMapping(const QString& mappingPath) {
 
     FakeController controller;
     controller.setMapping(pMapping);
+    // The engine kind depends on the mapping, so start it after setting it.
+    controller.startEngine();
+    controller.getScriptEngine()->setTesting(true);
     bool result = controller.applyMapping(getTestDir().filePath(RESOURCE_FOLDER));
     controller.stopEngine();
     return result;
