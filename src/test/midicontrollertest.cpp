@@ -88,6 +88,15 @@ class MidiControllerTest : public MixxxTest {
                 value);
     }
 
+    void receivedSysex(const QByteArray& data) {
+        m_pController->receive(data, mixxx::Time::elapsed());
+    }
+
+    void addIncomingDataFunction(const QString& code) {
+        auto* pEngine = m_pController->m_pScriptEngineLegacy.get();
+        pEngine->m_incomingDataFunctions.append(pEngine->jsEngine()->evaluate(code));
+    }
+
     bool evaluateAndAssert(const QString& code) {
         return m_pController->m_pScriptEngineLegacy->jsEngine()->evaluate(code).isError();
     }
@@ -661,6 +670,57 @@ TEST_F(MidiControllerTest, JSInputHandler_BindHandler) {
     EXPECT_DOUBLE_EQ(potmeter.get(), kMinValue);
     receivedShortMessage(0x90, 0x43, 0x7F);
     EXPECT_DOUBLE_EQ(potmeter.get(), kMaxValue);
+}
+
+// The two tests below register enough handlers to make the mapping hash
+// reallocate while a message is being dispatched. Use ASan to reliably detect
+// regressions, since reading freed memory may go unnoticed otherwise.
+TEST_F(MidiControllerTest, JSInputHandler_ModifyMappingsInHandler) {
+    ControlObject calls(ConfigKey("[Test]", "calls"));
+    m_pController->setMapping(m_pMapping);
+    // Two handlers for the same key, so that the iteration has to continue
+    // after the first one modified the mappings.
+    const bool isError = evaluateAndAssert(
+            "for (let i = 0; i < 2; i++) {"
+            "  const connection = midi.makeInputHandler(0x90, 0x43, () => {"
+            "    engine.setValue('[Test]', 'calls', engine.getValue('[Test]', 'calls') + 1);"
+            "    connection.disconnect();"
+            "    for (let j = 0; j < 1024; j++) {"
+            "      midi.makeInputHandler(0x91 + (j >> 7), j & 0x7F, () => {});"
+            "    }"
+            "  });"
+            "}");
+    ASSERT_FALSE(isError);
+    EXPECT_EQ(getInputMappingCount(), 2);
+    receivedShortMessage(0x90, 0x43, 0x7F);
+    EXPECT_DOUBLE_EQ(calls.get(), 2);
+    EXPECT_EQ(getInputMappingCount(), 2 * 1024);
+    // Both handlers are disconnected now
+    receivedShortMessage(0x90, 0x43, 0x7F);
+    EXPECT_DOUBLE_EQ(calls.get(), 2);
+}
+
+TEST_F(MidiControllerTest, ReceiveSysex_ModifyMappingsInIncomingData) {
+    ControlObject calls(ConfigKey("[Test]", "calls"));
+    const MidiKey sysexKey(0xF0, 0xFF);
+    addMapping(MidiInputMapping(sysexKey, MidiOption::Script, ConfigKey("[Test]", "first")));
+    addMapping(MidiInputMapping(sysexKey, MidiOption::Script, ConfigKey("[Test]", "second")));
+    m_pController->setMapping(m_pMapping);
+    // Add a handler up front, like a script's init() would. Until the first
+    // modification, the controller's mapping implicitly shares its data with the
+    // original, which would keep the old data alive and hide a regression.
+    ASSERT_FALSE(evaluateAndAssert("midi.makeInputHandler(0x90, 0x43, () => {})"));
+    addIncomingDataFunction(
+            "(() => {"
+            "  engine.setValue('[Test]', 'calls', engine.getValue('[Test]', 'calls') + 1);"
+            "  for (let j = 0; j < 1024; j++) {"
+            "    midi.makeInputHandler(0x91 + (j >> 7), j & 0x7F, () => {});"
+            "  }"
+            "})");
+    EXPECT_EQ(getInputMappingCount(), 3);
+    receivedSysex(QByteArray::fromHex("f000f7"));
+    EXPECT_DOUBLE_EQ(calls.get(), 2);
+    EXPECT_EQ(getInputMappingCount(), 3 + 2 * 1024);
 }
 
 TEST_F(MidiControllerTest, JSInputHandler_ControllerShutdownSlot) {

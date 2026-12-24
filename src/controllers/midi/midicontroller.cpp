@@ -312,11 +312,12 @@ void MidiController::receivedShortMessage(unsigned char status,
         }
     }
 
-    for (auto [it, end] =
-                    m_pMapping->getInputMappings().equal_range(mappingKey.key);
-            it != end;
-            ++it) {
-        processInputMapping(it.value(), status, control, value, timestamp);
+    // Copy the matching mappings (usually one or two), because scripts may add or
+    // remove mappings while we iterate. Don't copy the whole map instead: it is
+    // large, and modifying it while shared would trigger a deep copy.
+    const auto inputMappings = m_pMapping->getInputMappings().values(mappingKey.key);
+    for (const auto& mapping : inputMappings) {
+        processInputMapping(mapping, status, control, value, timestamp);
     }
 }
 
@@ -596,12 +597,11 @@ void MidiController::receive(const QByteArray& data, mixxx::Duration timestamp) 
         }
     }
 
-    for (auto [it, end] =
-                    m_pMapping->getInputMappings().equal_range(mappingKey.key);
-            it != end;
-            ++it) {
-        processInputMapping(it.value(), data, timestamp);
-    };
+    // Copied because scripts may modify the map, see receivedShortMessage()
+    const auto inputMappings = m_pMapping->getInputMappings().values(mappingKey.key);
+    for (const auto& mapping : inputMappings) {
+        processInputMapping(mapping, data, timestamp);
+    }
 }
 
 void MidiController::processInputMapping(const MidiInputMapping& mapping,
