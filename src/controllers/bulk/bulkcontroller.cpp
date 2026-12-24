@@ -609,7 +609,7 @@ void BulkController::send(const QList<int>& data, unsigned int) {
     QByteArray temp;
 
     foreach (int datum, data) {
-        temp.append(datum);
+        temp.append(static_cast<char>(datum));
     }
     sendBytes(temp);
 }
@@ -629,7 +629,7 @@ bool BulkController::sendBytes(const QByteArray& data) {
     ret = libusb_bulk_transfer(m_pHandle,
             m_outEndpoint->address,
             (unsigned char*)data.constData(),
-            data.size(),
+            static_cast<int>(data.size()),
             &transferred,
             5000 // Send timeout in milliseconds
     );
