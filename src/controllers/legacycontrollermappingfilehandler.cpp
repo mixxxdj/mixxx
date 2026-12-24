@@ -1,11 +1,9 @@
 #include "controllers/legacycontrollermappingfilehandler.h"
 
-#include <algorithm>
 #include <functional>
 
 #include "controllers/defs_controllers.h"
 #include "controllers/midi/legacymidicontrollermappingfilehandler.h"
-#include "util/assert.h"
 #include "util/logger.h"
 #include "util/xml.h"
 
