@@ -56,6 +56,8 @@ QVariant getTrackValueForColumn(const TrackPointer& pTrack, const QString& colum
         return pTrack->getTrackNumber();
     } else if (column == TRACKLOCATIONSTABLE_LOCATION) {
         return QDir::toNativeSeparators(pTrack->getLocation());
+    } else if (column == TRACKLOCATIONSTABLE_DIRECTORY) {
+        return QDir::toNativeSeparators(pTrack->getDirectory());
     } else if (column == LIBRARYTABLE_COMMENT) {
         return pTrack->getComment();
     } else if (column == LIBRARYTABLE_DURATION) {
@@ -533,8 +535,13 @@ inline std::pair<double, double> rangeFromTrailingDecimal(double bpm) {
 
 } // namespace
 
-BpmFilterNode::BpmFilterNode(QString& argument, bool fuzzy, bool negate)
-        : m_matchMode(MatchMode::Invalid),
+BpmFilterNode::BpmFilterNode(
+        QString& argument,
+        bool fuzzy,
+        bool negate,
+        const QSqlDatabase& database)
+        : m_database(database),
+          m_matchMode(MatchMode::Invalid),
           m_operator("="),
           m_bpm(0.0),
           m_rangeLower(0.0),
@@ -548,6 +555,22 @@ BpmFilterNode::BpmFilterNode(QString& argument, bool fuzzy, bool negate)
             argument == "-" ||                 // displayed in the BPM column
             nullMatch.hasMatch()) {            // displayed in the BPM widgets
         m_matchMode = MatchMode::Null;
+        return;
+    }
+
+    if (argument == QStringLiteral("locked")) {
+        m_matchMode = MatchMode::Locked;
+        return;
+    }
+
+    if (argument == QStringLiteral("const") || argument == QStringLiteral("constant")) {
+        VERIFY_OR_DEBUG_ASSERT(database.isValid()) {
+            qWarning() << "BpmFilterNode constructed with 'const' arg"
+                          "but no valid database provided!";
+            m_matchMode = MatchMode::Invalid;
+            return;
+        }
+        m_matchMode = MatchMode::Constant;
         return;
     }
 
@@ -641,9 +664,14 @@ BpmFilterNode::BpmFilterNode(QString& argument, bool fuzzy, bool negate)
         std::tie(m_rangeLower, m_rangeUpper) = rangeFromTrailingDecimal(bpm);
         break;
     }
-    case MatchMode::Fuzzy: {
-        m_rangeLower = floor((1 - s_relativeRange) * bpm);
-        m_rangeUpper = ceil((1 + s_relativeRange) * bpm);
+    case MatchMode::Fuzzy: {                               // 100
+        m_rangeLower = floor((1 - s_relativeRange) * bpm); // 94
+        m_rangeUpper = ceil((1 + s_relativeRange) * bpm);  // 106
+        // Also add fuzzy half/double ranges
+        m_bpmHalfLower = floor((1 - s_relativeRange) * bpm / 2);   // 47
+        m_bpmHalfUpper = ceil((1 + s_relativeRange) * bpm / 2);    // 53
+        m_bpmDoubleLower = floor((1 - s_relativeRange) * bpm * 2); // 188
+        m_bpmDoubleUpper = ceil((1 + s_relativeRange) * bpm * 2);  // 212
         break;
     }
     case MatchMode::HalveDouble: {
@@ -689,6 +717,16 @@ BpmFilterNode::BpmFilterNode(QString& argument, bool fuzzy, bool negate)
 }
 
 bool BpmFilterNode::match(const TrackPointer& pTrack) const {
+    if (m_matchMode == MatchMode::Locked) {
+        return pTrack->isBpmLocked();
+    }
+
+    if (m_matchMode == MatchMode::Constant) {
+        const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+        // Note: a track without a beatgrid cannot have a constant tempo.
+        return pBeats && pBeats->hasConstantTempo();
+    }
+
     double value = pTrack->getBpm();
 
     switch (m_matchMode) {
@@ -699,10 +737,10 @@ bool BpmFilterNode::match(const TrackPointer& pTrack) const {
         return value >= m_rangeLower && value < m_rangeUpper;
     }
     case MatchMode::ExplicitStrict:
-    case MatchMode::Fuzzy:
     case MatchMode::Range: {
         return value >= m_rangeLower && value <= m_rangeUpper;
     }
+    case MatchMode::Fuzzy:
     case MatchMode::HalveDouble: {
         return (value >= m_rangeLower && value <= m_rangeUpper) ||
                 (value >= m_bpmHalfLower && value <= m_bpmHalfUpper) ||
@@ -729,8 +767,20 @@ bool BpmFilterNode::match(const TrackPointer& pTrack) const {
 
 QString BpmFilterNode::toSql() const {
     switch (m_matchMode) {
+    case MatchMode::Locked: {
+        return QStringLiteral("%1 IS 1").arg(LIBRARYTABLE_BPM_LOCK);
+    }
+    case MatchMode::Constant: {
+        FieldEscaper escaper(m_database);
+        // 'BeatGrid-[version]' means we have constant BPM
+        // 'BeatMap-[version]' means (likely) variable BPM
+        const QString beatGridEscaped = escaper.escapeString(
+                kSqlLikeMatchAll + "BeatGrid" + kSqlLikeMatchAll);
+        return QStringLiteral("%1 LIKE %2")
+                .arg(LIBRARYTABLE_BEATS_VERSION, beatGridEscaped);
+    }
     case MatchMode::Null: {
-        return QString("bpm IS 0");
+        return QStringLiteral("bpm IS 0");
     }
     case MatchMode::Explicit: {
         return QStringLiteral("bpm >= %1 AND bpm < %2")
@@ -738,10 +788,10 @@ QString BpmFilterNode::toSql() const {
                         QString::number(m_rangeUpper));
     }
     case MatchMode::ExplicitStrict:
-    case MatchMode::Fuzzy:
     case MatchMode::Range: {
         return rangeSqlString(m_rangeLower, m_rangeUpper);
     }
+    case MatchMode::Fuzzy:
     case MatchMode::HalveDouble: {
         QStringList searchClauses;
         searchClauses << rangeUpperExclusiveSqlString(m_rangeLower, m_rangeUpper);
@@ -754,13 +804,14 @@ QString BpmFilterNode::toSql() const {
         searchClauses << rangeSqlString(m_rangeLower, m_rangeUpper);
         searchClauses << rangeSqlString(m_bpmHalfLower, m_bpmHalfUpper);
         searchClauses << rangeSqlString(m_bpmDoubleLower, m_bpmDoubleUpper);
+        // qDebug() << "BpmFilterNode:" << concatSqlClauses(searchClauses, "OR");
         return concatSqlClauses(searchClauses, "OR");
     }
     case MatchMode::Operator: {
-        return QString("bpm %1 %2").arg(m_operator, QString::number(m_bpm));
+        return QStringLiteral("bpm %1 %2").arg(m_operator, QString::number(m_bpm));
     }
     default: // MatchMode::Invalid
-        return QString("bpm IS NULL");
+        return QStringLiteral("bpm IS NULL");
     }
 }
 

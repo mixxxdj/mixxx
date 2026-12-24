@@ -162,12 +162,15 @@ TEST_F(PlaylistTest, Relative) {
 TEST_F(PlaylistTest, M3uEndOfLine) {
     QTemporaryFile m3uFile;
     ASSERT_TRUE(m3uFile.open());
+    m3uFile.write("#EXTM3U\n");
     m3uFile.write("crlf.mp3\r\n");
     m3uFile.write("cr.mp3\r");
+    m3uFile.write("  \n");
     m3uFile.write("lf.mp3\n");
+    m3uFile.write(" #EXTINF:123,Artist - Title\n");
     // Check for Windows-1250 Euro Sign
     m3uFile.write("EuroSign\x80.mp3\n");
-    m3uFile.write("end.mp3");
+    m3uFile.write("end.mp3\n");
     m3uFile.close();
 
     const QList<QString> entries = ParserM3u().parseAllLocations(m3uFile.fileName());

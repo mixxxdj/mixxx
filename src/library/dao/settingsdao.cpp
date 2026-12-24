@@ -44,7 +44,7 @@ QString SettingsDAO::getValue(const QString& name, QString defaultValue) const {
         QVariant value = query.value(query.record().indexOf(kColumnValue));
         if (!value.isValid()) {
             kLogger.warning() << "Invalid value:" << value;
-            DEBUG_ASSERT("!Invalid value");
+            DEBUG_ASSERT(!"Invalid value");
         } else {
             return value.toString();
         }

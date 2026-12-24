@@ -758,6 +758,8 @@ bool BaseSqlTableModel::setTrackValueForColumn(
         pTrack->setBpmLocked(value.toBool());
     } else {
         // We never should get up to this point!
+        // Might happen editing read-only column values, so make sure to return
+        // the read-only flags for those in BaseTrackTableModel::readWriteFlags().
         qWarning() << "Column"
                    << columnNameForFieldIndex(column)
                    << "is not editable!";
@@ -840,7 +842,9 @@ void BaseSqlTableModel::hideTracks(const QModelIndexList& indices) {
         trackIds.append(trackId);
     }
 
-    m_pTrackCollectionManager->hideTracks(trackIds);
+    if (!m_pTrackCollectionManager->hideTracks(trackIds)) {
+        return;
+    }
 
     // TODO(rryan) : do not select, instead route event to BTC and notify from
     // there.

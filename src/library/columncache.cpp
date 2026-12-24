@@ -95,8 +95,8 @@ constexpr ColumnProperties kColumnPropertiesByEnum[] = {
                 QT_TRANSLATE_NOOP("BaseTrackTableModel", "Samplerate"),
                 kDefaultColumnWidth},
         DI(ColumnCache::COLUMN_LIBRARYTABLE_WAVESUMMARYHEX){&LIBRARYTABLE_WAVESUMMARYHEX,
-                nullptr,
-                0},
+                QT_TRANSLATE_NOOP("BaseTrackTableModel", "Overview"),
+                kDefaultColumnWidth * 8},
         DI(ColumnCache::COLUMN_LIBRARYTABLE_CHANNELS){&LIBRARYTABLE_CHANNELS,
                 QT_TRANSLATE_NOOP("BaseTrackTableModel", "Channels"),
                 kDefaultColumnWidth / 2},
@@ -125,6 +125,9 @@ constexpr ColumnProperties kColumnPropertiesByEnum[] = {
                 nullptr,
                 0},
         DI(ColumnCache::COLUMN_LIBRARYTABLE_BPM_LOCK){&LIBRARYTABLE_BPM_LOCK,
+                nullptr,
+                0},
+        DI(ColumnCache::COLUMN_LIBRARYTABLE_BEATS_VERSION){&LIBRARYTABLE_BEATS_VERSION,
                 nullptr,
                 0},
         DI(ColumnCache::COLUMN_LIBRARYTABLE_PREVIEW){&LIBRARYTABLE_PREVIEW,
@@ -160,6 +163,9 @@ constexpr ColumnProperties kColumnPropertiesByEnum[] = {
         DI(ColumnCache::COLUMN_TRACKLOCATIONSTABLE_LOCATION){&TRACKLOCATIONSTABLE_LOCATION,
                 QT_TRANSLATE_NOOP("BaseTrackTableModel", "Location"),
                 kDefaultColumnWidth * 6},
+        DI(ColumnCache::COLUMN_TRACKLOCATIONSTABLE_DIRECTORY){&TRACKLOCATIONSTABLE_DIRECTORY,
+                nullptr,
+                0},
         DI(ColumnCache::COLUMN_TRACKLOCATIONSTABLE_FSDELETED){&TRACKLOCATIONSTABLE_FSDELETED,
                 nullptr,
                 0},
@@ -247,6 +253,13 @@ void ColumnCache::slotSetKeySortOrder(double notationValue) {
     }
     const int keyColumnIndex = m_columnIndexByEnum[COLUMN_LIBRARYTABLE_KEY];
     if (keyColumnIndex < 0) {
+        return;
+    }
+    if (m_columnIndexByEnum[COLUMN_LIBRARYTABLE_KEY_ID] < 0) {
+        // This table has a textual "key" column but no numeric "key_id" column
+        // to sort by. Keep the default sort clause, which is the "key" column
+        // itself, instead of emitting SQL that references a column that does
+        // not exist: such a query fails as a whole, leaving the view empty.
         return;
     }
 

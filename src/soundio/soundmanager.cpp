@@ -80,6 +80,14 @@ SoundManager::SoundManager(UserSettingsPointer pConfig,
         m_config.loadDefaults(this, SoundManagerConfig::ALL);
     }
     checkConfig();
+
+    // Initialize the engine sample rate from the validated, persisted sound
+    // configuration before VinylControlXwax instances are constructed. Audio
+    // devices update this control with their actual sample rate when opened,
+    // but vinyl control inputs are configured before that happens.
+    ControlObject::set(ConfigKey(kAppGroup, QStringLiteral("samplerate")),
+            m_config.getSampleRate());
+
     // Don't write config to disk, yet -- it may be reset to defaults in case
     // previously configured devices were not found.
     // Write new config after MixxxMainWindow::noOutputDlg where the user has
@@ -143,6 +151,16 @@ QList<QString> SoundManager::getHostAPIList() const {
     }
 
     return apiList;
+}
+
+int SoundManager::getDefaultOutputDeviceIndex(const QString& api) const {
+    for (PaHostApiIndex i = 0; i < Pa_GetHostApiCount(); i++) {
+        const PaHostApiInfo* pApiInfo = Pa_GetHostApiInfo(i);
+        if (pApiInfo && api == pApiInfo->name) {
+            return pApiInfo->defaultOutputDevice;
+        }
+    }
+    return paNoDevice;
 }
 
 void SoundManager::closeDevices(bool sleepAfterClosing) {
@@ -415,7 +433,7 @@ SoundDeviceStatus SoundManager::setupDevices() {
             }
             // following keeps us from asking for a channel buffer EngineMixer
             // doesn't have -- bkgood
-            const CSAMPLE* pBuffer = m_registeredSources.value(out)->buffer(out);
+            const CSAMPLE* pBuffer = m_registeredSources.value(out)->buffer(out).data();
             if (pBuffer == nullptr) {
                 qDebug() << "AudioSource returned null for" << out.getString();
                 continue;
@@ -553,22 +571,20 @@ SoundManagerConfig SoundManager::getConfig() const {
     return m_config;
 }
 
-SoundDeviceStatus SoundManager::setConfig(const SoundManagerConfig& config) {
-    SoundDeviceStatus status = SoundDeviceStatus::Ok;
-    m_config = config;
-    checkConfig();
-
+void SoundManager::closeActiveConfig() {
     // Close open devices. After this call we will not get any more
     // onDeviceOutputCallback() or pushBuffer() calls because all the
     // SoundDevices are closed. closeDevices() blocks and can take a while.
     const bool sleepAfterClosing = true;
     closeDevices(sleepAfterClosing);
+}
 
-    // certain parts of mixxx rely on this being here, for the time being, just
-    // letting those be -- bkgood
-    // Do this first so vinyl control gets the right samplerate -- Owen W.
-    m_pConfig->set(ConfigKey("[Soundcard]", "Samplerate"),
-            ConfigValue(static_cast<int>(m_config.getSampleRate().value())));
+SoundDeviceStatus SoundManager::setConfig(const SoundManagerConfig& config) {
+    SoundDeviceStatus status = SoundDeviceStatus::Ok;
+    m_config = config;
+    checkConfig();
+
+    closeActiveConfig();
 
     status = setupDevices();
     if (status == SoundDeviceStatus::Ok) {

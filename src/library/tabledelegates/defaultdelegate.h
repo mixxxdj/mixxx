@@ -14,7 +14,13 @@ class DefaultDelegate : public QStyledItemDelegate {
             const QStyleOptionViewItem& option,
             const QModelIndex& index) const override;
 
-    void setHighlightedTextColor(
+    void setTextColor(
             QStyleOptionViewItem& option,
             const QModelIndex& index) const;
+
+  protected:
+    static void paintItemBackground(
+            QPainter* painter,
+            const QStyleOptionViewItem& option,
+            const QModelIndex& index);
 };

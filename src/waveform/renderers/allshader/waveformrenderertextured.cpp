@@ -1,25 +1,29 @@
 #include "waveform/renderers/allshader/waveformrenderertextured.h"
 
+#ifndef QT_OPENGL_ES_2
+
 #include <QOpenGLFramebufferObject>
 #include <QOpenGLShaderProgram>
 
 #include "moc_waveformrenderertextured.cpp"
 #include "track/track.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
-#include "waveform/waveform.h"
+
+namespace {
+const QString kPassthroughShaderPath = QStringLiteral(":/shaders/passthrough.vert");
+} // namespace
 
 namespace allshader {
 
 // static
-QString WaveformRendererTextured::fragShaderForType(WaveformRendererTextured::Type t) {
-    using Type = WaveformRendererTextured::Type;
+QString WaveformRendererTextured::fragShaderForType(::WaveformWidgetType::Type t) {
     switch (t) {
-    case Type::Filtered:
-        return QLatin1String(":/shaders/filteredsignal.frag");
-    case Type::RGB:
-        return QLatin1String(":/shaders/rgbsignal.frag");
-    case Type::Stacked:
-        return QLatin1String(":/shaders/stackedsignal.frag");
+    case ::WaveformWidgetType::Filtered:
+        return QStringLiteral(":/shaders/filteredsignal.frag");
+    case ::WaveformWidgetType::RGB:
+        return QStringLiteral(":/shaders/rgbsignal.frag");
+    case ::WaveformWidgetType::Stacked:
+        return QStringLiteral(":/shaders/stackedsignal.frag");
     default:
         break;
     }
@@ -27,15 +31,20 @@ QString WaveformRendererTextured::fragShaderForType(WaveformRendererTextured::Ty
     return QString();
 }
 
-WaveformRendererTextured::WaveformRendererTextured(WaveformWidgetRenderer* waveformWidget,
-        Type t)
+WaveformRendererTextured::WaveformRendererTextured(
+        WaveformWidgetRenderer* waveformWidget,
+        ::WaveformWidgetType::Type t,
+        ::WaveformRendererAbstract::PositionSource type,
+        WaveformRendererSignalBase::Options options)
         : WaveformRendererSignalBase(waveformWidget),
           m_unitQuadListId(-1),
           m_textureId(0),
           m_textureRenderedWaveformCompletion(0),
+          m_isSlipRenderer(type == ::WaveformRendererAbstract::Slip),
+          m_options(options),
           m_shadersValid(false),
           m_type(t),
-          m_pFragShader(fragShaderForType(t)) {
+          m_fragShader(fragShaderForType(t)) {
 }
 
 WaveformRendererTextured::~WaveformRendererTextured() {
@@ -60,28 +69,29 @@ bool WaveformRendererTextured::loadShaders() {
 
     if (!m_frameShaderProgram->addShaderFromSourceFile(
                 QOpenGLShader::Vertex,
-                ":/shaders/passthrough.vert")) {
-        qDebug() << "WaveformRendererTextured::loadShaders - "
-                 << m_frameShaderProgram->log();
+                kPassthroughShaderPath)) {
+        qWarning()
+                << "WaveformRendererTextured::loadShaders - compilation failed:"
+                << kPassthroughShaderPath;
+        qDebug() << m_frameShaderProgram->log();
         return false;
     }
 
     if (!m_frameShaderProgram->addShaderFromSourceFile(
                 QOpenGLShader::Fragment,
-                m_pFragShader)) {
-        qDebug() << "WaveformRendererTextured::loadShaders - "
-                 << m_frameShaderProgram->log();
+                m_fragShader)) {
+        qWarning() << "WaveformRendererTextured::loadShaders - compilation failed:" << m_fragShader;
         return false;
     }
 
     if (!m_frameShaderProgram->link()) {
-        qDebug() << "WaveformRendererTextured::loadShaders - "
+        qDebug() << "WaveformRendererTextured::loadShaders - linking failed."
                  << m_frameShaderProgram->log();
         return false;
     }
 
     if (!m_frameShaderProgram->bind()) {
-        qDebug() << "WaveformRendererTextured::loadShaders - shaders binding failed";
+        qDebug() << "WaveformRendererTextured::loadShaders - binding failed";
         return false;
     }
 
@@ -93,7 +103,7 @@ bool WaveformRendererTextured::loadTexture() {
     int dataSize = 0;
     const WaveformData* data = nullptr;
 
-    ConstWaveformPointer pWaveform = m_waveformRenderer->getWaveform();
+    ConstWaveformPointer pWaveform = m_pWaveformRenderer->getWaveform();
     if (pWaveform) {
         dataSize = pWaveform->getDataSize();
         if (dataSize > 1) {
@@ -124,6 +134,15 @@ bool WaveformRendererTextured::loadTexture() {
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 
     if (pWaveform != nullptr && data != nullptr) {
+        // Make a copy of the waveform data, stripping the stems portion. Note that the datasize is
+        // different from the texture size -- we want the full texture size so the upload works. See
+        // m_data in waveform/waveform.h.
+        if (m_data.size() == 0 || static_cast<int>(m_data.size()) != pWaveform->getTextureSize()) {
+            m_data.resize(pWaveform->getTextureSize());
+        }
+        for (int i = 0; i < pWaveform->getDataSize(); i++) {
+            m_data[i] = data[i].filtered;
+        }
         // Waveform ensures that getTextureSize is a multiple of
         // getTextureStride so there is no rounding here.
         int textureWidth = pWaveform->getTextureStride();
@@ -137,10 +156,10 @@ bool WaveformRendererTextured::loadTexture() {
                 0,
                 GL_RGBA,
                 GL_UNSIGNED_BYTE,
-                data);
+                m_data.data());
         int error = glGetError();
-        if (error) {
-            qDebug() << "WaveformRendererTextured::loadTexture - glTexImage2D error" << error;
+        VERIFY_OR_DEBUG_ASSERT(!error) {
+            qWarning() << "WaveformRendererTextured::loadTexture - glTexImage2D error" << error;
         }
     } else {
         glDeleteTextures(1, &m_textureId);
@@ -186,15 +205,15 @@ void WaveformRendererTextured::createGeometry() {
 }
 
 void WaveformRendererTextured::createFrameBuffers() {
-    const float devicePixelRatio = m_waveformRenderer->getDevicePixelRatio();
+    const qreal devicePixelRatio = m_pWaveformRenderer->getDevicePixelRatio();
     // We create a frame buffer that is 4x the size of the renderer itself to
     // "oversample" the texture relative to the surface we're drawing on.
     constexpr int oversamplingFactor = 4;
     const auto bufferWidth = oversamplingFactor *
-            static_cast<int>(m_waveformRenderer->getWidth() * devicePixelRatio);
+            static_cast<int>(m_pWaveformRenderer->getWidth() * devicePixelRatio);
     const auto bufferHeight = oversamplingFactor *
             static_cast<int>(
-                    m_waveformRenderer->getHeight() * devicePixelRatio);
+                    m_pWaveformRenderer->getHeight() * devicePixelRatio);
 
     m_framebuffer = std::make_unique<QOpenGLFramebufferObject>(bufferWidth,
             bufferHeight);
@@ -205,8 +224,6 @@ void WaveformRendererTextured::createFrameBuffers() {
 }
 
 void WaveformRendererTextured::initializeGL() {
-    WaveformRendererSignalBase::initializeGL();
-
     m_textureRenderedWaveformCompletion = 0;
 
     if (!m_frameShaderProgram) {
@@ -223,8 +240,7 @@ void WaveformRendererTextured::initializeGL() {
     }
 }
 
-void WaveformRendererTextured::onSetup(const QDomNode& node) {
-    Q_UNUSED(node);
+void WaveformRendererTextured::onSetup(const QDomNode&) {
 }
 
 void WaveformRendererTextured::onSetTrack() {
@@ -237,7 +253,7 @@ void WaveformRendererTextured::onSetTrack() {
 
     slotWaveformUpdated();
 
-    const TrackPointer pTrack = m_waveformRenderer->getTrackInfo();
+    const TrackPointer pTrack = m_pWaveformRenderer->getTrackInfo();
     if (!pTrack) {
         return;
     }
@@ -258,16 +274,25 @@ void WaveformRendererTextured::resizeGL(int, int) {
 }
 
 void WaveformRendererTextured::slotWaveformUpdated() {
-    m_textureRenderedWaveformCompletion = 0;
-    // initializeGL not called yet
-    if (!m_frameShaderProgram) {
-        return;
-    }
-    loadTexture();
+    // This slot is invoked from the track's signal, outside of paintGL().
+    // The GL context of this widget is not guaranteed to be current here
+    // (it may be none or the context of another deck), so no GL calls are
+    // allowed. Only mark the texture as outdated; paintGL() reloads it with
+    // the correct context. -1 forces a reload even at completion 0, so the
+    // texture of a previous track is never shown.
+    m_textureRenderedWaveformCompletion = -1;
 }
 
 void WaveformRendererTextured::paintGL() {
-    ConstWaveformPointer pWaveform = m_waveformRenderer->getWaveform();
+    TrackPointer pTrack = m_pWaveformRenderer->getTrackInfo();
+    if (!pTrack || (m_isSlipRenderer && !m_pWaveformRenderer->isSlipActive())) {
+        return;
+    }
+
+    auto positionType = m_isSlipRenderer ? ::WaveformRendererAbstract::Slip
+                                         : ::WaveformRendererAbstract::Play;
+
+    ConstWaveformPointer pWaveform = m_pWaveformRenderer->getWaveform();
     if (pWaveform.isNull()) {
         return;
     }
@@ -282,18 +307,24 @@ void WaveformRendererTextured::paintGL() {
         return;
     }
 
-    const WaveformData* data = pWaveform->data();
-    if (data == nullptr) {
+    if (pWaveform->data() == nullptr) {
         return;
     }
+#ifdef __STEM__
+    auto stemInfo = pTrack->getStemInfo();
+    // If this track is a stem track, skip the rendering
+    if (!stemInfo.isEmpty() && pWaveform->hasStem()) {
+        return;
+    }
+#endif
 
-    const double trackSamples = m_waveformRenderer->getTrackSamples();
+    const double trackSamples = m_pWaveformRenderer->getTrackSamples();
     if (trackSamples <= 0) {
         return;
     }
 
     // NOTE(vRince): completion can change during loadTexture
-    // do not remove currenCompletion temp variable !
+    // do not remove currentCompletion temp variable !
     const int currentCompletion = pWaveform->getCompletion();
     if (m_textureRenderedWaveformCompletion < currentCompletion) {
         loadTexture();
@@ -302,13 +333,14 @@ void WaveformRendererTextured::paintGL() {
 
     // Per-band gain from the EQ knobs.
     float lowGain(1.0), midGain(1.0), highGain(1.0), allGain(1.0);
-    getGains(&allGain, true, &lowGain, &midGain, &highGain);
+    getGains(&allGain, &lowGain, &midGain, &highGain);
 
     const auto firstVisualIndex = static_cast<GLfloat>(
-            m_waveformRenderer->getFirstDisplayedPosition() * trackSamples /
+            m_pWaveformRenderer->getFirstDisplayedPosition(positionType) * trackSamples /
             audioVisualRatio / 2.0);
     const auto lastVisualIndex = static_cast<GLfloat>(
-            m_waveformRenderer->getLastDisplayedPosition() * trackSamples / audioVisualRatio / 2.0);
+            m_pWaveformRenderer->getLastDisplayedPosition(positionType) *
+            trackSamples / audioVisualRatio / 2.0);
 
     // const int firstIndex = int(firstVisualIndex+0.5);
     // firstVisualIndex = firstIndex - firstIndex%2;
@@ -352,13 +384,18 @@ void WaveformRendererTextured::paintGL() {
         m_frameShaderProgram->setUniformValue("midGain", midGain);
         m_frameShaderProgram->setUniformValue("highGain", highGain);
 
+        if (m_type == ::WaveformWidgetType::RGB) {
+            m_frameShaderProgram->setUniformValue("splitStereoSignal",
+                    m_options & WaveformRendererSignalBase::Option::SplitStereoSignal);
+        }
+
         m_frameShaderProgram->setUniformValue("axesColor",
                 QVector4D(static_cast<GLfloat>(m_axesColor_r),
                         static_cast<GLfloat>(m_axesColor_g),
                         static_cast<GLfloat>(m_axesColor_b),
                         static_cast<GLfloat>(m_axesColor_a)));
 
-        if (m_type == Type::Stacked) {
+        if (m_type == ::WaveformWidgetType::Stacked) {
             m_frameShaderProgram->setUniformValue("lowFilteredColor",
                     QVector4D(static_cast<GLfloat>(m_rgbLowFilteredColor_r),
                             static_cast<GLfloat>(m_rgbLowFilteredColor_g),
@@ -375,7 +412,7 @@ void WaveformRendererTextured::paintGL() {
                             static_cast<GLfloat>(m_rgbHighFilteredColor_b),
                             1.0));
         }
-        if (m_type == Type::RGB || m_type == Type::Stacked) {
+        if (m_type == ::WaveformWidgetType::RGB || m_type == ::WaveformWidgetType::Stacked) {
             m_frameShaderProgram->setUniformValue("lowColor",
                     QVector4D(static_cast<GLfloat>(m_rgbLowColor_r),
                             static_cast<GLfloat>(m_rgbLowColor_g),
@@ -421,11 +458,19 @@ void WaveformRendererTextured::paintGL() {
 
         glBegin(GL_QUADS);
         {
-            glTexCoord2f(0.0, 0.0);
-            glVertex3f(firstVisualIndex, -1.0f, 0.0f);
+            if (m_isSlipRenderer && m_pWaveformRenderer->isSlipActive()) {
+                glTexCoord2f(0.0, 0.5);
+                glVertex3f(firstVisualIndex, 0.0f, 0.0f);
 
-            glTexCoord2f(1.0, 0.0);
-            glVertex3f(lastVisualIndex, -1.0f, 0.0f);
+                glTexCoord2f(1.0, 0.5);
+                glVertex3f(lastVisualIndex, 0.0f, 0.0f);
+            } else {
+                glTexCoord2f(0.0, 0.0);
+                glVertex3f(firstVisualIndex, -1.0f, 0.0f);
+
+                glTexCoord2f(1.0, 0.0);
+                glVertex3f(lastVisualIndex, -1.0f, 0.0f);
+            }
 
             glTexCoord2f(1.0, 1.0);
             glVertex3f(lastVisualIndex, 1.0f, 0.0f);
@@ -464,13 +509,13 @@ void WaveformRendererTextured::paintGL() {
         // OpenGL pixels are real screen pixels, not device independent
         // pixels like QPainter provides. We scale the viewport by the
         // devicePixelRatio to render the texture to the surface.
-        const float devicePixelRatio = m_waveformRenderer->getDevicePixelRatio();
+        const qreal devicePixelRatio = m_pWaveformRenderer->getDevicePixelRatio();
         glViewport(0,
                 0,
                 static_cast<GLsizei>(
-                        devicePixelRatio * m_waveformRenderer->getWidth()),
+                        devicePixelRatio * m_pWaveformRenderer->getWidth()),
                 static_cast<GLsizei>(
-                        devicePixelRatio * m_waveformRenderer->getHeight()));
+                        devicePixelRatio * m_pWaveformRenderer->getHeight()));
         glBindTexture(GL_TEXTURE_2D, m_framebuffer->texture());
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -513,3 +558,5 @@ void WaveformRendererTextured::paintGL() {
 }
 
 } // namespace allshader
+
+#endif // QT_OPENGL_ES_2

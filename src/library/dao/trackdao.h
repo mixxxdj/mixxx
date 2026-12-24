@@ -1,9 +1,12 @@
 #pragma once
 
+#include <gtest/gtest_prod.h>
+
 #include <QList>
 #include <QObject>
 #include <QSet>
 #include <QString>
+#include <QtSql/QSqlQuery>
 #include <memory>
 
 #include "library/dao/dao.h"
@@ -60,8 +63,13 @@ class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackC
     TrackPointer getTrackByRef(
             const TrackRef& trackRef) const;
 
-    // Returns a set of all track locations in the library.
+    // Returns a set of all track locations in the library,
+    // incl. locations of tracks currently marked as missing.
     QSet<QString> getAllTrackLocations() const;
+    // Return only tracks that are reported to exist during last scan.
+    QSet<QString> getAllExistingTrackLocations() const;
+    // Return all tracks reported missing during last scan.
+    QSet<QString> getAllMissingTrackLocations() const;
     QString getTrackLocation(TrackId trackId) const;
 
     // Only used by friend class LibraryScanner, but public for testing!
@@ -112,9 +120,11 @@ class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackC
     void tracksAdded(const QSet<TrackId>& trackIds);
     void tracksChanged(const QSet<TrackId>& trackIds);
     void tracksRemoved(const QSet<TrackId>& trackIds);
+    void waveformSummaryUpdated(const TrackId trackId);
 
     void progressVerifyTracksOutside(const QString& path);
     void progressCoverArt(const QString& file);
+    void progressLookingForSubstituteTracks(const QString& path);
     void forceModelUpdate();
     void removeTrackRows(const QSet<TrackId>& trackIds);
 
@@ -130,6 +140,9 @@ class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackC
     friend class LibraryScanner;
     friend class TrackCollection;
     friend class TrackAnalysisScheduler;
+    FRIEND_TEST(TrackDAOTest, markTrackLocationsAsVerifiedRecoversPresentFilesOnly);
+
+    QString findLastTimeAddedToHistory(TrackId trackId) const;
 
     QList<TrackId> resolveTrackIds(
             const QStringList& pathList,
@@ -160,8 +173,6 @@ class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackC
 
     bool updateTrack(const Track& track) const;
 
-    void hideAllTracks(const QDir& rootDir) const;
-
     bool hideTracks(
             const QList<TrackId>& trackIds) const;
     void afterHidingTracks(
@@ -179,7 +190,6 @@ class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackC
 
     // Scanning related calls.
     void markTrackLocationsAsVerified(const QStringList& locations) const;
-    void markTracksInDirectoriesAsVerified(const QStringList& directories) const;
     void cleanupTrackLocationsDirectory() const;
     void invalidateTrackLocationsInLibrary() const;
     void markUnverifiedTracksAsDeleted();
@@ -214,6 +224,7 @@ class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackC
     QSet<TrackId> m_tracksAddedSet;
 
     DISALLOW_COPY_AND_ASSIGN(TrackDAO);
+    mutable QSqlQuery m_lastAddedToHistoryQuery;
 };
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(TrackDAO::ResolveTrackIdFlags)

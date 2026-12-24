@@ -4,6 +4,7 @@
 #include <QMimeType>
 
 #include "sources/soundsourceproxy.h"
+#include "track/steminfoimporter.h"
 #include "util/logger.h"
 
 namespace mixxx {
@@ -34,7 +35,7 @@ QString SoundSource::getTypeFromUrl(const QUrl& url) {
 QString SoundSource::getTypeFromFile(const QFileInfo& fileInfo) {
     const QString fileSuffix = fileInfo.suffix().toLower().trimmed();
 
-    if (fileSuffix == QLatin1String("opus")) {
+    if (fileSuffix == QStringLiteral("opus")) {
         // Bypass the insufficient mime type lookup from content for opus files
         // Files with "opus" suffix are of mime type "audio/x-opus+ogg" or "audio/opus".
         // In case of "audio/x-opus+ogg" only the container format "audio/ogg"
@@ -43,7 +44,7 @@ QString SoundSource::getTypeFromFile(const QFileInfo& fileInfo) {
         // container are detected as "text/plain". They are not yet supported by Mixxx.
         return fileSuffix;
     }
-    if (fileSuffix == QLatin1String("flac")) {
+    if (fileSuffix == QStringLiteral("flac")) {
         // Bypass the insufficient mime type lookup from content for FLAC files.
         // Legacy FLAC files may contain an ID3 tag (written by ExactAudioCopy and
         // others) that causes these files to be identified as "audio/mpeg" instead
@@ -52,9 +53,9 @@ QString SoundSource::getTypeFromFile(const QFileInfo& fileInfo) {
         // https://mixxx.zulipchat.com/#narrow/stream/109171-development/topic/mimetype.20sometimes.20wrong
         return fileSuffix;
     }
-
     QMimeType mimeType = QMimeDatabase().mimeTypeForFile(
             fileInfo, QMimeDatabase::MatchContent);
+
     // According to the documentation mimeTypeForFile always returns a valid
     // type, using the generic type application/octet-stream as a fallback.
     // This might also occur for missing files as seen on Qt 5.12.
@@ -64,13 +65,32 @@ QString SoundSource::getTypeFromFile(const QFileInfo& fileInfo) {
         } else {
             qInfo() << "Unable to detect MIME type from not existing file" << fileInfo.filePath();
         }
+
+#ifdef __STEM__
+        if (StemInfoImporter::hasStemFileExtension(fileInfo.filePath())) {
+            return QStringLiteral("stem.mp4");
+        }
+#endif
         mimeType = QMimeDatabase().mimeTypeForFile(
                 fileInfo, QMimeDatabase::MatchExtension);
         if (!mimeType.isValid() || mimeType.isDefault()) {
+            // extension not found in the MIME database;
             return fileSuffix;
         }
     }
-    const QString fileType = SoundSourceProxy::getFileTypeByMimeType(mimeType);
+
+    QString fileType = SoundSourceProxy::getFileTypeByMimeType(mimeType);
+#ifdef __STEM__
+    // STEM files will be detected as normal MP4, so we check if the file
+    // is looking like a MP4
+    if (StemInfoImporter::isStemMimeType(mimeType)) {
+        // If yes, we search a STEM atom and assume they are valid STEM file
+        // if they do contain one
+        if (StemInfoImporter::hasStemAtom(fileInfo.filePath())) {
+            fileType = QStringLiteral("stem.mp4");
+        }
+    }
+#endif
     if (fileType.isEmpty()) {
         qWarning() << "No file type registered for MIME type" << mimeType;
         return fileSuffix;

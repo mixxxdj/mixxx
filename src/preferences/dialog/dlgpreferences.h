@@ -14,12 +14,13 @@
 #include "preferences/settingsmanager.h"
 #include "preferences/usersettings.h"
 
-class SoundManager;
 class ControllerManager;
+class DlgPrefControllers;
+class DlgPrefSound;
 class EffectsManager;
 class Library;
+class SoundManager;
 class VinylControlManager;
-class DlgPrefControllers;
 
 namespace mixxx {
 class ScreensaverManager;
@@ -41,6 +42,7 @@ class DlgPreferences : public QDialog, public Ui::DlgPreferencesDlg {
 
         DlgPreferencePage* pDlg;
         QTreeWidgetItem* pTreeItem;
+        QString iconFile;
     };
 
     DlgPreferences(
@@ -54,7 +56,7 @@ class DlgPreferences : public QDialog, public Ui::DlgPreferencesDlg {
             std::shared_ptr<Library> pLibrary);
     virtual ~DlgPreferences();
 
-    void addPageWidget(PreferencesPage page,
+    void addPageWidget(const PreferencesPage& page,
             const QString& pageTitle,
             const QString& iconFile);
     void removePageWidget(DlgPreferencePage* pWidget);
@@ -63,7 +65,9 @@ class DlgPreferences : public QDialog, public Ui::DlgPreferencesDlg {
 
   public slots:
     void changePage(QTreeWidgetItem* pCurrent, QTreeWidgetItem* pPrevious);
-    void showSoundHardwarePage();
+    void showSoundHardwarePage(
+            std::optional<mixxx::preferences::SoundHardwareTab> tab =
+                    std::nullopt);
     void slotButtonPressed(QAbstractButton* pButton);
   signals:
     void closeDlg();
@@ -81,9 +85,10 @@ class DlgPreferences : public QDialog, public Ui::DlgPreferencesDlg {
     void menuBarAutoHideChanged();
 
   protected:
-    bool eventFilter(QObject*, QEvent*);
-    void moveEvent(QMoveEvent* e);
-    void resizeEvent(QResizeEvent* e);
+    bool eventFilter(QObject*, QEvent*) override;
+    void changeEvent(QEvent* pEvent) override;
+    void moveEvent(QMoveEvent* e) override;
+    void resizeEvent(QResizeEvent* e) override;
 
   private:
     DlgPreferencePage* currentPage();
@@ -98,6 +103,7 @@ class DlgPreferences : public QDialog, public Ui::DlgPreferencesDlg {
 
     QStringList m_geometry;
     UserSettingsPointer m_pConfig;
+    std::unique_ptr<DlgPrefSound> m_pSoundDlg;
     PreferencesPage m_soundPage;
     DlgPrefControllers* m_pControllersDlg;
 

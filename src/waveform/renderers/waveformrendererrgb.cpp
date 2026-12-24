@@ -19,7 +19,7 @@ void WaveformRendererRGB::onSetup(const QDomNode& /* node */) {
 void WaveformRendererRGB::draw(
         QPainter* painter,
         QPaintEvent* /*event*/) {
-    ConstWaveformPointer pWaveform = m_waveformRenderer->getWaveform();
+    ConstWaveformPointer pWaveform = m_pWaveformRenderer->getWaveform();
     if (pWaveform.isNull()) {
         return;
     }
@@ -29,7 +29,7 @@ void WaveformRendererRGB::draw(
         return;
     }
 
-    const float devicePixelRatio = m_waveformRenderer->getDevicePixelRatio();
+    const qreal devicePixelRatio = m_pWaveformRenderer->getDevicePixelRatio();
 
     const int dataSize = pWaveform->getDataSize();
     if (dataSize <= 1) {
@@ -41,7 +41,7 @@ void WaveformRendererRGB::draw(
         return;
     }
 
-    const double trackSamples = m_waveformRenderer->getTrackSamples();
+    const double trackSamples = m_pWaveformRenderer->getTrackSamples();
     if (trackSamples <= 0) {
         return;
     }
@@ -55,44 +55,48 @@ void WaveformRendererRGB::draw(
 
     // Rotate if drawing vertical waveforms
     // and revert devicePixelRatio scaling in x direction.
-    if (m_waveformRenderer->getOrientation() == Qt::Vertical) {
+    if (m_pWaveformRenderer->getOrientation() == Qt::Vertical) {
         painter->setTransform(QTransform(0, 1 / devicePixelRatio, 1, 0, 0, 0));
     } else {
         painter->setTransform(QTransform(1 / devicePixelRatio, 0, 0, 1, 0, 0));
     }
 
     const double firstVisualIndex =
-            m_waveformRenderer->getFirstDisplayedPosition() * trackSamples /
+            m_pWaveformRenderer->getFirstDisplayedPosition() * trackSamples /
             audioVisualRatio;
     const double lastVisualIndex =
-            m_waveformRenderer->getLastDisplayedPosition() * trackSamples /
+            m_pWaveformRenderer->getLastDisplayedPosition() * trackSamples /
             audioVisualRatio;
 
     const double offset = firstVisualIndex;
 
-    const float length = m_waveformRenderer->getLength() * devicePixelRatio;
+    const qreal length = m_pWaveformRenderer->getLength() * devicePixelRatio;
 
     // Represents the # of waveform data points per horizontal pixel.
     const double gain = (lastVisualIndex - firstVisualIndex) / length;
 
     // Per-band gain from the EQ knobs.
-    float allGain(1.0), lowGain(1.0), midGain(1.0), highGain(1.0);
-    getGains(&allGain, true, &lowGain, &midGain, &highGain);
+    float allGain = 1.0f;
+    float lowGain = 1.0f;
+    float midGain = 1.0f;
+    float highGain = 1.0f;
+    getGains(&allGain, &lowGain, &midGain, &highGain);
 
     QColor color;
 
     QPen pen;
     pen.setCapStyle(Qt::FlatCap);
-    pen.setWidthF(math_max(1.0, 1.0 / m_waveformRenderer->getVisualSamplePerPixel()));
+    pen.setWidthF(math_max(1.0, 1.0 / m_pWaveformRenderer->getVisualSamplePerPixel()));
 
-    const int breadth = m_waveformRenderer->getBreadth();
+    const int breadth = m_pWaveformRenderer->getBreadth();
     const float halfBreadth = static_cast<float>(breadth) / 2.0f;
 
-    const float heightFactor = allGain * halfBreadth / sqrtf(255 * 255 * 3);
+    // A reference full scale pink noise has value 60 for each band
+    float heightFactor = allGain * halfBreadth / 255;
 
     // Draw reference line
-    painter->setPen(m_pColors->getAxesColor());
-    painter->drawLine(QLineF(0, halfBreadth, m_waveformRenderer->getLength(), halfBreadth));
+    painter->setPen(m_pWaveformRenderer->getWaveformSignalColors()->getAxesColor());
+    painter->drawLine(QLineF(0, halfBreadth, m_pWaveformRenderer->getLength(), halfBreadth));
 
     for (int x = 0; x < static_cast<int>(length); ++x) {
         // Width of the x position in visual indices.
@@ -128,30 +132,38 @@ void WaveformRendererRGB::draw(
         unsigned char maxLow  = 0;
         unsigned char maxMid  = 0;
         unsigned char maxHigh = 0;
-        float maxAll = 0.;
-        float maxAllNext = 0.;
+        float maxAllLeft = 0.;
+        float maxAllRight = 0.;
 
         for (int i = visualIndexStart;
              i >= 0 && i + 1 < dataSize && i + 1 <= visualIndexStop; i += 2) {
-            const WaveformData& waveformData = data[i];
-            const WaveformData& waveformDataNext = data[i + 1];
+            const WaveformData& waveformDataLeft = data[i];
+            const WaveformData& waveformDataRight = data[i + 1];
 
-            maxLow  = math_max3(maxLow,  waveformData.filtered.low,  waveformDataNext.filtered.low);
-            maxMid  = math_max3(maxMid,  waveformData.filtered.mid,  waveformDataNext.filtered.mid);
-            maxHigh = math_max3(maxHigh, waveformData.filtered.high, waveformDataNext.filtered.high);
-            float all = static_cast<float>(pow(waveformData.filtered.low * lowGain, 2) +
-                    pow(waveformData.filtered.mid * midGain, 2) +
-                    pow(waveformData.filtered.high * highGain, 2));
-            maxAll = math_max(maxAll, all);
-            float allNext = static_cast<float>(pow(waveformDataNext.filtered.low * lowGain, 2) +
-                    pow(waveformDataNext.filtered.mid * midGain, 2) +
-                    pow(waveformDataNext.filtered.high * highGain, 2));
-            maxAllNext = math_max(maxAllNext, allNext);
+            maxLow = math_max3(maxLow,
+                    waveformDataLeft.filtered.low,
+                    waveformDataRight.filtered.low);
+            maxMid = math_max3(maxMid,
+                    waveformDataLeft.filtered.mid,
+                    waveformDataRight.filtered.mid);
+            maxHigh = math_max3(maxHigh,
+                    waveformDataLeft.filtered.high,
+                    waveformDataRight.filtered.high);
+            float allLeft = waveformDataLeft.filtered.all;
+            maxAllLeft = math_max(maxAllLeft, allLeft);
+            float allRight = waveformDataRight.filtered.all;
+            maxAllRight = math_max(maxAllRight, allRight);
         }
 
         float maxLowF = maxLow * lowGain;
         float maxMidF = maxMid * midGain;
         float maxHighF = maxHigh * highGain;
+
+        float allUnscaled = maxLow + maxMid + maxHigh;
+        float eqGain = 1.0f;
+        if (allUnscaled > 0.0f) {
+            eqGain = (maxLowF + maxMidF + maxHighF) / allUnscaled;
+        }
 
         float red = maxLowF * m_rgbLowColor_r + maxMidF * m_rgbMidColor_r +
                 maxHighF * m_rgbHighColor_r;
@@ -174,20 +186,26 @@ void WaveformRendererRGB::draw(
             switch (m_alignment) {
                 case Qt::AlignBottom:
                 case Qt::AlignRight:
-                    painter->drawLine(
-                        x, breadth,
-                        x, breadth - (int)(heightFactor * sqrtf(math_max(maxAll, maxAllNext))));
+                    painter->drawLine(x,
+                            breadth,
+                            x,
+                            breadth -
+                                    static_cast<int>(heightFactor * eqGain *
+                                            math_max(maxAllLeft, maxAllRight)));
                     break;
                 case Qt::AlignTop:
                 case Qt::AlignLeft:
-                    painter->drawLine(
-                        x, 0,
-                        x, (int)(heightFactor * sqrtf(math_max(maxAll, maxAllNext))));
+                    painter->drawLine(x,
+                            0,
+                            x,
+                            static_cast<int>(heightFactor * eqGain *
+                                    math_max(maxAllLeft, maxAllRight)));
                     break;
                 default:
-                    painter->drawLine(
-                        x, (int)(halfBreadth - heightFactor * sqrtf(maxAll)),
-                        x, (int)(halfBreadth + heightFactor * sqrtf(maxAllNext)));
+                    painter->drawLine(x,
+                            static_cast<int>(halfBreadth - heightFactor * eqGain * maxAllLeft),
+                            x,
+                            static_cast<int>(halfBreadth + heightFactor * eqGain * maxAllRight));
             }
         }
     }

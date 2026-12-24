@@ -140,7 +140,7 @@ lang	source
 *	Mix
 *	Autopan
 *	Bessel4 ISO
-ca,de,el,en_CA,en_GB,es*,fr_CA,fr_CI,hu,it,nl,pt*,sl,sv	Res
+*	Res
 *	%1:%2
 *	Bessel8 ISO
 *	LR8 ISO
@@ -170,12 +170,12 @@ ca,de,el,en_CA,en_GB,es*,fr_CA,fr_CI,hu,it,nl,pt*,sl,sv	Res
 *	<i>FPS: %0/%1</i>
 *	\u276f
 *	\u276e
-de,hu,bs,cs,da,fr,hr,id,it,lb,ms,nb,nl,nn,oc,pl,ro,sk,sl,sv,vi,sq_AL,pt_PT	Album
+de,hu,bs,cs,da,fr,hr,id,it,lb,ms,nb,nl,nn,oc,pl,ro,sk,sl,sv,vi,sq_AL,pt,pt_PT	Album
 de,da,fr,lb,ms,nl,oc,sv	Genre
 de,it,pl	Bitrate:
 es,es_419,es_AR,es_CO,es_MX,ca,es_ES	Error:
 pt_BR,de,el,id,it,nl,ro	Deck %1
-hu,da,de,el,eu,id,nb,nl,pl,pt*,ro,sn,tr,vi,sv	Sampler %1
+hu,da,de,el,eu,id,nb,nl,pl,pt*,ro,sn,tr,vi	Sampler %1
 hu,id,nl,sn	Auxiliary %1
 *	Crossfader
 *	Cue
@@ -184,26 +184,26 @@ hu,cs,de,et,fi,fr,nl,pl,pt_BR,ro,ru,sl,vi,zh*	A
 hu,pt,pt_PT,et,fi,nl,pl,pt_BR,ro,zh*	Bb
 hu,et,fi,fr,nl,pl,pt_BR,ro,ru,sl,vi,zh*	B
 hu,cs,de,et,fi,fr,nl,pl,pt_BR,ro,ru,sl,vi,zh*,pt	C
-hu,fi,nl,pl,pt_BR,ro,sl,zh*,pt	Db
+hu,fi,nl,pl,pt_BR,ro,sl,zh*,pt,ta	Db
 hu,pt,pt_PT,cs,de,et,fi,fr,nl,pl,pt_BR,ro,ru,sl,vi,zh*	D
 hu,et,fi,nl,pl,pt_BR,ro,sl,zh*	Eb
 hu,cs,de,et,fi,fr,nl,pl,pt_BR,ro,ru,sl,vi,zh*,pt	E
 hu,cs,de,et,fi,fr,nl,pl,pt_BR,ro,ru,sl,vi,zh*,pt	F
-hu,et,fi,nl,pl,pt_BR,ro,sl,zh_CN	F#
+hu,et,fi,nl,pl,pt_BR,ro,sl,zh_CN,ta	F#
 hu,cs,de,et,fi,fr,nl,pl,pt_BR,ro,ru,sl,vi,zh*	G
 hu,et,fi,nl,pl,pt_BR,ro,sl,zh*,pt	Ab
-hu,et,fi,nl,pl,pt_BR,ro,sl,zh,zh_CN,zh_HK	Am
-hu,et,fi,nl,pl,pt_BR,ro,zh*,pt	Bbm
-hu,et,fi,nl,pl,pt_BR,ro,zh*,pt	Bm
-hu,et,fi,nl,pl,pt_BR,ro,sl,vi,zh,zh_CN,zh_HK	Cm
-hu,et,fi,nl,pl,pt_BR,ro,sl,zh_CN,pt	C#m
-hu,et,fi,nl,pl,pt_BR,ro,sl,zh*,pt	Dm
-hu,et,fi,nl,pl,pt_BR,ro,sl,zh,zh_CN,zh_HK,pt	Ebm
-hu,de,et,fi,nl,pl,pt_BR,ro,sl,vi,zh*,pt	Em
-hu,et,fi,nl,pl,pt_BR,ro,sl,zh_CN	Fm
-hu,et,fi,nl,pl,pt_BR,ro,sl,zh,zh_CN,zh_HK,pt	F#m
-hu,et,fi,nl,pl,pt_BR,ro,sl,zh,zh_CN,zh_HK,pt	Gm
-hu,et,fi,nl,pl,pt_BR,ro,sl,zh,zh_CN,zh_HK	G#m
+hu,et,fi,nl,pl,pt_BR,ro,sl,zh,zh_CN,zh_HK,ja	Am
+hu,et,fi,nl,pl,pt_BR,ro,zh*,pt,ja	Bbm
+hu,et,fi,nl,pl,pt_BR,ro,zh*,pt,ja	Bm
+hu,et,fi,nl,pl,pt_BR,ro,sl,vi,zh,zh_CN,zh_HK,ja	Cm
+hu,et,fi,nl,pl,pt_BR,ro,sl,zh_CN,pt,ta,ja	C#m
+hu,et,fi,nl,pl,pt_BR,ro,sl,zh*,pt,ta,ja	Dm
+hu,et,fi,nl,pl,pt_BR,ro,sl,zh,zh_CN,zh_HK,pt,ta,ja	Ebm
+hu,de,et,fi,nl,pl,pt_BR,ro,sl,vi,zh*,pt,ja	Em
+hu,et,fi,nl,pl,pt_BR,ro,sl,zh_CN,ta,ja	Fm
+hu,et,fi,nl,pl,pt_BR,ro,sl,zh,zh_CN,zh_HK,pt,ta,ja	F#m
+hu,et,fi,nl,pl,pt_BR,ro,sl,zh,zh_CN,zh_HK,pt,ta,ja	Gm
+hu,et,fi,nl,pl,pt_BR,ro,sl,zh,zh_CN,zh_HK,ja	G#m
 *	10Hz
 *	10ms
 *	5ms
@@ -213,7 +213,7 @@ hu,et,fi,nl,pl,pt_BR,ro,sl,zh,zh_CN,zh_HK	G#m
 hu,bs,de,eo,eu,fr,hr,it,lb,lt,lv,nb,nl,pt_PT,ro,sk,sv,vi	Min
 hu,bs,de,eu,fr,hr,it,lb,nl,ro,sk,sv,vi	Max
 pt,pt_BR,ca,de,fr,it,nl,pl,pt_PT,sl,sv	Tremolo
-pt_BR,da,de,id,it,nl,pt,ro,pt_PT	Mixer
+pt_BR,da,de,id,it,nl,pt,ro	Mixer
 pt_BR,de,it,nl,pt_PT,pt	Reloop
 de,es*,nl,pt_BR,vi	Hotcues
 de,es*	Hotcues %1-%2
@@ -230,7 +230,7 @@ nl	Help
 nl	Later
 nl	Auxiliary
 nl,vi	Quantize
-nl	Biquad Equalizer
+nl,ta	Biquad Equalizer
 nl,ro,sv	Live Mix
 nl,sv	Center 2
 nl	Waveform
@@ -275,7 +275,7 @@ nl	Intro start
 nl	Type:
 nl	Equalizer Plugin
 nl,sv,vi	Reverb
-nl,it	Encoder
+nl	Encoder
 it,nl,pl,ro,vi	Downsampling
 it,nl	32 bits float
 nl	Queen Mary Key Detector
@@ -304,9 +304,9 @@ ca,cs,de,es*,et,fi,fr,gl,it,nl,pt*,sl,sv,tr	Tempo
 *	MESA vblank_mode = 1
 ca,de,fr,it,nl,pl,sv,es*	Intro
 cs,de,fr,sl,sv	Formant
-da,es,eu,fr,hu,id,it,lv,nb,oc,pl,pt*,ro,ru,sk,sv,zh_CN	Auto DJ
+da,es,eu,fr,hu,id,it,lv,nb,oc,pl,pt*,ro,ru,sk,sv,sq_AL,zh_CN	Auto DJ
 da,fr,nb,nl,nn	Type
-de,nl,pl,sv	Status
+de,nl,pl,sv,nb	Status
 da,de,it,nl	Computer
 da,lb,nl	USB Controller
 da,de,id,nl,sk,sl,sv	Parameter
@@ -329,9 +329,9 @@ fr	Question
 fr	Microphone
 fr	%1 minutes
 fr,it	Bypass Fr.
-fr,sv	Gain 1
-fr,sv	Gain 2
-fr,it,ru,es*	Queen Mary University London
+fr	Gain 1
+fr	Gain 2
+fr,it,ru,es*,ko	Queen Mary University London
 fr,nl,sv	Distortion
 fr,de	Ratio (:1)
 fr,de	Ratio
@@ -359,11 +359,11 @@ de,fr,it,nl,pl,sv,es*	Outro
 de,nl	Loops
 el,pt_BR	Tool tips
 el,es*,eu,id,it,lb,nb,pt*,tr	Scratching
-es*,fr,it,nl,pt*,sq_AL,sv	&Ok
+es*,fr,it,nl,pt*,sq_AL	&Ok
 es*,pt_BR	Switch
 es*,pt*	Manual
 et,hr,it,tr,vi	BPM Tap
-fr,it,nl,zh*	 pt
+fr,it,nl,zh*,ko,ja	 pt
 it	Password
 nl,sv,vi	Equalizers
 nl,it	Controllers
@@ -371,7 +371,7 @@ nl	Audio Buffer
 nl,sv	OpenGL Direct Rendering
 nl,zh*	Hard Clip
 nl,zh*	Hard
-sv,de	(status text)
+sv	(status text)
 da	Input
 de,nl	Moog Filter
 de,fr,it,nl,pt*,ro,sv	Phaser
@@ -395,11 +395,11 @@ de,fr,it,nl,pl	Echo
 de,it,nl,sv	Feedback
 de,nl,sl,sv	Filter
 de	Regeneration
-de,it,nl,pl,pt,pt_PT,ru,zh*	BW
+de,it,nl,pl,pt,pt_PT,ru,zh*,ko,ta	BW
 de,it,lb,nn,pl,sn,sq_AL,vi	Bitrate
 nl	Track #
 de	Name
-de,et,fr,nb,nl,pl,ro,sl	Transport
+de,et,fr,nb,nl,pl,ro,sl,sq_AL	Transport
 de,lt,nl,pt_BR	Cues
 de,es*,hu,it,nl,pt_BR,ro,tr,vi,zh,zh_HK	Hotcue %1
 de,pt,pt_BR,vi	Looping
@@ -423,7 +423,7 @@ de,it,ja,nl,pt*,ro	Deck 1
 de,it,ja,nl,pt*,ro	Deck 2
 de,it,ja,nl	Deck 3
 de,it,ja,nl	Deck 4
-de,fr,it,nl,sl,sv	 fps
+de,fr,it,nl,sl,sv,ko	 fps
 de,nl	Decks
 de,nl	Track
 de,nl	Tracks
@@ -441,10 +441,25 @@ nl,de	Release (ms)
 it	Tempo Tap
 zh*	Soft Clipping
 zh*	Hard Clipping
-sq_AL,it	Off
+es*	No
+nl,sq_AL,es*,pl,sv,cs,ko,ja	VID:
+nl	Product ID
+nl,sq_AL,es*,pl,sv,cs,ko,ta,ja	PID:
+nl	Lossy
+nl	Lossless
+nl	Top
+nl	OpenGL Status
+nl	Stem Label
+nl	Stem Mute
 sq_AL,sv	Artist + Album
-it	Okay
+sq_AL	Off
 de	Attack (ms)
 de	Attack
+it	Okay
 vi	Samplerate
-it,tr	Mount
+fr,sl,cs	Stem
+ta	Biquad Full Kill Equalizer
+cs,ja	%1 - %2
+ja	HID Usage-Page:
+ja	HID Usage:
+pt,pt_BR,pt_PT	Playlists

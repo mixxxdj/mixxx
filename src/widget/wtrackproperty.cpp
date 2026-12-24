@@ -208,6 +208,7 @@ void WTrackProperty::contextMenuEvent(QContextMenuEvent* pEvent) {
     if (m_pCurrentTrack) {
         ensureTrackMenuIsCreated();
         m_pTrackMenu->loadTrack(m_pCurrentTrack, m_group);
+        m_pTrackMenu->updateMenus();
         // Show the right-click menu
         m_pTrackMenu->setTrackPropertyName(m_displayProperty);
         m_pTrackMenu->popup(pEvent->globalPos());
@@ -302,10 +303,10 @@ void WTrackProperty::slotShowTrackMenuChangeRequest(bool show) {
     // Note: this widget may be hidden so the position may be unexpected,
     // though this is okay as long as all variants of deckN are on the same
     // side of the mixer.
-    QContextMenuEvent* pEvent = new QContextMenuEvent(QContextMenuEvent::Mouse,
+    QContextMenuEvent event(QContextMenuEvent::Mouse,
             QPoint(),
             mapToGlobal(rect().center()));
-    contextMenuEvent(pEvent);
+    contextMenuEvent(&event);
 }
 
 void WTrackProperty::slotCommitEditorData(const QString& text) {

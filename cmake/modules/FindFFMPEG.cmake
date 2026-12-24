@@ -63,9 +63,9 @@
 include(FindPackageHandleStandardArgs)
 
 # The default components were taken from a survey over other FindFFMPEG.cmake files
-if (NOT FFMPEG_FIND_COMPONENTS)
+if(NOT FFMPEG_FIND_COMPONENTS)
   set(FFMPEG_FIND_COMPONENTS libavcodec libavformat libavutil)
-endif ()
+endif()
 
 #
 ### Macro: find_component
@@ -73,93 +73,144 @@ endif ()
 # Checks for the given component by invoking pkgconfig and then looking up the libraries and
 # include directories.
 #
-macro(find_component _component _pkgconfig _library _header)
+macro(find_component component pkgconfig library header)
+  # use pkg-config to get the directories and then use these values
+  # in the FIND_PATH() and FIND_LIBRARY() calls
+  find_package(PkgConfig QUIET)
+  if(PkgConfig_FOUND)
+    pkg_check_modules(PC_FFMPEG_${component} QUIET ${pkgconfig})
+  endif()
 
-   # use pkg-config to get the directories and then use these values
-   # in the FIND_PATH() and FIND_LIBRARY() calls
-   find_package(PkgConfig QUIET)
-   if (PkgConfig_FOUND)
-     pkg_check_modules(PC_FFMPEG_${_component} QUIET ${_pkgconfig})
-   endif ()
-
-  find_path(FFMPEG_${_component}_INCLUDE_DIRS ${_header}
+  find_path(
+    FFMPEG_${component}_INCLUDE_DIRS
+    ${header}
     HINTS
-      ${PC_FFMPEG_${_component}_INCLUDEDIR}
-      ${PC_FFMPEG_${_component}_INCLUDE_DIRS}
+      ${PC_FFMPEG_${component}_INCLUDEDIR}
+      ${PC_FFMPEG_${component}_INCLUDE_DIRS}
       ${PC_FFMPEG_INCLUDE_DIRS}
-    PATH_SUFFIXES
-      ffmpeg
+    PATH_SUFFIXES ffmpeg
   )
 
-  find_library(FFMPEG_${_component}_LIBRARIES NAMES ${PC_FFMPEG_${_component}_LIBRARIES} ${_library}
-      HINTS
-      ${PC_FFMPEG_${_component}_LIBDIR}
-      ${PC_FFMPEG_${_component}_LIBRARY_DIRS}
+  find_library(
+    FFMPEG_${component}_LIBRARIES
+    NAMES ${PC_FFMPEG_${component}_LIBRARIES} ${library}
+    HINTS
+      ${PC_FFMPEG_${component}_LIBDIR}
+      ${PC_FFMPEG_${component}_LIBRARY_DIRS}
       ${PC_FFMPEG_LIBRARY_DIRS}
   )
 
-  #message(STATUS ${FFMPEG_${_component}_LIBRARIES})
-  #message(STATUS ${PC_FFMPEG_${_component}_LIBRARIES})
+  #message(STATUS ${FFMPEG_${component}_LIBRARIES})
+  #message(STATUS ${PC_FFMPEG_${component}_LIBRARIES})
 
-  set(FFMPEG_${_component}_DEFINITIONS  ${PC_FFMPEG_${_component}_CFLAGS_OTHER} CACHE STRING "The ${_component} CFLAGS.")
-  set(FFMPEG_${_component}_VERSION      ${PC_FFMPEG_${_component}_VERSION}      CACHE STRING "The ${_component} version number.")
+  set(
+    FFMPEG_${component}_DEFINITIONS
+    ${PC_FFMPEG_${component}_CFLAGS_OTHER}
+    CACHE STRING
+    "The ${component} CFLAGS."
+  )
+  set(
+    FFMPEG_${component}_VERSION
+    ${PC_FFMPEG_${component}_VERSION}
+    CACHE STRING
+    "The ${component} version number."
+  )
 
-  if (FFMPEG_${_component}_LIBRARIES AND FFMPEG_${_component}_INCLUDE_DIRS)
-    message(STATUS "  - ${_component} ${FFMPEG_${_component}_VERSION} found.")
-    set(FFMPEG_${_component}_FOUND TRUE)
-  else ()
-    message(STATUS "  - ${_component} not found.")
-  endif ()
+  if(FFMPEG_${component}_LIBRARIES AND FFMPEG_${component}_INCLUDE_DIRS)
+    message(STATUS "  - ${component} ${FFMPEG_${component}_VERSION} found.")
+    set(FFMPEG_${component}_FOUND TRUE)
+  else()
+    message(STATUS "  - ${component} not found.")
+  endif()
 
   mark_as_advanced(
-    FFMPEG_${_component}_INCLUDE_DIRS
-    FFMPEG_${_component}_LIBRARIES
-    FFMPEG_${_component}_DEFINITIONS
-    FFMPEG_${_component}_VERSION)
-
+    FFMPEG_${component}_INCLUDE_DIRS
+    FFMPEG_${component}_LIBRARIES
+    FFMPEG_${component}_DEFINITIONS
+    FFMPEG_${component}_VERSION
+  )
 endmacro()
 
 message(STATUS "Searching for FFMPEG components")
 # Check for all possible component.
-find_component(libavcodec    libavcodec    avcodec  libavcodec/avcodec.h)
-find_component(libavformat   libavformat   avformat libavformat/avformat.h)
-find_component(libavdevice   libavdevice   avdevice libavdevice/avdevice.h)
-find_component(libavutil     libavutil     avutil   libavutil/avutil.h)
-find_component(libavfilter   libavfilter   avfilter libavfilter/avfilter.h)
-find_component(libswscale    libswscale    swscale  libswscale/swscale.h)
-find_component(libswresample libswresample swresample libswresample/swresample.h)
+find_component(libavcodec libavcodec avcodec libavcodec/avcodec.h)
+find_component(libavformat libavformat avformat libavformat/avformat.h)
+find_component(libavdevice libavdevice avdevice libavdevice/avdevice.h)
+find_component(libavutil libavutil avutil libavutil/avutil.h)
+find_component(libavfilter libavfilter avfilter libavfilter/avfilter.h)
+find_component(libswscale libswscale swscale libswscale/swscale.h)
+find_component(
+  libswresample
+  libswresample
+  swresample
+  libswresample/swresample.h
+)
 
 set(FFMPEG_LIBRARIES "")
 set(FFMPEG_DEFINITIONS "")
 # Check if the required components were found and add their stuff to the FFMPEG_* vars.
-foreach (_component ${FFMPEG_FIND_COMPONENTS})
-  if (FFMPEG_${_component}_FOUND)
-    #message(STATUS "Required component ${_component} present.")
-    set(FFMPEG_LIBRARIES   ${FFMPEG_LIBRARIES}   ${FFMPEG_${_component}_LIBRARIES})
-    set(FFMPEG_DEFINITIONS ${FFMPEG_DEFINITIONS} ${FFMPEG_${_component}_DEFINITIONS})
-    list(APPEND FFMPEG_INCLUDE_DIRS ${FFMPEG_${_component}_INCLUDE_DIRS})
+foreach(component ${FFMPEG_FIND_COMPONENTS})
+  if(FFMPEG_${component}_FOUND)
+    #message(STATUS "Required component ${component} present.")
+    set(FFMPEG_LIBRARIES ${FFMPEG_LIBRARIES} ${FFMPEG_${component}_LIBRARIES})
+    set(
+      FFMPEG_DEFINITIONS
+      ${FFMPEG_DEFINITIONS}
+      ${FFMPEG_${component}_DEFINITIONS}
+    )
+    list(APPEND FFMPEG_INCLUDE_DIRS ${FFMPEG_${component}_INCLUDE_DIRS})
   endif()
-endforeach ()
+endforeach()
+
+# When libavcodec is static it may have been built with --enable-libfdk-aac.
+# Add the fdk-aac library so the final linker resolves the aacEnc*/aacDec*
+# symbols (mirrors the 2.7 FindFFmpeg module handling).
+if(FFMPEG_libavcodec_LIBRARIES MATCHES "\.a")
+  find_package(fdk-aac QUIET)
+  if(TARGET FDK-AAC::fdk-aac)
+    list(APPEND FFMPEG_LIBRARIES FDK-AAC::fdk-aac)
+  endif()
+endif()
 
 # Build the include path with duplicates removed.
-if (FFMPEG_INCLUDE_DIRS)
+if(FFMPEG_INCLUDE_DIRS)
   list(REMOVE_DUPLICATES FFMPEG_INCLUDE_DIRS)
-endif ()
+endif()
 
 # cache the vars.
-set(FFMPEG_INCLUDE_DIRS ${FFMPEG_INCLUDE_DIRS} CACHE STRING "The FFMPEG include directories." FORCE)
-set(FFMPEG_LIBRARIES    ${FFMPEG_LIBRARIES}    CACHE STRING "The FFMPEG libraries." FORCE)
-set(FFMPEG_DEFINITIONS  ${FFMPEG_DEFINITIONS}  CACHE STRING "The FFMPEG cflags." FORCE)
+set(
+  FFMPEG_INCLUDE_DIRS
+  ${FFMPEG_INCLUDE_DIRS}
+  CACHE STRING
+  "The FFMPEG include directories."
+  FORCE
+)
+set(
+  FFMPEG_LIBRARIES
+  ${FFMPEG_LIBRARIES}
+  CACHE STRING
+  "The FFMPEG libraries."
+  FORCE
+)
+set(
+  FFMPEG_DEFINITIONS
+  ${FFMPEG_DEFINITIONS}
+  CACHE STRING
+  "The FFMPEG cflags."
+  FORCE
+)
 
-mark_as_advanced(FFMPEG_INCLUDE_DIRS
-                 FFMPEG_LIBRARIES
-                 FFMPEG_DEFINITIONS)
+mark_as_advanced(FFMPEG_INCLUDE_DIRS FFMPEG_LIBRARIES FFMPEG_DEFINITIONS)
 
 # Compile the list of required vars
-set(_FFMPEG_REQUIRED_VARS FFMPEG_LIBRARIES FFMPEG_INCLUDE_DIRS)
-foreach (_component ${FFMPEG_FIND_COMPONENTS})
-    list(APPEND _FFMPEG_REQUIRED_VARS FFMPEG_${_component}_LIBRARIES FFMPEG_${_component}_INCLUDE_DIRS)
-endforeach ()
+set(FFMPEG_REQUIRED_VARS FFMPEG_LIBRARIES FFMPEG_INCLUDE_DIRS)
+foreach(component ${FFMPEG_FIND_COMPONENTS})
+  list(
+    APPEND FFMPEG_REQUIRED_VARS
+    FFMPEG_${component}_LIBRARIES
+    FFMPEG_${component}_INCLUDE_DIRS
+  )
+endforeach()
 
 # Give a nice error message if some of the required vars are missing.
-find_package_handle_standard_args(FFMPEG DEFAULT_MSG ${_FFMPEG_REQUIRED_VARS})
+find_package_handle_standard_args(FFMPEG DEFAULT_MSG ${FFMPEG_REQUIRED_VARS})
