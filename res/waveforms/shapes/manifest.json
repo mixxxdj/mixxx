@@ -1,0 +1,12 @@
+{
+    "name": "Shapes",
+    "author": "Mixxx",
+    "description": "A simplified waveform in the signal color: blocky 8-bit bars or a smoothed outline.",
+    "contract": 1,
+    "parameters": [
+        { "name": "smoothing", "default": 0.0, "min": 0.0, "max": 1.0 },
+        { "name": "blockSize", "default": 6.0, "min": 2.0, "max": 40.0 },
+        { "name": "steps", "default": 8.0, "min": 0.0, "max": 32.0 },
+        { "name": "gap", "default": 1.0, "min": 0.0, "max": 10.0 }
+    ]
+}

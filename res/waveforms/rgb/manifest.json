@@ -1,0 +1,12 @@
+{
+    "name": "RGB",
+    "author": "Mixxx",
+    "description": "The overall level, colored by the mix of low, mid and high, like the built-in RGB waveform. Optionally weighted by loudness, as a half waveform, or with loops tinted, the intro and outro faded, and bar ticks in the overviews.",
+    "contract": 1,
+    "parameters": [
+        { "name": "loudness", "default": 0.0, "min": 0.0, "max": 1.0 },
+        { "name": "halfWaveform", "default": 0.0, "min": 0.0, "max": 1.0 },
+        { "name": "ranges", "default": 0.0, "min": 0.0, "max": 1.0 },
+        { "name": "bars", "default": 0.0, "min": 0.0, "max": 1.0 }
+    ]
+}

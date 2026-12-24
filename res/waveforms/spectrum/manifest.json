@@ -1,0 +1,6 @@
+{
+    "name": "Spectrum",
+    "author": "Mixxx",
+    "description": "Each channel's level (left above, right below) in a color from red (bass) through violet to cyan (treble), bright at the center line and fading out, like Traktor's spectrum waveform.",
+    "contract": 1
+}
