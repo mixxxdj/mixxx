@@ -285,6 +285,22 @@ DlgPrefWaveform::DlgPrefWaveform(
             &QCheckBox::toggled,
             this,
             &DlgPrefWaveform::slotSetUntilMarkShowTime);
+    connect(showBarCounterCheckBox,
+            &QCheckBox::toggled,
+            this,
+            &DlgPrefWaveform::slotSetShowBarCounter);
+    connect(beatsPerBarSpinBox,
+            QOverload<int>::of(&QSpinBox::valueChanged),
+            this,
+            &DlgPrefWaveform::slotSetBeatsPerBar);
+    connect(enableDownbeatCheckBox,
+            &QCheckBox::toggled,
+            this,
+            &DlgPrefWaveform::slotSetDownbeatsEnabled);
+    connect(normalizeWaveformCheckBox,
+            &QCheckBox::toggled,
+            this,
+            &DlgPrefWaveform::slotSetNormalizeWaveform);
     connect(untilMarkAlignComboBox,
             QOverload<int>::of(&QComboBox::currentIndexChanged),
             this,
@@ -425,6 +441,10 @@ void DlgPrefWaveform::slotUpdate() {
 
     untilMarkShowBeatsCheckBox->setChecked(pFactory->getUntilMarkShowBeats());
     untilMarkShowTimeCheckBox->setChecked(pFactory->getUntilMarkShowTime());
+    showBarCounterCheckBox->setChecked(pFactory->getShowBarCounter());
+    beatsPerBarSpinBox->setValue(pFactory->getBeatsPerBar());
+    enableDownbeatCheckBox->setChecked(pFactory->getDownbeatsEnabled());
+    normalizeWaveformCheckBox->setChecked(pFactory->getNormalizeWaveform());
     untilMarkAlignComboBox->setCurrentIndex(
             WaveformWidgetFactory::toUntilMarkAlignIndex(
                     pFactory->getUntilMarkAlign()));
@@ -521,6 +541,10 @@ void DlgPrefWaveform::slotResetToDefaults() {
     defaultZoomComboBox->setCurrentIndex(3 + 1);
 
     synchronizeZoomCheckBox->setChecked(true);
+    showBarCounterCheckBox->setChecked(true);
+    beatsPerBarSpinBox->setValue(4);
+    enableDownbeatCheckBox->setChecked(true);
+    normalizeWaveformCheckBox->setChecked(false);
 
     // RGB overview.
     waveformOverviewComboBox->setCurrentIndex(
@@ -735,6 +759,7 @@ void DlgPrefWaveform::updateEnableUntilMark() {
 #endif
     untilMarkShowBeatsCheckBox->setEnabled(enabled);
     untilMarkShowTimeCheckBox->setEnabled(enabled);
+    showBarCounterCheckBox->setEnabled(enabled);
     // Disable the beats/time options if neither beats nor time is enabled
     bool beatsOrTimeEnabled = untilMarkShowBeatsCheckBox->isChecked() ||
             untilMarkShowTimeCheckBox->isChecked();
@@ -790,6 +815,7 @@ void DlgPrefWaveform::updateWaveformGainEnabled() {
     lowVisualGain->setEnabled(waveformsEnabled);
     midVisualGain->setEnabled(waveformsEnabled);
     highVisualGain->setEnabled(waveformsEnabled);
+    normalizeWaveformCheckBox->setEnabled(waveformsEnabled);
 }
 
 void DlgPrefWaveform::slotSetWaveformOverviewType() {
@@ -908,6 +934,22 @@ void DlgPrefWaveform::slotSetUntilMarkShowTime(bool checked) {
     WaveformWidgetFactory::instance()->setUntilMarkShowTime(checked);
     updateEnableUntilMark();
     notifyQmlWaveformSettingsChanged();
+}
+
+void DlgPrefWaveform::slotSetShowBarCounter(bool checked) {
+    WaveformWidgetFactory::instance()->setShowBarCounter(checked);
+}
+
+void DlgPrefWaveform::slotSetBeatsPerBar(int value) {
+    WaveformWidgetFactory::instance()->setBeatsPerBar(value);
+}
+
+void DlgPrefWaveform::slotSetDownbeatsEnabled(bool checked) {
+    WaveformWidgetFactory::instance()->setDownbeatsEnabled(checked);
+}
+
+void DlgPrefWaveform::slotSetNormalizeWaveform(bool checked) {
+    WaveformWidgetFactory::instance()->setNormalizeWaveform(checked);
 }
 
 void DlgPrefWaveform::slotSetUntilMarkAlign(int index) {
