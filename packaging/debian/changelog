@@ -1,4 +1,10 @@
-mixxx (2.5.6-1~jammy) jammy; urgency=medium
+mixxx (2.5.7-1~jammy) jammy; urgency=medium
+
+  * Build of 2.5.7
+
+ -- Daniel Schürmann <daschuer@mixxx.org>  Sat, 19 Dec 2026 00:09:25 +0000
+
+ mixxx (2.5.6-1~jammy) jammy; urgency=medium
 
   * Build of 2.5.6
 

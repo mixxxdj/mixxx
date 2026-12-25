@@ -39,16 +39,19 @@ class LegacyControllerMappingFileHandlerTest
     void TearDown() override {
         mixxx::Time::setTestMode(false);
     }
+
     std::shared_ptr<LegacyControllerMapping> load(const QDomElement&,
             const QString&,
             const QDir&) override {
         throw std::runtime_error("not implemented");
     }
+
     static QFileInfo findLibraryPath(std::shared_ptr<LegacyControllerMapping>,
             const QString& dirname,
             const QDir&) {
         return QFileInfo(QDir("/dummy/path/").absoluteFilePath(dirname));
     }
+
     static QFileInfo findScriptFile(std::shared_ptr<LegacyControllerMapping>,
             const QString& filename,
             const QDir&) {
@@ -136,7 +139,6 @@ class LegacyControllerMappingFileHandlerTest
         EXPECT_EQ(pOriginalMapping->m_screens, pSerializedMapping->m_screens);
 #endif
         EXPECT_EQ(pOriginalMapping->m_scripts, pSerializedMapping->m_scripts);
-        EXPECT_EQ(pOriginalMapping->m_deviceDirection, pSerializedMapping->m_deviceDirection);
     };
 
   private:
@@ -164,6 +166,7 @@ class MockLegacyControllerMapping : public LegacyControllerMapping {
     bool saveMapping(const QString&) const override {
         throw std::runtime_error("not implemented");
     }
+
     bool isMappable() const override {
         throw std::runtime_error("not implemented");
     }
@@ -224,6 +227,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canParseScreenMapping) {
             )EOF"));
 
     auto mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -268,6 +272,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingTargetFPS) {
             )EOF"));
 
     auto mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -293,6 +298,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingTargetFPS) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -321,6 +327,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingTargetFPS) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -354,6 +361,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingTargetFPS) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -384,6 +392,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingTargetFPS) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -420,6 +429,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingSize) {
             )EOF"));
 
     auto mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -445,6 +455,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingSize) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -473,6 +484,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingSize) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -504,6 +516,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingSize) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -535,6 +548,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingSize) {
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -570,6 +584,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingBitFormatDefinition)
             )EOF"));
 
     auto mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -618,6 +633,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingBitFormatDefinition)
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -646,6 +662,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingBitFormatDefinition)
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -679,6 +696,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingBitFormatDefinition)
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -712,6 +730,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingBitFormatDefinition)
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -745,6 +764,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingBitFormatDefinition)
             )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -786,6 +806,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraBoolPropertiesD
                         .toUtf8());
 
         mapping = std::make_shared<MockLegacyControllerMapping>();
+
         // This file always gets added
         EXPECT_CALL(*mapping,
                 addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -798,6 +819,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraBoolPropertiesD
                     QString("Unable to parse the field \"reversed\" as a "
                             "boolean in the screen definition."));
         }
+
         EXPECT_CALL(*mapping, addScreenInfo(FieldsAre(_, _, _, _, _, _, _, false, _)));
 
         addScriptFilesToMapping(
@@ -805,6 +827,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraBoolPropertiesD
                 mapping,
                 QDir());
     }
+
     for (const QString& falseValue : std::as_const(kTrueValue)) {
         doc.setContent(
                 QString(R"EOF(
@@ -832,6 +855,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraBoolPropertiesD
                 mapping,
                 QDir());
     }
+
     // raw
     expectedWarning = &kExpectedWarning[0];
     for (const QString& falseValue : std::as_const(kFalseValue)) {
@@ -866,6 +890,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraBoolPropertiesD
                 mapping,
                 QDir());
     }
+
     for (const QString& falseValue : std::as_const(kTrueValue)) {
         doc.setContent(
                 QString(R"EOF(
@@ -879,6 +904,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraBoolPropertiesD
                         .toUtf8());
 
         mapping = std::make_shared<MockLegacyControllerMapping>();
+
         // This file always gets added
         EXPECT_CALL(*mapping,
                 addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -909,6 +935,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraIntPropertiesDe
                 )EOF"));
 
     auto mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -935,6 +962,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraIntPropertiesDe
                 )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -961,6 +989,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraIntPropertiesDe
                 )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -1001,6 +1030,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraIntPropertiesDe
                 )EOF"));
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -1031,6 +1061,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, screenMappingExtraIntPropertiesDe
     ASSERT_ALL_EXPECTED_MSG();
 
     mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -1071,6 +1102,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canParseHybridMapping) {
             )EOF"));
 
     auto mapping = std::make_shared<MockLegacyControllerMapping>();
+
     // This file always gets added
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("common-controller-scripts.js"),
@@ -1119,6 +1151,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canSerializeMappingToFile) {
                                "built with QML support"));
     }
 #endif
+
     foreach (const MappingInfo& mapping,
             m_pEnumerator->getMappingsByExtension(MIDI_MAPPING_EXTENSION)) {
         qDebug() << "Validating " << mapping.getPath();
@@ -1137,6 +1170,7 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canSerializeMappingToFile) {
 
         assertMappings(pMapping.get(), pSerializedMapping.get());
     }
+
 #ifdef __BULK__
     foreach (const MappingInfo& mapping,
             m_pEnumerator->getMappingsByExtension(BULK_MAPPING_EXTENSION)) {
@@ -1179,3 +1213,121 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canSerializeMappingToFile) {
     }
 #endif
 }
+
+#ifdef __BULK__
+static const auto kMultiEndpointMapping =
+        QByteArrayLiteral(R"EOF(<?xml version='1.0' encoding='utf-8'?>
+<MixxxControllerPreset mixxxVersion="2.6" schemaVersion="1">
+    <info>
+        <name>Multi Endpoint Device</name>
+        <devices>
+            <product protocol="bulk" vendor_id="0x1234" product_id="0x5678">
+                <interface number="0x00">
+                    <endpoint direction="in" address="0x81" length="32" />
+                    <endpoint direction="in" address="0x84" length="64" />
+                    <endpoint direction="out" address="0x01" length="32" />
+                </interface>
+                <interface number="0x02">
+                    <endpoint direction="in" address="0x86" length="512" />
+                </interface>
+            </product>
+            <product protocol="bulk" vendor_id="0x1234" product_id="0x5679">
+                <interface number="0x00">
+                    <endpoint direction="out" address="0x03" />
+                </interface>
+            </product>
+        </devices>
+    </info>
+    <controller id="Multi Endpoint Device">
+    </controller>
+</MixxxControllerPreset>
+)EOF");
+#endif
+
+TEST_F(LegacyControllerMappingFileHandlerTest, canParseBulkInterfacesAndEndpoints) {
+#ifndef __BULK__
+    GTEST_SKIP() << "Bulk USB mappings are not supported
+#else
+    const QString mappingPath = getTestDataDir().filePath(
+            QStringLiteral("Multi Endpoint Device.bulk.xml"));
+
+    QFile mappingFile(mappingPath);
+    ASSERT_TRUE(mappingFile.open(QIODevice::WriteOnly));
+
+    mappingFile.write(kMultiEndpointMapping);
+    mappingFile.close();
+
+    const QList expectedInterfaces1 = {
+            BulkInterfaceInfo{
+                    .number = QStringLiteral("0x00"),
+                    .endpoints = {
+                            BulkEndpointInfo{
+                                    .direction = QStringLiteral("in"),
+                                    .address = QStringLiteral("0x81"),
+                                    .length = QStringLiteral("32")},
+                            BulkEndpointInfo{
+                                    .direction = QStringLiteral("in"),
+                                    .address = QStringLiteral("0x84"),
+                                    .length = QStringLiteral("64")},
+                            BulkEndpointInfo{
+                                    .direction = QStringLiteral("out"),
+                                    .address = QStringLiteral("0x01"),
+                                    .length = QStringLiteral("32"),
+                            },
+                    },
+            },
+            BulkInterfaceInfo{
+                    .number = QStringLiteral("0x02"),
+                    .endpoints = {
+                            BulkEndpointInfo{
+                                    .direction = QStringLiteral("in"),
+                                    .address = QStringLiteral("0x86"),
+                                    .length = QStringLiteral("512"),
+                            },
+                    },
+            },
+    };
+
+    const QList expectedInterfaces2 = {
+            BulkInterfaceInfo{
+                    .number = QStringLiteral("0x00"),
+                    .endpoints = {
+                            BulkEndpointInfo{
+                                    .direction = QStringLiteral("out"),
+                                    .address = QStringLiteral("0x03"),
+                                    .length = QString(),
+                            },
+                    },
+            },
+    };
+
+    // Streaming parser, used for listing the available mappings
+    const MappingInfo mappingInfo(QFileInfo{mappingPath});
+    ASSERT_TRUE(mappingInfo.isValid());
+
+    const QList<ProductInfo>& products = mappingInfo.getProducts();
+    ASSERT_EQ(2, products.size());
+    EXPECT_EQ(QStringLiteral("0x5678"), products[0].product_id);
+    EXPECT_EQ(expectedInterfaces1, products[0].bulkInterfaces);
+    EXPECT_EQ(QStringLiteral("0x5679"), products[1].product_id);
+    EXPECT_EQ(expectedInterfaces2, products[1].bulkInterfaces);
+
+    // DOM parser, used when loading the mapping for a controller
+    auto pMapping = LegacyControllerMappingFileHandler::loadMapping(
+            QFileInfo(mappingPath), m_mappingPath);
+    ASSERT_TRUE(pMapping);
+
+    EXPECT_EQ(QSet<ProductInfo>(products.cbegin(), products.cend()),
+            pMapping->productMatch());
+
+    // Serializing and loading again keeps all interfaces and endpoints
+    const QString serializedPath = getTestDataDir().filePath(
+            QStringLiteral("Serialized Multi Endpoint Device.bulk.xml"));
+    ASSERT_TRUE(writeDocument(buildRootWithScripts(*pMapping), serializedPath));
+
+    auto pSerializedMapping = LegacyControllerMappingFileHandler::loadMapping(
+            QFileInfo(serializedPath), m_mappingPath);
+    ASSERT_TRUE(pSerializedMapping);
+    EXPECT_EQ(pMapping->productMatch(), pSerializedMapping->productMatch());
+}
+#endif

@@ -348,6 +348,26 @@ TEST_F(CueControlTest, DontSeekOnLoadMainCue) {
     EXPECT_FRAMEPOS_EQ(mixxx::audio::FramePos(200.0), getCurrentFramePos());
 }
 
+TEST_F(CueControlTest, DontSeekOnLoadMainCueWithPendingSeek) {
+    config()->set(ConfigKey("[Controls]", "CueRecall"),
+            ConfigValue(static_cast<int>(SeekOnLoadMode::MainCue)));
+    TrackPointer pTrack = createTestTrack();
+    pTrack->setMainCuePosition(mixxx::audio::FramePos(100.0));
+
+    loadTrack(pTrack);
+
+    EXPECT_FRAMEPOS_EQ(mixxx::audio::FramePos(100.0), getCurrentFramePos());
+
+    // Seek the track right after loading, e.g. from Auto DJ. The analysis
+    // finishes before the engine has processed the seek.
+    m_pChannel1->getEngineBuffer()->queueNewPlaypos(
+            mixxx::audio::FramePos(200.0), EngineBuffer::SEEK_STANDARD);
+    pTrack->analysisFinished();
+    ProcessBuffer();
+
+    EXPECT_FRAMEPOS_EQ(mixxx::audio::FramePos(200.0), getCurrentFramePos());
+}
+
 TEST_F(CueControlTest, SeekOnLoadDefault_CueInPreroll) {
     config()->set(ConfigKey("[Controls]", "CueRecall"),
             ConfigValue(static_cast<int>(SeekOnLoadMode::MainCue)));
