@@ -672,6 +672,31 @@ TEST_F(MidiControllerTest, JSInputHandler_BindHandler) {
     EXPECT_DOUBLE_EQ(potmeter.get(), kMaxValue);
 }
 
+TEST_F(MidiControllerTest, JSInputHandler_ReplaceItselfInHandler) {
+    ControlObject originalCalls(ConfigKey("[Test]", "original_calls"));
+    ControlObject replacementCalls(ConfigKey("[Test]", "replacement_calls"));
+    m_pController->setMapping(m_pMapping);
+    const bool isError = evaluateAndAssert(
+            "const count = (key) => {"
+            "  engine.setValue('[Test]', key, engine.getValue('[Test]', key) + 1);"
+            "};"
+            "const connection = midi.makeInputHandler(0x90, 0x43, () => {"
+            "  count('original_calls');"
+            "  connection.disconnect();"
+            "  midi.makeInputHandler(0x90, 0x43, () => count('replacement_calls'));"
+            "});");
+    ASSERT_FALSE(isError);
+    // The replacement must not run for the message that is being dispatched
+    receivedShortMessage(0x90, 0x43, 0x7F);
+    EXPECT_DOUBLE_EQ(originalCalls.get(), 1);
+    EXPECT_DOUBLE_EQ(replacementCalls.get(), 0);
+    EXPECT_EQ(getInputMappingCount(), 1);
+    // Only the replacement runs from the next message on
+    receivedShortMessage(0x90, 0x43, 0x7F);
+    EXPECT_DOUBLE_EQ(originalCalls.get(), 1);
+    EXPECT_DOUBLE_EQ(replacementCalls.get(), 1);
+}
+
 // The two tests below register enough handlers to make the mapping hash
 // reallocate while a message is being dispatched. Use ASan to reliably detect
 // regressions, since reading freed memory may go unnoticed otherwise.
