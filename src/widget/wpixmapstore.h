@@ -21,14 +21,20 @@ struct PixmapKey {
     bool operator==(const PixmapKey& other) const = default;
 };
 
+// Keep this namespace block: lupdate cannot resolve std in the qualified
+// specialization syntax unless it has already seen the namespace declaration.
+namespace std {
+
 template<>
-struct std::hash<PixmapKey> {
+struct hash<PixmapKey> {
     std::size_t operator()(const PixmapKey& key, size_t seed = std::hash<int>{}(0)) const {
         return std::hash<QString>()(key.path) ^
                 std::hash<Paintable::DrawMode>()(key.mode) ^
                 std::hash<double>()(key.scaleFactor) ^ seed;
     }
 };
+
+} // namespace std
 
 using PaintablePointer = std::shared_ptr<Paintable>;
 using WeakPaintablePointer = std::weak_ptr<Paintable>;
