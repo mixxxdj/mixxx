@@ -7,6 +7,7 @@
 #include <QDir>
 #include <QMap>
 #include <QMessageBox>
+#include <QSet>
 #include <QSettings>
 #include <QString>
 #include <QStringList>
@@ -110,6 +111,7 @@ bool createLibraryTable(QSqlDatabase& database, const QString& tableName) {
             "    tracknumber TEXT,"
             "    location TEXT UNIQUE,"
             "    comment TEXT,"
+            "    grouping TEXT," // exposes rekordbox myTags filter
             "    duration INTEGER,"
             "    bitrate TEXT,"
             "    bpm FLOAT,"
@@ -374,6 +376,7 @@ void insertTrack(
         QMap<uint32_t, QString>& albumsMap,
         QMap<uint32_t, QString>& genresMap,
         QMap<uint32_t, QString>& keysMap,
+        const QMap<uint32_t, QStringList>& trackTagsMap,
         const QString& devicePath,
         const QString& device,
         int audioFilesCount) {
@@ -403,6 +406,7 @@ void insertTrack(
     query.bindValue(":location", location);
     query.bindValue(":rating", rating);
     query.bindValue(":comment", comment);
+    query.bindValue(":grouping", trackTagsMap.value(track->id()).join(QStringLiteral(", ")));
     query.bindValue(":tracknumber", tracknumber);
     query.bindValue(":key", key);
     // Store the semantic key alongside its Rekordbox spelling: it is what the
@@ -460,6 +464,90 @@ void buildPlaylistTree(
         const QString& playlistPath,
         const QString& device);
 
+// exportExt.pdb sits next to export.pdb and only holds rekordbox "My Tag" data.
+// Returns the names of the tags assigned to each rekordbox track ID.
+QMap<uint32_t, QStringList> parseMyTags(const QString& extDbPath) {
+    QMap<uint32_t, QStringList> trackTagsMap;
+    mixxx::FileInfo fileInfo(extDbPath);
+    if (!fileInfo.isFile()) {
+        return trackTagsMap;
+    }
+    const auto securityToken = Sandbox::openSecurityToken(&fileInfo, true);
+    if (!Sandbox::canAccess(&fileInfo)) {
+        return trackTagsMap;
+    }
+
+    QMap<uint32_t, QString> tagNameMap;
+    QList<std::pair<uint32_t, uint32_t>> trackTagIds;
+
+    // The tags are optional extras: a malformed exportExt.pdb must not
+    // abort the import of the tracks and playlists from export.pdb.
+    try {
+        std::ifstream ifs(extDbPath.toStdString(), std::ifstream::binary);
+        kaitai::kstream ks(&ifs);
+        rekordbox_pdb_t extDB(true, &ks);
+
+        for (const auto& table : *extDB.tables()) {
+            const auto tableType = table->type_ext();
+            if (tableType != rekordbox_pdb_t::PAGE_TYPE_EXT_TAGS &&
+                    tableType != rekordbox_pdb_t::PAGE_TYPE_EXT_TAG_TRACKS) {
+                continue;
+            }
+            const uint32_t lastIndex = table->last_page()->index();
+            rekordbox_pdb_t::page_ref_t* currentRef = table->first_page();
+            QSet<uint32_t> visitedPages;
+            while (true) {
+                // Guard against a cyclic page chain that never reaches lastIndex
+                if (visitedPages.contains(currentRef->index())) {
+                    break;
+                }
+                visitedPages.insert(currentRef->index());
+                rekordbox_pdb_t::page_t* page = currentRef->body();
+                // The chain may end by linking to a page of another type, see the schema
+                if (page->type_ext() != tableType) {
+                    break;
+                }
+                if (page->is_data_page()) {
+                    for (const auto& rowgroup : *page->row_groups()) {
+                        for (const auto& rowRef : *rowgroup->rows()) {
+                            if (!rowRef->present()) {
+                                continue;
+                            }
+                            if (tableType == rekordbox_pdb_t::PAGE_TYPE_EXT_TAGS) {
+                                auto* tag = static_cast<rekordbox_pdb_t::tag_row_t*>(
+                                        rowRef->body_ext());
+                                tagNameMap[tag->id()] = getText(tag->name());
+                            } else {
+                                auto* tagTrack = static_cast<rekordbox_pdb_t::tag_track_row_t*>(
+                                        rowRef->body_ext());
+                                trackTagIds.append({tagTrack->track_id(), tagTrack->tag_id()});
+                            }
+                        }
+                    }
+                }
+                if (currentRef->index() == lastIndex) {
+                    break;
+                }
+                currentRef = page->next_page();
+            }
+        }
+    } catch (const std::exception& e) {
+        qWarning() << "Failed to parse Rekordbox My Tags from" << extDbPath << ":" << e.what();
+        return trackTagsMap;
+    }
+
+    // The tables may come in any order, so resolve the names after reading both
+    for (const auto& [trackId, tagId] : std::as_const(trackTagIds)) {
+        const auto tagName = tagNameMap.constFind(tagId);
+        // Skip dangling references instead of joining an empty name
+        if (tagName == tagNameMap.constEnd() || tagName->isEmpty()) {
+            continue;
+        }
+        trackTagsMap[trackId].append(*tagName);
+    }
+    return trackTagsMap;
+}
+
 QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* deviceItem) {
     QString device = deviceItem->getLabel();
     QString devicePath = deviceItem->getData().toList().at(0).toString();
@@ -493,10 +581,10 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     QSqlQuery query(database);
     query.prepare("INSERT INTO " + kRekordboxLibraryTable +
             " (rb_id, artist, title, album, year,"
-            "genre,comment,tracknumber,bpm, bitrate,duration, location,"
+            "genre,comment,grouping,tracknumber,bpm, bitrate,duration, location,"
             "rating,key,key_id,analyze_path,device,color) VALUES (:rb_id, :artist, "
             ":title, :album, :year,:genre,"
-            ":comment, :tracknumber,:bpm, :bitrate,:duration, :location,"
+            ":comment, :grouping, :tracknumber,:bpm, :bitrate,:duration, :location,"
             ":rating,:key,:key_id,:analyze_path,:device,:color)");
 
     int audioFilesCount = 0;
@@ -524,6 +612,9 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     kaitai::kstream ks(&ifs);
 
     rekordbox_pdb_t rekordboxDB = rekordbox_pdb_t(false, &ks);
+    // Stored as grouping so the tags are visible and searchable with "gr:"
+    const QMap<uint32_t, QStringList> trackTagsMap = parseMyTags(
+            QFileInfo(dbPath).dir().filePath(QStringLiteral("exportExt.pdb")));
 
     // There are other types of tables (eg. COLOR), these are the only ones we are
     // interested at the moment. Perhaps when/if
@@ -613,6 +704,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
                                                 albumsMap,
                                                 genresMap,
                                                 keysMap,
+                                                trackTagsMap,
                                                 devicePath,
                                                 device,
                                                 audioFilesCount);
@@ -1383,6 +1475,7 @@ RekordboxFeature::RekordboxFeature(
             LIBRARYTABLE_TRACKNUMBER,
             TRACKLOCATIONSTABLE_LOCATION,
             LIBRARYTABLE_COMMENT,
+            LIBRARYTABLE_GROUPING,
             LIBRARYTABLE_RATING,
             LIBRARYTABLE_DURATION,
             LIBRARYTABLE_BITRATE,
@@ -1399,7 +1492,8 @@ RekordboxFeature::RekordboxFeature(
             LIBRARYTABLE_GENRE,
             LIBRARYTABLE_TRACKNUMBER,
             TRACKLOCATIONSTABLE_LOCATION,
-            LIBRARYTABLE_COMMENT};
+            LIBRARYTABLE_COMMENT,
+            LIBRARYTABLE_GROUPING};
 
     m_trackSource = QSharedPointer<BaseTrackCache>::create(
             m_pTrackCollection,
