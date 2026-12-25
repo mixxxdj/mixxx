@@ -10,6 +10,8 @@ enum class OverviewType {
     Filtered,
     HSV,
     RGB,
+    Spectrum,
+    Envelope,
 };
 Q_ENUM_NS(OverviewType);
 

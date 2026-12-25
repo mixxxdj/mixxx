@@ -17,8 +17,12 @@ class WaveformWidgetType {
         VSyncTest = 9, // 9  VSync GL
         RGB = 12,      // 12 RGB GLSL
         Stacked = 16,  // 16 RGB Stacked
-        Invalid,       // Don't use! Used to indicate invalid/unknown type, as
-                       // Count_WaveformWidgetType used to.
+        // Values up to 26 were used by removed waveform types, see upgrade.cpp
+        Spectrum = 27, // 27 Spectrum colored
+        // 28 Actual wave shape, colored like Spectrum
+        Envelope = 28,
+        Invalid, // Don't use! Used to indicate invalid/unknown type, as
+                 // Count_WaveformWidgetType used to.
     };
     static constexpr std::array kValues = {
             WaveformWidgetType::Empty,
@@ -28,6 +32,8 @@ class WaveformWidgetType {
             WaveformWidgetType::VSyncTest,
             WaveformWidgetType::RGB,
             WaveformWidgetType::Stacked,
+            WaveformWidgetType::Spectrum,
+            WaveformWidgetType::Envelope,
     };
 };
 

@@ -32,10 +32,10 @@ Category {
             return "Unknown";
         }
     }
-    readonly property list<int> waveformTypes: [Mixxx.WaveformDisplay.Type.Simple, Mixxx.WaveformDisplay.Type.Filtered, Mixxx.WaveformDisplay.Type.HSV, Mixxx.WaveformDisplay.Type.RGB, Mixxx.WaveformDisplay.Type.Stacked]
+    readonly property list<int> waveformTypes: [Mixxx.WaveformDisplay.Type.Simple, Mixxx.WaveformDisplay.Type.Filtered, Mixxx.WaveformDisplay.Type.HSV, Mixxx.WaveformDisplay.Type.RGB, Mixxx.WaveformDisplay.Type.Stacked, Mixxx.WaveformDisplay.Type.Spectrum, Mixxx.WaveformDisplay.Type.Envelope]
 
     function load() {
-        overviewTypeInput.currentIndex = Math.max(0, Math.min(2, Mixxx.Config.waveformOverviewType));
+        overviewTypeInput.currentIndex = Math.max(0, Math.min(4, Mixxx.Config.waveformOverviewType));
         overviewStereoInput.selected = Mixxx.Config.waveformOverviewStereo ? "on" : "off";
         overviewMinuteMarkersInput.selected = Mixxx.Config.waveformOverviewMinuteMarkers ? "on" : "off";
         overviewScalingInput.selected = Mixxx.Config.waveformOverviewNormalized ? "normalize" : "global gain";
@@ -113,7 +113,7 @@ Category {
         Mixxx.Config.waveformZoomSynchronization = zoomSynchronizationInput.selected === "on";
         Mixxx.Config.waveformFrameRate = frameRateInput.value;
         var options = 0;
-        if (waveformTypeInput.currentIndex === 3 && splitStereoSignalInput.selected === "on")
+        if (splitStereoSignalInput.enabled && splitStereoSignalInput.selected === "on")
             options |= Mixxx.WaveformDisplay.Option.SplitStereoSignal;
         if (highDetailInput.selected === "on")
             options |= Mixxx.WaveformDisplay.Option.HighDetail;
@@ -178,7 +178,7 @@ Category {
                     id: overviewTypeInput
 
                     Layout.preferredWidth: 180
-                    model: ["Filtered", "HSV", "RGB"]
+                    model: ["Filtered", "HSV", "RGB", "Spectrum", "Envelope"]
 
                     onCurrentIndexChanged: root.markDirty()
                 }
@@ -247,7 +247,7 @@ Category {
                     id: waveformTypeInput
 
                     Layout.preferredWidth: 180
-                    model: ["Simple", "Filtered", "HSV", "RGB", "Stacked"]
+                    model: ["Simple", "Filtered", "HSV", "RGB", "Stacked", "Spectrum", "Envelope"]
 
                     onCurrentIndexChanged: root.markDirty()
                 }
@@ -255,7 +255,7 @@ Category {
             Text {
                 Layout.fillWidth: true
                 color: Theme.midGray
-                text: "Simple, Filtered, HSV, RGB and Stacked are supported by the QML renderer."
+                text: "Simple, Filtered, HSV, RGB, Stacked, Spectrum and Envelope are supported by the QML renderer."
                 wrapMode: Text.WordWrap
             }
             RowLayout {
@@ -395,7 +395,7 @@ Category {
                 RatioChoice {
                     id: splitStereoSignalInput
 
-                    enabled: waveformTypeInput.currentIndex === 3
+                    enabled: [Mixxx.WaveformDisplay.Type.RGB, Mixxx.WaveformDisplay.Type.Spectrum].includes(root.waveformTypes[waveformTypeInput.currentIndex])
                     options: ["on", "off"]
 
                     onSelectedChanged: root.markDirty()
@@ -404,19 +404,19 @@ Category {
             Text {
                 Layout.fillWidth: true
                 color: Theme.midGray
-                text: "Split stereo signal is used by the RGB renderer."
+                text: "Split stereo signal is used by the RGB and Spectrum renderers."
                 wrapMode: Text.WordWrap
             }
             RowLayout {
                 Layout.fillWidth: true
 
                 WaveformSettingParameter {
-                    label: "High detail (legacy)"
+                    label: "High detail"
                 }
                 RatioChoice {
                     id: highDetailInput
 
-                    enabled: false
+                    enabled: [Mixxx.WaveformDisplay.Type.Spectrum, Mixxx.WaveformDisplay.Type.Envelope].includes(root.waveformTypes[waveformTypeInput.currentIndex])
                     options: ["on", "off"]
 
                     onSelectedChanged: root.markDirty()
@@ -425,7 +425,7 @@ Category {
             Text {
                 Layout.fillWidth: true
                 color: Theme.midGray
-                text: "High detail is retained for compatibility but is unavailable in the QML scene-graph renderer."
+                text: "High detail is used by the Spectrum and Envelope renderers. It is unavailable for the other QML scene-graph renderers."
                 wrapMode: Text.WordWrap
             }
             RowLayout {

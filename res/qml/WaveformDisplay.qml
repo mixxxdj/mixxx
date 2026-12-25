@@ -15,12 +15,14 @@ Item {
 
     required property string group
     property bool splitStemTracks: false
-    readonly property int activeWaveformType: Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Simple || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Filtered || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.HSV || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.RGB || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Stacked ? Mixxx.Config.waveformType : Mixxx.WaveformDisplay.Type.RGB
+    readonly property int activeWaveformType: Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Simple || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Filtered || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.HSV || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.RGB || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Stacked || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Spectrum || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Envelope ? Mixxx.Config.waveformType : Mixxx.WaveformDisplay.Type.RGB
     // Renderer factories are created once by QmlWaveformDisplay. Keep track
     // of the type that was used for the scene-graph stack so a change from
     // the legacy preferences dialog can recreate that stack explicitly.
     property int renderedWaveformType: -1
     readonly property string zoomGroup: Mixxx.Config.waveformZoomSynchronization ? "[Channel1]" : group
+    // Same as WaveformWidgetRenderer::s_waveformMinZoom
+    readonly property real minZoom: 0.05
 
     Connections {
         target: Mixxx.Config
@@ -136,6 +138,23 @@ Item {
             gainHigh: Mixxx.Config.waveformVisualGainHigh
             gainLow: Mixxx.Config.waveformVisualGainLow
             gainMid: Mixxx.Config.waveformVisualGainMedium
+        }
+        Mixxx.WaveformRendererSpectrum {
+            axesColor: '#a1a1a1a1'
+            enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.Spectrum
+            gainAll: Mixxx.Config.waveformVisualGainAll
+            gainHigh: Mixxx.Config.waveformVisualGainHigh
+            gainLow: Mixxx.Config.waveformVisualGainLow
+            gainMid: Mixxx.Config.waveformVisualGainMedium
+        }
+        Mixxx.WaveformRendererSpectrum {
+            axesColor: '#a1a1a1a1'
+            enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.Envelope
+            gainAll: Mixxx.Config.waveformVisualGainAll
+            gainHigh: Mixxx.Config.waveformVisualGainHigh
+            gainLow: Mixxx.Config.waveformVisualGainLow
+            gainMid: Mixxx.Config.waveformVisualGainMedium
+            envelope: true
         }
         Mixxx.WaveformRendererRGB {
             axesColor: '#a1a1a1a1'
@@ -323,10 +342,12 @@ Item {
             mouseStatus = WaveformDisplay.MouseStatus.Normal;
         }
         onWheel: mouse => {
-            if (mouse.angleDelta.y < 0 && zoomControl.value > 1) {
-                zoomControl.value -= 1;
+            // Below 1 the zoom is halved / doubled, so the zoom levels down to
+            // the minimum are reachable in a few steps
+            if (mouse.angleDelta.y < 0 && zoomControl.value > root.minZoom) {
+                zoomControl.value = zoomControl.value > 1 ? zoomControl.value - 1 : Math.max(zoomControl.value / 2, root.minZoom);
             } else if (mouse.angleDelta.y > 0 && zoomControl.value < 10.0) {
-                zoomControl.value += 1;
+                zoomControl.value = zoomControl.value < 1 ? Math.min(zoomControl.value * 2, 1) : zoomControl.value + 1;
             }
         }
     }
