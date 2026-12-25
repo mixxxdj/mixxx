@@ -8,7 +8,7 @@
 #include "widget/trackdroptarget.h"
 #include "widget/wbasewidget.h"
 #include "widget/wcoverartmenu.h"
-#include "widget/wglwidget.h"
+#include "widget/wglwidgetqglwidget.h"
 
 class ConfigKey;
 class ControlProxy;
@@ -20,7 +20,7 @@ class SkinContext;
 class BaseTrackPlayer;
 class DlgCoverArtFullSize;
 
-class WSpinnyBase : public WGLWidget,
+class WSpinnyBase : public WOpenGLWidget,
                     public WBaseWidget,
                     public VinylSignalQualityListener,
                     public TrackDropTarget {
@@ -70,7 +70,6 @@ class WSpinnyBase : public WGLWidget,
 
   protected:
     // QWidget:
-    void paintEvent(QPaintEvent* /*unused*/) override;
     void mouseMoveEvent(QMouseEvent* e) override;
     void mousePressEvent(QMouseEvent* e) override;
     void mouseReleaseEvent(QMouseEvent* e) override;
