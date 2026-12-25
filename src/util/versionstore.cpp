@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QStandardPaths>
+#include <QSysInfo>
 #include <QtGlobal>
 #include <utility>
 
@@ -133,7 +134,11 @@ QString VersionStore::applicationName() {
 #endif
 
 QString VersionStore::platform() {
+#ifdef PLATFORM_STR
     return QStringLiteral(OS_VERSION_STR " " PLATFORM_STR);
+#else
+    return QStringLiteral(OS_VERSION_STR " ") + QSysInfo::buildCpuArchitecture();
+#endif
 }
 
 // static
