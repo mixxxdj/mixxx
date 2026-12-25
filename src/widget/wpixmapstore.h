@@ -21,6 +21,8 @@ struct PixmapKey {
     bool operator==(const PixmapKey& other) const = default;
 };
 
+// Keep this namespace block: lupdate cannot resolve std in the qualified
+// specialization syntax unless it has already seen the namespace declaration.
 namespace std {
 
 template<>
