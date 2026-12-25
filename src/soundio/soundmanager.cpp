@@ -208,6 +208,10 @@ void SoundManager::closeDevices(
     // sleepAfterClosing and async maybe unused depending on platform support
     // qDebug() << "SoundManager::closeDevices()";
 
+    // Stop enumerator-level audio callbacks (e.g. PipeWire filter process)
+    // before tearing down devices or mutating engine/keylock state.
+    m_pEnumerator->pauseCallbacks();
+
 #ifdef __LINUX__
     bool closed = false;
 #endif
@@ -513,6 +517,8 @@ SoundDeviceStatus SoundManager::setupDevices() {
     m_pControlObjectSoundStatusCO->set(
             outputDevicesOpened > 0 ?
                     SOUNDMANAGER_CONNECTED : SOUNDMANAGER_DISCONNECTED);
+
+    m_pEnumerator->resumeCallbacks();
 
     // returns OK if we were able to open all the devices the user wanted
     if (devicesNotFound.isEmpty() || pipewireSkipConfig()) {

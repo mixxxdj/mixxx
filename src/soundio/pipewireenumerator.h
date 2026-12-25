@@ -5,6 +5,7 @@
 #include <spa/utils/defs.h>
 
 #include <QObject>
+#include <atomic>
 #include <cstdint>
 
 #include "audio/types.h"
@@ -35,6 +36,8 @@ class PipewireEnumerator : public SoundDeviceEnumerator {
 
     void initialize() override;
     void deinitialize() override;
+    void pauseCallbacks() override;
+    void resumeCallbacks() override;
 
     bool isOpen(uint32_t id);
     std::string openDeviceInput(uint32_t id, const AudioInput& input);
@@ -190,7 +193,6 @@ class PipewireEnumerator : public SoundDeviceEnumerator {
             uint32_t outPortId,
             uint32_t inNodeI,
             uint32_t inPortId);
-    void destroyLink(uint32_t id);
 
     void updateAudioLatencyUsage(SINT samplerate, SINT framesPerBuffer);
     void setLatency(unsigned int sampleRate, unsigned int framesPerBuffer);
@@ -252,4 +254,6 @@ class PipewireEnumerator : public SoundDeviceEnumerator {
     bool m_forceSamplerate;
     uint32_t m_samplerate;
     uint32_t m_bufferSize;
+    std::atomic<bool> m_audioCallbackPaused{false};
+    std::atomic<bool> m_inAudioCallback{false};
 };
