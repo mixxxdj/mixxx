@@ -55,7 +55,32 @@ void RecursiveScanDirectoryTask::run() {
     QRegularExpression supportedCoverExtensionsRegex =
             m_scannerGlobal->supportedCoverExtensionsRegex();
 
+    // The exclusion rules of the user are relative to the music directory.
+    // Resolve the relative path of this directory once for all children.
+    // Without a relative path nothing in this directory is excluded: either
+    // there are no patterns or the directory is not in a music directory.
+    const mixxx::ScanIgnorePatterns& ignorePatterns = m_scannerGlobal->ignorePatterns();
+    const std::optional<QString> relativeDirPath = ignorePatterns.isEmpty()
+            ? std::nullopt
+            : m_scannerGlobal->relativeToRootDir(dir.path());
+    const QString relativePathPrefix = relativeDirPath && !relativeDirPath->isEmpty()
+            ? *relativeDirPath + QChar('/')
+            : QString();
+
     for (const auto& currentFileInfo : children) {
+        if (relativeDirPath) {
+            const QString fileName = currentFileInfo.fileName();
+            if (ignorePatterns.matches(relativePathPrefix + fileName,
+                        fileName,
+                        !currentFileInfo.isFile())) {
+                // Excluded files do not contribute to the directory hash,
+                // so changing the rules causes a rescan of the affected
+                // directories. Tracks in excluded directories that are
+                // already in the library are not verified and become
+                // missing.
+                continue;
+            }
+        }
         QString currentFile = currentFileInfo.filePath();
 
         if (currentFileInfo.isFile()) {

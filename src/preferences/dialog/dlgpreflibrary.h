@@ -69,6 +69,9 @@ class DlgPrefLibrary : public DlgPreferencePage, public Ui::DlgPrefLibraryDlg {
     void slotSeratoMetadataExportClicked(bool);
     void slotDateFormatIndexChanged(int index);
     void slotDateFormatChanged(const QString& text);
+    void slotTestScanIgnorePatterns();
+    void slotViewScanIgnorePatternsResult();
+    void slotResetScanIgnorePatternsResult();
 
   private:
     void populateDirList();
@@ -83,6 +86,12 @@ class DlgPrefLibrary : public DlgPreferencePage, public Ui::DlgPrefLibraryDlg {
     std::shared_ptr<Library> m_pLibrary;
     bool m_bAddedDirectory;
     bool m_bRelocatedDirectory;
+    // The exclusion patterns of the scanner as stored in the database
+    QString m_savedScanIgnorePatterns;
+    bool m_bScanIgnorePatternsChanged;
+    // Result of the last test of the edited exclusion patterns
+    QStringList m_scanIgnoreExcludedTracks;
+    QStringList m_scanIgnoreRestoredTracks;
     QFont m_originalTrackTableFont;
     int m_iOriginalTrackTableRowHeight;
     // Listen to rate range changes in order to update the fuzzy BPM range
