@@ -1,0 +1,23 @@
+name: taglib
+buildsystem: cmake-ninja
+config-opts:
+  - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+  - -DCMAKE_INSTALL_LIBDIR=lib
+  - -DBUILD_SHARED_LIBS=ON
+  - -DBUILD_TESTING=OFF
+  - -DBUILD_BINDINGS=OFF
+sources:
+  - type: archive
+    url: https://github.com/taglib/taglib/releases/download/v2.3.2/taglib-2.3.2.tar.gz
+    sha256: 3ca2d8afaa7f1cf7f6ed10e511ebc368bfacd6dcaa3dbfa690b89e502e8963dc
+    x-checker-data:
+      type: json
+      url: https://api.github.com/repos/taglib/taglib/releases/latest
+      version-query: .tag_name | sub("^v"; "")
+      url-query: .assets[] | select(.name == ("taglib-" + $version + ".tar.gz")) | .browser_download_url
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig
+post-install:
+  - install -Dm644 -t ${FLATPAK_DEST}/share/licenses/taglib COPYING.LGPL COPYING.MPL
