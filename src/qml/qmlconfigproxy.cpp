@@ -11,6 +11,7 @@
 #include "preferences/colorpalettesettings.h"
 #include "preferences/constants.h"
 #include "util/color/predefinedcolorpalettes.h"
+#include "vinylcontrol/vinylcontrolmanager.h"
 #include "waveform/waveformwidgetfactory.h"
 
 #define PROPERTY_IMPL_GETTER(GROUP, KEY, TYPE, NAME, DEFAULT) \
@@ -265,6 +266,10 @@ QVariantList QmlConfigProxy::colorPalette(const QString& paletteName) const {
     ColorPaletteSettings colorPaletteSettings(m_pConfig);
     return paletteToQColorList(colorPaletteSettings.getColorPalette(paletteName,
             mixxx::PredefinedColorPalettes::kDefaultKeyColorPalette));
+}
+
+bool QmlConfigProxy::shouldSuppressOverviewSeek(const QString& group) const {
+    return VinylControlManager::shouldSuppressOverviewSeek(m_pConfig, group);
 }
 
 QStringList QmlConfigProxy::paletteNames() const {

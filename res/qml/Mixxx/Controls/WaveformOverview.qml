@@ -105,11 +105,14 @@ Mixxx.WaveformOverview {
         hoverEnabled: true
 
         onPositionChanged: mouse => {
-            if (this.containsPress)
+            if (this.containsPress && !Mixxx.Config.shouldSuppressOverviewSeek(root.group)) {
                 playPositionControl.value = mouse.x / this.width;
+            }
         }
         onPressed: mouse => {
-            playPositionControl.value = mouse.x / this.width;
+            if (!Mixxx.Config.shouldSuppressOverviewSeek(root.group)) {
+                playPositionControl.value = mouse.x / this.width;
+            }
         }
     }
 }

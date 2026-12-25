@@ -240,6 +240,7 @@ class PlayerManager : public PlayerManagerInterface {
     void onTrackAnalysisFinished();
 
   signals:
+    void deckTrackLoaded(int deckIndex);
     void loadLocationToPlayer(const QString& location, const QString& group, bool play);
 
     // Emitted when the user tries to enable a microphone talkover control when
