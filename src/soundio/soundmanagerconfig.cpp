@@ -308,6 +308,8 @@ void SoundManagerConfig::setAPI(const QString &api) {
     // SoundManagerConfig doesn't necessarily have access to a SoundManager
     // instance, so I can't check for input validity here -- bkgood
     m_api = api;
+    setSampleRate(m_sampleRate);
+    setAudioBufferSizeIndex(m_audioBufferSizeIndex);
 }
 
 /**
@@ -332,7 +334,13 @@ mixxx::audio::SampleRate SoundManagerConfig::getSampleRate() const {
 
 void SoundManagerConfig::setSampleRate(mixxx::audio::SampleRate sampleRate) {
     // making sure we don't divide by zero elsewhere
-    m_sampleRate = sampleRate.isValid() ? sampleRate : kFallbackSampleRate;
+    const bool extendedRate = sampleRate.value() == 88200 ||
+            sampleRate.value() == 176400 || sampleRate.value() == 192000;
+    const bool restrictRate = m_api != kAPIAsio && m_api != kAPIJack &&
+            m_api != kAPIPipewire;
+    m_sampleRate = sampleRate.isValid() && !(restrictRate && extendedRate)
+            ? sampleRate
+            : kFallbackSampleRate;
 }
 
 unsigned int SoundManagerConfig::getSyncBuffers() const {
@@ -419,7 +427,8 @@ unsigned int SoundManagerConfig::getAudioBufferSizeIndex() const {
 unsigned int SoundManagerConfig::getFramesPerBuffer() const {
     if (m_api == SoundManagerConfig::kAPIPipewire) {
         unsigned int audioBufferSizeIndex = m_audioBufferSizeIndex;
-        VERIFY_OR_DEBUG_ASSERT(audioBufferSizeIndex > 0) {
+        VERIFY_OR_DEBUG_ASSERT(audioBufferSizeIndex > 0 &&
+                audioBufferSizeIndex <= kMaxStandardAudioBufferSizeIndex) {
             const int index1024frames = 5;
             audioBufferSizeIndex = index1024frames;
         }
@@ -451,8 +460,24 @@ unsigned int SoundManagerConfig::getFramesPerBuffer() const {
         audioBufferSizeIndex = kDefaultAudioBufferSizeIndex;
     }
 
-    const unsigned int sampleRateKhz = static_cast<unsigned int>(m_sampleRate / 1000);
-    return std::bit_ceil(sampleRateKhz) << (audioBufferSizeIndex - 1);
+    return calculateFramesPerBuffer(m_sampleRate, audioBufferSizeIndex);
+}
+
+unsigned int SoundManagerConfig::calculateFramesPerBuffer(
+        mixxx::audio::SampleRate sampleRate, unsigned int audioBufferSizeIndex) {
+    VERIFY_OR_DEBUG_ASSERT(sampleRate.isValid()) {
+        sampleRate = kFallbackSampleRate;
+    }
+    VERIFY_OR_DEBUG_ASSERT(audioBufferSizeIndex > 0 &&
+            audioBufferSizeIndex <= kMaxAudioBufferSizeIndex) {
+        audioBufferSizeIndex = kDefaultAudioBufferSizeIndex;
+    }
+    const unsigned int sampleRateKhz = static_cast<unsigned int>(sampleRate / 1000);
+    const unsigned int firstBufferFrames = std::bit_ceil(sampleRateKhz);
+    if (audioBufferSizeIndex > kMaxStandardAudioBufferSizeIndex) {
+        return firstBufferFrames >> (audioBufferSizeIndex - kMaxStandardAudioBufferSizeIndex);
+    }
+    return firstBufferFrames << (audioBufferSizeIndex - 1);
 }
 
 // Set the audio buffer size
@@ -464,6 +489,9 @@ unsigned int SoundManagerConfig::getFramesPerBuffer() const {
 void SoundManagerConfig::setAudioBufferSizeIndex(unsigned int sizeIndex) {
     // latency should be either the min of kMaxAudioBufferSizeIndex and the passed value
     // if it's 0, pretend it was 1 -- bkgood
+    if (m_api != kAPIAsio && sizeIndex > kMaxStandardAudioBufferSizeIndex) {
+        sizeIndex = static_cast<unsigned int>(AudioBufferSizeIndex::Size5xms);
+    }
     m_audioBufferSizeIndex = sizeIndex != 0 ? math_min(sizeIndex, kMaxAudioBufferSizeIndex) : 1;
 }
 
@@ -528,12 +556,12 @@ void SoundManagerConfig::loadDefaults(SoundManager* soundManager, unsigned int f
 #ifdef __LINUX__
             // Check if PipeWire checkbox selected
             if (m_pSoundManager->isPipewireSelected()) {
-                m_api = SoundManagerConfig::kAPIPipewire;
+                setAPI(SoundManagerConfig::kAPIPipewire);
                 // Check for JACK and use that if it's available, otherwise use ALSA
             } else if (apiList.contains(SoundManagerConfig::kAPIJack)) {
-                m_api = SoundManagerConfig::kAPIJack;
+                setAPI(SoundManagerConfig::kAPIJack);
             } else {
-                m_api = SoundManagerConfig::kAPIAlsa;
+                setAPI(SoundManagerConfig::kAPIAlsa);
             }
 #endif
 #ifdef __WINDOWS__
@@ -546,15 +574,15 @@ void SoundManagerConfig::loadDefaults(SoundManager* soundManager, unsigned int f
             auto deviceList = soundManager->getDeviceList(
                     SoundManagerConfig::kAPIWasapi, true, false);
             if (apiList.contains(SoundManagerConfig::kAPIWasapi) && !deviceList.isEmpty()) {
-                m_api = SoundManagerConfig::kAPIWasapi;
+                setAPI(SoundManagerConfig::kAPIWasapi);
             } else {
-                m_api = SoundManagerConfig::kAPIDirectSound;
+                setAPI(SoundManagerConfig::kAPIDirectSound);
             }
 #endif
 #ifdef Q_OS_IOS
-            m_api = SoundManagerConfig::kAPIIosAudio;
+            setAPI(SoundManagerConfig::kAPIIosAudio);
 #elif defined(Q_OS_MACOS)
-            m_api = SoundManagerConfig::kAPICoreAudio;
+            setAPI(SoundManagerConfig::kAPICoreAudio);
 #endif
         }
     }
