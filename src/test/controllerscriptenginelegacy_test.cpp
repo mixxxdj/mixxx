@@ -10,8 +10,11 @@
 #include <QTest>
 #include <QThread>
 #include <QtDebug>
+#include <algorithm>
 #include <bit>
+#include <functional>
 #include <memory>
+#include <vector>
 
 #include "control/controlobject.h"
 #include "control/controlpotmeter.h"
@@ -1632,4 +1635,371 @@ TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_repeatedTimerThisFuncti
     processEvents();
 
     EXPECT_DOUBLE_EQ(20, m_pCoTimerId->get());
+}
+
+// engine.brake(), engine.spinback() and engine.softStart() ramp the speed of
+// a deck via [ChannelN],scratch2 from a 1 ms timer. Instead of waiting for the
+// timer, these tests run its ticks directly, so they neither depend on the
+// speed of the machine nor wait for real time to pass.
+class ControllerScriptEngineLegacyRampTest : public ControllerScriptEngineLegacyTest {
+  protected:
+    static constexpr int kDeck = 1;
+    // Ramps with the default factor take ~2400 ticks
+    static constexpr int kMaxTicks = 10000;
+
+    void SetUp() override {
+        ControllerScriptEngineLegacyTest::SetUp();
+        // brake() and spinback() only ramp towards their target rate once the
+        // jog wheel hasn't moved for 1 ms (see scratchProcess()), which is never
+        // the case with the frozen test clock. Use the real clock like Mixxx does.
+        mixxx::Time::setTestMode(false);
+        mixxx::Time::start();
+        loadTrackSync("id3-test-data/all.mp3");
+        ASSERT_GE(mixxx::Time::elapsed(), mixxx::Duration::fromMillis(1));
+
+        m_pInterface = qobject_cast<ControllerScriptInterfaceLegacy*>(
+                jsEngine()->globalObject().property("engine").toQObject());
+        ASSERT_NE(nullptr, m_pInterface);
+        m_pPlay = ControlObject::getControl(ConfigKey("[Channel1]", "play"));
+        m_pReverse = ControlObject::getControl(ConfigKey("[Channel1]", "reverse"));
+        m_pScratch2 = ControlObject::getControl(ConfigKey("[Channel1]", "scratch2"));
+        m_pScratch2Enable = ControlObject::getControl(
+                ConfigKey("[Channel1]", "scratch2_enable"));
+        ASSERT_NE(nullptr, m_pPlay);
+        ASSERT_NE(nullptr, m_pReverse);
+        ASSERT_NE(nullptr, m_pScratch2);
+        ASSERT_NE(nullptr, m_pScratch2Enable);
+    }
+
+    void TearDown() override {
+        // Stop a ramp that is still running, its timer could otherwise fire
+        // while the decks are being destroyed
+        if (m_pInterface) {
+            const auto timerIds = m_pInterface->m_scratchTimers.keys();
+            for (const int timerId : timerIds) {
+                m_pInterface->stopScratchTimer(timerId);
+            }
+        }
+        ControllerScriptEngineLegacyTest::TearDown();
+    }
+
+    bool isRampRunning() const {
+        return m_pInterface->m_scratchTimers.key(kDeck) != 0;
+    }
+
+    /// Runs up to `ticks` ticks of the deck's scratch timer and returns the
+    /// [Channel1],scratch2 values after each tick.
+    std::vector<double> processTicks(int ticks) {
+        std::vector<double> scratch2Values;
+        for (int i = 0; i < ticks; ++i) {
+            const int timerId = m_pInterface->m_scratchTimers.key(kDeck);
+            if (timerId == 0) {
+                break;
+            }
+            m_pInterface->scratchProcess(timerId);
+            scratch2Values.push_back(m_pScratch2->get());
+        }
+        return scratch2Values;
+    }
+
+    /// Runs the deck's scratch timer until the ramp has finished.
+    std::vector<double> processTicksUntilDone() {
+        auto scratch2Values = processTicks(kMaxTicks);
+        EXPECT_FALSE(isRampRunning()) << "Ramp still running after " << kMaxTicks << " ticks";
+        return scratch2Values;
+    }
+
+    /// Reports the first tick at which `scratch2Values` move against `compare`.
+    template<typename Compare>
+    static ::testing::AssertionResult isMonotonic(
+            const std::vector<double>& scratch2Values, Compare compare) {
+        if (scratch2Values.empty()) {
+            return ::testing::AssertionFailure() << "no ticks were processed";
+        }
+        const auto it = std::is_sorted_until(
+                scratch2Values.begin(), scratch2Values.end(), compare);
+        if (it == scratch2Values.end()) {
+            return ::testing::AssertionSuccess();
+        }
+        return ::testing::AssertionFailure()
+                << "scratch2 went from " << *(it - 1) << " to " << *it
+                << " at tick " << std::distance(scratch2Values.begin(), it)
+                << " of " << scratch2Values.size();
+    }
+
+    static ::testing::AssertionResult neverIncreases(const std::vector<double>& scratch2Values) {
+        return isMonotonic(scratch2Values, std::greater<>());
+    }
+
+    static ::testing::AssertionResult neverDecreases(const std::vector<double>& scratch2Values) {
+        return isMonotonic(scratch2Values, std::less<>());
+    }
+
+    bool isBrakeActive() {
+        return evaluate("engine.isBrakeActive(1)").toBool();
+    }
+
+    bool isSpinbackActive() {
+        return evaluate("engine.isSpinbackActive(1)").toBool();
+    }
+
+    bool isSoftStartActive() {
+        return evaluate("engine.isSoftStartActive(1)").toBool();
+    }
+
+    void ejectTrack() {
+        // Bypasses BaseTrackPlayer, which refuses to eject a playing deck
+        m_pPlayerManager->getDeck(0)->getEngineDeck()->getEngineBuffer()->ejectTrack();
+    }
+
+    ControllerScriptInterfaceLegacy* m_pInterface = nullptr;
+    ControlObject* m_pPlay = nullptr;
+    ControlObject* m_pReverse = nullptr;
+    ControlObject* m_pScratch2 = nullptr;
+    ControlObject* m_pScratch2Enable = nullptr;
+};
+
+TEST_F(ControllerScriptEngineLegacyRampTest, brake_stopsPlayingDeck) {
+    m_pPlay->set(1.0);
+    ASSERT_DOUBLE_EQ(1.0, m_pPlay->get());
+
+    EXPECT_TRUE(evaluateAndAssert("engine.brake(1, true);"));
+    EXPECT_TRUE(isBrakeActive());
+    EXPECT_DOUBLE_EQ(1.0, m_pScratch2Enable->get());
+    // The ramp starts at the current deck rate
+    EXPECT_DOUBLE_EQ(1.0, m_pScratch2->get());
+
+    // The deck slows down gradually instead of stopping at once
+    auto scratch2Values = processTicks(100);
+    EXPECT_TRUE(isBrakeActive());
+    EXPECT_GT(m_pScratch2->get(), 0.0);
+    EXPECT_LT(m_pScratch2->get(), 1.0);
+
+    const auto remainingValues = processTicksUntilDone();
+    scratch2Values.insert(scratch2Values.end(), remainingValues.begin(), remainingValues.end());
+
+    // The deck slows down steadily and is stopped once the brake has finished
+    EXPECT_TRUE(neverIncreases(scratch2Values));
+    EXPECT_FALSE(isBrakeActive());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pPlay->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, brake_stopsDeckPlayingInReverse) {
+    m_pReverse->set(1.0);
+    m_pPlay->set(1.0);
+
+    EXPECT_TRUE(evaluateAndAssert("engine.brake(1, true);"));
+    EXPECT_TRUE(isBrakeActive());
+    EXPECT_DOUBLE_EQ(-1.0, m_pScratch2->get());
+
+    // The deck slows down gradually instead of stopping at once
+    auto scratch2Values = processTicks(100);
+    EXPECT_TRUE(isBrakeActive());
+    EXPECT_LT(m_pScratch2->get(), 0.0);
+    EXPECT_GT(m_pScratch2->get(), -1.0);
+
+    const auto remainingValues = processTicksUntilDone();
+    scratch2Values.insert(scratch2Values.end(), remainingValues.begin(), remainingValues.end());
+
+    // The deck slows down towards zero without ever playing forward
+    EXPECT_TRUE(neverDecreases(scratch2Values));
+    EXPECT_LE(*std::max_element(scratch2Values.begin(), scratch2Values.end()), 0.0);
+    EXPECT_FALSE(isBrakeActive());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pPlay->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, brake_releaseKeepsDeckPlaying) {
+    m_pPlay->set(1.0);
+    EXPECT_TRUE(evaluateAndAssert("engine.brake(1, true);"));
+    processTicks(100);
+
+    EXPECT_TRUE(evaluateAndAssert("engine.brake(1, false);"));
+    EXPECT_FALSE(isBrakeActive());
+    EXPECT_FALSE(isRampRunning());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+    EXPECT_DOUBLE_EQ(1.0, m_pPlay->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, brake_stoppedDeckStaysStopped) {
+    ASSERT_DOUBLE_EQ(0.0, m_pPlay->get());
+
+    EXPECT_TRUE(evaluateAndAssert("engine.brake(1, true);"));
+    processTicksUntilDone();
+
+    EXPECT_FALSE(isBrakeActive());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pPlay->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, brake_doesNotRestartRunningBrake) {
+    m_pPlay->set(1.0);
+    EXPECT_TRUE(evaluateAndAssert("engine.brake(1, true);"));
+    processTicks(100);
+    const double rate = m_pScratch2->get();
+    ASSERT_LT(rate, 1.0);
+
+    // A second brake must not jump back to the deck rate
+    EXPECT_TRUE(evaluateAndAssert("engine.brake(1, true);"));
+    EXPECT_TRUE(isBrakeActive());
+    EXPECT_DOUBLE_EQ(rate, m_pScratch2->get());
+
+    processTicksUntilDone();
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pPlay->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, brake_endsWhenTrackIsUnloaded) {
+    m_pPlay->set(1.0);
+    EXPECT_TRUE(evaluateAndAssert("engine.brake(1, true);"));
+    processTicks(100);
+
+    ejectTrack();
+    processTicks(1);
+
+    EXPECT_FALSE(isRampRunning());
+    EXPECT_FALSE(isBrakeActive());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, spinback_spinsDeckBackwards) {
+    m_pPlay->set(1.0);
+
+    EXPECT_TRUE(evaluateAndAssert("engine.spinback(1, true);"));
+    EXPECT_TRUE(isSpinbackActive());
+    EXPECT_DOUBLE_EQ(1.0, m_pScratch2Enable->get());
+    // The ramp starts at the default spinback rate
+    EXPECT_DOUBLE_EQ(-10.0, m_pScratch2->get());
+
+    const auto scratch2Values = processTicks(100);
+
+    ASSERT_EQ(100u, scratch2Values.size());
+    EXPECT_LT(*std::max_element(scratch2Values.begin(), scratch2Values.end()), 0.0);
+    EXPECT_TRUE(isSpinbackActive());
+    EXPECT_DOUBLE_EQ(1.0, m_pScratch2Enable->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, spinback_releaseKeepsDeckPlaying) {
+    m_pPlay->set(1.0);
+    EXPECT_TRUE(evaluateAndAssert("engine.spinback(1, true);"));
+    processTicks(100);
+
+    EXPECT_TRUE(evaluateAndAssert("engine.spinback(1, false);"));
+    EXPECT_FALSE(isSpinbackActive());
+    EXPECT_FALSE(isRampRunning());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+    EXPECT_DOUBLE_EQ(1.0, m_pPlay->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, spinback_endsWhenTrackIsUnloaded) {
+    m_pPlay->set(1.0);
+    EXPECT_TRUE(evaluateAndAssert("engine.spinback(1, true);"));
+    processTicks(100);
+
+    ejectTrack();
+    processTicks(1);
+
+    EXPECT_FALSE(isRampRunning());
+    EXPECT_FALSE(isSpinbackActive());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, softStart_startsStoppedDeck) {
+    ASSERT_DOUBLE_EQ(0.0, m_pPlay->get());
+
+    EXPECT_TRUE(evaluateAndAssert("engine.softStart(1, true);"));
+    EXPECT_TRUE(isSoftStartActive());
+    EXPECT_DOUBLE_EQ(1.0, m_pPlay->get());
+    EXPECT_DOUBLE_EQ(1.0, m_pScratch2Enable->get());
+    // The ramp starts from standstill
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2->get());
+
+    // The deck speeds up gradually instead of jumping to the deck rate
+    auto scratch2Values = processTicks(100);
+    EXPECT_TRUE(isSoftStartActive());
+    EXPECT_GT(m_pScratch2->get(), 0.0);
+    EXPECT_LT(m_pScratch2->get(), 1.0);
+
+    const auto remainingValues = processTicksUntilDone();
+    scratch2Values.insert(scratch2Values.end(), remainingValues.begin(), remainingValues.end());
+
+    // The deck speeds up steadily until it reaches the deck rate, then
+    // scratching is disabled and the deck keeps playing
+    EXPECT_TRUE(neverDecreases(scratch2Values));
+    EXPECT_FALSE(isSoftStartActive());
+    EXPECT_NEAR(1.0, m_pScratch2->get(), 0.01);
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+    EXPECT_DOUBLE_EQ(1.0, m_pPlay->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, softStart_releaseKeepsDeckPlaying) {
+    EXPECT_TRUE(evaluateAndAssert("engine.softStart(1, true);"));
+    processTicks(100);
+
+    EXPECT_TRUE(evaluateAndAssert("engine.softStart(1, false);"));
+    EXPECT_FALSE(isSoftStartActive());
+    EXPECT_FALSE(isRampRunning());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+    EXPECT_DOUBLE_EQ(1.0, m_pPlay->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, softStart_endsWhenDeckIsStopped) {
+    EXPECT_TRUE(evaluateAndAssert("engine.softStart(1, true);"));
+    processTicks(100);
+
+    m_pPlay->set(0.0);
+    processTicks(1);
+
+    EXPECT_FALSE(isRampRunning());
+    EXPECT_FALSE(isSoftStartActive());
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pPlay->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, brake_takesOverSoftStart) {
+    EXPECT_TRUE(evaluateAndAssert("engine.softStart(1, true);"));
+    processTicks(1000);
+    const double rate = m_pScratch2->get();
+    ASSERT_GT(rate, 0.0);
+    ASSERT_LT(rate, 1.0);
+
+    EXPECT_TRUE(evaluateAndAssert("engine.brake(1, true);"));
+    EXPECT_FALSE(isSoftStartActive());
+    EXPECT_TRUE(isBrakeActive());
+    // The brake continues seamlessly from the current speed
+    EXPECT_DOUBLE_EQ(rate, m_pScratch2->get());
+
+    const auto scratch2Values = processTicksUntilDone();
+
+    EXPECT_TRUE(neverIncreases(scratch2Values));
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+    EXPECT_DOUBLE_EQ(0.0, m_pPlay->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyRampTest, softStart_takesOverBrake) {
+    m_pPlay->set(1.0);
+    EXPECT_TRUE(evaluateAndAssert("engine.brake(1, true);"));
+    processTicks(1000);
+    const double rate = m_pScratch2->get();
+    ASSERT_GT(rate, 0.0);
+    ASSERT_LT(rate, 1.0);
+
+    EXPECT_TRUE(evaluateAndAssert("engine.softStart(1, true);"));
+    EXPECT_FALSE(isBrakeActive());
+    EXPECT_TRUE(isSoftStartActive());
+    // The soft start continues seamlessly from the current speed
+    EXPECT_DOUBLE_EQ(rate, m_pScratch2->get());
+
+    const auto scratch2Values = processTicksUntilDone();
+
+    EXPECT_TRUE(neverDecreases(scratch2Values));
+    EXPECT_NEAR(1.0, m_pScratch2->get(), 0.01);
+    EXPECT_DOUBLE_EQ(0.0, m_pScratch2Enable->get());
+    EXPECT_DOUBLE_EQ(1.0, m_pPlay->get());
 }
