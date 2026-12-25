@@ -133,7 +133,7 @@ void PhaserEffect::processChannel(
 
     double periodParameter = m_pLFOPeriodParameter->value();
     double periodSamples;
-    if (groupFeatures.beat_length.has_value()) {
+    if (groupFeatures.beat_length.has_value() && groupFeatures.beat_length->seconds > 0) {
         // periodParameter is a number of beats
         periodParameter = std::max(roundToFraction(periodParameter, 2.0), 1 / 4.0);
         if (m_pTripletParameter->toBool()) {

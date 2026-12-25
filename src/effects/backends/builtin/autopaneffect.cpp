@@ -88,7 +88,7 @@ void AutoPanEffect::processChannel(
     double period = m_pPeriodParameter->value();
     const auto smoothing = static_cast<float>(0.5 - m_pSmoothingParameter->value());
 
-    if (groupFeatures.beat_length.has_value()) {
+    if (groupFeatures.beat_length.has_value() && groupFeatures.beat_length->seconds > 0) {
         // period is a number of beats
         double beats = std::max(roundToFraction(period, 2), 0.25);
         period = beats * groupFeatures.beat_length->seconds * engineParameters.sampleRate();
