@@ -737,7 +737,7 @@ declare namespace MixxxControls {
          *
          * @groups [ChannelN], [PreviewDeckN], [SamplerN]
          * @range binary
-         * @feedback << button
+         * @feedback Waveform and GUI button
          */
         | 'back'
 
