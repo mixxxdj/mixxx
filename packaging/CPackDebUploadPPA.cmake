@@ -131,16 +131,21 @@ set(DPUT_FAILED FALSE)
 set(CPACK_DEBIAN_DEBUILD_SOURCE_ALWAYS "-sa")
 
 foreach(release ${CPACK_DEBIAN_DISTRIBUTION_RELEASES})
-  if(release STREQUAL "jammy")
-    set(
-      CPACK_DEBIAN_PACKAGE_BUILD_DEPENDS_EXTRA
-      "libqt6shadertools6-dev, libqt6core5compat6-dev,"
+  set(
+    CPACK_DEBIAN_PACKAGE_BUILD_DEPENDS_EXTRA
+    "qt6-shadertools-dev, qt6-5compat-dev,"
+  )
+  if(release STREQUAL "noble")
+    string(
+      REPLACE ", qt6-svg-plugins"
+      ""
+      CPACK_DEBIAN_PACKAGE_DEPENDS
+      "${CPACK_DEBIAN_PACKAGE_DEPENDS}"
     )
   else()
-    set(
-      CPACK_DEBIAN_PACKAGE_BUILD_DEPENDS_EXTRA
-      "qt6-shadertools-dev, qt6-5compat-dev,"
-    )
+    if(NOT CPACK_DEBIAN_PACKAGE_DEPENDS MATCHES ", qt6-svg-plugins")
+      string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS ", qt6-svg-plugins")
+    endif()
   endif()
 
   configure_file(
