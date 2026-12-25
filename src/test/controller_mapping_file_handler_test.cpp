@@ -1329,5 +1329,5 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canParseBulkInterfacesAndEndpoint
             QFileInfo(serializedPath), m_mappingPath);
     ASSERT_TRUE(pSerializedMapping);
     EXPECT_EQ(pMapping->productMatch(), pSerializedMapping->productMatch());
-}
 #endif
+}
