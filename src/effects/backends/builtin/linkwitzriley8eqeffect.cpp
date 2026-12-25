@@ -38,8 +38,7 @@ EffectManifestPointer LinkwitzRiley8EQEffect::getManifest() {
 
 LinkwitzRiley8EQEffectGroupState::LinkwitzRiley8EQEffectGroupState(
         const mixxx::EngineParameters& engineParameters)
-        : EffectState(engineParameters),
-          old_low(1.0),
+        : old_low(1.0),
           old_mid(1.0),
           old_high(1.0),
           m_oldSampleRate(engineParameters.sampleRate()),
@@ -97,9 +96,7 @@ void LinkwitzRiley8EQEffect::processChannel(
         CSAMPLE* pOutput,
         const mixxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
-        const GroupFeatureState& groupFeatures) {
-    Q_UNUSED(groupFeatures);
-
+        const GroupFeatureState&) {
     float fLow = 0.f, fMid = 0.f, fHigh = 0.f;
     if (!m_pKillLow->toBool()) {
         fLow = static_cast<float>(m_pPotLow->value());

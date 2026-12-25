@@ -68,8 +68,7 @@ EffectManifestPointer BalanceEffect::getManifest() {
 }
 
 BalanceGroupState::BalanceGroupState(const mixxx::EngineParameters& engineParameters)
-        : EffectState(engineParameters),
-          m_pHighBuf(engineParameters.samplesPerBuffer()),
+        : m_pHighBuf(engineParameters.samplesPerBuffer()),
           m_oldSampleRate(engineParameters.sampleRate()),
           m_freq(kMinCornerHz),
           m_oldBalance(0),
@@ -99,9 +98,7 @@ void BalanceEffect::processChannel(
         CSAMPLE* pOutput,
         const mixxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
-        const GroupFeatureState& groupFeatures) {
-    Q_UNUSED(groupFeatures);
-
+        const GroupFeatureState&) {
     CSAMPLE_GAIN balance = 0;
     CSAMPLE_GAIN midSide = 0;
     if (enableState != EffectEnableState::Disabling) {

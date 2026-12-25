@@ -729,11 +729,7 @@ bool insertTrackLibrary(
     pTrackLibraryInsert->bindValue(":mixxx_deleted", 0);
 
     // We no longer store the wavesummary in the library table.
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     pTrackLibraryInsert->bindValue(":wavesummaryhex", QVariant(QMetaType(QMetaType::QByteArray)));
-#else
-    pTrackLibraryInsert->bindValue(":wavesummaryhex", QVariant(QVariant::ByteArray));
-#endif
 
     if (!pTrackLibraryInsert->exec()) {
         // We failed to insert the track. Maybe it is already in the library
@@ -758,7 +754,7 @@ TrackId TrackDAO::addTracksAddTrack(const TrackPointer& pTrack, bool unremove) {
         kLogger.debug() << "addTracksAddTrack: needed SqlQuerys have not "
                            "been prepared. Skipping track"
                         << fileInfo.location();
-        DEBUG_ASSERT("Failed query");
+        DEBUG_ASSERT(!"Failed query");
         return TrackId();
     }
 
@@ -1010,11 +1006,7 @@ void TrackDAO::afterHidingTracks(
     // However, the proposed alternative has just been introduced in Qt
     // 5.14. Until the minimum required Qt version of Mixxx is increased,
     // we need a version check here
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
     emit tracksRemoved(QSet<TrackId>(trackIds.begin(), trackIds.end()));
-#else
-    emit tracksRemoved(QSet<TrackId>::fromList(trackIds));
-#endif
 }
 
 // If a track has been manually "hidden" from Mixxx's library by the user via
@@ -1043,11 +1035,7 @@ void TrackDAO::afterUnhidingTracks(
     // However, the proposed alternative has just been introduced in Qt
     // 5.14. Until the minimum required Qt version of Mixxx is increased,
     // we need a version check here
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
     emit tracksAdded(QSet<TrackId>(trackIds.begin(), trackIds.end()));
-#else
-    emit tracksAdded(QSet<TrackId>::fromList(trackIds));
-#endif
 }
 
 QList<TrackRef> TrackDAO::getAllTrackRefs(const QDir& rootDir) const {
@@ -1152,20 +1140,10 @@ bool TrackDAO::onPurgingTracks(
     return true;
 }
 
-void TrackDAO::afterPurgingTracks(
-        const QList<TrackId>& trackIds) {
-    // TODO: QSet<T>::fromList(const QList<T>&) is deprecated and should be
-    // replaced with QSet<T>(list.begin(), list.end()).
-    // However, the proposed alternative has just been introduced in Qt
-    // 5.14. Until the minimum required Qt version of Mixxx is increased,
-    // we need a version check here
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
-    QSet<TrackId> tracksRemovedSet = QSet<TrackId>(trackIds.begin(), trackIds.end());
-#else
-    QSet<TrackId> tracksRemovedSet = QSet<TrackId>::fromList(trackIds);
-#endif
+void TrackDAO::afterPurgingTracks(const QList<TrackId>& trackIds) {
     // Notify BaseTrackCache it should remove tracks and track models
     // that they should update their cache as well.
+    QSet<TrackId> tracksRemovedSet = QSet<TrackId>(trackIds.begin(), trackIds.end());
     emit tracksRemoved(tracksRemovedSet);
 }
 
@@ -1325,15 +1303,10 @@ void setTrackBeats(const QSqlRecord& record, const int column, Track* pTrack) {
         DEBUG_ASSERT(beatsBlob.isEmpty());
         return;
     }
-    bool bpmLocked = record.value(column + 4).toBool();
     const mixxx::BeatsPointer pBeats = mixxx::Beats::fromByteArray(
             pTrack->getSampleRate(), beatsVersion, beatsSubVersion, beatsBlob);
     if (pBeats) {
-        if (bpmLocked) {
-            pTrack->trySetAndLockBeats(pBeats);
-        } else {
-            pTrack->trySetBeats(pBeats);
-        }
+        pTrack->trySetBeats(pBeats);
     } else if (bpm.isValid()) {
         // Load a temporary beat grid without offset that will be replaced by the analyzer.
         const auto pBeats = mixxx::Beats::fromConstTempo(
@@ -1355,6 +1328,10 @@ void setTrackStems(const QSqlRecord& record, const int column, Track* pTrack) {
     pTrack->trySetStemInfo(stemInfo);
 }
 #endif
+
+void setTrackBpmLock(const QSqlRecord& record, const int column, Track* pTrack) {
+    pTrack->setBpmLocked(record.value(column).toBool());
+}
 
 void setTrackKey(const QSqlRecord& record, const int column, Track* pTrack) {
     QString keyText = record.value(column).toString();
@@ -1456,7 +1433,7 @@ TrackPointer TrackDAO::getTrackById(TrackId trackId) const {
             {"beats_version", nullptr},
             {"beats_sub_version", nullptr},
             {"beats", nullptr},
-            {"bpm_lock", nullptr},
+            {"bpm_lock", setTrackBpmLock},
 
 #ifdef __STEM__
             {"stems", setTrackStems},
@@ -1869,23 +1846,6 @@ void TrackDAO::markTrackLocationsAsVerified(const QStringList& locations) const 
     }
 }
 
-void TrackDAO::markTracksInDirectoriesAsVerified(const QStringList& directories) const {
-    // kLogger.debug()<< "markTracksInDirectoryAsVerified" <<
-    // QThread::currentThread() << m_database.connectionName();
-
-    QSqlQuery query(m_database);
-    query.prepare(
-        QString("UPDATE track_locations "
-                "SET needs_verification=0 "
-                "WHERE directory IN (%1)").arg(
-                        SqlStringFormatter::formatList(m_database, directories)));
-    if (!query.exec()) {
-        LOG_FAILED_QUERY(query)
-                << "Couldn't mark tracks in" << directories.size() << "directories as verified.";
-        DEBUG_ASSERT(!"Failed query");
-    }
-}
-
 void TrackDAO::markUnverifiedTracksAsDeleted() {
     // kLogger.debug()<< "markUnverifiedTracksAsDeleted" <<
     // QThread::currentThread() << m_database.connectionName();
@@ -2002,6 +1962,8 @@ bool TrackDAO::detectMovedTracks(
         kLogger.info()
                 << "Looking for substitute of missing track location"
                 << oldTrackLocation;
+
+        emit mixxx::thisAsNonConst(this)->progressLookingForSubstituteTracks(oldTrackLocation);
 
         newTrackQuery.bindValue(":filename", filename);
         newTrackQuery.bindValue(":duration", duration);
@@ -2121,35 +2083,6 @@ bool TrackDAO::detectMovedTracks(
         }
     }
     return true;
-}
-
-void TrackDAO::hideAllTracks(const QDir& rootDir) const {
-    const QString locationPathPrefix = locationPathPrefixFromRootDir(rootDir);
-    QSqlQuery query(m_database);
-    query.prepare(QStringLiteral(
-            "SELECT library.id FROM library INNER JOIN track_locations "
-            "ON library.location=track_locations.id "
-            "WHERE "
-            "INSTR(track_locations.location,:locationPathPrefix)=1"
-            "locationPathPrefix"));
-    query.bindValue(":locationPathPrefix", locationPathPrefix);
-    if (!query.exec()) {
-        LOG_FAILED_QUERY(query) << "could not get tracks within directory:" << rootDir;
-        DEBUG_ASSERT(!"Failed query");
-    }
-
-    QStringList trackIds;
-    const int idColumn = query.record().indexOf(LIBRARYTABLE_MIXXXDELETED);
-    while (query.next()) {
-        trackIds.append(TrackId(query.value(idColumn)).toString());
-    }
-
-    query.prepare(QString("UPDATE library SET mixxx_deleted=1 "
-                          "WHERE id in (%1)").arg(trackIds.join(",")));
-    if (!query.exec()) {
-        LOG_FAILED_QUERY(query);
-        DEBUG_ASSERT(!"Failed query");
-    }
 }
 
 bool TrackDAO::verifyRemainingTracks(
@@ -2389,9 +2322,8 @@ TrackPointer TrackDAO::getOrAddTrack(
     // If the track wasn't in the library already then it has not yet
     // been checked for cover art.
     if (!pAddedTrack->getCoverInfo().hasImage()) {
-        const auto future = guessTrackCoverInfoConcurrently(pAddedTrack);
+        [[maybe_unused]] const auto future = guessTrackCoverInfoConcurrently(pAddedTrack);
         // Don't wait for the result and keep running in the background
-        Q_UNUSED(future)
     }
     return pAddedTrack;
 }
@@ -2464,8 +2396,7 @@ bool TrackDAO::updatePlayCounterFromPlayedHistory(
                 m_database,
                 QStringLiteral(
                         "UPDATE library SET "
-                        "timesplayed=0,"
-                        "last_played_at=NULL "
+                        "timesplayed=0 "
                         "WHERE id NOT IN("
                         "SELECT PlaylistTracks.track_id "
                         "FROM PlaylistTracks "
@@ -2530,6 +2461,12 @@ bool TrackDAO::updatePlayCounterFromPlayedHistory(
                 // Never played and timesplayed should not be NULL
                 DEBUG_ASSERT(last_played_at.isNull());
                 timesplayed = 0;
+
+                // Fetch the actual last played date from older history sessions
+                QString lastTimeAdded = findLastTimeAddedToHistory(trackId);
+                if (!lastTimeAdded.isEmpty()) {
+                    last_played_at = lastTimeAdded;
+                }
             }
             trackUpdateQuery.bindValue(
                     QStringLiteral(":trackId"),
@@ -2573,4 +2510,39 @@ void TrackDAO::setTrackHeaderParsedInternal(Track* pTrack, bool headerParsed) {
 //static
 bool TrackDAO::getTrackHeaderParsedInternal(const mixxx::TrackRecord& trackRecord) {
     return trackRecord.m_headerParsed;
+}
+
+QString TrackDAO::findLastTimeAddedToHistory(TrackId trackId) const {
+    // A track ID might be invalid if the track was just added and hasn't been
+    // saved to the database yet, or if it represents a missing or deleted track.
+    if (!trackId.isValid()) {
+        return QString();
+    }
+
+    // Lazy Prepare: Only prepare the query if it has not been prepared yet
+    if (m_lastAddedToHistoryQuery.lastQuery().isEmpty()) {
+        m_lastAddedToHistoryQuery = QSqlQuery(m_database);
+        m_lastAddedToHistoryQuery.prepare(
+                "SELECT MAX(PlaylistTracks.pl_datetime_added) "
+                "FROM PlaylistTracks "
+                "JOIN Playlists ON PlaylistTracks.playlist_id = Playlists.id "
+                "WHERE PlaylistTracks.track_id = :id "
+                "AND Playlists.hidden = " +
+                QString::number(PlaylistDAO::PLHT_SET_LOG));
+    }
+
+    m_lastAddedToHistoryQuery.bindValue(":id", trackId.toVariant());
+
+    if (!m_lastAddedToHistoryQuery.exec()) {
+        LOG_FAILED_QUERY(m_lastAddedToHistoryQuery)
+                << "Failed to find last time added to history for track"
+                << trackId;
+        return QString();
+    }
+
+    if (m_lastAddedToHistoryQuery.next()) {
+        return m_lastAddedToHistoryQuery.value(0).toString();
+    }
+
+    return QString();
 }

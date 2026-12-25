@@ -3,29 +3,33 @@
 #include <QDomNode>
 #include <QPainterPath>
 
+#include "engine/engine.h"
 #include "moc_waveformrendererpreroll.cpp"
 #include "rendergraph/geometry.h"
 #include "rendergraph/material/patternmaterial.h"
 #include "rendergraph/vertexupdaters/texturedvertexupdater.h"
 #include "skin/legacy/skincontext.h"
+#include "track/track.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
+#include "waveform/waveform.h"
+#include "waveform/waveformwidgetfactory.h"
 #include "widget/wskincolor.h"
 
 namespace {
 QImage drawPrerollImage(float markerLength,
         float markerBreadth,
-        float devicePixelRatio,
+        qreal devicePixelRatio,
         QColor color) {
-    const int imagePixelW = static_cast<int>(markerLength * devicePixelRatio + 0.5f);
-    const int imagePixelH = static_cast<int>(markerBreadth * devicePixelRatio + 0.5f);
-    const float imageW = static_cast<float>(imagePixelW) / devicePixelRatio;
-    const float imageH = static_cast<float>(imagePixelH) / devicePixelRatio;
+    const int imagePixelW = static_cast<int>(markerLength * devicePixelRatio + 0.5);
+    const int imagePixelH = static_cast<int>(markerBreadth * devicePixelRatio + 0.5);
+    const qreal imageW = imagePixelW / devicePixelRatio;
+    const qreal imageH = imagePixelH / devicePixelRatio;
 
     QImage image(imagePixelW, imagePixelH, QImage::Format_ARGB32_Premultiplied);
     image.setDevicePixelRatio(devicePixelRatio);
 
-    const float penWidth = 1.5f;
-    const float offset = penWidth / 2.f;
+    const qreal penWidth = 1.5;
+    const qreal offset = penWidth / 2.0;
 
     image.fill(Qt::transparent);
     QPainter painter;
@@ -41,7 +45,7 @@ QImage drawPrerollImage(float markerLength,
     // Draw base the right, tip to the left
     QPointF p0{imageW - offset, offset};
     QPointF p1{imageW - offset, imageH - offset};
-    QPointF p2{offset, imageH / 2.f};
+    QPointF p2{offset, imageH / 2.0};
     QPainterPath path;
     path.moveTo(p2);
     path.lineTo(p1);
@@ -81,9 +85,7 @@ void WaveformRendererPreroll::setup(
     m_color = WSkinColor::getCorrectColor(m_color);
 }
 
-void WaveformRendererPreroll::draw(QPainter* painter, QPaintEvent* event) {
-    Q_UNUSED(painter);
-    Q_UNUSED(event);
+void WaveformRendererPreroll::draw(QPainter*, QPaintEvent*) {
     DEBUG_ASSERT(false);
 }
 
@@ -100,9 +102,9 @@ void WaveformRendererPreroll::preprocess() {
 }
 
 bool WaveformRendererPreroll::preprocessInner() {
-    const TrackPointer trackInfo = m_waveformRenderer->getTrackInfo();
+    const TrackPointer trackInfo = m_pWaveformRenderer->getTrackInfo();
 
-    if (!trackInfo || (m_isSlipRenderer && !m_waveformRenderer->isSlipActive())) {
+    if (!trackInfo || (m_isSlipRenderer && !m_pWaveformRenderer->isSlipActive())) {
         return false;
     }
 
@@ -110,8 +112,9 @@ bool WaveformRendererPreroll::preprocessInner() {
                                          : ::WaveformRendererAbstract::Play;
 
     const double firstDisplayedPosition =
-            m_waveformRenderer->getFirstDisplayedPosition(positionType);
-    const double lastDisplayedPosition = m_waveformRenderer->getLastDisplayedPosition(positionType);
+            m_pWaveformRenderer->getFirstDisplayedPosition(positionType);
+    const double lastDisplayedPosition =
+            m_pWaveformRenderer->getLastDisplayedPosition(positionType);
 
     // Check if the pre- or post-roll is on screen. If so, draw little triangles
     // to indicate the respective zones.
@@ -123,16 +126,28 @@ bool WaveformRendererPreroll::preprocessInner() {
         return false;
     }
 
-    const double playMarkerPosition = m_waveformRenderer->getPlayMarkerPosition();
-    const double vSamplesPerPixel = m_waveformRenderer->getVisualSamplePerPixel();
-    const double numberOfVSamples = m_waveformRenderer->getLength() * vSamplesPerPixel;
+#ifdef __STEM__
+    const bool isStemTrack = trackInfo && trackInfo->hasStem() &&
+            trackInfo->getWaveform() && trackInfo->getWaveform()->hasStem();
+    const bool splitStemTracks = isStemTrack &&
+            WaveformWidgetFactory::instance()->isStemSplitTracks();
+#else
+    constexpr bool splitStemTracks = false;
+#endif
 
-    const int currentVSamplePosition = m_waveformRenderer->getPlayPosVSample(positionType);
-    const int totalVSamples = m_waveformRenderer->getTotalVSample();
+    const double playMarkerPosition = m_pWaveformRenderer->getPlayMarkerPosition();
+    const double vSamplesPerPixel = m_pWaveformRenderer->getVisualSamplePerPixel();
+    const double numberOfVSamples = m_pWaveformRenderer->getLength() * vSamplesPerPixel;
 
-    const float markerBreadth = m_waveformRenderer->getBreadth() * 0.4f;
+    const int currentVSamplePosition = m_pWaveformRenderer->getPlayPosVSample(positionType);
+    const int totalVSamples = m_pWaveformRenderer->getTotalVSample();
 
-    const float halfBreadth = m_waveformRenderer->getBreadth() * 0.5f;
+    const float breadth = m_pWaveformRenderer->getBreadth();
+    const int numBoxes = splitStemTracks ? mixxx::kMaxSupportedStems : 1;
+    const float boxBreadth = breadth / static_cast<float>(numBoxes);
+    const float halfBoxBreadth = boxBreadth * 0.5f;
+
+    const float markerBreadth = boxBreadth * 0.4f;
     const float halfMarkerBreadth = markerBreadth * 0.5f;
 
     const float markerLength = 40.f / static_cast<float>(vSamplesPerPixel);
@@ -149,19 +164,20 @@ bool WaveformRendererPreroll::preprocessInner() {
         m_markerLength = markerLength;
         m_markerBreadth = markerBreadth;
         dynamic_cast<PatternMaterial&>(material())
-                .setTexture(std::make_unique<Texture>(m_waveformRenderer->getContext(),
+                .setTexture(std::make_unique<Texture>(m_pWaveformRenderer->getContext(),
                         drawPrerollImage(m_markerLength,
                                 m_markerBreadth,
-                                m_waveformRenderer->getDevicePixelRatio(),
+                                m_pWaveformRenderer->getDevicePixelRatio(),
                                 m_color)));
     }
 
-    const int reservedVertexCount = (preRollVisible ? numVerticesPerRectangle : 0) +
-            (postRollVisible ? numVerticesPerRectangle : 0);
+    const int reservedVertexCount = ((preRollVisible ? numVerticesPerRectangle : 0) +
+                                            (postRollVisible ? numVerticesPerRectangle : 0)) *
+            numBoxes;
 
     geometry().allocate(reservedVertexCount);
 
-    const float end = m_waveformRenderer->getLength();
+    const float end = m_pWaveformRenderer->getLength();
 
     TexturedVertexUpdater vertexUpdater{geometry().vertexDataAs<Geometry::TexturedPoint2D>()};
 
@@ -180,12 +196,17 @@ bool WaveformRendererPreroll::preprocessInner() {
 
         const float repetitions = x / markerLength;
 
-        vertexUpdater.addRectangle({x, halfBreadth - halfMarkerBreadth},
-                {0,
-                        m_isSlipRenderer ? halfBreadth
-                                         : halfBreadth + halfMarkerBreadth},
-                {0.f, 0.f},
-                {repetitions, m_isSlipRenderer ? 0.5f : 1.f});
+        for (int boxIdx = 0; boxIdx < numBoxes; ++boxIdx) {
+            const float boxCenterY = boxIdx * boxBreadth + halfBoxBreadth;
+            vertexUpdater.addRectangle(
+                    {x, boxCenterY - halfMarkerBreadth},
+                    {0.f,
+                            m_isSlipRenderer
+                                    ? boxCenterY
+                                    : boxCenterY + halfMarkerBreadth},
+                    {0.f, 0.f},
+                    {repetitions, m_isSlipRenderer ? 0.5f : 1.f});
+        }
     }
 
     if (postRollVisible) {
@@ -204,12 +225,17 @@ bool WaveformRendererPreroll::preprocessInner() {
 
         const float repetitions = (end - x) / markerLength;
 
-        vertexUpdater.addRectangle({x, halfBreadth - halfMarkerBreadth},
-                {end,
-                        m_isSlipRenderer ? halfBreadth
-                                         : halfBreadth + halfMarkerBreadth},
-                {0.f, 0.f},
-                {repetitions, m_isSlipRenderer ? 0.5f : 1.f});
+        for (int boxIdx = 0; boxIdx < numBoxes; ++boxIdx) {
+            const float boxCenterY = boxIdx * boxBreadth + halfBoxBreadth;
+            vertexUpdater.addRectangle(
+                    {x, boxCenterY - halfMarkerBreadth},
+                    {end,
+                            m_isSlipRenderer
+                                    ? boxCenterY
+                                    : boxCenterY + halfMarkerBreadth},
+                    {0.f, 0.f},
+                    {repetitions, m_isSlipRenderer ? 0.5f : 1.f});
+        }
     }
 
     DEBUG_ASSERT(reservedVertexCount == vertexUpdater.index());

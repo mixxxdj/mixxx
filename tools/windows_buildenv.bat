@@ -36,25 +36,25 @@ IF /I "%PLATFORM%"=="arm64" (
     IF DEFINED BUILDENV_RELEASE (
         SET BUILDENV_BRANCH=2.7-rel
         SET VCPKG_TARGET_TRIPLET=arm64-windows-release
-        SET BUILDENV_NAME=mixxx-deps-2.7-arm64-windows-rel-a4db5de0
-        SET BUILDENV_SHA256=f96290f99dd1734b321853e06a22cae20ed50383bee69253297c6ffbd7a37874
+        SET BUILDENV_NAME=mixxx-deps-2.7-arm64-windows-rel-cf1cceaf
+        SET BUILDENV_SHA256=7f8beb894ebea4e120f5f798d82052080cfba946fe01a08900d9165ec320fd9a
     ) ELSE (
         SET BUILDENV_BRANCH=2.7
         SET VCPKG_TARGET_TRIPLET=arm64-windows
-        SET BUILDENV_NAME=mixxx-deps-2.7-arm64-windows-0ef543ab
-        SET BUILDENV_SHA256=e0a5d168790601ee4170f533b8e54f6c7cabe219d9956bc034a5e2c69d2944c1
+        SET BUILDENV_NAME=mixxx-deps-2.7-arm64-windows-12979a12
+        SET BUILDENV_SHA256=78690a19bbe50af89b34f27c4d705eece32bd9c92fc70f91d15a9fb04680adc3
     )
 ) ELSE IF /I "%PLATFORM%"=="x64" (
     IF DEFINED BUILDENV_RELEASE (
         SET BUILDENV_BRANCH=2.7-rel
         SET VCPKG_TARGET_TRIPLET=x64-windows-release
-        SET BUILDENV_NAME=mixxx-deps-2.7-x64-windows-rel-a4db5de0
-        SET BUILDENV_SHA256=3d38e93f3c64b8ae2e3f5947a0790e5566489409d21ec15230195590d93661d1
+        SET BUILDENV_NAME=mixxx-deps-2.7-x64-windows-rel-cf1cceaf
+        SET BUILDENV_SHA256=d71590a48ff1c354cda8e842b1822bd369bb0ddb2b50f68788f7e9935193404e
     ) ELSE (
         SET BUILDENV_BRANCH=2.7
         SET VCPKG_TARGET_TRIPLET=x64-windows
-        SET BUILDENV_NAME=mixxx-deps-2.7-x64-windows-0ef543ab
-        SET BUILDENV_SHA256=27407f2139026c46830699dec2ca1a1d35d128127184518b2f57da1da509dc2a
+        SET BUILDENV_NAME=mixxx-deps-2.7-x64-windows-12979a12
+        SET BUILDENV_SHA256=1f6751fe04b43235b5a8f92c3b9e31758e3c7eb124475be95f8c12d3150f46b6
     )
 ) ELSE (
     ECHO ^ERROR: Unsupported PLATFORM: %PLATFORM%
@@ -233,7 +233,6 @@ REM Generate CMakeSettings.json which is read by MS Visual Studio to determine t
     CALL :AddCMakeVar2CMakeSettings_JSON "MODPLUG"                            "BOOL"   "True"
     CALL :AddCMakeVar2CMakeSettings_JSON "OPUS"                               "BOOL"   "True"
     CALL :AddCMakeVar2CMakeSettings_JSON "OPTIMIZE"                           "STRING" "%1"
-    CALL :AddCMakeVar2CMakeSettings_JSON "QT6"                                "BOOL"   "True"
     CALL :AddCMakeVar2CMakeSettings_JSON "QTKEYCHAIN"                         "BOOL"   "True"
     CALL :AddCMakeVar2CMakeSettings_JSON "STATIC_DEPS"                        "BOOL"   "False"
     CALL :AddCMakeVar2CMakeSettings_JSON "VCPKG_TARGET_TRIPLET"               "STRING"  "!VCPKG_TARGET_TRIPLET!"

@@ -1,8 +1,10 @@
 #include "track/track.h"
 
 #include <QDebug>
+#include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <utility>
 
 #include "library/library_prefs.h"
 #include "moc_track.cpp"
@@ -11,6 +13,7 @@
 #ifdef __STEM__
 #include "track/steminfo.h"
 #include "track/steminfoimporter.h"
+#include "track/taglib/trackmetadata_file.h"
 #include "track/taglib/trackmetadata_mp4.h"
 #endif
 #include "util/assert.h"
@@ -95,7 +98,7 @@ SyncTrackMetadataParams SyncTrackMetadataParams::readFromUserSettings(
 Track::Track(
         mixxx::FileAccess fileAccess,
         TrackId trackId)
-        : m_qMutex(QT_RECURSIVE_MUTEX_INIT),
+        : m_qMutex(QRecursiveMutex()),
           m_fileAccess(std::move(fileAccess)),
           m_record(trackId),
           m_bDirty(false),
@@ -153,7 +156,7 @@ TrackPointer Track::newDummy(
 
 void Track::relocate(
         mixxx::FileAccess fileAccess) {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     m_fileAccess = std::move(fileAccess);
     // The track does not need to be marked as dirty,
     // because this function will always be called with
@@ -179,7 +182,7 @@ void Track::replaceMetadataFromSource(
         const QString importedKeyText = importedMetadata.getTrackInfo().getKeyText();
 
         // enter locking scope
-        auto locked = lockMutex(&m_qMutex);
+        auto locked = QMutexLocker(&m_qMutex);
 
         // Preserve current bpm and key temporarily to avoid
         // overwriting with an inconsistent value. The bpm must always be
@@ -272,7 +275,7 @@ void Track::replaceMetadataFromSource(
 
 bool Track::mergeExtraMetadataFromSource(
         const mixxx::TrackMetadata& importedMetadata) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (!m_record.mergeExtraMetadataFromSource(importedMetadata)) {
         // Not modified
         return false;
@@ -285,7 +288,7 @@ bool Track::mergeExtraMetadataFromSource(
 
 mixxx::TrackMetadata Track::getMetadata(
         mixxx::TrackRecord::SourceSyncStatus* pSourceSyncStatus) const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     if (pSourceSyncStatus) {
         *pSourceSyncStatus =
                 m_record.checkSourceSyncStatus(m_fileAccess.info());
@@ -295,7 +298,7 @@ mixxx::TrackMetadata Track::getMetadata(
 
 mixxx::TrackRecord Track::getRecord(
         bool* pDirty) const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     if (pDirty) {
         *pDirty = m_bDirty;
     }
@@ -308,8 +311,9 @@ bool Track::replaceRecord(
     const auto newReplayGain = newRecord.getMetadata().getTrackInfo().getReplayGain();
     const auto newColor = newRecord.getColor();
     const auto newRating = newRecord.getRating();
+    const bool newBpmLocked = newRecord.getBpmLocked();
 
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     const bool recordUnchanged = m_record == newRecord;
     if (recordUnchanged && !pOptionalBeats) {
         return false;
@@ -318,6 +322,7 @@ bool Track::replaceRecord(
     const auto oldReplayGain = m_record.getMetadata().getTrackInfo().getReplayGain();
     const auto oldColor = m_record.getColor();
     const auto oldRating = m_record.getRating();
+    const bool oldBpmLocked = m_record.getBpmLocked();
 
     bool bpmUpdatedFlag;
     if (pOptionalBeats) {
@@ -344,6 +349,9 @@ bool Track::replaceRecord(
     if (bpmUpdatedFlag) {
         emit beatsUpdated();
     }
+    if (oldBpmLocked != newBpmLocked) {
+        emit bpmLockChanged(newBpmLocked);
+    }
     if (oldReplayGain != newReplayGain) {
         emit replayGainUpdated(newReplayGain);
     }
@@ -359,12 +367,12 @@ bool Track::replaceRecord(
 }
 
 mixxx::ReplayGain Track::getReplayGain() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getTrackInfo().getReplayGain();
 }
 
 void Track::setReplayGain(const mixxx::ReplayGain& replayGain) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (compareAndSet(m_record.refMetadata().refTrackInfo().ptrReplayGain(), replayGain)) {
         markDirtyAndUnlock(&locked);
         emit replayGainUpdated(replayGain);
@@ -372,7 +380,7 @@ void Track::setReplayGain(const mixxx::ReplayGain& replayGain) {
 }
 
 void Track::adjustReplayGainFromPregain(double gain, const QString& requestingPlayerGroup) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     mixxx::ReplayGain replayGain = m_record.getMetadata().getTrackInfo().getReplayGain();
     replayGain.setRatio(gain * replayGain.getRatio());
     if (compareAndSet(m_record.refMetadata().refTrackInfo().ptrReplayGain(), replayGain)) {
@@ -394,6 +402,20 @@ bool Track::trySetBpmWhileLocked(mixxx::Bpm bpm) {
         // they want to clear the beatgrid.
         return trySetBeatsWhileLocked(nullptr);
     } else if (!m_pBeats) {
+        if (!getSampleRate().isValid()) {
+            // The sample rate might still be unknown here, e.g. when
+            // importing a BPM from file tags while the audio properties
+            // could not be determined (seen with STEM files, #16846).
+            // A beat grid cannot be created without a valid sample rate,
+            // so keep the beat grid empty. The BPM will be set once the
+            // track has been analyzed or the stream info becomes known.
+            kLogger.warning()
+                    << "Cannot create beat grid for imported BPM"
+                    << bpm
+                    << "without a valid sample rate:"
+                    << getLocation();
+            return false;
+        }
         // No beat grid available -> create and initialize
         mixxx::audio::FramePos cuePosition = m_record.getMainCuePosition();
         if (!cuePosition.isValid()) {
@@ -418,13 +440,13 @@ bool Track::trySetBpmWhileLocked(mixxx::Bpm bpm) {
 }
 
 double Track::getBpm() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     const mixxx::Bpm bpm = getBpmWhileLocked();
     return bpm.isValid() ? bpm.value() : mixxx::Bpm::kValueUndefined;
 }
 
 bool Track::trySetBpm(mixxx::Bpm bpm) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (!trySetBpmWhileLocked(bpm)) {
         return false;
     }
@@ -433,13 +455,8 @@ bool Track::trySetBpm(mixxx::Bpm bpm) {
 }
 
 bool Track::trySetBeats(mixxx::BeatsPointer pBeats) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     return trySetBeatsMarkDirtyAndUnlock(&locked, pBeats, false);
-}
-
-bool Track::trySetAndLockBeats(mixxx::BeatsPointer pBeats) {
-    auto locked = lockMutex(&m_qMutex);
-    return trySetBeatsMarkDirtyAndUnlock(&locked, pBeats, true);
 }
 
 bool Track::setBeatsWhileLocked(mixxx::BeatsPointer pBeats) {
@@ -470,9 +487,10 @@ bool Track::setBeatsWhileLocked(mixxx::BeatsPointer pBeats) {
 bool Track::trySetBeatsWhileLocked(
         mixxx::BeatsPointer pBeats,
         bool lockBpmAfterSet) {
-    if (m_pBeats && m_record.getBpmLocked()) {
-        // Track has already a valid and locked beats object, abort.
-        qDebug() << "Track beats is already set and BPM-locked. Discard the new beats";
+    if (m_record.getBpmLocked()) {
+        // The BPM is locked, so the beatgrid must not be changed - regardless
+        // of whether one currently exists.
+        qDebug() << "Track is BPM-locked. Discarding new beats";
         return false;
     }
 
@@ -487,7 +505,7 @@ bool Track::trySetBeatsWhileLocked(
 }
 
 bool Track::trySetBeatsMarkDirtyAndUnlock(
-        QT_RECURSIVE_MUTEX_LOCKER* pLock,
+        QMutexLocker<QRecursiveMutex>* pLock,
         mixxx::BeatsPointer pBeats,
         bool lockBpmAfterSet) {
     DEBUG_ASSERT(pLock);
@@ -501,7 +519,7 @@ bool Track::trySetBeatsMarkDirtyAndUnlock(
 }
 
 mixxx::BeatsPointer Track::getBeats() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_pBeats;
 }
 
@@ -510,7 +528,7 @@ void Track::undoBeatsChange() {
         return;
     }
 
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     m_undoingBeatsChange = true;
     const auto pPrevBeats = m_pBeatsUndoStack.pop();
     trySetBeats(pPrevBeats);
@@ -518,7 +536,7 @@ void Track::undoBeatsChange() {
 }
 
 void Track::afterBeatsAndBpmUpdated(
-        QT_RECURSIVE_MUTEX_LOCKER* pLock) {
+        QMutexLocker<QRecursiveMutex>* pLock) {
     DEBUG_ASSERT(pLock);
 
     markDirtyAndUnlock(pLock);
@@ -553,7 +571,7 @@ void Track::emitChangedSignalsForAllMetadata() {
 }
 
 bool Track::checkSourceSynchronized() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.checkSourceSyncStatus(m_fileAccess.info()) ==
             mixxx::TrackRecord::SourceSyncStatus::Synchronized;
 }
@@ -561,19 +579,19 @@ bool Track::checkSourceSynchronized() const {
 void Track::setSourceSynchronizedAt(const QDateTime& sourceSynchronizedAt) {
     DEBUG_ASSERT(!sourceSynchronizedAt.isValid() ||
             sourceSynchronizedAt.timeSpec() == Qt::UTC);
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (compareAndSet(m_record.ptrSourceSynchronizedAt(), sourceSynchronizedAt)) {
         markDirtyAndUnlock(&locked);
     }
 }
 
 QDateTime Track::getSourceSynchronizedAt() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getSourceSynchronizedAt();
 }
 
 QString Track::getInfo() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     if (m_record.getMetadata().getTrackInfo().getArtist().trimmed().isEmpty()) {
         if (m_record.getMetadata().getTrackInfo().getTitle().trimmed().isEmpty()) {
             return m_fileAccess.info().fileName();
@@ -588,7 +606,7 @@ QString Track::getInfo() const {
 }
 
 QString Track::getTitleInfo() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     if (m_record.getMetadata().getTrackInfo().getArtist().trimmed().isEmpty() &&
             m_record.getMetadata().getTrackInfo().getTitle().trimmed().isEmpty()) {
         return m_fileAccess.info().fileName();
@@ -598,17 +616,17 @@ QString Track::getTitleInfo() const {
 }
 
 QDateTime Track::getDateAdded() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getDateAdded();
 }
 
 void Track::setDateAdded(const QDateTime& dateAdded) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     m_record.setDateAdded(dateAdded);
 }
 
 void Track::setDuration(mixxx::Duration duration) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     // TODO: Move checks into TrackRecord
     VERIFY_OR_DEBUG_ASSERT(!m_record.getStreamInfoFromSource() ||
             m_record.getStreamInfoFromSource()->getDuration() <= mixxx::Duration::empty() ||
@@ -633,28 +651,28 @@ void Track::setDuration(double duration) {
 }
 
 double Track::getDuration() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getStreamInfo().getDuration().toDoubleSeconds();
 }
 
 int Track::getDurationSecondsInt() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return static_cast<int>(m_record.getMetadata().getDurationSecondsRounded());
 }
 
 QString Track::getDurationText(
         mixxx::Duration::Precision precision) const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getDurationText(precision);
 }
 
 QString Track::getTitle() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getTrackInfo().getTitle();
 }
 
 void Track::setTitle(const QString& s) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     const QString value = s.trimmed();
     if (compareAndSet(m_record.refMetadata().refTrackInfo().ptrTitle(), value)) {
         markDirtyAndUnlock(&locked);
@@ -664,12 +682,12 @@ void Track::setTitle(const QString& s) {
 }
 
 QString Track::getArtist() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getTrackInfo().getArtist();
 }
 
 void Track::setArtist(const QString& s) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     const QString value = s.trimmed();
     if (compareAndSet(m_record.refMetadata().refTrackInfo().ptrArtist(), value)) {
         markDirtyAndUnlock(&locked);
@@ -679,12 +697,12 @@ void Track::setArtist(const QString& s) {
 }
 
 QString Track::getAlbum() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getAlbumInfo().getTitle();
 }
 
 void Track::setAlbum(const QString& s) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     const QString value = s.trimmed();
     if (compareAndSet(m_record.refMetadata().refAlbumInfo().ptrTitle(), value)) {
         markDirtyAndUnlock(&locked);
@@ -693,12 +711,12 @@ void Track::setAlbum(const QString& s) {
 }
 
 QString Track::getAlbumArtist()  const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getAlbumInfo().getArtist();
 }
 
 void Track::setAlbumArtist(const QString& s) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     const QString value = s.trimmed();
     if (compareAndSet(m_record.refMetadata().refAlbumInfo().ptrArtist(), value)) {
         markDirtyAndUnlock(&locked);
@@ -707,12 +725,12 @@ void Track::setAlbumArtist(const QString& s) {
 }
 
 QString Track::getYear()  const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getTrackInfo().getYear();
 }
 
 void Track::setYear(const QString& s) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     const QString value = s.trimmed();
     if (compareAndSet(m_record.refMetadata().refTrackInfo().ptrYear(), value)) {
         markDirtyAndUnlock(&locked);
@@ -721,12 +739,12 @@ void Track::setYear(const QString& s) {
 }
 
 QString Track::getComposer() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getTrackInfo().getComposer();
 }
 
 void Track::setComposer(const QString& s) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     const QString value = s.trimmed();
     if (compareAndSet(m_record.refMetadata().refTrackInfo().ptrComposer(), value)) {
         markDirtyAndUnlock(&locked);
@@ -735,12 +753,12 @@ void Track::setComposer(const QString& s) {
 }
 
 QString Track::getGrouping()  const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getTrackInfo().getGrouping();
 }
 
 void Track::setGrouping(const QString& s) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     const QString value = s.trimmed();
     if (compareAndSet(m_record.refMetadata().refTrackInfo().ptrGrouping(), value)) {
         markDirtyAndUnlock(&locked);
@@ -749,17 +767,17 @@ void Track::setGrouping(const QString& s) {
 }
 
 QString Track::getTrackNumber()  const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getTrackInfo().getTrackNumber();
 }
 
 QString Track::getTrackTotal()  const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getTrackInfo().getTrackTotal();
 }
 
 void Track::setTrackNumber(const QString& s) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     const QString value = s.trimmed();
     if (compareAndSet(m_record.refMetadata().refTrackInfo().ptrTrackNumber(), value)) {
         markDirtyAndUnlock(&locked);
@@ -768,7 +786,7 @@ void Track::setTrackNumber(const QString& s) {
 }
 
 void Track::setTrackTotal(const QString& s) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     const QString value = s.trimmed();
     if (compareAndSet(m_record.refMetadata().refTrackInfo().ptrTrackTotal(), value)) {
         markDirtyAndUnlock(&locked);
@@ -777,12 +795,12 @@ void Track::setTrackTotal(const QString& s) {
 }
 
 PlayCounter Track::getPlayCounter() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getPlayCounter();
 }
 
 void Track::setPlayCounter(const PlayCounter& playCounter) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (compareAndSet(m_record.ptrPlayCounter(), playCounter)) {
         markDirtyAndUnlock(&locked);
         emit timesPlayedChanged();
@@ -790,7 +808,7 @@ void Track::setPlayCounter(const PlayCounter& playCounter) {
 }
 
 void Track::updatePlayCounter(bool bPlayed) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     PlayCounter playCounter(m_record.getPlayCounter());
     playCounter.updateLastPlayedNowAndTimesPlayed(bPlayed);
     if (compareAndSet(m_record.ptrPlayCounter(), playCounter)) {
@@ -800,7 +818,7 @@ void Track::updatePlayCounter(bool bPlayed) {
 }
 
 void Track::updatePlayedStatusKeepPlayCount(bool bPlayed) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     PlayCounter playCounter(m_record.getPlayCounter());
     playCounter.setPlayedFlag(bPlayed);
     if (compareAndSet(m_record.ptrPlayCounter(), playCounter)) {
@@ -810,12 +828,12 @@ void Track::updatePlayedStatusKeepPlayCount(bool bPlayed) {
 }
 
 mixxx::RgbColor::optional_t Track::getColor() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getColor();
 }
 
 void Track::setColor(const mixxx::RgbColor::optional_t& color) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (compareAndSet(m_record.ptrColor(), color)) {
         markDirtyAndUnlock(&locked);
         emit colorUpdated(color);
@@ -823,12 +841,12 @@ void Track::setColor(const mixxx::RgbColor::optional_t& color) {
 }
 
 QString Track::getComment() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getTrackInfo().getComment();
 }
 
 void Track::setComment(const QString& s) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (compareAndSet(m_record.refMetadata().refTrackInfo().ptrComment(), s)) {
         markDirtyAndUnlock(&locked);
         emit commentChanged(s);
@@ -836,12 +854,12 @@ void Track::setComment(const QString& s) {
 }
 
 QString Track::getType() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getFileType();
 }
 
 QString Track::setType(const QString& newType) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     const QString oldType = m_record.getFileType();
     if (compareAndSet(m_record.ptrFileType(), newType)) {
         markDirtyAndUnlock(&locked);
@@ -850,27 +868,27 @@ QString Track::setType(const QString& newType) {
 }
 
 mixxx::audio::SampleRate Track::getSampleRate() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getStreamInfo().getSignalInfo().getSampleRate();
 }
 
 mixxx::audio::ChannelCount Track::getChannels() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getStreamInfo().getSignalInfo().getChannelCount();
 }
 
 int Track::getBitrate() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getStreamInfo().getBitrate();
 }
 
 QString Track::getBitrateText() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getBitrateText();
 }
 
 void Track::setBitrate(int iBitrate) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     const mixxx::audio::Bitrate bitrate(iBitrate);
     // TODO: Move checks into TrackRecord
     VERIFY_OR_DEBUG_ASSERT(!m_record.getStreamInfoFromSource() ||
@@ -891,12 +909,12 @@ void Track::setBitrate(int iBitrate) {
 }
 
 TrackId Track::getId() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getId();
 }
 
 void Track::initId(TrackId id) {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     DEBUG_ASSERT(id.isValid());
     if (m_record.getId() == id) {
         return;
@@ -914,19 +932,19 @@ void Track::initId(TrackId id) {
 }
 
 void Track::resetId() {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     m_record.setId(TrackId());
 }
 
 void Track::setURL(const QString& url) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (compareAndSet(m_record.ptrUrl(), url)) {
         markDirtyAndUnlock(&locked);
     }
 }
 
 QString Track::getURL() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getUrl();
 }
 
@@ -935,7 +953,7 @@ const ConstWaveformPointer& Track::getWaveform() const {
 }
 
 void Track::setWaveform(ConstWaveformPointer pWaveform) {
-    m_waveform = pWaveform;
+    m_waveform = std::move(pWaveform);
     emit waveformUpdated();
 }
 
@@ -949,7 +967,7 @@ void Track::setWaveformSummary(ConstWaveformPointer pWaveform) {
 }
 
 void Track::setMainCuePosition(mixxx::audio::FramePos position) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
 
     if (!compareAndSet(m_record.ptrMainCuePosition(), position)) {
         // Nothing changed.
@@ -988,7 +1006,7 @@ void Track::setMainCuePosition(mixxx::audio::FramePos position) {
 }
 
 void Track::shiftCuePositionsMillis(double milliseconds) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
 
     VERIFY_OR_DEBUG_ASSERT(m_record.getStreamInfoFromSource()) {
         return;
@@ -1002,66 +1020,70 @@ void Track::shiftCuePositionsMillis(double milliseconds) {
 }
 
 void Track::setHotcueIndicesSortedByPosition(HotcueSortMode sortMode) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
 
-    // Populate lists of positions and indices
-    QList<int> indices;
-    QList<mixxx::audio::FramePos> positions;
-    indices.reserve(m_cuePoints.size());
-    positions.reserve(m_cuePoints.size());
+    // Collect the hotcues to sort together with their positions.
+    // We only want hotcues (regular, loop, jump) with a valid index.
+    // Note: Cue::kNoHotCue (-1) is the temporary, unsaved loop, or some
+    // orphaned hotcue.
+    //
+    // Two hotcues may share the same position, e.g. if they have been
+    // duplicated accidentally.
+    // Sorting must not swallow any of them, hence we must not use a
+    // position -> index hash map like QHash<FramePos, int>
+    struct HotcueAndPosition {
+        mixxx::audio::FramePos position;
+        CuePointer pCue;
+    };
+    QList<HotcueAndPosition> hotcues;
+    hotcues.reserve(m_cuePoints.size());
     for (const CuePointer& pCue : std::as_const(m_cuePoints)) {
-        // We only want hotcues (regular, loop, jump) with a valid index.
-        // Note: Loop with index -1 is the temporary, unsaved loop.
-        // Also note that there may be orphaned hotcues with index -1.
-        // Remember to also run this check when setting the new indices.
         if (pCue->getHotCue() == Cue::kNoHotCue ||
                 (pCue->getType() != mixxx::CueType::HotCue &&
                         pCue->getType() != mixxx::CueType::Loop &&
                         pCue->getType() != mixxx::CueType::Jump)) {
             continue;
         }
-        const auto pos = pCue->getPosition();
-        positions.append(pos);
-        if (sortMode == HotcueSortMode::KeepOffsets) {
-            // We shall keep empty hotcues (start offset, gaps), so we need
-            // to store the indices
-            indices.append(pCue->getHotCue());
-        }
+        hotcues.append(HotcueAndPosition{pCue->getPosition(), pCue});
     }
 
-    std::sort(positions.begin(), positions.end());
-    if (sortMode == HotcueSortMode::KeepOffsets) {
-        DEBUG_ASSERT(positions.size() == indices.size());
-        std::sort(indices.begin(), indices.end());
-    }
+    // Sort the hotcues by position.
+    // Hotcues sharing the same position retain their existing order,
+    // i.e. the order of their current hotcue indices. This is relevant if
+    // users have cues of different types at the same position, eg. first
+    // the hotcue, then a loopcue, which we don't want to shuffle.
+    std::stable_sort(
+            hotcues.begin(),
+            hotcues.end(),
+            [](const HotcueAndPosition& a, const HotcueAndPosition& b) {
+                if (a.position != b.position) {
+                    return a.position < b.position;
+                }
+                return a.pCue->getHotCue() < b.pCue->getHotCue();
+            });
 
     // The actual sorting:
-    // re-map hotcue positions to indices in ascending order
-    QHash<mixxx::audio::FramePos, int> posIndexHash;
+    // assign new indices to the hotcues in ascending order of their positions
     if (sortMode == HotcueSortMode::RemoveOffsets) {
         // Assign new indices, start with 0
         int index = mixxx::kFirstHotCueIndex;
-        for (int i = 0; i < positions.size(); i++) {
-            posIndexHash.insert(positions[i], index);
+        for (const HotcueAndPosition& hotcue : std::as_const(hotcues)) {
+            hotcue.pCue->setHotCue(index);
             index++;
         }
     } else { // HotcueSortMode::KeepOffsets
-        // Assign sorted indices
-        for (int i = 0; i < positions.size(); i++) {
-            posIndexHash.insert(positions[i], indices[i]);
+        // Assign sorted indices, keeping empty hotcues (start offset, gaps)
+        // before and in between.
+        QList<int> indices;
+        indices.reserve(hotcues.size());
+        for (const HotcueAndPosition& hotcue : std::as_const(hotcues)) {
+            indices.append(hotcue.pCue->getHotCue());
         }
-    }
-
-    // Finally set new indices on hotcues
-    for (CuePointer& pCue : m_cuePoints) {
-        if (pCue->getHotCue() == Cue::kNoHotCue ||
-                (pCue->getType() != mixxx::CueType::HotCue &&
-                        pCue->getType() != mixxx::CueType::Loop &&
-                        pCue->getType() != mixxx::CueType::Jump)) {
-            continue;
+        DEBUG_ASSERT(indices.size() == hotcues.size());
+        std::sort(indices.begin(), indices.end());
+        for (int i = 0; i < hotcues.size(); i++) {
+            hotcues[i].pCue->setHotCue(indices[i]);
         }
-        int newIndex = posIndexHash.take(pCue->getPosition());
-        pCue->setHotCue(newIndex);
     }
 
     markDirtyAndUnlock(&locked);
@@ -1073,7 +1095,7 @@ void Track::analysisFinished() {
 }
 
 mixxx::audio::FramePos Track::getMainCuePosition() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMainCuePosition();
 }
 
@@ -1109,7 +1131,7 @@ CuePointer Track::createAndAddCue(
             &Cue::updated,
             this,
             &Track::slotCueUpdated);
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     m_cuePoints.push_back(pCue);
     markDirtyAndUnlock(&locked);
     emit cuesUpdated();
@@ -1122,7 +1144,7 @@ CuePointer Track::findCueByType(mixxx::CueType type) const {
     VERIFY_OR_DEBUG_ASSERT(type != mixxx::CueType::HotCue) {
         return CuePointer();
     }
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     for (const CuePointer& pCue: m_cuePoints) {
         if (pCue->getType() == type) {
             return pCue;
@@ -1132,7 +1154,7 @@ CuePointer Track::findCueByType(mixxx::CueType type) const {
 }
 
 CuePointer Track::findCueById(DbId id) const {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     for (const CuePointer& pCue : m_cuePoints) {
         if (pCue->getId() == id) {
             return pCue;
@@ -1142,7 +1164,7 @@ CuePointer Track::findCueById(DbId id) const {
 }
 
 CuePointer Track::findHotcueByIndex(int idx) const {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     auto cueIt = std::find_if(
             m_cuePoints.begin(),
             m_cuePoints.end(),
@@ -1161,7 +1183,7 @@ void Track::removeCue(const CuePointer& pCue) {
         return;
     }
 
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     disconnect(pCue.get(), nullptr, this, nullptr);
     m_cuePoints.removeOne(pCue);
     if (pCue->getType() == mixxx::CueType::MainCue) {
@@ -1172,12 +1194,11 @@ void Track::removeCue(const CuePointer& pCue) {
 }
 
 void Track::removeCuesOfType(mixxx::CueType type) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     bool dirty = false;
     QMutableListIterator<CuePointer> it(m_cuePoints);
     while (it.hasNext()) {
         CuePointer pCue = it.next();
-        // FIXME: Why does this only work for the Hotcue Type?
         if (pCue->getType() == type) {
             disconnect(pCue.get(), nullptr, this, nullptr);
             it.remove();
@@ -1197,6 +1218,25 @@ void Track::removeCuesOfType(mixxx::CueType type) {
     }
 }
 
+void Track::removeTempLoopCue() {
+    auto locked = QMutexLocker(&m_qMutex);
+    bool dirty = false;
+    QMutableListIterator<CuePointer> it(m_cuePoints);
+    while (it.hasNext()) {
+        CuePointer pCue = it.next();
+        if (pCue->getType() == mixxx::CueType::Loop && pCue->getHotCue() == Cue::kNoHotCue) {
+            disconnect(pCue.get(), nullptr, this, nullptr);
+            it.remove();
+            dirty = true;
+            break;
+        }
+    }
+    if (dirty) {
+        markDirtyAndUnlock(&locked);
+        emit cuesUpdated();
+    }
+}
+
 void Track::swapHotcues(int a, int b) {
     VERIFY_OR_DEBUG_ASSERT(a != b) {
         qWarning() << "Track::swapHotcues rejected," << a << "==" << b;
@@ -1206,7 +1246,7 @@ void Track::swapHotcues(int a, int b) {
         qWarning() << "Track::swapHotcues rejected, both a and b are kNoHotCue";
         return;
     }
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     CuePointer pCueA = findHotcueByIndex(a);
     CuePointer pCueB = findHotcueByIndex(b);
     if (!pCueA && !pCueB) {
@@ -1218,6 +1258,7 @@ void Track::swapHotcues(int a, int b) {
     if (pCueB) {
         pCueB->setHotCue(a);
     }
+    markDirtyAndUnlock(&locked);
     emit cuesUpdated();
 }
 
@@ -1228,7 +1269,7 @@ void Track::setCuePoints(const QList<CuePointer>& cuePoints) {
     for (const auto& pCue : cuePoints) {
         pCue->moveToThread(thread());
     }
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     setCuePointsMarkDirtyAndUnlock(
             &locked,
             cuePoints);
@@ -1237,7 +1278,7 @@ void Track::setCuePoints(const QList<CuePointer>& cuePoints) {
 Track::ImportStatus Track::tryImportBeats(
         mixxx::BeatsImporterPointer pBeatsImporter,
         bool lockBpmAfterSet) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     VERIFY_OR_DEBUG_ASSERT(pBeatsImporter) {
         return ImportStatus::Complete;
     }
@@ -1266,7 +1307,7 @@ Track::ImportStatus Track::tryImportBeats(
 }
 
 Track::ImportStatus Track::getBeatsImportStatus() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return (!m_pBeatsImporterPending || m_pBeatsImporterPending->isEmpty())
             ? ImportStatus::Complete
             : ImportStatus::Pending;
@@ -1297,7 +1338,7 @@ bool Track::importPendingBeatsWhileLocked() {
 }
 
 bool Track::tryImportPendingBeatsMarkDirtyAndUnlock(
-        QT_RECURSIVE_MUTEX_LOCKER* pLock,
+        QMutexLocker<QRecursiveMutex>* pLock,
         bool lockBpmAfterSet) {
     DEBUG_ASSERT(pLock);
 
@@ -1325,7 +1366,7 @@ bool Track::tryImportPendingBeatsMarkDirtyAndUnlock(
 
 Track::ImportStatus Track::importCueInfos(
         std::unique_ptr<mixxx::CueInfoImporter> pCueInfoImporter) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     VERIFY_OR_DEBUG_ASSERT(pCueInfoImporter && !pCueInfoImporter->isEmpty()) {
         // Just return the current import status without clearing any
         // existing cue points.
@@ -1348,7 +1389,7 @@ Track::ImportStatus Track::importCueInfos(
 }
 
 Track::ImportStatus Track::getCueImportStatus() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return (!m_pCueInfoImporterPending || m_pCueInfoImporterPending->isEmpty())
             ? ImportStatus::Complete
             : ImportStatus::Pending;
@@ -1385,7 +1426,7 @@ bool Track::setCuePointsWhileLocked(const QList<CuePointer>& cuePoints) {
 }
 
 void Track::setCuePointsMarkDirtyAndUnlock(
-        QT_RECURSIVE_MUTEX_LOCKER* pLock,
+        QMutexLocker<QRecursiveMutex>* pLock,
         const QList<CuePointer>& cuePoints) {
     DEBUG_ASSERT(pLock);
 
@@ -1464,7 +1505,7 @@ bool Track::importPendingStemInfosWhileLocked() {
     return true;
 }
 bool Track::trySetStemInfo(mixxx::StemInfo stemInfo) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     auto metadata = m_record.getMetadata();
     metadata.setStemInfo(stemInfo);
     m_record.setMetadata(metadata);
@@ -1473,7 +1514,7 @@ bool Track::trySetStemInfo(mixxx::StemInfo stemInfo) {
 #endif
 
 void Track::importPendingCueInfosMarkDirtyAndUnlock(
-        QT_RECURSIVE_MUTEX_LOCKER* pLock) {
+        QMutexLocker<QRecursiveMutex>* pLock) {
     DEBUG_ASSERT(pLock);
 
     if (!importPendingCueInfosWhileLocked()) {
@@ -1486,16 +1527,16 @@ void Track::importPendingCueInfosMarkDirtyAndUnlock(
 }
 
 void Track::markDirty() {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     setDirtyAndUnlock(&locked, true);
 }
 
 void Track::markClean() {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     setDirtyAndUnlock(&locked, false);
 }
 
-void Track::setDirtyAndUnlock(QT_RECURSIVE_MUTEX_LOCKER* pLock, bool bDirty) {
+void Track::setDirtyAndUnlock(QMutexLocker<QRecursiveMutex>* pLock, bool bDirty) {
     const bool dirtyChanged = m_bDirty != bDirty;
     m_bDirty = bDirty;
 
@@ -1521,54 +1562,54 @@ void Track::setDirtyAndUnlock(QT_RECURSIVE_MUTEX_LOCKER* pLock, bool bDirty) {
 }
 
 bool Track::isDirty() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_bDirty;
 }
 
 void Track::markForMetadataExport() {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     m_bMarkedForMetadataExport = true;
     // No need to mark the track as dirty, because this flag
     // is transient and not stored in the database.
 }
 
 bool Track::isMarkedForMetadataExport() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_bMarkedForMetadataExport;
 }
 
 int Track::getRating() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getRating();
 }
 
 void Track::setRating (int rating) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (compareAndSet(m_record.ptrRating(), rating)) {
         markDirtyAndUnlock(&locked);
         emit ratingUpdated(rating);
     }
 }
 
-void Track::afterKeysUpdated(QT_RECURSIVE_MUTEX_LOCKER* pLock) {
+void Track::afterKeysUpdated(QMutexLocker<QRecursiveMutex>* pLock) {
     markDirtyAndUnlock(pLock);
     emit keyChanged();
 }
 
 void Track::setKeys(const Keys& keys) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     m_record.setKeys(keys);
     afterKeysUpdated(&locked);
 }
 
 void Track::resetKeys() {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     m_record.resetKeys();
     afterKeysUpdated(&locked);
 }
 
 Keys Track::getKeys() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getKeys();
 }
 
@@ -1584,7 +1625,7 @@ void Track::setKey(mixxx::track::io::key::ChromaticKey key,
 }
 
 mixxx::track::io::key::ChromaticKey Track::getKey() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getKeys().getGlobalKey();
 }
 
@@ -1594,7 +1635,7 @@ QString Track::getKeyText() const {
 }
 
 void Track::setTuningFrequencyHz(double tuningFrequencyHz) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     Keys keys = m_record.getKeys();
     keys.setGlobalTuningFrequencyHz(tuningFrequencyHz);
     m_record.setKeys(std::move(keys));
@@ -1602,21 +1643,21 @@ void Track::setTuningFrequencyHz(double tuningFrequencyHz) {
 }
 
 double Track::getTuningFrequencyHz() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getKeys().getGlobalTuningFrequencyHz();
 }
 
 // normalizes the keyText before storing
 void Track::setKeyText(const QString& keyText,
                        mixxx::track::io::key::Source keySource) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (m_record.updateGlobalKeyNormalizeText(keyText, keySource) == mixxx::UpdateResult::Updated) {
         afterKeysUpdated(&locked);
     }
 }
 
 void Track::setBpmLocked(bool bpmLocked) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (compareAndSet(m_record.ptrBpmLocked(), bpmLocked)) {
         markDirtyAndUnlock(&locked);
         emit bpmLockChanged(bpmLocked);
@@ -1624,14 +1665,14 @@ void Track::setBpmLocked(bool bpmLocked) {
 }
 
 bool Track::isBpmLocked() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getBpmLocked();
 }
 
 void Track::setCoverInfo(const CoverInfoRelative& coverInfo) {
     DEBUG_ASSERT((coverInfo.type != CoverInfo::METADATA) || coverInfo.coverLocation.isEmpty());
     DEBUG_ASSERT((coverInfo.source != CoverInfo::UNKNOWN) || (coverInfo.type == CoverInfo::NONE));
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (compareAndSet(m_record.ptrCoverInfo(), coverInfo)) {
         markDirtyAndUnlock(&locked);
         emit coverArtUpdated();
@@ -1639,12 +1680,12 @@ void Track::setCoverInfo(const CoverInfoRelative& coverInfo) {
 }
 
 CoverInfoRelative Track::getCoverInfo() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getCoverInfo();
 }
 
 CoverInfo Track::getCoverInfoWithLocation() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return CoverInfo(m_record.getCoverInfo(), m_fileAccess.info().location());
 }
 
@@ -1696,7 +1737,7 @@ ExportTrackMetadataResult Track::exportMetadata(
     // Locking shouldn't be necessary here, because this function will
     // be called after all references to the object have been dropped.
     // But it doesn't hurt much, so let's play it safe ;)
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     const auto sourceSyncStatus = m_record.checkSourceSyncStatus(m_fileAccess.info());
     switch (sourceSyncStatus) {
     case mixxx::TrackRecord::SourceSyncStatus::Void:
@@ -1910,7 +1951,7 @@ void Track::setAudioProperties(
 
 void Track::setAudioProperties(
         const mixxx::audio::StreamInfo& streamInfo) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     // These properties are stored separately in the database
     // and are also imported from file tags. They will be
     // overridden by the actual properties from the audio
@@ -1926,7 +1967,7 @@ void Track::setAudioProperties(
 
 void Track::updateStreamInfoFromSource(
         mixxx::audio::StreamInfo&& streamInfo) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     bool updated = m_record.updateStreamInfoFromSource(streamInfo);
 
     const bool importBeats = m_pBeatsImporterPending && !m_pBeatsImporterPending->isEmpty();
@@ -1999,13 +2040,13 @@ void Track::updateStreamInfoFromSource(
 }
 
 QString Track::getGenre() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getTrackInfo().getGenre();
 }
 
 void Track::setGenreFromTrackDAO(
         const QString& genre) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (compareAndSet(
                 m_record.refMetadata().refTrackInfo().ptrGenre(),
                 genre)) {
@@ -2015,7 +2056,7 @@ void Track::setGenreFromTrackDAO(
 
 bool Track::updateGenre(
         const QString& genre) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (!compareAndSet(
                 m_record.refMetadata().refTrackInfo().ptrGenre(),
                 genre)) {
@@ -2030,13 +2071,13 @@ bool Track::updateGenre(
 
 #if defined(__EXTRA_METADATA__)
 QString Track::getMood() const {
-    const auto locked = lockMutex(&m_qMutex);
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_record.getMetadata().getTrackInfo().getMood();
 }
 
 bool Track::updateMood(
         const QString& mood) {
-    auto locked = lockMutex(&m_qMutex);
+    auto locked = QMutexLocker(&m_qMutex);
     if (!compareAndSet(
                 m_record.refMetadata().refTrackInfo().ptrMood(),
                 mood)) {

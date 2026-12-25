@@ -224,8 +224,7 @@ mixxx::audio::ChannelCount AudioPath::minChannelsForType(AudioPathType type) {
 }
 
 // static
-mixxx::audio::ChannelCount AudioPath::maxChannelsForType(AudioPathType type) {
-    Q_UNUSED(type);
+mixxx::audio::ChannelCount AudioPath::maxChannelsForType(AudioPathType) {
     return mixxx::audio::ChannelCount::stereo();
 }
 
@@ -373,8 +372,9 @@ void AudioInput::setType(AudioPathType type) {
 
 QString SoundDeviceId::debugName() const {
     if (alsaHwDevice.isEmpty()) {
-        return name + QStringLiteral(", ") + QString::number(portAudioIndex);
+        return name + QStringLiteral(", ") + QString::number(deviceIndex);
     } else {
-        return name + QStringLiteral(", ") + alsaHwDevice + QStringLiteral(", ") + QString::number(portAudioIndex);
+        return name + QStringLiteral(", ") + alsaHwDevice +
+                QStringLiteral(", ") + QString::number(deviceIndex);
     }
 }

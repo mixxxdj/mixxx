@@ -106,30 +106,42 @@ bool StemInfoImporter::hasStemAtom(const QString& filePath) {
 
 // static
 bool StemInfoImporter::maybeStemFile(
-        const QString& fileName, QMimeType mimeType, bool checkFileContent) {
+        const QString& filePath, QMimeType mimeType, bool checkFileContent) {
     if (!mimeType.isValid() || mimeType.isDefault()) {
-        // If no MIME type was previously detected for the file content, we read it now.
         mimeType = QMimeDatabase().mimeTypeForFile(
-                fileName, QMimeDatabase::MatchContent);
+                filePath, QMimeDatabase::MatchContent);
     }
     if (!mimeType.isValid() || mimeType.isDefault()) {
-        kLogger.debug() << "Unable to detect MIME type from content in file" << fileName;
-        for (const QString& ext : kStemPreferredFileExtensions) {
-            if (fileName.endsWith(ext)) {
-                return true;
-            }
-        }
+        kLogger.debug() << "Unable to detect MIME type from content in file" << filePath;
+        return StemInfoImporter::hasStemFileExtension(filePath);
     }
-    bool result = kStemMimes.contains(mimeType.name());
-    if (!result || !checkFileContent) {
-        return result;
+    if (!StemInfoImporter::isStemMimeType(mimeType)) {
+        return false;
+    }
+    if (!checkFileContent) {
+        return true;
     }
 
     mixxx::AudioSource::OpenParams config;
-    config.setChannelCount(mixxx::audio::ChannelCount(8));
-    return SoundSourceSTEM(QUrl::fromLocalFile(fileName))
+    config.setChannelCount(mixxx::audio::ChannelCount::stem());
+    return SoundSourceSTEM(QUrl::fromLocalFile(filePath))
                    .open(AudioSource::OpenMode::Strict, config) ==
             AudioSource::OpenResult::Succeeded;
+}
+
+// static
+bool StemInfoImporter::hasStemFileExtension(const QString& filePath) {
+    for (const QString& ext : kStemPreferredFileExtensions) {
+        if (filePath.endsWith(ext, Qt::CaseInsensitive)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// static
+bool StemInfoImporter::isStemMimeType(const QMimeType& mimeType) {
+    return kStemMimes.contains(mimeType.name());
 }
 
 StemInfo StemInfoImporter::importStemInfos(

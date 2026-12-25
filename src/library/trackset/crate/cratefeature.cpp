@@ -274,8 +274,7 @@ bool CrateFeature::dragMoveAcceptChild(const QModelIndex& index, const QList<QUr
 }
 
 void CrateFeature::bindLibraryWidget(
-        WLibrary* libraryWidget, KeyboardEventFilter* keyboard) {
-    Q_UNUSED(keyboard);
+        WLibrary* libraryWidget, KeyboardEventFilter*) {
     WLibraryTextBrowser* edit = new WLibraryTextBrowser(libraryWidget);
     edit->setHtml(formatRootViewHtml());
     edit->setOpenLinks(false);
@@ -678,8 +677,6 @@ void CrateFeature::slotImportPlaylistFile(const QString& playlistFile, CrateId c
     // system sandboxer (if we are sandboxed) has granted us permission to this
     // folder. We don't need access to this file on a regular basis so we do not
     // register a security bookmark.
-    // TODO(XXX): Parsing a list of track locations from a playlist file
-    // is a general task and should be implemented separately.
     QList<QString> locations = Parser().parse(playlistFile);
     if (locations.empty()) {
         return;
@@ -883,8 +880,7 @@ void CrateFeature::storePrevSiblingCrateId(CrateId crateId) {
     }
 }
 
-void CrateFeature::slotCrateTableChanged(CrateId crateId) {
-    Q_UNUSED(crateId);
+void CrateFeature::slotCrateTableChanged(CrateId) {
     if (isChildIndexSelectedInSidebar(m_lastClickedIndex)) {
         // If the previously selected crate was loaded to the tracks table and
         // selected in the sidebar try to activate that or a sibling
@@ -949,6 +945,8 @@ void CrateFeature::slotTrackSelected(TrackId trackId) {
                         CrateId(pTreeItem->getData()));
         pTreeItem->setBold(crateContainsSelectedTrack);
     }
+
+    pRootItem->setBold(m_selectedTrackId.isValid() && sortedTrackCrates.size() > 0);
 
     m_pSidebarModel->triggerRepaint();
 }

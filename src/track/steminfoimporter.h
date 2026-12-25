@@ -16,15 +16,14 @@ class StemInfoImporter {
     static QByteArray exportStemInfos(
             const StemInfo& manifest);
 
-    // checkFileContent allows to check the file audio stream topology to see if
-    // it contains valid streams requirement. This is useful to create or
-    // support steam track which don't the tag atom yet.
-    static bool maybeStemFile(const QString& aFileName,
+    // Optionally check the audio stream topology for files without a stem atom.
+    static bool maybeStemFile(const QString& filePath,
             QMimeType mimeType = QMimeType(),
             bool checkFileContent = false);
 
-    static bool hasStemAtom(
-            const QString& aFileName);
+    static bool hasStemAtom(const QString& filePath);
+    static bool hasStemFileExtension(const QString& filePath);
+    static bool isStemMimeType(const QMimeType& mimeType);
 };
 
 } // namespace mixxx

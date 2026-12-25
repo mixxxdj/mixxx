@@ -2,7 +2,6 @@
 
 #include "engine/engine.h"
 #include "util/assert.h"
-#include "util/compatibility/qmutex.h"
 
 RubberBandTask::RubberBandTask(
         size_t sampleRate, size_t channels, Options options)
@@ -19,6 +18,7 @@ void RubberBandTask::set(const float* const* input,
         size_t samples,
         bool isFinal) {
     DEBUG_ASSERT(m_completedSema.available() == 0);
+
     m_input = input;
     m_samples = samples;
     m_isFinal = isFinal;
@@ -28,6 +28,7 @@ void RubberBandTask::waitReady() {
     VERIFY_OR_DEBUG_ASSERT(m_input && m_samples) {
         return;
     };
+
     m_completedSema.acquire();
 }
 
@@ -35,8 +36,10 @@ void RubberBandTask::run() {
     VERIFY_OR_DEBUG_ASSERT(m_completedSema.available() == 0 && m_input && m_samples) {
         return;
     };
+
     process(m_input,
             m_samples,
             m_isFinal);
+
     m_completedSema.release();
 }

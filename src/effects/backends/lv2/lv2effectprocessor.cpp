@@ -45,9 +45,7 @@ void LV2EffectProcessor::processChannel(
         CSAMPLE* pOutput,
         const mixxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
-        const GroupFeatureState& groupFeatures) {
-    Q_UNUSED(groupFeatures);
-
+        const GroupFeatureState&) {
     for (int i = 0; i < m_engineEffectParameters.size(); i++) {
         m_LV2parameters[i] = static_cast<float>(m_engineEffectParameters[i]->value());
     }
@@ -80,7 +78,7 @@ void LV2EffectProcessor::processChannel(
 
 LV2EffectGroupState* LV2EffectProcessor::createSpecificState(
         const mixxx::EngineParameters& engineParameters) {
-    LV2EffectGroupState* pState = new LV2EffectGroupState(engineParameters);
+    LV2EffectGroupState* pState = new LV2EffectGroupState();
     LilvInstance* pInstance = pState->lilvInstance(m_pPlugin, engineParameters);
     VERIFY_OR_DEBUG_ASSERT(pInstance) {
         return pState;

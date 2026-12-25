@@ -88,7 +88,6 @@ class StemInfo : private QList<Stem> {
             const Stem& fourth,
             int version = kSupportedVersion)
             : QList<Stem>({first, second, third, fourth}),
-              m_masteringDsp({}),
               m_version(version) {
     }
 
@@ -131,7 +130,7 @@ class StemInfo : private QList<Stem> {
             const StemInfo& lhs,
             const StemInfo& rhs);
 
-    MasteringDSP m_masteringDsp;
+    MasteringDSP m_masteringDsp{};
     int m_version;
 
     friend class StemInfoImporter;
