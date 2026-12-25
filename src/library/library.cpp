@@ -22,6 +22,7 @@
 #include "library/recording/recordingfeature.h"
 #include "library/rekordbox/rekordboxfeature.h"
 #include "library/rhythmbox/rhythmboxfeature.h"
+#include "library/savedsearch/savedsearchfeature.h"
 #include "library/serato/seratofeature.h"
 #include "library/sidebarmodel.h"
 #include "library/trackcollection.h"
@@ -129,6 +130,9 @@ Library::Library(
             &Library::exportCrate, // signal-to-signal
             Qt::DirectConnection);
 #endif
+
+    m_pSavedSearchFeature = new SavedSearchFeature(this, m_pConfig);
+    addFeature(m_pSavedSearchFeature);
 
     m_pBrowseFeature = new BrowseFeature(
             this, m_pConfig, pRecordingManager);
@@ -320,6 +324,11 @@ void Library::bindSearchboxWidget(WSearchLineEdit* pSearchboxWidget) {
             &WSearchLineEdit::search,
             this,
             &Library::search);
+    connect(pSearchboxWidget,
+            &WSearchLineEdit::saveSearchRequested,
+            m_pSavedSearchFeature,
+            &SavedSearchFeature::slotCreateSavedSearch);
+    m_pSavedSearchFeature->bindSearchboxWidget(pSearchboxWidget);
     connect(this,
             &Library::disableSearch,
             pSearchboxWidget,

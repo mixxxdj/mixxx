@@ -203,6 +203,9 @@ void MixxxLibraryFeature::bindSidebarWidget(WLibrarySidebar* pSidebarWidget) {
 void MixxxLibraryFeature::activate() {
     //qDebug() << "MixxxLibraryFeature::activate()";
     emit saveModelState();
+    if (m_pLibraryTableModel) {
+        m_pLibraryTableModel->select();
+    }
     emit showTrackModel(m_pLibraryTableModel);
     emit enableCoverArtDisplay(true);
 }

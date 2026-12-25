@@ -29,6 +29,7 @@ void CrateTableModel::selectCrate(CrateId crateId) {
     //qDebug() << "CrateTableModel::setCrate()" << crateId;
     if (crateId == m_selectedCrate) {
         qDebug() << "Already focused on crate " << crateId;
+        select();
         return;
     }
     // Store search text
@@ -79,6 +80,7 @@ void CrateTableModel::selectCrate(CrateId crateId) {
     // Restore search text
     setSearch(m_searchTexts.value(m_selectedCrate));
     setDefaultSort(fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_ARTIST), Qt::AscendingOrder);
+    select();
 }
 
 bool CrateTableModel::addTrack(const QModelIndex& index, const QString& location) {
