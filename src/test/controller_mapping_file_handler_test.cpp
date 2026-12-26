@@ -1246,7 +1246,7 @@ static const auto kMultiEndpointMapping =
 
 TEST_F(LegacyControllerMappingFileHandlerTest, canParseBulkInterfacesAndEndpoints) {
 #ifndef __BULK__
-    GTEST_SKIP() << "Bulk USB mappings are not supported
+    GTEST_SKIP() << "Bulk USB mappings are not supported";
 #else
     const QString mappingPath = getTestDataDir().filePath(
             QStringLiteral("Multi Endpoint Device.bulk.xml"));
@@ -1329,5 +1329,5 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canParseBulkInterfacesAndEndpoint
             QFileInfo(serializedPath), m_mappingPath);
     ASSERT_TRUE(pSerializedMapping);
     EXPECT_EQ(pMapping->productMatch(), pSerializedMapping->productMatch());
-}
 #endif
+}
