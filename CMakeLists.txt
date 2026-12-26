@@ -5057,7 +5057,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND DEFINED MIXXX_VCPKG_ROOT)
 endif()
 
 # TagLib
-find_package(TagLib 1.11 REQUIRED)
+find_package(TagLib 2.2 REQUIRED)
 target_link_libraries(mixxx-lib PUBLIC TagLib::TagLib)
 if(QML)
   target_link_libraries(mixxx-qml-lib PUBLIC TagLib::TagLib)
