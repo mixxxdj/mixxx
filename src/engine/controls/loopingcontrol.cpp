@@ -1240,6 +1240,7 @@ void LoopingControl::repeatToggled(double value) {
 }
 
 void LoopingControl::trackLoaded(TrackPointer pNewTrack) {
+    setLoopingEnabled(false);
     m_pTrack = pNewTrack;
     mixxx::BeatsPointer pBeats;
     if (pNewTrack) {
