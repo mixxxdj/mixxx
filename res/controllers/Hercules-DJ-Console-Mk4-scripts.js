@@ -44,7 +44,6 @@ HerculesMk4.loadTrack = function (midino, control, value, status, group) {
 
     if(value && engine.getValue(group, "play") != 1) {
         engine.setValue(group, "LoadSelectedTrack", 1);
-        engine.setValue(group, "rate", 0);
         }
     else engine.setValue(group, "LoadSelectedTrack", 0);
 };
