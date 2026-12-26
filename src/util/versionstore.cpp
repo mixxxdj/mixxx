@@ -126,6 +126,12 @@ QString VersionStore::applicationName() {
         defined(__PPC64__) || defined(_ARCH_PPC) || defined(_ARCH_PPC64) ||   \
         defined(_M_PPC)
 #define PLATFORM_STR "PowerPC"
+#elif defined(__loongarch__)
+#define PLATFORM_STR "LoongArch"
+#elif defined(__riscv)
+#define PLATFORM_STR "RISC-V"
+#elif defined(__s390x__)
+#define PLATFORM_STR "s390x"
 #elif defined(__wasm32__)
 #define PLATFORM_STR "Wasm32"
 #elif defined(__wasm__)
