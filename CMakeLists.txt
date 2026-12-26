@@ -3026,7 +3026,8 @@ if(FFMPEG)
   # static libavcodec built with --enable-libfdk-aac) is added by
   # FindFFmpeg.cmake above; a static libavcodec built with --enable-libopus
   # is resolved via the Opus targets linked below.
-  if(UNIX AND NOT APPLE AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
+  if(CMAKE_LINK_GROUP_USING_RESCAN_SUPPORTED OR
+     CMAKE_CXX_LINK_GROUP_USING_RESCAN_SUPPORTED)
     target_link_libraries(
       mixxx-lib
       PRIVATE "$<LINK_GROUP:RESCAN,${FFmpeg_LIBRARIES}>"
@@ -5412,7 +5413,8 @@ if(OPUS)
     # The static buildenv links libsndfile (whose ogg_opus encoder pulls in
     # libopus), libopusfile and libopus; wrap them in a rescan group so the
     # single-pass link resolves the order dependency.
-    if(UNIX AND NOT APPLE AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
+    if(CMAKE_LINK_GROUP_USING_RESCAN_SUPPORTED OR
+       CMAKE_CXX_LINK_GROUP_USING_RESCAN_SUPPORTED)
       target_link_libraries(
         mixxx-test
         PRIVATE
