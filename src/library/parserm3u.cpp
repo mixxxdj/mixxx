@@ -16,7 +16,8 @@
 #include <QDir>
 #include <QMessageBox>
 #include <QRegularExpression>
-#include <QTextCodec>
+#include <QStringDecoder>
+#include <QStringEncoder>
 #include <QUrl>
 #include <QtDebug>
 
@@ -70,9 +71,25 @@ QList<QString> ParserM3u::parseAllLocations(const QString& playlistFile) {
     if (Parser::isUtf8(byteArray.constData())) {
         fileContents = QString::fromUtf8(byteArray);
     } else {
-        // FIXME: replace deprecated QTextCodec with direct usage of libicu
-        fileContents = QTextCodec::codecForName(kStandardM3uTextEncoding)
-                               ->toUnicode(byteArray);
+        QStringDecoder decoder(kStandardM3uTextEncoding);
+
+        if (!decoder.isValid()) {
+            qWarning() << "Failed to initialize M3U decoder for"
+                       << kStandardM3uTextEncoding
+                       << "Falling back to UTF-8";
+
+            fileContents = QString::fromUtf8(byteArray);
+        } else {
+            fileContents = decoder(byteArray);
+
+            if (decoder.hasError()) {
+                qWarning() << "Failed to decode playlist using"
+                           << kStandardM3uTextEncoding
+                           << "Falling back to UTF-8";
+
+                fileContents = QString::fromUtf8(byteArray);
+            }
+        }
     }
 
     if (!fileContents.startsWith(kM3uHeader)) {
@@ -99,48 +116,80 @@ bool ParserM3u::writeM3U8File(const QString &file_str, const QList<QString> &ite
     return writeM3UFile(file_str, items, useRelativePath, true);
 }
 
-bool ParserM3u::writeM3UFile(const QString &file_str, const QList<QString> &items, bool useRelativePath, bool useUtf8)
-{
+bool ParserM3u::writeM3UFile(
+        const QString& file_str,
+        const QList<QString>& items,
+        bool useRelativePath,
+        bool useUtf8) {
     // Important note:
-    // On Windows \n will produce a <CR><CL> (=\r\n)
+    // On Windows \n will produce a <CR><LF> (=\r\n)
     // On Linux and OS X \n is <CR> (which remains \n)
+
     bool urlEncodingUsed = false;
     QDir baseDirectory(QFileInfo(file_str).canonicalPath());
-    QTextCodec* codec = QTextCodec::codecForName(kStandardM3uTextEncoding);
+
+    QStringEncoder encoder(kStandardM3uTextEncoding);
+    QStringDecoder decoder(kStandardM3uTextEncoding);
+
+    // A missing converter must not cause every track to be exported as a URL.
+    if (!useUtf8 && (!encoder.isValid() || !decoder.isValid())) {
+        qWarning() << "Failed to initialize M3U encoder or decoder for"
+                   << kStandardM3uTextEncoding;
+        return false;
+    }
+
     QString fileContents(QStringLiteral("#EXTM3U\n"));
     for (const QString& item : items) {
         fileContents += QStringLiteral("#EXTINF\n");
-        if (useUtf8) {
-            if (useRelativePath) {
-                fileContents += baseDirectory.relativeFilePath(item) + QStringLiteral("\n");
-            } else {
-                fileContents += item + QStringLiteral("\n");
+
+        QString trackPath = useRelativePath
+                ? baseDirectory.relativeFilePath(item)
+                : item;
+
+        if (!useUtf8) {
+            encoder.resetState();
+            const QByteArray encodedTrack = encoder(trackPath);
+
+            bool canRepresentTrack = !encoder.hasError();
+
+            if (canRepresentTrack) {
+                decoder.resetState();
+                const QString decodedTrack = decoder(encodedTrack);
+
+                canRepresentTrack =
+                        !decoder.hasError() && decodedTrack == trackPath;
             }
-        } else {
-            QByteArray trackByteArray = codec->fromUnicode(item);
-            QString trackName = codec->toUnicode(trackByteArray);
-            if (trackName == item) {
-                if (useRelativePath) { //Issue: URL Location is not working properly for Relative Paths
-                    fileContents += baseDirectory.relativeFilePath(item) + QStringLiteral("\n");
-                } else {
-                    fileContents += item + QStringLiteral("\n");
-                }
-            } else {
-                QUrl itemUrl = QUrl::fromLocalFile(item);
-                QString itemUrlEncoded = itemUrl.toEncoded();
-                fileContents += itemUrlEncoded + QStringLiteral("\n");
+
+            if (!canRepresentTrack) {
+                // Issue: URL Location is not working properly for Relative Paths.
+                // Use an absolute file URL when the path cannot be represented.
+                trackPath = QUrl::fromLocalFile(item).toString(
+                        QUrl::FullyEncoded);
                 urlEncodingUsed = true;
             }
         }
+        fileContents += trackPath + QStringLiteral("\n");
     }
 
     QByteArray outputByteArray;
     if (useUtf8) {
         outputByteArray = fileContents.toUtf8();
     } else {
-        // FIXME: replace deprecated QTextCodec with direct usage of libicu
-        outputByteArray = QTextCodec::codecForName(kStandardM3uTextEncoding)
-                                  ->fromUnicode(fileContents);
+        QStringEncoder outputEncoder(kStandardM3uTextEncoding);
+
+        if (!outputEncoder.isValid()) {
+            qWarning() << "Failed to initialize M3U encoder for"
+                       << kStandardM3uTextEncoding;
+            return false;
+        }
+
+        outputByteArray = outputEncoder(fileContents);
+
+        if (outputEncoder.hasError()) {
+            qWarning() << "Failed to encode M3U file using"
+                       << kStandardM3uTextEncoding;
+            return false;
+        }
     }
 
     QFile file(file_str);
