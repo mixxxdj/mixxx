@@ -227,8 +227,9 @@ void SoundSourceCoreAudio::close() {
 SINT SoundSourceCoreAudio::seekSampleFrame(SINT frameIndex) {
     DEBUG_ASSERT(isValidFrameIndex(frameIndex));
 
-    // LegacyAudioSourceAdapter seeks before every read. Reading MP3 on gives
-    // the same samples as seeking again, reading AAC on does not (< 1e-6).
+    // LegacyAudioSourceAdapter seeks before every read. Continuing to read
+    // without seeking gives identical samples for MP3, but not for AAC, where
+    // they differ slightly (< 1e-6).
     SInt64 frameOffset;
     if (m_bFileIsMp3 &&
             ExtAudioFileTell(m_audioFile, &frameOffset) == noErr &&
