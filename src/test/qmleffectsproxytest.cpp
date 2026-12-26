@@ -308,6 +308,53 @@ TEST_F(QmlEffectsProxyTest, UnitPresetStateAndLoading) {
     EXPECT_GE(presetSpy.count(), 1);
 }
 
+TEST_F(QmlEffectsProxyTest, ExistingEchoChainsLeaveGlideHiddenAndOff) {
+    const auto chain = m_pEffectsManager->getStandardEffectChain(0);
+    for (const auto* name : {"Filter Echo", "Echoverb HP", "Smooth Growl"}) {
+        SCOPED_TRACE(name);
+        const auto preset = m_pEffectsManager->getChainPresetManager()->getPreset(
+                QString::fromLatin1(name));
+        ASSERT_TRUE(preset);
+        chain->loadChainPreset(preset);
+        bool found = false;
+        for (const auto& slot : chain->getEffectSlots()) {
+            const auto manifest = slot->getManifest();
+            if (!manifest || manifest->id() != EchoEffect::getId()) {
+                continue;
+            }
+            const auto hidden = slot->getHiddenParameters().value(EffectParameterType::Knob);
+            for (const auto& parameter : hidden) {
+                if (parameter->manifest()->id() == QStringLiteral("glide")) {
+                    EXPECT_EQ(0, parameter->getValue());
+                    found = true;
+                }
+            }
+        }
+        EXPECT_TRUE(found);
+    }
+}
+
+TEST_F(QmlEffectsProxyTest, EchoGlidePersistsThroughPresetXml) {
+    std::unique_ptr<mixxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
+    slot->setEffectId(EchoEffect::getId());
+    const auto core = m_pEffectsManager->getStandardEffectChain(0)->getEffectSlot(0);
+    const auto glide = [&] {
+        return core->getLoadedParameters().value(EffectParameterType::Knob).value(4);
+    };
+    ASSERT_TRUE(glide());
+    ASSERT_EQ(QStringLiteral("glide"), glide()->manifest()->id());
+    EXPECT_DOUBLE_EQ(0, glide()->getValue());
+    glide()->setValue(0.37);
+    QDomDocument document;
+    const EffectPreset saved(core);
+    const auto xml = saved.toXml(&document);
+    glide()->setValue(0);
+    core->loadEffectFromPreset(EffectPresetPointer::create(xml));
+    ASSERT_TRUE(glide());
+    EXPECT_EQ(QStringLiteral("glide"), glide()->manifest()->id());
+    EXPECT_DOUBLE_EQ(0.37, glide()->getValue());
+}
+
 TEST_F(QmlEffectsProxyTest, MixedParameterOrderPreservesControlSlotsAndPresets) {
     using Model = mixxx::qml::QmlEffectSlotParametersModel;
     std::unique_ptr<mixxx::qml::QmlEffectSlotProxy> slot(m_pProxy->getEffectSlot(1, 1));
@@ -480,7 +527,7 @@ TEST_F(QmlEffectsProxyTest, ParameterReorderingPreservesQmlAndFixedControlBindin
             expectedOrder.append(id);
         }
     }
-    ASSERT_EQ(6, expectedOrder.size());
+    ASSERT_EQ(7, expectedOrder.size());
     QQmlEngine engine;
     engine.addImportPath(QStringLiteral(":/mixxx.org/imports"));
     QQmlComponent component(&engine);
@@ -771,7 +818,7 @@ Item {
 }
 
 TEST_F(QmlEffectsProxyTest, SlotEffectAndParameterVisibility) {
-    constexpr int kExpectedParameterCount = 6;
+    constexpr int kExpectedParameterCount = 7;
     constexpr int kParameter1Index = 0;
     constexpr int kParameter2Index = 1;
     constexpr int kParameter3Index = 2;
