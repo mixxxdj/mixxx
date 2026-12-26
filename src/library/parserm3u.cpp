@@ -101,11 +101,23 @@ bool ParserM3u::writeM3U8File(const QString &file_str, const QList<QString> &ite
 
 bool ParserM3u::writeM3UFile(const QString &file_str, const QList<QString> &items, bool useRelativePath, bool useUtf8)
 {
+    QFile file(file_str);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        ErrorDialogHandler* pDialogHandler = ErrorDialogHandler::instance();
+        ErrorDialogProperties* props = pDialogHandler->newDialogProperties();
+        props->setType(DLG_WARNING);
+        props->setTitle(QObject::tr("Playlist Export Failed"));
+        props->setText(QObject::tr("Could not create file") + " " + file_str);
+        props->setDetails(file.errorString());
+        pDialogHandler->requestErrorDialog(props);
+        return false;
+    }
+
     // Important note:
     // On Windows \n will produce a <CR><CL> (=\r\n)
     // On Linux and OS X \n is <CR> (which remains \n)
     bool urlEncodingUsed = false;
-    QDir baseDirectory(QFileInfo(file_str).canonicalPath());
+    const QDir baseDirectory(QFileInfo(file).canonicalPath());
     QTextCodec* codec = QTextCodec::codecForName(kStandardM3uTextEncoding);
     QString fileContents(QStringLiteral("#EXTM3U\n"));
     for (const QString& item : items) {
@@ -143,17 +155,6 @@ bool ParserM3u::writeM3UFile(const QString &file_str, const QList<QString> &item
                                   ->fromUnicode(fileContents);
     }
 
-    QFile file(file_str);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        ErrorDialogHandler* pDialogHandler = ErrorDialogHandler::instance();
-        ErrorDialogProperties* props = pDialogHandler->newDialogProperties();
-        props->setType(DLG_WARNING);
-        props->setTitle(QObject::tr("Playlist Export Failed"));
-        props->setText(QObject::tr("Could not create file") + " " + file_str);
-        props->setDetails(file.errorString());
-        pDialogHandler->requestErrorDialog(props);
-        return false;
-    }
     if (urlEncodingUsed) {
         QMessageBox::information(nullptr,
                 QObject::tr("Playlist Export Has Special Characters"),
