@@ -5084,7 +5084,7 @@ cmake_dependent_option(
   OFF
 )
 if(BATTERY)
-  if(WIN32)
+  if(WIN32 OR CYGWIN)
     target_sources(mixxx-lib PRIVATE src/util/battery/batterywindows.cpp)
   elseif(APPLE)
     if(IOS)
