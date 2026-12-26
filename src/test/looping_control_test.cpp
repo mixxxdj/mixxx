@@ -803,29 +803,29 @@ TEST_F(LoopingControlTest, BeatLoopSize_SetRangeCheck) {
     EXPECT_EQ(300.0, m_pBeatLoopSize->get());
 
     // Set BeatLoopSize to the minimum allowed value
-    m_pBeatLoopSize->set(1 / 32.0);
-    EXPECT_EQ(1 / 32.0, m_pBeatLoopSize->get());
+    m_pBeatLoopSize->set(1 / 64.0);
+    EXPECT_EQ(1 / 64.0, m_pBeatLoopSize->get());
 
-    m_pBeatLoopSize->set(1 / 10.0);
-    EXPECT_EQ(1 / 10.0, m_pBeatLoopSize->get());
+    m_pBeatLoopSize->set(1 / 20.0);
+    EXPECT_EQ(1 / 20.0, m_pBeatLoopSize->get());
 
-    // Set BeatLoopSize to a value below the allowed minimum of 1/32 -> This must be ignored
-    m_pBeatLoopSize->set(1 / 33.0);
-    EXPECT_EQ(1 / 10.0, m_pBeatLoopSize->get());
+    // Set BeatLoopSize to a value below the allowed minimum of 1/64 -> This must be ignored
+    m_pBeatLoopSize->set(1 / 65.0);
+    EXPECT_EQ(1 / 20.0, m_pBeatLoopSize->get());
 
     m_pBeatLoopSize->set(0);
-    EXPECT_EQ(1 / 10.0, m_pBeatLoopSize->get());
-
-    // Halve BeatLoopSize (the result is 1/20 which is in the allowed range)
-    m_pButtonLoopHalve->set(1.0);
-    m_pButtonLoopHalve->set(0.0);
     EXPECT_EQ(1 / 20.0, m_pBeatLoopSize->get());
 
-    // Halve BeatLoopSize (the result would be 1/40 which is below the allowed
-    // minimum of 1/32 -> This must be ignored)
+    // Halve BeatLoopSize (the result is 1/40 which is in the allowed range)
     m_pButtonLoopHalve->set(1.0);
     m_pButtonLoopHalve->set(0.0);
-    EXPECT_EQ(1 / 20.0, m_pBeatLoopSize->get());
+    EXPECT_EQ(1 / 40.0, m_pBeatLoopSize->get());
+
+    // Halve BeatLoopSize (the result would be 1/80 which is below the allowed
+    // minimum of 1/64 -> This must be ignored)
+    m_pButtonLoopHalve->set(1.0);
+    m_pButtonLoopHalve->set(0.0);
+    EXPECT_EQ(1 / 40.0, m_pBeatLoopSize->get());
 }
 
 TEST_F(LoopingControlTest, BeatLoopSize_SetDoesNotStartLoop) {
@@ -954,29 +954,29 @@ TEST_F(LoopingControlTest, BeatjumpSize_SetRangeCheck) {
     EXPECT_EQ(300.0, m_pBeatJumpSize->get());
 
     // Set BeatJumpSize to the minimum allowed value
-    m_pBeatJumpSize->set(1 / 32.0);
-    EXPECT_EQ(1 / 32.0, m_pBeatJumpSize->get());
+    m_pBeatJumpSize->set(1 / 64.0);
+    EXPECT_EQ(1 / 64.0, m_pBeatJumpSize->get());
 
-    m_pBeatJumpSize->set(1 / 10.0);
-    EXPECT_EQ(1 / 10.0, m_pBeatJumpSize->get());
+    m_pBeatJumpSize->set(1 / 20.0);
+    EXPECT_EQ(1 / 20.0, m_pBeatJumpSize->get());
 
-    // Set BeatJumpSize to a value below the allowed minimum of 1/32 -> This must be ignored
-    m_pBeatJumpSize->set(1 / 33.0);
-    EXPECT_EQ(1 / 10.0, m_pBeatJumpSize->get());
+    // Set BeatJumpSize to a value below the allowed minimum of 1/64 -> This must be ignored
+    m_pBeatJumpSize->set(1 / 65.0);
+    EXPECT_EQ(1 / 20.0, m_pBeatJumpSize->get());
 
     m_pBeatJumpSize->set(0);
-    EXPECT_EQ(1 / 10.0, m_pBeatJumpSize->get());
-
-    // Halve BeatJumpSize (the result is 1/20 which is in the allowed range)
-    m_pButtonBeatJumpSizeHalve->set(1.0);
-    m_pButtonBeatJumpSizeHalve->set(0.0);
     EXPECT_EQ(1 / 20.0, m_pBeatJumpSize->get());
 
-    // Halve BeatJumpSize (the result would be 1/40 which is below the allowed
-    // minimum of 1/32 -> This must be ignored)
+    // Halve BeatJumpSize (the result is 1/40 which is in the allowed range)
     m_pButtonBeatJumpSizeHalve->set(1.0);
     m_pButtonBeatJumpSizeHalve->set(0.0);
-    EXPECT_EQ(1 / 20.0, m_pBeatJumpSize->get());
+    EXPECT_EQ(1 / 40.0, m_pBeatJumpSize->get());
+
+    // Halve BeatJumpSize (the result would be 1/80 which is below the allowed
+    // minimum of 1/64 -> This must be ignored)
+    m_pButtonBeatJumpSizeHalve->set(1.0);
+    m_pButtonBeatJumpSizeHalve->set(0.0);
+    EXPECT_EQ(1 / 40.0, m_pBeatJumpSize->get());
 }
 
 TEST_F(LoopingControlTest, Beatjump_JumpsByBeats) {

@@ -1,6 +1,10 @@
 #include "controllerscriptinterfacelegacy.h"
 
+#include <QBuffer>
+#include <QByteArray>
+#include <QImage>
 #include <QStringEncoder>
+#include <algorithm>
 #include <cmath>
 #include <gsl/pointers>
 
@@ -9,12 +13,17 @@
 #include "control/controlpotmeter.h"
 #include "controllers/scripting/legacy/controllerscriptenginelegacy.h"
 #include "controllers/scripting/legacy/scriptconnectionjsproxy.h"
+#include "library/coverart.h"
+#include "mixer/playerinfo.h"
 #include "mixer/playermanager.h"
 #include "moc_controllerscriptinterfacelegacy.cpp"
+#include "track/track.h"
 #include "util/cmdlineargs.h"
 #include "util/fpclassify.h"
 #include "util/make_const_iterator.h"
 #include "util/time.h"
+#include "waveform/visualplayposition.h"
+#include "waveform/waveform.h"
 
 #define SCRATCH_DEBUG_OUTPUT false
 
@@ -514,16 +523,22 @@ int ControllerScriptInterfaceLegacy::beginTimer(
         return 0;
     }
 
-    if (intervalMillis < 20) {
+    // 5 ms allows device displays to be streamed at the rate the vendor
+    // software uses (e.g. ~120 Hz jog-screen status on Pioneer DDJ units).
+    if (intervalMillis < 5) {
         qCWarning(m_logger) << "Timer request for" << intervalMillis
-                            << "ms is too short. Setting to the minimum of 20ms.";
-        intervalMillis = 20;
+                            << "ms is too short. Setting to the minimum of 5ms.";
+        intervalMillis = 5;
     }
 
     // This makes use of every QObject's internal timer mechanism. Nice, clean,
     // and simple. See http://doc.trolltech.com/4.6/qobject.html#startTimer for
     // details
-    int timerId = startTimer(intervalMillis);
+    // Short display-streaming intervals need precise timers: coarse timers
+    // may fire up to 5 % early or late and are coalesced by the OS, which shows
+    // up as uneven motion.
+    int timerId = startTimer(intervalMillis,
+            intervalMillis < 20 ? Qt::PreciseTimer : Qt::CoarseTimer);
     TimerInfo info;
     info.callback = timerCallback;
     info.oneShot = oneShot;
@@ -679,6 +694,150 @@ bool ControllerScriptInterfaceLegacy::isTrackLoaded(const QString& group) {
     }
 
     return pTrackLoaded->toBool();
+}
+
+QJSValue ControllerScriptInterfaceLegacy::getWaveformSummary(
+        const QString& group, int columns) {
+    const auto pJSEngine = m_pScriptEngineLegacy->jsEngine();
+    VERIFY_OR_DEBUG_ASSERT(pJSEngine) {
+        return QJSValue::UndefinedValue;
+    }
+    if (columns <= 0) {
+        columns = 600;
+    }
+    QJSValue result = pJSEngine->newArray();
+
+    TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group);
+    if (!pTrack) {
+        return result; // nothing loaded -> empty array
+    }
+    ConstWaveformPointer pWaveform = pTrack->getWaveformSummary();
+    if (!pWaveform || pWaveform->getDataSize() <= 0) {
+        return result; // overview not analysed yet -> empty array
+    }
+    // The analyser allocates the overview at full size and fills it in as it
+    // goes; like WOverview, treat it as ready only once it is complete.
+    // Otherwise a mapping that sends the overview once gets a partial one.
+    if (pWaveform->getCompletion() < pWaveform->getDataSize()) {
+        return result; // still being analysed -> empty array
+    }
+
+    const int dataSize = pWaveform->getDataSize();
+    result.setProperty(QStringLiteral("length"), columns);
+    // Resample the overview to `columns` columns, taking the peak of each band
+    // over the source range that maps to each column.
+    for (int c = 0; c < columns; ++c) {
+        int start = static_cast<int>(static_cast<qint64>(c) * dataSize / columns);
+        int end = static_cast<int>(static_cast<qint64>(c + 1) * dataSize / columns);
+        if (end <= start) {
+            end = start + 1;
+        }
+        if (end > dataSize) {
+            end = dataSize;
+        }
+        unsigned char all = 0, low = 0, mid = 0, high = 0;
+        for (int i = start; i < end; ++i) {
+            all = std::max(all, pWaveform->getAll(i));
+            low = std::max(low, pWaveform->getLow(i));
+            mid = std::max(mid, pWaveform->getMid(i));
+            high = std::max(high, pWaveform->getHigh(i));
+        }
+        QJSValue column = pJSEngine->newArray(4);
+        column.setProperty(0, all);
+        column.setProperty(1, low);
+        column.setProperty(2, mid);
+        column.setProperty(3, high);
+        result.setProperty(static_cast<quint32>(c), column);
+    }
+    return result;
+}
+
+double ControllerScriptInterfaceLegacy::getEnginePlayPosition(const QString& group) {
+    // The engine creates the VisualPlayPosition for every deck at startup, so
+    // this lookup normally only reads the shared registry; cache the pointer so
+    // it happens once per group. Reading the position itself is safe from any
+    // thread: VisualPlayPosition keeps it in a lock-free ring, which is also
+    // how the waveform renderer reads it from the VSync thread.
+    auto it = m_visualPlayPositions.constFind(group);
+    if (it == m_visualPlayPositions.constEnd()) {
+        if (!PlayerInfo::instance().getTrackInfo(group)) {
+            return -1; // no track (or no such deck): don't register a new group
+        }
+        it = m_visualPlayPositions.insert(group, VisualPlayPosition::getVisualPlayPosition(group));
+    }
+    if (!it.value()) {
+        return -1;
+    }
+    return it.value()->getEnginePlayPos();
+}
+
+QJSValue ControllerScriptInterfaceLegacy::getCoverArt(
+        const QString& group, int size, int maxBytes) {
+    const auto pJSEngine = m_pScriptEngineLegacy->jsEngine();
+    VERIFY_OR_DEBUG_ASSERT(pJSEngine) {
+        return QJSValue::UndefinedValue;
+    }
+    if (size <= 0) {
+        size = 80;
+    }
+    if (maxBytes <= 0) {
+        maxBytes = 10240;
+    }
+    QJSValue result = pJSEngine->newArray();
+
+    TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group);
+    if (!pTrack) {
+        return result; // nothing loaded -> empty array
+    }
+    const CoverInfo::LoadedImage loaded =
+            pTrack->getCoverInfoWithLocation().loadImage(pTrack);
+    if (loaded.result != CoverInfo::LoadedImage::Result::Ok || loaded.image.isNull()) {
+        return result; // no cover (or not loadable) -> empty array
+    }
+
+    // The jog display wants a square baseline JPEG. Scale to a `size`x`size`
+    // cover, cropping to square first so the art is not distorted.
+    QImage image = loaded.image;
+    const int side = std::min(image.width(), image.height());
+    if (side > 0 && image.width() != image.height()) {
+        image = image.copy((image.width() - side) / 2,
+                (image.height() - side) / 2,
+                side,
+                side);
+    }
+    image = image.scaled(size,
+            size,
+            Qt::IgnoreAspectRatio,
+            Qt::SmoothTransformation);
+
+    // Encode to baseline JPEG, stepping the quality down until it fits the
+    // controller's size budget. QImage's JPEG writer is baseline (non-
+    // progressive), which is what the firmware decoder expects.
+    QByteArray jpeg;
+    for (int quality = 85; quality >= 20; quality -= 15) {
+        jpeg.clear();
+        QBuffer buffer(&jpeg);
+        buffer.open(QIODevice::WriteOnly);
+        if (!image.save(&buffer, "JPEG", quality)) {
+            buffer.close();
+            return result; // encoder failed -> empty array
+        }
+        buffer.close();
+        if (jpeg.size() <= maxBytes) {
+            break;
+        }
+    }
+    if (jpeg.isEmpty() || jpeg.size() > maxBytes) {
+        return result; // could not fit the budget -> empty array
+    }
+
+    const int length = jpeg.size();
+    result.setProperty(QStringLiteral("length"), length);
+    for (int i = 0; i < length; ++i) {
+        result.setProperty(static_cast<quint32>(i),
+                static_cast<quint32>(static_cast<unsigned char>(jpeg.at(i))));
+    }
+    return result;
 }
 
 void ControllerScriptInterfaceLegacy::scratchEnable(int deck,
