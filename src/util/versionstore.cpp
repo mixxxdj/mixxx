@@ -100,6 +100,8 @@ QString VersionStore::applicationName() {
 #define OS_VERSION_STR "BSD"
 #elif defined(__EMSCRIPTEN__)
 #define OS_VERSION_STR "Emscripten"
+#elif defined(__CYGWIN__)
+#define OS_VERSION_STR "Cygwin"
 #else
 #define OS_VERSION_STR "Unknown OS"
 #endif
