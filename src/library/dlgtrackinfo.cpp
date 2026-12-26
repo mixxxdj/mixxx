@@ -7,6 +7,7 @@
 #include <QSignalBlocker>
 #include <QStyleFactory>
 #include <QtDebug>
+#include <algorithm>
 #include <cmath>
 
 #include "defs_urls.h"
@@ -384,6 +385,11 @@ void DlgTrackInfo::init() {
     for (qsizetype stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; stemIdx++) {
         QPushButton* btnStemColorPicker = btnStemColorPickers[stemIdx];
         QLineEdit* txtStemTitle = txtStemTitles[stemIdx];
+        const int stemWidgetHeight = std::max(
+                btnStemColorPicker->sizeHint().height(),
+                txtStemTitle->sizeHint().height());
+        btnStemColorPicker->setFixedHeight(stemWidgetHeight);
+        txtStemTitle->setFixedHeight(stemWidgetHeight);
         connect(btnStemColorPicker,
                 &QPushButton::clicked,
                 this,

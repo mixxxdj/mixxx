@@ -1017,7 +1017,7 @@ Often results in higher quality beatgrids, but will not do well on tracks that h
        <item>
         <widget class="QGroupBox" name="properties_groupBox_2">
          <property name="sizePolicy">
-          <sizepolicy hsizetype="Preferred" vsizetype="Minimum">
+          <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
            <horstretch>0</horstretch>
            <verstretch>0</verstretch>
           </sizepolicy>
@@ -1026,7 +1026,7 @@ Often results in higher quality beatgrids, but will not do well on tracks that h
           <item row="0" column="0">
            <widget class="QPushButton" name="btnFirstStemColorPicker">
             <property name="sizePolicy">
-             <sizepolicy hsizetype="MinimumExpanding" vsizetype="MinimumExpanding">
+             <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
@@ -1049,10 +1049,10 @@ Often results in higher quality beatgrids, but will not do well on tracks that h
             </property>
            </widget>
           </item>
-          <item row="1" column="0" rowspan="2">
+          <item row="1" column="0">
            <widget class="QPushButton" name="btnSecondStemColorPicker">
             <property name="sizePolicy">
-             <sizepolicy hsizetype="MinimumExpanding" vsizetype="MinimumExpanding">
+             <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
@@ -1075,7 +1075,7 @@ Often results in higher quality beatgrids, but will not do well on tracks that h
             </property>
            </widget>
           </item>
-          <item row="2" column="1" rowspan="2">
+          <item row="2" column="1">
            <widget class="QLineEdit" name="txtThirdStemTitle">
             <property name="sizePolicy">
              <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
@@ -1091,27 +1091,27 @@ Often results in higher quality beatgrids, but will not do well on tracks that h
             </property>
            </widget>
           </item>
-          <item row="3" column="0">
+          <item row="2" column="0">
            <widget class="QPushButton" name="btnThirdStemColorPicker">
             <property name="sizePolicy">
-             <sizepolicy hsizetype="MinimumExpanding" vsizetype="MinimumExpanding">
+             <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
            </widget>
           </item>
-          <item row="4" column="0">
+          <item row="3" column="0">
            <widget class="QPushButton" name="btnFourthStemColorPicker">
             <property name="sizePolicy">
-             <sizepolicy hsizetype="MinimumExpanding" vsizetype="MinimumExpanding">
+             <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
            </widget>
           </item>
-          <item row="4" column="1">
+          <item row="3" column="1">
            <widget class="QLineEdit" name="txtFourthStemTitle">
             <property name="sizePolicy">
              <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
