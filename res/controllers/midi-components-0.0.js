@@ -28,12 +28,13 @@
 
 (function(global) {
     /**
-     * @typedef {[number, number] | [[number, number], [number, number]]} MidiBytesVariations
+     * @typedef {[number, number] | Array.<[number, number]>} MidiBytesVariations
+     * @typedef {Object.<string, MidiBytesVariations>} MidiInputMap
      *
      * @typedef {object} ComponentOptions
-     * @property {MidiBytesVariations} [midi] MIDI events
-     * @property {MidiBytesVariations} [midiIn] MIDI events
-     * @property {MidiBytesVariations} [midiOut] MIDI events
+     * @property {MidiBytesVariations} [midi] MIDI output events
+     * @property {MidiBytesVariations | MidiInputMap} [midiIn] MIDI input events or named input handler groups
+     * @property {MidiBytesVariations} [midiOut] MIDI output events
      */
 
     const NO_TIMER = 0;
@@ -61,12 +62,12 @@
         };
 
         this.normalizeNestedMidi = (nestedMidi) => {
-            let array = [];
+            const normalized = {};
             Object.keys(nestedMidi).forEach(key => {
-                array[key] = this.normalizeMidi(nestedMidi[key]);
+                normalized[key] = this.normalizeMidi(nestedMidi[key]);
             });
-            return array;
-        }
+            return normalized;
+        };
 
         if (Array.isArray(options)) {
             const [midiStatus, midiNo] = options;
@@ -195,10 +196,11 @@
             }
         },
         connectMidiIn() {
-
-            if (0 in this.midiIn) {
+            if (Array.isArray(this.midiIn)) {
+                const input = (channel, control, value, status, group) =>
+                    this.input(channel, control, value, status, group);
                 for (const [midiStatus, midino] of this.midiIn) {
-                    this.inputHandlers.push(midi.makeInputHandler(midiStatus, midino, this.input.bind(this)));
+                    this.inputHandlers.push(midi.makeInputHandler(midiStatus, midino, input));
                 }
                 return;
             }
@@ -221,12 +223,13 @@
                         break;
                 }
                 if (methodName !== null) {
+                    const input = (channel, control, value, status, group) =>
+                        this[methodName](channel, control, value, status, group);
                     for (const [midiStatus, midino] of this.midiIn[key]) {
-                        this.inputHandlers.push(midi.makeInputHandler(midiStatus, midino, this[methodName].bind(this)));
+                        this.inputHandlers.push(midi.makeInputHandler(midiStatus, midino, input));
                     }
                 }
             });
-
         },
         connect() {
             this.connectMidiIn();
