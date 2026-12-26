@@ -24,14 +24,17 @@ class StubReader : public CachingReader {
             : CachingReader(kGroup, UserSettingsPointer(), mixxx::audio::ChannelCount::stereo()) {
     }
 
-    CachingReader::ReadResult read(SINT,
+    CachingReader::ReadResult read(SINT startSample,
             SINT numSamples,
             bool,
             CSAMPLE* buffer,
             mixxx::audio::ChannelCount) override {
+        m_readCalls.append({startSample, numSamples});
         SampleUtil::clear(buffer, numSamples);
         return CachingReader::ReadResult::AVAILABLE;
     }
+
+    QList<QPair<SINT, SINT>> m_readCalls;
 };
 
 class StubLoopControl : public LoopingControl {
@@ -236,4 +239,41 @@ TEST_F(ReadAheadManagerTest, FractionalFrameLoop) {
 
     // The rounding error must not exceed a half frame (one samples in stereo)
     EXPECT_NEAR(16, m_pReadAheadManager->getPlaypos(), 1);
+}
+
+TEST_F(ReadAheadManagerTest, CrossfadePreRollClampedToTrackStart) {
+    m_pReadAheadManager->notifySeek(100);
+    m_pLoopControl->pushValues(300, 100);
+    m_pCueControl->pushValues(kNoTrigger, kNoTrigger);
+
+    EXPECT_EQ(200,
+            m_pReadAheadManager->getNextSamples(
+                    1.0, m_pBuffer, 200, mixxx::audio::ChannelCount::stereo()));
+
+    // First read is the main audio [100, 300), second read is the crossfade
+    // pre-roll clamped to track start (0) with 100 samples.
+    ASSERT_EQ(2, m_pReader->m_readCalls.size());
+    EXPECT_EQ(0, m_pReader->m_readCalls[1].first);
+    EXPECT_EQ(100, m_pReader->m_readCalls[1].second);
+}
+
+TEST_F(ReadAheadManagerTest, CrossfadePostRollClampedToTrackEnd) {
+    // 500 frames = 1000 stereo samples
+    m_pLoopControl->setFrameInfo(
+            mixxx::audio::FramePos(250),
+            mixxx::audio::FramePos(500),
+            mixxx::audio::SampleRate(44100));
+    m_pReadAheadManager->notifySeek(500);
+    m_pLoopControl->pushValues(300, 900);
+    m_pCueControl->pushValues(kNoTrigger, kNoTrigger);
+
+    EXPECT_EQ(200,
+            m_pReadAheadManager->getNextSamples(
+                    -1.0, m_pBuffer, 200, mixxx::audio::ChannelCount::stereo()));
+
+    // First read is reverse audio from 500 to 300, second read is the reverse
+    // crossfade post-roll clamped to track end (1000) with 100 samples.
+    ASSERT_EQ(2, m_pReader->m_readCalls.size());
+    EXPECT_EQ(1000, m_pReader->m_readCalls[1].first);
+    EXPECT_EQ(100, m_pReader->m_readCalls[1].second);
 }
