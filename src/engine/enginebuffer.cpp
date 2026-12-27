@@ -85,6 +85,8 @@ EngineBuffer::EngineBuffer(const QString& group,
           m_bSlipEnabledProcessing(false),
           m_slipModeState(SlipModeState::Disabled),
           m_quantize(ControlFlag::AllowMissingOrInvalid),
+          m_quantizeMatchDecks(QStringLiteral("[Controls]"),
+                  QStringLiteral("quantize_match_decks")),
           m_pRepeat(nullptr),
           m_startButton(nullptr),
           m_endButton(nullptr),
@@ -425,6 +427,10 @@ void EngineBuffer::queueNewPlaypos(mixxx::audio::FramePos position, enum SeekReq
 void EngineBuffer::requestSyncPhase() {
     // Don't overwrite m_iSeekQueued
     m_iSeekPhaseQueued = 1;
+}
+
+bool EngineBuffer::quantizeMatchesOtherDecks() const {
+    return m_quantizeMatchDecks.toBool() || m_pSyncControl->isSynchronized();
 }
 
 void EngineBuffer::requestEnableSync(bool enabled) {
@@ -813,7 +819,7 @@ void EngineBuffer::slotControlPlayRequest(double v) {
     bool verifiedPlay = updateIndicatorsAndModifyPlay(v > 0.0, oldPlay);
 
     if (!oldPlay && verifiedPlay) {
-        if (m_quantize.toBool()
+        if (m_quantize.toBool() && quantizeMatchesOtherDecks()
 #ifdef __VINYLCONTROL__
                 && m_pVinylControlControl && !m_pVinylControlControl->isEnabled()
 #endif
@@ -1197,7 +1203,7 @@ void EngineBuffer::processTrackLocked(
     // Ife it's really desired, should this be moved to looping control in order
     // to set the sync'ed playposition right away and fill the wrap-around buffer
     // with correct samples from the sync'ed loop in / track start position?
-    if (m_pRepeat->toBool() && m_quantize.toBool() &&
+    if (m_pRepeat->toBool() && m_quantize.toBool() && quantizeMatchesOtherDecks() &&
             (m_playPos > playpos_old) == backwards) {
         // TODO() The resulting seek is processed in the following callback
         // That is to late
@@ -1374,6 +1380,8 @@ void EngineBuffer::processSeek(bool paused) {
     SeekRequests seekType = queuedSeek.seekType;
     mixxx::audio::FramePos position = queuedSeek.position;
 
+    bool matchOtherDecks = true;
+
     // Add SEEK_PHASE bit, if any
     if (m_iSeekPhaseQueued.fetchAndStoreRelease(0)) {
         seekType |= SEEK_PHASE;
@@ -1388,7 +1396,12 @@ void EngineBuffer::processSeek(bool paused) {
             break;
         case SEEK_STANDARD:
             if (m_quantize.toBool()) {
-                seekType |= SEEK_PHASE;
+                matchOtherDecks = quantizeMatchesOtherDecks();
+                // If the deck has been stopped, there is no phase to keep and
+                // it starts exactly at the new position.
+                if (matchOtherDecks || getSpeed() != 0.0) {
+                    seekType |= SEEK_PHASE;
+                }
             }
             // new position was already set above
             break;
@@ -1423,7 +1436,8 @@ void EngineBuffer::processSeek(bool paused) {
             kLogger.trace() << "processSeek" << getGroup() << "Seeking phase";
         }
         const mixxx::audio::FramePos syncPosition =
-                m_pBpmControl->getBeatMatchPosition(position, true, true);
+                m_pBpmControl->getBeatMatchPosition(
+                        position, true, true, matchOtherDecks);
         position = m_pLoopingControl->getSyncPositionInsideLoop(position, syncPosition);
         if (kLogger.traceEnabled()) {
             kLogger.trace()

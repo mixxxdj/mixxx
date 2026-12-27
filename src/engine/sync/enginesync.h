@@ -2,9 +2,12 @@
 
 #include <gtest/gtest_prod.h>
 
+#include <memory>
+
 #include "engine/sync/syncable.h"
 #include "preferences/usersettings.h"
 
+class ControlPushButton;
 class InternalClock;
 class EngineChannel;
 
@@ -161,6 +164,8 @@ class EngineSync : public SyncableListener {
     friend class EngineSyncTest;
 
     UserSettingsPointer m_pConfig;
+    /// Whether quantize also aligns decks without sync to other playing decks.
+    std::unique_ptr<ControlPushButton> m_pQuantizeMatchDecks;
     /// The InternalClock syncable.
     InternalClock* m_pInternalClock;
     /// The current Syncable that is the leader.

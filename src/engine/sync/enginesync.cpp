@@ -2,6 +2,7 @@
 
 #include <QMetaType>
 
+#include "control/controlpushbutton.h"
 #include "engine/channels/enginechannel.h"
 #include "engine/enginebuffer.h"
 #include "engine/sync/internalclock.h"
@@ -16,10 +17,16 @@ constexpr mixxx::Bpm kDefaultBpm = mixxx::Bpm(124.0);
 
 EngineSync::EngineSync(UserSettingsPointer pConfig)
         : m_pConfig(pConfig),
+          m_pQuantizeMatchDecks(std::make_unique<ControlPushButton>(
+                  ConfigKey(QStringLiteral("[Controls]"),
+                          QStringLiteral("quantize_match_decks")),
+                  true,
+                  1.0)),
           m_pInternalClock(new InternalClock(kInternalClockGroup, this)),
           m_pLeaderSyncable(nullptr) {
     qRegisterMetaType<SyncMode>("SyncMode");
     m_pInternalClock->updateLeaderBpm(kDefaultBpm);
+    m_pQuantizeMatchDecks->setButtonMode(mixxx::control::ButtonMode::Toggle);
 }
 
 EngineSync::~EngineSync() {

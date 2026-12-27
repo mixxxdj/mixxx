@@ -1727,6 +1727,79 @@ TEST_F(EngineSyncTest, ZeroLatencyRateDiffQuant) {
             kMaxBeatDistanceEpsilon);
 }
 
+TEST_F(EngineSyncTest, QuantizeMatchDecksOption) {
+    const ConfigKey optionKey(QStringLiteral("[Controls]"), QStringLiteral("quantize_match_decks"));
+    EXPECT_TRUE(ControlObject::toBool(optionKey));
+    for (const auto& pTrack : {m_pTrack1, m_pTrack2}) {
+        pTrack->trySetBeats(mixxx::Beats::fromConstTempo(pTrack->getSampleRate(),
+                mixxx::audio::kStartFramePos,
+                mixxx::Bpm(120)));
+    }
+    ControlObject::set(ConfigKey(m_sGroup2, "quantize"), 1.0);
+    ProcessBuffer();
+    auto* pBuffer2 = m_pChannel2->getEngineBuffer();
+    // 120 BPM at 44.1 kHz
+    constexpr double kBeatFrames = 22050;
+    const auto beatDistance = [](const QString& group) {
+        return ControlObject::get(ConfigKey(group, "beat_distance"));
+    };
+    const auto seekStopped = [&](double beats) {
+        ControlObject::set(ConfigKey(m_sGroup2, "play"), 0.0);
+        ProcessBuffer();
+        pBuffer2->queueNewPlaypos(mixxx::audio::FramePos(beats * kBeatFrames),
+                EngineBuffer::SEEK_EXACT);
+        ProcessBuffer();
+        ASSERT_NEAR(beats * kBeatFrames, pBuffer2->getExactPlayPos().value(), 1);
+    };
+    const auto startAt = [&](double beats) {
+        seekStopped(beats);
+        ControlObject::set(ConfigKey(m_sGroup2, "play"), 1.0);
+        ProcessBuffer();
+    };
+    // Position in beats, one buffer has been played since the seek
+    const auto playedFrom = [&]() {
+        return (pBuffer2->getExactPlayPos().value() - kProcessBufferSize / 2) / kBeatFrames;
+    };
+    constexpr double kMaxError = 0.002;
+
+    // Deck 1 is playing close to its first beat
+    ControlObject::set(ConfigKey(m_sGroup1, "play"), 1.0);
+    ProcessBuffer();
+
+    // Default: Deck 2 is aligned to deck 1
+    startAt(2.4);
+    EXPECT_NEAR(beatDistance(m_sGroup1), beatDistance(m_sGroup2), kMaxError);
+
+    ControlObject::set(optionKey, 0.0);
+    startAt(2.4);
+    EXPECT_NEAR(2.4, playedFrom(), kMaxError);
+
+    // Jumps while playing keep the phase of the deck
+    const double distance = beatDistance(m_sGroup2);
+    pBuffer2->seekAbs(mixxx::audio::FramePos(8 * kBeatFrames));
+    ProcessBuffer();
+    EXPECT_NEAR(8 + distance, playedFrom(), kMaxError);
+
+    // Jump and start from stop
+    seekStopped(2.4);
+    ControlObject::set(ConfigKey(m_sGroup2, "cue_point"), 4 * kBeatFrames * 2);
+    ControlObject::set(ConfigKey(m_sGroup2, "cue_gotoandplay"), 1.0);
+    ProcessBuffer();
+    EXPECT_NEAR(4.0, playedFrom(), kMaxError);
+
+    // An explicit request still works
+    startAt(2.4);
+    ControlObject::set(ConfigKey(m_sGroup2, "beatsync_phase"), 1.0);
+    ProcessBuffer();
+    EXPECT_NEAR(beatDistance(m_sGroup1), beatDistance(m_sGroup2), kMaxError);
+
+    // Decks with sync enabled are aligned
+    ControlObject::set(ConfigKey(m_sGroup2, "play"), 0.0);
+    ControlObject::set(ConfigKey(m_sGroup2, "sync_enabled"), 1.0);
+    startAt(2.4);
+    EXPECT_NEAR(beatDistance(m_sGroup1), beatDistance(m_sGroup2), kMaxError);
+}
+
 // In this test, we set play *first* and then turn on sync lock.
 // This exercises a slightly different ordering of signals that we
 // need to check. The Sync feature is unfortunately brittle.
