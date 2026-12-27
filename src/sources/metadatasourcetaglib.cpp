@@ -158,7 +158,7 @@ MetadataSourceTagLib::importTrackMetadataAndCoverImage(
             DEBUG_ASSERT(pTag);
             taglib::mp4::importTrackMetadataFromTag(pTrackMetadata, *pTag, resetMissingTagMetadata);
 #ifdef __STEM__
-            taglib::mp4::importStemInfo(pTrackMetadata, *pTag);
+            taglib::mp4::importStemInfo(pTrackMetadata, *pTag, m_fileName);
 #endif
             taglib::mp4::importCoverImageFromTag(pCoverImage, *pTag);
             return afterImport(ImportResult::Succeeded);

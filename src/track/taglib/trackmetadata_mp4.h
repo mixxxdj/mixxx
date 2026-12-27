@@ -19,7 +19,8 @@ void importTrackMetadataFromTag(
 
 #ifdef __STEM__
 void importStemInfo(TrackMetadata* pTrackMetadata,
-        const TagLib::MP4::Tag& tag);
+        const TagLib::MP4::Tag& tag,
+        const QString& filePath);
 #endif
 
 bool importCoverImageFromTag(

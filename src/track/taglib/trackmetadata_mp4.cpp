@@ -392,16 +392,24 @@ void importTrackMetadataFromTag(
 
 #ifdef __STEM__
 void importStemInfo(TrackMetadata* pTrackMetadata,
-        const TagLib::MP4::Tag& tag) {
+        const TagLib::MP4::Tag& tag,
+        const QString& filePath) {
     if (!pTrackMetadata) {
         return; // nothing to do
     }
     auto stems = tag.complexProperties(kAtomKeyNIStem);
     if (!stems.isEmpty()) {
-        DEBUG_ASSERT(stems.size() == 1);
-        VERIFY_OR_DEBUG_ASSERT(stems.front().contains("manifest") &&
-                stems.front().find("manifest")->second.type() ==
+        if (stems.size() > 1) {
+            kLogger.warning()
+                    << "Found multiple STEM manifests, using only the first one. File:"
+                    << filePath;
+        }
+        if (!stems.front().contains("manifest") ||
+                stems.front().find("manifest")->second.type() !=
                         TagLib::Variant::Type::ByteVector) {
+            kLogger.warning()
+                    << "Cannot read the STEM manifest, ignoring it. File:"
+                    << filePath;
             return;
         }
         auto manifest = toQByteArray(stems.front().find("manifest")->second.toByteVector());
@@ -412,6 +420,11 @@ void importStemInfo(TrackMetadata* pTrackMetadata,
             manifest.chop(1);
         }
         auto stemDetail = mixxx::StemInfoImporter::importStemInfos(manifest);
+        if (!stemDetail.isValid()) {
+            kLogger.warning()
+                    << "The STEM manifest is corrupted or not supported. File:"
+                    << filePath;
+        }
         pTrackMetadata->setStemInfo(stemDetail);
     }
 }

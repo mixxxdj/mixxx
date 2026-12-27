@@ -147,28 +147,33 @@ bool StemInfoImporter::isStemMimeType(const QMimeType& mimeType) {
 StemInfo StemInfoImporter::importStemInfos(
         const QByteArray& manifest) {
     // Fetch the STEM manifest which contain stream details
-    auto jsonData = QJsonDocument::fromJson(manifest);
-    VERIFY_OR_DEBUG_ASSERT(jsonData.isObject()) {
-        kLogger.warning()
-                << "Failed to extract the manifest data";
+    QJsonParseError parseError;
+    auto jsonData = QJsonDocument::fromJson(manifest, &parseError);
+    if (!jsonData.isObject()) {
+        kLogger.warning() << "Failed to read the STEM manifest, it is not in "
+                             "the expected JSON format. Parser result:"
+                          << parseError.errorString();
         return {};
-    };
+    }
 
     auto json = jsonData.object();
 
     // Check the manifest version
     auto version = json.value("version").toInteger(-1);
     if (version <= 0) {
-        kLogger.debug() << "Unexpected or missing version value in STEM manifest";
+        kLogger.warning() << "The embedded STEM manifest (JSON) has a missing "
+                             "or invalid version number";
         return {};
     } else if (version > kSupportedStemVersion) {
-        kLogger.warning() << "Unsupported stem version" << version << "but trying anyway";
+        kLogger.warning() << "Unsupported STEM format version" << version
+                          << "but trying to read it anyway";
     }
 
     // Extract stem metadata
     auto stems = json.value("stems");
     if (!stems.isArray()) {
-        kLogger.debug() << "Unexpected or missing stems value in STEM manifest";
+        kLogger.warning() << "The list of stems in the embedded STEM manifest "
+                             "(JSON) is missing or damaged";
         return {};
     }
     const auto stemArray = stems.toArray();
@@ -177,7 +182,8 @@ StemInfo StemInfoImporter::importStemInfos(
     int stemIdx = 0;
     for (const auto& stemRef : stemArray) {
         if (!stemRef.isObject()) {
-            kLogger.debug() << "Unexpected or missing stems value in STEM manifest";
+            kLogger.warning() << "An entry in the list of stems in the "
+                                 "embedded STEM manifest (JSON) is damaged";
             return {};
         }
         auto stem = stemRef.toObject();

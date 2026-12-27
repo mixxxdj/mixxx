@@ -1499,7 +1499,7 @@ bool Track::importPendingStemInfosWhileLocked() {
     const TagLib::MP4::Tag* pTag = file.tag();
 
     auto metadata = m_record.getMetadata();
-    mixxx::taglib::mp4::importStemInfo(&metadata, *pTag);
+    mixxx::taglib::mp4::importStemInfo(&metadata, *pTag, getLocation());
     m_record.setMetadata(metadata);
 
     return true;
