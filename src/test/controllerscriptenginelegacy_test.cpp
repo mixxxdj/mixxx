@@ -3,6 +3,7 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <QAbstractEventDispatcher>
 #include <QByteArrayView>
 #include <QMetaEnum>
 #include <QScopedPointer>
@@ -1419,12 +1420,23 @@ TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_repeatedTimer) {
     EXPECT_LE(2.0, m_pCo->get());
 }
 
+TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_raisesTooShortInterval) {
+    QObject* pEngineInterface = jsEngine()->globalObject().property("engine").toQObject();
+    ASSERT_NE(nullptr, pEngineInterface);
+
+    EXPECT_TRUE(evaluateAndAssert("engine.beginTimer(7, function() {}, false);"));
+
+    const auto timers = QAbstractEventDispatcher::instance()->registeredTimers(pEngineInterface);
+    ASSERT_EQ(1, timers.size());
+    EXPECT_EQ(8, timers.first().interval);
+}
+
 TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_singleShotTimer) {
     EXPECT_TRUE(evaluateAndAssert(
             "engine.setValue('[Test]', 'co', 0.0);"));
     EXPECT_DOUBLE_EQ(0.0, m_pCo->get());
 
-    // Single shot timer with minimum allowed interval of 20ms
+    // Single shot timer
     EXPECT_TRUE(evaluateAndAssert(
             R"(engine.beginTimer(20, function() {
                    engine.setValue('[Test]', 'co', 1.0);
@@ -1438,7 +1450,7 @@ TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_singleShotTimer) {
 }
 
 TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_singleShotTimerBindFunction) {
-    // Single shot timer with minimum allowed interval of 20ms
+    // Single shot timer
     EXPECT_TRUE(evaluateAndAssert(
             R"(var globVar = 7;
             timerId = engine.beginTimer(20, function () {
@@ -1463,7 +1475,7 @@ TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_singleShotTimerBindFunc
 }
 
 TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_singleShotTimerArrowFunction) {
-    // Single shot timer with minimum allowed interval of 20ms
+    // Single shot timer
     EXPECT_TRUE(evaluateAndAssert(
             R"(var globVar = 7;
             timerId = engine.beginTimer(20, () => {
@@ -1488,7 +1500,7 @@ TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_singleShotTimerArrowFun
 }
 
 TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_singleShotTimerBindFunctionInClass) {
-    // Single shot timer with minimum allowed interval of 20ms
+    // Single shot timer
     EXPECT_TRUE(evaluateAndAssert(
             R"(
             class MyClass {
@@ -1560,7 +1572,7 @@ TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_singleShotTimerArrowFun
 }
 
 TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_repeatedTimerArrowFunctionCallInClass) {
-    // Single shot timer with minimum allowed interval of 20ms
+    // Single shot timer
     EXPECT_TRUE(evaluateAndAssert(
             R"(
             class MyClass {
@@ -1597,7 +1609,7 @@ TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_repeatedTimerArrowFunct
     EXPECT_DOUBLE_EQ(20, m_pCoTimerId->get());
 }
 TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_repeatedTimerThisFunctionCallInClass) {
-    // Single shot timer with minimum allowed interval of 20ms
+    // Single shot timer
     EXPECT_TRUE(evaluateAndAssert(
             R"(
             class MyClass {
