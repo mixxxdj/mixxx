@@ -514,16 +514,22 @@ int ControllerScriptInterfaceLegacy::beginTimer(
         return 0;
     }
 
-    if (intervalMillis < 20) {
+    // 5 ms allows device displays to be streamed at the rate the vendor
+    // software uses (e.g. ~120 Hz jog-screen status on Pioneer DDJ units).
+    if (intervalMillis < 5) {
         qCWarning(m_logger) << "Timer request for" << intervalMillis
-                            << "ms is too short. Setting to the minimum of 20ms.";
-        intervalMillis = 20;
+                            << "ms is too short. Setting to the minimum of 5ms.";
+        intervalMillis = 5;
     }
 
     // This makes use of every QObject's internal timer mechanism. Nice, clean,
     // and simple. See http://doc.trolltech.com/4.6/qobject.html#startTimer for
     // details
-    int timerId = startTimer(intervalMillis);
+    // Short display-streaming intervals need precise timers: coarse timers
+    // may fire up to 5 % early or late and are coalesced by the OS, which shows
+    // up as uneven motion.
+    int timerId = startTimer(intervalMillis,
+            intervalMillis < 20 ? Qt::PreciseTimer : Qt::CoarseTimer);
     TimerInfo info;
     info.callback = timerCallback;
     info.oneShot = oneShot;
