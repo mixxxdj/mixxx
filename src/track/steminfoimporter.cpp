@@ -148,7 +148,7 @@ StemInfo StemInfoImporter::importStemInfos(
         const QByteArray& manifest) {
     // Fetch the STEM manifest which contain stream details
     QJsonParseError parseError;
-    auto jsonData = QJsonDocument::fromJson(manifest, &parseError);
+    QJsonDocument jsonData = QJsonDocument::fromJson(manifest, &parseError);
     if (!jsonData.isObject()) {
         kLogger.warning() << "Failed to read the STEM manifest, it is not in "
                              "the expected JSON format. Parser result:"

@@ -397,29 +397,30 @@ void importStemInfo(TrackMetadata* pTrackMetadata,
     if (!pTrackMetadata) {
         return; // nothing to do
     }
-    auto stems = tag.complexProperties(kAtomKeyNIStem);
-    if (!stems.isEmpty()) {
-        if (stems.size() > 1) {
+    const TagLib::List<TagLib::VariantMap> stemAtoms = tag.complexProperties(kAtomKeyNIStem);
+    if (!stemAtoms.isEmpty()) {
+        if (stemAtoms.size() > 1) {
             kLogger.warning()
                     << "Found multiple STEM manifests, using only the first one. File:"
                     << filePath;
         }
-        if (!stems.front().contains("manifest") ||
-                stems.front().find("manifest")->second.type() !=
-                        TagLib::Variant::Type::ByteVector) {
+        const TagLib::VariantMap& stemAtom = stemAtoms.front();
+        const auto manifestIt = stemAtom.find("manifest");
+        if (manifestIt == stemAtom.end() ||
+                manifestIt->second.type() != TagLib::Variant::Type::ByteVector) {
             kLogger.warning()
                     << "Cannot read the STEM manifest, ignoring it. File:"
                     << filePath;
             return;
         }
-        auto manifest = toQByteArray(stems.front().find("manifest")->second.toByteVector());
+        QByteArray manifest = toQByteArray(manifestIt->second.toByteVector());
         // Though most MP4 atoms are usually not null-terminated, it looks like the
         // STEM sometime is, resulting in extra null character(s) preventing JSON
         // deserialization
         while (manifest.endsWith('\0')) {
             manifest.chop(1);
         }
-        auto stemDetail = mixxx::StemInfoImporter::importStemInfos(manifest);
+        mixxx::StemInfo stemDetail = mixxx::StemInfoImporter::importStemInfos(manifest);
         if (!stemDetail.isValid()) {
             kLogger.warning()
                     << "The STEM manifest is corrupted or not supported. File:"
