@@ -383,6 +383,8 @@ void DlgTrackInfo::init() {
     m_stemLabelCompleter->setCaseSensitivity(Qt::CaseInsensitive);
 
     for (qsizetype stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; stemIdx++) {
+        static_assert(mixxx::kMaxSupportedStems == std::size(btnStemColorPickers));
+        static_assert(mixxx::kMaxSupportedStems == std::size(txtStemTitles));
         QPushButton* btnStemColorPicker = btnStemColorPickers[stemIdx];
         QLineEdit* txtStemTitle = txtStemTitles[stemIdx];
         const int stemWidgetHeight = std::max(
@@ -535,6 +537,8 @@ void DlgTrackInfo::updateFromTrack(const Track& track) {
             txtFourthStemTitle};
 
     for (qsizetype stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; stemIdx++) {
+        static_assert(mixxx::kMaxSupportedStems == std::size(btnStemColorPickers));
+        static_assert(mixxx::kMaxSupportedStems == std::size(txtStemTitles));
         QPushButton* btnStemColorPicker = btnStemColorPickers[stemIdx];
         QLineEdit* txtStemTitle = txtStemTitles[stemIdx];
 
