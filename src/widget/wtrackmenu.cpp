@@ -1,11 +1,19 @@
 #include "widget/wtrackmenu.h"
 
+#include <QApplication>
 #include <QCheckBox>
 #include <QDialogButtonBox>
+#include <QDir>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QHash>
 #include <QInputDialog>
 #include <QList>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QModelIndex>
+#include <QSet>
+#include <QStandardPaths>
 #include <QVBoxLayout>
 
 #include "analyzer/analyzerscheduledtrack.h"
@@ -14,12 +22,14 @@
 #include "control/controlobject.h"
 #include "library/coverartutils.h"
 #include "library/dao/trackschema.h"
+#include "library/dlgrelinkpreview.h"
 #include "library/dlgtagfetcher.h"
 #include "library/dlgtrackinfo.h"
 #include "library/dlgtrackinfomulti.h"
 #include "library/dlgtrackmetadataexport.h"
 #include "library/externaltrackcollection.h"
 #include "library/library.h"
+#include "library/relinkmatcher.h"
 #include "library/trackcollection.h"
 #include "library/trackcollectionmanager.h"
 #include "library/trackmodel.h"
@@ -38,6 +48,7 @@
 #include "track/track.h"
 #include "util/defs.h"
 #include "util/desktophelper.h"
+#include "util/fileinfo.h"
 #include "util/parented_ptr.h"
 #include "util/qt.h"
 #include "util/widgethelper.h"
@@ -354,6 +365,15 @@ void WTrackMenu::createActions() {
                 &WStarRatingAction::ratingSet,
                 this,
                 &WTrackMenu::slotSetRating);
+    }
+
+    // Only track lists can tell which of their rows are missing.
+    if (m_pTrackModel && m_pLibrary) {
+        m_pRelinkAct = make_parented<QAction>(this);
+        connect(m_pRelinkAct,
+                &QAction::triggered,
+                this,
+                &WTrackMenu::slotRelinkMissing);
     }
 
     if (featureIsEnabled(Feature::Properties)) {
@@ -782,6 +802,10 @@ void WTrackMenu::setupActions() {
         addAction(m_pFileBrowserAct);
     }
 
+    if (m_pRelinkAct) {
+        addAction(m_pRelinkAct);
+    }
+
     if (featureIsEnabled(Feature::Properties)) {
         addSeparator();
         addAction(m_pPropertiesAct);
@@ -977,6 +1001,14 @@ void WTrackMenu::generateTrackLoadMenu(const QString& group,
 }
 
 void WTrackMenu::updateMenus() {
+    if (m_pRelinkAct) {
+        const int missingCount = getMissingTrackIndices().size();
+        m_pRelinkAct->setVisible(missingCount > 0);
+        m_pRelinkAct->setText(missingCount == 1
+                        ? tr("Relink Missing Track...")
+                        : tr("Relink %1 Missing Tracks...").arg(missingCount));
+    }
+
     if (isEmpty()) {
         return;
     }
@@ -3031,4 +3063,188 @@ bool WTrackMenu::featureIsEnabled(Feature flag) const {
         DEBUG_ASSERT(!"unreachable");
         return false;
     }
+}
+
+QModelIndexList WTrackMenu::getMissingTrackIndices() const {
+    QModelIndexList missing;
+    if (!m_pTrackModel) {
+        return missing;
+    }
+    const int column = m_pTrackModel->fieldIndex(TRACKLOCATIONSTABLE_FSDELETED);
+    if (column < 0) {
+        return missing;
+    }
+    for (const auto& index : getTrackIndices()) {
+        if (index.sibling(index.row(), column).data(Qt::EditRole).toBool()) {
+            missing.append(index);
+        }
+    }
+    return missing;
+}
+
+void WTrackMenu::slotRelinkMissing() {
+    // Copy what we need first: relinking refreshes the model,
+    // which invalidates the selected indices.
+    QList<std::pair<TrackId, QString>> tracks;
+    const auto missing = getMissingTrackIndices();
+    for (const auto& index : missing) {
+        tracks.append({m_pTrackModel->getTrackId(index),
+                m_pTrackModel->getTrackLocation(index)});
+    }
+
+    if (tracks.isEmpty()) {
+        return;
+    }
+
+    const QStringList patterns = SoundSourceProxy::getSupportedFileNamePatterns();
+    const QString filter = QStringLiteral("Audio Files (%1)").arg(patterns.join(" "));
+    TrackCollectionManager* pManager = m_pLibrary->trackCollectionManager();
+    TrackDAO& trackDao = pManager->internalCollection()->getTrackDAO();
+
+    const auto [firstId, firstLocation] = tracks.first();
+    const QFileInfo firstFile(firstLocation);
+    QString startDir = firstFile.absolutePath();
+    if (!QDir(startDir).exists()) {
+        startDir = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
+    }
+    const QString style = DlgRelinkPreview::styleSheetFor(parentWidget());
+
+    // Native dialogs can pick a file or a folder, not both, so ask first
+    QMessageBox choice(QMessageBox::Question,
+            tr("Relink Missing Tracks"),
+            tr("Missing file: %1").arg(QDir::toNativeSeparators(firstLocation)));
+    choice.setStyleSheet(style);
+    choice.setTextFormat(Qt::PlainText);
+    auto* pFileButton = choice.addButton(tr("Choose File..."), QMessageBox::AcceptRole);
+    auto* pFolderButton = choice.addButton(tr("Choose Folder..."), QMessageBox::AcceptRole);
+    choice.addButton(QMessageBox::Cancel);
+    choice.exec();
+    const bool useFolder = choice.clickedButton() == pFolderButton;
+    if (!useFolder && choice.clickedButton() != pFileButton) {
+        return;
+    }
+
+    const QString chosen = useFolder
+            ? QFileDialog::getExistingDirectory(nullptr,
+                      tr("Folder to search, including subfolders"),
+                      startDir)
+            : QFileDialog::getOpenFileName(nullptr,
+                      tr("Locate missing file: %1").arg(firstFile.fileName()),
+                      startDir,
+                      filter);
+    if (chosen.isEmpty()) {
+        return;
+    }
+
+    // Add all other missing tracks of the same old folders, selected or not
+    QSet<TrackId> knownIds;
+    QSet<QString> oldDirs;
+    for (const auto& [trackId, oldLocation] : std::as_const(tracks)) {
+        knownIds.insert(trackId);
+        oldDirs.insert(QFileInfo(oldLocation).path());
+    }
+    const auto missingLocations = trackDao.getAllMissingTrackLocations();
+    for (const QString& location : missingLocations) {
+        if (!oldDirs.contains(QFileInfo(location).path())) {
+            continue;
+        }
+        const auto ids = trackDao.resolveTrackIds(
+                QList<mixxx::FileInfo>{mixxx::FileInfo(location)});
+        if (!ids.isEmpty() && !knownIds.contains(ids.first())) {
+            knownIds.insert(ids.first());
+            tracks.append({ids.first(), location});
+        }
+    }
+
+    const auto isInLibrary = [&trackDao](const QString& location) {
+        return !trackDao
+                        .resolveTrackIds(QList<mixxx::FileInfo>{
+                                mixxx::FileInfo(location)})
+                        .isEmpty();
+    };
+
+    QList<DlgRelinkPreview::Row> review;
+    QString intro;
+    QString locateDir;
+    int relinked = 0;
+    if (useFolder) {
+        // Show everything found below the folder before changing anything
+        QApplication::setOverrideCursor(Qt::WaitCursor);
+        const auto index = mixxx::relink::indexFolder(chosen, patterns);
+        QHash<QString, int> claims;
+        for (const auto& [trackId, oldLocation] : std::as_const(tracks)) {
+            const auto candidates = mixxx::relink::findInIndex(index, oldLocation);
+            QString expected;
+            if (candidates.size() == 1) {
+                ++claims[candidates.first()];
+                if (QFileInfo(candidates.first())
+                                .fileName()
+                                .compare(QFileInfo(oldLocation).fileName(),
+                                        Qt::CaseInsensitive) == 0) {
+                    expected = candidates.first();
+                }
+            }
+            review.append({trackId, oldLocation, expected, candidates});
+        }
+        // Don't tick a file in advance if several tracks want it
+        for (auto& row : review) {
+            if (claims.value(row.expectedLocation) > 1) {
+                row.expectedLocation.clear();
+            }
+        }
+        QApplication::restoreOverrideCursor();
+        intro = tr("Files found in %1 and its subfolders")
+                        .arg(QDir::toNativeSeparators(chosen));
+        locateDir = chosen;
+    } else {
+        if (!pManager->relocateTrack(firstId, mixxx::FileInfo(chosen))) {
+            qWarning() << "Failed to relink track" << firstId << "to" << chosen;
+            return;
+        }
+        ++relinked;
+        const QString newDir = QFileInfo(chosen).path();
+        const auto change = mixxx::relink::deduceFolderChange(
+                firstLocation, newDir + '/' + firstFile.fileName());
+        for (const auto& [trackId, oldLocation] : std::as_const(tracks)) {
+            if (trackId == firstId) {
+                continue;
+            }
+            const QFileInfo oldFile(oldLocation);
+            const QString expected = oldFile.path() == firstFile.path()
+                    ? QDir(newDir).filePath(oldFile.fileName())
+                    : mixxx::relink::applyFolderChange(change, oldLocation);
+            const auto candidates = mixxx::relink::findCandidates(expected, patterns);
+            const bool exact = candidates.size() == 1 && candidates.first() == expected;
+            if (exact && !isInLibrary(expected) &&
+                    pManager->relocateTrack(trackId, mixxx::FileInfo(expected))) {
+                ++relinked;
+            } else {
+                review.append({trackId, oldLocation, expected, candidates});
+            }
+        }
+        intro = tr("These tracks could not be relinked automatically.");
+        locateDir = newDir;
+    }
+
+    if (!review.isEmpty()) {
+        DlgRelinkPreview dialog(intro, locateDir, review, filter, isInLibrary);
+        dialog.setStyleSheet(style);
+        if (dialog.exec() == QDialog::Accepted) {
+            const auto selection = dialog.selection();
+            for (const auto& [trackId, newLocation] : selection) {
+                if (pManager->relocateTrack(trackId, mixxx::FileInfo(newLocation))) {
+                    ++relinked;
+                }
+            }
+        }
+    }
+
+    QMessageBox done(QMessageBox::Information,
+            tr("Relink Missing Tracks"),
+            tr("Relinked %1 track(s).").arg(relinked));
+    done.setStyleSheet(style);
+    done.exec();
+
+    m_pTrackModel->select();
+    emit restoreCurrentViewStateOrIndex();
 }

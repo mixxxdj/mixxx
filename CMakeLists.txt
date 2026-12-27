@@ -1416,6 +1416,8 @@ add_library(
   src/library/tabledelegates/defaultdelegate.cpp
   src/library/dlgcoverartfullsize.cpp
   src/library/dlgcoverartfullsize.ui
+  src/library/dlgrelinkpreview.cpp
+  src/library/relinkmatcher.cpp
   src/library/dlgtagfetcher.cpp
   src/library/dlgtagfetcher.ui
   src/library/dlgtrackinfo.cpp

@@ -51,6 +51,7 @@ class MixxxLibraryFeature final : public LibraryFeature {
     void activate() override;
     void activateChild(const QModelIndex& index) override;
     void slotUpdateTrackCount();
+    void slotUpdateMissingCount();
 #ifdef __ENGINEPRIME__
     void onRightClick(const QPoint& globalPos) override;
 #endif

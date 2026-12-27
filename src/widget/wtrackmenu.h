@@ -199,6 +199,7 @@ class WTrackMenu : public QMenu {
     void slotHide();
     void slotUnhide();
     void slotPurge();
+    void slotRelinkMissing();
 
   private:
     void closeEvent(QCloseEvent* event) override;
@@ -241,6 +242,9 @@ class WTrackMenu : public QMenu {
             bool enabled = true);
 
     bool featureIsEnabled(Feature flag) const;
+
+    /// Selected rows whose file is flagged as missing.
+    QModelIndexList getMissingTrackIndices() const;
 
     void addSelectionToPlaylist(int iPlaylistId);
     void updateSelectionCrates(QWidget* pWidget);
@@ -327,6 +331,9 @@ class WTrackMenu : public QMenu {
     parented_ptr<QAction> m_pUnhideAct;
     parented_ptr<QAction> m_pPurgeAct;
     parented_ptr<QAction> m_pRemoveFromDiskAct;
+
+    // Relink missing track files
+    parented_ptr<QAction> m_pRelinkAct;
 
     // Show track-editor action
     parented_ptr<QAction> m_pPropertiesAct;

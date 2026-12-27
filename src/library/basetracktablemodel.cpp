@@ -433,9 +433,6 @@ QVariant BaseTrackTableModel::data(
         // Visible in playlists, crates and Missing feature.
         // Check this first so played, missing tracks (unlikely case, but possible)
         // get the 'missing' color.
-        // Note: this is not helpful in Tracks -> Missing, so override it with
-        // the regular track color (WTrackTableView { color: #xxx; }) like this:
-        // #DlgMissing WTrackTableView { qproperty-trackMissingColor: #xxx; }
         auto missingRaw = rawSiblingValue(
                 index,
                 ColumnCache::COLUMN_TRACKLOCATIONSTABLE_FSDELETED);
@@ -627,6 +624,8 @@ QVariant BaseTrackTableModel::roleValue(
     // will be empty
     case Qt::DisplayRole:
         switch (field) {
+        case ColumnCache::COLUMN_TRACKLOCATIONSTABLE_FSDELETED:
+            return rawValue.toBool() ? tr("Missing") : tr("Available");
         case ColumnCache::COLUMN_LIBRARYTABLE_DURATION: {
             if (rawValue.isNull()) {
                 return QVariant();
@@ -1028,6 +1027,7 @@ Qt::ItemFlags BaseTrackTableModel::readWriteFlags(
             column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_DURATION) ||
             column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_FILETYPE) ||
             column == fieldIndex(ColumnCache::COLUMN_TRACKLOCATIONSTABLE_LOCATION) ||
+            column == fieldIndex(ColumnCache::COLUMN_TRACKLOCATIONSTABLE_FSDELETED) ||
             column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_REPLAYGAIN) ||
             column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_SAMPLERATE) ||
             column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_WAVESUMMARYHEX)) {

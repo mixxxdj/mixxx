@@ -1337,10 +1337,6 @@ WCoverArtMenu {
 }
 /* Override the 'missing' color in Tracks > Missing,
    it's not useful there */
-#DlgMissing WTrackTableView {
-  qproperty-trackMissingColor: #c2b3a5;
-}
-
   /* dim ivory / light brown */
   #Deck1 WStarRating, #DeckCompact1 WStarRating,
   #Deck2 WStarRating, #DeckCompact2 WStarRating,

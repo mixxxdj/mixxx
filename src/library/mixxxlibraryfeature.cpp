@@ -125,10 +125,28 @@ MixxxLibraryFeature::MixxxLibraryFeature(Library* pLibrary,
             &MixxxLibraryFeature::slotUpdateTrackCount);
 
     std::unique_ptr<TreeItem> pRootItem = TreeItem::newRoot(this);
-    pRootItem->appendChild(kMissingTitle);
-    pRootItem->appendChild(kHiddenTitle);
+    // The label of an item may change, its data identifies the view
+    pRootItem->appendChild(kMissingTitle, kMissingTitle);
+    pRootItem->appendChild(kHiddenTitle, kHiddenTitle);
 
     m_pSidebarModel->setRootItem(std::move(pRootItem));
+
+    // Keep the number of missing tracks up to date
+    TrackDAO* pTrackDao = &m_pTrackCollection->getTrackDAO();
+    for (const auto signal : {&TrackDAO::tracksAdded,
+                 &TrackDAO::tracksChanged,
+                 &TrackDAO::tracksRemoved}) {
+        connect(pTrackDao, signal, this, &MixxxLibraryFeature::slotUpdateMissingCount);
+    }
+    connect(pTrackDao,
+            &TrackDAO::forceModelUpdate,
+            this,
+            &MixxxLibraryFeature::slotUpdateMissingCount);
+    connect(pLibrary->trackCollectionManager(),
+            &TrackCollectionManager::libraryScanFinished,
+            this,
+            &MixxxLibraryFeature::slotUpdateMissingCount);
+    slotUpdateMissingCount();
 
 #ifdef __ENGINEPRIME__
     m_pExportLibraryAction = make_parented<QAction>(tr("Export to Engine DJ"), this);
@@ -202,6 +220,16 @@ void MixxxLibraryFeature::slotUpdateTrackCount() {
     emit featureIsLoading(this, false);
 }
 
+void MixxxLibraryFeature::slotUpdateMissingCount() {
+    const auto count = m_pTrackCollection->getTrackDAO().getAllMissingTrackLocations().size();
+    const QString label = count > 0
+            ? kMissingTitle + QStringLiteral(" (%1)").arg(count)
+            : kMissingTitle;
+    // Missing Tracks is the first child item
+    m_pSidebarModel->setData(m_pSidebarModel->index(0, 0), label, Qt::DisplayRole);
+    m_pSidebarModel->triggerRepaint(m_pSidebarModel->index(0, 0));
+}
+
 void MixxxLibraryFeature::activate() {
     //qDebug() << "MixxxLibraryFeature::activate()";
     emit saveModelState();
@@ -210,7 +238,7 @@ void MixxxLibraryFeature::activate() {
 }
 
 void MixxxLibraryFeature::activateChild(const QModelIndex& index) {
-    QString itemName = index.data().toString();
+    const QString itemName = index.data(TreeItemModel::kDataRole).toString();
     emit saveModelState();
     emit switchToView(itemName);
     if (m_pMissingView && itemName == kMissingTitle) {
