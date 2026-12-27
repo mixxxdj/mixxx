@@ -316,6 +316,7 @@ void exportTrack(
         djinterop::database* pDatabase,
         const e::engine_schema& dbSchemaVersion,
         QHash<TrackId, std::optional<djinterop::track>>* pMixxxToExtTrackMap,
+        QStringList* pSkippedTracks,
         const TrackPointer pTrack,
         const Waveform* pWaveform) {
     // Only export supported file types.
@@ -323,6 +324,7 @@ void exportTrack(
         qInfo() << "Skipping file" << pTrack->getFileInfo().fileName()
                 << "(id" << pTrack->getId() << ") as its file type"
                 << pTrack->getType() << "is not supported";
+        pSkippedTracks->append(pTrack->getFileInfo().fileName());
         return;
     }
 
@@ -360,8 +362,9 @@ void exportCrate(
     // Adding to a crate is idempotent, i.e. it doesn't matter if the track is
     // already in the crate.
     for (const auto& trackId : trackIds) {
-        const auto extTrack = *mixxxToExtTrackMap[trackId];
-        extCrate.add_track(extTrack);
+        if (const auto extTrack = mixxxToExtTrackMap.value(trackId)) {
+            extCrate.add_track(*extTrack);
+        }
     }
 }
 
@@ -387,8 +390,9 @@ void exportPlaylist(
     extPlaylist.clear_tracks();
     if (pDb->supports_feature(djinterop::feature::playlists_support_duplicate_tracks)) {
         for (const auto& trackId : trackIds) {
-            const auto extTrack = *mixxxToExtTrackMap[trackId];
-            extPlaylist.add_track_back(extTrack);
+            if (const auto extTrack = mixxxToExtTrackMap.value(trackId)) {
+                extPlaylist.add_track_back(*extTrack);
+            }
         }
     } else {
         // The database doesn't support the same track being added multiple
@@ -396,9 +400,10 @@ void exportPlaylist(
         QSet<TrackId> trackIdsAdded;
         for (const auto& trackId : trackIds) {
             if (!trackIdsAdded.contains(trackId)) {
-                const auto extTrack = *mixxxToExtTrackMap[trackId];
-                extPlaylist.add_track_back(extTrack);
-                trackIdsAdded.insert(trackId);
+                if (const auto extTrack = mixxxToExtTrackMap.value(trackId)) {
+                    extPlaylist.add_track_back(*extTrack);
+                    trackIdsAdded.insert(trackId);
+                }
             }
         }
     }
@@ -637,6 +642,7 @@ void EnginePrimeExportJob::run() {
     // QHash<Key, T> requires that T is default-constructible, but this is not true for
     // djinterop::track, so we wrap it in std::optional and ensure it is always set.
     QHash<TrackId, std::optional<djinterop::track>> mixxxToExtTrackMap;
+    QStringList skippedTracks;
 
     for (const auto& trackRef : std::as_const(m_trackRefs)) {
         // Load each track.
@@ -662,6 +668,7 @@ void EnginePrimeExportJob::run() {
                     pDb.get(),
                     dbSchemaVersion,
                     &mixxxToExtTrackMap,
+                    &skippedTracks,
                     m_pLastLoadedTrack,
                     m_pLastLoadedWaveform.get());
         } catch (std::exception& e) {
@@ -819,9 +826,13 @@ void EnginePrimeExportJob::run() {
     }
 
     qInfo() << "Engine DJ Export Job completed successfully - Num tracks ="
-            << m_trackRefs.size() << ", num crates =" << m_crateIds.size()
+            << mixxxToExtTrackMap.size() << ", num skipped ="
+            << skippedTracks.size() << ", num crates =" << m_crateIds.size()
             << ", num playlists =" << m_playlistIdsAndNames.size();
-    emit completed(m_trackRefs.size(), m_crateIds.size(), m_playlistIdsAndNames.size());
+    emit completed(mixxxToExtTrackMap.size(),
+            m_crateIds.size(),
+            m_playlistIdsAndNames.size(),
+            skippedTracks);
 }
 
 void EnginePrimeExportJob::slotCancel() {

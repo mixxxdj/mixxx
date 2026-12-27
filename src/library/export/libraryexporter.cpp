@@ -54,13 +54,24 @@ void LibraryExporter::beginEnginePrimeExport(
     connect(pJobThread,
             &EnginePrimeExportJob::completed,
             this,
-            [](int numTracks, int numCrates, int numPlaylists) {
-                QMessageBox::information(nullptr,
+            [](int numTracks,
+                    int numCrates,
+                    int numPlaylists,
+                    const QStringList& skippedTracks) {
+                QMessageBox msgBox(QMessageBox::Information,
                         tr("Export Completed"),
                         QString{tr("Exported %1 track(s), %2 crate(s), and %3 playlist(s).")}
                                 .arg(numTracks)
                                 .arg(numCrates)
-                                .arg(numPlaylists));
+                                .arg(numPlaylists),
+                        QMessageBox::Ok);
+                if (!skippedTracks.isEmpty()) {
+                    msgBox.setInformativeText(
+                            tr("Skipped %1 track(s) with unsupported file type(s).")
+                                    .arg(skippedTracks.size()));
+                    msgBox.setDetailedText(skippedTracks.join(QLatin1Char('\n')));
+                }
+                msgBox.exec();
             });
     connect(pJobThread,
             &EnginePrimeExportJob::failed,

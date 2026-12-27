@@ -29,7 +29,8 @@ file(
   COPY ${CPACK_DEBIAN_SOURCE_DIR}/packaging/debian
   DESTINATION ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}
 )
-set(CPACK_DEBIAN_PACKAGE_BUILD_DEPENDS_EXTRA "libavformat-dev, ")
+# we don't set CPACK_DEBIAN_PACKAGE_BUILD_DEPENDS_EXTRA here, because
+# the extra build environment is already installed via debian_buildenv.sh
 configure_file(
   ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian/control.in
   ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian/control
