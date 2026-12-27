@@ -709,11 +709,12 @@ var DDJ1000Jog = (function() {
     }
 
     function wavePointsFromSummary(summary) {
-        const bytes = new Uint8Array(summary);
-        const n = Math.floor(bytes.length / 4);
-        if (!n) {
+        // Empty without a waveform; Qt may throw when viewing an empty buffer.
+        if (!summary || summary.byteLength < 4) {
             return null;
         }
+        const bytes = new Uint8Array(summary);
+        const n = Math.floor(bytes.length / 4);
         // Each column takes the peaks of the entries it covers.
         const cols = [];
         var peak = [1, 1, 1, 1];
