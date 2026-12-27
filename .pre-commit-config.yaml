@@ -218,12 +218,12 @@ repos:
         files: ^res/translations/mixxx_[\w-]+\.ts$
       - id: ts-placeholder-tests
         name: ts-placeholder-tests
-        entry: python -m unittest discover -s tools -p test_ts_placeholder_check.py
+        entry: python tools/ts_placeholder_check.py --self-test
         pass_filenames: false
         language: python
         additional_dependencies:
           - lxml==6.1.1
-        files: ^tools/(ts_placeholder_check|test_ts_placeholder_check|githelper)\.py$
+        files: ^tools/(ts_placeholder_check|githelper)\.py$
       - id: check-ui-buddies
         name: check-ui-buddies
         description: "Detect invalid or self-referential QLabel buddies in Qt UI files"

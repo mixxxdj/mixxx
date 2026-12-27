@@ -3,6 +3,8 @@
 
 import argparse
 from collections import Counter
+from contextlib import redirect_stderr
+import io
 import os
 from pathlib import Path
 import re
@@ -22,14 +24,13 @@ URL = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
 URL_ESCAPE = re.compile(r"%[0-9A-Fa-f]{2}")
 INACTIVE = {"unfinished", "obsolete", "vanished"}
 
-# AI-generated draft; review before submission.
 # Qt's numerus rules distinguish exact counts from modulo/range-based forms.
-# See qttools/src/linguist/shared/numerus.cpp (getCountNeed).
+# See Qt qttools/src/linguist/shared/numerus.cpp (getCountNeed).
+# This is an exemption for exact-count forms, not a list of files to check.
 # The following languages in Mixxx have a form used only for n == 1.
 # Portuguese without a territory uses the same 0/1 form as pt_BR.
 # Latvian's final form is used only for zero.
-# End AI-generated draft.
-EXACT_ONE_LANGUAGES = set(
+IMPLICIT_SINGULAR_LANGUAGES = set(
     "bg ca cs da de el en eo es et eu fi gl he hi it lb ml mn mr nb nl "
     "nn oc pl pt ro si sk sn sq sv ta te uz".split()
 )
@@ -40,7 +41,7 @@ def count_can_be_implicit(language, form):
     if language in {"pt", "pt_br"}:
         return False
     language = language.split("_")[0]
-    if language in EXACT_ONE_LANGUAGES:
+    if language in IMPLICIT_SINGULAR_LANGUAGES:
         return form == 0
     if language in {"ga", "mi"}:
         return form in (0, 1)
@@ -60,11 +61,9 @@ def without_url_escapes(text):
 
 
 def remove_literal_percentages(source, translation, expected, actual):
-    # AI-generated draft; review before submission.
     # A prefix percentage can be indistinguishable from an argument marker.
     # Only exempt the same complete number of a literal source percentage,
     # and never consume a marker expected by the source.
-    # End AI-generated draft.
     literals = Counter(
         number.replace(",", ".")
         for number in LITERAL_PERCENT.findall(PLACEHOLDER.sub(" ", source))
@@ -85,10 +84,8 @@ def malformed_marker(text, marker):
     spaced = r"%\s+" + suffix
     if suffix.startswith("L"):
         spaced = rf"%\s+L\s*{suffix[1:]}|%L\s+{suffix[1:]}"
-    # AI-generated draft; review before submission.
     # Only suggest these spellings when an expected marker is missing.
     # Digits followed by % can also be ordinary percentages.
-    # End AI-generated draft.
     end = r"(?!\w)" if suffix.endswith("n") else r"(?![0-9])"
     for candidate in re.finditer(rf"(?:{spaced}){end}", text):
         if not re.search(r"[0-9]\s*$", text[: candidate.start()]):
@@ -99,11 +96,9 @@ def malformed_marker(text, marker):
 
 
 def mismatch(source, translation, implicit_count=False):
-    # AI-generated draft; review before submission.
     # Treat encoded octets in static URLs as literal text. When the source
     # has unambiguous argument markers, retain the stricter interpretation:
     # QString::arg can also interpret a numeric URL escape as a marker.
-    # End AI-generated draft.
     static_source = without_url_escapes(source)
     if not placeholders(static_source):
         source = static_source
@@ -141,11 +136,9 @@ def mismatch(source, translation, implicit_count=False):
 def xml_text(element):
     if element is None:
         return ""
-    # AI-generated draft; review before submission.
     # Qt TSReader::readContents expands <byte value="..."/> using a
     # decimal or x-prefixed hexadecimal value, ignoring a zero input
     # before converting to a 16-bit QChar.
-    # End AI-generated draft.
     parts = [element.text or ""]
     for child in element:
         if child.tag == "byte":
@@ -207,10 +200,8 @@ def parse_forms(data):
 def check_translations(filename, current, previous=None):
     language, forms = parse_forms(current)
     old_language, old_forms = parse_forms(previous) if previous else ("", [])
-    # AI-generated draft; review before submission.
     # Consume matching old entries as a multiset, so duplicate message
     # identities cannot hide a newly added or modified translation.
-    # End AI-generated draft.
     unchanged = Counter(
         (key, text)
         for key, text, _, _ in old_forms
@@ -268,11 +259,9 @@ def resolve_commit(root, ref):
 
 
 def changed_files(root, base, to_ref):
-    # AI-generated draft; review before submission.
     # Compare the actual XML form values in the two snapshots rather than
     # their opening-tag lines: this also catches deletion-only and multiline
     # edits without reporting untouched plural forms or location-only changes.
-    # End AI-generated draft.
     changes = (
         git(
             root,
@@ -297,6 +286,58 @@ def changed_files(root, base, to_ref):
         yield path, None if status == "A" else old
 
 
+def self_test():
+    good = b"""<TS version="2.1" language="sl">
+<context><name>Test</name>
+<message><source>%1 %2 %1</source><translation>%2 %1 %1</translation></message>
+<message numerus="yes"><source>%n track(s)</source><translation>
+<numerusform>%n skladba</numerusform>
+<numerusform>%n skladbi</numerusform>
+<numerusform>%n skladbe</numerusform>
+<numerusform>%n skladb</numerusform>
+</translation></message></context></TS>"""
+    bad = good.replace(b"%2 %1 %1", b"%2 %1").replace(
+        b"%n skladbi", b"%1 skladbi"
+    )
+    missing_count = good.replace(b"%n skladbi", b"skladbi")
+    singular = b"""<TS version="2.1" language="en_GB">
+<context><name>Test</name>
+<message numerus="yes"><source>%n item(s)</source><translation>
+<numerusform>One item</numerusform><numerusform>%n items</numerusform>
+</translation></message></context></TS>"""
+
+    cases = (
+        ("valid reordered and plural placeholders", good, None, ()),
+        (
+            "invalid repeat and dual form",
+            bad,
+            good,
+            ("missing: %1 (x1)", "plural form 2: missing: %n (x1); extra: %1"),
+        ),
+        (
+            "missing dual count",
+            missing_count,
+            good,
+            ("plural form 2: missing: %n (x1)",),
+        ),
+        ("unchanged historical violations", bad, bad, ()),
+        ("corrected translations", good, bad, ()),
+        ("implicit exact singular", singular, None, ()),
+    )
+    for name, current, previous, expected in cases:
+        output = io.StringIO()
+        with redirect_stderr(output):
+            failed = check_translations("self-test.ts", current, previous)
+        diagnostic = output.getvalue()
+        if failed != bool(expected) or any(
+            item not in diagnostic for item in expected
+        ):
+            print(f"Self-test failed: {name}\n{diagnostic}", file=sys.stderr)
+            return 1
+    print(f"Self-test passed ({len(cases)} cases)")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Check changed Qt placeholders"
@@ -306,18 +347,14 @@ def main(argv=None):
     parser.add_argument(
         "--all", action="store_true", help="audit all finished translations"
     )
+    parser.add_argument(
+        "--self-test", action="store_true", help="run representative checks"
+    )
     parser.add_argument("files", nargs="*", help="only check these files")
     args = parser.parse_args(argv)
-    from_ref = (
-        args.from_ref
-        or os.getenv("PRE_COMMIT_FROM_REF")
-        or os.getenv("PRE_COMMIT_SOURCE")
-    )
-    to_ref = (
-        args.to_ref
-        or os.getenv("PRE_COMMIT_TO_REF")
-        or os.getenv("PRE_COMMIT_ORIGIN")
-    )
+    if args.self_test:
+        return self_test()
+    from_ref, to_ref = githelper.get_changed_refs(args.from_ref, args.to_ref)
     try:
         root = Path(githelper.get_toplevel_path())
     except (OSError, subprocess.CalledProcessError) as e:

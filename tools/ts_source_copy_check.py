@@ -153,22 +153,14 @@ def main(argv: typing.Optional[typing.List[str]] = None) -> int:
     parser.add_argument("files", nargs="*", help="only check these files")
     args = parser.parse_args(argv)
 
-    if not args.from_ref:
-        args.from_ref = os.getenv("PRE_COMMIT_FROM_REF") or os.getenv(
-            "PRE_COMMIT_SOURCE"
-        )
-
-    if not args.to_ref:
-        args.to_ref = os.getenv("PRE_COMMIT_TO_REF") or os.getenv(
-            "PRE_COMMIT_ORIGIN"
-        )
+    from_ref, to_ref = githelper.get_changed_refs(args.from_ref, args.to_ref)
 
     # Filter filenames
     rootdir = githelper.get_toplevel_path()
 
     files_with_added_lines = githelper.get_changed_lines_grouped(
-        from_ref=args.from_ref,
-        to_ref=args.to_ref,
+        from_ref=from_ref,
+        to_ref=to_ref,
         filter_lines=lambda line: line.added,
         include_files=args.files,
     )
