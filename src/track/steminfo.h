@@ -152,7 +152,7 @@ QDebug operator<<(QDebug debug, const Stem& stemInfo);
 inline bool operator==(
         const StemInfo& lhs,
         const StemInfo& rhs) {
-    return static_cast<QList<Stem>>(lhs) == static_cast<QList<Stem>>(rhs);
+    return lhs.upcast() == rhs.upcast();
 }
 
 inline bool operator!=(
