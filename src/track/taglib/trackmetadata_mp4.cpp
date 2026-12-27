@@ -569,16 +569,20 @@ bool exportStemInfo(
     if (!pTag) {
         return false;
     }
-    auto stems = trackMetadata.getStemInfo();
-    if (!stems.isValid()) {
-        pTag->setComplexProperties(kAtomKeyNIStem, {});
-    } else {
-        auto manifest = mixxx::StemInfoImporter::exportStemInfos(stems);
-        pTag->setComplexProperties(kAtomKeyNIStem,
-                TagLib::List<TagLib::VariantMap>({{{"manifest",
-                        mixxx::taglib::toTByteVector(manifest)}}}));
+    const mixxx::StemInfo stemInfo = trackMetadata.getStemInfo();
+    // Empty stem info must not remove anything from the file. It is expected for
+    // ordinary MP4 files, but also if the STEM information in the file is invalid
+    // In that case, we don't want to overwrite it.
+    if (stemInfo.size() == 0) {
+        return true;
     }
-    return true;
+    VERIFY_OR_DEBUG_ASSERT(stemInfo.isValid()) {
+        return true;
+    }
+    const QByteArray manifest = mixxx::StemInfoImporter::exportStemInfos(stemInfo);
+    return pTag->setComplexProperties(kAtomKeyNIStem,
+            TagLib::List<TagLib::VariantMap>({{{"manifest",
+                    mixxx::taglib::toTByteVector(manifest)}}}));
 }
 #endif
 

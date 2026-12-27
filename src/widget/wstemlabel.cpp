@@ -87,7 +87,7 @@ void WStemLabel::mouseDoubleClickEvent(QMouseEvent*) {
             });
     m_pDlgTrackInfo->loadTrack(m_pTrack);
     m_pDlgTrackInfo->show();
-    m_pDlgTrackInfo->focusField(QStringLiteral("stem_%0").arg(m_stemNo - 1));
+    m_pDlgTrackInfo->focusField(QStringLiteral("stem_%1").arg(m_stemNo - 1));
 }
 
 void WStemLabel::updateLabel() {

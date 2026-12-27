@@ -421,10 +421,13 @@ void DlgTrackInfo::init() {
                     VERIFY_OR_DEBUG_ASSERT(stemInfo.size() == mixxx::kMaxSupportedStems) {
                         return;
                     }
+                    if (txtStemTitle->text().isEmpty()) {
+                        txtStemTitle->setText(QStringLiteral("InvalidStem_%1").arg(stemIdx + 1));
+                    }
                     stemInfo[stemIdx].setLabel(txtStemTitle->text());
                     m_trackRecord.refMetadata().setStemInfo(stemInfo);
                 });
-        m_propertyWidgets.insert(QStringLiteral("stem_%0").arg(stemIdx), txtStemTitle);
+        m_propertyWidgets.insert(QStringLiteral("stem_%1").arg(stemIdx), txtStemTitle);
     }
 #endif
 

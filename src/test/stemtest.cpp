@@ -4,10 +4,13 @@
 #include <QtDebug>
 #include <tuple>
 
+#include "sources/metadatasourcetaglib.h"
 #include "sources/soundsourceffmpeg.h"
 #include "sources/soundsourceproxy.cpp"
 #include "test/mixxxtest.h"
 #include "track/steminfoimporter.h"
+#include "track/taglib/trackmetadata_common.h"
+#include "track/taglib/trackmetadata_file.h"
 #include "track/taglib/trackmetadata_mp4.h"
 #include "track/track.h"
 #include "track/trackmetadata.h"
@@ -148,6 +151,72 @@ TEST_P(StemFixture, FetchStemEmptyInfo) {
     ASSERT_EQ(stemInfo.at(1), Stem("Stem #2", QColor(0xD5, 0x5E, 0x00)));
     ASSERT_EQ(stemInfo.at(2), Stem("Stem #3", QColor(0xCC, 0x79, 0xA7)));
     ASSERT_EQ(stemInfo.at(3), Stem("Stem #4", QColor(0x56, 0xB4, 0xE9)));
+}
+
+TEST_P(StemFixture, ExportWritesStemInfoIntoFile) {
+    const QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    const QString filePath = tempDir.filePath("export.stem.mp4");
+    mixxxtest::copyFile(GetStemFilePath(), filePath);
+    const MetadataSourceTagLib metadataSource(filePath, "m4a");
+
+    TrackMetadata trackMetadata;
+    metadataSource.importTrackMetadataAndCoverImage(&trackMetadata, nullptr, false);
+    StemInfo stemInfo = trackMetadata.getStemInfo();
+    ASSERT_TRUE(stemInfo.isValid());
+    stemInfo[0].setLabel("Changed label");
+    stemInfo[0].setColor(QColor(0x12, 0x34, 0x56));
+    trackMetadata.setStemInfo(stemInfo);
+    ASSERT_EQ(metadataSource.exportTrackMetadata(trackMetadata).first,
+            MetadataSource::ExportResult::Succeeded);
+
+    TrackMetadata reimportedMetadata;
+    metadataSource.importTrackMetadataAndCoverImage(&reimportedMetadata, nullptr, false);
+    EXPECT_EQ(reimportedMetadata.getStemInfo(), stemInfo);
+}
+
+TEST_P(StemFixture, ExportKeepsStemInfoOfFileIfMixxxHasNone) {
+    const QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    const QString filePath = tempDir.filePath("export.stem.mp4");
+    mixxxtest::copyFile(GetStemFilePath(), filePath);
+    const MetadataSourceTagLib metadataSource(filePath, "m4a");
+
+    TrackMetadata trackMetadata;
+    metadataSource.importTrackMetadataAndCoverImage(&trackMetadata, nullptr, false);
+    const StemInfo originalStemInfo = trackMetadata.getStemInfo();
+    ASSERT_TRUE(originalStemInfo.isValid());
+
+    trackMetadata.setStemInfo(StemInfo());
+    ASSERT_EQ(metadataSource.exportTrackMetadata(trackMetadata).first,
+            MetadataSource::ExportResult::Succeeded);
+
+    TrackMetadata reimportedMetadata;
+    metadataSource.importTrackMetadataAndCoverImage(&reimportedMetadata, nullptr, false);
+    EXPECT_EQ(reimportedMetadata.getStemInfo(), originalStemInfo);
+}
+
+TEST_P(StemFixture, ImportSkipsUnsupportedStemInfo) {
+    const QString filePath = GetStemFilePath();
+    // The file is never saved, only the tag in memory is modified
+    TagLib::MP4::File file(TAGLIB_FILENAME_FROM_QSTRING(filePath));
+    ASSERT_TRUE(file.isValid());
+
+    TrackMetadata trackMetadata;
+    taglib::mp4::importStemInfo(&trackMetadata, *file.tag(), filePath);
+    const StemInfo originalStemInfo = trackMetadata.getStemInfo();
+    ASSERT_TRUE(originalStemInfo.isValid());
+
+    for (const QByteArray& manifest : {
+                 QByteArray(R"({"version":2,"stems":[{},{},{},{}]})"),
+                 QByteArray(R"({"version":1,"stems":[{},{},{}]})"),
+                 QByteArray(R"({"version":1,"stems":[{},{},{},{},{}]})")}) {
+        file.tag()->setComplexProperties("stem",
+                TagLib::List<TagLib::VariantMap>({{{"manifest",
+                        taglib::toTByteVector(manifest)}}}));
+        taglib::mp4::importStemInfo(&trackMetadata, *file.tag(), filePath);
+        EXPECT_EQ(trackMetadata.getStemInfo(), originalStemInfo);
+    }
 }
 
 TEST_P(StemFixture, ReadMainMix) {
