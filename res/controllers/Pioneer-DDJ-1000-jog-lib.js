@@ -294,7 +294,8 @@ var DDJ1000Jog = (function() {
     }
 
     // 0x2B artwork, a baseline 80x80 JPEG of at most ART_MAX bytes: packet 1 =
-    // header + u16 size + 56 bytes, then 58 bytes per packet.
+    // header + u16 size + 56 bytes, then 58 bytes per packet. An empty blob
+    // (one packet, size 0) clears the artwork, as rekordbox does.
     function artPackets(deck, blob) {
         if (blob.length > ART_MAX) {
             throw new Error("artwork must be <= " + ART_MAX + " bytes");

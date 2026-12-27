@@ -362,6 +362,7 @@ PioneerDDJ1000HID.onLoad = function(deck, loaded) {
     st.durationMs = 0;
     st.placeholderSent = false;
     st.artSent = false;
+    st.artCleared = false;
     st.cuesSent = false;
     // duration and bpm may not be set yet when track_loaded fires.
     st.loadTimer = engine.beginTimer(PioneerDDJ1000HID.config.renderDelayMs, () => {
@@ -469,6 +470,10 @@ PioneerDDJ1000HID.renderContext = function(deck) {
         if (art && art.length > 0) {
             PioneerDDJ1000HID.sendBurst(DDJ1000Jog.artPackets(deck, art));
             st.artSent = true;
+        } else if (!st.artCleared) {
+            // The unit keeps the previous artwork until it is cleared.
+            PioneerDDJ1000HID.sendBurst(DDJ1000Jog.artPackets(deck, []));
+            st.artCleared = true;
         }
     }
 
