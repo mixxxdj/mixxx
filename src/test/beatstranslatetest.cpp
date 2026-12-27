@@ -1,3 +1,4 @@
+#include <QtTest>
 #include <memory>
 
 #include "test/mockedenginebackendtest.h"
@@ -125,4 +126,40 @@ TEST_F(BeatsTranslateTest, BeatsUndoTest) {
     pBeatsUndo->set(0.0);
     pBeats = m_pTrack1->getBeats();
     EXPECT_FRAMEPOS_EQ(origin123, pBeats->findClosestBeat(mixxx::audio::kStartFramePos));
+}
+
+TEST_F(BeatsTranslateTest, SetDownbeat) {
+    m_pTrack1->trySetBeats(mixxx::Beats::fromConstTempo(m_pTrack1->getSampleRate(),
+            mixxx::audio::kStartFramePos,
+            mixxx::Bpm(120)));
+    const double beatFrames = m_pTrack1->getSampleRate() / 2.0;
+    const auto beatInBar = [&](int beat) {
+        const auto pBeats = m_pTrack1->getBeats();
+        return pBeats->beatInBar(pBeats->cfirstmarker() + beat);
+    };
+    const ConfigKey key(m_sGroup1, QStringLiteral("beats_set_downbeat"));
+    const auto seek = [&](double beats) {
+        m_pChannel1->getEngineBuffer()->seekExact(
+                mixxx::audio::FramePos(std::floor(beats * beatFrames)));
+        ProcessBuffer();
+    };
+    EXPECT_EQ(0, beatInBar(0));
+
+    seek(5.8);
+    // Changes in quick succession can only be undone together
+    QTest::qSleep(1000);
+    ControlObject::set(key, 1.0);
+    ControlObject::set(key, 0.0);
+    ProcessBuffer();
+    EXPECT_EQ(0, beatInBar(6));
+    EXPECT_EQ(2, beatInBar(0));
+
+    ControlObject::set(ConfigKey(m_sGroup1, QStringLiteral("beats_undo_adjustment")), 1.0);
+    ProcessBuffer();
+    EXPECT_EQ(0, beatInBar(0));
+
+    // Rejected if the BPM is locked
+    m_pTrack1->setBpmLocked(true);
+    ControlObject::set(key, 1.0);
+    EXPECT_EQ(0, beatInBar(0));
 }

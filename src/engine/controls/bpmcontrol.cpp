@@ -258,6 +258,14 @@ BpmControl::BpmControl(const QString& group,
             &BpmControl::slotBeatsTranslate,
             Qt::DirectConnection);
 
+    m_pBeatsSetDownbeat = std::make_unique<ControlPushButton>(
+            ConfigKey(group, "beats_set_downbeat"));
+    connect(m_pBeatsSetDownbeat.get(),
+            &ControlObject::valueChanged,
+            this,
+            &BpmControl::slotBeatsSetDownbeat,
+            Qt::DirectConnection);
+
     m_pBeatsTranslateMatchAlignment = std::make_unique<ControlPushButton>(
             ConfigKey(group, "beats_translate_match_alignment"));
     connect(m_pBeatsTranslateMatchAlignment.get(),
@@ -1224,6 +1232,23 @@ void BpmControl::slotBeatsTranslate(double v) {
         const auto translatedBeats = pBeats->tryTranslate(frameOffset);
         if (translatedBeats) {
             pTrack->trySetBeats(*translatedBeats);
+        }
+    }
+}
+
+void BpmControl::slotBeatsSetDownbeat(double v) {
+    if (v <= 0) {
+        return;
+    }
+    const TrackPointer pTrack = getEngineBuffer()->getLoadedTrack();
+    if (!pTrack) {
+        return;
+    }
+    const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+    if (pBeats) {
+        const auto newBeats = pBeats->trySetDownbeat(frameInfo().currentPosition);
+        if (newBeats) {
+            pTrack->trySetBeats(*newBeats);
         }
     }
 }

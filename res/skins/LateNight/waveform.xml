@@ -330,6 +330,14 @@
                 <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,beats_translate_match_alignment</SetVariable>
               </Template>
 
+              <Template src="skins:LateNight/controls/button_1state_optional.xml"><!-- Bar start -->
+                <SetVariable name="TooltipId">beats_set_downbeat</SetVariable>
+                <SetVariable name="ObjectName">BeatsSetDownbeat</SetVariable>
+                <SetVariable name="Size">26f,52f</SetVariable>
+                <SetVariable name="BtnSize">library_tall</SetVariable>
+                <SetVariable name="ConfigKey"><Variable name="Group"/>,beats_set_downbeat</SetVariable>
+              </Template>
+
               <WidgetGroup><!-- beats earlier & faster -->
                 <Layout>vertical</Layout>
                 <Size>26f,52f</Size>

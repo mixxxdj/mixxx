@@ -5,9 +5,14 @@
 #include "track/track.h"
 #include "util/painterscope.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
+#include "waveform/waveformwidgetfactory.h"
 #include "widget/wskincolor.h"
 
 class QPaintEvent;
+
+namespace {
+const QColor kDownbeatColor(255, 48, 48);
+} // namespace
 
 WaveformRenderBeat::WaveformRenderBeat(WaveformWidgetRenderer* waveformWidgetRenderer)
         : WaveformRendererAbstract(waveformWidgetRenderer) {
@@ -88,12 +93,25 @@ void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* /*event*/) {
 
     int beatCount = 0;
 
-    for (; it != trackBeats->cend() && *it <= endPosition; ++it) {
+    const bool showBars = WaveformWidgetFactory::isCreated() &&
+            WaveformWidgetFactory::instance()->getShowBars();
+    m_downbeats.clear();
+    int beatInBar = trackBeats->beatInBar(it);
+
+    for (; it != trackBeats->cend() && *it <= endPosition;
+            ++it, beatInBar = (beatInBar + 1) % mixxx::Beats::kBeatsPerBar) {
         double beatPosition = it->toEngineSamplePos();
         double xBeatPoint =
                 m_pWaveformRenderer->transformSamplePositionInRendererWorld(beatPosition);
 
         xBeatPoint = qRound(xBeatPoint * devicePixelRatio) / devicePixelRatio;
+
+        if (showBars && beatInBar == 0) {
+            m_downbeats.append(orientation == Qt::Horizontal
+                            ? QLineF(xBeatPoint, 0.0, xBeatPoint, rendererHeight)
+                            : QLineF(0.0, xBeatPoint, rendererWidth, xBeatPoint));
+            continue;
+        }
 
         // If we don't have enough space, double the size.
         if (beatCount >= m_beats.size()) {
@@ -109,4 +127,11 @@ void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* /*event*/) {
 
     // Make sure to use constData to prevent detaches!
     painter->drawLines(m_beats.constData(), beatCount);
+
+    if (!m_downbeats.isEmpty()) {
+        QColor downbeatColor = kDownbeatColor;
+        downbeatColor.setAlphaF(m_beatColor.alphaF());
+        painter->setPen(QPen(downbeatColor, 2 * beatPen.widthF()));
+        painter->drawLines(m_downbeats.constData(), static_cast<int>(m_downbeats.size()));
+    }
 }

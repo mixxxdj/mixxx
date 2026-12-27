@@ -635,4 +635,79 @@ TEST(BeatsTest, IteratorFromFloorUndershoot) {
     EXPECT_LT(std::prev(it)->value(), position.value());
 }
 
+/// Positions of the given number of beats, starting at the first marker
+QList<int> beatsInBar(const Beats& beats, int first, int count) {
+    QList<int> result;
+    for (int i = first; i < first + count; ++i) {
+        result << beats.beatInBar(beats.cfirstmarker() + i);
+    }
+    return result;
+}
+
+BeatsPointer reload(const BeatsPointer& pBeats) {
+    return Beats::fromByteArray(pBeats->getSampleRate(),
+            pBeats->getVersion(),
+            pBeats->getSubVersion(),
+            pBeats->toByteArray());
+}
+
+TEST(BeatsTest, BarsConstTempo) {
+    // One beat is 22050 frames
+    const auto pBeats = Beats::fromConstTempo(
+            audio::SampleRate(44100), audio::FramePos(1000), Bpm(120));
+    EXPECT_EQ(QList<int>({2, 3, 0, 1, 2, 3, 0}), beatsInBar(*pBeats, -2, 7));
+
+    // Closest beat is the 7th one (index 6)
+    const auto pDownbeat = *pBeats->trySetDownbeat(audio::FramePos(1000 + 6.4 * 22050));
+    EXPECT_EQ(QList<int>({2, 3, 0, 1, 2}), beatsInBar(*pDownbeat, 0, 5));
+    EXPECT_NE(*pBeats, *pDownbeat);
+    EXPECT_EQ(*pBeats->cfirstmarker(), *pDownbeat->cfirstmarker());
+    // Before the first marker
+    EXPECT_EQ(QList<int>({3, 0, 1}),
+            beatsInBar(**pDownbeat->trySetDownbeat(audio::FramePos(0)), -1, 3));
+
+    const auto pReloaded = reload(pDownbeat);
+    ASSERT_TRUE(pReloaded);
+    EXPECT_EQ(*pDownbeat, *pReloaded);
+    EXPECT_EQ(QList<int>({2, 3, 0, 1, 2}), beatsInBar(*pReloaded, 0, 5));
+
+    // Changes of the grid keep the bars
+    for (const auto& pChanged : {*pDownbeat->tryTranslate(500),
+                 *pDownbeat->tryTranslateBeats(0.5),
+                 *pDownbeat->trySetBpm(Bpm(121))}) {
+        EXPECT_EQ(QList<int>({2, 3, 0, 1, 2}), beatsInBar(*pChanged, 0, 5));
+    }
+    // The downbeat was the third beat and is the second one now
+    EXPECT_EQ(QList<int>({3, 0, 1}),
+            beatsInBar(**pDownbeat->tryScale(Beats::BpmScale::Halve), 0, 3));
+    EXPECT_EQ(QList<int>({0, 1, 2, 3, 0}),
+            beatsInBar(**pDownbeat->tryScale(Beats::BpmScale::Double), 0, 5));
+}
+
+TEST(BeatsTest, BarsVariableTempo) {
+    QVector<audio::FramePos> positions;
+    audio::FramePos position(1000);
+    for (const double length : {20000, 20000, 20000, 25000, 25000, 25000, 25000, 30000, 30000}) {
+        positions << position;
+        position += length;
+    }
+    // Rekordbox starts with the 3rd beat of a bar: 1 - 3
+    const auto pBeats = Beats::fromBeatPositions(
+            audio::SampleRate(44100), positions, QString(), 1 - 3);
+    ASSERT_FALSE(pBeats->hasConstantTempo());
+    const QList<int> expected = {2, 3, 0, 1, 2, 3, 0, 1, 2, 3};
+    EXPECT_EQ(expected, beatsInBar(*pBeats, 0, 10));
+    // Iterators from any position
+    for (int i = 0; i < positions.size(); ++i) {
+        EXPECT_EQ(expected[i], pBeats->beatInBar(pBeats->iteratorFrom(positions[i]))) << i;
+    }
+    const auto pReloaded = reload(pBeats);
+    ASSERT_TRUE(pReloaded);
+    EXPECT_EQ(expected, beatsInBar(*pReloaded, 0, 10));
+
+    const auto pDownbeat = *pBeats->trySetDownbeat(positions[5]);
+    EXPECT_EQ(0, pDownbeat->beatInBar(pDownbeat->iteratorFrom(positions[5])));
+    EXPECT_EQ(QList<int>({3, 0, 1, 2, 3, 0}), beatsInBar(*pDownbeat, 0, 6));
+}
+
 } // namespace

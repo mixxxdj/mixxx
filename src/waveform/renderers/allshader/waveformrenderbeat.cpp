@@ -5,8 +5,8 @@
 #include "engine/engine.h"
 #include "moc_waveformrenderbeat.cpp"
 #include "rendergraph/geometry.h"
-#include "rendergraph/material/unicolormaterial.h"
-#include "rendergraph/vertexupdaters/vertexupdater.h"
+#include "rendergraph/material/rgbamaterial.h"
+#include "rendergraph/vertexupdaters/rgbavertexupdater.h"
 #include "skin/legacy/skincontext.h"
 #include "track/track.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
@@ -16,13 +16,18 @@
 
 using namespace rendergraph;
 
+namespace {
+const QColor kDownbeatColor(255, 48, 48);
+constexpr float kOtherBeatsOpacity = 0.5f;
+} // namespace
+
 namespace allshader {
 
 WaveformRenderBeat::WaveformRenderBeat(WaveformWidgetRenderer* waveformWidget,
         ::WaveformRendererAbstract::PositionSource type)
         : ::WaveformRendererAbstract(waveformWidget),
           m_isSlipRenderer(type == ::WaveformRendererAbstract::Slip) {
-    initForRectangles<UniColorMaterial>(0);
+    initForRectangles<RGBAMaterial>(0);
     setUsePreprocess(true);
 }
 
@@ -121,15 +126,30 @@ bool WaveformRenderBeat::preprocessInner() {
     const int reserved = numBeatsInRange * numVerticesPerLine * numBoxesPerBeat;
     geometry().allocate(reserved);
 
-    VertexUpdater vertexUpdater{geometry().vertexDataAs<Geometry::Point2D>()};
+    RGBAVertexUpdater vertexUpdater{geometry().vertexDataAs<Geometry::RGBAColoredPoint2D>()};
+
+    const bool showBars = WaveformWidgetFactory::isCreated() &&
+            WaveformWidgetFactory::instance()->getShowBars();
+    const auto alphaF = static_cast<float>(m_color.alphaF());
+    const QVector4D beatColor(static_cast<float>(m_color.redF()),
+            static_cast<float>(m_color.greenF()),
+            static_cast<float>(m_color.blueF()),
+            showBars ? alphaF * kOtherBeatsOpacity : alphaF);
+    const QVector4D downbeatColor(static_cast<float>(kDownbeatColor.redF()),
+            static_cast<float>(kDownbeatColor.greenF()),
+            static_cast<float>(kDownbeatColor.blueF()),
+            alphaF);
 
     const float boxBreadth = splitStemTracks
             ? rendererBreadth / static_cast<float>(mixxx::kMaxSupportedStems)
             : rendererBreadth;
 
-    for (auto it = trackBeats->iteratorFrom(startPosition);
-            it != trackBeats->cend() && *it <= endPosition;
-            ++it) {
+    auto it = trackBeats->iteratorFrom(startPosition);
+    int beatInBar = trackBeats->beatInBar(it);
+    for (; it != trackBeats->cend() && *it <= endPosition;
+            ++it, beatInBar = (beatInBar + 1) % mixxx::Beats::kBeatsPerBar) {
+        const bool isDownbeat = showBars && beatInBar == 0;
+        const QVector4D& color = isDownbeat ? downbeatColor : beatColor;
         double beatPosition = it->toEngineSamplePos();
         double xBeatPoint =
                 m_pWaveformRenderer->transformSamplePositionInRendererWorld(
@@ -138,25 +158,23 @@ bool WaveformRenderBeat::preprocessInner() {
         xBeatPoint = qRound(xBeatPoint * devicePixelRatio) / devicePixelRatio;
 
         const float x1 = static_cast<float>(xBeatPoint);
-        const float x2 = x1 + 1.f;
+        const float x2 = x1 + (isDownbeat ? 2.f : 1.f);
 
         if (m_isSlipRenderer && splitStemTracks) {
             for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; ++stemIdx) {
                 const float posy1 = stemIdx * boxBreadth;
                 const float posy2 = posy1 + boxBreadth / 2.f;
-                vertexUpdater.addRectangle({x1, posy1}, {x2, posy2});
+                vertexUpdater.addRectangle({x1, posy1}, {x2, posy2}, color);
             }
         } else {
             vertexUpdater.addRectangle({x1, 0.f},
-                    {x2, m_isSlipRenderer ? rendererBreadth / 2 : rendererBreadth});
+                    {x2, m_isSlipRenderer ? rendererBreadth / 2 : rendererBreadth},
+                    color);
         }
     }
     markDirtyGeometry();
 
     DEBUG_ASSERT(reserved == vertexUpdater.index());
-
-    material().setUniform(1, m_color);
-    markDirtyMaterial();
 
     return true;
 }

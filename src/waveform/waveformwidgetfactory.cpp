@@ -90,6 +90,7 @@ const ConfigKey kFrameRateKey =
         ConfigKey(kWaveformGroup, QStringLiteral("FrameRate"));
 const ConfigKey kVSyncKey = ConfigKey(kWaveformGroup, QStringLiteral("VSync"));
 const ConfigKey kBeatGridAlpha = ConfigKey(kWaveformGroup, QStringLiteral("beatGridAlpha"));
+const ConfigKey kShowBars = ConfigKey(kWaveformGroup, QStringLiteral("show_bars"));
 
 ConfigKey visualGainKey(int index) {
     return ConfigKey(kWaveformGroup, QStringLiteral("VisualGain_") + QString::number(index));
@@ -136,6 +137,7 @@ WaveformWidgetFactory::WaveformWidgetFactory()
           m_defaultZoom(WaveformWidgetRenderer::s_waveformDefaultZoom),
           m_zoomSync(true),
           m_overviewNormalized(kOverviewNormalizedDefault),
+          m_showBars(kShowBarsDefault),
           m_untilMarkShowBeats(kUntilMarkShowBeatsDefault),
           m_untilMarkShowTime(kUntilMarkShowTimeDefault),
           m_untilMarkAlign(toUntilMarkAlign(kUntilMarkAlignDefaultIndex)),
@@ -454,6 +456,8 @@ bool WaveformWidgetFactory::setConfig(UserSettingsPointer config) {
             m_config->getValue(ConfigKey(kWaveformGroup, QStringLiteral("PlayMarkerPosition")),
                     WaveformWidgetRenderer::s_defaultPlayMarkerPosition);
     setPlayMarkerPosition(m_playMarkerPosition);
+
+    m_showBars = m_config->getValue(kShowBars, kShowBarsDefault);
 
     int untilMarkShowBeats =
             m_config->getValueString(
@@ -1633,6 +1637,14 @@ QSurfaceFormat WaveformWidgetFactory::getSurfaceFormat(UserSettingsPointer pConf
 #endif
 
     return format;
+}
+
+void WaveformWidgetFactory::setShowBars(bool value) {
+    // The renderers read this for every frame
+    m_showBars = value;
+    if (m_config) {
+        m_config->setValue(kShowBars, m_showBars);
+    }
 }
 
 void WaveformWidgetFactory::setUntilMarkShowBeats(bool value) {

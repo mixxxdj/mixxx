@@ -943,6 +943,10 @@ void readAnalyze(TrackPointer track,
                             section->body());
 
             QVector<mixxx::audio::FramePos> beats;
+            // Beats are numbered from 1 to 4 within their bar
+            const int downbeatOffset = beatGridTag->beats()->empty()
+                    ? 0
+                    : 1 - beatGridTag->beats()->front()->beat_number();
 
             for (const auto& beat : *beatGridTag->beats()) {
                 int time = static_cast<int>(beat->time()) - timingOffset;
@@ -956,7 +960,8 @@ void readAnalyze(TrackPointer track,
             const auto pBeats = mixxx::Beats::fromBeatPositions(
                     sampleRate,
                     beats,
-                    mixxx::rekordboxconstants::beatsSubversion);
+                    mixxx::rekordboxconstants::beatsSubversion,
+                    downbeatOffset);
             track->trySetBeats(pBeats);
         } break;
         case rekordbox_anlz_t::SECTION_TAGS_CUES: {
