@@ -6,6 +6,7 @@
 #include "waveform/isynctimeprovider.h"
 
 //static
+QMutex VisualPlayPosition::s_listMutex;
 QMap<QString, QWeakPointer<VisualPlayPosition>> VisualPlayPosition::m_listVisualPlayPosition;
 PerformanceTimer VisualPlayPosition::m_timeInfoTime;
 double VisualPlayPosition::m_dCallbackEntryToDacSecs = 0;
@@ -17,7 +18,13 @@ VisualPlayPosition::VisualPlayPosition(const QString& key)
 
 VisualPlayPosition::~VisualPlayPosition() {
     if (!m_key.isEmpty()) {
-        m_listVisualPlayPosition.remove(m_key);
+        const QMutexLocker locker(&s_listMutex);
+        // The group may already have a new VisualPlayPosition, if the last
+        // reference to this one was released in another thread.
+        const auto it = m_listVisualPlayPosition.constFind(m_key);
+        if (it != m_listVisualPlayPosition.constEnd() && it.value().isNull()) {
+            m_listVisualPlayPosition.erase(it);
+        }
     }
 }
 
@@ -211,12 +218,20 @@ void VisualPlayPosition::getTrackTime(double* pPlayPosition, double* pTempoTrack
 
 //static
 QSharedPointer<VisualPlayPosition> VisualPlayPosition::getVisualPlayPosition(const QString& group) {
+    const QMutexLocker locker(&s_listMutex);
     QSharedPointer<VisualPlayPosition> vpp = m_listVisualPlayPosition.value(group);
     if (vpp.isNull()) {
         vpp = QSharedPointer<VisualPlayPosition>(new VisualPlayPosition(group));
         m_listVisualPlayPosition.insert(group, vpp);
     }
     return vpp;
+}
+
+// static
+QSharedPointer<VisualPlayPosition> VisualPlayPosition::findVisualPlayPosition(
+        const QString& group) {
+    const QMutexLocker locker(&s_listMutex);
+    return m_listVisualPlayPosition.value(group).toStrongRef();
 }
 
 //static

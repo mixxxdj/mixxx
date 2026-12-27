@@ -219,6 +219,17 @@ declare namespace engine {
      */
     function getDefaultParameter<TGroup extends MixxxControls.Group>(group: TGroup, name: MixxxControls.Ctrl<TGroup>): number;
 
+    /**
+     * Returns the play position that will be audible at the given time from now.
+     * Use it to draw a moving platter or playhead on a controller display.
+     *
+     * @param group Group of the deck e.g. "[Channel1]"
+     * @param msFromNow Time in milliseconds until the display shows the new frame. Default is 0
+     * @returns Play position, where 0 is the start and 1 the end of the track,
+     *          or -1 if no track is loaded or the group does not exist
+     */
+    function getPlayPositionAt(group: string, msFromNow?: number): number;
+
     type CoCallback<TGroup extends MixxxControls.Group> = (value: number, group: TGroup, name: MixxxControls.Ctrl<TGroup>) => void;
 
     /**
