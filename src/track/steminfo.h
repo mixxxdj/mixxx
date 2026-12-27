@@ -101,9 +101,9 @@ class StemInfo : private QList<Stem> {
     bool isValid() const {
         return size() == mixxx::kMaxSupportedStems &&
                 m_version == kSupportedVersion &&
-                std::find_if_not(cbegin(), cend(), [](const auto& it) {
+                std::all_of(cbegin(), cend(), [](const auto& it) {
                     return it.isValid();
-                }) == cend();
+                });
     }
 
     const MasteringDSP& masteringDSP() const {
