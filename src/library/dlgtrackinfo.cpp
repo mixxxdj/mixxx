@@ -406,7 +406,7 @@ void DlgTrackInfo::init() {
                             tr("Choose a new color"));
                     if (color.isValid()) {
                         stemInfo[stemIdx].setColor(color);
-                        m_trackRecord.refMetadata().setStemInfo(stemInfo);
+                        m_trackRecord.refMetadata().setStemInfo(std::move(stemInfo));
                         stemColorDialogSetColor(btnStemColorPicker,
                                 mixxx::RgbColor::fromQColor(color));
                     }
@@ -425,7 +425,7 @@ void DlgTrackInfo::init() {
                         txtStemTitle->setText(QStringLiteral("InvalidStem_%1").arg(stemIdx + 1));
                     }
                     stemInfo[stemIdx].setLabel(txtStemTitle->text());
-                    m_trackRecord.refMetadata().setStemInfo(stemInfo);
+                    m_trackRecord.refMetadata().setStemInfo(std::move(stemInfo));
                 });
         m_propertyWidgets.insert(QStringLiteral("stem_%1").arg(stemIdx), txtStemTitle);
     }

@@ -1498,17 +1498,13 @@ bool Track::importPendingStemInfosWhileLocked() {
     TagLib::MP4::File file(TAGLIB_FILENAME_FROM_QSTRING(getLocation()));
     const TagLib::MP4::Tag* pTag = file.tag();
 
-    auto metadata = m_record.getMetadata();
-    mixxx::taglib::mp4::importStemInfo(&metadata, *pTag, getLocation());
-    m_record.setMetadata(metadata);
+    mixxx::taglib::mp4::importStemInfo(&m_record.refMetadata(), *pTag, getLocation());
 
     return true;
 }
 bool Track::trySetStemInfo(mixxx::StemInfo stemInfo) {
     auto locked = QMutexLocker(&m_qMutex);
-    auto metadata = m_record.getMetadata();
-    metadata.setStemInfo(stemInfo);
-    m_record.setMetadata(metadata);
+    m_record.refMetadata().setStemInfo(std::move(stemInfo));
     return true;
 }
 #endif

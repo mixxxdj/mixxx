@@ -16,7 +16,7 @@ class WTrackStemMenu : public QMenu {
             QWidget* parent,
             bool primaryDeck,
             const QString& group,
-            const mixxx::StemInfo& stemInfo);
+            mixxx::StemInfo stemInfo);
 
   signals:
     void selectedStem(const QString& group, mixxx::StemChannelSelection stemMask);

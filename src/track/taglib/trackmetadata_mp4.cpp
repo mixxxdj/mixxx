@@ -427,7 +427,7 @@ void importStemInfo(TrackMetadata* pTrackMetadata,
                     << filePath;
             return;
         }
-        pTrackMetadata->setStemInfo(stemDetail);
+        pTrackMetadata->setStemInfo(std::move(stemDetail));
     }
 }
 #endif
@@ -569,7 +569,7 @@ bool exportStemInfo(
     if (!pTag) {
         return false;
     }
-    const mixxx::StemInfo stemInfo = trackMetadata.getStemInfo();
+    const mixxx::StemInfo& stemInfo = trackMetadata.getStemInfo();
     // Empty stem info must not remove anything from the file. It is expected for
     // ordinary MP4 files, but also if the STEM information in the file is invalid
     // In that case, we don't want to overwrite it.

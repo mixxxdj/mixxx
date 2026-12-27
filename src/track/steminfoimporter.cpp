@@ -203,7 +203,7 @@ StemInfo StemInfoImporter::importStemInfos(
             kLogger.debug() << "Unexpected or missing stem name in STEM manifest. Using default";
             name = QObject::tr("Stem #%1").arg(QString::number(stemIdx + 1));
         }
-        stemsInfo.emplace_back(name, color);
+        stemsInfo.emplace_back(std::move(name), color);
         stemIdx++;
     }
 

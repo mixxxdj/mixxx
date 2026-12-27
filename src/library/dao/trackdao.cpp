@@ -1323,9 +1323,7 @@ void setTrackStems(const QSqlRecord& record, const int column, Track* pTrack) {
     if (stemsBlob.isEmpty()) {
         return;
     }
-    const auto stemInfo = mixxx::StemInfo::fromByteArray(
-            stemsBlob);
-    pTrack->trySetStemInfo(stemInfo);
+    pTrack->trySetStemInfo(mixxx::StemInfo::fromByteArray(stemsBlob));
 }
 #endif
 

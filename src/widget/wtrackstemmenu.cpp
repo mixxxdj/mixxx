@@ -17,11 +17,11 @@ WTrackStemMenu::WTrackStemMenu(const QString& label,
         QWidget* parent,
         bool primaryDeck,
         const QString& group,
-        const mixxx::StemInfo& stemInfo)
+        mixxx::StemInfo stemInfo)
         : QMenu(label, parent),
           m_group(group),
           m_selectMode(false),
-          m_stemInfo(stemInfo),
+          m_stemInfo(std::move(stemInfo)),
           m_currentSelection() {
     if (primaryDeck) {
         QAction* pAction = new QAction(tr("Load for stem mixing"), this);

@@ -6,6 +6,7 @@
 #include <QObject>
 #include <QString>
 #include <algorithm>
+#include <utility>
 
 #include "engine/engine.h"
 #include "proto/stems.pb.h"
@@ -13,16 +14,16 @@
 namespace mixxx {
 class Stem {
   public:
-    Stem(const QString& label = QString(), const QColor& color = QColor())
-            : m_label(label),
+    Stem(QString label = QString(), const QColor& color = QColor())
+            : m_label(std::move(label)),
               m_color(color) {
     }
 
     const QString& getLabel() const {
         return m_label;
     }
-    void setLabel(const QString& label) {
-        m_label = label;
+    void setLabel(QString label) {
+        m_label = std::move(label);
     }
 
     const QColor& getColor() const {
