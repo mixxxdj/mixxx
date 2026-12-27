@@ -349,12 +349,12 @@ class Track : public QObject {
     void setCuePoints(const QList<CuePointer>& cuePoints);
 
 #ifdef __STEM__
-    mixxx::StemInfo getStemInfo() const {
+    std::optional<mixxx::StemInfo> getStemInfo() const {
         return getMetadata().getStemInfo();
     }
 
     bool hasStem() const {
-        return getMetadata().getStemInfo().isValid();
+        return getMetadata().getStemInfo().has_value();
     }
 #endif
 
@@ -379,7 +379,7 @@ class Track : public QObject {
     // Set the track's Beats if not locked
     bool trySetBeats(mixxx::BeatsPointer pBeats);
 #ifdef __STEM__
-    bool trySetStemInfo(mixxx::StemInfo stemInfo);
+    bool trySetStemInfo(std::optional<mixxx::StemInfo> stemInfo);
 #endif
 
     void undoBeatsChange();

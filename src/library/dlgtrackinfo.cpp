@@ -397,15 +397,15 @@ void DlgTrackInfo::init() {
                 this,
                 [this, btnStemColorPicker, stemIdx]() {
                     auto stemInfo = m_trackRecord.refMetadata().getStemInfo();
-                    VERIFY_OR_DEBUG_ASSERT(stemInfo.size() == mixxx::kMaxSupportedStems) {
+                    VERIFY_OR_DEBUG_ASSERT(stemInfo.has_value()) {
                         return;
                     }
                     auto color = QColorDialog::getColor(
-                            stemInfo[stemIdx].getColor(),
+                            (*stemInfo)[stemIdx].getColor(),
                             btnStemColorPicker,
                             tr("Choose a new color"));
                     if (color.isValid()) {
-                        stemInfo[stemIdx].setColor(color);
+                        (*stemInfo)[stemIdx].setColor(color);
                         m_trackRecord.refMetadata().setStemInfo(std::move(stemInfo));
                         stemColorDialogSetColor(btnStemColorPicker,
                                 mixxx::RgbColor::fromQColor(color));
@@ -418,13 +418,13 @@ void DlgTrackInfo::init() {
                 this,
                 [this, txtStemTitle, stemIdx]() {
                     auto stemInfo = m_trackRecord.refMetadata().getStemInfo();
-                    VERIFY_OR_DEBUG_ASSERT(stemInfo.size() == mixxx::kMaxSupportedStems) {
+                    VERIFY_OR_DEBUG_ASSERT(stemInfo.has_value()) {
                         return;
                     }
                     if (txtStemTitle->text().isEmpty()) {
                         txtStemTitle->setText(QStringLiteral("InvalidStem_%1").arg(stemIdx + 1));
                     }
-                    stemInfo[stemIdx].setLabel(txtStemTitle->text());
+                    (*stemInfo)[stemIdx].setLabel(txtStemTitle->text());
                     m_trackRecord.refMetadata().setStemInfo(std::move(stemInfo));
                 });
         m_propertyWidgets.insert(QStringLiteral("stem_%1").arg(stemIdx), txtStemTitle);
@@ -510,22 +510,18 @@ void DlgTrackInfo::updateFromTrack(const Track& track) {
 
 #ifdef __STEM__
     auto stemInfo = m_trackRecord.refMetadata().getStemInfo();
-    auto maybeStemFile = stemInfo.isValid() ||
-            mixxx::StemInfoImporter::maybeStemFile(
-                    track.getLocation(), {}, true);
-    if (!maybeStemFile) {
-        tabWidget->setTabVisible(m_stemTabIndex, false);
-        tabWidget->setTabEnabled(m_stemTabIndex, false);
-        return;
-    } else if (!stemInfo.isValid()) {
+    if (!stemInfo) {
+        if (!mixxx::StemInfoImporter::maybeStemFile(
+                    track.getLocation(), {}, true)) {
+            tabWidget->setTabVisible(m_stemTabIndex, false);
+            tabWidget->setTabEnabled(m_stemTabIndex, false);
+            return;
+        }
         // In case we have a a file that could be a STEM file (correct
         // extension, and stream topology) but is only missing tags, we create a
         // new empty tags, so Mixxx can be used to "finalise" NI stem creation
-        stemInfo = mixxx::StemInfo::newDefault();
+        stemInfo.emplace();
         m_trackRecord.refMetadata().setStemInfo(stemInfo);
-    }
-    VERIFY_OR_DEBUG_ASSERT(stemInfo.size() == mixxx::kMaxSupportedStems) {
-        return;
     }
     tabWidget->setTabVisible(m_stemTabIndex, true);
     tabWidget->setTabEnabled(m_stemTabIndex, true);
@@ -546,8 +542,8 @@ void DlgTrackInfo::updateFromTrack(const Track& track) {
         QLineEdit* txtStemTitle = txtStemTitles[stemIdx];
 
         stemColorDialogSetColor(btnStemColorPicker,
-                mixxx::RgbColor::fromQColor(stemInfo[stemIdx].getColor()));
-        txtStemTitle->setText(stemInfo[stemIdx].getLabel());
+                mixxx::RgbColor::fromQColor((*stemInfo)[stemIdx].getColor()));
+        txtStemTitle->setText((*stemInfo)[stemIdx].getLabel());
     }
 #endif
 }

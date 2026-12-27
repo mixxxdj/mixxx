@@ -48,23 +48,24 @@ void WStemLabel::slotTrackLoaded(TrackPointer pTrack) {
         return;
     }
 
-    auto stemInfo = pTrack->getStemInfo();
+    const auto stemInfo = pTrack->getStemInfo();
 
-    if (!stemInfo.isValid()) {
+    if (!stemInfo) {
         return;
     }
 
-    VERIFY_OR_DEBUG_ASSERT(m_stemNo <= stemInfo.size()) {
+    VERIFY_OR_DEBUG_ASSERT(m_stemNo <= stemInfo->size()) {
         kLogger.warning() << "Stem number out of range. m_stemNo: " << m_stemNo
-                          << ", stemInfo size: " << stemInfo.size();
+                          << ", stemInfo size: " << stemInfo->size();
         return;
     }
 
-    m_stem = stemInfo[m_stemNo - 1];
+    m_stem = (*stemInfo)[m_stemNo - 1];
     updateLabel();
 
     connect(pTrack.get(), &Track::stemInfoChanged, this, [this, pTrack]() {
-        m_stem = pTrack->getStemInfo().at(m_stemNo - 1);
+        const auto newStemInfo = pTrack->getStemInfo();
+        m_stem = newStemInfo ? (*newStemInfo)[m_stemNo - 1] : mixxx::Stem();
         updateLabel();
     });
 }

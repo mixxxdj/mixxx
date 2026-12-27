@@ -684,8 +684,9 @@ void bindTrackLibraryValues(
 
 #ifdef __STEM__
     QByteArray stemInfoBlob;
-    if (trackMetadata.getStemInfo().isValid()) {
-        stemInfoBlob = trackMetadata.getStemInfo().toByteArray();
+    const auto stemInfo = trackMetadata.getStemInfo();
+    if (stemInfo) {
+        stemInfoBlob = stemInfo->toByteArray();
     }
     pTrackLibraryQuery->bindValue(":stems", stemInfoBlob);
 #endif

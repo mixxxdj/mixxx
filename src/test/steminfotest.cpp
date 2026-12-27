@@ -33,4 +33,16 @@ TEST(StemInfoTest, validity) {
     ASSERT_TRUE(stem.isValid());
 }
 
+TEST(StemInfoTest, placeholderSurvivesSerialization) {
+    const mixxx::StemInfo placeholder;
+    ASSERT_TRUE(placeholder.isValid());
+
+    const auto deserialized =
+            mixxx::StemInfo::fromByteArray(placeholder.toByteArray());
+    ASSERT_TRUE(deserialized.has_value());
+    EXPECT_EQ(*deserialized, placeholder);
+
+    EXPECT_FALSE(mixxx::StemInfo::fromByteArray(QByteArray()).has_value());
+}
+
 } // namespace

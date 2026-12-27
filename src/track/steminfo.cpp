@@ -23,7 +23,7 @@ const QString StemInfo::kStemDefaultLabel[4] = {
 
 QByteArray StemInfo::toByteArray() const {
     track::io::StemInfo info;
-    info.set_version(version());
+    info.set_version(kSupportedVersion);
     for (auto it = begin(); it != end(); it++) {
         track::io::Stem stem;
         google::protobuf::int32 red = static_cast<google::protobuf::int32>(
@@ -43,65 +43,42 @@ QByteArray StemInfo::toByteArray() const {
     return QByteArray(output.data(), static_cast<int>(output.length()));
 }
 
-StemInfo StemInfo::fromByteArray(
+std::optional<StemInfo> StemInfo::fromByteArray(
         const QByteArray& stemInfoSerialized) {
     track::io::StemInfo info;
     if (!info.ParseFromArray(stemInfoSerialized.constData(), stemInfoSerialized.size())) {
-        return {};
+        return std::nullopt;
     }
 
-    StemInfo stemInfo(info.version());
-    stemInfo.reserve(info.stems_size());
+    VERIFY_OR_DEBUG_ASSERT(info.version() == kSupportedVersion &&
+            info.stems_size() == kMaxSupportedStems) {
+        qWarning() << "Failed to deserialize StemInfo: Unsupported version"
+                   << info.version() << "or number of stems" << info.stems_size();
+        return std::nullopt;
+    }
 
-    for (int i = 0; i < info.stems_size(); i++) {
-        auto color = info.stems(i).color();
-        stemInfo.emplace_back(QString::fromStdString(info.stems(i).label()),
+    Stems stems;
+    for (int stemIdx = 0; stemIdx < kMaxSupportedStems; stemIdx++) {
+        auto color = info.stems(stemIdx).color();
+        stems[stemIdx] = Stem(QString::fromStdString(info.stems(stemIdx).label()),
                 QColor(color >> 16, color >> 8 & 0xff, color & 0xff));
     }
-    stemInfo.setMasteringDSP(MasteringDSP::fromProto(info.masteringdsp()));
+    const StemInfo stemInfo(std::move(stems), MasteringDSP::fromProto(info.masteringdsp()));
 
     VERIFY_OR_DEBUG_ASSERT(stemInfo.isValid()) {
-        qWarning() << "Failed to deserialize StemInfo: StemInfo contains only"
-                   << stemInfo.size() << "stem(s)," << mixxx::kMaxSupportedStems << "are needed";
-        return {};
+        qWarning() << "Failed to deserialize StemInfo: Invalid stem";
+        return std::nullopt;
     }
 
     return stemInfo;
 }
 
-StemInfo StemInfo::newDefault() {
-    StemInfo stemInfo(kSupportedVersion);
-    stemInfo.reserve(kMaxSupportedStems);
-
+StemInfo::StemInfo() {
     for (int stemIdx = 0; stemIdx < kMaxSupportedStems; stemIdx++) {
-        stemInfo.emplace_back(
+        m_stems[stemIdx] = Stem(
                 kStemDefaultLabel[stemIdx],
                 kStemDefaultColor[stemIdx]);
     }
-
-    // clang-format off
-    stemInfo.setMasteringDSP({{
-                               false,  // compressor enabled
-                               10,     // compressor ratio
-                               0,      // compressor output gain
-                               1,      // compressor release
-                               0.0001, // compressor attack
-                               0,      // compressor input gain
-                               0,      // compressor threshold
-                               20,     // compressor hp cutoff
-                               100,    // compressor dry/wet
-                              },
-                              {
-                               false,  // limiter enabled
-                               1,      // limiter release
-                               0,      // limiter threshold
-                               0,      // limiter ceiling
-                              }});
-    // clang-format on
-
-    DEBUG_ASSERT(stemInfo.isValid());
-
-    return stemInfo;
 }
 
 StemInfo::MasteringDSP StemInfo::MasteringDSP::fromJson(const QJsonObject& data) {

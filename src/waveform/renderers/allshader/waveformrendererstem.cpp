@@ -122,9 +122,9 @@ bool WaveformRendererStem::preprocessInner() {
         return false;
     }
 
-    auto stemInfo = pTrack->getStemInfo();
+    const auto stemInfo = pTrack->getStemInfo();
     // If this track isn't a stem track, skip the rendering
-    if (!stemInfo.isValid()) {
+    if (!stemInfo) {
         return false;
     }
     auto positionType = m_isSlipRenderer ? ::WaveformRendererAbstract::Slip
@@ -208,13 +208,13 @@ bool WaveformRendererStem::preprocessInner() {
     for (int visualIdx = 0; visualIdx < stripLength; visualIdx++) {
         int stemLayer = 0;
         for (int stemIdx : std::as_const(m_stackOrder)) {
-            if (stemIdx >= stemInfo.size()) {
+            if (stemIdx >= stemInfo->size()) {
                 continue;
             }
             // Stem is drawn twice with different opacity level, this allow to
             // see the maximum signal by transparency
             for (int layerIdx = 0; layerIdx < 2; layerIdx++) {
-                QColor stemColor = stemInfo[stemIdx].getColor();
+                QColor stemColor = (*stemInfo)[stemIdx].getColor();
                 float color_r = stemColor.redF(),
                       color_g = stemColor.greenF(),
                       color_b = stemColor.blueF(),

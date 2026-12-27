@@ -311,9 +311,8 @@ void WaveformRendererTextured::paintGL() {
         return;
     }
 #ifdef __STEM__
-    auto stemInfo = pTrack->getStemInfo();
     // If this track is a stem track, skip the rendering
-    if (stemInfo.isValid() && pWaveform->hasStem()) {
+    if (pTrack->hasStem() && pWaveform->hasStem()) {
         return;
     }
 #endif

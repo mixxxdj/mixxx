@@ -7,6 +7,7 @@
 #include "track/trackinfo.h"
 #ifdef __STEM__
 #include "track/steminfo.h"
+#include "util/optional.h"
 #endif
 
 namespace mixxx {
@@ -24,7 +25,7 @@ class TrackMetadata final {
     MIXXX_DECL_PROPERTY(AlbumInfo, albumInfo, AlbumInfo)
     MIXXX_DECL_PROPERTY(TrackInfo, trackInfo, TrackInfo)
 #ifdef __STEM__
-    MIXXX_DECL_PROPERTY(StemInfo, stemInfo, StemInfo)
+    MIXXX_DECL_PROPERTY(std::optional<StemInfo>, stemInfo, StemInfo)
 #endif
 
   public:

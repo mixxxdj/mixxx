@@ -420,14 +420,15 @@ void importStemInfo(TrackMetadata* pTrackMetadata,
         while (manifest.endsWith('\0')) {
             manifest.chop(1);
         }
-        mixxx::StemInfo stemDetail = mixxx::StemInfoImporter::importStemInfos(manifest);
-        if (!stemDetail.isValid()) {
+        std::optional<mixxx::StemInfo> stemInfo =
+                mixxx::StemInfoImporter::importStemInfos(manifest);
+        if (!stemInfo) {
             kLogger.warning()
                     << "The STEM manifest is corrupted or not supported. File:"
                     << filePath;
             return;
         }
-        pTrackMetadata->setStemInfo(std::move(stemDetail));
+        pTrackMetadata->setStemInfo(std::move(stemInfo));
     }
 }
 #endif
@@ -569,17 +570,17 @@ bool exportStemInfo(
     if (!pTag) {
         return false;
     }
-    const mixxx::StemInfo& stemInfo = trackMetadata.getStemInfo();
-    // Empty stem info must not remove anything from the file. It is expected for
+    const std::optional<mixxx::StemInfo>& stemInfo = trackMetadata.getStemInfo();
+    // Missing stem info must not remove anything from the file. It is expected for
     // ordinary MP4 files, but also if the STEM information in the file is invalid
     // In that case, we don't want to overwrite it.
-    if (stemInfo.size() == 0) {
+    if (!stemInfo) {
         return true;
     }
-    VERIFY_OR_DEBUG_ASSERT(stemInfo.isValid()) {
+    VERIFY_OR_DEBUG_ASSERT(stemInfo->isValid()) {
         return true;
     }
-    const QByteArray manifest = mixxx::StemInfoImporter::exportStemInfos(stemInfo);
+    const QByteArray manifest = mixxx::StemInfoImporter::exportStemInfos(*stemInfo);
     return pTag->setComplexProperties(kAtomKeyNIStem,
             TagLib::List<TagLib::VariantMap>({{{"manifest",
                     mixxx::taglib::toTByteVector(manifest)}}}));

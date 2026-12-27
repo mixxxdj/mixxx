@@ -131,11 +131,11 @@ TEST_P(StemFixture, FetchStemInfo) {
     SoundSourceProxy(pTrack).importTrackMetadataAndCoverImage(&trackMetadata, nullptr, false);
 
     auto stemInfo = trackMetadata.getStemInfo();
-    ASSERT_EQ(stemInfo.size(), 4);
-    ASSERT_EQ(stemInfo.at(0), Stem("Drums", QColor(0xfd, 0x4a, 0x4a)));  // #fd4a4a
-    ASSERT_EQ(stemInfo.at(1), Stem("Bass", QColor(0xff, 0xff, 0x00)));   // #ffff00
-    ASSERT_EQ(stemInfo.at(2), Stem("Synths", QColor(0x00, 0xe8, 0xe8))); // #00e8e8
-    ASSERT_EQ(stemInfo.at(3), Stem("Vox", QColor(0xad, 0x65, 0xff)));    // #ad65ff
+    ASSERT_TRUE(stemInfo.has_value());
+    ASSERT_EQ((*stemInfo)[0], Stem("Drums", QColor(0xfd, 0x4a, 0x4a)));  // #fd4a4a
+    ASSERT_EQ((*stemInfo)[1], Stem("Bass", QColor(0xff, 0xff, 0x00)));   // #ffff00
+    ASSERT_EQ((*stemInfo)[2], Stem("Synths", QColor(0x00, 0xe8, 0xe8))); // #00e8e8
+    ASSERT_EQ((*stemInfo)[3], Stem("Vox", QColor(0xad, 0x65, 0xff)));    // #ad65ff
 }
 
 TEST_P(StemFixture, FetchStemEmptyInfo) {
@@ -146,11 +146,11 @@ TEST_P(StemFixture, FetchStemEmptyInfo) {
     SoundSourceProxy(pTrack).importTrackMetadataAndCoverImage(&trackMetadata, nullptr, false);
 
     auto stemInfo = trackMetadata.getStemInfo();
-    ASSERT_EQ(stemInfo.size(), 4);
-    ASSERT_EQ(stemInfo.at(0), Stem("Stem #1", QColor(0x00, 0x9E, 0x73)));
-    ASSERT_EQ(stemInfo.at(1), Stem("Stem #2", QColor(0xD5, 0x5E, 0x00)));
-    ASSERT_EQ(stemInfo.at(2), Stem("Stem #3", QColor(0xCC, 0x79, 0xA7)));
-    ASSERT_EQ(stemInfo.at(3), Stem("Stem #4", QColor(0x56, 0xB4, 0xE9)));
+    ASSERT_TRUE(stemInfo.has_value());
+    ASSERT_EQ((*stemInfo)[0], Stem("Stem #1", QColor(0x00, 0x9E, 0x73)));
+    ASSERT_EQ((*stemInfo)[1], Stem("Stem #2", QColor(0xD5, 0x5E, 0x00)));
+    ASSERT_EQ((*stemInfo)[2], Stem("Stem #3", QColor(0xCC, 0x79, 0xA7)));
+    ASSERT_EQ((*stemInfo)[3], Stem("Stem #4", QColor(0x56, 0xB4, 0xE9)));
 }
 
 TEST_P(StemFixture, ExportWritesStemInfoIntoFile) {
@@ -162,10 +162,10 @@ TEST_P(StemFixture, ExportWritesStemInfoIntoFile) {
 
     TrackMetadata trackMetadata;
     metadataSource.importTrackMetadataAndCoverImage(&trackMetadata, nullptr, false);
-    StemInfo stemInfo = trackMetadata.getStemInfo();
-    ASSERT_TRUE(stemInfo.isValid());
-    stemInfo[0].setLabel("Changed label");
-    stemInfo[0].setColor(QColor(0x12, 0x34, 0x56));
+    std::optional<StemInfo> stemInfo = trackMetadata.getStemInfo();
+    ASSERT_TRUE(stemInfo.has_value());
+    (*stemInfo)[0].setLabel("Changed label");
+    (*stemInfo)[0].setColor(QColor(0x12, 0x34, 0x56));
     trackMetadata.setStemInfo(stemInfo);
     ASSERT_EQ(metadataSource.exportTrackMetadata(trackMetadata).first,
             MetadataSource::ExportResult::Succeeded);
@@ -184,10 +184,10 @@ TEST_P(StemFixture, ExportKeepsStemInfoOfFileIfMixxxHasNone) {
 
     TrackMetadata trackMetadata;
     metadataSource.importTrackMetadataAndCoverImage(&trackMetadata, nullptr, false);
-    const StemInfo originalStemInfo = trackMetadata.getStemInfo();
-    ASSERT_TRUE(originalStemInfo.isValid());
+    const std::optional<StemInfo> originalStemInfo = trackMetadata.getStemInfo();
+    ASSERT_TRUE(originalStemInfo.has_value());
 
-    trackMetadata.setStemInfo(StemInfo());
+    trackMetadata.setStemInfo(std::optional<StemInfo>());
     ASSERT_EQ(metadataSource.exportTrackMetadata(trackMetadata).first,
             MetadataSource::ExportResult::Succeeded);
 
@@ -204,8 +204,8 @@ TEST_P(StemFixture, ImportSkipsUnsupportedStemInfo) {
 
     TrackMetadata trackMetadata;
     taglib::mp4::importStemInfo(&trackMetadata, *file.tag(), filePath);
-    const StemInfo originalStemInfo = trackMetadata.getStemInfo();
-    ASSERT_TRUE(originalStemInfo.isValid());
+    const std::optional<StemInfo> originalStemInfo = trackMetadata.getStemInfo();
+    ASSERT_TRUE(originalStemInfo.has_value());
 
     for (const QByteArray& manifest : {
                  QByteArray(R"({"version":2,"stems":[{},{},{},{}]})"),

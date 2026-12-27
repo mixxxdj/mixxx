@@ -2,10 +2,11 @@
 
 #include <QColor>
 #include <QJsonObject>
-#include <QList>
 #include <QObject>
 #include <QString>
 #include <algorithm>
+#include <array>
+#include <optional>
 #include <utility>
 
 #include "engine/engine.h"
@@ -42,33 +43,29 @@ class Stem {
     QColor m_color;
 };
 
-class StemInfo : private QList<Stem> {
+/// Metadata of a STEM file. It always describes all stems, so use
+/// std::optional<StemInfo> to express that there is none.
+class StemInfo {
   public:
-    using QList::at;
-    using QList::begin;
-    using QList::end;
-    using QList::size;
-    using QList::operator[];
-    using QList::operator==;
-    using QList::operator!=;
+    using Stems = std::array<Stem, kMaxSupportedStems>;
 
     struct Compressor {
-        bool enabled;
-        int ratio;
-        int output_gain;
-        double release;
-        double attack;
-        int input_gain;
-        int threshold;
-        int hp_cutoff;
-        int dry_wet;
+        bool enabled{false};
+        int ratio{10};
+        int output_gain{0};
+        double release{1};
+        double attack{0.0001};
+        int input_gain{0};
+        int threshold{0};
+        int hp_cutoff{20};
+        int dry_wet{100};
     };
 
     struct Limiter {
-        bool enabled;
-        double release;
-        int threshold;
-        int ceiling;
+        bool enabled{false};
+        double release{1};
+        int threshold{0};
+        int ceiling{0};
     };
 
     struct MasteringDSP {
@@ -81,41 +78,42 @@ class StemInfo : private QList<Stem> {
         track::io::MasteringDSP toProto() const;
     };
 
-    StemInfo(int version = kSupportedVersion)
-            : m_version(version) {};
-    StemInfo(const Stem& first,
-            const Stem& second,
-            const Stem& third,
-            const Stem& fourth,
-            int version = kSupportedVersion)
-            : QList<Stem>({first, second, third, fourth}),
-              m_version(version) {
+    /// Placeholder names and colors, for STEM files that don't provide any.
+    StemInfo();
+    StemInfo(Stems stems, const MasteringDSP& masteringDsp)
+            : m_stems(std::move(stems)),
+              m_masteringDsp(masteringDsp) {
     }
 
-    static StemInfo fromByteArray(
+    static std::optional<StemInfo> fromByteArray(
             const QByteArray& stemInfoSerialized);
-    static StemInfo newDefault();
 
     QByteArray toByteArray() const;
 
+    static constexpr int size() {
+        return kMaxSupportedStems;
+    }
+    const Stem& operator[](std::size_t stemIdx) const {
+        return m_stems[stemIdx];
+    }
+    Stem& operator[](std::size_t stemIdx) {
+        return m_stems[stemIdx];
+    }
+    Stems::const_iterator begin() const {
+        return m_stems.cbegin();
+    }
+    Stems::const_iterator end() const {
+        return m_stems.cend();
+    }
+
     bool isValid() const {
-        return size() == mixxx::kMaxSupportedStems &&
-                m_version == kSupportedVersion &&
-                std::all_of(cbegin(), cend(), [](const auto& it) {
-                    return it.isValid();
-                });
+        return std::all_of(begin(), end(), [](const auto& stem) {
+            return stem.isValid();
+        });
     }
 
     const MasteringDSP& masteringDSP() const {
         return m_masteringDsp;
-    }
-
-    void setMasteringDSP(const MasteringDSP& masteringDsp) {
-        m_masteringDsp = masteringDsp;
-    }
-
-    int version() const {
-        return m_version;
     }
 
     static constexpr int kSupportedVersion = 1;
@@ -123,18 +121,12 @@ class StemInfo : private QList<Stem> {
     static const QString kStemDefaultLabel[kMaxSupportedStems];
 
   private:
-    const QList<Stem>& upcast() const {
-        return *this;
-    }
-
     friend bool operator==(
             const StemInfo& lhs,
             const StemInfo& rhs);
 
+    Stems m_stems;
     MasteringDSP m_masteringDsp{};
-    int m_version;
-
-    friend class StemInfoImporter;
 };
 
 bool operator==(
@@ -152,7 +144,7 @@ QDebug operator<<(QDebug debug, const Stem& stemInfo);
 inline bool operator==(
         const StemInfo& lhs,
         const StemInfo& rhs) {
-    return lhs.upcast() == rhs.upcast();
+    return lhs.m_stems == rhs.m_stems;
 }
 
 inline bool operator!=(

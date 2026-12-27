@@ -1502,7 +1502,7 @@ bool Track::importPendingStemInfosWhileLocked() {
 
     return true;
 }
-bool Track::trySetStemInfo(mixxx::StemInfo stemInfo) {
+bool Track::trySetStemInfo(std::optional<mixxx::StemInfo> stemInfo) {
     auto locked = QMutexLocker(&m_qMutex);
     m_record.refMetadata().setStemInfo(std::move(stemInfo));
     return true;

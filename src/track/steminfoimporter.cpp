@@ -19,7 +19,6 @@ namespace mixxx {
 namespace {
 
 const mixxx::Logger kLogger("StemInfoImporter");
-constexpr int kSupportedStemVersion = 1;
 const QStringList kStemMimes = {"audio/mp4", "audio/m4a", "audio/x-m4a", "video/mp4"};
 // STEM file are usually detected by probing the specific stem atom contained in
 // file, in case the file's MIME is one of the above. In case the MIME detection
@@ -144,7 +143,7 @@ bool StemInfoImporter::isStemMimeType(const QMimeType& mimeType) {
     return kStemMimes.contains(mimeType.name());
 }
 
-StemInfo StemInfoImporter::importStemInfos(
+std::optional<StemInfo> StemInfoImporter::importStemInfos(
         const QByteArray& manifest) {
     // Fetch the STEM manifest which contain stream details
     QJsonParseError parseError;
@@ -153,7 +152,7 @@ StemInfo StemInfoImporter::importStemInfos(
         kLogger.warning() << "Failed to read the STEM manifest, it is not in "
                              "the expected JSON format. Parser result:"
                           << parseError.errorString();
-        return {};
+        return std::nullopt;
     }
 
     auto json = jsonData.object();
@@ -163,10 +162,10 @@ StemInfo StemInfoImporter::importStemInfos(
     if (version <= 0) {
         kLogger.warning() << "The embedded STEM manifest (JSON) has a missing "
                              "or invalid version number";
-        return {};
-    } else if (version > kSupportedStemVersion) {
-        kLogger.warning() << "Unsupported STEM format version" << version
-                          << "but trying to read it anyway";
+        return std::nullopt;
+    } else if (version != StemInfo::kSupportedVersion) {
+        kLogger.warning() << "Unsupported STEM format version" << version;
+        return std::nullopt;
     }
 
     // Extract stem metadata
@@ -174,23 +173,22 @@ StemInfo StemInfoImporter::importStemInfos(
     if (!stems.isArray()) {
         kLogger.warning() << "The list of stems in the embedded STEM manifest "
                              "(JSON) is missing or damaged";
-        return {};
+        return std::nullopt;
     }
     const auto stemArray = stems.toArray();
     if (stemArray.size() != mixxx::kMaxSupportedStems) {
         kLogger.warning() << "The embedded STEM manifest (JSON) contains"
                           << stemArray.size() << "stems, but only exactly"
                           << mixxx::kMaxSupportedStems << "are supported";
-        return {};
+        return std::nullopt;
     }
-    StemInfo stemsInfo(version);
-    stemsInfo.reserve(stemArray.size());
+    StemInfo::Stems stemInfos;
     int stemIdx = 0;
     for (const auto& stemRef : stemArray) {
         if (!stemRef.isObject()) {
             kLogger.warning() << "An entry in the list of stems in the "
                                  "embedded STEM manifest (JSON) is damaged";
-            return {};
+            return std::nullopt;
         }
         auto stem = stemRef.toObject();
         auto color = QColor(stem.value("color").toString());
@@ -203,7 +201,7 @@ StemInfo StemInfoImporter::importStemInfos(
             kLogger.debug() << "Unexpected or missing stem name in STEM manifest. Using default";
             name = QObject::tr("Stem #%1").arg(QString::number(stemIdx + 1));
         }
-        stemsInfo.emplace_back(std::move(name), color);
+        stemInfos[stemIdx] = Stem(std::move(name), color);
         stemIdx++;
     }
 
@@ -218,9 +216,8 @@ StemInfo StemInfoImporter::importStemInfos(
         kLogger.debug() << "The STEM manifest is requesting DSP effects but "
                            "this isn't supported by Mixxx yet.";
     }
-    stemsInfo.setMasteringDSP(masteringDsp);
 
-    return stemsInfo;
+    return StemInfo(std::move(stemInfos), masteringDsp);
 }
 
 QByteArray StemInfoImporter::exportStemInfos(
@@ -231,7 +228,7 @@ QByteArray StemInfoImporter::exportStemInfos(
         return {};
     };
 
-    QJsonObject jsonData{{{"version", manifest.version()}}};
+    QJsonObject jsonData{{{"version", StemInfo::kSupportedVersion}}};
 
     // Extract stem metadata
     QJsonArray stemList;

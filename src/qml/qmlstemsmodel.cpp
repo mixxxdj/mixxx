@@ -19,18 +19,18 @@ QmlStemsModel::QmlStemsModel(
         : QAbstractListModel(pParent) {
 }
 
-void QmlStemsModel::setStems(mixxx::StemInfo stems) {
+void QmlStemsModel::setStems(std::optional<mixxx::StemInfo> stemInfo) {
     beginResetModel();
-    m_stems = std::move(stems);
+    m_stemInfo = std::move(stemInfo);
     endResetModel();
 }
 
 QVariant QmlStemsModel::data(const QModelIndex& index, int role) const {
-    if (index.row() < 0 || index.row() >= m_stems.size()) {
+    if (!m_stemInfo || index.row() < 0 || index.row() >= m_stemInfo->size()) {
         return QVariant();
     }
 
-    const Stem& stemInfo = m_stems.at(index.row());
+    const Stem& stemInfo = (*m_stemInfo)[index.row()];
 
     switch (role) {
     case QmlStemsModel::LabelRole: {

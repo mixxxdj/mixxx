@@ -730,15 +730,15 @@ void BaseTrackPlayerImpl::slotTrackLoaded(TrackPointer pNewTrack,
         }
 
 #ifdef __STEM__
-        const auto& stemInfo = pNewTrack->getStemInfo();
-        DEBUG_ASSERT(!m_pChannel->isPrimaryDeck() || !stemInfo.isValid() ||
-                static_cast<size_t>(stemInfo.size()) == m_pStemColors.size());
+        const auto stemInfo = pNewTrack->getStemInfo();
+        DEBUG_ASSERT(!m_pChannel->isPrimaryDeck() || !stemInfo ||
+                static_cast<size_t>(stemInfo->size()) == m_pStemColors.size());
 
         for (size_t stemIdx = 0; stemIdx < m_pStemColors.size(); stemIdx++) {
             auto color = kNoTrackColor;
-            if (stemIdx < static_cast<size_t>(stemInfo.size())) {
+            if (stemInfo && stemIdx < static_cast<size_t>(stemInfo->size())) {
                 color = trackColorToDouble(mixxx::RgbColor::fromQColor(
-                        stemInfo.at(stemIdx).getColor()));
+                        (*stemInfo)[stemIdx].getColor()));
             }
             m_pStemColors[stemIdx]->forceSet(color);
         }

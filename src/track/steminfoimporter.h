@@ -10,7 +10,7 @@ namespace mixxx {
 /// Importer class for StemInfo objects that contains metadata about the stems of a track.
 class StemInfoImporter {
   public:
-    static StemInfo importStemInfos(
+    static std::optional<StemInfo> importStemInfos(
             const QByteArray& manifest);
 
     static QByteArray exportStemInfos(
