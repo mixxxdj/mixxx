@@ -1414,14 +1414,34 @@ PioneerDDJ1000.loopIn = function(channel, control, value, status, group) {
     PioneerDDJ1000.updateLoopLeds(deck);
 };
 
+// Make the cue point the start of a new loop. Returns false, leaving the old
+// loop alone, when the loop would not end after the cue point.
+PioneerDDJ1000.loopFromCue = function(group) {
+    const cue = engine.getValue(group, "cue_point");
+    let end = PioneerDDJ1000.playSamples(group);
+    if (engine.getValue(group, "quantize")) {
+        // Mixxx moves the loop end to the closest beat (-1 without beats).
+        const beat = engine.getValue(group, "beat_closest");
+        end = beat >= 0 ? beat : end;
+    }
+    if (cue < 0 || end <= cue) {
+        return false;
+    }
+    engine.setValue(group, "loop_end_position", -1);
+    engine.setValue(group, "loop_start_position", cue);
+    return true;
+};
+
 PioneerDDJ1000.loopOut = function(channel, control, value, status, group) {
     const deck = PioneerDDJ1000.deckFromGroup(group);
     if (PioneerDDJ1000.shiftLoopAdjust(deck, group, value, "out")) {
         return;
     }
-    // With no loop running LOOP OUT only closes a loop begun with LOOP IN;
-    // it does not bring back an old loop's start (SHIFT + LOOP OUT: RELOOP).
-    if (!engine.getValue(group, "loop_enabled") && !PioneerDDJ1000.deck[deck].loopInPending) {
+    // With no loop running LOOP OUT closes a loop begun with LOOP IN, or else
+    // loops from the cue point; it does not bring back an old loop's start
+    // (SHIFT + LOOP OUT: RELOOP).
+    if (!engine.getValue(group, "loop_enabled") && !PioneerDDJ1000.deck[deck].loopInPending &&
+            !(value && PioneerDDJ1000.loopFromCue(group))) {
         return;
     }
     PioneerDDJ1000.loopOutButton(channel, control, value, status, group);
