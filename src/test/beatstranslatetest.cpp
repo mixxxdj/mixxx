@@ -1,4 +1,4 @@
-#include <QtTest>
+#include <QTest>
 #include <memory>
 
 #include "test/mockedenginebackendtest.h"
