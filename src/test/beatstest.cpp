@@ -639,7 +639,7 @@ TEST(BeatsTest, IteratorFromFloorUndershoot) {
 QList<int> beatsInBar(const Beats& beats, int first, int count) {
     QList<int> result;
     for (int i = first; i < first + count; ++i) {
-        result << beats.beatInBar(beats.cfirstmarker() + i);
+        result << beats.beatInBar(beats.cfirstmarker() + i).value_or(-1);
     }
     return result;
 }
@@ -655,7 +655,22 @@ TEST(BeatsTest, BarsConstTempo) {
     // One beat is 22050 frames
     const auto pBeats = Beats::fromConstTempo(
             audio::SampleRate(44100), audio::FramePos(1000), Bpm(120));
-    EXPECT_EQ(QList<int>({2, 3, 0, 1, 2, 3, 0}), beatsInBar(*pBeats, -2, 7));
+    // Unknown until a downbeat is set
+    EXPECT_FALSE(pBeats->hasDownbeat());
+    EXPECT_FALSE(pBeats->beatInBar(pBeats->cfirstmarker()));
+    EXPECT_FALSE(reload(pBeats)->hasDownbeat());
+    // Closest beat to the fallback is the 2nd one (index 1)
+    const audio::FramePos fallback(1000 + 1.3 * 22050);
+    EXPECT_EQ(3, pBeats->beatInBar(pBeats->cfirstmarker(), fallback));
+    EXPECT_EQ(0, pBeats->beatInBar(pBeats->cfirstmarker() + 5, fallback));
+
+    // The first beat can be set explicitly
+    const auto pFirst = *pBeats->trySetDownbeat(audio::FramePos(1000));
+    EXPECT_EQ(QList<int>({2, 3, 0, 1, 2, 3, 0}), beatsInBar(*pFirst, -2, 7));
+    EXPECT_NE(*pBeats, *pFirst);
+    EXPECT_TRUE(reload(pFirst)->hasDownbeat());
+    // and has precedence over the fallback
+    EXPECT_EQ(0, pFirst->beatInBar(pFirst->cfirstmarker(), fallback));
 
     // Closest beat is the 7th one (index 6)
     const auto pDownbeat = *pBeats->trySetDownbeat(audio::FramePos(1000 + 6.4 * 22050));
@@ -682,6 +697,30 @@ TEST(BeatsTest, BarsConstTempo) {
             beatsInBar(**pDownbeat->tryScale(Beats::BpmScale::Halve), 0, 3));
     EXPECT_EQ(QList<int>({0, 1, 2, 3, 0}),
             beatsInBar(**pDownbeat->tryScale(Beats::BpmScale::Double), 0, 5));
+}
+
+TEST(BeatsTest, BarsScaleRoundTrip) {
+    using BpmScale = Beats::BpmScale;
+    const auto pBeats = Beats::fromConstTempo(
+            audio::SampleRate(44100), audio::FramePos(1000), Bpm(120));
+    const std::pair<BpmScale, BpmScale> scales[] = {
+            {BpmScale::Halve, BpmScale::Double},
+            {BpmScale::Double, BpmScale::Halve},
+            {BpmScale::TwoThirds, BpmScale::ThreeHalves},
+            {BpmScale::ThreeHalves, BpmScale::TwoThirds},
+            {BpmScale::ThreeFourths, BpmScale::FourThirds},
+            {BpmScale::FourThirds, BpmScale::ThreeFourths},
+            {BpmScale::FourFifths, BpmScale::FiveFourths},
+            {BpmScale::FiveFourths, BpmScale::FourFifths}};
+    for (int beat = 0; beat < Beats::kBeatsPerBar; ++beat) {
+        const auto pDownbeat = *pBeats->trySetDownbeat(audio::FramePos(1000 + beat * 22050));
+        for (const auto& [scale, inverse] : scales) {
+            const auto pScaled = *pDownbeat->tryScale(scale);
+            const auto pRestored = *pScaled->tryScale(inverse);
+            EXPECT_EQ(beatsInBar(*pDownbeat, 0, 5), beatsInBar(*pRestored, 0, 5))
+                    << beat << " " << static_cast<int>(scale);
+        }
+    }
 }
 
 TEST(BeatsTest, BarsVariableTempo) {

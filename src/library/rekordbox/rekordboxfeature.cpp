@@ -944,9 +944,13 @@ void readAnalyze(TrackPointer track,
 
             QVector<mixxx::audio::FramePos> beats;
             // Beats are numbered from 1 to 4 within their bar
-            const int downbeatOffset = beatGridTag->beats()->empty()
-                    ? 0
-                    : 1 - beatGridTag->beats()->front()->beat_number();
+            std::optional<double> downbeatOffset;
+            if (!beatGridTag->beats()->empty()) {
+                const int beatNumber = beatGridTag->beats()->front()->beat_number();
+                if (beatNumber >= 1 && beatNumber <= mixxx::Beats::kBeatsPerBar) {
+                    downbeatOffset = 1 - beatNumber;
+                }
+            }
 
             for (const auto& beat : *beatGridTag->beats()) {
                 int time = static_cast<int>(beat->time()) - timingOffset;

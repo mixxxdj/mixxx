@@ -9,17 +9,13 @@
 #include "rendergraph/vertexupdaters/rgbavertexupdater.h"
 #include "skin/legacy/skincontext.h"
 #include "track/track.h"
+#include "waveform/renderers/waveformbars.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "waveform/waveform.h"
 #include "waveform/waveformwidgetfactory.h"
 #include "widget/wskincolor.h"
 
 using namespace rendergraph;
-
-namespace {
-const QColor kDownbeatColor(255, 48, 48);
-constexpr float kOtherBeatsOpacity = 0.5f;
-} // namespace
 
 namespace allshader {
 
@@ -128,24 +124,25 @@ bool WaveformRenderBeat::preprocessInner() {
 
     RGBAVertexUpdater vertexUpdater{geometry().vertexDataAs<Geometry::RGBAColoredPoint2D>()};
 
-    const bool showBars = WaveformWidgetFactory::isCreated() &&
-            WaveformWidgetFactory::instance()->getShowBars();
+    auto it = trackBeats->iteratorFrom(startPosition);
+    const std::optional<int> firstBeatInBar =
+            waveformbars::beatInBar(*trackInfo, *trackBeats, it);
+    const bool showBars = firstBeatInBar.has_value();
+    int beatInBar = firstBeatInBar.value_or(0);
     const auto alphaF = static_cast<float>(m_color.alphaF());
     const QVector4D beatColor(static_cast<float>(m_color.redF()),
             static_cast<float>(m_color.greenF()),
             static_cast<float>(m_color.blueF()),
-            showBars ? alphaF * kOtherBeatsOpacity : alphaF);
-    const QVector4D downbeatColor(static_cast<float>(kDownbeatColor.redF()),
-            static_cast<float>(kDownbeatColor.greenF()),
-            static_cast<float>(kDownbeatColor.blueF()),
+            showBars ? alphaF * waveformbars::kOtherBeatsOpacity : alphaF);
+    const QVector4D downbeatColor(static_cast<float>(waveformbars::kDownbeatColor.redF()),
+            static_cast<float>(waveformbars::kDownbeatColor.greenF()),
+            static_cast<float>(waveformbars::kDownbeatColor.blueF()),
             alphaF);
 
     const float boxBreadth = splitStemTracks
             ? rendererBreadth / static_cast<float>(mixxx::kMaxSupportedStems)
             : rendererBreadth;
 
-    auto it = trackBeats->iteratorFrom(startPosition);
-    int beatInBar = trackBeats->beatInBar(it);
     for (; it != trackBeats->cend() && *it <= endPosition;
             ++it, beatInBar = (beatInBar + 1) % mixxx::Beats::kBeatsPerBar) {
         const bool isDownbeat = showBars && beatInBar == 0;

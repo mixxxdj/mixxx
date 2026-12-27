@@ -192,7 +192,7 @@ class WaveformWidgetFactory : public QObject,
     static constexpr double kStemOpacityDefault = 0.75;
     static constexpr double kStemOutlineOpacityDefault = 0.15;
 
-    static constexpr bool kShowBarsDefault = true;
+    static constexpr bool kShowBarsDefault = false;
     void setShowBars(bool value);
     bool getShowBars() const {
         return m_showBars;

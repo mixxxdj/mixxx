@@ -259,7 +259,7 @@ Select from different types of displays for the waveform, which differ primarily
       <widget class="QCheckBox" name="showBarsCheckBox">
        <property name="toolTip">
         <string>Show the first beat of each bar as a red line and dim the lines of the other beats.
-Bars start at the first beat of the track unless they have been imported from Rekordbox or set manually on the deck.</string>
+Bars start at the beat closest to the intro start unless they have been imported from Rekordbox or set manually on the deck. No bars are shown for tracks without any of these.</string>
        </property>
        <property name="text">
         <string>Show bars</string>

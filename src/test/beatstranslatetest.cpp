@@ -135,7 +135,7 @@ TEST_F(BeatsTranslateTest, SetDownbeat) {
     const double beatFrames = m_pTrack1->getSampleRate() / 2.0;
     const auto beatInBar = [&](int beat) {
         const auto pBeats = m_pTrack1->getBeats();
-        return pBeats->beatInBar(pBeats->cfirstmarker() + beat);
+        return pBeats->beatInBar(pBeats->cfirstmarker() + beat).value_or(-1);
     };
     const ConfigKey key(m_sGroup1, QStringLiteral("beats_set_downbeat"));
     const auto seek = [&](double beats) {
@@ -143,7 +143,7 @@ TEST_F(BeatsTranslateTest, SetDownbeat) {
                 mixxx::audio::FramePos(std::floor(beats * beatFrames)));
         ProcessBuffer();
     };
-    EXPECT_EQ(0, beatInBar(0));
+    EXPECT_EQ(-1, beatInBar(0));
 
     seek(5.8);
     // Changes in quick succession can only be undone together
@@ -156,10 +156,10 @@ TEST_F(BeatsTranslateTest, SetDownbeat) {
 
     ControlObject::set(ConfigKey(m_sGroup1, QStringLiteral("beats_undo_adjustment")), 1.0);
     ProcessBuffer();
-    EXPECT_EQ(0, beatInBar(0));
+    EXPECT_EQ(-1, beatInBar(0));
 
     // Rejected if the BPM is locked
     m_pTrack1->setBpmLocked(true);
     ControlObject::set(key, 1.0);
-    EXPECT_EQ(0, beatInBar(0));
+    EXPECT_EQ(-1, beatInBar(0));
 }

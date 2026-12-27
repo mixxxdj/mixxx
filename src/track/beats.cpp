@@ -21,6 +21,13 @@ struct BeatGridV1Data {
 
 constexpr double kEpsilon = 0.01;
 
+// Compensates rounding errors if the downbeat offset is scaled back and forth
+constexpr double kDownbeatOffsetEpsilon = 1e-6;
+
+// Avoids an overflow of the downbeat offset if the beats are scaled up over and
+// over again. This is a multiple of the bar length to keep the bars.
+constexpr double kMaxDownbeatOffset = 1024.0 * mixxx::Beats::kBeatsPerBar;
+
 } // namespace
 
 namespace mixxx {
@@ -164,7 +171,7 @@ mixxx::BeatsPointer Beats::fromConstTempo(
         mixxx::audio::FramePos lastMarkerPosition,
         mixxx::Bpm lastMarkerBpm,
         const QString& subVersion,
-        int downbeatOffset) {
+        std::optional<double> downbeatOffset) {
     VERIFY_OR_DEBUG_ASSERT(sampleRate.isValid() &&
             lastMarkerPosition.isValid() && lastMarkerBpm.isValid()) {
         return nullptr;
@@ -182,7 +189,7 @@ mixxx::BeatsPointer Beats::fromBeatPositions(
         mixxx::audio::SampleRate sampleRate,
         const QVector<audio::FramePos>& beatPositions,
         const QString& subVersion,
-        int downbeatOffset) {
+        std::optional<double> downbeatOffset) {
     VERIFY_OR_DEBUG_ASSERT(sampleRate.isValid() && beatPositions.size() >= 2) {
         return nullptr;
     }
@@ -299,11 +306,13 @@ mixxx::BeatsPointer Beats::fromBeatGridByteArray(
     track::io::BeatGrid grid;
     audio::FramePos position;
     Bpm bpm;
-    int downbeatOffset = 0;
+    std::optional<double> downbeatOffset;
     if (grid.ParseFromArray(byteArray.constData(), byteArray.size())) {
         position = audio::FramePos(grid.first_beat().frame_position());
         bpm = Bpm(grid.bpm().bpm());
-        downbeatOffset = grid.downbeat_offset();
+        if (grid.has_downbeat_offset()) {
+            downbeatOffset = grid.downbeat_offset();
+        }
     } else if (byteArray.size() == sizeof(BeatGridV1Data)) {
         // Legacy fallback for BeatGrid-1.0
         const auto* pBlob = reinterpret_cast<const BeatGridV1Data*>(byteArray.constData());
@@ -345,7 +354,12 @@ BeatsPointer Beats::fromBeatMapByteArray(
         return nullptr;
     }
 
-    return fromBeatPositions(sampleRate, beatPositions, subVersion, map.downbeat_offset());
+    std::optional<double> downbeatOffset;
+    if (map.has_downbeat_offset()) {
+        downbeatOffset = map.downbeat_offset();
+    }
+
+    return fromBeatPositions(sampleRate, beatPositions, subVersion, downbeatOffset);
 }
 
 QByteArray Beats::toByteArray() const {
@@ -364,8 +378,8 @@ QByteArray Beats::toBeatGridByteArray() const {
             static_cast<google::protobuf::int32>(
                     m_lastMarkerPosition.toLowerFrameBoundary().value()));
     grid.mutable_bpm()->set_bpm(m_lastMarkerBpm.value());
-    if (m_downbeatOffset != 0) {
-        grid.set_downbeat_offset(m_downbeatOffset);
+    if (hasDownbeat()) {
+        grid.set_downbeat_offset(downbeatIndex());
     }
 
     std::string output;
@@ -381,8 +395,8 @@ QByteArray Beats::toBeatMapByteArray() const {
         beat.set_frame_position(static_cast<google::protobuf::int32>(position.value()));
         map.add_beat()->CopyFrom(beat);
     }
-    if (m_downbeatOffset != 0) {
-        map.set_downbeat_offset(m_downbeatOffset);
+    if (hasDownbeat()) {
+        map.set_downbeat_offset(downbeatIndex());
     }
 
     std::string output;
@@ -720,12 +734,17 @@ std::optional<BeatsPointer> Beats::tryScale(BpmScale scale) const {
 
     Bpm lastMarkerBpm = m_lastMarkerBpm * scaleFactor;
 
+    std::optional<double> downbeatOffset;
+    if (m_downbeatOffset) {
+        downbeatOffset = std::fmod(*m_downbeatOffset * scaleFactor, kMaxDownbeatOffset);
+    }
+
     return BeatsPointer(new Beats(markers,
             m_lastMarkerPosition,
             lastMarkerBpm,
             m_sampleRate,
             m_subVersion,
-            static_cast<int>(m_downbeatOffset * scaleFactor)));
+            downbeatOffset));
 }
 
 std::optional<BeatsPointer> Beats::trySetBpm(mixxx::Bpm bpm) const {
@@ -744,7 +763,28 @@ std::optional<BeatsPointer> Beats::trySetDownbeat(audio::FramePos position) cons
             m_lastMarkerBpm,
             m_sampleRate,
             m_subVersion,
-            m_downbeatOffset + beatInBar(it)));
+            normalizeBeatInBar(it - cfirstmarker())));
+}
+
+int Beats::downbeatIndex() const {
+    DEBUG_ASSERT(m_downbeatOffset);
+    return static_cast<int>(std::floor(*m_downbeatOffset + kDownbeatOffsetEpsilon));
+}
+
+std::optional<int> Beats::beatInBar(
+        const ConstIterator& it, audio::FramePos fallbackDownbeat) const {
+    if (hasDownbeat()) {
+        return normalizeBeatInBar(
+                static_cast<std::int64_t>(it - cfirstmarker()) - downbeatIndex());
+    }
+    if (!fallbackDownbeat.isValid()) {
+        return std::nullopt;
+    }
+    const auto closestBeat = findClosestBeat(fallbackDownbeat);
+    if (!closestBeat.isValid()) {
+        return std::nullopt;
+    }
+    return normalizeBeatInBar(it - iteratorFrom(closestBeat));
 }
 
 bool Beats::isValid() const {
