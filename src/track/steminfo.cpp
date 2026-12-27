@@ -78,23 +78,26 @@ StemInfo StemInfo::newDefault() {
                 kStemDefaultLabel[stemIdx],
                 kStemDefaultColor[stemIdx]);
     }
+
+    // clang-format off
     stemInfo.setMasteringDSP({{
-                                      false,
-                                      10,
-                                      0,
-                                      1,
-                                      0.0001,
-                                      0,
-                                      0,
-                                      20,
-                                      100,
+                               false,  // compressor enabled
+                               10,     // compressor ratio
+                               0,      // compressor output gain
+                               1,      // compressor release
+                               0.0001, // compressor attack
+                               0,      // compressor input gain
+                               0,      // compressor threshold
+                               20,     // compressor hp cutoff
+                               100,    // compressor dry/wet
                               },
-            {
-                    false,
-                    1,
-                    0,
-                    0,
-            }});
+                              {
+                               false,  // limiter enabled
+                               1,      // limiter release
+                               0,      // limiter threshold
+                               0,      // limiter ceiling
+                              }});
+    // clang-format on
 
     DEBUG_ASSERT(stemInfo.isValid());
 
