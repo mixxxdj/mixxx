@@ -688,7 +688,8 @@ var DDJ1000Jog = (function() {
         return pts;
     };
 
-    // engine.getWaveformSummary columns ([all, low, mid, high], 0..255) as 600
+    // The player's waveformSummary (an ArrayBuffer with 4 bytes per entry: all,
+    // low, mid, high; left and right channel alternating) as 600
     // waveform columns. Height follows the overall amplitude, normalized to
     // the track peak; colour mixes the bands (low red, mid green, high blue),
     // each normalized to its own peak and saturated.
@@ -708,32 +709,38 @@ var DDJ1000Jog = (function() {
     }
 
     function wavePointsFromSummary(summary) {
-        var n = summary.length;
+        const bytes = new Uint8Array(summary);
+        const n = Math.floor(bytes.length / 4);
         if (!n) {
             return null;
         }
+        // Each column takes the peaks of the entries it covers.
+        const cols = [];
         var peak = [1, 1, 1, 1];
-        for (var j = 0; j < n; j++) {
-            for (var k = 0; k < 4; k++) {
-                var a = summary[j] ? (summary[j][k] & 0xff) : 0;
-                if (a > peak[k]) {
-                    peak[k] = a;
+        for (let c = 0; c < WAVE_POINTS; c++) {
+            const start = Math.floor(c * n / WAVE_POINTS);
+            const end = Math.max(start + 1, Math.floor((c + 1) * n / WAVE_POINTS));
+            const col = [0, 0, 0, 0];
+            for (let j = start; j < end; j++) {
+                for (let k = 0; k < 4; k++) {
+                    col[k] = Math.max(col[k], bytes[j * 4 + k]);
                 }
             }
+            for (let m = 0; m < 4; m++) {
+                peak[m] = Math.max(peak[m], col[m]);
+            }
+            cols.push(col);
         }
         var scale = WAVE_MAX_H / peak[0];
-        var pts = [];
-        for (var i = 0; i < WAVE_POINTS; i++) {
-            var col = summary[Math.floor(i * n / WAVE_POINTS)] || [0, 0, 0, 0];
-            var all = col[0] & 0xff;
-            var r = (col[1] & 0xff) / peak[1];
-            var g = (col[2] & 0xff) / peak[2];
-            var b = (col[3] & 0xff) / peak[3];
-            pts.push(wavePoint(all * scale, all * scale * WAVE_INNER_FRAC,
+        return cols.map(function(col) {
+            const height = col[0] * scale;
+            const r = col[1] / peak[1];
+            const g = col[2] / peak[2];
+            const b = col[3] / peak[3];
+            return wavePoint(height, height * WAVE_INNER_FRAC,
                 hueColour(r, g, b, WAVE_OUTER_BRIGHT),
-                hueColour(r, g, b, WAVE_INNER_BRIGHT)));
-        }
-        return pts;
+                hueColour(r, g, b, WAVE_INNER_BRIGHT));
+        });
     }
 
     function toBytes(x) {

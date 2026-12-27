@@ -29,7 +29,7 @@ PioneerDDJ1000HID.config = {
     ringSettleMs: 150,      // the outer ring draws the platter until this long after it stops
     ringSnapMs: 150,        // like snapMs, while the outer ring draws the platter
     renderDelayMs: 120,     // wait after a load before sending the track data
-    waveRetryMs: 500,       // re-check for the analysed waveform
+    artRetryMs: 500,        // re-check for the cover art
     artTries: 20,           // cover art checks before giving up
 };
 
@@ -313,7 +313,8 @@ PioneerDDJ1000HID.statusTimer = 0;
 
 PioneerDDJ1000HID.newState = function() {
     return {loaded: false, playing: false, durationMs: 0, grid: null, loadTimer: 0,
-        artTries: 0, gotRealWave: false, position: null, clock: null, cueTimer: 0};
+        artTimer: 0, artTries: 0, blankWave: false, player: null, position: null, clock: null, cueTimer: 0
+    };
 };
 
 PioneerDDJ1000HID.init = function() {
@@ -339,6 +340,7 @@ PioneerDDJ1000HID.init = function() {
                 PioneerDDJ1000HID.connect(group, `hotcue_${n}_${key}`, () => PioneerDDJ1000HID.cuesChanged(deck));
             });
         }
+        PioneerDDJ1000HID.connectWave(deck);
         if (engine.getValue(group, "track_loaded") > 0.5) {
             PioneerDDJ1000HID.onLoad(deck, 1);
         }
@@ -356,6 +358,9 @@ PioneerDDJ1000HID.shutdown = function() {
         const st = PioneerDDJ1000HID.state[deck];
         if (st && st.loadTimer) {
             engine.stopTimer(st.loadTimer);
+        }
+        if (st && st.artTimer) {
+            engine.stopTimer(st.artTimer);
         }
         if (st && st.cueTimer) {
             engine.stopTimer(st.cueTimer);
@@ -385,14 +390,17 @@ PioneerDDJ1000HID.onLoad = function(deck, loaded) {
         engine.stopTimer(st.loadTimer);
         st.loadTimer = 0;
     }
+    if (st.artTimer) {
+        engine.stopTimer(st.artTimer);
+        st.artTimer = 0;
+    }
     if (!st.loaded) {
         return;
     }
     st.artTries = 0;
-    st.gotRealWave = false;
     st.gridSent = false;
     st.durationMs = 0;
-    st.placeholderSent = false;
+    st.blankWave = false;
     st.artSent = false;
     st.artCleared = false;
     st.cuesSent = false;
@@ -494,47 +502,63 @@ PioneerDDJ1000HID.renderContext = function(deck) {
         st.cuesSent = true;
     }
 
-    // getCoverArt returns nothing until the cover is loaded.
-    if (!st.artSent && st.artTries < PioneerDDJ1000HID.config.artTries
-            && typeof engine.getCoverArt === "function") {
-        st.artTries++;
-        const art = engine.getCoverArt(group, 80, DDJ1000Jog.ART_MAX);
-        if (art && art.length > 0) {
-            PioneerDDJ1000HID.sendBurst(DDJ1000Jog.artPackets(deck, art));
-            st.artSent = true;
-        } else if (!st.artCleared) {
-            // The unit keeps the previous artwork until it is cleared.
-            PioneerDDJ1000HID.sendBurst(DDJ1000Jog.artPackets(deck, []));
-            st.artCleared = true;
-        }
-    }
+    PioneerDDJ1000HID.sendArt(deck);
+    PioneerDDJ1000HID.sendWave(deck, st.player ? st.player.waveformSummary : null);
+};
 
-    // getWaveformSummary returns nothing until the track is analysed.
-    let realPoints = null;
-    if (typeof engine.getWaveformSummary === "function") {
-        const summary = engine.getWaveformSummary(group, DDJ1000Jog.WAVE_POINTS);
-        if (summary && summary.length > 0) {
-            realPoints = DDJ1000Jog.wavePointsFromSummary(summary);
-        }
-    }
-    if (realPoints) {
-        PioneerDDJ1000HID.sendBurst(DDJ1000Jog.wavePackets(deck, realPoints, false, true));
-        st.gotRealWave = true;
+// getCoverArt returns nothing until the cover is loaded, so try a few times.
+PioneerDDJ1000HID.sendArt = function(deck) {
+    const cfg = PioneerDDJ1000HID.config;
+    const st = PioneerDDJ1000HID.state[deck];
+    if (st.artSent || st.artTimer || st.artTries >= cfg.artTries || typeof engine.getCoverArt !== "function") {
         return;
     }
-    if (!st.placeholderSent) {
-        PioneerDDJ1000HID.sendBurst(DDJ1000Jog.wavePackets(
-            deck, DDJ1000Jog.emptyWavePoints(), false, true));
-        st.placeholderSent = true;
+    st.artTries++;
+    const art = engine.getCoverArt(PioneerDDJ1000HID.group(deck), 80, DDJ1000Jog.ART_MAX);
+    if (art && art.length > 0) {
+        PioneerDDJ1000HID.sendBurst(DDJ1000Jog.artPackets(deck, art));
+        st.artSent = true;
+        return;
     }
-    if (!st.loadTimer) {
-        st.loadTimer = engine.beginTimer(PioneerDDJ1000HID.config.waveRetryMs, () => {
-            st.loadTimer = 0;
-            if (st.loaded && !st.gotRealWave) {
-                PioneerDDJ1000HID.renderContext(deck);
-            }
-        }, true);
+    if (!st.artCleared) {
+        // The unit keeps the previous artwork until it is cleared.
+        PioneerDDJ1000HID.sendBurst(DDJ1000Jog.artPackets(deck, []));
+        st.artCleared = true;
     }
+    st.artTimer = engine.beginTimer(cfg.artRetryMs, () => {
+        st.artTimer = 0;
+        PioneerDDJ1000HID.sendArt(deck);
+    }, true);
+};
+
+// Mixxx reports the waveform when a track is loaded, analysed or cleared.
+// Without that signal (older Mixxx) the waveform stays blank.
+PioneerDDJ1000HID.connectWave = function(deck) {
+    const player = engine.getPlayer(PioneerDDJ1000HID.group(deck));
+    if (!player || !player.waveformSummaryChanged) {
+        return;
+    }
+    const st = PioneerDDJ1000HID.state[deck];
+    // Also keeps the player, and with it the connection, alive.
+    st.player = player;
+    player.waveformSummaryChanged.connect((summary) => {
+        // While loadTimer runs, renderContext is about to send the waveform.
+        if (st.loaded && !st.loadTimer) {
+            PioneerDDJ1000HID.sendWave(deck, summary);
+        }
+    });
+};
+
+// Sends the waveform, or once a blank one while there is none.
+PioneerDDJ1000HID.sendWave = function(deck, summary) {
+    const st = PioneerDDJ1000HID.state[deck];
+    const points = summary ? DDJ1000Jog.wavePointsFromSummary(summary) : null;
+    if (!points && st.blankWave) {
+        return;
+    }
+    st.blankWave = !points;
+    PioneerDDJ1000HID.sendBurst(DDJ1000Jog.wavePackets(
+        deck, points || DDJ1000Jog.emptyWavePoints(), false, true));
 };
 
 // ---------------------------------------------------------------------------
