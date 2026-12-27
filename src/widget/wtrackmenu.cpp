@@ -3239,11 +3239,13 @@ void WTrackMenu::slotRelinkMissing() {
         }
     }
 
-    QMessageBox done(QMessageBox::Information,
-            tr("Relink Missing Tracks"),
-            tr("Relinked %1 track(s).").arg(relinked));
-    done.setStyleSheet(style);
-    done.exec();
+    if (relinked > 0) {
+        QMessageBox done(QMessageBox::Information,
+                tr("Relink Missing Tracks"),
+                tr("Relinked %1 track(s).").arg(relinked));
+        done.setStyleSheet(style);
+        done.exec();
+    }
 
     m_pTrackModel->select();
     emit restoreCurrentViewStateOrIndex();

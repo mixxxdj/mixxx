@@ -126,7 +126,8 @@ DlgRelinkPreview::DlgRelinkPreview(const QString& intro,
     }
 
     connect(m_pTable, &QTableWidget::itemChanged, this, [this]() { updateButton(); });
-    updateButton();
+    // Start with every file that is safe to relink ticked
+    selectAll(true);
 }
 
 void DlgRelinkPreview::setPath(int row, const QString& path, const QString& status) {

@@ -399,6 +399,16 @@ void Library::bindSidebarWidget(WLibrarySidebar* pSidebarWidget) {
     for (const auto& feature : std::as_const(m_features)) {
         feature->bindSidebarWidget(pSidebarWidget);
     }
+
+    // Show Missing Tracks and Hidden Tracks right from the start. Expand again
+    // once the skin is loaded, and after a model reset has collapsed the tree.
+    const auto expandTracks = [this, pSidebarWidget]() {
+        pSidebarWidget->expand(
+                m_pSidebarModel->getFeatureRootIndex(m_pMixxxLibraryFeature.get()));
+    };
+    expandTracks();
+    connect(this, &Library::skinLoaded, pSidebarWidget, expandTracks);
+    connect(m_pSidebarModel, &QAbstractItemModel::modelReset, pSidebarWidget, expandTracks);
 }
 
 void Library::bindLibraryWidget(
@@ -614,6 +624,7 @@ void Library::slotCreateCrate() {
 void Library::onSkinLoadFinished() {
     // Enable the default selection when a new skin is loaded.
     m_pSidebarModel->activateDefaultSelection();
+    emit skinLoaded();
 }
 
 bool Library::requestAddDir(const QString& dir) {

@@ -141,6 +141,7 @@ class Library: public QObject {
     void slotRestoreCurrentViewState() const;
 
   signals:
+    void skinLoaded();
     void showTrackModel(QAbstractItemModel* model, bool restoreState = true);
     void switchToView(const QString& view);
     void loadTrack(TrackPointer pTrack);
