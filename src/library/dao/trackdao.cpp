@@ -683,11 +683,11 @@ void bindTrackLibraryValues(
     pTrackLibraryQuery->bindValue(":beats", beatsBlob);
 
 #ifdef __STEM__
-    QByteArray steamInfoBlob;
+    QByteArray stemInfoBlob;
     if (trackMetadata.getStemInfo().isValid()) {
-        steamInfoBlob = trackMetadata.getStemInfo().toByteArray();
+        stemInfoBlob = trackMetadata.getStemInfo().toByteArray();
     }
-    pTrackLibraryQuery->bindValue(":stems", steamInfoBlob);
+    pTrackLibraryQuery->bindValue(":stems", stemInfoBlob);
 #endif
 
     const Keys keys = track.getKeys();
