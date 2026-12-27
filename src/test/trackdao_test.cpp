@@ -156,3 +156,27 @@ TEST_F(TrackDAOTest, deletingHistoryPlaylistsUpdatesPlayCounter) {
     ASSERT_TRUE(query.next());
     EXPECT_EQ(0, query.value(0).toInt());
 }
+
+TEST_F(TrackDAOTest, deletingHistoryPlaylistsUpdatesPlayCounterOfCachedTrack) {
+    const TrackPointer pTrack = getOrAddTrackByLocation(
+            getTestDir().filePath(QStringLiteral("id3-test-data/cover-test-png.mp3")));
+    ASSERT_TRUE(pTrack);
+    const TrackId trackId = pTrack->getId();
+    ASSERT_TRUE(trackId.isValid());
+
+    PlaylistDAO& playlistDao = internalCollection()->getPlaylistDAO();
+    const int historyId = playlistDao.createPlaylist(
+            QStringLiteral("history"), PlaylistDAO::PLHT_SET_LOG);
+    ASSERT_NE(kInvalidPlaylistId, historyId);
+    ASSERT_TRUE(playlistDao.appendTrackToPlaylist(trackId, historyId));
+
+    QSqlQuery query(dbConnection());
+    ASSERT_TRUE(query.prepare("UPDATE library SET timesplayed=1 WHERE id=:id"));
+    query.bindValue(":id", trackId.toVariant());
+    ASSERT_TRUE(query.exec());
+    pTrack->setPlayCounter(PlayCounter(1));
+
+    ASSERT_TRUE(playlistDao.deletePlaylists(QStringList{QString::number(historyId)}));
+
+    EXPECT_EQ(0, pTrack->getTimesPlayed());
+}

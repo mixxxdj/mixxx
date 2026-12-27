@@ -76,6 +76,33 @@ QString locationPathPrefixFromRootDir(const QDir& rootDir) {
     return mixxx::FileInfo(rootDir).location() + '/';
 }
 
+void updatePlayCounterOfCachedTracks(
+        const QSqlDatabase& database,
+        const QSet<TrackId>& trackIds) {
+    QSqlQuery query(database);
+    query.prepare(QStringLiteral(
+            "SELECT timesplayed, last_played_at FROM library WHERE id=:id"));
+    for (const auto& trackId : trackIds) {
+        const TrackPointer pTrack = GlobalTrackCacheLocker().lookupTrackById(trackId);
+        if (!pTrack) {
+            continue;
+        }
+        query.bindValue(":id", trackId.toVariant());
+        if (!query.exec()) {
+            LOG_FAILED_QUERY(query);
+            continue;
+        }
+        if (!query.next()) {
+            continue;
+        }
+        PlayCounter playCounter = pTrack->getPlayCounter();
+        playCounter.setTimesPlayed(query.value(0).toInt());
+        playCounter.setLastPlayedAt(
+                mixxx::sqlite::readGeneratedTimestamp(query.value(1)));
+        pTrack->setPlayCounter(playCounter);
+    }
+}
+
 } // anonymous namespace
 
 TrackDAO::TrackDAO(CueDAO& cueDao,
@@ -102,6 +129,7 @@ TrackDAO::TrackDAO(CueDAO& cueDao,
                 VERIFY_OR_DEBUG_ASSERT(updatePlayCounterFromPlayedHistory(playedTrackIds)) {
                     return;
                 }
+                updatePlayCounterOfCachedTracks(m_database, playedTrackIds);
             });
 }
 
