@@ -1033,6 +1033,8 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_waveformSummary) 
             "});"));
     EXPECT_TRUE(evaluate("player.waveformSummary instanceof ArrayBuffer").toBool());
     EXPECT_EQ(0, evaluateInt("player.waveformSummary.byteLength"));
+    // The empty buffer must be usable, too
+    EXPECT_QSTRING_EQ("0", evaluate("new Uint8Array(player.waveformSummary).length").toString());
 
     // Loading an analyzed track
     loadTrackSync("id3-test-data/all.mp3");
@@ -1049,6 +1051,7 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_waveformSummary) 
     processEvents();
     EXPECT_EQ(2, evaluateInt("count"));
     EXPECT_EQ(0, evaluateInt("last.byteLength"));
+    EXPECT_QSTRING_EQ("0", evaluate("new Uint8Array(last).length").toString());
 
     // The analysis starts: an incomplete waveform is not exposed
     const WaveformPointer pInProgress = makeWaveform(100);

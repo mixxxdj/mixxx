@@ -156,12 +156,15 @@ void JavascriptPlayerProxy::slotWaveformSummaryUpdated() {
 }
 
 QByteArray JavascriptPlayerProxy::getWaveformSummary() const {
+    // Not a null QByteArray: Qt converts that to a detached ArrayBuffer, and
+    // creating a typed array from it throws a TypeError.
+    const QByteArray empty("");
     if (m_pCurrentTrack == nullptr) {
-        return QByteArray();
+        return empty;
     }
     const ConstWaveformPointer pWaveform = m_pCurrentTrack->getWaveformSummary();
     if (!pWaveform || !isComplete(*pWaveform)) {
-        return QByteArray();
+        return empty;
     }
     const int dataSize = pWaveform->getDataSize();
     QByteArray result;
