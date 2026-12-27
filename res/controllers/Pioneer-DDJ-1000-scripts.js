@@ -600,14 +600,24 @@ PioneerDDJ1000.routingGroups = () =>
 // Lifecycle
 // ---------------------------------------------------------------------------
 
+// The unit shows only the ranges in config.tempoRanges, so Mixxx's default
+// of 8 % reads as 10. Returns the range the jog screen shows for a Mixxx range.
+// Above 16 % it shows WIDE; those are kept, as 100 % would be far more.
+PioneerDDJ1000.shownTempoRange = function(range) {
+    const shown = PioneerDDJ1000.config.tempoRanges.find((candidate) => range <= candidate + 0.001);
+    return shown === undefined || shown >= 1 ? range : shown;
+};
+
 PioneerDDJ1000.init = function() {
     const tempoRange = PioneerDDJ1000.setting("tempoRange", "preferences");
 
     PioneerDDJ1000.decks.forEach((deck) => {
         const group = PioneerDDJ1000.group(deck);
         PioneerDDJ1000.deck[deck] = PioneerDDJ1000.newDeckState();
-        if (tempoRange !== "preferences") {
-            PioneerDDJ1000.override(group, "rateRange", Number(tempoRange) / 100);
+        const range = tempoRange === "preferences" ?
+            PioneerDDJ1000.shownTempoRange(engine.getValue(group, "rateRange")) : Number(tempoRange) / 100;
+        if (Math.abs(engine.getValue(group, "rateRange") - range) > 0.001) {
+            PioneerDDJ1000.override(group, "rateRange", range);
         }
         PioneerDDJ1000.connectDeck(deck);
     });

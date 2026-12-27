@@ -18,7 +18,7 @@
                 </description>
             </option>
             <option variable="tempoRange" type="enum" label="Tempo range when the mapping starts">
-                <value label="Keep Mixxx preference" default="true">preferences</value>
+                <value label="Mixxx preference (4 % becomes 6, 8 % becomes 10)" default="true">preferences</value>
                 <value label="±6 %">6</value>
                 <value label="±10 %">10</value>
                 <value label="±16 %">16</value>
