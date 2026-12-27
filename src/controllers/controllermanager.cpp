@@ -4,7 +4,6 @@
 #include <QSet>
 #include <QThread>
 
-#include "control/controlobject.h"
 #include "controllers/controller.h"
 #include "controllers/controllerlearningeventfilter.h"
 #include "controllers/controllermappinginfoenumerator.h"
@@ -110,14 +109,6 @@ ControllerManager::ControllerManager(UserSettingsPointer pConfig)
     if (!QDir(userMappings).exists()) {
         qDebug() << "Creating user controller mappings directory:" << userMappings;
         QDir().mkpath(userMappings);
-    }
-
-    m_pMasterDeck = std::make_unique<ControlObject>(
-            ConfigKey(QStringLiteral("[ControllerShared]"), QStringLiteral("master_deck")));
-    for (int deck = 1; deck <= 4; ++deck) {
-        m_jogTouch.push_back(std::make_unique<ControlObject>(
-                ConfigKey(QStringLiteral("[ControllerShared]"),
-                        QStringLiteral("jog_touch_%1").arg(deck))));
     }
 
     m_pollTimer.setInterval(kPollInterval.toIntegerMillis());
