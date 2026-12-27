@@ -11,6 +11,9 @@ var PioneerDDJ1000HID = {};
 PioneerDDJ1000HID.config = {
     // Status stream period (rekordbox: ~120 Hz).
     tickMs: 8,
+    // Time from sending a status report until the jog screen shows it. An
+    // estimate: raise it if the platter lags the sound, lower it if it leads.
+    displayLatencyMs: 10,
     // Keeps the SLIP screen red through the MIDI mapping's slip-return gap.
     slipHoldMs: 150,
     // The jog ring blinks in the last seconds of a playing track, faster
@@ -248,12 +251,12 @@ PioneerDDJ1000HID.hotCuePackets = function(deck) {
     return DDJ1000Jog.hotCuePackets(deck, PioneerDDJ1000HID.state[deck].durationMs, cues);
 };
 
-// The engine position, else playposition (15 Hz) advanced at the playing speed.
+// The position when the screen shows it, else playposition (15 Hz) advanced at the playing speed.
 PioneerDDJ1000HID.estimateElapsedMs = function(deck, group, durationMs) {
-    if (typeof engine.getEnginePlayPosition === "function") {
-        const enginePos = engine.getEnginePlayPosition(group);
-        if (enginePos >= 0) {
-            return Math.min(enginePos, 1) * durationMs;
+    if (typeof engine.getPlayPositionAt === "function") {
+        const pos = engine.getPlayPositionAt(group, PioneerDDJ1000HID.config.displayLatencyMs);
+        if (pos >= 0) {
+            return Math.min(pos, 1) * durationMs;
         }
     }
     const sample = PioneerDDJ1000HID.state[deck].position;
