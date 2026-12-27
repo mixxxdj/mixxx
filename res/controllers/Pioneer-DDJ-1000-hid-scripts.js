@@ -23,9 +23,11 @@ PioneerDDJ1000HID.config = {
     endWarningFastMs: 200,
     burstChunk: 3,          // queued packets sent per tick
     idleDeckEvery: 125,     // keepalive period of an empty deck, in ticks
-    slewGain: 0.15,         // share of the position error corrected per tick
-    snapMs: 150,            // larger errors jump at once
-    maxLagMs: 12,           // most the shown position may differ from the engine
+    slewGain: 0.05,         // share of the error corrected per engine position
+    snapMs: 30,             // larger errors jump at once (scaled up with the speed)
+    staleMs: 150,           // longest to run on without a new engine position
+    ringSettleMs: 150,      // the outer ring draws the platter until this long after it stops
+    ringSnapMs: 150,        // like snapMs, while the outer ring draws the platter
     renderDelayMs: 120,     // wait after a load before sending the track data
     waveRetryMs: 500,       // re-check for the analysed waveform
     artTries: 20,           // cover art checks before giving up
@@ -96,7 +98,7 @@ PioneerDDJ1000HID.tick = function() {
             // The playhead is white only while playing.
             paused: !st.playing,
             touched: engine.getValue("[ControllerShared]", `jog_touch_${deck}`) > 0 ||
-                PioneerDDJ1000HID.scratching(group),
+                (PioneerDDJ1000HID.scratching(group) && !PioneerDDJ1000HID.ringTurning(deck)),
             slip: PioneerDDJ1000HID.slipping(deck, group),
             onAir: PioneerDDJ1000HID.onAir(group),
             ringLit: PioneerDDJ1000HID.ringLit(deck, st.playing, durationMs - elapsedMs),
@@ -204,29 +206,56 @@ PioneerDDJ1000HID.scratching = function(group) {
     return engine.getValue(group, "scratch2_enable") > 0;
 };
 
+// The outer ring is moving the paused deck; the MIDI mapping does that with
+// "scratch2" too.
+PioneerDDJ1000HID.ringTurning = function(deck) {
+    return engine.getValue("[ControllerShared]", `jog_touch_${deck}`) < 0;
+};
+
 // The shown position runs on its own clock at the playing speed and is
 // steered towards the engine position, so the platter spins without judder.
+// A position that only changes once per audio buffer is out of date between
+// changes, so it is compared only when it is new.
 PioneerDDJ1000HID.smoothElapsedMs = function(deck, group, target, durationMs) {
     const cfg = PioneerDDJ1000HID.config;
     const st = PioneerDDJ1000HID.state[deck];
     const now = Date.now();
-    const moving = engine.getValue(group, "play") > 0 && !PioneerDDJ1000HID.scratching(group);
+    const playing = engine.getValue(group, "play") > 0;
+    const bend = engine.getValue(group, "wheel"); // set by the outer ring
+    const scratching = PioneerDDJ1000HID.scratching(group);
+    const ring = !playing && PioneerDDJ1000HID.ringTurning(deck);
+    const moving = playing && !scratching;
     const clock = st.clock;
+    const fresh = !clock || target !== clock.target;
+    const freshAt = fresh ? now : clock.freshAt;
+    const speed = ring ? engine.getValue(group, "scratch2") :
+        ((playing ? engine.getValue(group, "rate_ratio") || 1 : 0) + bend) *
+        (engine.getValue(group, "reverse") ? -1 : 1);
+    let ringAt = clock ? clock.ringAt : 0;
+    if (ring && speed !== 0) {
+        ringAt = now;
+    }
     let ms = target;
-    if (moving && clock) {
-        const speed = (engine.getValue(group, "rate_ratio") || 1) *
-            (engine.getValue(group, "reverse") ? -1 : 1);
-        const step = (now - clock.at) * speed;
-        const predicted = clock.ms + step;
+    if (clock && !playing && (ring || !scratching) && now - ringAt < cfg.ringSettleMs) {
+        // A paused deck turned by the ring: draw the ring's own movement. The
+        // engine follows it only once per audio buffer, too coarse to draw.
+        const predicted = clock.ms + (now - clock.at) * (clock.speed + speed) / 2;
         const err = target - predicted;
-        if (Math.abs(err) <= cfg.snapMs) {
-            const limit = Math.abs(step) * 0.5;
-            ms = predicted + Math.max(-limit, Math.min(limit, err * cfg.slewGain));
-            ms = Math.max(target - cfg.maxLagMs, Math.min(target + cfg.maxLagMs, ms));
+        if (Math.abs(err) <= cfg.ringSnapMs * Math.max(1, Math.abs(speed), Math.abs(clock.speed))) {
+            // Once the ring rests, glide the last bit to the engine position.
+            ms = predicted + (speed === 0 ? err * Math.min(1, (now - ringAt) / cfg.ringSettleMs) * 0.3 : 0);
+        }
+    } else if (moving && clock) {
+        const predicted = clock.ms + (now - clock.at) * speed;
+        const err = target - predicted;
+        if (!fresh && now - freshAt <= cfg.staleMs) {
+            ms = predicted;
+        } else if (fresh && Math.abs(err) <= cfg.snapMs * Math.max(1, Math.abs(speed))) {
+            ms = predicted + err * cfg.slewGain;
         }
     }
     ms = Math.min(Math.max(ms, 0), durationMs);
-    st.clock = {ms: ms, at: now};
+    st.clock = {ms: ms, at: now, target: target, freshAt: freshAt, speed: speed, ringAt: ringAt};
     return ms;
 };
 

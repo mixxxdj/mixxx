@@ -53,8 +53,13 @@ PioneerDDJ1000.config = {
     // VINYL is switched on for every deck this long after the lights are up;
     // the unit's own VINYL reports are ignored until then.
     vinylSettleMs: 1500,
-    // Pitch bend: Mixxx "jog" units per full turn of the outer ring.
-    bendPerRevolution: 200,
+    // Outer ring on a playing deck: seconds the track shifts per full turn
+    // (rekordbox: ~0.05). A paused deck follows the ring 1:1.
+    bendSecondsPerRevolution: 0.05,
+    // The ring speed is averaged over this long.
+    bendWindowMs: 30,
+    // The ring lets go of a paused deck this long after its last movement.
+    ringReleaseMs: 100,
     // A released platter keeps driving the record while it turns faster than
     // this fraction of playing speed.
     freeSpinMinSpeed: 0.2,
@@ -402,6 +407,10 @@ PioneerDDJ1000.newDeckState = function() {
         cuePinned: false,
         cueJogAt: 0,
         spinTicks: [],
+        bendTicks: [], // ring movement in the last bendWindowMs
+        bendAt: 0,
+        bending: false,
+        ringScrub: false, // the ring is moving the paused deck
         mode: PioneerDDJ1000.mode.hotCue,
         page: [1, 1, 1, 1, 1, 1, 1, 1],
         jumpPage: 2, // BEAT JUMP page, 1-3; starts on 1 2 4 8
@@ -676,6 +685,7 @@ PioneerDDJ1000.shutdown = function() {
         const state = PioneerDDJ1000.deck[deck];
         // No state if shutdown runs without init.
         if (state) {
+            PioneerDDJ1000.stopBend(deck);
             [state.loadTimer, state.reverseTimer, state.slipReturnTimer].filter((id) => id).forEach((id) => engine.stopTimer(id));
         }
         PioneerDDJ1000.setJogHeld(deck, false);
@@ -903,6 +913,7 @@ PioneerDDJ1000.tick = function() {
     }
     PioneerDDJ1000.decks.forEach((deck) => {
         PioneerDDJ1000.watchFreeSpin(deck, now);
+        PioneerDDJ1000.updateBend(deck, now);
         PioneerDDJ1000.watchCuePin(deck, now);
         PioneerDDJ1000.updateSearch(deck, now);
         PioneerDDJ1000.updateClock(deck);
@@ -1094,7 +1105,7 @@ PioneerDDJ1000.platterAngle = function(seconds) {
 PioneerDDJ1000.estimateElapsed = function(deck, group, duration) {
     const sample = PioneerDDJ1000.deck[deck].position;
     const reported = PioneerDDJ1000.clamp(engine.getValue(group, "playposition"), 0, 1) * duration;
-    if (!sample || !engine.getValue(group, "play") || engine.isScratching(deck) || duration <= 0) {
+    if (!sample || !engine.getValue(group, "play") || PioneerDDJ1000.isScratching(deck) || duration <= 0) {
         return reported;
     }
     const speed = (engine.getValue(group, "rate_ratio") || 1) * (engine.getValue(group, "reverse") ? -1 : 1);
@@ -1175,7 +1186,7 @@ PioneerDDJ1000.play = function(_channel, _control, value, _status, group) {
     PioneerDDJ1000.deck[deck].cuePinned = false;
     PioneerDDJ1000.deck[deck].cueJogAt = 0;
     // A scratch still running on an untouched platter would override PLAY.
-    if (engine.isScratching(deck) && !PioneerDDJ1000.deck[deck].touched
+    if (PioneerDDJ1000.isScratching(deck) && !PioneerDDJ1000.deck[deck].touched
             && !engine.isBrakeActive(deck) && !engine.isSpinbackActive(deck)) {
         PioneerDDJ1000.endScratch(deck);
     }
@@ -1183,7 +1194,7 @@ PioneerDDJ1000.play = function(_channel, _control, value, _status, group) {
         engine.brake(deck, false);
         PioneerDDJ1000.slipReturn(deck);
     } else if (engine.getValue(group, "play")) {
-        if (cfg.pauseBrake && !engine.isScratching(deck)) {
+        if (cfg.pauseBrake && !PioneerDDJ1000.isScratching(deck)) {
             engine.brake(deck, true, cfg.pauseBrakeFactor);
         } else {
             engine.setValue(group, "play", 0);
@@ -1220,12 +1231,12 @@ PioneerDDJ1000.watchCuePin = function(deck, now) {
         return;
     }
     const group = PioneerDDJ1000.group(deck);
-    if (engine.getValue(group, "play") && !engine.isScratching(deck)) {
+    if (engine.getValue(group, "play") && !PioneerDDJ1000.isScratching(deck)) {
         state.cuePinned = false;
         state.cueJogAt = 0;
         return;
     }
-    if (state.touched || engine.isScratching(deck) || now - state.cueJogAt < PioneerDDJ1000.config.cueSnapMs) {
+    if (state.touched || PioneerDDJ1000.isScratching(deck) || now - state.cueJogAt < PioneerDDJ1000.config.cueSnapMs) {
         return;
     }
     state.cueJogAt = 0;
@@ -1934,6 +1945,7 @@ PioneerDDJ1000.jogTouch = function(_channel, _control, value, _status, group) {
     state.touched = value > 0;
     state.settling = false;
     if (value) {
+        PioneerDDJ1000.stopBend(deck);
         state.freeSpin = false;
         state.handedBack = false;
         state.spinTicks = [];
@@ -1943,7 +1955,7 @@ PioneerDDJ1000.jogTouch = function(_channel, _control, value, _status, group) {
         }
     } else {
         PioneerDDJ1000.setJogHeld(deck, false);
-        if (engine.isScratching(deck)) {
+        if (PioneerDDJ1000.isScratching(deck)) {
             // Let go spinning, the record follows the platter until it slows.
             state.freeSpin = true;
         }
@@ -1957,10 +1969,10 @@ PioneerDDJ1000.jogScratch = function(_channel, _control, value, _status, group) 
     PioneerDDJ1000.cueJogMoved(deck, group);
     if (state.loopAdjust) {
         PioneerDDJ1000.moveLoopPoint(deck, ticks);
-    } else if (engine.isScratching(deck) && (state.touched || state.freeSpin)) {
+    } else if (PioneerDDJ1000.isScratching(deck) && (state.touched || state.freeSpin)) {
         PioneerDDJ1000.recordSpin(state, ticks, Date.now());
         engine.scratchTick(deck, ticks);
-    } else if (engine.isScratching(deck)) {
+    } else if (PioneerDDJ1000.isScratching(deck)) {
         // Coasting while Mixxx ramps back to playback.
         state.settledAt = Date.now();
     } else {
@@ -1993,14 +2005,87 @@ PioneerDDJ1000.jogRing = function(_channel, _control, value, _status, group) {
     } else if (state.settling) {
         // Still coasting after a scratch: do not bend.
         state.settledAt = Date.now();
-    } else if (!engine.isScratching(deck)) {
+    } else if (!PioneerDDJ1000.isScratching(deck)) {
         PioneerDDJ1000.bend(group, ticks);
     }
 };
 
+// Bends with "wheel", not "jog": Mixxx averages "jog" over 25 audio buffers,
+// and keeps only the last value set within a buffer.
 PioneerDDJ1000.bend = function(group, ticks) {
+    const deck = PioneerDDJ1000.deckFromGroup(group);
+    const state = PioneerDDJ1000.deck[deck];
+    const now = Date.now();
+    state.bendTicks.push([now, ticks]);
+    // The ring reports every 1 ms.
+    if (now - state.bendAt >= 5) {
+        PioneerDDJ1000.updateBend(deck, now);
+    }
+};
+
+// Also called from the timer, so the bend ends when the ring stops.
+PioneerDDJ1000.updateBend = function(deck, now) {
+    const state = PioneerDDJ1000.deck[deck];
+    if (!state.bending && !state.bendTicks.length) {
+        return;
+    }
     const cfg = PioneerDDJ1000.config;
-    engine.setValue(group, "jog", ticks * cfg.bendPerRevolution / cfg.jogTicksPerRevolution);
+    const group = PioneerDDJ1000.group(deck);
+    const playing = engine.getValue(group, "play") > 0;
+    state.bendTicks = state.bendTicks.filter(([time]) => now - time < cfg.bendWindowMs);
+    if (PioneerDDJ1000.isScratching(deck) || (state.ringScrub && playing)) {
+        PioneerDDJ1000.stopBend(deck);
+        return;
+    }
+    if (!state.bendTicks.length) {
+        if (state.ringScrub && now - state.bendAt < cfg.ringReleaseMs) {
+            // Let the engine finish the movement before the scrub ends.
+            engine.setValue(group, "scratch2", 0);
+        } else {
+            PioneerDDJ1000.stopBend(deck);
+        }
+        return;
+    }
+    const ticks = state.bendTicks.reduce((sum, [, n]) => sum + n, 0);
+    const turnsPerSecond = ticks / cfg.jogTicksPerRevolution * 1000 / cfg.bendWindowMs;
+    state.bendAt = now;
+    state.bending = true;
+    if (playing) {
+        engine.setValue(group, "wheel", turnsPerSecond * cfg.bendSecondsPerRevolution);
+        return;
+    }
+    // Not "wheel" on a paused deck: with keylock on, the track then covers
+    // only part of an uneven movement.
+    engine.setValue(group, "scratch2", turnsPerSecond * PioneerDDJ1000.secondsPerRevolution());
+    if (!state.ringScrub) {
+        state.ringScrub = true;
+        engine.setValue(group, "wheel", 0);
+        // Tells the HID mapping that this scratch is not a hand on the platter.
+        engine.setValue(PioneerDDJ1000.masterGroup, `jog_touch_${deck}`, -1);
+        engine.setValue(group, "scratch2_enable", 1);
+    }
+};
+
+PioneerDDJ1000.stopBend = function(deck) {
+    const state = PioneerDDJ1000.deck[deck];
+    const group = PioneerDDJ1000.group(deck);
+    state.bendTicks = [];
+    if (state.bending) {
+        state.bending = false;
+        engine.setValue(group, "wheel", 0);
+    }
+    if (state.ringScrub) {
+        state.ringScrub = false;
+        engine.setValue(group, "scratch2", 0);
+        engine.setValue(group, "scratch2_enable", 0);
+        PioneerDDJ1000.setJogHeld(deck, false);
+    }
+};
+
+// A scratch by the platter, a brake or a backspin; not the ring moving a
+// paused deck, which uses the same controls.
+PioneerDDJ1000.isScratching = function(deck) {
+    return !PioneerDDJ1000.deck[deck].ringScrub && engine.isScratching(deck);
 };
 
 // End a scratch on an untouched deck at once: no ramp, the deck goes back to
@@ -2022,7 +2107,7 @@ PioneerDDJ1000.watchFreeSpin = function(deck, now) {
         state.settling = false;
     }
     // Brakes and backspins run as scratches too.
-    if (state.touched || !engine.isScratching(deck) ||
+    if (state.touched || !PioneerDDJ1000.isScratching(deck) ||
             engine.isBrakeActive(deck) || engine.isSpinbackActive(deck)) {
         state.freeSpin = false;
         state.handedBack = false;
