@@ -664,7 +664,10 @@ PioneerDDJ1000.shutdown = function() {
     PioneerDDJ1000.rateTakeoverTimer = 0;
     PioneerDDJ1000.decks.forEach((deck) => {
         const state = PioneerDDJ1000.deck[deck];
-        [state.loadTimer, state.reverseTimer, state.slipReturnTimer].filter((id) => id).forEach((id) => engine.stopTimer(id));
+        // No state if shutdown runs without init.
+        if (state) {
+            [state.loadTimer, state.reverseTimer, state.slipReturnTimer].filter((id) => id).forEach((id) => engine.stopTimer(id));
+        }
         PioneerDDJ1000.setJogHeld(deck, false);
     });
     Object.keys(PioneerDDJ1000.heldUnits).forEach((unit) => PioneerDDJ1000.releaseUnit(unit));
