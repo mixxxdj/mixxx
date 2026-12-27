@@ -177,6 +177,12 @@ StemInfo StemInfoImporter::importStemInfos(
         return {};
     }
     const auto stemArray = stems.toArray();
+    if (stemArray.size() != mixxx::kMaxSupportedStems) {
+        kLogger.warning() << "The embedded STEM manifest (JSON) contains"
+                          << stemArray.size() << "stems, but only exactly"
+                          << mixxx::kMaxSupportedStems << "are supported";
+        return {};
+    }
     StemInfo stemsInfo(version);
     stemsInfo.reserve(stemArray.size());
     int stemIdx = 0;

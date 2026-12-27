@@ -425,6 +425,7 @@ void importStemInfo(TrackMetadata* pTrackMetadata,
             kLogger.warning()
                     << "The STEM manifest is corrupted or not supported. File:"
                     << filePath;
+            return;
         }
         pTrackMetadata->setStemInfo(stemDetail);
     }
