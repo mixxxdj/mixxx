@@ -949,11 +949,15 @@ void Track::setWaveform(ConstWaveformPointer pWaveform) {
 }
 
 ConstWaveformPointer Track::getWaveformSummary() const {
+    const auto locked = QMutexLocker(&m_qMutex);
     return m_waveformSummary;
 }
 
 void Track::setWaveformSummary(ConstWaveformPointer pWaveform) {
-    m_waveformSummary = pWaveform;
+    {
+        const auto locked = QMutexLocker(&m_qMutex);
+        m_waveformSummary = std::move(pWaveform);
+    }
     emit waveformSummaryUpdated();
 }
 

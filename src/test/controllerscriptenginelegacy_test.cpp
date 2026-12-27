@@ -54,6 +54,7 @@
 #include "track/track.h"
 #include "util/color/colorpalette.h"
 #include "util/time.h"
+#include "waveform/waveform.h"
 
 using ::testing::_;
 using namespace std::chrono_literals;
@@ -998,6 +999,72 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy) {
                                                            .arg(property, expected, playerActual)
                                                            .toStdString();
     }
+}
+
+TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_waveformSummary) {
+    const auto makeWaveform = [](unsigned char firstValue) {
+        auto pWaveform = WaveformPointer::create(44100, 44100, 441, -1, 0);
+        pWaveform->data()[0].filtered = {.low = static_cast<unsigned char>(firstValue + 1),
+                .mid = static_cast<unsigned char>(firstValue + 2),
+                .high = static_cast<unsigned char>(firstValue + 3),
+                .all = firstValue};
+        pWaveform->setCompletion(pWaveform->getDataSize());
+        return pWaveform;
+    };
+    const auto evaluateInt = [this](const QString& code) {
+        return evaluate(code).toInt();
+    };
+
+    // With both waveforms present the background analysis leaves them alone.
+    const WaveformPointer pAnalyzed = makeWaveform(200);
+    const TrackPointer pTrack = m_pTrackCollectionManager->getOrAddTrack(
+            TrackRef::fromFilePath(getTestDir().filePath("id3-test-data/all.mp3")));
+    ASSERT_NE(pTrack, nullptr);
+    pTrack->setWaveform(pAnalyzed);
+    pTrack->setWaveformSummary(pAnalyzed);
+
+    ASSERT_TRUE(evaluateAndAssert(
+            "var count = 0;"
+            "var last = undefined;"
+            "var player = engine.getPlayer('[Channel1]');"
+            "player.waveformSummaryChanged.connect(data => {"
+            "    count++;"
+            "    last = data;"
+            "});"));
+    EXPECT_TRUE(evaluate("player.waveformSummary instanceof ArrayBuffer").toBool());
+    EXPECT_EQ(0, evaluateInt("player.waveformSummary.byteLength"));
+
+    // Loading an analyzed track
+    loadTrackSync("id3-test-data/all.mp3");
+    EXPECT_EQ(1, evaluateInt("count"));
+    EXPECT_TRUE(evaluate("last instanceof ArrayBuffer").toBool());
+    EXPECT_EQ(pAnalyzed->getDataSize() * 4, evaluateInt("last.byteLength"));
+    EXPECT_QSTRING_EQ("200,201,202,203",
+            evaluate("new Uint8Array(last).slice(0, 4).join()").toString());
+    EXPECT_QSTRING_EQ("200,201,202,203",
+            evaluate("new Uint8Array(player.waveformSummary).slice(0, 4).join()").toString());
+
+    // Clearing the waveform
+    pTrack->setWaveformSummary(ConstWaveformPointer());
+    processEvents();
+    EXPECT_EQ(2, evaluateInt("count"));
+    EXPECT_EQ(0, evaluateInt("last.byteLength"));
+
+    // The analysis starts: an incomplete waveform is not exposed
+    const WaveformPointer pInProgress = makeWaveform(100);
+    pInProgress->setCompletion(0);
+    pTrack->setWaveformSummary(pInProgress);
+    processEvents();
+    EXPECT_EQ(2, evaluateInt("count"));
+    EXPECT_EQ(0, evaluateInt("player.waveformSummary.byteLength"));
+
+    // The analysis is finished
+    pInProgress->setCompletion(pInProgress->getDataSize());
+    pTrack->setWaveformSummary(pInProgress);
+    processEvents();
+    EXPECT_EQ(3, evaluateInt("count"));
+    EXPECT_QSTRING_EQ("100,101,102,103",
+            evaluate("new Uint8Array(last).slice(0, 4).join()").toString());
 }
 
 TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_KeyNotation_keyChanged) {

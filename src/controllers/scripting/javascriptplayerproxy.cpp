@@ -3,6 +3,16 @@
 #include "library/library_prefs.h"
 #include "moc_javascriptplayerproxy.cpp"
 #include "track/track.h"
+#include "waveform/waveform.h"
+
+namespace {
+
+bool isComplete(const Waveform& waveform) {
+    return waveform.getDataSize() > 0 &&
+            waveform.getCompletion() >= waveform.getDataSize();
+}
+
+} // namespace
 
 JavascriptPlayerProxy::JavascriptPlayerProxy(BaseTrackPlayer* pTrackPlayer, QObject* parent)
         : QObject(parent),
@@ -80,6 +90,10 @@ void JavascriptPlayerProxy::slotTrackLoaded(TrackPointer pTrack) {
             &Track::keyChanged,
             this,
             &JavascriptPlayerProxy::slotKeyChanged);
+    connect(pTrack.get(),
+            &Track::waveformSummaryUpdated,
+            this,
+            &JavascriptPlayerProxy::slotWaveformSummaryUpdated);
 
     // Re-emit keyChanged when the user changes the notation setting,
     // so JS listeners stay in sync even without a track reload.
@@ -98,6 +112,7 @@ void JavascriptPlayerProxy::slotTrackLoaded(TrackPointer pTrack) {
     emit trackNumberChanged(m_pCurrentTrack->getTrackNumber());
     emit trackTotalChanged(m_pCurrentTrack->getTrackTotal());
     emit keyChanged(getKeyText());
+    emit waveformSummaryChanged(getWaveformSummary());
 }
 
 void JavascriptPlayerProxy::slotLoadingTrack(TrackPointer pNewTrack, TrackPointer pOldTrack) {
@@ -125,6 +140,39 @@ void JavascriptPlayerProxy::slotKeyChanged() {
     if (m_pCurrentTrack != nullptr) {
         emit keyChanged(getKeyText());
     }
+}
+
+void JavascriptPlayerProxy::slotWaveformSummaryUpdated() {
+    if (m_pCurrentTrack == nullptr) {
+        return;
+    }
+    // The analyzer already sets the still empty waveform on the track when it
+    // starts. Skip that one, the signal is emitted again once it is complete.
+    const ConstWaveformPointer pWaveform = m_pCurrentTrack->getWaveformSummary();
+    if (pWaveform && !isComplete(*pWaveform)) {
+        return;
+    }
+    emit waveformSummaryChanged(getWaveformSummary());
+}
+
+QByteArray JavascriptPlayerProxy::getWaveformSummary() const {
+    if (m_pCurrentTrack == nullptr) {
+        return QByteArray();
+    }
+    const ConstWaveformPointer pWaveform = m_pCurrentTrack->getWaveformSummary();
+    if (!pWaveform || !isComplete(*pWaveform)) {
+        return QByteArray();
+    }
+    const int dataSize = pWaveform->getDataSize();
+    QByteArray result;
+    result.reserve(dataSize * 4);
+    for (int i = 0; i < dataSize; ++i) {
+        result.append(static_cast<char>(pWaveform->getAll(i)));
+        result.append(static_cast<char>(pWaveform->getLow(i)));
+        result.append(static_cast<char>(pWaveform->getMid(i)));
+        result.append(static_cast<char>(pWaveform->getHigh(i)));
+    }
+    return result;
 }
 
 QString JavascriptPlayerProxy::getKeyText() const {

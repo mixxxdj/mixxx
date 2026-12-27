@@ -59,6 +59,18 @@ declare interface Player {
     readonly trackTotal: string;
     /** Tracks key, formatted in the user configured key notation */
     readonly key: string;
+    /**
+     * Overview waveform of the track, or an empty buffer if no track is loaded
+     * or its waveform is not fully analyzed yet.
+     *
+     * Every entry has 4 bytes (0..255): overall, low, mid and high amplitude.
+     * Entries alternate between the left and the right channel. The number of
+     * entries can differ between tracks, so scale the data to the display.
+     *
+     * Every read copies the data. Keep the result instead of polling this, and
+     * use `waveformSummaryChanged` to learn about new data.
+     */
+    readonly waveformSummary: ArrayBuffer;
 
     /** Emitted when the track is unloaded from the player. */
     trackUnloaded: QtSlot<() => void>;
@@ -119,6 +131,12 @@ declare interface Player {
      * or when the key notation configuration is changed.
      */
     keyChanged: QtSlot<(newKey: string) => void>;
+    /**
+     * Emitted with the new `waveformSummary` when a new track is loaded
+     * to the player, when the waveform analysis is finished or when the
+     * waveform is cleared. The buffer is empty if there is no waveform (yet).
+     */
+    waveformSummaryChanged: QtSlot<(newWaveformSummary: ArrayBuffer) => void>;
 }
 
 /** ControllerScriptInterfaceLegacy */
