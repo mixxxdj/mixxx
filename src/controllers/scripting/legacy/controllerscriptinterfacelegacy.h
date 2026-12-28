@@ -156,4 +156,7 @@ class ControllerScriptInterfaceLegacy : public QObject {
 
     ControllerScriptEngineLegacy* m_pScriptEngineLegacy;
     const RuntimeLoggingCategory m_logger;
+
+    // Runs scratchProcess() directly instead of waiting for the 1 ms timer
+    friend class ControllerScriptEngineLegacyRampTest;
 };
