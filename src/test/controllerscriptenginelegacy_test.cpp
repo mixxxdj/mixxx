@@ -54,6 +54,7 @@
 #include "track/track.h"
 #include "util/color/colorpalette.h"
 #include "util/time.h"
+#include "waveform/visualplayposition.h"
 
 using ::testing::_;
 using namespace std::chrono_literals;
@@ -1632,4 +1633,48 @@ TEST_F(ControllerScriptEngineLegacyTimerTest, beginTimer_repeatedTimerThisFuncti
     processEvents();
 
     EXPECT_DOUBLE_EQ(20, m_pCoTimerId->get());
+}
+
+TEST_F(ControllerScriptEngineLegacyTest, getPlayPositionAtWithoutTrack) {
+    EXPECT_DOUBLE_EQ(-1, jsEngine()->evaluate("engine.getPlayPositionAt('[Channel1]')").toNumber());
+
+    // An unknown group must not be registered by the request
+    EXPECT_DOUBLE_EQ(-1,
+            jsEngine()->evaluate("engine.getPlayPositionAt('[Unknown]', 10)").toNumber());
+    EXPECT_TRUE(VisualPlayPosition::findVisualPlayPosition("[Unknown]").isNull());
+}
+
+TEST_F(ControllerScriptEngineLegacyTest, getPlayPositionAtExtrapolates) {
+    const auto pVisualPlayPosition = VisualPlayPosition::getVisualPlayPosition("[Channel1]");
+    PerformanceTimer callbackEntry;
+    callbackEntry.start();
+    VisualPlayPosition::setCallbackEntryToDacSecs(0, callbackEntry);
+    // Moves by 0.001 per 10 ms audio buffer
+    pVisualPlayPosition->set(0.25,
+            1.0,
+            0.001,
+            0.25,
+            1.0,
+            SlipModeState::Disabled,
+            false,
+            false,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            10000);
+
+    // The upper bounds are the extrapolation limits, so they hold no matter
+    // how long the test takes.
+    const double now = jsEngine()->evaluate("engine.getPlayPositionAt('[Channel1]')").toNumber();
+    EXPECT_GE(now, 0.25);
+    EXPECT_LE(now, 0.2544);
+
+    const double in100ms =
+            jsEngine()->evaluate("engine.getPlayPositionAt('[Channel1]', 100)").toNumber();
+    EXPECT_GE(in100ms, 0.26);
+    EXPECT_LE(in100ms, 0.2711);
+
+    pVisualPlayPosition->setInvalid();
+    EXPECT_DOUBLE_EQ(-1, jsEngine()->evaluate("engine.getPlayPositionAt('[Channel1]')").toNumber());
 }

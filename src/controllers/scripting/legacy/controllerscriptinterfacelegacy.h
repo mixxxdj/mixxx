@@ -66,6 +66,11 @@ class ControllerScriptInterfaceLegacy : public QObject {
     Q_INVOKABLE void reset(const QString& group, const QString& name);
     Q_INVOKABLE double getDefaultValue(const QString& group, const QString& name);
     Q_INVOKABLE double getDefaultParameter(const QString& group, const QString& name);
+    /// Returns the play position of `group` that will be audible `msFromNow`
+    /// milliseconds from now, where 0 is the start and 1 the end of the track.
+    /// Pass the time until the controller display shows the new frame.
+    /// Returns -1 if no track is loaded or the group does not exist.
+    Q_INVOKABLE double getPlayPositionAt(const QString& group, double msFromNow = 0);
     Q_INVOKABLE QJSValue makeConnection(const QString& group,
             const QString& name,
             const QJSValue& callback);

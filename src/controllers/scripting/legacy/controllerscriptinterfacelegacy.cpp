@@ -1,6 +1,8 @@
 #include "controllerscriptinterfacelegacy.h"
 
 #include <QStringEncoder>
+#include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <gsl/pointers>
 
@@ -15,6 +17,8 @@
 #include "util/fpclassify.h"
 #include "util/make_const_iterator.h"
 #include "util/time.h"
+#include "waveform/isynctimeprovider.h"
+#include "waveform/visualplayposition.h"
 
 #define SCRATCH_DEBUG_OUTPUT false
 
@@ -27,6 +31,35 @@ constexpr int kScratchTimerMs = 1;
 constexpr double kAlphaBetaDt = kScratchTimerMs / 1000.0;
 // stop ramping at a rate which doesn't produce any audible output anymore
 constexpr double kBrakeRampToRate = 0.01;
+
+constexpr double kMaxPlayPositionLookaheadMillis = 500;
+
+/// Predicts the buffer swap of a controller display, from the time until the
+/// swap that the script has requested.
+class ScriptSyncTimeProvider : public VSyncTimeProvider {
+  public:
+    explicit ScriptSyncTimeProvider(std::chrono::microseconds timeToSync)
+            : m_timeToSync(timeToSync) {
+        m_now.start();
+    }
+
+    std::chrono::microseconds fromTimerToNextSync(const PerformanceTimer& timer) override {
+        return m_timeToSync +
+                std::chrono::microseconds(m_now.difference(timer).toIntegerMicros());
+    }
+
+    std::chrono::microseconds getSyncInterval() const override {
+        // VisualPlayPosition uses this to limit how far it extrapolates. The
+        // real interval is unknown, so assume 60 Hz, but allow the full
+        // requested time.
+        constexpr std::chrono::microseconds kDefaultSyncInterval(16667);
+        return std::max(m_timeToSync, kDefaultSyncInterval);
+    }
+
+  private:
+    const std::chrono::microseconds m_timeToSync;
+    PerformanceTimer m_now;
+};
 } // namespace
 
 ControllerScriptInterfaceLegacy::ControllerScriptInterfaceLegacy(
@@ -679,6 +712,27 @@ bool ControllerScriptInterfaceLegacy::isTrackLoaded(const QString& group) {
     }
 
     return pTrackLoaded->toBool();
+}
+
+double ControllerScriptInterfaceLegacy::getPlayPositionAt(
+        const QString& group, double msFromNow) {
+    const auto pVisualPlayPosition = VisualPlayPosition::findVisualPlayPosition(group);
+    if (!pVisualPlayPosition) {
+        return -1;
+    }
+    if (!util_isfinite(msFromNow)) {
+        msFromNow = 0;
+    }
+    ScriptSyncTimeProvider syncTimeProvider(
+            std::chrono::microseconds(static_cast<int>(
+                    std::clamp(msFromNow, 0.0, kMaxPlayPositionLookaheadMillis) * 1000)));
+    double playPosition = 0;
+    double slipPosition = 0;
+    if (!pVisualPlayPosition->getPlaySlipAtNextVSync(
+                &syncTimeProvider, &playPosition, &slipPosition)) {
+        return -1; // no track loaded
+    }
+    return playPosition;
 }
 
 void ControllerScriptInterfaceLegacy::scratchEnable(int deck,

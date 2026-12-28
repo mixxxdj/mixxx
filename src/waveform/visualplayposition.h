@@ -2,6 +2,7 @@
 
 #include <QAtomicPointer>
 #include <QMap>
+#include <QMutex>
 #include <QTime>
 #include <atomic>
 
@@ -77,9 +78,13 @@ class VisualPlayPosition : public QObject {
     double getEnginePlayPos();
     void getTrackTime(double* pPlayPosition, double* pTempoTrackSeconds);
 
-    // WARNING: Not thread safe. This function must only be called from the main
-    // thread.
+    // Creates the VisualPlayPosition if the group has none yet.
+    // This function must only be called from the main thread.
     static QSharedPointer<VisualPlayPosition> getVisualPlayPosition(const QString& group);
+
+    // Returns nullptr if the group has no VisualPlayPosition, never creates one.
+    // Can be called from any thread except the engine thread, because it locks.
+    static QSharedPointer<VisualPlayPosition> findVisualPlayPosition(const QString& group);
 
     // This is called by SoundDevicePortAudio just after the callback starts.
     static void setCallbackEntryToDacSecs(double secs, const PerformanceTimer& time);
@@ -96,8 +101,12 @@ class VisualPlayPosition : public QObject {
             const VisualPlayPositionData& data);
     DelayRing<VisualPlayPositionData, 16> m_data;
     QString m_key;
-    bool m_noTransport;
+    // Only limits the log output. Atomic because the main thread and controller
+    // threads can request positions concurrently.
+    std::atomic<bool> m_noTransport;
 
+    // Guards m_listVisualPlayPosition
+    static QMutex s_listMutex;
     static QMap<QString, QWeakPointer<VisualPlayPosition>> m_listVisualPlayPosition;
     // Time info from the Sound device, updated just after audio callback is called
     static double m_dCallbackEntryToDacSecs;
