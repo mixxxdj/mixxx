@@ -5,7 +5,6 @@ import logging
 import subprocess
 import typing
 
-
 Line = typing.NamedTuple(
     "Line",
     [("sourcefile", str), ("number", int), ("text", str), ("added", bool)],
@@ -14,6 +13,17 @@ FileLines = typing.NamedTuple(
     "FileLines",
     [("filename", str), ("lines", typing.Sequence[typing.Tuple[int, int]])],
 )
+
+
+def get_changed_refs(from_ref=None, to_ref=None):
+    return (
+        from_ref
+        or os.getenv("PRE_COMMIT_FROM_REF")
+        or os.getenv("PRE_COMMIT_SOURCE"),
+        to_ref
+        or os.getenv("PRE_COMMIT_TO_REF")
+        or os.getenv("PRE_COMMIT_ORIGIN"),
+    )
 
 
 def get_toplevel_path() -> str:
