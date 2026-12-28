@@ -4,7 +4,7 @@ meta:
   application: rekordbox
   file-extension:
     - pdb
-  license: EPL-1.0
+  license: EPL-2.0 OR MPL-2.0 OR LGPL-3.0-only
   endian: le
 
 doc: |
@@ -48,6 +48,13 @@ doc: |
 
 doc-ref: https://github.com/Deep-Symmetry/crate-digger/blob/master/doc/Analysis.pdf
 
+params:
+  - id: is_ext
+    type: bool
+    doc: |
+      Indicates whether the database schema is export or exportExt.
+      Set this to true when parsing an exportExt.pdb file.
+
 seq:
   - type: u4
     doc: |
@@ -76,8 +83,7 @@ seq:
   - id: sequence
     type: u4
     doc: |
-      @flesniak said: "Always incremented by at least one,
-      sometimes by two or three."
+      Sequence number incremented during every edit of the database.
   - id: gap
     contents: [0, 0, 0, 0]
     doc: |
@@ -101,8 +107,15 @@ types:
       - id: type
         type: u4
         enum: page_type
+        if: not _root.is_ext
         doc: |
           Identifies the kind of rows that are found in this table.
+      - id: type_ext
+        type: u4
+        enum: page_type_ext
+        if: _root.is_ext
+        doc: |
+          Identifies the kind of rows that are found in this table from an exportExt.pdb file.
       - id: empty_candidate
         type: u4
       - id: first_page
@@ -164,21 +177,36 @@ types:
       - id: type
         type: u4
         enum: page_type
+        if: not _root.is_ext
         doc: |
           Identifies the type of information stored in the rows of this page.
+      - id: type_ext
+        type: u4
+        enum: page_type_ext
+        if: _root.is_ext
+        doc: |
+          Identifies the type of information stored in the rows of this page in an exportExt.pdb file.
       - id: next_page
         doc: |
           Index of the next page containing this type of rows. Points past
           the end of the file if there are no more.
         type: page_ref
-      - type: u4
+      - id: sequence
+        type: u4
         doc: |
-          @flesniak said: "sequence number (0->1: 8->13, 1->2: 22, 2->3: 27)"
+          Sequence number updated to the value of sequence from the database
+          header when this page is edited. The value is copied before the
+          value of sequence in the database header is incremented, i.e.
+          the one in the database header is the "next" page sequence number.
       - size: 4
-      - id: num_rows
+      - id: num_row_offsets
         type: b13
-      - id: num_rows_valid
+        doc: |
+          Seems to hold the number of row offsets that have ever been
+          allocated, including those that are no longer valid.
+      - id: num_rows
         type: b11
+        doc: The number of valid rows currently present in the page.
       - id: page_flags
         type: u1
         doc: |
@@ -192,20 +220,16 @@ types:
         type: u2
         doc: |
           The number of bytes that are in use in the page heap.
-      - type: u2
-        doc: |
-          @flesniak said: "(0->1: 2)"
-      - id: unknown_not_num_rows_large
+      - id: transaction_row_count
         type: u2
         doc: |
-          Holds the value used for `num_rows` (as described above)
-          when that is too large to fit into `num_rows_small`, and
-          that situation seems to be indicated when this value is
-          larger than `num_rows_small`, but not equal to `0x1fff`.
-          This seems like some strange mechanism to deal with the fact
-          that lots of tiny entries, such as are found in the
-          `playlist_entries` table, are too big to count with a single
-          byte. But why not just always use this value, then?
+          The number of rows touched in the last transaction on this page,
+          or 0x1fff if the last transaction failed.
+      - id: transaction_row_index
+        type: u2
+        doc: |
+          The index of the first row touched in the last transaction on this page,
+          or 0x1fff if the last transaction failed.
       - type: u2
         doc: |
           @flesniak said: "1004 for strange blocks, 0 otherwise"
@@ -215,7 +239,7 @@ types:
           entries for strange pages?"
       - id: heap
         size-eos: true
-        if: false  # never true, but stores pos
+        if: 'false'  # never true, but stores pos
     instances:
       is_data_page:
         value: page_flags & 0x40 == 0
@@ -223,11 +247,11 @@ types:
       heap_pos:
         value: _io.pos
       num_row_groups:
-        value: '(num_rows - 1) / 16 + 1'
+        value: '(num_row_offsets - 1) / 16 + 1'
         doc: |
           The number of row groups that are present in the index. Each
-          group can hold up to sixteen rows. All but the final one
-          will hold sixteen rows.
+          group can hold up to sixteen rows, but `row_present_flags`
+          must be consulted to determine whether each is valid.
       row_groups:
         type: 'row_group(_index)'
         repeat: expr
@@ -265,6 +289,13 @@ types:
           second bit corresponds to the row whose offset precedes
           that, and so on.
         -webide-parse-mode: eager
+      transaction_row_flags:
+        pos: base
+        type: u2
+        doc: |
+          Each bit specifies whether a particular row was touched by
+          the last transaction on this row group, using the same
+          layout as row_present_flags.
       rows:
         type: row_ref(_index)
         repeat: expr
@@ -308,6 +339,7 @@ types:
         -webide-parse-mode: eager
       body:
         pos: row_base
+        if: present and not _root.is_ext
         type:
           switch-on: _parent._parent.type
           cases:
@@ -323,19 +355,31 @@ types:
             'page_type::history_playlists': history_playlist_row
             'page_type::history_entries': history_entry_row
             'page_type::tracks': track_row
-        if: present
         doc: |
           The actual content of the row, as long as it is present.
         -webide-parse-mode: eager
-    -webide-representation: '{body.name.body.text}{body.title.body.text} ({body.id})'
+      body_ext:
+        pos: row_base
+        if: present and _root.is_ext
+        type:
+          switch-on: _parent._parent.type_ext
+          cases:
+            'page_type_ext::tags': tag_row
+            'page_type_ext::tag_tracks': tag_track_row
+        doc: |
+          The actual content of the row in an exportExt.pdb file, as long as it is present.
+        -webide-parse-mode: eager
+    -webide-representation: '{body.name.body.text}{body.title.body.text}{body_ext.name.body.text} ({body.id}{body_ext.id})'
 
   album_row:
     doc: |
       A row that holds an album name and ID.
     seq:
-      - type: u2
+      - id: subtype
+        type: u2
         doc: |
-          Some kind of magic word? Usually 0x80, 0x00.
+          Usually 0x80, but 0x84 means we have a long name offset
+          embedded in the row.
       - id: index_shift
         type: u2
         doc: TODO name from @flesniak, but what does it mean?
@@ -353,15 +397,23 @@ types:
       - type: u1
         doc: |
           @flesniak says: "always 0x03, maybe an unindexed empty string"
-      - id: ofs_name
+      - id: ofs_name_near
         type: u1
         doc: |
           The location of the variable-length name string, relative to
-          the start of this row.
+          the start of this row, unless subtype is 0x84.
     instances:
+      ofs_name_far:
+        pos: _parent.row_base + 0x16
+        type: u2
+        doc: |
+          For names that might be further than 0xff bytes from the
+          start of this row, this holds a two-byte offset, and is
+          signalled by the subtype value.
+        if: subtype & 0x04 == 0x04
       name:
+        pos: '_parent.row_base + (subtype & 0x04 == 0x04? ofs_name_far : ofs_name_near)'
         type: device_sql_string
-        pos: _parent.row_base + ofs_name
         doc: |
           The name of this album.
         -webide-parse-mode: eager
@@ -399,9 +451,9 @@ types:
           For names that might be further than 0xff bytes from the
           start of this row, this holds a two-byte offset, and is
           signalled by the subtype value.
-        if: subtype == 0x64
+        if: subtype & 0x04 == 0x04
       name:
-        pos: '_parent.row_base + (subtype == 0x64? ofs_name_far : ofs_name_near)'
+        pos: '_parent.row_base + (subtype & 0x04 == 0x04? ofs_name_far : ofs_name_near)'
         type: device_sql_string
         doc: |
           The name of this artist.
@@ -576,9 +628,11 @@ types:
       details about the music, and links to other tables like artists,
       albums, keys, etc.
     seq:
-      - type: u2
+      - id: subtype
+        type: u2
         doc: |
-          Some kind of magic word? Usually 0x24, 0x00.
+          Seems to always be 0x24, and bit 0x04 being set means it uses sixteen-bit offsets,
+          as it does in other tables. Track rows are always big enough to need that size offsets.
       - id: index_shift
         type: u2
         doc: TODO name from @flesniak, but what does it mean?
@@ -853,6 +907,93 @@ types:
           The file path of the track audio file.
         -webide-parse-mode: eager
 
+  tag_row:
+    doc: |
+      A row that holds a tag name and its ID (found only in exportExt.pdb files).
+    seq:
+      - id: subtype
+        type: u2
+        doc: |
+          Usually 0x0680, but 0x0684 means we have a long name offset
+          embedded in the row.
+      - id: tag_index
+        type: u2
+        doc: |
+          Increasing index for each row in multiples of 0x20.
+      - type: u8
+        doc: |
+          Seems to always be zero.
+      - id: category
+        type: u4
+        doc: |
+          The ID of the tag category this tag belongs to.
+          If this row represents a tag category, this field is zero.
+      - id: category_pos
+        type: u4
+        doc: |
+          The zero-based position of this tag in its category.
+          If this row represents a tag category, the zero-based position of the category itself in the category list.
+      - id: id
+        type: u4
+        doc: |
+          The ID of this tag or tag category.
+          Referenced by tag_track_row if this row is a tag.
+      - id: raw_is_category
+        type: u4
+        doc: |
+          Non-zero when this row stores a tag category instead of a tag.
+      - type: u1
+        doc: |
+          @flesniak says: "always 0x03, maybe an unindexed empty string"
+      - id: ofs_name_near
+        type: u1
+        doc: |
+          The location of the variable-length name string, relative to
+          the start of this row, unless subtype is 0x64.
+      - id: ofs_unknown_near
+        type: u1
+        doc: |
+          Offset to a string that seems always to be empty.
+    instances:
+      is_category:
+        value: raw_is_category != 0
+        doc: |
+          Indicates whether this row stores a tag category instead of a tag.
+        -webide-parse-mode: eager
+      ofs_name_far:
+        pos: _parent.row_base + 0x1e
+        type: u2
+        doc: |
+          For names that might be further than 0xff bytes from the
+          start of this row, this holds a two-byte offset, and is
+          signalled by the subtype value.
+        if: subtype & 0x04 == 0x04
+      name:
+        pos: '_parent.row_base + (subtype & 0x04 == 0x04? ofs_name_far : ofs_name_near)'
+        type: device_sql_string
+        doc: |
+          The name of this tag or tag category.
+        -webide-parse-mode: eager
+
+  tag_track_row:
+    doc: |
+      A row that associates a track and a tag (found only in exportExt.pdb files).
+    seq:
+      - type: u4
+        doc: |
+          Seems to always be zero.
+      - id: track_id
+        type: u4
+        doc: |
+          The ID of the track that has a tag assigned to it.
+      - id: tag_id
+        type: u4
+        doc: |
+          The ID of the tag that has been assigned to a track.
+      - type: u4
+        doc: |
+          Seems to always be 0x03 0x00 0x00 0x00.
+
   device_sql_string:
     doc: |
       A variable length string which can be stored in a variety of
@@ -1004,3 +1145,27 @@ enums:
       id: history
       doc: |
         Holds information to help rekordbox sync history playlists.
+
+  page_type_ext:
+    0:
+      id: unknown_0
+    1:
+      id: unknown_1
+    2:
+      id: unknown_2
+    3:
+      id: tags
+      doc: |
+        Holds rows naming tags.
+    4:
+      id: tag_tracks
+      doc: |
+        Holds rows associating tags and tracks.
+    5:
+      id: unknown_5
+    6:
+      id: unknown_6
+    7:
+      id: unknown_7
+    8:
+      id: unknown_8

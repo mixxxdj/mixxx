@@ -45,7 +45,7 @@ class LegacyControllerMappingFileHandler {
     }
 
   protected:
-    QDomElement getControllerNode(const QDomElement& root);
+    QDomElement getControllerNode(const QDomElement& root) const;
 
     void parseMappingInfo(const QDomElement& root,
             std::shared_ptr<LegacyControllerMapping> mapping) const;

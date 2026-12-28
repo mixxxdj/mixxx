@@ -523,7 +523,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     std::ifstream ifs(dbPath.toStdString(), std::ifstream::binary);
     kaitai::kstream ks(&ifs);
 
-    rekordbox_pdb_t rekordboxDB = rekordbox_pdb_t(&ks);
+    rekordbox_pdb_t rekordboxDB = rekordbox_pdb_t(false, &ks);
 
     // There are other types of tables (eg. COLOR), these are the only ones we are
     // interested at the moment. Perhaps when/if
@@ -1452,8 +1452,7 @@ RekordboxFeature::~RekordboxFeature() {
 }
 
 void RekordboxFeature::bindLibraryWidget(WLibrary* pLibraryWidget,
-        KeyboardEventFilter* keyboard) {
-    Q_UNUSED(keyboard);
+        KeyboardEventFilter*) {
     parented_ptr<WLibraryTextBrowser> pEdit = make_parented<WLibraryTextBrowser>(pLibraryWidget);
     pEdit->setHtml(formatRootViewHtml());
     pEdit->setOpenLinks(false);

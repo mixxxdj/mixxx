@@ -118,7 +118,7 @@ bool OpenGLWindow::event(QEvent* pEv) {
         }
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
-        if (t == QEvent::DevicePixelRatioChange) {
+        if (t == QEvent::DevicePixelRatioChange && isValid()) {
             // QOpenGLWindow only calls resizeGL when the size changes. With
             // fractional scaling (e.g. Wayland), the window may start with
             // the integer scale of the screen and receive the actual scale

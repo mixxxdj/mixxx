@@ -1,11 +1,9 @@
 #include "controllers/legacycontrollermappingfilehandler.h"
 
-#include <algorithm>
 #include <functional>
 
 #include "controllers/defs_controllers.h"
 #include "controllers/midi/legacymidicontrollermappingfilehandler.h"
-#include "util/assert.h"
 #include "util/logger.h"
 #include "util/xml.h"
 
@@ -48,12 +46,13 @@ QFileInfo findLibraryPath(
         const QString& dirname,
         const QDir& systemMappingsPath) {
     // Always try to load module directory from the mapping's directory first
-    QFileInfo dir = QFileInfo(mapping.dirPath().absoluteFilePath(dirname));
+    auto dir = QFileInfo(mapping.dirPath().absoluteFilePath(dirname));
 
     // If the module directory does not exist, try to find it in the fallback dir
     if (!dir.isDir()) {
         dir = QFileInfo(systemMappingsPath.absoluteFilePath(dirname));
     }
+
     return dir;
 }
 
@@ -64,6 +63,7 @@ bool parseHumanBoolean(const QString& value, bool* ok) {
     if (ok) {
         *ok = value == QStringLiteral("true") || value == QStringLiteral("false");
     }
+
     return value == QStringLiteral("true");
 }
 #endif
@@ -80,12 +80,13 @@ QFileInfo findScriptFile(std::shared_ptr<LegacyControllerMapping> mapping,
         const QString& filename,
         const QDir& systemMappingsPath) {
     // Always try to load script from the mapping's directory first
-    QFileInfo file = QFileInfo(mapping->dirPath().absoluteFilePath(filename));
+    auto file = QFileInfo(mapping->dirPath().absoluteFilePath(filename));
 
     // If the script does not exist, try to find it in the fallback dir
     if (!file.exists()) {
         file = QFileInfo(systemMappingsPath.absoluteFilePath(filename));
     }
+
     return file;
 }
 
@@ -96,6 +97,7 @@ QFileInfo findScriptFile(std::shared_ptr<LegacyControllerMapping> mapping,
                 << "Unable to parse the field \"" << FIELD << "\" as " << TYPE \
                 << " in the screen definition.";                               \
     }
+
 /// @brief Parse the screen info from the XML definition and add it to the mapping object
 /// @param screen the screen XML definition
 /// @param mapping the mapping being parsed
@@ -123,6 +125,7 @@ bool parseAndAddScreenDefinition(const QDomElement& screen, LegacyControllerMapp
                 << LegacyControllerMappingFileHandler::kMaxTargetFps;
         return false;
     }
+
     if (!msaa || msaa > LegacyControllerMappingFileHandler::kMaxMsaa) {
         kLogger.warning()
                 << "Invalid MSAA value. MSAA value must be between 1 and"
@@ -181,9 +184,65 @@ bool parseAndAddScreenDefinition(const QDomElement& screen, LegacyControllerMapp
             endian,
             reversedColor,
             rawData});
+
     return true;
 }
 #endif
+
+/// Invoke `callback` for each direct child element of `parent` named `tagName`.
+template<std::invocable<const QDomElement&> Callback>
+void forEachChildElement(const QDomElement& parent, const QString& tagName, Callback callback) {
+    for (QDomElement child = parent.firstChildElement(tagName);
+            !child.isNull();
+            child = child.nextSiblingElement(tagName)) {
+        std::invoke(callback, child);
+    }
+}
+
+/// Parse a bulk <interface> element including its <endpoint> children.
+BulkInterfaceInfo parseBulkInterface(const QDomElement& interfaceElement) {
+    BulkInterfaceInfo interfaceInfo;
+    interfaceInfo.number = interfaceElement.attribute(QStringLiteral("number"));
+
+    forEachChildElement(interfaceElement,
+            QStringLiteral("endpoint"),
+            [&interfaceInfo](const QDomElement& endpoint) {
+                interfaceInfo.endpoints.append(BulkEndpointInfo{
+                        endpoint.attribute(QStringLiteral("direction")),
+                        endpoint.attribute(QStringLiteral("address")),
+                        endpoint.attribute(QStringLiteral("length"))});
+            });
+
+    return interfaceInfo;
+}
+
+/// Parse a <product> element of the <devices> section.
+ProductInfo parseProductInfo(const QDomElement& product) {
+    ProductInfo productInfo;
+
+    productInfo.protocol = product.attribute(QStringLiteral("protocol"));
+    productInfo.vendor_id = product.attribute(QStringLiteral("vendor_id"));
+    productInfo.product_id = product.attribute(QStringLiteral("product_id"));
+    productInfo.interface_number = product.attribute(QStringLiteral("interface_number"));
+    productInfo.friendlyName = product.attribute(QStringLiteral("friendly_name"));
+
+    if (const QString image = product.attribute(QStringLiteral("image")); !image.isEmpty()) {
+        productInfo.visualUrl = QUrl(image);
+    }
+
+    if (productInfo.protocol == QStringLiteral("hid")) {
+        productInfo.usage_page = product.attribute(QStringLiteral("usage_page"));
+        productInfo.usage = product.attribute(QStringLiteral("usage"));
+    } else if (productInfo.protocol == QStringLiteral("bulk")) {
+        forEachChildElement(product,
+                QStringLiteral("interface"),
+                [&productInfo](const QDomElement& interfaceElement) {
+                    productInfo.bulkInterfaces.append(parseBulkInterface(interfaceElement));
+                });
+    }
+
+    return productInfo;
+}
 
 } // namespace
 
@@ -193,6 +252,7 @@ std::shared_ptr<LegacyControllerMapping> LegacyControllerMappingFileHandler::loa
     if (mappingFile.path().isEmpty()) {
         return nullptr;
     }
+
     if (!mappingFile.exists() || !mappingFile.isReadable()) {
         qDebug() << "Mapping" << mappingFile.absoluteFilePath()
                  << "does not exist or is unreadable.";
@@ -227,6 +287,7 @@ std::shared_ptr<LegacyControllerMapping> LegacyControllerMappingFileHandler::loa
     if (pMapping) {
         pMapping->setDirty(false);
     }
+
     return pMapping;
 }
 
@@ -248,10 +309,10 @@ void LegacyControllerMappingFileHandler::parseMappingInfo(
         return;
     }
 
-    QString mixxxVersion = root.attribute("mixxxVersion", "");
-    if (!mixxxVersion.isEmpty()) {
+    if (QString mixxxVersion = root.attribute("mixxxVersion", ""); !mixxxVersion.isEmpty()) {
         mapping->setMixxxVersion(mixxxVersion);
     }
+
     QString schemaVersion = root.attribute("schemaVersion", "");
     mapping->setSchemaVersion(schemaVersion);
     QDomElement name = info.firstChildElement("name");
@@ -266,6 +327,16 @@ void LegacyControllerMappingFileHandler::parseMappingInfo(
     mapping->setManualPage(manualPage.isNull() ? "" : manualPage.text());
     QDomElement wiki = info.firstChildElement("wiki");
     mapping->setWikiLink(wiki.isNull() ? "" : wiki.text());
+
+    // Parse the <devices><product> elements so that product matching
+    // (vendor/product id, endpoints, interface number, …) is available at
+    // runtime, e.g. for BulkController::open() which looks up endpoints from
+    // the mapping instead of a hardcoded table.
+    const QDomElement devices = info.firstChildElement(QStringLiteral("devices"));
+
+    forEachChildElement(devices, QStringLiteral("product"), [&mapping](const QDomElement& product) {
+        mapping->addProductMatch(parseProductInfo(product));
+    });
 }
 
 void LegacyControllerMappingFileHandler::parseMappingSettings(
@@ -279,10 +350,9 @@ void LegacyControllerMappingFileHandler::parseMappingSettings(
         return;
     }
 
-    std::unique_ptr<LegacyControllerSettingsLayoutContainer> settingLayout =
-            std::make_unique<LegacyControllerSettingsLayoutContainer>(
-                    LegacyControllerSettingsLayoutContainer::Disposition::
-                            VERTICAL);
+    auto settingLayout = std::make_unique<LegacyControllerSettingsLayoutContainer>(
+            LegacyControllerSettingsLayoutContainer::Disposition::VERTICAL);
+
     parseMappingSettingsElement(settings, mapping, settingLayout.get());
     mapping->setSettingLayout(std::move(settingLayout));
 }
@@ -305,12 +375,14 @@ void LegacyControllerMappingFileHandler::parseMappingSettingsElement(
                          << element.lineNumber() << ".";
                 continue;
             }
+
             if (!pSetting->valid()) {
                 qDebug() << "The parsed setting in file" << pMapping->filePath()
                          << "at line" << element.lineNumber()
                          << "appears to be invalid. It will be ignored.";
                 continue;
             }
+
             if (pMapping->addSetting(pSetting)) {
                 pLayout->addItem(pSetting);
             } else {
@@ -325,10 +397,10 @@ void LegacyControllerMappingFileHandler::parseMappingSettingsElement(
                             "vertical"
                     ? LegacyControllerSettingsLayoutContainer::Disposition::VERTICAL
                     : LegacyControllerSettingsLayoutContainer::Disposition::HORIZONTAL;
-            std::unique_ptr<LegacyControllerSettingsLayoutContainer> row =
-                    std::make_unique<LegacyControllerSettingsLayoutContainer>(
-                            LegacyControllerSettingsLayoutContainer::Disposition::HORIZONTAL,
-                            orientation);
+
+            auto row = std::make_unique<LegacyControllerSettingsLayoutContainer>(
+                    LegacyControllerSettingsLayoutContainer::Disposition::HORIZONTAL, orientation);
+
             parseMappingSettingsElement(element, pMapping, row.get());
             pLayout->addItem(std::move(row));
         } else if (tagName == "group") {
@@ -348,7 +420,7 @@ void LegacyControllerMappingFileHandler::parseMappingSettingsElement(
 }
 
 QDomElement LegacyControllerMappingFileHandler::getControllerNode(
-        const QDomElement& root) {
+        const QDomElement& root) const {
     if (root.isNull()) {
         return QDomElement();
     }
@@ -370,17 +442,6 @@ void LegacyControllerMappingFileHandler::addScriptFilesToMapping(
     QString deviceId = controller.attribute("id", "");
     mapping->setDeviceId(deviceId);
 
-    // See TODO in LegacyControllerMapping::DeviceDirection - `direction` should
-    // only be used as a workaround till the bulk integration gets refactored
-    QString deviceDirection = controller.attribute("direction", "").toLower();
-    if (deviceDirection == "in") {
-        mapping->setDeviceDirection(LegacyControllerMapping::DeviceDirection::Incoming);
-    } else if (deviceDirection == "out") {
-        mapping->setDeviceDirection(LegacyControllerMapping::DeviceDirection::Outgoing);
-    } else {
-        mapping->setDeviceDirection(LegacyControllerMapping::DeviceDirection::Bidirectionnal);
-    }
-
     // Build a list of script files to load
     QDomElement scriptFile = controller.firstChildElement("scriptfiles")
                                      .firstChildElement("file");
@@ -396,8 +457,10 @@ void LegacyControllerMappingFileHandler::addScriptFilesToMapping(
     // Look for additional ones
     while (!scriptFile.isNull()) {
         QString filename = scriptFile.attribute("filename", "");
-        QFileInfo file = findScriptFile(mapping, filename, systemMappingsPath);
-        if (file.suffix() == "qml") {
+
+        if (QFileInfo file =
+                        findScriptFile(mapping, filename, systemMappingsPath);
+                file.suffix() == "qml") {
 #ifdef MIXXX_USE_QML
             QString identifier = scriptFile.attribute("identifier", "");
             mapping->addScriptFile(LegacyControllerMapping::ScriptFileInfo{
@@ -435,26 +498,24 @@ void LegacyControllerMappingFileHandler::addScriptFilesToMapping(
         }
         screen = screen.nextSiblingElement("screen");
     }
-    // Build a list of QML files to load
-    QDomElement qmlLibrary = controller.firstChildElement("qmllibraries")
-                                     .firstChildElement("library");
 
-    // Look for additional ones
-    while (!qmlLibrary.isNull()) {
-        QString libFilename = qmlLibrary.attribute("path", "");
-        QFileInfo path = findLibraryPath(*mapping, libFilename, systemMappingsPath);
-        kLogger.debug() << "Adding QML directory " << libFilename;
-        mapping->addModule(path);
-        qmlLibrary = qmlLibrary.nextSiblingElement("library");
-    }
+    // Build a list of QML library directories to load
+    forEachChildElement(controller.firstChildElement(QStringLiteral("qmllibraries")),
+            QStringLiteral("library"),
+            [&mapping, &systemMappingsPath](const QDomElement& qmlLibrary) {
+                QString libFilename = qmlLibrary.attribute("path", "");
+                QFileInfo path = findLibraryPath(*mapping, libFilename, systemMappingsPath);
+                kLogger.debug() << "Adding QML directory " << libFilename;
+                mapping->addModule(path);
+            });
 #endif
 }
 
 bool LegacyControllerMappingFileHandler::writeDocument(
         const QDomDocument& root, const QString& fileName) const {
     // Need to do this on Windows
-    QDir directory;
-    if (!directory.mkpath(fileName.left(fileName.lastIndexOf("/")))) {
+
+    if (QDir directory; !directory.mkpath(fileName.left(fileName.lastIndexOf("/")))) {
         return false;
     }
 
@@ -500,24 +561,31 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
 
     QDomElement info = doc.createElement("info");
     rootNode.appendChild(info);
-    if (mapping.name().length() > 0) {
+
+    if (!mapping.name().isEmpty()) {
         addTextTag(doc, info, "name", mapping.name());
     }
-    if (mapping.author().length() > 0) {
+
+    if (!mapping.author().isEmpty()) {
         addTextTag(doc, info, "author", mapping.author());
     }
-    if (mapping.description().length() > 0) {
+
+    if (!mapping.description().isEmpty()) {
         addTextTag(doc, info, "description", mapping.description());
     }
+
     if (!mapping.forumlink().isEmpty()) {
         addTextTag(doc, info, "forums", mapping.forumlink());
     }
+
     if (!mapping.wikilink().isEmpty()) {
         addTextTag(doc, info, "wiki", mapping.wikilink());
     }
+
     if (!mapping.manualPage().isEmpty()) {
         addTextTag(doc, info, "manual", mapping.manualPage());
     }
+
     QDomElement devices = doc.createElement("devices");
     for (const auto& productInfo : std::as_const(mapping.productMatch())) {
         QDomElement element = doc.createElement("product");
@@ -525,24 +593,44 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
         element.setAttribute("protocol", productInfo.protocol);
         element.setAttribute("vendor_id", productInfo.vendor_id);
         element.setAttribute("product_id", productInfo.product_id);
-        element.setAttribute("interface_number", productInfo.interface_number);
+
+        if (productInfo.protocol != "bulk") {
+            element.setAttribute("interface_number", productInfo.interface_number);
+        }
+
         if (!productInfo.friendlyName.isEmpty()) {
             element.setAttribute("friendly_name", productInfo.friendlyName);
         }
+
         if (productInfo.visualUrl.isValid()) {
             element.setAttribute("image", productInfo.visualUrl.toString());
         }
 
         if (productInfo.protocol == "bulk") {
-            element.setAttribute("in_epaddr", productInfo.in_epaddr);
-            element.setAttribute("out_epaddr", productInfo.out_epaddr);
+            for (const auto& interfaceInfo : productInfo.bulkInterfaces) {
+                QDomElement interfaceElement = doc.createElement("interface");
+                interfaceElement.setAttribute("number", interfaceInfo.number);
+
+                for (const auto& endpointInfo : interfaceInfo.endpoints) {
+                    QDomElement endpoint = doc.createElement("endpoint");
+                    endpoint.setAttribute("direction", endpointInfo.direction);
+                    endpoint.setAttribute("address", endpointInfo.address);
+                    endpoint.setAttribute("length", endpointInfo.length);
+                    interfaceElement.appendChild(endpoint);
+                }
+
+                element.appendChild(interfaceElement);
+            }
         }
+
         if (productInfo.protocol == "hid") {
             element.setAttribute("usage_page", productInfo.usage_page);
             element.setAttribute("usage", productInfo.usage);
         }
+
         devices.appendChild(element);
     }
+
     info.appendChild(devices);
 
 #ifdef MIXXX_USE_QML
@@ -560,14 +648,14 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
                                   QDomDocument* pDoc) {
         const QList<LegacyControllerSettingsLayoutElement*> children = pSettingElement->children();
         for (auto* pSettingChild : std::as_const(children)) {
-            auto* pGroup = dynamic_cast<LegacyControllerSettingsGroup*>(pSettingChild);
-            if (pGroup) {
+            if (auto* pGroup = dynamic_cast<LegacyControllerSettingsGroup*>(pSettingChild)) {
                 QDomElement item = pDoc->createElement("group");
                 item.setAttribute("label", pGroup->label());
                 traverseSettingNode(pGroup, &item, pDoc);
                 pDom->appendChild(item);
                 continue;
             }
+
             auto* pLayoutContainer =
                     dynamic_cast<LegacyControllerSettingsLayoutContainer*>(
                             pSettingChild);
@@ -583,6 +671,7 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
                 pDom->appendChild(item);
                 continue;
             }
+
             auto* pLayoutItem = dynamic_cast<LegacyControllerSettingsLayoutItem*>(pSettingChild);
             if (pLayoutItem) {
                 QDomElement item = pDoc->createElement("option");
@@ -592,6 +681,7 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
             }
         }
     };
+
     if (pSettingRoot) {
         traverseSettingNode(pSettingRoot, &settings, &doc);
         rootNode.appendChild(settings);
@@ -601,36 +691,29 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
     QDomElement controller = doc.createElement("controller");
     // Strip off the serial number
     controller.setAttribute("id", rootDeviceName(mapping.deviceId()));
-    switch (static_cast<LegacyControllerMapping::DeviceDirection>(
-            mapping.getDeviceDirection().toInt())) {
-    case LegacyControllerMapping::DeviceDirection::Incoming:
-        controller.setAttribute("direction", "in");
-        break;
-    case LegacyControllerMapping::DeviceDirection::Outgoing:
-        controller.setAttribute("direction", "out");
-        break;
-    default:
-        break;
-    }
     rootNode.appendChild(controller);
 
     QDomElement scriptFiles = doc.createElement("scriptfiles");
     for (const LegacyControllerMapping::ScriptFileInfo& script : mapping.getScriptFiles()) {
         QString filename = script.name;
+
         // Don't need to write anything for built-in files.
         if (script.builtin) {
             continue;
         }
+
         kLogger.debug() << "writing script block for" << filename;
         QString functionPrefix = script.identifier;
         QDomElement scriptFile = doc.createElement("file");
-
         scriptFile.setAttribute("filename", filename);
+
         if (!functionPrefix.isEmpty()) {
             scriptFile.setAttribute("functionprefix", functionPrefix);
         }
+
         scriptFiles.appendChild(scriptFile);
     }
+
     controller.appendChild(scriptFiles);
 
 #ifdef MIXXX_USE_QML
@@ -642,6 +725,7 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
         screenElement.setAttribute("width", screen.size.width());
         screenElement.setAttribute("height", screen.size.height());
         screenElement.setAttribute("targetFps", screen.target_fps);
+
         auto pixelFormat = std::find_if(
                 LegacyControllerMappingFileHandler::kSupportedPixelFormat.constKeyValueBegin(),
                 LegacyControllerMappingFileHandler::kSupportedPixelFormat.constKeyValueEnd(),
@@ -655,6 +739,7 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
         } else {
             DEBUG_ASSERT(!"Unrecognised pixel format");
         }
+
         screenElement.setAttribute("splashoff", QString::number(screen.splash_off.count()));
         screenElement.setAttribute("msaa", screen.msaa);
         screenElement.setAttribute("endian",
@@ -668,6 +753,7 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
 
         screens.appendChild(screenElement);
     }
+
     controller.appendChild(screens);
 
     QDomElement qmllibraries = doc.createElement("qmllibraries");
@@ -677,7 +763,9 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
         libraryElement.setAttribute("path", module.dirinfo.absoluteFilePath());
         qmllibraries.appendChild(libraryElement);
     }
+
     controller.appendChild(qmllibraries);
 #endif
+
     return doc;
 }

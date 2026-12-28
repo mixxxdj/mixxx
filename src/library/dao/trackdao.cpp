@@ -736,7 +736,7 @@ TrackId TrackDAO::addTracksAddTrack(const TrackPointer& pTrack, bool unremove) {
         kLogger.debug() << "addTracksAddTrack: needed SqlQuerys have not "
                            "been prepared. Skipping track"
                         << fileInfo.location();
-        DEBUG_ASSERT("Failed query");
+        DEBUG_ASSERT(!"Failed query");
         return TrackId();
     }
 
@@ -2285,9 +2285,8 @@ TrackPointer TrackDAO::getOrAddTrack(
     // If the track wasn't in the library already then it has not yet
     // been checked for cover art.
     if (!pAddedTrack->getCoverInfo().hasImage()) {
-        const auto future = guessTrackCoverInfoConcurrently(pAddedTrack);
+        [[maybe_unused]] const auto future = guessTrackCoverInfoConcurrently(pAddedTrack);
         // Don't wait for the result and keep running in the background
-        Q_UNUSED(future)
     }
     return pAddedTrack;
 }
