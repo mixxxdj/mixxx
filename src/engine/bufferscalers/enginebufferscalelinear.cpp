@@ -10,10 +10,13 @@
 
 namespace {
 
+// The playback rate is ramped linearly over one output buffer. For every output
+// frame the track position advances by `advance` track frames. We always go in
+// forward direction. Direction changes are handles via the surrounding code.
+// Direction changes are handled in two steps.
 struct RateRamp {
-    double rateDelta;
-    double rateAdd;
-    double rateDeltaAbs;
+    double firstAdvance;
+    double advanceSlope;
 };
 
 bool directionChanged(const double rate1, const double rate2) {
@@ -34,30 +37,25 @@ void interpolateFrame(CSAMPLE* pOutput,
 // Returns the number of track frames that are consumed to fill a buffer of
 // bufferSizeFrames while the rate ramps linearly, starting at rateOld and
 // changing by rateDelta per output frame.
-// Output frame i advances the track position by (rateOld + i * rateDelta), so
-// the sum over all N = bufferSizeFrames output frames is the arithmetic series
-//   N * rateOld + rateDelta * (N - 1) * N / 2
-double estimateFramesNeeded(const SINT bufferSizeFrames,
-        const double rateOld,
-        const double rateDelta) {
-    double frames = static_cast<double>(bufferSizeFrames - 1) *
-            static_cast<double>(bufferSizeFrames) / 2.0;
-    frames *= rateDelta;
-    frames += rateOld * static_cast<double>(bufferSizeFrames);
-
-    return fabs(frames);
+// Output frame i advances the track position by (firstAdvance + i * advanceSlope),
+// so the sum over all N = outputFrames output frames is the arithmetic series
+//   N * firstAdvance + advanceSlope * (N - 1) * N / 2
+double estimateFramesNeeded(const RateRamp& ramp, const SINT outputFrames) {
+    double frames = (outputFrames - 1) / 2.0 * outputFrames;
+    frames *= ramp.advanceSlope;
+    frames += ramp.firstAdvance * outputFrames;
+    return frames;
 }
 
-RateRamp setupRateRamp(const double rateOld,
-        const double rateNew,
-        const double rateDiff,
-        const SINT bufferSizeFrames) {
-    const double rateDelta = rateDiff / static_cast<double>(bufferSizeFrames);
-    const double rateAdd = fabs(rateOld);
-    const double rateDeltaAbs =
-            rateOld < 0 || rateNew < 0 ? -rateDelta : rateDelta;
-
-    return {rateDelta, rateAdd, rateDeltaAbs};
+// Note: oldRate and newRate are here here both either negative or positive.
+// Direction changes are split into two parts before.
+RateRamp makeRateRamp(const double oldRate,
+        const double newRate,
+        const SINT outputFrames) {
+    const double firstAdvance = fabs(oldRate);
+    const double advanceSlope =
+            (fabs(newRate) - firstAdvance) / outputFrames;
+    return {firstAdvance, advanceSlope};
 }
 
 } // namespace
@@ -133,18 +131,23 @@ double EngineBufferScaleLinear::scaleBuffer(
     double framesRead = 0;
 
     if (directionChanged(rateNew, rateOld)) {
-        // calculate half buffer going one way, and half buffer going
-        // the other way.
+        // Split where the linear rate ramp from rateOld to rateNew crosses
+        // zero, so that both segments keep the original slope
+        double splitRation = rateOld / (rateOld - rateNew);
+        const double firstFrames =
+                getOutputSignal().samples2frames(iOutputBufferSize) *
+                splitRation;
+        const SINT firstSamples = getOutputSignal().frames2samples(
+                static_cast<SINT>(firstFrames + 0.5));
+        m_dRate = 0.0;
+        framesRead += do_scale(pOutputBuffer, firstSamples);
 
-        // first half: rate goes from old rate to zero
-        framesRead += do_direction_change(pOutputBuffer, iOutputBufferSize, rateOld, rateNew);
+        framesRead += do_direction_change(rateNew);
 
         // second half: rate goes from zero to new rate
-        // pass the address of the frame at the halfway point
-        const SINT frameOffset = getOutputSignal().samples2frames(iOutputBufferSize) / 2;
-        const SINT sampleOffset = getOutputSignal().frames2samples(frameOffset);
-
-        framesRead += do_scale(pOutputBuffer + sampleOffset, iOutputBufferSize - sampleOffset);
+        m_dOldRate = 0.0;
+        m_dRate = rateNew;
+        framesRead += do_scale(pOutputBuffer + firstSamples, iOutputBufferSize - firstSamples);
     } else {
         framesRead += do_scale(pOutputBuffer, iOutputBufferSize);
     }
@@ -152,14 +155,8 @@ double EngineBufferScaleLinear::scaleBuffer(
     return framesRead;
 }
 
-double EngineBufferScaleLinear::do_direction_change(
-        CSAMPLE* buf, SINT bufSize, double rateOld, double rateNew) {
+double EngineBufferScaleLinear::do_direction_change(double rateNew) {
     double framesRead = 0;
-
-    // first half: rate goes from old rate to zero
-    m_dOldRate = rateOld;
-    m_dRate = 0.0;
-    framesRead += do_scale(buf, getOutputSignal().samples2frames(bufSize));
 
     // reset m_floorSampleOld in a way as we were coming from
     // the other direction
@@ -199,10 +196,6 @@ double EngineBufferScaleLinear::do_direction_change(
     // make sure the indexes stay correct for interpolation
     m_dCurrentFrame = 0.0 - (m_dCurrentFrame - floor(m_dCurrentFrame));
     m_dNextFrame = 1.0 - (m_dNextFrame - floor(m_dNextFrame));
-
-    // second half: rate goes from zero to new rate
-    m_dOldRate = 0.0;
-    m_dRate = rateNew;
 
     return framesRead;
 }
@@ -366,7 +359,6 @@ SINT EngineBufferScaleLinear::do_fetch_samples(double rate,
 double EngineBufferScaleLinear::do_scale(CSAMPLE* buf, SINT bufSize) {
     double rateOld = m_dOldRate;
     const double rateNew = m_dRate;
-    const double rateDiff = rateNew - rateOld;
 
     // Update the old base rate because we only need to
     // interpolate/ramp up the pitch changes once.
@@ -384,19 +376,19 @@ double EngineBufferScaleLinear::do_scale(CSAMPLE* buf, SINT bufSize) {
     }
 
     // Special case -- no scaling needed!
-    if (rateDiff == 0 && (rateNew == 1.0 || rateNew == -1.0)) {
+    if (rateNew == rateOld && fabs(rateNew) == 1.0) {
         return static_cast<double>(do_copy(buf, bufSize));
     }
 
     const SINT bufferSizeFrames = getOutputSignal().samples2frames(bufSize);
-    const RateRamp ramp = setupRateRamp(rateOld, rateNew, rateDiff, bufferSizeFrames);
+    const RateRamp ramp = makeRateRamp(rateOld, rateNew, bufferSizeFrames);
 
     // Simulate the loop to estimate how many frames we need
-    const double frames = estimateFramesNeeded(bufferSizeFrames, rateOld, ramp.rateDelta);
+    const double trackFrames = estimateFramesNeeded(ramp, bufferSizeFrames);
 
     // Intentional integer rounding: increases by one if the fractional part of
     // m_dNextFrame and frames are greater than one"
-    auto unscaledFramesNeeded = static_cast<SINT>(frames +
+    auto unscaledFramesNeeded = static_cast<SINT>(trackFrames +
             m_dNextFrame - floor(m_dNextFrame));
 
     int chCount = getOutputSignal().getChannelCount();
@@ -406,7 +398,7 @@ double EngineBufferScaleLinear::do_scale(CSAMPLE* buf, SINT bufSize) {
     double startFrame = m_dNextFrame;
     SINT i = 0;
 
-    double rateAdd = ramp.rateAdd;
+    double advance = ramp.firstAdvance;
     const double readRate = rateNew == 0 ? rateOld : rateNew;
 
     // Hot frame loop
@@ -428,12 +420,12 @@ double EngineBufferScaleLinear::do_scale(CSAMPLE* buf, SINT bufSize) {
         m_floorSampleOld.swap(m_floorSample);
 
         // increment the index for the next loop
-        m_dNextFrame = m_dCurrentFrame + rateAdd;
+        m_dNextFrame = m_dCurrentFrame + advance;
 
         // Smooth any changes in the playback rate over one buf_size
         // samples. This prevents the change from being discontinuous and helps
         // improve sound quality.
-        rateAdd += ramp.rateDeltaAbs;
+        advance += ramp.advanceSlope;
         i += chCount;
     }
 
