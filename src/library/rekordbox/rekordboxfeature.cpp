@@ -8,6 +8,7 @@
 #include <QMap>
 #include <QMessageBox>
 #include <QSettings>
+#include <QSqlError>
 #include <QString>
 #include <QStringList>
 #include <QTextCodec>
@@ -744,7 +745,6 @@ void buildPlaylistTree(
                     trackIndex++) {
                 uint32_t rbTrackID = playlistTrackMap[childID][trackIndex];
 
-                int trackID = -1;
                 QSqlQuery finderQuery(database);
                 finderQuery.prepare("select id from " + kRekordboxLibraryTable +
                         " where rb_id=:rb_id and device=:device");
@@ -758,9 +758,16 @@ void buildPlaylistTree(
                     return;
                 }
 
-                if (finderQuery.next()) {
-                    trackID = finderQuery.value(finderQuery.record().indexOf("id")).toInt();
+                if (!finderQuery.next()) {
+                    if (finderQuery.lastError().isValid()) {
+                        LOG_FAILED_QUERY(finderQuery)
+                                << "rbTrackID:" << rbTrackID
+                                << "device:" << device;
+                        return;
+                    }
+                    continue;
                 }
+                const int trackID = finderQuery.value(finderQuery.record().indexOf("id")).toInt();
 
                 queryInsertIntoPlaylistTracks.bindValue(":playlist_id", playlistID);
                 queryInsertIntoPlaylistTracks.bindValue(":track_id", trackID);
