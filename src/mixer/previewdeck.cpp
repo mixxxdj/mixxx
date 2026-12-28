@@ -17,4 +17,5 @@ PreviewDeck::PreviewDeck(PlayerManager* pParent,
                   /*defaultMainMix*/ false,
                   /*defaultHeadphones*/ true,
                   /*primaryDeck*/ false) {
+    ControlObject::set(ConfigKey(getGroup(), QStringLiteral("rate_dir")), 1.0);
 }
