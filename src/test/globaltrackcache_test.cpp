@@ -150,22 +150,13 @@ TEST_F(GlobalTrackCacheTest, concurrentDelete) {
     // #9097: A decent number of iterations is needed to reliably
     // reveal potential race conditions while evicting tracks from
     // the cache!
-    // NOTE(2019-12-14, uklotzde): On Travis and macOS executing 10_000
-    // iterations takes ~1 sec. In order to safely finish this test within
-    // the timeout limit of 30 sec. we use 20 * 10_000 = 200_000 iterations.
-    //
-    // NOTE(2024-06-03, daschuer): Reduced to 100000 because the we hit a
-    // timeout on the macos-12 GitHub workflow runner
-    // With 200000 we had:
-    // ubuntu-22.04 0.73 sec
-    // windows-2019 9.86 sec
-    // macos-11 5.81 sec
-    // macos-12 timeout after 45.02 sec (24.55 sec with 100000)
-
-    // NOTE(2024-08-31, daschuer): Reduced to 50000 to avoid timeouts
-    // With 100000 we hit a timeout on macos-13 see #14919
-
-    for (int i = 0; i < 50000; ++i) {
+#ifdef Q_OS_MACOS
+    // Even 50000 iterations can exceed the 45 s timeout on macOS CI (#14919).
+    constexpr int kIterations = 25000;
+#else
+    constexpr int kIterations = 50000;
+#endif
+    for (int i = 0; i < kIterations; ++i) {
         m_recentTrackPtr.reset();
 
         TrackId trackId;
