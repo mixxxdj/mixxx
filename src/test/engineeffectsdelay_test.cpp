@@ -14,6 +14,7 @@
 
 #include "engine/engine.h"
 #include "test/mixxxtest.h"
+#include "util/defs.h"
 #include "util/sample.h"
 #include "util/samplebuffer.h"
 #include "util/span.h"
@@ -91,7 +92,7 @@ TEST_F(EngineEffectsDelayTest, DelayGreaterThanDelayBufferSize) {
     m_effectsDelay.setDelayFrames(numDelayFrames);
 
     const CSAMPLE inputBuffer[] = {-100.0, 100.0, -99.0, 99.0};
-    const CSAMPLE expectedResult[] = {-100.0, 75.0, -49.5, 24.75};
+    const CSAMPLE expectedResult[] = {-100.0, 100.0, -49.5, 49.5};
 
     mixxx::SampleBuffer pInOut(numSamples);
     SampleUtil::copy(pInOut.data(), inputBuffer, numSamples);
@@ -99,6 +100,48 @@ TEST_F(EngineEffectsDelayTest, DelayGreaterThanDelayBufferSize) {
     m_effectsDelay.process(pInOut.data(), numSamples);
     AssertIdenticalBufferEquals(pInOut.span(), expectedResult);
 #endif
+}
+
+// The maximum delay must also work with the largest possible engine buffer.
+TEST_F(EngineEffectsDelayTest, MaxDelayWithMaxBufferSize) {
+    m_effectsDelay.setDelayFrames(kMaxDelayFrames);
+
+    mixxx::SampleBuffer buffer(kMaxEngineSamples);
+
+    // Fill the whole delay buffer and overwrite the faded in first chunk.
+    for (SINT written = 0; written < 2 * kDelayBufferSize; written += buffer.size()) {
+        buffer.fill(1.0f);
+        m_effectsDelay.process(buffer.data(), buffer.size());
+    }
+
+    // The silence must not be audible yet.
+    buffer.clear();
+    m_effectsDelay.process(buffer.data(), buffer.size());
+    for (const CSAMPLE sample : buffer.span()) {
+        ASSERT_EQ(sample, 1.0f);
+    }
+}
+
+TEST_F(EngineEffectsDelayTest, CrossfadeBackToZeroDelay) {
+    const SINT numSamples = 4;
+
+    const CSAMPLE inputBuffer[] = {-100.0, 100.0, -99.0, 99.0};
+    const CSAMPLE crossfadeExpectedResult[] = {-99.0, 99.0, -99.5, 99.5};
+
+    mixxx::SampleBuffer buffer(numSamples);
+
+    m_effectsDelay.setDelayFrames(1);
+    SampleUtil::copy(buffer.data(), inputBuffer, numSamples);
+    m_effectsDelay.process(buffer.data(), numSamples);
+
+    m_effectsDelay.setDelayFrames(0);
+    SampleUtil::copy(buffer.data(), inputBuffer, numSamples);
+    m_effectsDelay.process(buffer.data(), numSamples);
+    AssertIdenticalBufferEquals(buffer.span(), crossfadeExpectedResult);
+
+    SampleUtil::copy(buffer.data(), inputBuffer, numSamples);
+    m_effectsDelay.process(buffer.data(), numSamples);
+    AssertIdenticalBufferEquals(buffer.span(), inputBuffer);
 }
 
 TEST_F(EngineEffectsDelayTest, WholeBufferDelay) {
@@ -110,9 +153,9 @@ TEST_F(EngineEffectsDelayTest, WholeBufferDelay) {
 
     const CSAMPLE inputBuffer[] = {-100.0, 100.0, -99.0, 99.0};
     const CSAMPLE zeroBuffer[] = {0.0, 0.0, 0.0, 0.0};
-    const CSAMPLE firstExpectedResult[] = {-100.0, 75.0, -49.5, 24.75};
+    const CSAMPLE firstExpectedResult[] = {-100.0, 100.0, -49.5, 49.5};
 
-    const CSAMPLE secondExpectedResult[] = {-100.0, 100.0, -99.0, 99.0};
+    const CSAMPLE secondExpectedResult[] = {-50.0, 50.0, -99.0, 99.0};
     const CSAMPLE thirdExpectedResult[] = {0.0, 0.0, 0.0, 0.0};
 
     mixxx::SampleBuffer pInOut(numSamples);
@@ -139,7 +182,7 @@ TEST_F(EngineEffectsDelayTest, HalfBufferDelay) {
 
     const CSAMPLE inputBuffer[] = {-100.0, 100.0, -99.0, 99.0};
     const CSAMPLE zeroBuffer[] = {0.0, 0.0, 0.0, 0.0};
-    const CSAMPLE firstExpectedResult[] = {-100.0, 75.0, -99.5, 99.75};
+    const CSAMPLE firstExpectedResult[] = {-100.0, 100.0, -74.5, 74.5};
     const CSAMPLE secondExpectedResult[] = {-99.0, 99.0, -100.0, 100.0};
     const CSAMPLE thirdExpectedResult[] = {-99.0, 99.0, 0.0, 0.0};
 
@@ -171,9 +214,9 @@ TEST_F(EngineEffectsDelayTest, MisalignedDelayAccordingToBuffer) {
     const CSAMPLE zeroBuffer[] = {
             0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
     const CSAMPLE firstExpectedResult[] = {
-            -100.0, 87.5, -74.25, 61.875, -49.0, 36.75, -99.25, 99.625};
+            -100.0, 100.0, -74.25, 74.25, -49.0, 49.0, -43.0, 43.0};
     const CSAMPLE secondExpectedResult[] = {
-            -99.0, 99.0, -98.0, 98.0, -97.0, 97.0, -100.0, 100.0};
+            -49.5, 49.5, -73.5, 73.5, -97.0, 97.0, -100.0, 100.0};
     const CSAMPLE thirdExpectedResult[] = {
             -99.0, 99.0, -98.0, 98.0, -97.0, 97.0, 0.0, 0.0};
 
@@ -203,11 +246,11 @@ TEST_F(EngineEffectsDelayTest, CrossfadeBetweenTwoNonZeroDelays) {
             -100.0, 100.0, -99.0, 99.0, -98.0, 98.0, -97.0, 97.0};
 
     const CSAMPLE firstExpectedResult[] = {
-            -100.0, 87.5, -74.25, 61.875, -99.0, 99.25, -98.5, 98.75};
+            -100.0, 100.0, -74.25, 74.25, -61.5, 61.5, -61.375, 61.375};
     const CSAMPLE secondExpectedResult[] = {
-            -98.0, 98.0, -97.0, 97.0, -100.0, 100.0, -99.0, 99.0};
+            -73.5, 73.5, -97.0, 97.0, -100.0, 100.0, -99.0, 99.0};
     const CSAMPLE thirdExpectedResult[] = {
-            -98.0, 98.25, -97.5, 97.75, -99.0, 98.75, -97.5, 97.25};
+            -98.0, 98.0, -97.5, 97.5, -99.0, 99.0, -97.5, 97.5};
     const CSAMPLE fourthExpectedResult[] = {
             -100.0, 100.0, -99.0, 99.0, -98.0, 98.0, -97.0, 97.0};
 
@@ -244,11 +287,11 @@ TEST_F(EngineEffectsDelayTest, CrossfadeSecondDelayGreaterThanInputBufferSize) {
             -100.0, 100.0, -99.0, 99.0, -98.0, 98.0, -97.0, 97.0};
 
     const CSAMPLE firstExpectedResult[] = {
-            -100.0, 87.5, -74.25, 61.875, -99.0, 99.25, -98.5, 98.75};
+            -100.0, 100.0, -74.25, 74.25, -61.5, 61.5, -61.375, 61.375};
     const CSAMPLE secondExpectedResult[] = {
-            -98.0, 98.0, -97.0, 97.0, -100.0, 100.0, -99.0, 99.0};
+            -73.5, 73.5, -97.0, 97.0, -100.0, 100.0, -99.0, 99.0};
     const CSAMPLE thirdExpectedResult[] = {
-            -98.0, 98.125, -97.25, 97.375, -98.5, 98.125, -99.75, 99.875};
+            -98.0, 98.0, -91.125, 91.125, -98.5, 98.5, -99.75, 99.75};
     const CSAMPLE fourthExpectedResult[] = {
             -99.0, 99.0, -98.0, 98.0, -97.0, 97.0, -100.0, 100.0};
 
@@ -285,15 +328,15 @@ TEST_F(EngineEffectsDelayTest, CrossfadeBetweenThreeNonZeroDelays) {
             -100.0, 100.0, -99.0, 99.0, -98.0, 98.0, -97.0, 97.0};
 
     const CSAMPLE firstExpectedResult[] = {
-            -100.0, 87.5, -74.25, 61.875, -49.0, 36.75, -99.25, 99.625};
+            -100.0, 100.0, -74.25, 74.25, -49.0, 49.0, -43.0, 43.0};
     const CSAMPLE secondExpectedResult[] = {
-            -99.0, 99.0, -98.0, 98.0, -97.0, 97.0, -100.0, 100.0};
+            -49.5, 49.5, -73.5, 73.5, -97.0, 97.0, -100.0, 100.0};
     const CSAMPLE thirdExpectedResult[] = {
-            -99.0, 98.75, -98.5, 98.75, -98.0, 98.25, -98.5, 98.25};
+            -99.0, 99.0, -98.5, 98.5, -98.0, 98.0, -98.5, 98.5};
     const CSAMPLE fourthExpectedResult[] = {
             -97.0, 97.0, -100.0, 100.0, -99.0, 99.0, -98.0, 98.0};
     const CSAMPLE fifthExpectedResult[] = {
-            -97.0, 97.25, -99.5, 99.25, -98.0, 97.75, -99.5, 99.75};
+            -97.0, 97.0, -99.5, 99.5, -98.0, 98.0, -99.5, 99.5};
     const CSAMPLE sixthExpectedResult[] = {
             -99.0, 99.0, -98.0, 98.0, -97.0, 97.0, -100.0, 100.0};
 

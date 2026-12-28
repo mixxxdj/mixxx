@@ -3,13 +3,18 @@
 #include "engine/engine.h"
 #include "engine/engineobject.h"
 #include "util/assert.h"
+#include "util/defs.h"
+#include "util/ringdelaybuffer.h"
+#include "util/samplebuffer.h"
 #include "util/types.h"
 
 namespace {
 static constexpr int kMaxDelayFrames =
         mixxx::audio::SampleRate::kValueMax - 1;
+// Large enough to read a whole engine buffer with the maximum delay.
 static constexpr int kDelayBufferSize =
-        mixxx::audio::SampleRate::kValueMax * mixxx::kEngineChannelOutputCount;
+        (kMaxDelayFrames + kMaxEngineFrames) *
+        mixxx::kEngineChannelOutputCount;
 } // anonymous namespace
 
 /// The effect can produce the output signal with a specific delay caused
@@ -31,8 +36,6 @@ class EngineEffectsDelay final : public EngineObject {
     Q_OBJECT
   public:
     EngineEffectsDelay();
-
-    ~EngineEffectsDelay() override;
 
     /// Called from the audio thread
 
@@ -56,26 +59,18 @@ class EngineEffectsDelay final : public EngineObject {
         m_currentDelaySamples = delayFrames * mixxx::kEngineChannelOutputCount;
     }
 
-    /// The method delays the input buffer by the set number of samples
-    /// and returns the result in the output buffer. The input buffer
-    /// is not changed. For zero delay the input buffer is copied into
-    /// the output buffer. For non-zero delay, the output signal is returned
-    /// with the delay.
+    /// The method delays the signal in place by the set number of frames. With
+    /// a zero delay, the signal is left unchanged.
     ///
-    /// If the number of delay samples hasn't changed, between two
-    /// EngineEffectsDelay::process method calls, the delayed signal buffers
-    /// directly follow each other as an input buffer, however, with a delay.
-    ///
-    /// If the number of delayed samples has changed between two
-    /// EngineEffectsDelay::process method calls, the new delay value is set
-    /// as actual and the output buffer is filled using cross-fading
-    /// of the presumed output buffer for the previous delay value
-    /// and of the output buffer created using the new delay value.
+    /// If the delay has changed since the previous call, the output is
+    /// crossfaded from the signal with the previous delay to the signal
+    /// with the new delay.
     void process(CSAMPLE* pInOut, const std::size_t bufferSize) override;
 
   private:
     SINT m_currentDelaySamples;
     SINT m_prevDelaySamples;
-    SINT m_delayBufferWritePos;
-    CSAMPLE* m_pDelayBuffer;
+    // Holds the signal with the new delay while crossfading.
+    mixxx::SampleBuffer m_crossfadeBuffer;
+    RingDelayBuffer m_delayBuffer;
 };
