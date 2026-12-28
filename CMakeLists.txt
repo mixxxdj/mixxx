@@ -2967,6 +2967,7 @@ if(BUILD_TESTING)
     src/test/configobject_test.cpp
     src/test/controller_mapping_validation_test.cpp
     src/test/controller_mapping_settings_test.cpp
+    src/test/controller_mapping_file_handler_test.cpp
     src/test/controllers/controller_columnid_regression_test.cpp
     src/test/controllerscriptenginelegacy_test.cpp
     src/test/controlobjecttest.cpp
@@ -3098,7 +3099,6 @@ if(BUILD_TESTING)
     target_sources(
       mixxx-test
       PRIVATE
-        src/test/controller_mapping_file_handler_test.cpp
         src/test/controllerrenderingengine_test.cpp
     )
   endif()

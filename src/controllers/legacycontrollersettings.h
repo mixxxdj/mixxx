@@ -102,6 +102,11 @@ class AbstractLegacyControllerSetting : public QObject {
         return variableName() == other.variableName();
     }
 
+    /// @brief Serialize the setting parameters
+    /// @param doc The DOM document in which the parameter will be serialise
+    /// @param e The DOM element in which to serialise parameter
+    virtual void serialize(QDomDocument* doc, QDomElement* e) const;
+
   protected:
     AbstractLegacyControllerSetting(const QString& variableName,
             const QString& label,
@@ -186,6 +191,8 @@ class LegacyControllerBooleanSetting
             LegacyControllerSettingsLayoutContainer::Disposition orientation =
                     LegacyControllerSettingsLayoutContainer::HORIZONTAL)
             override;
+
+    void serialize(QDomDocument* doc, QDomElement* e) const override;
 
     QJSValue value() const override {
         return QJSValue(m_savedValue);
@@ -302,6 +309,8 @@ class LegacyControllerNumberSetting
     }
     static bool match(const QDomElement& element);
 
+    void serialize(QDomDocument* doc, QDomElement* e) const override;
+
   protected:
     LegacyControllerNumberSetting(const QDomElement& element,
             SettingType currentValue,
@@ -319,11 +328,11 @@ class LegacyControllerNumberSetting
 
     QWidget* buildInputWidget(QWidget* parent) override;
 
-  private:
     SettingType m_minValue;
     SettingType m_maxValue;
     SettingType m_stepValue;
 
+  private:
     FRIEND_TEST(LegacyControllerMappingSettingsTest, integerSettingEditing);
     FRIEND_TEST(LegacyControllerMappingSettingsTest, doubleSettingEditing);
 };
@@ -369,6 +378,9 @@ class LegacyControllerRealSetting : public LegacyControllerNumberSetting<double,
     }
 
     QWidget* buildInputWidget(QWidget* parent) override;
+
+  protected:
+    void serialize(QDomDocument* doc, QDomElement* e) const override;
 
   private:
     int m_precisionValue;
@@ -427,6 +439,8 @@ class LegacyControllerEnumSetting
 
     QWidget* buildInputWidget(QWidget* parent) override;
 
+    void serialize(QDomDocument* doc, QDomElement* e) const override;
+
   private:
     // We use a QList instead of QHash here because we want to keep the natural order
     QList<Item> m_options;
@@ -483,6 +497,8 @@ class LegacyControllerColorSetting
 
     QWidget* buildInputWidget(QWidget* parent) override;
 
+    void serialize(QDomDocument* doc, QDomElement* e) const override;
+
     FRIEND_TEST(ControllerS4MK3SettingTest, ensureLibrarySettingValueAndEnumEquals);
     FRIEND_TEST(LegacyControllerMappingSettingsTest, enumSettingEditing);
 };
@@ -533,6 +549,8 @@ class LegacyControllerFileSetting
     }
 
     QWidget* buildInputWidget(QWidget* parent) override;
+
+    void serialize(QDomDocument* doc, QDomElement* e) const override;
 
   private:
     QString m_fileFilter;

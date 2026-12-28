@@ -34,4 +34,6 @@ class LegacyMidiControllerMapping final : public LegacyControllerMapping {
     // MIDI input and output mappings.
     QMultiHash<uint16_t, MidiInputMapping> m_inputMappings;
     QMultiHash<ConfigKey, MidiOutputMapping> m_outputMappings;
+
+    friend class LegacyControllerMappingFileHandlerTest;
 };

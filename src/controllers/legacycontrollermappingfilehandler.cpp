@@ -510,6 +510,57 @@ QDomDocument LegacyControllerMappingFileHandler::buildRootWithScripts(
         addTextTag(doc, info, "wiki", mapping.wikilink());
     }
 
+    QDomElement settings = doc.createElement("settings");
+    auto* pSettingRoot = mapping.getSettingsLayout();
+
+    std::function<void(LegacyControllerSettingsLayoutElement * pSettingElement,
+            QDomElement * pDom,
+            QDomDocument * pDoc)>
+            traverseSettingNode;
+    traverseSettingNode = [&traverseSettingNode](
+                                  LegacyControllerSettingsLayoutElement*
+                                          pSettingElement,
+                                  QDomElement* pDom,
+                                  QDomDocument* pDoc) {
+        const QList<LegacyControllerSettingsLayoutElement*> children = pSettingElement->children();
+        for (auto* pSettingChild : std::as_const(children)) {
+            auto* pGroup = dynamic_cast<LegacyControllerSettingsGroup*>(pSettingChild);
+            if (pGroup) {
+                QDomElement item = pDoc->createElement("group");
+                item.setAttribute("label", pGroup->label());
+                traverseSettingNode(pGroup, &item, pDoc);
+                pDom->appendChild(item);
+                continue;
+            }
+            auto* pLayoutContainer =
+                    dynamic_cast<LegacyControllerSettingsLayoutContainer*>(
+                            pSettingChild);
+            if (pLayoutContainer) {
+                QDomElement item = pDoc->createElement("row");
+                item.setAttribute("orientation",
+                        pLayoutContainer->widgetOrientation() ==
+                                        LegacyControllerSettingsLayoutContainer::VERTICAL
+                                ? "vertical"
+                                : "horizontal");
+                traverseSettingNode(pLayoutContainer, &item, pDoc);
+                pDom->appendChild(item);
+                continue;
+            }
+            auto* pLayoutItem = dynamic_cast<LegacyControllerSettingsLayoutItem*>(pSettingChild);
+            if (pLayoutItem) {
+                QDomElement item = pDoc->createElement("option");
+                pLayoutItem->setting()->serialize(pDoc, &item);
+                pDom->appendChild(item);
+                continue;
+            }
+        }
+    };
+
+    if (pSettingRoot) {
+        traverseSettingNode(pSettingRoot, &settings, &doc);
+        rootNode.appendChild(settings);
+    }
+
     QDomElement controller = doc.createElement("controller");
     // Strip off the serial number
     controller.setAttribute("id", rootDeviceName(mapping.deviceId()));

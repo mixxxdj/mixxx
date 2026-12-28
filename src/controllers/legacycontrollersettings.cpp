@@ -78,6 +78,17 @@ AbstractLegacyControllerSetting::AbstractLegacyControllerSetting(const QDomEleme
     }
 }
 
+void AbstractLegacyControllerSetting::serialize(QDomDocument* doc, QDomElement* e) const {
+    e->setAttribute("variable", variableName());
+    e->setAttribute("label", label());
+    if (!description().isEmpty()) {
+        auto descr = doc->createElement("description");
+        QDomText textNode = doc->createTextNode(description());
+        descr.appendChild(textNode);
+        e->appendChild(descr);
+    }
+}
+
 QWidget* AbstractLegacyControllerSetting::buildWidget(QWidget* pParent,
         LegacyControllerSettingsLayoutContainer::Disposition orientation) {
     auto pRoot = make_parented<QWidget>(pParent);
@@ -184,6 +195,12 @@ QWidget* LegacyControllerBooleanSetting::buildInputWidget(QWidget* pParent) {
     return pWidget;
 }
 
+void LegacyControllerBooleanSetting::serialize(QDomDocument* doc, QDomElement* e) const {
+    e->setAttribute("type", "boolean");
+    AbstractLegacyControllerSetting::serialize(doc, e);
+    e->setAttribute("default", m_defaultValue);
+}
+
 bool LegacyControllerBooleanSetting::match(const QDomElement& element) {
     return element.hasAttribute(QStringLiteral("type")) &&
             QString::compare(element.attribute(QStringLiteral("type")),
@@ -221,6 +238,22 @@ QWidget* LegacyControllerNumberSetting<SettingType,
     return pSpinBox;
 }
 
+template<class SettingType,
+        Serializer<SettingType> ValueSerializer,
+        Deserializer<SettingType> ValueDeserializer,
+        class InputWidget>
+void LegacyControllerNumberSetting<SettingType,
+        ValueSerializer,
+        ValueDeserializer,
+        InputWidget>::serialize(QDomDocument* doc, QDomElement* e) const {
+    AbstractLegacyControllerSetting::serialize(doc, e);
+    e->setAttribute("type", "integer");
+    e->setAttribute("min", m_minValue);
+    e->setAttribute("max", m_maxValue);
+    e->setAttribute("step", m_stepValue);
+    e->setAttribute("default", m_defaultValue);
+}
+
 QWidget* LegacyControllerRealSetting::buildInputWidget(QWidget* pParent) {
     QDoubleSpinBox* spinBox = dynamic_cast<QDoubleSpinBox*>(
             LegacyControllerNumberSetting::buildInputWidget(pParent));
@@ -232,6 +265,16 @@ QWidget* LegacyControllerRealSetting::buildInputWidget(QWidget* pParent) {
     spinBox->setDecimals(m_precisionValue);
 
     return spinBox;
+}
+
+void LegacyControllerRealSetting::serialize(QDomDocument* doc, QDomElement* e) const {
+    AbstractLegacyControllerSetting::serialize(doc, e);
+    e->setAttribute("type", "real");
+    e->setAttribute("min", m_minValue);
+    e->setAttribute("max", m_maxValue);
+    e->setAttribute("step", m_stepValue);
+    e->setAttribute("default", m_defaultValue);
+    e->setAttribute("precision", m_precisionValue);
 }
 
 LegacyControllerEnumSetting::LegacyControllerEnumSetting(
@@ -312,6 +355,28 @@ QWidget* LegacyControllerEnumSetting::buildInputWidget(QWidget* pParent) {
     return pComboBox;
 }
 
+void LegacyControllerEnumSetting::serialize(QDomDocument* doc, QDomElement* e) const {
+    e->setAttribute("type", "enum");
+    AbstractLegacyControllerSetting::serialize(doc, e);
+    qsizetype index = 0;
+    for (const auto& option : std::as_const(m_options)) {
+        auto value = doc->createElement("value");
+        if (option.color.isValid()) {
+            value.setAttribute("color", option.color.name());
+        }
+        if (!option.label.isEmpty()) {
+            value.setAttribute("label", option.label);
+        }
+        if (index && static_cast<qsizetype>(m_defaultValue) == index) {
+            value.setAttribute("default", "true");
+        }
+        QDomText textNode = doc->createTextNode(option.value);
+        value.appendChild(textNode);
+        e->appendChild(value);
+        index++;
+    }
+}
+
 LegacyControllerColorSetting::LegacyControllerColorSetting(
         const QDomElement& element)
         : LegacyControllerSettingMixin(element,
@@ -372,6 +437,12 @@ QWidget* LegacyControllerColorSetting::buildInputWidget(QWidget* pParent) {
     }
 
     return pPushButton;
+}
+
+void LegacyControllerColorSetting::serialize(QDomDocument* doc, QDomElement* e) const {
+    e->setAttribute("type", "color");
+    AbstractLegacyControllerSetting::serialize(doc, e);
+    e->setAttribute("default", m_defaultValue.name());
 }
 
 LegacyControllerFileSetting::LegacyControllerFileSetting(
@@ -440,4 +511,10 @@ QWidget* LegacyControllerFileSetting::buildInputWidget(QWidget* pParent) {
     }
 
     return pWidget;
+}
+
+void LegacyControllerFileSetting::serialize(QDomDocument* doc, QDomElement* e) const {
+    e->setAttribute("type", "file");
+    AbstractLegacyControllerSetting::serialize(doc, e);
+    e->setAttribute("pattern", m_fileFilter);
 }

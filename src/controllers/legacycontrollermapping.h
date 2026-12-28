@@ -180,7 +180,7 @@ class LegacyControllerMapping {
         return false;
     }
 
-    LegacyControllerSettingsLayoutElement* getSettingsLayout() {
+    LegacyControllerSettingsLayoutElement* getSettingsLayout() const {
         return m_settingsLayout.get();
     }
 
@@ -379,4 +379,7 @@ class LegacyControllerMapping {
 #endif
     QList<ScriptFileInfo> m_scripts;
     DeviceDirections m_deviceDirection;
+
+    friend class LegacyControllerMappingFileHandlerTest;
+    FRIEND_TEST(LegacyControllerMappingFileHandlerTest, canSerializeMappingToFile);
 };
