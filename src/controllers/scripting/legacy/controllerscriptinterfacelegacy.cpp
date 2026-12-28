@@ -20,6 +20,7 @@
 
 namespace {
 constexpr int kDecks = 16;
+constexpr int kMinTimerIntervalMs = 8;
 
 // Use 1ms for the Alpha-Beta dt. We're assuming the OS actually gives us a 1ms
 // timer.
@@ -514,10 +515,11 @@ int ControllerScriptInterfaceLegacy::beginTimer(
         return 0;
     }
 
-    if (intervalMillis < 20) {
+    if (intervalMillis < kMinTimerIntervalMs) {
         qCWarning(m_logger) << "Timer request for" << intervalMillis
-                            << "ms is too short. Setting to the minimum of 20ms.";
-        intervalMillis = 20;
+                            << "ms is too short. Setting to the minimum of"
+                            << kMinTimerIntervalMs << "ms.";
+        intervalMillis = kMinTimerIntervalMs;
     }
 
     // This makes use of every QObject's internal timer mechanism. Nice, clean,
