@@ -6,6 +6,8 @@
 #include <QModelIndex>
 #include <QWindow>
 #include <QtDebug>
+#include <cmath>
+#include <limits>
 
 #include "control/controlencoder.h"
 #include "control/controlobject.h"
@@ -480,6 +482,19 @@ LibraryControl::LibraryControl(Library* pLibrary)
                 if (value > 0.0) {
                     m_pSearchbox->slotDeleteCurrentItem();
                 }
+            });
+
+    m_pSidebarSelectRootItem = std::make_unique<ControlObject>(
+            ConfigKey("[Library]", "sidebar_select_root_item"), false);
+    connect(m_pSidebarSelectRootItem.get(),
+            &ControlObject::valueChanged,
+            this,
+            [this](double value) {
+                if (!(value >= 1 && value <= std::numeric_limits<int>::max()) ||
+                        std::trunc(value) != value) {
+                    return;
+                }
+                m_pLibrary->selectAndActivateFeature(static_cast<int>(value) - 1);
             });
 
     // Show the track context menu for selected tracks, or hide it

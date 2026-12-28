@@ -932,6 +932,12 @@ ControlPickerMenu::ControlPickerMenu(QWidget* pParent)
                "equivalent to clicking on its header"),
             pNavigationMenu);
 
+    addLibraryControl("sidebar_select_root_item",
+            tr("Jump to sidebar item"),
+            tr("Select and open the top-level sidebar item at the given "
+               "position (1 = Tracks, 2 = Auto DJ, ...)"),
+            pNavigationMenu);
+
     pLibraryMenu->addSeparator();
     addLibraryControl("GoToItem",
             tr("Go to the currently selected item"),
