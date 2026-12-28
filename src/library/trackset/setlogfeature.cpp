@@ -4,6 +4,8 @@
 #include <QMenu>
 #include <QSqlTableModel>
 
+#include <algorithm>
+
 #include "library/library.h"
 #include "library/library_prefs.h"
 #include "library/playlisttablemodel.h"
@@ -147,17 +149,90 @@ void SetlogFeature::slotDeletePlaylist() {
     if (!m_lastRightClickedIndex.isValid()) {
         return;
     }
-    int playlistId = playlistIdFromIndex(m_lastRightClickedIndex);
-    if (playlistId == m_currentPlaylistId) {
-        // the current setlog must not be deleted
-        return;
-    } else if (playlistId == m_yearNodeId) {
+    const int clickedPlaylistId = playlistIdFromIndex(m_lastRightClickedIndex);
+    if (clickedPlaylistId == m_yearNodeId) {
         // this is a YEAR node
         slotDeleteAllUnlockedChildPlaylists();
-    } else {
-        // regular setlog, call the base implementation
-        BasePlaylistFeature::slotDeletePlaylist();
+        return;
     }
+
+    // The current setlog and locked setlogs must not be deleted
+    QList<int> deletableIds;
+    const QList<int> selectedIds = selectedSetlogIds(m_lastRightClickedIndex);
+    for (const int playlistId : selectedIds) {
+        if (playlistId == m_currentPlaylistId ||
+                m_playlistDao.isPlaylistLocked(playlistId)) {
+            continue;
+        }
+        deletableIds.append(playlistId);
+    }
+    if (deletableIds.isEmpty()) {
+        return;
+    }
+    if (deletableIds.size() == 1 && deletableIds.first() == clickedPlaylistId) {
+        // Single right-clicked setlog, use the regular confirmation and deletion
+        BasePlaylistFeature::slotDeletePlaylist();
+        return;
+    }
+
+    QMessageBox::StandardButton btn = QMessageBox::question(nullptr,
+            tr("Confirm Deletion"),
+            tr("Do you really want to delete the <b>%1</b> selected history entries?")
+                    .arg(deletableIds.size()),
+            QMessageBox::Yes | QMessageBox::No,
+            QMessageBox::No);
+    if (btn == QMessageBox::No) {
+        return;
+    }
+    QStringList idStringList;
+    for (const int playlistId : deletableIds) {
+        idStringList.append(QString::number(playlistId));
+    }
+    m_playlistDao.deletePlaylists(idStringList);
+}
+
+/// Returns the ids of the history entries the context menu actions should act
+/// on: if the right-clicked entry is part of the current sidebar selection all
+/// selected entries are returned, otherwise just the right-clicked one.
+/// YEAR items, top-level feature rows and entries of other features
+/// are excluded since their actions differ.
+QList<int> SetlogFeature::selectedSetlogIds(const QModelIndex& clickedIndex) const {
+    QModelIndexList indexes;
+    if (m_pSidebarWidget && m_pSidebarWidget->selectionModel()) {
+        const QModelIndexList selected =
+                m_pSidebarWidget->selectionModel()->selectedIndexes();
+        if (selected.contains(clickedIndex)) {
+            indexes = selected;
+        }
+    }
+    if (indexes.isEmpty()) {
+        indexes.append(clickedIndex);
+    }
+    QList<int> playlistIds;
+    for (const QModelIndex& index : indexes) {
+        if (!index.isValid() || index.column() != 0) {
+            continue;
+        }
+        // Top-level feature rows use the aggregate SidebarModel as internal
+        // pointer (see SidebarModel::rightClicked), not a TreeItem
+        if (index.internalPointer() == m_pSidebarWidget->model()) {
+            continue;
+        }
+        TreeItem* pItem = static_cast<TreeItem*>(index.internalPointer());
+        // Only accept entries of this feature's tree, e.g. ignore entries
+        // of other features selected with Ctrl+click
+        if (pItem == nullptr || pItem->feature() != this) {
+            continue;
+        }
+        const int playlistId = playlistIdFromIndex(index);
+        if (playlistId == kInvalidPlaylistId ||
+                playlistId == m_yearNodeId ||
+                playlistIds.contains(playlistId)) {
+            continue;
+        }
+        playlistIds.append(playlistId);
+    }
+    return playlistIds;
 }
 
 void SetlogFeature::onRightClick(const QPoint&) {
@@ -190,9 +265,31 @@ void SetlogFeature::onRightClickChild(const QPoint& globalPos, const QModelIndex
     } else {
         // this is a playlist
         bool locked = m_playlistDao.isPlaylistLocked(playlistId);
-        m_pDeletePlaylistAction->setEnabled(!locked);
+
+        // Check which of the selected entries can be deleted or joined.
+        // Locked entries and the current setlog are excluded from deletion,
+        // locked entries and entries without an unlocked previous entry
+        // are excluded from joining.
+        int deletableCount = 0;
+        int joinableCount = 0;
+        const QList<int> selectedIds = selectedSetlogIds(index);
+        for (const int selectedId : selectedIds) {
+            if (m_playlistDao.isPlaylistLocked(selectedId)) {
+                continue;
+            }
+            if (selectedId != m_currentPlaylistId) {
+                deletableCount++;
+            }
+            const int previousPlaylistId = m_playlistDao.getPreviousPlaylist(
+                    selectedId, PlaylistDAO::PLHT_SET_LOG);
+            if (previousPlaylistId != kInvalidPlaylistId &&
+                    !m_playlistDao.isPlaylistLocked(previousPlaylistId)) {
+                joinableCount++;
+            }
+        }
+        m_pDeletePlaylistAction->setEnabled(deletableCount > 0);
         m_pRenamePlaylistAction->setEnabled(!locked);
-        m_pJoinWithPreviousAction->setEnabled(!locked);
+        m_pJoinWithPreviousAction->setEnabled(joinableCount > 0);
         m_pLockPlaylistAction->setText(locked ? tr("Unlock") : tr("Lock"));
 
         menu.addAction(m_pAddToAutoDJAction);
@@ -205,7 +302,7 @@ void SetlogFeature::onRightClickChild(const QPoint& globalPos, const QModelIndex
             menu.addAction(m_pLockPlaylistAction);
             menu.addAction(m_pMarkTracksPlayedAction);
         }
-        if (index.sibling(index.row() + 1, index.column()).isValid()) {
+        if (joinableCount > 0) {
             // The very first (oldest) setlog cannot be joint
             menu.addAction(m_pJoinWithPreviousAction);
         }
@@ -403,63 +500,68 @@ void SetlogFeature::slotJoinWithPrevious() {
         return;
     }
 
-    int clickedPlaylistId = playlistIdFromIndex(m_lastRightClickedIndex);
-    if (clickedPlaylistId == kInvalidPlaylistId) {
+    QList<int> selectedIds = selectedSetlogIds(m_lastRightClickedIndex);
+    if (selectedIds.isEmpty()) {
         return;
     }
+    // Join the oldest entry first so that selected neighboring entries
+    // accumulate in the oldest surviving previous entry
+    std::sort(selectedIds.begin(), selectedIds.end());
 
-    if (m_playlistDao.isPlaylistLocked(clickedPlaylistId)) {
-        qDebug() << "Aborting playlist join because playlist"
-                 << clickedPlaylistId << "is locked.";
-        return;
-    }
-
-    // Add every track from right-clicked playlist to that with the next smaller ID
-    int previousPlaylistId = m_playlistDao.getPreviousPlaylist(
-            clickedPlaylistId, PlaylistDAO::PLHT_SET_LOG);
-    if (previousPlaylistId == kInvalidPlaylistId) {
-        qDebug() << "Aborting playlist join because there's no previous playlist"
-                    " for playlist"
-                 << clickedPlaylistId;
-        return;
-    }
-    if (m_playlistDao.isPlaylistLocked(previousPlaylistId)) {
-        qDebug() << "Aborting playlist join because previous playlist"
-                 << previousPlaylistId << "is locked.";
-        return;
-    }
-
-    // Right-clicked playlist may not be loaded. Use a temporary model to
-    // keep sidebar selection and table view in sync
-    std::unique_ptr<PlaylistTableModel> pPlaylistTableModel =
-            std::make_unique<PlaylistTableModel>(this,
-                    m_pLibrary->trackCollectionManager(),
-                    "mixxx.db.model.playlist_export");
-    pPlaylistTableModel->selectPlaylist(previousPlaylistId);
-
-    if (clickedPlaylistId == m_currentPlaylistId) {
-        // mark all the Tracks in the previous Playlist as played
-        pPlaylistTableModel->select();
-        int rows = pPlaylistTableModel->rowCount();
-        for (int i = 0; i < rows; ++i) {
-            QModelIndex index = pPlaylistTableModel->index(i, 0);
-            if (index.isValid()) {
-                TrackPointer pTrack = pPlaylistTableModel->getTrack(index);
-                DEBUG_ASSERT(pTrack != nullptr);
-                // Do not update the play count, just set played status.
-                pTrack->updatePlayedStatusKeepPlayCount(true);
-            }
+    for (const int clickedPlaylistId : selectedIds) {
+        if (m_playlistDao.isPlaylistLocked(clickedPlaylistId)) {
+            qDebug() << "Aborting playlist join because playlist"
+                     << clickedPlaylistId << "is locked.";
+            continue;
         }
 
-        // Change current setlog
-        m_currentPlaylistId = previousPlaylistId;
-        m_playlistDao.setCurrentHistoryPlaylistId(m_currentPlaylistId);
-    }
-    qDebug() << "slotJoinWithPrevious() current:"
-             << clickedPlaylistId
-             << " previous:" << previousPlaylistId;
-    if (m_playlistDao.copyPlaylistTracks(clickedPlaylistId, previousPlaylistId)) {
-        m_playlistDao.deletePlaylist(clickedPlaylistId);
+        // Add every track from right-clicked playlist to that with the next smaller ID
+        int previousPlaylistId = m_playlistDao.getPreviousPlaylist(
+                clickedPlaylistId, PlaylistDAO::PLHT_SET_LOG);
+        if (previousPlaylistId == kInvalidPlaylistId) {
+            qDebug() << "Aborting playlist join because there's no previous playlist"
+                        " for playlist"
+                     << clickedPlaylistId;
+            continue;
+        }
+        if (m_playlistDao.isPlaylistLocked(previousPlaylistId)) {
+            qDebug() << "Aborting playlist join because previous playlist"
+                     << previousPlaylistId << "is locked.";
+            continue;
+        }
+
+        // Right-clicked playlist may not be loaded. Use a temporary model to
+        // keep sidebar selection and table view in sync
+        std::unique_ptr<PlaylistTableModel> pPlaylistTableModel =
+                std::make_unique<PlaylistTableModel>(this,
+                        m_pLibrary->trackCollectionManager(),
+                        "mixxx.db.model.playlist_export");
+        pPlaylistTableModel->selectPlaylist(previousPlaylistId);
+
+        if (clickedPlaylistId == m_currentPlaylistId) {
+            // mark all the Tracks in the previous Playlist as played
+            pPlaylistTableModel->select();
+            int rows = pPlaylistTableModel->rowCount();
+            for (int i = 0; i < rows; ++i) {
+                QModelIndex index = pPlaylistTableModel->index(i, 0);
+                if (index.isValid()) {
+                    TrackPointer pTrack = pPlaylistTableModel->getTrack(index);
+                    DEBUG_ASSERT(pTrack != nullptr);
+                    // Do not update the play count, just set played status.
+                    pTrack->updatePlayedStatusKeepPlayCount(true);
+                }
+            }
+
+            // Change current setlog
+            m_currentPlaylistId = previousPlaylistId;
+            m_playlistDao.setCurrentHistoryPlaylistId(m_currentPlaylistId);
+        }
+        qDebug() << "slotJoinWithPrevious() current:"
+                 << clickedPlaylistId
+                 << " previous:" << previousPlaylistId;
+        if (m_playlistDao.copyPlaylistTracks(clickedPlaylistId, previousPlaylistId)) {
+            m_playlistDao.deletePlaylist(clickedPlaylistId);
+        }
     }
 }
 

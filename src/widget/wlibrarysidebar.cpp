@@ -18,7 +18,10 @@ WLibrarySidebar::WLibrarySidebar(QWidget* parent)
     qRegisterMetaType<FocusWidget>("FocusWidget");
     //Set some properties
     setHeaderHidden(true);
-    setSelectionMode(QAbstractItemView::SingleSelection);
+    // Allow selecting multiple entries, e.g. to delete or join several
+    // history entries at once. Features that don't handle a multi-selection
+    // simply keep acting on the right-clicked entry only.
+    setSelectionMode(QAbstractItemView::ExtendedSelection);
     //Drag and drop setup
     setDragEnabled(false);
     setDragDropMode(QAbstractItemView::DragDrop);
