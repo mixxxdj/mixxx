@@ -960,6 +960,7 @@
     </settings>
     <controller id="Traktor" namespace="S4MK3">
         <scriptfiles>
+            <file filename="hid-components-0.0.js" functionprefix=""/>
             <file filename="Traktor-Kontrol-S4-MK3.js" functionprefix="TraktorS4MK3"/>
         </scriptfiles>
     </controller>
