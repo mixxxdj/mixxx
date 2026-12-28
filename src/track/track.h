@@ -478,9 +478,6 @@ class Track : public QObject {
     void bpmChanged();
     void bpmLockChanged(bool locked);
     void keyChanged();
-#ifdef __STEM__
-    void stemInfoChanged();
-#endif
     void timesPlayedChanged();
     void durationChanged();
     void infoChanged();

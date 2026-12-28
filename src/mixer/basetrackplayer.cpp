@@ -534,7 +534,34 @@ void BaseTrackPlayerImpl::connectLoadedTrack() {
             &Track::ratingUpdated,
             this,
             &BaseTrackPlayerImpl::trackRatingChanged);
+
+#ifdef __STEM__
+    connect(m_pLoadedTrack.get(),
+            &Track::stemsUpdated,
+            this,
+            &BaseTrackPlayerImpl::updateStemColors);
+#endif
 }
+
+#ifdef __STEM__
+void BaseTrackPlayerImpl::updateStemColors() {
+    if (!m_pLoadedTrack) {
+        return;
+    }
+    const auto stemInfo = m_pLoadedTrack->getStemInfo();
+    DEBUG_ASSERT(!m_pChannel->isPrimaryDeck() || !stemInfo ||
+            static_cast<size_t>(stemInfo->size()) == m_pStemColors.size());
+
+    for (size_t stemIdx = 0; stemIdx < m_pStemColors.size(); stemIdx++) {
+        auto color = kNoTrackColor;
+        if (stemInfo && stemIdx < static_cast<size_t>(stemInfo->size())) {
+            color = trackColorToDouble(mixxx::RgbColor::fromQColor(
+                    (*stemInfo)[stemIdx].getColor()));
+        }
+        m_pStemColors[stemIdx]->forceSet(color);
+    }
+}
+#endif
 
 void BaseTrackPlayerImpl::disconnectLoadedTrack() {
     // WARNING: Never. Ever. call bare disconnect() on an object. Mixxx
@@ -730,18 +757,7 @@ void BaseTrackPlayerImpl::slotTrackLoaded(TrackPointer pNewTrack,
         }
 
 #ifdef __STEM__
-        const auto stemInfo = pNewTrack->getStemInfo();
-        DEBUG_ASSERT(!m_pChannel->isPrimaryDeck() || !stemInfo ||
-                static_cast<size_t>(stemInfo->size()) == m_pStemColors.size());
-
-        for (size_t stemIdx = 0; stemIdx < m_pStemColors.size(); stemIdx++) {
-            auto color = kNoTrackColor;
-            if (stemInfo && stemIdx < static_cast<size_t>(stemInfo->size())) {
-                color = trackColorToDouble(mixxx::RgbColor::fromQColor(
-                        (*stemInfo)[stemIdx].getColor()));
-            }
-            m_pStemColors[stemIdx]->forceSet(color);
-        }
+        updateStemColors();
 #endif
 
         emit newTrackLoaded(m_pLoadedTrack);

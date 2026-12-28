@@ -193,6 +193,20 @@ TEST_P(StemControlFixture, StemColor) {
     EXPECT_EQ(m_pStem4Color->get(), 0xad << 16 | 0x65 << 8 | 0xff);
 }
 
+TEST_P(StemControlFixture, StemColorFollowsStemInfoChange) {
+    const TrackPointer pTrack = m_pMixerDeck1->getLoadedTrack();
+    ASSERT_TRUE(pTrack);
+    mixxx::TrackRecord trackRecord = pTrack->getRecord();
+    auto stemInfo = trackRecord.getMetadata().getStemInfo();
+    ASSERT_TRUE(stemInfo.has_value());
+    (*stemInfo)[0].setColor(QColor(0x12, 0x34, 0x56));
+    trackRecord.refMetadata().setStemInfo(std::move(stemInfo));
+
+    ASSERT_TRUE(pTrack->replaceRecord(std::move(trackRecord), nullptr));
+
+    EXPECT_EQ(m_pStem1Color->get(), 0x123456);
+}
+
 TEST_P(StemControlFixture, Volume) {
     m_pChannel1->getEngineBuffer()->queueNewPlaypos(
             mixxx::audio::FramePos{0}, EngineBuffer::SEEK_STANDARD);

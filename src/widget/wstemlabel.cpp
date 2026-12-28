@@ -63,7 +63,7 @@ void WStemLabel::slotTrackLoaded(TrackPointer pTrack) {
     m_stem = (*stemInfo)[m_stemNo - 1];
     updateLabel();
 
-    connect(pTrack.get(), &Track::stemInfoChanged, this, [this, pTrack]() {
+    connect(pTrack.get(), &Track::stemsUpdated, this, [this, pTrack]() {
         const auto newStemInfo = pTrack->getStemInfo();
         m_stem = newStemInfo ? (*newStemInfo)[m_stemNo - 1] : mixxx::Stem();
         updateLabel();

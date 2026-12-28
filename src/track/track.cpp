@@ -566,7 +566,6 @@ void Track::emitChangedSignalsForAllMetadata() {
     emit infoChanged();
     emit keyChanged();
 #ifdef __STEM__
-    emit stemInfoChanged();
     emit stemsUpdated();
 #endif
 }

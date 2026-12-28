@@ -157,6 +157,9 @@ class BaseTrackPlayerImpl : public BaseTrackPlayer {
 
   private:
     void setReplayGain(double value);
+#ifdef __STEM__
+    void updateStemColors();
+#endif
 
     void loadTrack(TrackPointer pTrack);
     TrackPointer unloadTrack();
