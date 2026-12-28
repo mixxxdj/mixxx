@@ -13,8 +13,8 @@
 
 #ifdef __QTKEYCHAIN__
 #include <qt6keychain/keychain.h>
-#endif
 using namespace QKeychain;
+#endif
 
 #include "broadcast/defs_broadcast.h"
 #include "defs_urls.h"
