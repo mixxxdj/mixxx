@@ -27,7 +27,7 @@ WaveformRenderBeat::WaveformRenderBeat(WaveformWidgetRenderer* waveformWidget,
         ::WaveformRendererAbstract::PositionSource type)
         : ::WaveformRendererAbstract(waveformWidget),
           m_isSlipRenderer(type == ::WaveformRendererAbstract::Slip),
-          m_introStartPosCO(m_waveformRenderer->getGroup(),
+          m_introStartPosCO(m_pWaveformRenderer->getGroup(),
                   QStringLiteral("intro_start_position")) {
     initForRectangles<RGBAMaterial>(0);
     setUsePreprocess(true);
@@ -88,7 +88,7 @@ void WaveformRenderBeat::onSetTrack() {
                 &WaveformRenderBeat::slotCuesUpdated);
     }
 
-    const TrackPointer pTrack = m_waveformRenderer->getTrackInfo();
+    const TrackPointer pTrack = m_pWaveformRenderer->getTrackInfo();
     m_pLoadedTrack = pTrack;
     slotBeatsUpdated();
 
@@ -134,9 +134,7 @@ void WaveformRenderBeat::setFirstDownbeatMaybeInvalid() {
     }
 }
 
-void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* event) {
-    Q_UNUSED(painter);
-    Q_UNUSED(event);
+void WaveformRenderBeat::draw(QPainter*, QPaintEvent*) {
     DEBUG_ASSERT(false);
 }
 
@@ -149,24 +147,28 @@ void WaveformRenderBeat::preprocess() {
 
 bool WaveformRenderBeat::preprocessInner() {
     if (!m_pTrackBeats ||
-            (m_isSlipRenderer && !m_waveformRenderer->isSlipActive())) {
+            (m_isSlipRenderer && !m_pWaveformRenderer->isSlipActive())) {
         return false;
     }
 
-    const TrackPointer trackInfo = m_waveformRenderer->getTrackInfo();
+    const TrackPointer trackInfo = m_pWaveformRenderer->getTrackInfo();
 
+#ifdef __STEM__
     const bool isStemTrack = trackInfo && trackInfo->hasStem() &&
             trackInfo->getWaveform() && trackInfo->getWaveform()->hasStem();
     const bool splitStemTracks = isStemTrack && WaveformWidgetFactory::isCreated() &&
             WaveformWidgetFactory::instance()->isStemSplitTracks();
+#else
+    constexpr bool splitStemTracks = false;
+#endif
 
-    const double trackSamples = m_waveformRenderer->getTrackSamples();
+    const double trackSamples = m_pWaveformRenderer->getTrackSamples();
     if (trackSamples <= 0.0) {
         return false;
     }
 
 #ifndef __SCENEGRAPH__
-    int alpha = m_waveformRenderer->getBeatGridAlpha();
+    int alpha = m_pWaveformRenderer->getBeatGridAlpha();
     if (alpha == 0) {
         return false;
     }
@@ -179,14 +181,14 @@ bool WaveformRenderBeat::preprocessInner() {
         return false;
     }
 
-    const float devicePixelRatio = m_waveformRenderer->getDevicePixelRatio();
+    const qreal devicePixelRatio = m_pWaveformRenderer->getDevicePixelRatio();
 
     auto positionType = m_isSlipRenderer ? ::WaveformRendererAbstract::Slip
                                          : ::WaveformRendererAbstract::Play;
     const double firstDisplayedPosition =
-            m_waveformRenderer->getFirstDisplayedPosition(positionType);
+            m_pWaveformRenderer->getFirstDisplayedPosition(positionType);
     const double lastDisplayedPosition =
-            m_waveformRenderer->getLastDisplayedPosition(positionType);
+            m_pWaveformRenderer->getLastDisplayedPosition(positionType);
 
     const auto startPosition = mixxx::audio::FramePos::fromEngineSamplePos(
             firstDisplayedPosition * trackSamples);
@@ -197,7 +199,7 @@ bool WaveformRenderBeat::preprocessInner() {
         return false;
     }
 
-    const float rendererBreadth = m_waveformRenderer->getBreadth();
+    const float rendererBreadth = m_pWaveformRenderer->getBreadth();
 
     auto* pWaveformWidgetFactory = WaveformWidgetFactory::instance();
     const bool downbeatsEnabled =
@@ -275,7 +277,7 @@ bool WaveformRenderBeat::preprocessInner() {
             ++it) {
         double beatPosition = it->toEngineSamplePos();
         double xBeatPoint =
-                m_waveformRenderer->transformSamplePositionInRendererWorld(
+                m_pWaveformRenderer->transformSamplePositionInRendererWorld(
                         beatPosition, positionType);
 
         xBeatPoint = qRound(xBeatPoint * devicePixelRatio) / devicePixelRatio;

@@ -1249,6 +1249,7 @@ void Track::swapHotcues(int a, int b) {
     if (pCueB) {
         pCueB->setHotCue(a);
     }
+    markDirtyAndUnlock(&locked);
     emit cuesUpdated();
 }
 

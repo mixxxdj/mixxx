@@ -36,7 +36,9 @@ HeaderViewState::HeaderViewState(const WTrackTableViewHeader& headers) {
                 // If this also returns 0 for some reason, we'll reset to minimum
                 // width when restoring the header.
                 auto* pTrackModel = headers.model();
-                DEBUG_ASSERT(pTrackModel);
+                VERIFY_OR_DEBUG_ASSERT(pTrackModel) {
+                    continue;
+                }
                 size = pTrackModel->headerData(
                                           li,
                                           headers.orientation(),
@@ -206,7 +208,8 @@ void WTrackTableViewHeader::setModel(QAbstractItemModel* pModel) {
     // Here we can override values to prevent restoring corrupt values from database
     setSectionsMovable(true);
 
-    // Setting true in the next line causes Bug #925619 at least with Qt 4.6.1
+    // Setting true in the next line causes Bug https://github.com/mixxxdj/mixxx/issues/6265
+    // at least with Qt 4.6.1
     setCascadingSectionResizes(false);
 
     setMinimumSectionSize(WTTVH_MINIMUM_SECTION_SIZE);
@@ -251,7 +254,7 @@ void WTrackTableViewHeader::setModel(QAbstractItemModel* pModel) {
         pAction->setDefaultWidget(pCheckBox.get());
         // Pressing Return triggers the action but that would not toggle the
         // checkbox, we need to do this ourselves while the menu is being closed.
-        connect(pAction,
+        connect(pAction.get(),
                 &QAction::triggered,
                 this,
                 [pCheckBox{pCheckBox.get()}] {
@@ -340,8 +343,8 @@ bool WTrackTableViewHeader::hasPersistedHeaderState() {
 }
 
 void WTrackTableViewHeader::clearActions() {
-    // The QActions are parented to the menu, so clearing deletes them. Since
-    // they are deleted we don't have to disconnect their signals from the
+    // The Q[Widget]Actions are parented to the menu, QMenu::clear() deletes them.
+    // Since they are deleted we don't have to disconnect their signals from the
     // mapper.
     m_columnCheckBoxes.clear();
     m_menu.clear();

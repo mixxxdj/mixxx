@@ -38,6 +38,7 @@ DlgPrefLibrary::DlgPrefLibrary(
           m_pConfig(pConfig),
           m_pLibrary(pLibrary),
           m_bAddedDirectory(false),
+          m_bRelocatedDirectory(false),
           m_iOriginalTrackTableRowHeight(Library::kDefaultRowHeightPx),
           m_pRateRangeDeck1(make_parented<ControlProxy>(
                   QStringLiteral("[Channel1]"), QStringLiteral("rateRange"), this)) {
@@ -194,21 +195,38 @@ DlgPrefLibrary::~DlgPrefLibrary() = default;
 
 void DlgPrefLibrary::slotShow() {
     m_bAddedDirectory = false;
+    m_bRelocatedDirectory = false;
 }
 
 void DlgPrefLibrary::slotHide() {
     resetLibraryFont();
-    if (!m_bAddedDirectory) {
+    if (!m_bAddedDirectory && !m_bRelocatedDirectory) {
         return;
     }
 
     QMessageBox msgBox;
     msgBox.setIcon(QMessageBox::Warning);
-    msgBox.setWindowTitle(tr("Music Directory Added"));
-    msgBox.setText(tr(
-            "You added one or more music directories. The tracks in "
-            "these directories won't be available until you rescan "
-            "your library. Would you like to rescan now?"));
+    if (m_bRelocatedDirectory) {
+        msgBox.setWindowTitle(tr("Music Directories Changed"));
+        if (m_bAddedDirectory) {
+            msgBox.setText(tr(
+                    "You added and relinked music directories. You need to rescan your "
+                    "library to look for tracks in new directories that are "
+                    "not currently in your library and verify tracks in relinked directories. "
+                    "Would you like to rescan now?"));
+        } else {
+            msgBox.setText(tr(
+                    "You relinked one or more music directories. You may rescan "
+                    "your library to verify tracks in these directories. "
+                    "Would you like to rescan now?"));
+        }
+    } else {
+        msgBox.setWindowTitle(tr("Music Directory Added"));
+        msgBox.setText(tr(
+                "You added one or more music directories. The tracks in "
+                "these directories won't be available until you rescan "
+                "your library. Would you like to rescan now?"));
+    }
     QPushButton* scanButton = msgBox.addButton(
             tr("Scan"), QMessageBox::AcceptRole);
     msgBox.addButton(QMessageBox::Cancel);
@@ -273,6 +291,8 @@ void DlgPrefLibrary::slotResetToDefaults() {
     checkBox_edit_metadata_selected_clicked->setChecked(kEditMetadataSelectedClickDefault);
     radioButton_dbclick_deck->setChecked(true);
     spinbox_bpm_precision->setValue(BaseTrackTableModel::kBpmColumnPrecisionDefault);
+    checkbox_track_color->setChecked(
+            BaseTrackTableModel::kApplyTrackColorDefault);
     checkbox_played_track_color->setChecked(
             BaseTrackTableModel::kApplyPlayedTrackColorDefault);
 
@@ -448,6 +468,12 @@ void DlgPrefLibrary::slotUpdate() {
                     BaseTrackTableModel::kBpmColumnPrecisionDefault);
     spinbox_bpm_precision->setValue(bpmColumnPrecision);
 
+    const auto applyTrackColor =
+            m_pConfig->getValue(
+                    mixxx::library::prefs::kApplyTrackColorConfigKey,
+                    BaseTrackTableModel::kApplyTrackColorDefault);
+    checkbox_track_color->setChecked(applyTrackColor);
+
     const auto applyPlayedTrackColor =
             m_pConfig->getValue(
                     kApplyPlayedTrackColorConfigKey,
@@ -515,9 +541,8 @@ void DlgPrefLibrary::slotRemoveDir() {
             tr("Hide Tracks"), QMessageBox::AcceptRole);
     QPushButton* deleteAllButton = removeMsgBox.addButton(
             tr("Delete Track Metadata"), QMessageBox::AcceptRole);
-    QPushButton* leaveUnchangedButton = removeMsgBox.addButton(
+    [[maybe_unused]] QPushButton* leaveUnchangedButton = removeMsgBox.addButton(
             tr("Leave Tracks Unchanged"), QMessageBox::AcceptRole);
-    Q_UNUSED(leaveUnchangedButton); // Only used in DEBUG_ASSERT
     removeMsgBox.setDefaultButton(cancelButton);
     removeMsgBox.exec();
 
@@ -532,7 +557,6 @@ void DlgPrefLibrary::slotRemoveDir() {
         removalType = LibraryRemovalType::PurgeTracks;
     } else {
         // Only used in DEBUG_ASSERT
-        Q_UNUSED(leaveUnchangedButton);
         DEBUG_ASSERT(removeMsgBox.clickedButton() == leaveUnchangedButton);
         removalType = LibraryRemovalType::KeepTracks;
     }
@@ -565,6 +589,7 @@ void DlgPrefLibrary::slotRelocateDir() {
 
     if (!fd.isEmpty() && m_pLibrary->requestRelocateDir(currentFd, fd)) {
         populateDirList();
+        m_bRelocatedDirectory = true;
     }
 }
 
@@ -674,6 +699,12 @@ void DlgPrefLibrary::slotApply() {
 
     m_pConfig->setValue(kDateFormatConfigKey, m_dateFormat);
     BaseTrackTableModel::setDateFormat(m_dateFormat);
+
+    BaseTrackTableModel::setApplyTrackColor(
+            checkbox_track_color->isChecked());
+    m_pConfig->set(
+            mixxx::library::prefs::kApplyTrackColorConfigKey,
+            ConfigValue(checkbox_track_color->isChecked()));
 
     BaseTrackTableModel::setApplyPlayedTrackColor(
             checkbox_played_track_color->isChecked());

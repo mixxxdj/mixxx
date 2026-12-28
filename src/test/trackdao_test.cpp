@@ -159,3 +159,61 @@ TEST_F(TrackDAOTest, markTrackLocationsAsVerifiedRecoversPresentFilesOnly) {
     EXPECT_EQ(1, readQuery.value(1).toInt())
             << "needs_verification must remain set so verifyRemainingTracks can confirm deletion";
 }
+
+TEST_F(TrackDAOTest, deletingHistoryPlaylistsUpdatesPlayCounter) {
+    const TrackPointer pTrack = getOrAddTrackByLocation(
+            getTestDir().filePath(QStringLiteral("id3-test-data/cover-test-png.mp3")));
+    ASSERT_TRUE(pTrack);
+    const TrackId trackId = pTrack->getId();
+    ASSERT_TRUE(trackId.isValid());
+
+    PlaylistDAO& playlistDao = internalCollection()->getPlaylistDAO();
+    const int historyId = playlistDao.createPlaylist(
+            QStringLiteral("history"), PlaylistDAO::PLHT_SET_LOG);
+    ASSERT_NE(kInvalidPlaylistId, historyId);
+    ASSERT_TRUE(playlistDao.appendTrackToPlaylist(trackId, historyId));
+
+    QSqlQuery query(dbConnection());
+    ASSERT_TRUE(query.prepare("UPDATE library SET timesplayed=1 WHERE id=:id"));
+    query.bindValue(":id", trackId.toVariant());
+    ASSERT_TRUE(query.exec());
+
+    ASSERT_TRUE(playlistDao.deletePlaylists(QStringList{QString::number(historyId)}));
+
+    ASSERT_TRUE(query.prepare("SELECT timesplayed FROM library WHERE id=:id"));
+    query.bindValue(":id", trackId.toVariant());
+    ASSERT_TRUE(query.exec());
+    ASSERT_TRUE(query.next());
+    EXPECT_EQ(0, query.value(0).toInt());
+}
+
+TEST_F(TrackDAOTest, swappedHotcuesAreSaved) {
+    TrackPointer pTrack = getOrAddTrackByLocation(
+            getTestDir().filePath(QStringLiteral("id3-test-data/artist.mp3")));
+    ASSERT_TRUE(pTrack);
+    const TrackId trackId = pTrack->getId();
+    pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            0,
+            mixxx::audio::FramePos(1000),
+            mixxx::audio::kInvalidFramePos);
+    pTrack->createAndAddCue(mixxx::CueType::HotCue,
+            1,
+            mixxx::audio::FramePos(5000),
+            mixxx::audio::kInvalidFramePos);
+    pTrack.reset();
+    ASSERT_TRUE(GlobalTrackCacheLocker().isEmpty());
+
+    // cues loaded from the db are clean the swap has to mark them dirty
+    pTrack = trackCollectionManager()->getTrackById(trackId);
+    ASSERT_TRUE(pTrack);
+    pTrack->swapHotcues(0, 1);
+    pTrack.reset();
+    ASSERT_TRUE(GlobalTrackCacheLocker().isEmpty());
+
+    pTrack = trackCollectionManager()->getTrackById(trackId);
+    ASSERT_TRUE(pTrack);
+    ASSERT_TRUE(pTrack->findHotcueByIndex(0));
+    ASSERT_TRUE(pTrack->findHotcueByIndex(1));
+    EXPECT_EQ(mixxx::audio::FramePos(5000), pTrack->findHotcueByIndex(0)->getPosition());
+    EXPECT_EQ(mixxx::audio::FramePos(1000), pTrack->findHotcueByIndex(1)->getPosition());
+}

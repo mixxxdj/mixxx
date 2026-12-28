@@ -39,7 +39,7 @@ class CueControlTest : public BaseSignalPathTest {
     }
 
     void loadTrack(TrackPointer pTrack) {
-        BaseSignalPathTest::loadTrack(m_pMixerDeck1.get(), pTrack);
+        ASSERT_TRUE(BaseSignalPathTest::loadTrack(m_pMixerDeck1.get(), pTrack));
         ProcessBuffer();
     }
 
@@ -345,6 +345,26 @@ TEST_F(CueControlTest, DontSeekOnLoadMainCue) {
     ProcessBuffer();
 
     EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::FramePos(400.0), m_pCuePoint);
+    EXPECT_FRAMEPOS_EQ(mixxx::audio::FramePos(200.0), getCurrentFramePos());
+}
+
+TEST_F(CueControlTest, DontSeekOnLoadMainCueWithPendingSeek) {
+    config()->set(ConfigKey("[Controls]", "CueRecall"),
+            ConfigValue(static_cast<int>(SeekOnLoadMode::MainCue)));
+    TrackPointer pTrack = createTestTrack();
+    pTrack->setMainCuePosition(mixxx::audio::FramePos(100.0));
+
+    loadTrack(pTrack);
+
+    EXPECT_FRAMEPOS_EQ(mixxx::audio::FramePos(100.0), getCurrentFramePos());
+
+    // Seek the track right after loading, e.g. from Auto DJ. The analysis
+    // finishes before the engine has processed the seek.
+    m_pChannel1->getEngineBuffer()->queueNewPlaypos(
+            mixxx::audio::FramePos(200.0), EngineBuffer::SEEK_STANDARD);
+    pTrack->analysisFinished();
+    ProcessBuffer();
+
     EXPECT_FRAMEPOS_EQ(mixxx::audio::FramePos(200.0), getCurrentFramePos());
 }
 

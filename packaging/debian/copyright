@@ -1,13 +1,146 @@
-Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Mixxx
-Upstream-Contact:
- RJ Skerry-Ryan <rryan@mixxx.org>
-Source: https://downloads.mixxx.org/
+Upstream-Contact: press@mixxx.org
+Source: https://github.com/mixxxdj/mixxx.git
+License: GPL-3
+Comment: "Mixxx" is a registered trademark of Mixxx e.V.
 
 Files: *
-Copyright:
- 2001-2026 Mixxx development team
+Copyright: 2001-2026 Mixxx development team
+License: GPL-2+ with App-Store exception
+Comment:
+ The App-Store exception (13. in upstream LICENSE) is not relevant
+ for this distribution.
+
+Files: res/skins/*
+Copyright: 2001-2026 Mixxx development team
+License: CC-BY-SA-3.0
+
+Files: res/fonts/OpenSans*
+Copyright: 2010-2011 Google Corporation
+License: Apache-2.0
+
+Files: res/fonts/Ubuntu*
+Copyright: 2010–2022 Canonical Ltd
+License: Ubuntu-Font-Licence-1.0
+
+Files; res/controllers/lodash.mixxx.js
+Copyright: JS Foundation and other contributors <https://js.foundation/>
+ Jeremy Ashkenas
+ DocumentCloud
+ Investigative Reporters & Editors
+License: Expat
+
+Files: lib/apple/*
+Copyright: 2014 Apple Inc.
+License: Apple-CoreAudio-Utility-Classes
+
+Files: lib/fidlib/*
+Copyright: 2002-2004 Jim Peters <http://uazu.net/>
+ 2015-2026 Mixxx development team
+License: LGPL-2.1+
+
+Files: lib/kaitai/*
+Copyright: 2016-2025 Kaitai Project
+License: Expat
+
+Files: lib/libshout-idjc/*
+Copyright: 2012, 2016 Stephen Fairchild <s-fairchild@users.sourceforge.net>
+ 1999-2000, 2002-2012, the Icecast team <team@icecast.org>
+ 2012-2015, Philipp "ph3-der-loewe" Schafft <lion@lion.leolix.org>
+ 1995-1997 Sam Rushing <rushing@nightmare.com>
+ 2014 Michael Smith <msmith@icecast.org>
+ 2014 Ralph Giles <giles@xiph.org>
+ 2014 Ed "oddsock" Zaleski <oddsock@xiph.org>
+ 2014 Karl Heyes <karl@xiph.org>
+ 2014 Brendan Cully <brendan@xiph.org>
+ 2014 Jack Moffitt <jack@icecast.org>
+ 2014 Moritz Grimm <mdgrimm@gmx.net>
+ 2011-2012 Xiph.Org Foundation
+ 1994 X Consortium
+License: LGPL-2+
+
+Files: lib/libshout-idjc/src/common/avl/avl.c
+Copyright: 1995-1997 Sam Rushing <rushing@nightmare.com>
+License: Sam-Rushing
+
+Files: lib/libshout-idjc/install-sh
+Copyright: 1994 X Consortium
+License: X11
+
+Files: lib/mp3guessenc-0.27.4/*
+Copyright: 2011-2021 Elio Blanca <eblanca76@users.sourceforge.net>
+ 2002-2010 Naoki Shibata
+ 1999 A.L. Faber
+License: LGPL-2.1+
+
+Files: lib/portaudio/*
+Copyright: 1999-2000 Ross Bencina and Phil Burk
+License: Expat
+
+Files: lib/qm-dsp/*
+Copyright: 2006-2010 Chris Cannam
+ 2005-2006 Christian Landone
+ 2008 Kurt Jacobson
+ 2008-2013 QMUL
+ 2005-2006 Katy Noland
+ 2009 Thomas Wilmering
+ 2006 Martin Gasser
+ 2005 Nicolas Chetry
+ 2008-2009 Matthew Davies
+ 2016-2026 Mixxx development team
 License: GPL-2+
+
+Files: lib/qm-dsp/ext/kissfft/*
+Copyright: 2003-2010 Mark Borgerding
+License: BSD-3-Clause
+
+Files: lib/rekordbox-metadata/*
+Copyright: 2018–2022 Deep Symmetry, LLC
+License: EPL-2.0 or MPL-2.0 or LGPL-3
+
+Files: lib/replaygain/*
+Copyright: 2001 David Robinson and Glen Sawyer
+ 2012 Vittorio Calao and RJ Ryan
+License: LGPL-2.1+
+
+Files: lib/reverb/*
+Copyright: 2002-2014 Tim Goetze <tim@quitte.de>
+ 2017 Mixxx development team
+License: GPL-3+
+
+Files: lib/rigtorp/*
+Copyright: 2020 Erik Rigtorp <erik@rigtorp.se>
+ 2020-2022 Mixxx development team
+License: Expat
+
+Files: lib/xwax/*
+Copyright: 2021 Mark Hills <mark@xwax.org>
+ 2017-2026 Mixxx development team
+License: GPL-3
+
+License: GPL-2+ with App-Store exception
+ This program is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2 of the License, or
+ (at your option) any later version.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <https://www.gnu.org/licenses/>.
+ .
+ In addition, as a special exception, you are granted the additional
+ right to distribute this Program subject to the Mac App Store Product
+ Usage Rules [3] and Licensed Application End User License Agreement [2],
+ if the source code is made available on the Mixxx Website under the
+ terms of the GPL.
+Comment:
+ The full text of the License version 2 can be found in
+ /usr/share/doc/mixxx/LICENSE.gz
 
 License: GPL-2+
  This program is free software; you can redistribute it and/or modify
@@ -17,11 +150,982 @@ License: GPL-2+
  .
  This program is distributed in the hope that it will be useful,
  but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- GNU General Public License for more details.
-Comment:
- On Debian systems the full text of the GNU General Public
- License can be found in the `/usr/share/common-licenses/GPL-2' file.
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ General Public License for more details.
  .
  You should have received a copy of the GNU General Public License
- along with this program. If not, see <http://www.gnu.org/licenses/>.
+ along with this program. If not, see <https://www.gnu.org/licenses/>.
+Comment:
+ On Debian systems, the full text of the GNU General Public License
+ can be found in `/usr/share/common-licenses/GPL-2'.
+
+License: GPL-3
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, version 3 of the License.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <https://www.gnu.org/licenses/>.
+Comment:
+ On Debian systems, the full text of the GNU General Public
+ License version 3 can be found in `/usr/share/common-licenses/GPL-3'.
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <https://www.gnu.org/licenses/>.
+Comment:
+ On Debian systems, the full text of the GNU General Public
+ License version 3 can be found in `/usr/share/common-licenses/GPL-3'.
+
+License: Apple-CoreAudio-Utility-Classes
+ Disclaimer: IMPORTANT: This Apple software is supplied to you by Apple
+ Inc. ("Apple") in consideration of your agreement to the following
+ terms, and your use, installation, modification or redistribution of
+ this Apple software constitutes acceptance of these terms. If you do
+ not agree with these terms, please do not use, install, modify or
+ redistribute this Apple software.
+ .
+ In consideration of your agreement to abide by the following terms, and
+ subject to these terms, Apple grants you a personal, non-exclusive
+ license, under Apple's copyrights in this original Apple software (the
+ "Apple Software"), to use, reproduce, modify and redistribute the Apple
+ Software, with or without modifications, in source and/or binary forms;
+ provided that if you redistribute the Apple Software in its entirety and
+ without modifications, you must retain this notice and the following
+ text and disclaimers in all such redistributions of the Apple Software.
+ Neither the name, trademarks, service marks or logos of Apple Inc. may
+ be used to endorse or promote products derived from the Apple Software
+ without specific prior written permission from Apple. Except as
+ expressly stated in this notice, no other rights or licenses, express or
+ implied, are granted by Apple herein, including but not limited to any
+ patent rights that may be infringed by your derivative works or by other
+ works in which the Apple Software may be incorporated.
+ .
+ The Apple Software is provided by Apple on an "AS IS" basis. APPLE MAKES
+ NO WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WITHOUT LIMITATION
+ THE IMPLIED WARRANTIES OF NON-INFRINGEMENT, MERCHANTABILITY AND FITNESS
+ FOR A PARTICULAR PURPOSE, REGARDING THE APPLE SOFTWARE OR ITS USE AND
+ OPERATION ALONE OR IN COMBINATION WITH YOUR PRODUCTS.
+ .
+ IN NO EVENT SHALL APPLE BE LIABLE FOR ANY SPECIAL, INDIRECT, INCIDENTAL
+ OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ INTERRUPTION) ARISING IN ANY WAY OUT OF THE USE, REPRODUCTION,
+ MODIFICATION AND/OR DISTRIBUTION OF THE APPLE SOFTWARE, HOWEVER CAUSED
+ AND WHETHER UNDER THEORY OF CONTRACT, TORT (INCLUDING NEGLIGENCE),
+ STRICT LIABILITY OR OTHERWISE, EVEN IF APPLE HAS BEEN ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
+ .
+ Copyright (C) 2014 Apple Inc. All Rights Reserved.
+
+License: LGPL-2+
+ This library is free software; you can redistribute it and/or modify
+ it under the terms of the GNU Lesser General Public License as
+ published by the Free Software Foundation; either version 2 of the
+ License, or (at your option) any later version.
+ .
+ This library is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ Lesser General Public License for more details.
+ .
+ You should have received a copy of the GNU Lesser General Public
+ License along with this library; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA
+Comment:
+ On Debian systems, the full text of the GNU Lesser General Public
+ License can be found in `/usr/share/common-licenses/LGPL-2'.
+
+License: LGPL-2.1+
+ This library is free software; you can redistribute it and/or modify
+ it under the terms of the GNU Lesser General Public License as
+ published by the Free Software Foundation; either version 2.1 of the
+ License, or (at your option) any later version.
+ .
+ This library is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ Lesser General Public License for more details.
+ .
+ You should have received a copy of the GNU Lesser General Public
+ License along with this library; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA
+Comment:
+ On Debian systems, the full text of the GNU Lesser General Public
+ License can be found in `/usr/share/common-licenses/LGPL-2.1'.
+
+License: LGPL-3
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU Lesser General Public License as published
+ by the Free Software Foundation, version 3 of the License.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ GNU Lesser General Public License for more details.
+ .
+ You should have received a copy of the GNU Lesser General Public License
+ along with this program. If not, see <https://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU Lesser General Public
+ License version 3 can be found in `/usr/share/common-licenses/LGPL-3'.
+
+License: Expat
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
+
+License: CC-BY-SA-3.0
+ CC Attribution-ShareAlike http://creativecommons.org/licenses/by-sa/3.0/
+ .
+ Creative Commons Legal Code
+ ===========================
+ .
+ Attribution-ShareAlike 3.0 Unported
+ -----------------------------------
+ .
+   CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE
+   LEGAL SERVICES. DISTRIBUTION OF THIS LICENSE DOES NOT CREATE AN
+   ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS
+   INFORMATION ON AN "AS-IS" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES
+   REGARDING THE INFORMATION PROVIDED, AND DISCLAIMS LIABILITY FOR
+   DAMAGES RESULTING FROM ITS USE.
+ .
+ License
+ .
+ THE WORK (AS DEFINED BELOW) IS PROVIDED UNDER THE TERMS OF THIS CREATIVE
+ COMMONS PUBLIC LICENSE ("CCPL" OR "LICENSE"). THE WORK IS PROTECTED BY
+ COPYRIGHT AND/OR OTHER APPLICABLE LAW. ANY USE OF THE WORK OTHER THAN AS
+ AUTHORIZED UNDER THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
+ .
+ BY EXERCISING ANY RIGHTS TO THE WORK PROVIDED HERE, YOU ACCEPT AND AGREE
+ TO BE BOUND BY THE TERMS OF THIS LICENSE. TO THE EXTENT THIS LICENSE MAY
+ BE CONSIDERED TO BE A CONTRACT, THE LICENSOR GRANTS YOU THE RIGHTS
+ CONTAINED HERE IN CONSIDERATION OF YOUR ACCEPTANCE OF SUCH TERMS AND
+ CONDITIONS.
+ .
+ 1. Definitions
+ .
+ 1.  "Adaptation" means a work based upon the Work, or upon the Work and
+     other pre-existing works, such as a translation, adaptation,
+     derivative work, arrangement of music or other alterations of a
+     literary or artistic work, or phonogram or performance and includes
+     cinematographic adaptations or any other form in which the Work may
+     be recast, transformed, or adapted including in any form
+     recognizably derived from the original, except that a work that
+     constitutes a Collection will not be considered an Adaptation for
+     the purpose of this License. For the avoidance of doubt, where the
+     Work is a musical work, performance or phonogram, the
+     synchronization of the Work in timed-relation with a moving image
+     ("syncing") will be considered an Adaptation for the purpose of
+     this License.
+ 2.  "Collection" means a collection of literary or artistic works, such
+     as encyclopedias and anthologies, or performances, phonograms or
+     broadcasts, or other works or subject matter other than works listed
+     in Section 1(f) below, which, by reason of the selection and
+     arrangement of their contents, constitute intellectual creations, in
+     which the Work is included in its entirety in unmodified form along
+     with one or more other contributions, each constituting separate and
+     independent works in themselves, which together are assembled into a
+     collective whole. A work that constitutes a Collection will not be
+     considered an Adaptation (as defined below) for the purposes of this
+     License.
+ 3.  "Creative Commons Compatible License" means a license that is listed
+     at http://creativecommons.org/compatiblelicenses that has been
+     approved by Creative Commons as being essentially equivalent to this
+     License, including, at a minimum, because that license: (i) contains
+     terms that have the same purpose, meaning and effect as the License
+     Elements of this License; and, (ii) explicitly permits the
+     relicensing of adaptations of works made available under that
+     license under this License or a Creative Commons jurisdiction
+     license with the same License Elements as this License.
+ 4.  "Distribute" means to make available to the public the original and
+     copies of the Work or Adaptation, as appropriate, through sale or
+     other transfer of ownership.
+ 5.  "License Elements" means the following high-level license attributes
+     as selected by Licensor and indicated in the title of this License:
+     Attribution, ShareAlike.
+ 6.  "Licensor" means the individual, individuals, entity or entities
+     that offer(s) the Work under the terms of this License.
+ 7.  "Original Author" means, in the case of a literary or artistic work,
+     the individual, individuals, entity or entities who created the Work
+     or if no individual or entity can be identified, the publisher; and
+     in addition (i) in the case of a performance the actors, singers,
+     musicians, dancers, and other persons who act, sing, deliver,
+     declaim, play in, interpret or otherwise perform literary or
+     artistic works or expressions of folklore; (ii) in the case of a
+     phonogram the producer being the person or legal entity who first
+     fixes the sounds of a performance or other sounds; and, (iii) in the
+     case of broadcasts, the organization that transmits the broadcast.
+ 8.  "Work" means the literary and/or artistic work offered under the
+     terms of this License including without limitation any production in
+     the literary, scientific and artistic domain, whatever may be the
+     mode or form of its expression including digital form, such as a
+     book, pamphlet and other writing; a lecture, address, sermon or
+     other work of the same nature; a dramatic or dramatico-musical work;
+     a choreographic work or entertainment in dumb show; a musical
+     composition with or without words; a cinematographic work to which
+     are assimilated works expressed by a process analogous to
+     cinematography; a work of drawing, painting, architecture,
+     sculpture, engraving or lithography; a photographic work to which
+     are assimilated works expressed by a process analogous to
+     photography; a work of applied art; an illustration, map, plan,
+     sketch or three-dimensional work relative to geography, topography,
+     architecture or science; a performance; a broadcast; a phonogram; a
+     compilation of data to the extent it is protected as a copyrightable
+     work; or a work performed by a variety or circus performer to the
+     extent it is not otherwise considered a literary or artistic work.
+ 9.  "You" means an individual or entity exercising rights under this
+     License who has not previously violated the terms of this License
+     with respect to the Work, or who has received express permission
+     from the Licensor to exercise rights under this License despite a
+     previous violation.
+ 10. "Publicly Perform" means to perform public recitations of the Work
+     and to communicate to the public those public recitations, by any
+     means or process, including by wire or wireless means or public
+     digital performances; to make available to the public Works in such
+     a way that members of the public may access these Works from a place
+     and at a place individually chosen by them; to perform the Work to
+     the public by any means or process and the communication to the
+     public of the performances of the Work, including by public digital
+     performance; to broadcast and rebroadcast the Work by any means
+     including signs, sounds or images.
+ 11. "Reproduce" means to make copies of the Work by any means including
+     without limitation by sound or visual recordings and the right of
+     fixation and reproducing fixations of the Work, including storage of
+     a protected performance or phonogram in digital form or other
+     electronic medium.
+ .
+ 2. Fair Dealing Rights. Nothing in this License is intended to reduce,
+ limit, or restrict any uses free from copyright or rights arising from
+ limitations or exceptions that are provided for in connection with the
+ copyright protection under copyright law or other applicable laws.
+ .
+ 3. License Grant. Subject to the terms and conditions of this License,
+ Licensor hereby grants You a worldwide, royalty-free, non-exclusive,
+ perpetual (for the duration of the applicable copyright) license to
+ exercise the rights in the Work as stated below:
+ .
+ 1.  to Reproduce the Work, to incorporate the Work into one or more
+     Collections, and to Reproduce the Work as incorporated in the
+     Collections;
+ 2.  to create and Reproduce Adaptations provided that any such
+     Adaptation, including any translation in any medium, takes
+     reasonable steps to clearly label, demarcate or otherwise identify
+     that changes were made to the original Work. For example, a
+     translation could be marked "The original work was translated from
+     English to Spanish," or a modification could indicate "The original
+     work has been modified.";
+ 3.  to Distribute and Publicly Perform the Work including as
+     incorporated in Collections; and,
+ 4.  to Distribute and Publicly Perform Adaptations.
+ 5.  For the avoidance of doubt:
+ .
+     1.  Non-waivable Compulsory License Schemes. In those jurisdictions
+         in which the right to collect royalties through any statutory or
+         compulsory licensing scheme cannot be waived, the Licensor
+         reserves the exclusive right to collect such royalties for any
+         exercise by You of the rights granted under this License;
+     2.  Waivable Compulsory License Schemes. In those jurisdictions in
+         which the right to collect royalties through any statutory or
+         compulsory licensing scheme can be waived, the Licensor waives
+         the exclusive right to collect such royalties for any exercise
+         by You of the rights granted under this License; and,
+     3.  Voluntary License Schemes. The Licensor waives the right to
+         collect royalties, whether individually or, in the event that
+         the Licensor is a member of a collecting society that
+         administers voluntary licensing schemes, via that society, from
+         any exercise by You of the rights granted under this License.
+ .
+ The above rights may be exercised in all media and formats whether now
+ known or hereafter devised. The above rights include the right to make
+ such modifications as are technically necessary to exercise the rights
+ in other media and formats. Subject to Section 8(f), all rights not
+ expressly granted by Licensor are hereby reserved.
+ .
+ 4. Restrictions. The license granted in Section 3 above is expressly
+ made subject to and limited by the following restrictions:
+ .
+ 1.  You may Distribute or Publicly Perform the Work only under the terms
+     of this License. You must include a copy of, or the Uniform Resource
+     Identifier (URI) for, this License with every copy of the Work You
+     Distribute or Publicly Perform. You may not offer or impose any
+     terms on the Work that restrict the terms of this License or the
+     ability of the recipient of the Work to exercise the rights granted
+     to that recipient under the terms of the License. You may not
+     sublicense the Work. You must keep intact all notices that refer to
+     this License and to the disclaimer of warranties with every copy of
+     the Work You Distribute or Publicly Perform. When You Distribute or
+     Publicly Perform the Work, You may not impose any effective
+     technological measures on the Work that restrict the ability of a
+     recipient of the Work from You to exercise the rights granted to
+     that recipient under the terms of the License. This Section 4(a)
+     applies to the Work as incorporated in a Collection, but this does
+     not require the Collection apart from the Work itself to be made
+     subject to the terms of this License. If You create a Collection,
+     upon notice from any Licensor You must, to the extent practicable,
+     remove from the Collection any credit as required by Section 4(c),
+     as requested. If You create an Adaptation, upon notice from any
+     Licensor You must, to the extent practicable, remove from the
+     Adaptation any credit as required by Section 4(c), as requested.
+ 2.  You may Distribute or Publicly Perform an Adaptation only under the
+     terms of: (i) this License; (ii) a later version of this License
+     with the same License Elements as this License; (iii) a Creative
+     Commons jurisdiction license (either this or a later license
+     version) that contains the same License Elements as this License
+     (e.g., Attribution-ShareAlike 3.0 US)); (iv) a Creative Commons
+     Compatible License. If you license the Adaptation under one of the
+     licenses mentioned in (iv), you must comply with the terms of that
+     license. If you license the Adaptation under the terms of any of the
+     licenses mentioned in (i), (ii) or (iii) (the "Applicable License"),
+     you must comply with the terms of the Applicable License generally
+     and the following provisions: (I) You must include a copy of, or the
+     URI for, the Applicable License with every copy of each Adaptation
+     You Distribute or Publicly Perform; (II) You may not offer or impose
+     any terms on the Adaptation that restrict the terms of the
+     Applicable License or the ability of the recipient of the Adaptation
+     to exercise the rights granted to that recipient under the terms of
+     the Applicable License; (III) You must keep intact all notices that
+     refer to the Applicable License and to the disclaimer of warranties
+     with every copy of the Work as included in the Adaptation You
+     Distribute or Publicly Perform; (IV) when You Distribute or Publicly
+     Perform the Adaptation, You may not impose any effective
+     technological measures on the Adaptation that restrict the ability
+     of a recipient of the Adaptation from You to exercise the rights
+     granted to that recipient under the terms of the Applicable License.
+     This Section 4(b) applies to the Adaptation as incorporated in a
+     Collection, but this does not require the Collection apart from the
+     Adaptation itself to be made subject to the terms of the Applicable
+     License.
+ 3.  If You Distribute, or Publicly Perform the Work or any Adaptations
+     or Collections, You must, unless a request has been made pursuant to
+     Section 4(a), keep intact all copyright notices for the Work and
+     provide, reasonable to the medium or means You are utilizing: (i)
+     the name of the Original Author (or pseudonym, if applicable) if
+     supplied, and/or if the Original Author and/or Licensor designate
+     another party or parties (e.g., a sponsor institute, publishing
+     entity, journal) for attribution ("Attribution Parties") in
+     Licensor's copyright notice, terms of service or by other reasonable
+     means, the name of such party or parties; (ii) the title of the Work
+     if supplied; (iii) to the extent reasonably practicable, the URI, if
+     any, that Licensor specifies to be associated with the Work, unless
+     such URI does not refer to the copyright notice or licensing
+     information for the Work; and (iv) , consistent with Ssection 3(b),
+     in the case of an Adaptation, a credit identifying the use of the
+     Work in the Adaptation (e.g., "French translation of the Work by
+     Original Author," or "Screenplay based on original Work by Original
+     Author"). The credit required by this Section 4(c) may be
+     implemented in any reasonable manner; provided, however, that in the
+     case of a Adaptation or Collection, at a minimum such credit will
+     appear, if a credit for all contributing authors of the Adaptation
+     or Collection appears, then as part of these credits and in a manner
+     at least as prominent as the credits for the other contributing
+     authors. For the avoidance of doubt, You may only use the credit
+     required by this Section for the purpose of attribution in the
+     manner set out above and, by exercising Your rights under this
+     License, You may not implicitly or explicitly assert or imply any
+     connection with, sponsorship or endorsement by the Original Author,
+     Licensor and/or Attribution Parties, as appropriate, of You or Your
+     use of the Work, without the separate, express prior written
+     permission of the Original Author, Licensor and/or Attribution
+     Parties.
+ 4.  Except as otherwise agreed in writing by the Licensor or as may be
+     otherwise permitted by applicable law, if You Reproduce, Distribute
+     or Publicly Perform the Work either by itself or as part of any
+     Adaptations or Collections, You must not distort, mutilate, modify
+     or take other derogatory action in relation to the Work which would
+     be prejudicial to the Original Author's honor or reputation.
+     Licensor agrees that in those jurisdictions (e.g. Japan), in which
+     any exercise of the right granted in Section 3(b) of this License
+     (the right to make Adaptations) would be deemed to be a distortion,
+     mutilation, modification or other derogatory action prejudicial to
+     the Original Author's honor and reputation, the Licensor will waive
+     or not assert, as appropriate, this Section, to the fullest extent
+     permitted by the applicable national law, to enable You to
+     reasonably exercise Your right under Section 3(b) of this License
+     (right to make Adaptations) but not otherwise.
+ .
+ 5. Representations, Warranties and Disclaimer
+ .
+ UNLESS OTHERWISE MUTUALLY AGREED TO BY THE PARTIES IN WRITING, LICENSOR
+ OFFERS THE WORK AS-IS AND MAKES NO REPRESENTATIONS OR WARRANTIES OF ANY
+ KIND CONCERNING THE WORK, EXPRESS, IMPLIED, STATUTORY OR OTHERWISE,
+ INCLUDING, WITHOUT LIMITATION, WARRANTIES OF TITLE, MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE, NONINFRINGEMENT, OR THE ABSENCE OF
+ LATENT OR OTHER DEFECTS, ACCURACY, OR THE PRESENCE OF ABSENCE OF ERRORS,
+ WHETHER OR NOT DISCOVERABLE. SOME JURISDICTIONS DO NOT ALLOW THE
+ EXCLUSION OF IMPLIED WARRANTIES, SO SUCH EXCLUSION MAY NOT APPLY TO YOU.
+ .
+ 6. Limitation on Liability. EXCEPT TO THE EXTENT REQUIRED BY APPLICABLE
+ LAW, IN NO EVENT WILL LICENSOR BE LIABLE TO YOU ON ANY LEGAL THEORY FOR
+ ANY SPECIAL, INCIDENTAL, CONSEQUENTIAL, PUNITIVE OR EXEMPLARY DAMAGES
+ ARISING OUT OF THIS LICENSE OR THE USE OF THE WORK, EVEN IF LICENSOR HAS
+ BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+ .
+ 7. Termination
+ .
+ 1.  This License and the rights granted hereunder will terminate
+     automatically upon any breach by You of the terms of this License.
+     Individuals or entities who have received Adaptations or Collections
+     from You under this License, however, will not have their licenses
+     terminated provided such individuals or entities remain in full
+     compliance with those licenses. Sections 1, 2, 5, 6, 7, and 8 will
+     survive any termination of this License.
+ 2.  Subject to the above terms and conditions, the license granted here
+     is perpetual (for the duration of the applicable copyright in the
+     Work). Notwithstanding the above, Licensor reserves the right to
+     release the Work under different license terms or to stop
+     distributing the Work at any time; provided, however that any such
+     election will not serve to withdraw this License (or any other
+     license that has been, or is required to be, granted under the terms
+     of this License), and this License will continue in full force and
+     effect unless terminated as stated above.
+ .
+ 8. Miscellaneous
+ .
+ 1.  Each time You Distribute or Publicly Perform the Work or a
+     Collection, the Licensor offers to the recipient a license to the
+     Work on the same terms and conditions as the license granted to You
+     under this License.
+ 2.  Each time You Distribute or Publicly Perform an Adaptation, Licensor
+     offers to the recipient a license to the original Work on the same
+     terms and conditions as the license granted to You under this
+     License.
+ 3.  If any provision of this License is invalid or unenforceable under
+     applicable law, it shall not affect the validity or enforceability
+     of the remainder of the terms of this License, and without further
+     action by the parties to this agreement, such provision shall be
+     reformed to the minimum extent necessary to make such provision
+     valid and enforceable.
+ 4.  No term or provision of this License shall be deemed waived and no
+     breach consented to unless such waiver or consent shall be in
+     writing and signed by the party to be charged with such waiver or
+     consent.
+ 5.  This License constitutes the entire agreement between the parties
+     with respect to the Work licensed here. There are no understandings,
+     agreements or representations with respect to the Work not specified
+     here. Licensor shall not be bound by any additional provisions that
+     may appear in any communication from You. This License may not be
+     modified without the mutual written agreement of the Licensor and
+     You.
+ 6.  The rights granted under, and the subject matter referenced, in this
+     License were drafted utilizing the terminology of the Berne
+     Convention for the Protection of Literary and Artistic Works (as
+     amended on September 28, 1979), the Rome Convention of 1961, the
+     WIPO Copyright Treaty of 1996, the WIPO Performances and Phonograms
+     Treaty of 1996 and the Universal Copyright Convention (as revised on
+     July 24, 1971). These rights and subject matter take effect in the
+     relevant jurisdiction in which the License terms are sought to be
+     enforced according to the corresponding provisions of the
+     implementation of those treaty provisions in the applicable national
+     law. If the standard suite of rights granted under applicable
+     copyright law includes additional rights not granted under this
+     License, such additional rights are deemed to be included in the
+     License; this License is not intended to restrict the license of any
+     rights under applicable law.
+ .
+   Creative Commons Notice
+ .
+   Creative Commons is not a party to this License, and makes no warranty
+   whatsoever in connection with the Work. Creative Commons will not be
+   liable to You or any party on any legal theory for any damages
+   whatsoever, including without limitation any general, special,
+   incidental or consequential damages arising in connection to this
+   license. Notwithstanding the foregoing two (2) sentences, if Creative
+   Commons has expressly identified itself as the Licensor hereunder, it
+   shall have all rights and obligations of Licensor.
+ .
+   Except for the limited purpose of indicating to the public that the
+   Work is licensed under the CCPL, Creative Commons does not authorize
+   the use by either party of the trademark "Creative Commons" or any
+   related trademark or logo of Creative Commons without the prior
+   written consent of Creative Commons. Any permitted use will be in
+   compliance with Creative Commons' then-current trademark usage
+   guidelines, as may be published on its website or otherwise made
+   available upon request from time to time. For the avoidance of doubt,
+   this trademark restriction does not form part of the License.
+ .
+   Creative Commons may be contacted at http://creativecommons.org/.
+
+License: Sam-Rushing
+ All Rights Reserved
+ .
+ Permission to use, copy, modify, and distribute this software and
+ its documentation for any purpose and without fee is hereby
+ granted, provided that the above copyright notice appear in all
+ copies and that both that copyright notice and this permission
+ notice appear in supporting documentation, and that the name of Sam
+ Rushing not be used in advertising or publicity pertaining to
+ distribution of the software without specific, written prior
+ permission.
+ .
+ SAM RUSHING DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE,
+ INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS, IN
+ NO EVENT SHALL SAM RUSHING BE LIABLE FOR ANY SPECIAL, INDIRECT OR
+ CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
+ NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+ CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+License: X11
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to
+ deal in the Software without restriction, including without limitation the
+ rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+ sell copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ X CONSORTIUM BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+ AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ .
+ Except as contained in this notice, the name of the X Consortium shall not
+ be used in advertising or otherwise to promote the sale, use or other dealings
+ in this Software without prior written authorization from the X Consortium.
+Comment: FSF changes to this file are in the public domain.
+
+License: BSD-3-Clause
+ All rights reserved.
+ .
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
+ .
+  * Redistributions of source code must retain the above copyright notice,
+    this list of conditions and the following disclaimer.
+  * Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+  * Neither the author nor the names of any contributors may be used to
+    endorse or promote products derived from this software without specific
+    prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+ LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
+
+License: MPL-2.0
+ This Source Code Form is subject to the terms of the Mozilla Public
+ License, v. 2.0. If a copy of the MPL was not distributed with this
+ file, You can obtain one at https://mozilla.org.
+ .
+ On Debian systems, the complete text of the Mozilla Public License
+ Version 2.0 can be found in `/usr/share/common-licenses/MPL-2.0'.
+
+License: EPL-2.0
+ Eclipse Public License - v 2.0
+ .
+     THE ACCOMPANYING PROGRAM IS PROVIDED UNDER THE TERMS OF THIS ECLIPSE
+     PUBLIC LICENSE ("AGREEMENT"). ANY USE, REPRODUCTION OR DISTRIBUTION
+     OF THE PROGRAM CONSTITUTES RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
+ .
+ 1. DEFINITIONS
+ .
+ "Contribution" means:
+ .
+   a) in the case of the initial Contributor, the initial content
+      Distributed under this Agreement, and
+ .
+   b) in the case of each subsequent Contributor:
+      i) changes to the Program, and
+      ii) additions to the Program;
+   where such changes and/or additions to the Program originate from
+   and are Distributed by that particular Contributor. A Contribution
+   "originates" from a Contributor if it was added to the Program by
+   such Contributor itself or anyone acting on such Contributor's behalf.
+   Contributions do not include changes or additions to the Program that
+   are not Modified Works.
+ .
+ "Contributor" means any person or entity that Distributes the Program.
+ .
+ "Licensed Patents" mean patent claims licensable by a Contributor which
+ are necessarily infringed by the use or sale of its Contribution alone
+ or when combined with the Program.
+ .
+ "Program" means the Contributions Distributed in accordance with this
+ Agreement.
+ .
+ "Recipient" means anyone who receives the Program under this Agreement
+ or any Secondary License (as applicable), including Contributors.
+ .
+ "Derivative Works" shall mean any work, whether in Source Code or other
+ form, that is based on (or derived from) the Program and for which the
+ editorial revisions, annotations, elaborations, or other modifications
+ represent, as a whole, an original work of authorship.
+ .
+ "Modified Works" shall mean any work in Source Code or other form that
+ results from an addition to, deletion from, or modification of the
+ contents of the Program, including, for purposes of clarity any new file
+ in Source Code form that contains any contents of the Program. Modified
+ Works shall not include works that contain only declarations,
+ interfaces, types, classes, structures, or files of the Program solely
+ in each case in order to link to, bind by name, or subclass the Program
+ or Modified Works thereof.
+ .
+ "Distribute" means the acts of a) distributing or b) making available
+ in any manner that enables the transfer of a copy.
+ .
+ "Source Code" means the form of a Program preferred for making
+ modifications, including but not limited to software source code,
+ documentation source, and configuration files.
+ .
+ "Secondary License" means either the GNU General Public License,
+ Version 2.0, or any later versions of that license, including any
+ exceptions or additional permissions as identified by the initial
+ Contributor.
+ .
+ 2. GRANT OF RIGHTS
+ .
+   a) Subject to the terms of this Agreement, each Contributor hereby
+   grants Recipient a non-exclusive, worldwide, royalty-free copyright
+   license to reproduce, prepare Derivative Works of, publicly display,
+   publicly perform, Distribute and sublicense the Contribution of such
+   Contributor, if any, and such Derivative Works.
+ .
+   b) Subject to the terms of this Agreement, each Contributor hereby
+   grants Recipient a non-exclusive, worldwide, royalty-free patent
+   license under Licensed Patents to make, use, sell, offer to sell,
+   import and otherwise transfer the Contribution of such Contributor,
+   if any, in Source Code or other form. This patent license shall
+   apply to the combination of the Contribution and the Program if, at
+   the time the Contribution is added by the Contributor, such addition
+   of the Contribution causes such combination to be covered by the
+   Licensed Patents. The patent license shall not apply to any other
+   combinations which include the Contribution. No hardware per se is
+   licensed hereunder.
+ .
+   c) Recipient understands that although each Contributor grants the
+   licenses to its Contributions set forth herein, no assurances are
+   provided by any Contributor that the Program does not infringe the
+   patent or other intellectual property rights of any other entity.
+   Each Contributor disclaims any liability to Recipient for claims
+   brought by any other entity based on infringement of intellectual
+   property rights or otherwise. As a condition to exercising the
+   rights and licenses granted hereunder, each Recipient hereby
+   assumes sole responsibility to secure any other intellectual
+   property rights needed, if any. For example, if a third party
+   patent license is required to allow Recipient to Distribute the
+   Program, it is Recipient's responsibility to acquire that license
+   before distributing the Program.
+ .
+   d) Each Contributor represents that to its knowledge it has
+   sufficient copyright rights in its Contribution, if any, to grant
+   the copyright license set forth in this Agreement.
+ .
+   e) Notwithstanding the terms of any Secondary License, no
+   Contributor makes additional grants to any Recipient (other than
+   those set forth in this Agreement) as a result of such Recipient's
+   receipt of the Program under the terms of a Secondary License
+   (if permitted under the terms of Section 3).
+ .
+ 3. REQUIREMENTS
+ .
+ 3.1 If a Contributor Distributes the Program in any form, then:
+ .
+   a) the Program must also be made available as Source Code, in
+   accordance with section 3.2, and the Contributor must accompany
+   the Program with a statement that the Source Code for the Program
+   is available under this Agreement, and informs Recipients how to
+   obtain it in a reasonable manner on or through a medium customarily
+   used for software exchange; and
+ .
+   b) the Contributor may Distribute the Program under a license
+   different than this Agreement, provided that such license:
+      i) effectively disclaims on behalf of all other Contributors all
+      warranties and conditions, express and implied, including
+      warranties or conditions of title and non-infringement, and
+      implied warranties or conditions of merchantability and fitness
+      for a particular purpose;
+ .
+      ii) effectively excludes on behalf of all other Contributors all
+      liability for damages, including direct, indirect, special,
+      incidental and consequential damages, such as lost profits;
+ .
+      iii) does not attempt to limit or alter the recipients' rights
+      in the Source Code under section 3.2; and
+ .
+      iv) requires any subsequent distribution of the Program by any
+      party to be under a license that satisfies the requirements
+      of this section 3.
+ .
+ 3.2 When the Program is Distributed as Source Code:
+ .
+   a) it must be made available under this Agreement, or if the
+   Program (i) is combined with other material in a separate file or
+   files made available under a Secondary License, and (ii) the initial
+   Contributor attached to the Source Code the notice described in
+   Exhibit A of this Agreement, then the Program may be made available
+   under the terms of such Secondary Licenses, and
+ .
+   b) a copy of this Agreement must be included with each copy of
+   the Program.
+ .
+ 3.3 Contributors may not remove or alter any copyright, patent,
+ trademark, attribution notices, disclaimers of warranty, or limitations
+ of liability ("notices") contained within the Program from any copy of
+ the Program which they Distribute, provided that Contributors may add
+ their own appropriate notices.
+ .
+ 4. COMMERCIAL DISTRIBUTION
+ .
+ Commercial distributors of software may accept certain responsibilities
+ with respect to end users, business partners and the like. While this
+ license is intended to facilitate the commercial use of the Program,
+ the Contributor who includes the Program in a commercial product
+ offering should do so in a manner which does not create potential
+ liability for other Contributors. Therefore, if a Contributor includes
+ the Program in a commercial product offering, such Contributor
+ ("Commercial Contributor") hereby agrees to defend and indemnify every
+ other Contributor ("Indemnified Contributor") against any losses,
+ damages and costs (collectively "Losses") arising from claims, lawsuits
+ and other legal actions brought by a third party against the Indemnified
+ Contributor to the extent caused by the acts or omissions of such
+ Commercial Contributor in connection with its distribution of the Program
+ in a commercial product offering. The obligations in this section do not
+ apply to any claims or Losses relating to any actual or alleged
+ intellectual property infringement. In order to qualify, an Indemnified
+ Contributor must: a) promptly notify the Commercial Contributor in
+ writing of such claim, and b) allow the Commercial Contributor to control,
+ and cooperate with the Commercial Contributor in, the defense and any
+ related settlement negotiations. The Indemnified Contributor may
+ participate in any such claim at its own expense.
+ .
+ For example, a Contributor might include the Program in a commercial
+ product offering, Product X. That Contributor is then a Commercial
+ Contributor. If that Commercial Contributor then makes performance
+ claims, or offers warranties related to Product X, those performance
+ claims and warranties are such Commercial Contributor's responsibility
+ alone. Under this section, the Commercial Contributor would have to
+ defend claims against the other Contributors related to those performance
+ claims and warranties, and if a court requires any other Contributor to
+ pay any damages as a result, the Commercial Contributor must pay
+ those damages.
+ .
+ 5. NO WARRANTY
+ .
+ EXCEPT AS EXPRESSLY SET FORTH IN THIS AGREEMENT, AND TO THE EXTENT
+ PERMITTED BY APPLICABLE LAW, THE PROGRAM IS PROVIDED ON AN "AS IS"
+ BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, EITHER EXPRESS OR
+ IMPLIED INCLUDING, WITHOUT LIMITATION, ANY WARRANTIES OR CONDITIONS OF
+ TITLE, NON-INFRINGEMENT, MERCHANTABILITY OR FITNESS FOR A PARTICULAR
+ PURPOSE. Each Recipient is solely responsible for determining the
+ appropriateness of using and distributing the Program and assumes all
+ risks associated with its exercise of rights under this Agreement,
+ including but not limited to the risks and costs of program errors,
+ compliance with applicable laws, damage to or loss of data, programs
+ or equipment, and unavailability or interruption of operations.
+ .
+ 6. DISCLAIMER OF LIABILITY
+ .
+ EXCEPT AS EXPRESSLY SET FORTH IN THIS AGREEMENT, AND TO THE EXTENT
+ PERMITTED BY APPLICABLE LAW, NEITHER RECIPIENT NOR ANY CONTRIBUTORS
+ SHALL HAVE ANY LIABILITY FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING WITHOUT LIMITATION LOST
+ PROFITS), HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ ARISING IN ANY WAY OUT OF THE USE OR DISTRIBUTION OF THE PROGRAM OR THE
+ EXERCISE OF ANY RIGHTS GRANTED HEREUNDER, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGES.
+ .
+ 7. GENERAL
+ .
+ If any provision of this Agreement is invalid or unenforceable under
+ applicable law, it shall not affect the validity or enforceability of
+ the remainder of the terms of this Agreement, and without further
+ action by the parties hereto, such provision shall be reformed to the
+ minimum extent necessary to make such provision valid and enforceable.
+ .
+ If Recipient institutes patent litigation against any entity
+ (including a cross-claim or counterclaim in a lawsuit) alleging that the
+ Program itself (excluding combinations of the Program with other software
+ or hardware) infringes such Recipient's patent(s), then such Recipient's
+ rights granted under Section 2(b) shall terminate as of the date such
+ litigation is filed.
+ .
+ All Recipient's rights under this Agreement shall terminate if it
+ fails to comply with any of the material terms or conditions of this
+ Agreement and does not cure such failure in a reasonable period of
+ time after becoming aware of such noncompliance. If all Recipient's
+ rights under this Agreement terminate, Recipient agrees to cease use
+ and distribution of the Program as soon as reasonably practicable.
+ However, Recipient's obligations under this Agreement and any licenses
+ granted by Recipient relating to the Program shall continue and survive.
+ .
+ Everyone is permitted to copy and distribute copies of this Agreement,
+ but in order to avoid inconsistency the Agreement is copyrighted and
+ may only be modified in the following manner. The Agreement Steward
+ reserves the right to publish new versions (including revisions) of
+ this Agreement from time to time. No one other than the Agreement
+ Steward has the right to modify this Agreement. The Eclipse Foundation
+ is the initial Agreement Steward. The Eclipse Foundation may assign the
+ responsibility to serve as the Agreement Steward to a suitable separate
+ entity. Each new version of the Agreement will be given a distinguishing
+ version number. The Program (including Contributions) may always be
+ Distributed subject to the version of the Agreement under which it was
+ received. In addition, after a new version of the Agreement is published,
+ Contributor may elect to Distribute the Program (including its
+ Contributions) under the new version.
+ .
+ Except as expressly stated in Sections 2(a) and 2(b) above, Recipient
+ receives no rights or licenses to the intellectual property of any
+ Contributor under this Agreement, whether expressly, by implication,
+ estoppel or otherwise. All rights in the Program not expressly granted
+ under this Agreement are reserved. Nothing in this Agreement is intended
+ to be enforceable by any entity that is not a Contributor or Recipient.
+ No third-party beneficiary rights are created under this Agreement.
+
+ License: Ubuntu-Font-Licence-1.0
+ -------------------------------
+ UBUNTU FONT LICENCE Version 1.0
+ -------------------------------
+ .
+ PREAMBLE
+ This licence allows the licensed fonts to be used, studied, modified and
+ redistributed freely. The fonts, including any derivative works, can be
+ bundled, embedded, and redistributed provided the terms of this licence
+ are met. The fonts and derivatives, however, cannot be released under
+ any other licence. The requirement for fonts to remain under this
+ licence does not require any document created using the fonts or their
+ derivatives to be published under this licence, as long as the primary
+ purpose of the document is not to be a vehicle for the distribution of
+ the fonts.
+ .
+ DEFINITIONS
+ "Font Software" refers to the set of files released by the Copyright
+ Holder(s) under this licence and clearly marked as such. This may
+ include source files, build scripts and documentation.
+ .
+ "Original Version" refers to the collection of Font Software components
+ as received under this licence.
+ .
+ "Modified Version" refers to any derivative made by adding to, deleting,
+ or substituting -- in part or in whole -- any of the components of the
+ Original Version, by changing formats or by porting the Font Software to
+ a new environment.
+ .
+ "Copyright Holder(s)" refers to all individuals and companies who have a
+ copyright ownership of the Font Software.
+ .
+ "Substantially Changed" refers to Modified Versions which can be easily
+ identified as dissimilar to the Font Software by users of the Font
+ Software comparing the Original Version with the Modified Version.
+ .
+ To "Propagate" a work means to do anything with it that, without
+ permission, would make you directly or secondarily liable for
+ infringement under applicable copyright law, except executing it on a
+ computer or modifying a private copy. Propagation includes copying,
+ distribution (with or without modification and with or without charging
+ a redistribution fee), making available to the public, and in some
+ countries other activities as well.
+ .
+ PERMISSION & CONDITIONS
+ This licence does not grant any rights under trademark law and all such
+ rights are reserved.
+ .
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of the Font Software, to propagate the Font Software, subject to
+ the below conditions:
+ .
+ 1) Each copy of the Font Software must contain the above copyright
+ notice and this licence. These can be included either as stand-alone
+ text files, human-readable headers or in the appropriate machine-
+ readable metadata fields within text or binary files as long as those
+ fields can be easily viewed by the user.
+ .
+ 2) The font name complies with the following:
+ (a) The Original Version must retain its name, unmodified.
+ (b) Modified Versions which are Substantially Changed must be renamed to
+ avoid use of the name of the Original Version or similar names entirely.
+ (c) Modified Versions which are not Substantially Changed must be
+ renamed to both (i) retain the name of the Original Version and (ii) add
+ additional naming elements to distinguish the Modified Version from the
+ Original Version. The name of such Modified Versions must be the name of
+ the Original Version, with "derivative X" where X represents the name of
+ the new work, appended to that name.
+ .
+ 3) The name(s) of the Copyright Holder(s) and any contributor to the
+ Font Software shall not be used to promote, endorse or advertise any
+ Modified Version, except (i) as required by this licence, (ii) to
+ acknowledge the contribution(s) of the Copyright Holder(s) or (iii) with
+ their explicit written permission.
+ .
+ 4) The Font Software, modified or unmodified, in part or in whole, must
+ be distributed entirely under this licence, and must not be distributed
+ under any other licence. The requirement for fonts to remain under this
+ licence does not affect any document created using the Font Software,
+ except any version of the Font Software extracted from a document
+ created using the Font Software may only be distributed under this
+ licence.
+ .
+ TERMINATION
+ This licence becomes null and void if any of the above conditions are
+ not met.
+ .
+ DISCLAIMER
+ THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+ COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+ COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER
+ DEALINGS IN THE FONT SOFTWARE.
+
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+ .
+       http://www.apache.org/licenses/LICENSE-2.0
+ .
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ .
+ On Debian systems, the complete text of the Apache License Version 2.0
+ can be found in `/usr/share/common-licenses/Apache-2.0'

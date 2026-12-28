@@ -485,6 +485,11 @@ void Library::bindLibraryWidget(
         feature->bindLibraryWidget(m_pLibraryWidget, pKeyboard);
     }
 
+    connect(this,
+            &Library::setTrackTableFont,
+            m_pLibraryWidget,
+            &WLibrary::setFeaturePageFont);
+
     // Set the current font and row height on all the WTrackTableViews that were
     // just connected to us.
     emit setTrackTableFont(m_trackTableFont);
@@ -826,4 +831,18 @@ LibraryTableModel* Library::trackTableModel() const {
     }
 
     return m_pMixxxLibraryFeature->trackTableModel();
+}
+
+void Library::importPlaylistFromFile(const QString& playlistFile,
+        bool activatePlaylist) {
+    if (playlistFile.isEmpty()) {
+        return;
+    }
+    const int playlistId = m_pPlaylistFeature->createImportPlaylist(playlistFile);
+    if (playlistId == kInvalidPlaylistId) {
+        return;
+    }
+    if (activatePlaylist) {
+        m_pPlaylistFeature->activatePlaylist(playlistId);
+    }
 }

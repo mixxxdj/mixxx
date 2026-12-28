@@ -382,7 +382,9 @@ void WTrackTableView::loadTrackModel(QAbstractItemModel* pNewModel, bool restore
 
 void WTrackTableView::initTrackMenu() {
     auto* pTrackModel = getTrackModel();
-    DEBUG_ASSERT(pTrackModel);
+    VERIFY_OR_DEBUG_ASSERT(pTrackModel) {
+        return;
+    }
 
     if (m_pTrackMenu) {
         m_pTrackMenu->deleteLater();
@@ -523,13 +525,14 @@ void WTrackTableView::trackRatingChangeRequestRelative(int change) {
         return;
     }
 
-    const QModelIndex index = indices.at(0);
-    TrackPointer pTrack = pTrackModel->getTrack(index);
-    if (pTrack) {
-        int newRating = pTrack->getRating() + change;
-        if (mixxx::TrackRecord::isValidRating(newRating) &&
-                newRating != pTrack->getRating()) {
-            pTrack->setRating(newRating);
+    for (const auto& idx : indices) {
+        TrackPointer pTrack = pTrackModel->getTrack(idx);
+        if (pTrack) {
+            int newRating = pTrack->getRating() + change;
+            if (mixxx::TrackRecord::isValidRating(newRating) &&
+                    newRating != pTrack->getRating()) {
+                pTrack->setRating(newRating);
+            }
         }
     }
 }
