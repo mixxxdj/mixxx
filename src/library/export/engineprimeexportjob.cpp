@@ -2,8 +2,10 @@
 
 #include <QHash>
 #include <QStringList>
+#include <QTemporaryFile>
 #include <array>
 #include <cstdint>
+#include <filesystem>
 #include <memory>
 #include <stdexcept>
 
@@ -73,6 +75,38 @@ std::optional<djinterop::musical_key> toDjinteropKey(
     return keyMap[key];
 }
 
+bool replaceExportedFile(QFile& source, const QString& destination) {
+    std::filesystem::path temporaryPath;
+    {
+        QTemporaryFile replacement(QFileInfo(destination)
+                        .dir()
+                        .filePath(QStringLiteral(".mixxx-export-XXXXXX")));
+        if (!source.open(QIODevice::ReadOnly) || !replacement.open()) {
+            return false;
+        }
+        while (!source.atEnd()) {
+            const QByteArray block = source.read(1024 * 1024);
+            if (block.isEmpty() || replacement.write(block) != block.size()) {
+                return false;
+            }
+        }
+        if (source.error() != QFileDevice::NoError || !replacement.flush()) {
+            return false;
+        }
+        temporaryPath = replacement.filesystemFileName();
+        replacement.setAutoRemove(false);
+    }
+    std::error_code error;
+    std::filesystem::rename(temporaryPath,
+            QFileInfo(destination).filesystemFilePath(),
+            error);
+    if (error) {
+        QFile(temporaryPath).remove();
+        return false;
+    }
+    return true;
+}
+
 QString exportFile(const QSharedPointer<EnginePrimeExportRequest> pRequest,
         TrackPointer pTrack) {
     if (!pRequest->engineLibraryDbDir.exists()) {
@@ -94,10 +128,17 @@ QString exportFile(const QSharedPointer<EnginePrimeExportRequest> pRequest,
     mixxx::FileInfo srcFileInfo = pTrack->getFileInfo();
     QString dstFilename = pTrack->getId().toString() + " - " + srcFileInfo.fileName();
     QString dstPath = pRequest->musicFilesDir.filePath(dstFilename);
-    if (!QFile::exists(dstPath) ||
+    const bool destinationExists = QFile::exists(dstPath);
+    if (!destinationExists ||
             srcFileInfo.lastModified() > QFileInfo{dstPath}.lastModified()) {
-        const auto srcPath = srcFileInfo.location();
-        QFile::copy(srcPath, dstPath);
+        QFile sourceFile(srcFileInfo.location());
+        const bool copied = destinationExists ? replaceExportedFile(sourceFile, dstPath)
+                                              : sourceFile.copy(dstPath);
+        if (!copied) {
+            const auto msg = QStringLiteral("Failed to export audio file %1 to %2")
+                                     .arg(srcFileInfo.location(), dstPath);
+            throw std::runtime_error{msg.toStdString()};
+        }
     }
 
     return pRequest->engineLibraryDbDir.relativeFilePath(dstPath);
