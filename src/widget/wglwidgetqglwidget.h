@@ -1,21 +1,32 @@
 #pragma once
 
-#ifndef WGLWIDGET_H
-#error "Do not include this file, include wglwidget.h instead"
-#endif
+#include <QOpenGLWidget>
 
-#include <QGLWidget>
+#include "widget/trackdroptarget.h"
 
-class WGLWidget : public QGLWidget {
+class WOpenGLWidget : public QOpenGLWidget {
   public:
-    WGLWidget(QWidget* pParent);
+    WOpenGLWidget(QWidget* parent);
+
+    inline void setTrackDropTarget(TrackDropTarget* pTarget) {
+        m_pTrackDropTarget = pTarget;
+    }
+
+    inline TrackDropTarget* trackDropTarget() const {
+        return m_pTrackDropTarget;
+    }
 
     bool isContextValid() const;
-    bool shouldRender() const;
-    void makeCurrentIfNeeded();
+    inline bool shouldRender() const {
+        // isValid() checks if all resources are valid,
+        // and if the widget is visible
+        return isValid();
+    }
 
-  protected:
-    QPaintDevice* paintDevice() {
+    inline QPaintDevice* paintDevice() {
         return this;
     }
+
+  private:
+    TrackDropTarget* m_pTrackDropTarget;
 };

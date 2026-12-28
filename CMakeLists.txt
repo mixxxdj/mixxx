@@ -2104,6 +2104,7 @@ if(QOPENGL)
       src/widget/openglwindow.cpp
       src/widget/tooltipqopengl.cpp
       src/widget/wglwidgetqopengl.cpp
+      src/widget/wglwidgetqglwidget.cpp
       src/widget/winitialglwidget.cpp
       src/widget/wspinnyglsl.cpp
       src/widget/wvumeterglsl.cpp
@@ -3980,6 +3981,7 @@ set(
   Gui
   Network
   OpenGL
+  OpenGLWidgets
   PrintSupport
   Qml # for QJSEngine
   Sql
