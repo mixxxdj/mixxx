@@ -54,6 +54,8 @@ WaveformWidget::WaveformWidget(QWidget* parent,
             type, options, ::WaveformRendererAbstract::Play);
     m_pWaveformRendererSignal = pWaveformRendererSignal.get();
     if (pWaveformRendererSignal) {
+        pWaveformRendererSignal->setIgnoreEqGain(
+                options.testFlag(WaveformRendererSignalBase::Option::IgnoreEqGain));
         auto* pNode = dynamic_cast<rendergraph::BaseNode*>(pWaveformRendererSignal.release());
         DEBUG_ASSERT(pNode);
         pOpacityNode->appendChildNode(std::unique_ptr<rendergraph::BaseNode>(pNode));
@@ -76,6 +78,8 @@ WaveformWidget::WaveformWidget(QWidget* parent,
 #endif
         std::unique_ptr<WaveformRendererSignalBase> pSlipNode = addWaveformSignalRenderer(
                 type, options, ::WaveformRendererAbstract::Slip);
+        pSlipNode->setIgnoreEqGain(
+                options.testFlag(WaveformRendererSignalBase::Option::IgnoreEqGain));
         auto* pNode = dynamic_cast<rendergraph::BaseNode*>(pSlipNode.release());
         DEBUG_ASSERT(pNode);
         pOpacityNode->appendChildNode(std::unique_ptr<rendergraph::BaseNode>(pNode));
@@ -245,6 +249,10 @@ WaveformRendererSignalBase::Options WaveformWidget::supportedOptions(
         break;
     default:
         break;
+    }
+    if (type != WaveformWidgetType::Type::Simple) {
+        // Simple has no per-band gains
+        options |= WaveformRendererSignalBase::Option::IgnoreEqGain;
     }
     if (useGles) {
         // High detail (textured) waveforms are not supported on OpenGL ES.
