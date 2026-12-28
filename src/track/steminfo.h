@@ -51,21 +51,21 @@ class StemInfo {
 
     struct Compressor {
         bool enabled{false};
-        int ratio{10};
-        int output_gain{0};
-        double release{1};
-        double attack{0.0001};
-        int input_gain{0};
-        int threshold{0};
-        int hp_cutoff{20};
-        int dry_wet{100};
+        float ratio{10};
+        float output_gain{0};
+        float release{1};
+        float attack{0.0001f};
+        float input_gain{0};
+        float threshold{0};
+        float hp_cutoff{20};
+        float dry_wet{100};
     };
 
     struct Limiter {
         bool enabled{false};
-        double release{1};
-        int threshold{0};
-        int ceiling{0};
+        float release{1};
+        float threshold{0};
+        float ceiling{0};
     };
 
     struct MasteringDSP {

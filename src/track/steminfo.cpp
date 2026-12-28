@@ -7,6 +7,14 @@
 
 namespace mixxx {
 
+namespace {
+
+float toFloat(const QJsonValue& value, float defaultValue = 0) {
+    return static_cast<float>(value.toDouble(defaultValue));
+}
+
+} // namespace
+
 const QColor StemInfo::kStemDefaultColor[4] = {
         QColor(0x00, 0x9E, 0x73),
         QColor(0xD5, 0x5E, 0x00),
@@ -88,20 +96,20 @@ StemInfo::MasteringDSP StemInfo::MasteringDSP::fromJson(const QJsonObject& data)
     return {
             {
                     compressorData.value("enabled").toBool(),
-                    compressorData.value("ratio").toInt(10),
-                    compressorData.value("output_gain").toInt(),
-                    compressorData.value("release").toDouble(1),
-                    compressorData.value("attack").toDouble(0.0001),
-                    compressorData.value("input_gain").toInt(),
-                    compressorData.value("threshold").toInt(),
-                    compressorData.value("hp_cutoff").toInt(20),
-                    compressorData.value("dry_wet").toInt(100),
+                    toFloat(compressorData.value("ratio"), 10),
+                    toFloat(compressorData.value("output_gain")),
+                    toFloat(compressorData.value("release"), 1),
+                    toFloat(compressorData.value("attack"), 0.0001f),
+                    toFloat(compressorData.value("input_gain")),
+                    toFloat(compressorData.value("threshold")),
+                    toFloat(compressorData.value("hp_cutoff"), 20),
+                    toFloat(compressorData.value("dry_wet"), 100),
             },
             {
                     limiterData.value("enabled").toBool(),
-                    limiterData.value("release").toDouble(1),
-                    limiterData.value("threshold").toInt(),
-                    limiterData.value("ceiling").toInt(),
+                    toFloat(limiterData.value("release"), 1),
+                    toFloat(limiterData.value("threshold")),
+                    toFloat(limiterData.value("ceiling")),
             }};
 }
 
