@@ -1,85 +1,45 @@
 #include "engine/effects/engineeffectsdelay.h"
 
+#include <utility>
+
 #include "moc_engineeffectsdelay.cpp"
-#include "util/rampingvalue.h"
 #include "util/sample.h"
+#include "util/span.h"
 
 EngineEffectsDelay::EngineEffectsDelay()
         : m_currentDelaySamples(0),
           m_prevDelaySamples(0),
-          m_delayBufferWritePos(0) {
-    m_pDelayBuffer = SampleUtil::alloc(kDelayBufferSize);
-    SampleUtil::clear(m_pDelayBuffer, kDelayBufferSize);
-}
-
-EngineEffectsDelay::~EngineEffectsDelay() {
-    SampleUtil::free(m_pDelayBuffer);
+          m_crossfadeBuffer(kMaxEngineSamples),
+          m_delayBuffer(kDelayBufferSize) {
 }
 
 void EngineEffectsDelay::process(CSAMPLE* pInOut,
         const std::size_t bufferSize) {
-    if (m_prevDelaySamples == 0 && m_currentDelaySamples == 0) {
-        for (std::size_t i = 0; i < bufferSize; ++i) {
-            // Put samples into delay buffer.
-            m_pDelayBuffer[m_delayBufferWritePos] = pInOut[i];
-            m_delayBufferWritePos = (m_delayBufferWritePos + 1) % kDelayBufferSize;
-        }
-
+    VERIFY_OR_DEBUG_ASSERT(bufferSize <= kMaxEngineSamples) {
         return;
     }
 
-    // The "+ kDelayBufferSize" addition ensures positive values for the modulo calculation.
-    // From a mathematical point of view, this addition can be removed. Anyway,
-    // from the cpp point of view, the modulo operator for negative values
-    // (for example, x % y, where x is a negative value) produces negative results
-    // (but in math the result value is positive).
-    int delaySourcePos =
-            (m_delayBufferWritePos + kDelayBufferSize - m_currentDelaySamples) %
-            kDelayBufferSize;
+    const auto buffer = mixxx::spanutil::spanFromPtrLen(pInOut, bufferSize);
 
-    if (m_prevDelaySamples == m_currentDelaySamples) {
-        for (std::size_t i = 0; i < bufferSize; ++i) {
-            // Put samples into delay buffer.
-            m_pDelayBuffer[m_delayBufferWritePos] = pInOut[i];
-            m_delayBufferWritePos = (m_delayBufferWritePos + 1) % kDelayBufferSize;
+    m_delayBuffer.write(buffer);
 
-            // Take a delayed sample from the delay buffer
-            // and copy it to the destination buffer.
-            pInOut[i] = m_pDelayBuffer[delaySourcePos];
-            delaySourcePos = (delaySourcePos + 1) % kDelayBufferSize;
-        }
+    const SINT prevDelaySamples = std::exchange(m_prevDelaySamples, m_currentDelaySamples);
 
-    } else {
-        // The "+ kDelayBufferSize" addition ensures positive values for the modulo calculation.
-        // From a mathematical point of view, this addition can be removed. Anyway,
-        // from the cpp point of view, the modulo operator for negative values
-        // (for example, x % y, where x is a negative value) produces negative results
-        // (but in math the result value is positive).
-        int oldDelaySourcePos =
-                (m_delayBufferWritePos + kDelayBufferSize - m_prevDelaySamples) %
-                kDelayBufferSize;
-
-        const RampingValue<CSAMPLE_GAIN> delayChangeRamped(
-                0.0f, 1.0f, static_cast<int>(bufferSize));
-
-        for (std::size_t i = 0; i < bufferSize; ++i) {
-            // Put samples into delay buffer.
-            m_pDelayBuffer[m_delayBufferWritePos] = pInOut[i];
-            m_delayBufferWritePos = (m_delayBufferWritePos + 1) % kDelayBufferSize;
-
-            // Take delayed samples from the delay buffer
-            // and with the use of ramping (cross-fading),
-            // calculate the result sample value
-            // and put it into the dest buffer.
-            CSAMPLE_GAIN crossMix = delayChangeRamped.getNth(static_cast<int>(i));
-
-            pInOut[i] = m_pDelayBuffer[oldDelaySourcePos] * (1.0f - crossMix);
-            pInOut[i] += m_pDelayBuffer[delaySourcePos] * crossMix;
-
-            oldDelaySourcePos = (oldDelaySourcePos + 1) % kDelayBufferSize;
-            delaySourcePos = (delaySourcePos + 1) % kDelayBufferSize;
-        }
-
-        m_prevDelaySamples = m_currentDelaySamples;
+    // Without a delay, the buffer already contains the wanted signal. Don't read
+    // it back, because RingDelayBuffer fades in the first chunk.
+    if (prevDelaySamples != 0) {
+        m_delayBuffer.read(buffer, prevDelaySamples);
     }
+
+    if (prevDelaySamples == m_currentDelaySamples) {
+        return;
+    }
+
+    const auto crossfadeIn = m_crossfadeBuffer.span().first(bufferSize);
+    m_delayBuffer.read(crossfadeIn, m_currentDelaySamples);
+    SampleUtil::linearCrossfadeBuffersOut(
+            pInOut,
+            crossfadeIn.data(),
+            static_cast<SINT>(bufferSize),
+            mixxx::kEngineChannelOutputCount);
 }
