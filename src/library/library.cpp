@@ -407,7 +407,8 @@ void Library::bindSidebarWidget(WLibrarySidebar* pSidebarWidget) {
                 m_pSidebarModel->getFeatureRootIndex(m_pMixxxLibraryFeature.get()));
     };
     expandTracks();
-    connect(this, &Library::skinLoaded, pSidebarWidget, expandTracks);
+    // Queued: run after everything else triggered by loading the skin
+    connect(this, &Library::skinLoaded, pSidebarWidget, expandTracks, Qt::QueuedConnection);
     connect(m_pSidebarModel, &QAbstractItemModel::modelReset, pSidebarWidget, expandTracks);
 }
 

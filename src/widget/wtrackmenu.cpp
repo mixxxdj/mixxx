@@ -12,6 +12,7 @@
 #include <QListWidget>
 #include <QMessageBox>
 #include <QModelIndex>
+#include <QPushButton>
 #include <QSet>
 #include <QStandardPaths>
 #include <QVBoxLayout>
@@ -3109,29 +3110,37 @@ void WTrackMenu::slotRelinkMissing() {
     }
     const QString style = DlgRelinkPreview::styleSheetFor(parentWidget());
 
-    // Native dialogs can pick a file or a folder, not both, so ask first
-    QMessageBox choice(QMessageBox::Question,
-            tr("Relink Missing Tracks"),
-            tr("Missing file: %1").arg(QDir::toNativeSeparators(firstLocation)));
-    choice.setStyleSheet(style);
-    choice.setTextFormat(Qt::PlainText);
-    auto* pFileButton = choice.addButton(tr("Choose File..."), QMessageBox::AcceptRole);
-    auto* pFolderButton = choice.addButton(tr("Choose Folder..."), QMessageBox::AcceptRole);
-    choice.addButton(QMessageBox::Cancel);
-    choice.exec();
-    const bool useFolder = choice.clickedButton() == pFolderButton;
-    if (!useFolder && choice.clickedButton() != pFileButton) {
+    // Qt's own file browser, so that one window can return a file or a folder
+    QFileDialog browser(nullptr,
+            tr("Choose the file, or a folder to search: %1").arg(firstFile.fileName()),
+            startDir,
+            filter);
+    browser.setOption(QFileDialog::DontUseNativeDialog);
+    browser.setFileMode(QFileDialog::ExistingFile);
+    browser.setStyleSheet(style);
+    browser.resize(900, 600);
+
+    static constexpr int kSearchFolder = 2;
+    auto* pButtons = browser.findChild<QDialogButtonBox*>();
+    VERIFY_OR_DEBUG_ASSERT(pButtons) {
         return;
     }
+    QPushButton* pSearchButton = pButtons->addButton(
+            tr("Search This Folder"), QDialogButtonBox::ActionRole);
+    connect(pSearchButton, &QPushButton::clicked, &browser, [&browser]() {
+        static_cast<QDialog&>(browser).done(kSearchFolder);
+    });
 
-    const QString chosen = useFolder
-            ? QFileDialog::getExistingDirectory(nullptr,
-                      tr("Folder to search, including subfolders"),
-                      startDir)
-            : QFileDialog::getOpenFileName(nullptr,
-                      tr("Locate missing file: %1").arg(firstFile.fileName()),
-                      startDir,
-                      filter);
+    const int result = browser.exec();
+    if (result == QDialog::Rejected) {
+        return;
+    }
+    const bool useFolder = result == kSearchFolder;
+    QString chosen = browser.selectedFiles().value(0);
+    // Without a highlighted folder, search the one being shown
+    if (useFolder && !QFileInfo(chosen).isDir()) {
+        chosen = browser.directory().absolutePath();
+    }
     if (chosen.isEmpty()) {
         return;
     }

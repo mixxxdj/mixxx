@@ -224,13 +224,15 @@ QString DlgRelinkPreview::styleSheetFor(const QWidget* pView) {
                       (base.blue() * 4 + text.blue()) / 5)
             : base.darker(112);
     return QStringLiteral(
-            "QDialog, QMessageBox, QTableWidget, QComboBox QAbstractItemView {"
+            "QDialog, QMessageBox, QTableWidget, QTreeView, QListView, QLineEdit,"
+            " QComboBox QAbstractItemView {"
             " background-color: %1; color: %2; }"
             "QLabel, QCheckBox { color: %2; }"
             "QHeaderView::section, QPushButton, QComboBox {"
             " background-color: %3; color: %2; border: 1px solid %3; padding: 4px 10px; }"
             "QPushButton:hover, QPushButton:focus, QComboBox:focus { border-color: %4; }"
             "QPushButton:disabled { color: gray; }"
+            "QToolButton { background-color: %3; border: 1px solid %3; }"
             "QTableWidget { gridline-color: %3; }"
             "QCheckBox::indicator, QTableView::indicator {"
             " width: 12px; height: 12px; border: 1px solid %2; }"
