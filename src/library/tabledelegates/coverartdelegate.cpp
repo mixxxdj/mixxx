@@ -18,20 +18,28 @@ const mixxx::Logger kLogger("CoverArtDelegate");
 
 inline TrackModel* asTrackModel(
         QTableView* pTableView) {
+    VERIFY_OR_DEBUG_ASSERT(pTableView) {
+        return nullptr;
+    }
     auto* pTrackModel =
             dynamic_cast<TrackModel*>(pTableView->model());
-    DEBUG_ASSERT(pTrackModel);
+    VERIFY_OR_DEBUG_ASSERT(pTrackModel) {
+        return nullptr;
+    }
     return pTrackModel;
 }
 
 } // anonymous namespace
 
-CoverArtDelegate::CoverArtDelegate(QTableView* parent)
-        : TableItemDelegate(parent),
-          m_pTrackModel(asTrackModel(parent)),
+CoverArtDelegate::CoverArtDelegate(QTableView* pParent)
+        : TableItemDelegate(pParent),
+          m_pTrackModel(asTrackModel(pParent)),
           m_pCache(CoverArtCache::instance()),
           m_inhibitLazyLoading(false),
-          m_column(m_pTrackModel->fieldIndex(LIBRARYTABLE_COVERART)) {
+          m_column(m_pTrackModel ? m_pTrackModel->fieldIndex(LIBRARYTABLE_COVERART) : -1) {
+    VERIFY_OR_DEBUG_ASSERT(m_column != -1) {
+        return;
+    }
     if (m_pCache) {
         connect(m_pCache,
                 &CoverArtCache::coverFound,
