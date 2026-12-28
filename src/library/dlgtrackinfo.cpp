@@ -512,7 +512,7 @@ void DlgTrackInfo::updateFromTrack(const Track& track) {
     auto stemInfo = m_trackRecord.refMetadata().getStemInfo();
     if (!stemInfo) {
         if (!mixxx::StemInfoImporter::maybeStemFile(
-                    track.getLocation(), {}, true)) {
+                    track.getLocation(), true)) {
             tabWidget->setTabVisible(m_stemTabIndex, false);
             tabWidget->setTabEnabled(m_stemTabIndex, false);
             return;

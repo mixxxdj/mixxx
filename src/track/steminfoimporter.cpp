@@ -105,11 +105,9 @@ bool StemInfoImporter::hasStemAtom(const QString& filePath) {
 
 // static
 bool StemInfoImporter::maybeStemFile(
-        const QString& filePath, QMimeType mimeType, bool checkFileContent) {
-    if (!mimeType.isValid() || mimeType.isDefault()) {
-        mimeType = QMimeDatabase().mimeTypeForFile(
-                filePath, QMimeDatabase::MatchContent);
-    }
+        const QString& filePath, bool checkFileContent) {
+    const QMimeType mimeType = QMimeDatabase().mimeTypeForFile(
+            filePath, QMimeDatabase::MatchContent);
     if (!mimeType.isValid() || mimeType.isDefault()) {
         kLogger.debug() << "Unable to detect MIME type from content in file" << filePath;
         return StemInfoImporter::hasStemFileExtension(filePath);

@@ -18,7 +18,6 @@ class StemInfoImporter {
 
     // Optionally check the audio stream topology for files without a stem atom.
     static bool maybeStemFile(const QString& filePath,
-            QMimeType mimeType = QMimeType(),
             bool checkFileContent = false);
 
     static bool hasStemAtom(const QString& filePath);

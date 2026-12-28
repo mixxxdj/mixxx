@@ -1,6 +1,5 @@
 #include <gtest/gtest.h>
 
-#include <QMimeDatabase>
 #include <QtDebug>
 #include <tuple>
 
@@ -70,16 +69,18 @@ TEST_F(ShortStemTest, StemFileExtensionIsCaseInsensitive) {
 }
 
 TEST_P(StemFixture, StemFileDetectionChecksStreams) {
-    EXPECT_TRUE(StemInfoImporter::maybeStemFile(GetStemFilePath(), {}, true));
+    EXPECT_TRUE(StemInfoImporter::maybeStemFile(GetStemFilePath(), true));
     const auto& [codec, info] = GetParam();
     const QString mainMixPath = getTestDir().filePath(
                                                     "stems/%1/%2_mainmix.wav")
                                         .arg(info.dir, info.title);
-    EXPECT_FALSE(StemInfoImporter::maybeStemFile(mainMixPath, {}, true));
-    const QMimeType mp4MimeType = QMimeDatabase().mimeTypeForName("audio/mp4");
-    ASSERT_TRUE(mp4MimeType.isValid());
-    EXPECT_TRUE(StemInfoImporter::maybeStemFile(mainMixPath, mp4MimeType));
-    EXPECT_FALSE(StemInfoImporter::maybeStemFile(mainMixPath, mp4MimeType, true));
+    EXPECT_FALSE(StemInfoImporter::maybeStemFile(mainMixPath, true));
+    // An ordinary M4A passes the MIME type check, but has no stem streams
+    const QString m4aPath = getTestDir().filePath(QStringLiteral(
+            "id3-test-data/"
+            "cover-test-\u00f8\u00e9~\u0142\u20ac\u02da-ffmpeg-aac.m4a"));
+    EXPECT_TRUE(StemInfoImporter::maybeStemFile(m4aPath));
+    EXPECT_FALSE(StemInfoImporter::maybeStemFile(m4aPath, true));
 }
 
 TEST_F(ShortStemTest, PadShortStemWithSilence) {
