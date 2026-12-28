@@ -4,10 +4,9 @@ BasedOnStyle: Google
 IndentWidth: 4
 TabWidth: 8
 UseTab: Never
-# A ColumnLimit > 0 causes clang-format to unbreaks all short lines,
-# which is undesired here.
-# If the line length exceeds 100, "ColumnLimit:  80" is used in tools/clang_format.py
-ColumnLimit: 0
+# A ColumnLimit == 0 causes breaks many formatting rules, resulting in
+# style inconsistency. Add it back to improve this.
+ColumnLimit: 100
 ---
 Language: Cpp
 Standard: c++20
@@ -15,13 +14,11 @@ Standard: c++20
 # Dumping the options of the base style for comparison:
 # clang-format -style=google -dump-config > .clang-format_google
 AccessModifierOffset: -2
-AlignAfterOpenBracket: DontAlign
 AlignOperands: false
 AllowShortFunctionsOnASingleLine: None
 AllowShortIfStatementsOnASingleLine: false
 AllowShortLoopsOnASingleLine: false
 BinPackArguments: false
-BinPackParameters: false
 ConstructorInitializerIndentWidth: 8
 ContinuationIndentWidth: 8
 IndentCaseLabels: false
@@ -43,19 +40,14 @@ StatementMacros:
 ---
 Language: ObjC
 ObjCBlockIndentWidth: 4
-# We exclude Objective-C(++) from the second line-wrapping pass in tools/clang_format.py
-# since this pass only applies C++ rules and therefore include the ColumnLimit in the
-# 'main' clang-format config here.
 ColumnLimit: 80
 # Apply the same customizations that we use for Cpp to ObjC.
 AccessModifierOffset: -2
-AlignAfterOpenBracket: DontAlign
 AlignOperands: false
 AllowShortFunctionsOnASingleLine: None
 AllowShortIfStatementsOnASingleLine: false
 AllowShortLoopsOnASingleLine: false
 BinPackArguments: false
-BinPackParameters: false
 ConstructorInitializerIndentWidth: 8
 ContinuationIndentWidth: 8
 IndentCaseLabels: false
