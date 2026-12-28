@@ -32,6 +32,9 @@ LibLoader::LibLoader()
 #if defined(__WINDOWS__)
     // http://www.rarewares.org/aac-decoders.php
     libnames << "libfaad2.dll";
+#elif defined(__CYGWIN__)
+    libnames << "cygfaad-2.dll"
+             << "cygfaad.dll";
 #elif defined(__APPLE__)
     // First try default location
     libnames << "libfaad2.dylib";

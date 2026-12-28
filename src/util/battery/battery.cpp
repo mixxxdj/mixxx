@@ -7,7 +7,7 @@
 // Do not include platform-specific battery implementation unless we are built
 // with battery support (__BATTERY__).
 #ifdef __BATTERY__
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(__CYGWIN__)
 #include "util/battery/batterywindows.h"
 #elif defined(__APPLE__)
 #include "util/battery/batterymac.h"
@@ -33,7 +33,7 @@ Battery::Battery(QObject* parent)
 
 Battery* Battery::getBattery([[maybe_unused]] QObject* parent) {
 #ifdef __BATTERY__
-#if defined(Q_OS_WIN)
+#if defined(Q_OS_WIN) || defined(Q_OS_CYGWIN)
     return new BatteryWindows(parent);
 #elif defined(Q_OS_MAC)
     return new BatteryMac(parent);
