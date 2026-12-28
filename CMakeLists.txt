@@ -3113,6 +3113,8 @@ if(BUILD_TESTING)
     #TODO: write useful tests for refactored effects system
     #src/test/effectchainslottest.cpp
     src/test/enginebufferscalelineartest.cpp
+    $<$<BOOL:${BUNGEE}>:src/test/enginebufferscalebungeetest.cpp>
+    $<$<BOOL:${BUNGEE}>:src/test/enginebufferbungeetest.cpp>
     src/test/enginebuffertest.cpp
     src/test/enginefilterbiquadtest.cpp
     src/test/enginemixertest.cpp
@@ -5020,6 +5022,49 @@ if(RUBBERBAND)
       src/engine/bufferscalers/rubberbandtask.cpp
       src/engine/bufferscalers/rubberbandworkerpool.cpp
   )
+endif()
+
+# Bungee
+option(BUNGEE "Enable the Bungee engine for pitch-bending" OFF)
+if(BUNGEE)
+  set(MIXXX_BUNGEE_TARGET "")
+  find_package(Bungee CONFIG QUIET)
+  if(TARGET Bungee::Bungee)
+    set(MIXXX_BUNGEE_TARGET Bungee::Bungee)
+  else()
+    find_package(unofficial-bungee CONFIG QUIET)
+    if(TARGET unofficial::bungee::bungee)
+      set(MIXXX_BUNGEE_TARGET unofficial::bungee::bungee)
+    endif()
+  endif()
+  if(NOT MIXXX_BUNGEE_TARGET)
+    find_package(Bungee REQUIRED MODULE)
+    set(MIXXX_BUNGEE_TARGET Bungee::Bungee)
+  endif()
+
+  target_link_libraries(mixxx-lib PUBLIC ${MIXXX_BUNGEE_TARGET})
+  target_compile_definitions(mixxx-lib PUBLIC __BUNGEE__)
+
+  if(QML)
+    target_link_libraries(mixxx-qml-lib PRIVATE ${MIXXX_BUNGEE_TARGET})
+    target_compile_definitions(mixxx-qml-lib PUBLIC __BUNGEE__)
+  endif()
+
+  target_sources(
+    mixxx-lib
+    PRIVATE src/engine/bufferscalers/enginebufferscalebungee.cpp
+  )
+  if(GNU_GCC OR LLVM_CLANG)
+    # Bungee uses NaN in Bungee::Request::position as its documented flush
+    # sentinel. Mixxx builds with -ffast-math (-ffinite-math-only), under
+    # which Clang can eliminate stores of quiet_NaN().
+    set_source_files_properties(
+      src/engine/bufferscalers/enginebufferscalebungee.cpp
+      PROPERTIES
+        SKIP_PRECOMPILE_HEADERS ON
+        COMPILE_OPTIONS -fno-finite-math-only
+    )
+  endif()
 endif()
 
 # SndFile
