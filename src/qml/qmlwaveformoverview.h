@@ -51,6 +51,8 @@ class QmlWaveformOverview : public QQuickPaintedItem {
         RGB = 1,
         Filtered = 2,
         HSV = 3,
+        Spectrum = 4,
+        Envelope = 5,
     };
     Q_ENUM(Renderer)
 
@@ -118,6 +120,11 @@ class QmlWaveformOverview : public QQuickPaintedItem {
             Channels channels,
             ConstWaveformPointer pWaveform,
             int completion) const;
+    void drawSpectrum(QPainter* pPainter,
+            Channels channels,
+            ConstWaveformPointer pWaveform,
+            int completion,
+            bool envelope) const;
     void drawMinuteMarkers(QPainter* pPainter, double duration) const;
     QColor getRgbPenColor(ConstWaveformPointer pWaveform, int completion) const;
     QColor getRgbPenColor(qreal low, qreal mid, qreal high) const;

@@ -37,10 +37,12 @@
 #include "waveform/widgets/glvsynctestwidget.h"
 #endif
 #include "waveform/widgets/emptywaveformwidget.h"
+#include "waveform/widgets/envelopewaveformwidget.h"
 #include "waveform/widgets/hsvwaveformwidget.h"
 #include "waveform/widgets/rgbwaveformwidget.h"
 #include "waveform/widgets/simplesignalwaveformwidget.h"
 #include "waveform/widgets/softwarewaveformwidget.h"
+#include "waveform/widgets/spectrumwaveformwidget.h"
 #include "waveform/widgets/waveformwidgetabstract.h"
 #include "widget/wvumeterbase.h"
 #include "widget/wvumeterlegacy.h"
@@ -633,6 +635,8 @@ bool WaveformWidgetFactory::widgetTypeSupportsUntilMark() const {
     case WaveformWidgetType::Simple:
     case WaveformWidgetType::HSV:
     case WaveformWidgetType::Stacked:
+    case WaveformWidgetType::Spectrum:
+    case WaveformWidgetType::Envelope:
         return true;
     default:
         break;
@@ -647,6 +651,8 @@ bool WaveformWidgetFactory::widgetTypeSupportsStems() const {
     case WaveformWidgetType::Simple:
     case WaveformWidgetType::HSV:
     case WaveformWidgetType::Stacked:
+    case WaveformWidgetType::Spectrum:
+    case WaveformWidgetType::Envelope:
         return true;
     default:
         break;
@@ -1158,6 +1164,24 @@ void WaveformWidgetFactory::evaluateWidgets() {
                             type, useGles);
 #endif
             break;
+        case WaveformWidgetType::Envelope:
+#ifdef MIXXX_USE_QOPENGL
+            addHandle(collectedHandles, type, allshader::WaveformWidget::vars());
+            supportedOptions[type] =
+                    allshader::WaveformWidget::supportedOptions(
+                            type, useGles);
+#endif
+            addHandle(collectedHandles, type, waveformWidgetVars<EnvelopeWaveformWidget>());
+            break;
+        case WaveformWidgetType::Spectrum:
+#ifdef MIXXX_USE_QOPENGL
+            addHandle(collectedHandles, type, allshader::WaveformWidget::vars());
+            supportedOptions[type] =
+                    allshader::WaveformWidget::supportedOptions(
+                            type, useGles);
+#endif
+            addHandle(collectedHandles, type, waveformWidgetVars<SpectrumWaveformWidget>());
+            break;
         default:
             DEBUG_ASSERT(!"Unexpected WaveformWidgetType");
             continue;
@@ -1262,6 +1286,40 @@ WaveformWidgetAbstract* WaveformWidgetFactory::createStackedWaveformWidget(
     }
 }
 
+WaveformWidgetAbstract* WaveformWidgetFactory::createSpectrumWaveformWidget(
+        WWaveformViewer* viewer, WaveformRendererSignalBase::Options options) {
+    WaveformWidgetBackend backend = getBackendFromConfig();
+
+    switch (backend) {
+    case WaveformWidgetBackend::AllShader:
+#ifdef MIXXX_USE_QOPENGL
+        return createAllshaderWaveformWidget(WaveformWidgetType::Type::Spectrum, viewer);
+#endif
+    case WaveformWidgetBackend::None:
+    case WaveformWidgetBackend::GL:
+    case WaveformWidgetBackend::GLSL:
+    default:
+        return new SpectrumWaveformWidget(viewer->getGroup(), viewer, options);
+    }
+}
+
+WaveformWidgetAbstract* WaveformWidgetFactory::createEnvelopeWaveformWidget(
+        WWaveformViewer* viewer, WaveformRendererSignalBase::Options options) {
+    WaveformWidgetBackend backend = getBackendFromConfig();
+
+    switch (backend) {
+    case WaveformWidgetBackend::AllShader:
+#ifdef MIXXX_USE_QOPENGL
+        return createAllshaderWaveformWidget(WaveformWidgetType::Type::Envelope, viewer);
+#endif
+    case WaveformWidgetBackend::None:
+    case WaveformWidgetBackend::GL:
+    case WaveformWidgetBackend::GLSL:
+    default:
+        return new EnvelopeWaveformWidget(viewer->getGroup(), viewer, options);
+    }
+}
+
 WaveformWidgetAbstract* WaveformWidgetFactory::createSimpleWaveformWidget(
         WWaveformViewer* pViewer) {
     WaveformWidgetBackend backend = getBackendFromConfig();
@@ -1318,6 +1376,12 @@ WaveformWidgetAbstract* WaveformWidgetFactory::createWaveformWidget(
             break;
         case WaveformWidgetType::Stacked:
             pWidget = createStackedWaveformWidget(pViewer);
+            break;
+        case WaveformWidgetType::Envelope:
+            pWidget = createEnvelopeWaveformWidget(pViewer, options);
+            break;
+        case WaveformWidgetType::Spectrum:
+            pWidget = createSpectrumWaveformWidget(pViewer, options);
             break;
         default:
             pWidget = new EmptyWaveformWidget(pViewer->getGroup(), pViewer);
@@ -1558,6 +1622,10 @@ QString WaveformWidgetAbstractHandle::getDisplayName(WaveformWidgetType::Type ty
         return QObject::tr("RGB");
     case WaveformWidgetType::Stacked:
         return QObject::tr("Stacked");
+    case WaveformWidgetType::Spectrum:
+        return QObject::tr("Spectrum");
+    case WaveformWidgetType::Envelope:
+        return QObject::tr("Envelope");
     default:
         return QObject::tr("Unknown");
     }
