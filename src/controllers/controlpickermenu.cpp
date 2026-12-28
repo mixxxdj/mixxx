@@ -495,10 +495,22 @@ ControlPickerMenu::ControlPickerMenu(QWidget* pParent)
             pPitchMenu,
             true);
     pPitchMenu->addSeparator();
-    addDeckAndSamplerControl("sync_key", tr("Match Key"), tr("Match musical key"), pPitchMenu);
+    addDeckAndSamplerControl("sync_key",
+            tr("Sync Key"),
+            tr("Mark a song's key as the key leader so other "
+               "key-synced decks follow pitch changes."),
+            pPitchMenu);
+    addDeckAndSamplerControl("match_key",
+            tr("Match Key Once"),
+            tr("Manually match musical key once."),
+            pPitchMenu);
+    addDeckAndSamplerControl("sync_key_leader",
+            tr("Key Leader"),
+            tr("Use this song's key for any other key-synced tracks."),
+            pPitchMenu);
     addDeckAndSamplerControl("reset_key",
             tr("Reset Key"),
-            tr("Resets key to original"),
+            tr("Reset the song's key to the original."),
             pPitchMenu);
     addDeckAndSamplerControl("keylock", tr("Keylock"), tr("Toggle keylock mode"), pPitchMenu);
 
