@@ -1,3 +1,5 @@
+
+#include "util/assert.h"
 #if defined(_MSC_VER)
 #pragma warning(push)
 // https://github.com/taglib/taglib/issues/1185
@@ -12,6 +14,10 @@
 #include "track/taglib/trackmetadata_common.h"
 #include "track/tracknumbers.h"
 #include "util/logger.h"
+#ifdef __STEM__
+#include "track/steminfo.h"
+#include "track/steminfoimporter.h"
+#endif
 
 namespace mixxx {
 
@@ -40,7 +46,9 @@ const TagLib::String kAtomKeyReplayGainAlbumPeak = "----:com.apple.iTunes:replay
 const TagLib::String kAtomKeySeratoBeatGrid = "----:com.serato.dj:beatgrid";
 const TagLib::String kAtomKeySeratoMarkers = "----:com.serato.dj:markers";
 const TagLib::String kAtomKeySeratoMarkers2 = "----:com.serato.dj:markersv2";
-
+#ifdef __STEM__
+const TagLib::String kAtomKeyNIStem = "stem";
+#endif
 
 bool readAtom(
         const TagLib::MP4::Tag& tag,
@@ -382,6 +390,50 @@ void importTrackMetadataFromTag(
     }
 }
 
+#ifdef __STEM__
+void importStemInfo(TrackMetadata* pTrackMetadata,
+        const TagLib::MP4::Tag& tag,
+        const QString& filePath) {
+    if (!pTrackMetadata) {
+        return; // nothing to do
+    }
+    const TagLib::List<TagLib::VariantMap> stemAtoms = tag.complexProperties(kAtomKeyNIStem);
+    if (stemAtoms.isEmpty()) {
+        return; // not a STEM file - normal .m4a/.mp4 file
+    }
+    if (stemAtoms.size() > 1) {
+        kLogger.warning()
+                << "Found multiple STEM manifests, using only the first one. File:"
+                << filePath;
+    }
+    const TagLib::VariantMap& stemAtom = stemAtoms.front();
+    const auto manifestIt = stemAtom.find("manifest");
+    if (manifestIt == stemAtom.end() ||
+            manifestIt->second.type() != TagLib::Variant::Type::ByteVector) {
+        kLogger.warning()
+                << "Cannot read the STEM manifest, ignoring it. File:"
+                << filePath;
+        return;
+    }
+    QByteArray manifest = toQByteArray(manifestIt->second.toByteVector());
+    // Though most MP4 atoms are usually not null-terminated, it looks like the
+    // STEM sometime is, resulting in extra null character(s) preventing JSON
+    // deserialization
+    while (manifest.endsWith('\0')) {
+        manifest.chop(1);
+    }
+    std::optional<mixxx::StemInfo> stemInfo =
+            mixxx::StemInfoImporter::importStemInfos(manifest);
+    if (!stemInfo) {
+        kLogger.warning()
+                << "The STEM manifest is corrupted or not supported. File:"
+                << filePath;
+        return;
+    }
+    pTrackMetadata->setStemInfo(std::move(stemInfo));
+}
+#endif
+
 bool exportTrackMetadataIntoTag(
         TagLib::MP4::Tag* pTag,
         const TrackMetadata& trackMetadata) {
@@ -511,6 +563,30 @@ bool exportTrackMetadataIntoTag(
 
     return true;
 }
+
+#ifdef __STEM__
+bool exportStemInfo(
+        TagLib::MP4::Tag* pTag,
+        const TrackMetadata& trackMetadata) {
+    if (!pTag) {
+        return false;
+    }
+    const std::optional<mixxx::StemInfo>& stemInfo = trackMetadata.getStemInfo();
+    // Missing stem info must not remove anything from the file. It is expected for
+    // ordinary MP4 files, but also if the STEM information in the file is invalid
+    // In that case, we don't want to overwrite it.
+    if (!stemInfo) {
+        return true;
+    }
+    VERIFY_OR_DEBUG_ASSERT(stemInfo->isValid()) {
+        return true;
+    }
+    const QByteArray manifest = mixxx::StemInfoImporter::exportStemInfos(*stemInfo);
+    return pTag->setComplexProperties(kAtomKeyNIStem,
+            TagLib::List<TagLib::VariantMap>({{{"manifest",
+                    mixxx::taglib::toTByteVector(manifest)}}}));
+}
+#endif
 
 } // namespace mp4
 

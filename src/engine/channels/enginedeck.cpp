@@ -105,7 +105,7 @@ void EngineDeck::slotTrackLoaded(TrackPointer pNewTrack,
     }
     m_stemClonedState = false;
     if (pNewTrack) {
-        int stemCount = pNewTrack->getStemInfo().size();
+        int stemCount = pNewTrack->hasStem() ? mixxx::kMaxSupportedStems : 0;
         m_pStemCount->forceSet(stemCount);
     } else {
         m_pStemCount->forceSet(0);

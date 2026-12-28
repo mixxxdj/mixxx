@@ -10,6 +10,8 @@
 #include <QtEndian>
 #include <QtGlobal>
 
+#include "sources/soundsourcestem.h"
+#include "track/steminfo.h"
 #include "util/logger.h"
 
 namespace mixxx {
@@ -17,19 +19,12 @@ namespace mixxx {
 namespace {
 
 const mixxx::Logger kLogger("StemInfoImporter");
-constexpr int kSupportedStemVersion = 1;
 const QStringList kStemMimes = {"audio/mp4", "audio/m4a", "audio/x-m4a", "video/mp4"};
 // STEM file are usually detected by probing the specific stem atom contained in
 // file, in case the file's MIME is one of the above. In case the MIME detection
 // fails, we fallback to match the filename extension with "preferred" file
 // extensions
 const QStringList kStemPreferredFileExtensions = {".stem.mp4", ".stem.m4a"};
-const QColor kStemDefaultColor[] = {
-        QColor(0x00, 0x9E, 0x73),
-        QColor(0xD5, 0x5E, 0x00),
-        QColor(0xCC, 0x79, 0xA7),
-        QColor(0x56, 0xB4, 0xE9),
-};
 
 struct MP4BoxHeader {
     quint32 size;
@@ -109,14 +104,34 @@ bool StemInfoImporter::hasStemAtom(const QString& filePath) {
 }
 
 // static
-bool StemInfoImporter::maybeStemFile(const QString& filePath) {
-    QMimeType mimeType = QMimeDatabase().mimeTypeForFile(
+bool StemInfoImporter::maybeStemFile(
+        const QString& filePath, bool checkFileContent) {
+    if (!checkFileContent) {
+        return hasStemMimeType(filePath);
+    } else {
+        return hasStemMimeType(filePath) && hasStemFileChannelStructure(filePath);
+    }
+}
+
+// static
+bool StemInfoImporter::hasStemMimeType(
+        const QString& filePath) {
+    const QMimeType mimeType = QMimeDatabase().mimeTypeForFile(
             filePath, QMimeDatabase::MatchContent);
     if (!mimeType.isValid() || mimeType.isDefault()) {
         kLogger.debug() << "Unable to detect MIME type from content in file" << filePath;
         return StemInfoImporter::hasStemFileExtension(filePath);
     }
     return StemInfoImporter::isStemMimeType(mimeType);
+}
+
+// static
+bool StemInfoImporter::hasStemFileChannelStructure(const QString& filePath) {
+    mixxx::AudioSource::OpenParams config;
+    config.setChannelCount(mixxx::audio::ChannelCount::stem());
+    return SoundSourceSTEM(QUrl::fromLocalFile(filePath))
+                   .open(AudioSource::OpenMode::Strict, config) ==
+            AudioSource::OpenResult::Succeeded;
 }
 
 // static
@@ -134,96 +149,105 @@ bool StemInfoImporter::isStemMimeType(const QMimeType& mimeType) {
     return kStemMimes.contains(mimeType.name());
 }
 
-QList<StemInfo> StemInfoImporter::importStemInfos(
-        const QString& filePath) {
+std::optional<StemInfo> StemInfoImporter::importStemInfos(
+        const QByteArray& manifest) {
     // Fetch the STEM manifest which contain stream details
-    auto file = QFile(filePath);
-    if (!file.open(QIODeviceBase::ReadOnly | QIODeviceBase::Unbuffered)) {
-        kLogger.warning()
-                << "Failed to open input file"
-                << filePath;
-        return {};
+    QJsonParseError parseError;
+    QJsonDocument jsonData = QJsonDocument::fromJson(manifest, &parseError);
+    if (!jsonData.isObject()) {
+        kLogger.warning() << "Failed to read the STEM manifest, it is not in "
+                             "the expected JSON format. Parser result:"
+                          << parseError.errorString();
+        return std::nullopt;
     }
-
-    uint32_t manifestSize;
-    if (!(manifestSize = seekTillAtom(&file, kStemManifestAtomPath))) {
-        kLogger.debug()
-                << "No stem manifest found in the file"
-                << filePath;
-        return {};
-    }
-
-    QByteArray manifest = file.read(manifestSize);
-    // Though most MP4 atoms are usually not null-terminated, it looks like the
-    // STEM sometime is, resulting in extra null character(s) preventing JSON
-    // deserialization
-    while (manifest.endsWith('\0')) {
-        manifest.chop(1);
-    }
-    auto jsonData = QJsonDocument::fromJson(manifest);
-    VERIFY_OR_DEBUG_ASSERT(jsonData.isObject()) {
-        kLogger.warning()
-                << "Failed to extract the manifest data"
-                << filePath;
-        return {};
-    };
 
     auto json = jsonData.object();
 
     // Check the manifest version
     auto version = json.value("version").toInteger(-1);
     if (version <= 0) {
-        kLogger.debug() << "Unexpected or missing version value in STEM manifest";
-        return {};
-    } else if (version > kSupportedStemVersion) {
-        kLogger.warning() << "Unsupported stem version" << version << "but trying anyway";
+        kLogger.warning() << "The embedded STEM manifest (JSON) has a missing "
+                             "or invalid version number";
+        return std::nullopt;
+    } else if (version != StemInfo::kSupportedVersion) {
+        kLogger.warning() << "Unsupported STEM format version" << version;
+        return std::nullopt;
     }
 
     // Extract stem metadata
     auto stems = json.value("stems");
     if (!stems.isArray()) {
-        kLogger.debug() << "Unexpected or missing stems value in STEM manifest";
-        return {};
+        kLogger.warning() << "The list of stems in the embedded STEM manifest "
+                             "(JSON) is missing or damaged";
+        return std::nullopt;
     }
     const auto stemArray = stems.toArray();
-    QList<StemInfo> stemsList;
-    stemsList.reserve(stemArray.size());
+    if (stemArray.size() != mixxx::kMaxSupportedStems) {
+        kLogger.warning() << "The embedded STEM manifest (JSON) contains"
+                          << stemArray.size() << "stems, but only exactly"
+                          << mixxx::kMaxSupportedStems << "are supported";
+        return std::nullopt;
+    }
+    StemInfo::Stems stemInfos;
     int stemIdx = 0;
     for (const auto& stemRef : stemArray) {
         if (!stemRef.isObject()) {
-            kLogger.debug() << "Unexpected or missing stems value in STEM manifest";
-            return {};
+            kLogger.warning() << "An entry in the list of stems in the "
+                                 "embedded STEM manifest (JSON) is damaged";
+            return std::nullopt;
         }
         auto stem = stemRef.toObject();
         auto color = QColor(stem.value("color").toString());
         auto name = stem.value("name").toString();
         if (!color.isValid()) {
             kLogger.debug() << "Unexpected or missing stem color in STEM manifest. Using default";
-            color = kStemDefaultColor[stemIdx];
+            color = StemInfo::kStemDefaultColor[stemIdx];
         }
         if (name.isEmpty()) {
             kLogger.debug() << "Unexpected or missing stem name in STEM manifest. Using default";
             name = QObject::tr("Stem #%1").arg(QString::number(stemIdx + 1));
         }
-        stemsList.emplace_back(name, color);
+        stemInfos[stemIdx] = Stem(std::move(name), color);
         stemIdx++;
     }
 
     // Extract DSP information
     // TODO(XXX) DSP only contains a limiter and a compressor effect, which
     // Mixxx doesn't have yet. Parse and implement when supported
-    auto masteringDsp = json.value("mastering_dsp").toObject();
-    auto compressor = masteringDsp.value("compressor").toObject();
-    auto limiter = masteringDsp.value("limiter").toObject();
+    auto masteringDspData = json.value("mastering_dsp").toObject();
 
-    if (compressor.value("enabled").toBool() || limiter.value("enabled").toBool()) {
+    auto masteringDsp = StemInfo::MasteringDSP::fromJson(masteringDspData);
+
+    if (masteringDsp.compressor.enabled || masteringDsp.limiter.enabled) {
         kLogger.debug() << "The STEM manifest is requesting DSP effects but "
                            "this isn't supported by Mixxx yet.";
     }
 
-    file.close();
+    return StemInfo(std::move(stemInfos), masteringDsp);
+}
 
-    return stemsList;
+QByteArray StemInfoImporter::exportStemInfos(
+        const StemInfo& manifest) {
+    VERIFY_OR_DEBUG_ASSERT(manifest.isValid()) {
+        kLogger.warning()
+                << "Failed to serialise the manifest data";
+        return {};
+    };
+
+    QJsonObject jsonData{{{"version", StemInfo::kSupportedVersion}}};
+
+    // Extract stem metadata
+    QJsonArray stemList;
+    for (const auto& stem : manifest) {
+        stemList.append(QJsonObject({
+                {"color", stem.getColor().name()},
+                {"name", stem.getLabel()},
+        }));
+    }
+    jsonData.insert("stems", stemList);
+    jsonData.insert("mastering_dsp", manifest.masteringDSP().toJson());
+
+    return QJsonDocument(jsonData).toJson(QJsonDocument::JsonFormat::Compact);
 }
 
 } // namespace mixxx

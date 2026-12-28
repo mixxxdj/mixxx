@@ -52,9 +52,8 @@ bool WaveformRendererSimple::preprocessInner() {
         return false;
     }
 #ifdef __STEM__
-    auto stemInfo = pTrack->getStemInfo();
     // If this track is a stem track, skip the rendering
-    if (!stemInfo.isEmpty() && waveform->hasStem() && !m_ignoreStem) {
+    if (pTrack->hasStem() && waveform->hasStem() && !m_ignoreStem) {
         return false;
     }
 #endif

@@ -957,7 +957,7 @@ void WTrackMenu::generateTrackLoadMenu(const QString& group,
     }
     if (enabled && pTrack && pTrack->hasStem()) {
         auto* pStemMenu = new WTrackStemMenu(
-                label, pParentMenu, primaryDeck, group, pTrack->getStemInfo());
+                label, pParentMenu, primaryDeck, group, *pTrack->getStemInfo());
         connect(pStemMenu,
                 &WTrackStemMenu::selectedStem,
                 this,

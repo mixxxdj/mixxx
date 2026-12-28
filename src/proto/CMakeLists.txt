@@ -36,5 +36,6 @@ protobuf_generate(
     headers.proto
     keys.proto
     skin.proto
+    stems.proto
     waveform.proto
 )

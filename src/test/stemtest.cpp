@@ -3,10 +3,16 @@
 #include <QtDebug>
 #include <tuple>
 
+#include "sources/metadatasourcetaglib.h"
 #include "sources/soundsourceffmpeg.h"
 #include "sources/soundsourceproxy.cpp"
 #include "test/mixxxtest.h"
+#include "track/steminfoimporter.h"
+#include "track/taglib/trackmetadata_common.h"
+#include "track/taglib/trackmetadata_file.h"
+#include "track/taglib/trackmetadata_mp4.h"
 #include "track/track.h"
+#include "track/trackmetadata.h"
 #include "util/samplebuffer.h"
 
 using namespace mixxx;
@@ -56,6 +62,27 @@ class StemFixture : public MixxxTest, public ::testing::WithParamInterface<StemP
 
 using ShortStemTest = MixxxTest;
 
+TEST_F(ShortStemTest, StemFileExtensionIsCaseInsensitive) {
+    EXPECT_TRUE(StemInfoImporter::hasStemFileExtension("track.STEM.MP4"));
+    EXPECT_TRUE(StemInfoImporter::hasStemFileExtension("track.Stem.M4a"));
+    EXPECT_FALSE(StemInfoImporter::hasStemFileExtension("track.mp4"));
+}
+
+TEST_P(StemFixture, StemFileDetectionChecksStreams) {
+    EXPECT_TRUE(StemInfoImporter::maybeStemFile(GetStemFilePath(), true));
+    const auto& [codec, info] = GetParam();
+    const QString mainMixPath = getTestDir().filePath(
+                                                    "stems/%1/%2_mainmix.wav")
+                                        .arg(info.dir, info.title);
+    EXPECT_FALSE(StemInfoImporter::maybeStemFile(mainMixPath, true));
+    // An ordinary M4A passes the MIME type check, but has no stem streams
+    const QString m4aPath = getTestDir().filePath(QStringLiteral(
+            "id3-test-data/"
+            "cover-test-\u00f8\u00e9~\u0142\u20ac\u02da-ffmpeg-aac.m4a"));
+    EXPECT_TRUE(StemInfoImporter::maybeStemFile(m4aPath));
+    EXPECT_FALSE(StemInfoImporter::maybeStemFile(m4aPath, true));
+}
+
 TEST_F(ShortStemTest, PadShortStemWithSilence) {
     constexpr SINT kShortStemEnd = 4410;
     const QUrl url = QUrl::fromLocalFile(
@@ -101,34 +128,96 @@ TEST_P(StemFixture, FetchStemInfo) {
     auto sourceStemPath = GetStemFilePath();
     TrackPointer pTrack(Track::newTemporary(sourceStemPath));
 
-    mixxx::AudioSource::OpenParams config;
-    config.setChannelCount(mixxx::audio::ChannelCount(2));
+    TrackMetadata trackMetadata;
+    SoundSourceProxy(pTrack).importTrackMetadataAndCoverImage(&trackMetadata, nullptr, false);
 
-    ASSERT_NE(SoundSourceProxy(pTrack).openAudioSource(config), nullptr);
-
-    auto stemInfo = pTrack->getStemInfo();
-    ASSERT_EQ(stemInfo.size(), 4);
-    ASSERT_EQ(stemInfo.at(0), StemInfo("Drums", QColor(0xfd, 0x4a, 0x4a)));  // #fd4a4a
-    ASSERT_EQ(stemInfo.at(1), StemInfo("Bass", QColor(0xff, 0xff, 0x00)));   // #ffff00
-    ASSERT_EQ(stemInfo.at(2), StemInfo("Synths", QColor(0x00, 0xe8, 0xe8))); // #00e8e8
-    ASSERT_EQ(stemInfo.at(3), StemInfo("Vox", QColor(0xad, 0x65, 0xff)));    // #ad65ff
+    auto stemInfo = trackMetadata.getStemInfo();
+    ASSERT_TRUE(stemInfo.has_value());
+    ASSERT_EQ((*stemInfo)[0], Stem("Drums", QColor(0xfd, 0x4a, 0x4a)));  // #fd4a4a
+    ASSERT_EQ((*stemInfo)[1], Stem("Bass", QColor(0xff, 0xff, 0x00)));   // #ffff00
+    ASSERT_EQ((*stemInfo)[2], Stem("Synths", QColor(0x00, 0xe8, 0xe8))); // #00e8e8
+    ASSERT_EQ((*stemInfo)[3], Stem("Vox", QColor(0xad, 0x65, 0xff)));    // #ad65ff
 }
 
 TEST_P(StemFixture, FetchStemEmptyInfo) {
     TrackPointer pTrack(Track::newTemporary(
             getTestDir().filePath("stems/stem01/test_missing_stem_details.stem.mp4")));
 
-    mixxx::AudioSource::OpenParams config;
-    config.setChannelCount(mixxx::audio::ChannelCount(2));
+    TrackMetadata trackMetadata;
+    SoundSourceProxy(pTrack).importTrackMetadataAndCoverImage(&trackMetadata, nullptr, false);
 
-    ASSERT_NE(SoundSourceProxy(pTrack).openAudioSource(config), nullptr);
+    auto stemInfo = trackMetadata.getStemInfo();
+    ASSERT_TRUE(stemInfo.has_value());
+    ASSERT_EQ((*stemInfo)[0], Stem("Stem #1", QColor(0x00, 0x9E, 0x73)));
+    ASSERT_EQ((*stemInfo)[1], Stem("Stem #2", QColor(0xD5, 0x5E, 0x00)));
+    ASSERT_EQ((*stemInfo)[2], Stem("Stem #3", QColor(0xCC, 0x79, 0xA7)));
+    ASSERT_EQ((*stemInfo)[3], Stem("Stem #4", QColor(0x56, 0xB4, 0xE9)));
+}
 
-    auto stemInfo = pTrack->getStemInfo();
-    ASSERT_EQ(stemInfo.size(), 4);
-    ASSERT_EQ(stemInfo.at(0), StemInfo("Stem #1", QColor(0x00, 0x9E, 0x73)));
-    ASSERT_EQ(stemInfo.at(1), StemInfo("Stem #2", QColor(0xD5, 0x5E, 0x00)));
-    ASSERT_EQ(stemInfo.at(2), StemInfo("Stem #3", QColor(0xCC, 0x79, 0xA7)));
-    ASSERT_EQ(stemInfo.at(3), StemInfo("Stem #4", QColor(0x56, 0xB4, 0xE9)));
+TEST_P(StemFixture, ExportWritesStemInfoIntoFile) {
+    const QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    const QString filePath = tempDir.filePath("export.stem.mp4");
+    mixxxtest::copyFile(GetStemFilePath(), filePath);
+    const MetadataSourceTagLib metadataSource(filePath, "m4a");
+
+    TrackMetadata trackMetadata;
+    metadataSource.importTrackMetadataAndCoverImage(&trackMetadata, nullptr, false);
+    std::optional<StemInfo> stemInfo = trackMetadata.getStemInfo();
+    ASSERT_TRUE(stemInfo.has_value());
+    (*stemInfo)[0].setLabel("Changed label");
+    (*stemInfo)[0].setColor(QColor(0x12, 0x34, 0x56));
+    trackMetadata.setStemInfo(stemInfo);
+    ASSERT_EQ(metadataSource.exportTrackMetadata(trackMetadata).first,
+            MetadataSource::ExportResult::Succeeded);
+
+    TrackMetadata reimportedMetadata;
+    metadataSource.importTrackMetadataAndCoverImage(&reimportedMetadata, nullptr, false);
+    EXPECT_EQ(reimportedMetadata.getStemInfo(), stemInfo);
+}
+
+TEST_P(StemFixture, ExportKeepsStemInfoOfFileIfMixxxHasNone) {
+    const QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    const QString filePath = tempDir.filePath("export.stem.mp4");
+    mixxxtest::copyFile(GetStemFilePath(), filePath);
+    const MetadataSourceTagLib metadataSource(filePath, "m4a");
+
+    TrackMetadata trackMetadata;
+    metadataSource.importTrackMetadataAndCoverImage(&trackMetadata, nullptr, false);
+    const std::optional<StemInfo> originalStemInfo = trackMetadata.getStemInfo();
+    ASSERT_TRUE(originalStemInfo.has_value());
+
+    trackMetadata.setStemInfo(std::optional<StemInfo>());
+    ASSERT_EQ(metadataSource.exportTrackMetadata(trackMetadata).first,
+            MetadataSource::ExportResult::Succeeded);
+
+    TrackMetadata reimportedMetadata;
+    metadataSource.importTrackMetadataAndCoverImage(&reimportedMetadata, nullptr, false);
+    EXPECT_EQ(reimportedMetadata.getStemInfo(), originalStemInfo);
+}
+
+TEST_P(StemFixture, ImportSkipsUnsupportedStemInfo) {
+    const QString filePath = GetStemFilePath();
+    // The file is never saved, only the tag in memory is modified
+    TagLib::MP4::File file(TAGLIB_FILENAME_FROM_QSTRING(filePath));
+    ASSERT_TRUE(file.isValid());
+
+    TrackMetadata trackMetadata;
+    taglib::mp4::importStemInfo(&trackMetadata, *file.tag(), filePath);
+    const std::optional<StemInfo> originalStemInfo = trackMetadata.getStemInfo();
+    ASSERT_TRUE(originalStemInfo.has_value());
+
+    for (const QByteArray& manifest : {
+                 QByteArray(R"({"version":2,"stems":[{},{},{},{}]})"),
+                 QByteArray(R"({"version":1,"stems":[{},{},{}]})"),
+                 QByteArray(R"({"version":1,"stems":[{},{},{},{},{}]})")}) {
+        file.tag()->setComplexProperties("stem",
+                TagLib::List<TagLib::VariantMap>({{{"manifest",
+                        taglib::toTByteVector(manifest)}}}));
+        taglib::mp4::importStemInfo(&trackMetadata, *file.tag(), filePath);
+        EXPECT_EQ(trackMetadata.getStemInfo(), originalStemInfo);
+    }
 }
 
 TEST_P(StemFixture, ReadMainMix) {
@@ -174,7 +263,7 @@ TEST_P(StemFixture, ReadMainMix) {
 TEST_P(StemFixture, ReadEachStem) {
     int stemIdx = 0;
     const auto& [codec, info] = GetParam();
-    for (auto& stem : kStemFiles) {
+    for (const auto& stem : kStemFiles) {
         SoundSourceFFmpeg sourceStandaloneStem(
                 QUrl::fromLocalFile(getTestDir().filePath("stems/%1/" + stem).arg(info.dir)));
 
