@@ -25,7 +25,9 @@ OutputEffectChain::OutputEffectChain(EffectsManager* pEffectsManager,
             break;
         }
     }
-    DEBUG_ASSERT(mainHandleAndGroup != nullptr);
+    VERIFY_OR_DEBUG_ASSERT(mainHandleAndGroup != nullptr) {
+        return;
+    }
 
     registerInputChannel(*mainHandleAndGroup);
     enableForInputChannel(*mainHandleAndGroup);
