@@ -59,18 +59,18 @@ declare interface Player {
     readonly trackTotal: string;
     /** Tracks key, formatted in the user configured key notation */
     readonly key: string;
+
     /**
-     * Overview waveform of the track, or an empty buffer if no track is loaded
-     * or its waveform is not fully analyzed yet.
+     * Returns the overview waveform of the track, resampled to the given number
+     * of columns. Every column has 4 bytes (0..255): the overall, low, mid and
+     * high peak of both channels.
      *
-     * Every entry has 4 bytes (0..255): overall, low, mid and high amplitude.
-     * Entries alternate between the left and the right channel. The number of
-     * entries can differ between tracks, so scale the data to the display.
+     * The buffer is empty if no track is loaded or its waveform is not fully
+     * analyzed yet. Use `waveformSummaryChanged` to learn about new data.
      *
-     * Every read copies the data. Keep the result instead of polling this, and
-     * use `waveformSummaryChanged` to learn about new data.
+     * @param columns Number of columns (1..4096), e.g. the width of the display
      */
-    readonly waveformSummary: ArrayBuffer;
+    getWaveformSummary(columns: number): ArrayBuffer;
 
     /** Emitted when the track is unloaded from the player. */
     trackUnloaded: QtSlot<() => void>;
@@ -132,11 +132,11 @@ declare interface Player {
      */
     keyChanged: QtSlot<(newKey: string) => void>;
     /**
-     * Emitted with the new `waveformSummary` when a new track is loaded
-     * to the player, when the waveform analysis is finished or when the
-     * waveform is cleared. The buffer is empty if there is no waveform (yet).
+     * Emitted when a new track is loaded to the player, when the waveform
+     * analysis is finished or when the waveform is cleared.
+     * Call `getWaveformSummary()` to get the new data.
      */
-    waveformSummaryChanged: QtSlot<(newWaveformSummary: ArrayBuffer) => void>;
+    waveformSummaryChanged: QtSlot<() => void>;
 }
 
 /** ControllerScriptInterfaceLegacy */

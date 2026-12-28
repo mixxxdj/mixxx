@@ -1,9 +1,11 @@
 #pragma once
 
 #include <QByteArray>
+#include <QCache>
 
 #include "control/controlproxy.h"
 #include "mixer/basetrackplayer.h"
+#include "waveform/waveform.h"
 
 #define PROPERTY_IMPL_GETTER(NAMESPACE, TYPE, NAME, GETTER) \
     TYPE NAMESPACE::GETTER() const {                        \
@@ -27,7 +29,6 @@ class JavascriptPlayerProxy : public QObject {
     Q_PROPERTY(QString trackNumber READ getTrackNumber NOTIFY trackNumberChanged)
     Q_PROPERTY(QString trackTotal READ getTrackTotal NOTIFY trackTotalChanged)
     Q_PROPERTY(QString key READ getKeyText NOTIFY keyChanged)
-    Q_PROPERTY(QByteArray waveformSummary READ getWaveformSummary NOTIFY waveformSummaryChanged)
 
   public:
     explicit JavascriptPlayerProxy(BaseTrackPlayer* pTrackPlayer, QObject* parent);
@@ -43,10 +44,10 @@ class JavascriptPlayerProxy : public QObject {
     QString getTrackNumber() const;
     QString getTrackTotal() const;
     QString getKeyText() const;
-    /// Returns the overview waveform at its stored resolution, 4 bytes
-    /// (all, low, mid, high) per entry, with entries alternating between the
-    /// left and right channel. Empty until the waveform is fully analyzed.
-    QByteArray getWaveformSummary() const;
+    /// Returns the overview waveform resampled to `columns` columns with
+    /// 4 bytes (all, low, mid, high) each, the peaks of both channels.
+    /// Empty until the waveform is fully analyzed. The results are cached.
+    Q_INVOKABLE QByteArray getWaveformSummary(int columns);
 
   public slots:
     void slotTrackLoaded(TrackPointer pTrack);
@@ -65,12 +66,13 @@ class JavascriptPlayerProxy : public QObject {
     void trackNumberChanged(const QString& newTrackNumber);
     void trackTotalChanged(const QString& newTrackTotal);
     void keyChanged(const QString& newKey);
-    void waveformSummaryChanged(const QByteArray& newWaveformSummary);
+    void waveformSummaryChanged();
 
   private slots:
-    // Track::keyChanged and Track::waveformSummaryUpdated have no arguments,
-    // so we bridge them with dedicated slots that re-read the value.
+    // Track::keyChanged has no arguments,
+    // so we bridge it with a dedicated slot that re-reads the value.
     void slotKeyChanged();
+    // Skips the update for a waveform that is not analyzed yet
     void slotWaveformSummaryUpdated();
 
   protected:
@@ -78,4 +80,9 @@ class JavascriptPlayerProxy : public QObject {
     QPointer<BaseTrackPlayer> m_pTrackPlayer;
     TrackPointer m_pCurrentTrack;
     ControlProxy m_keyNotation;
+
+  private:
+    // Resampled versions of m_pCachedWaveformSummary by number of columns
+    QCache<int, QByteArray> m_waveformSummaryCache;
+    ConstWaveformPointer m_pCachedWaveformSummary;
 };

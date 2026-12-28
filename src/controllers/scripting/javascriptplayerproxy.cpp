@@ -1,15 +1,48 @@
 #include "javascriptplayerproxy.h"
 
+#include <algorithm>
+
 #include "library/library_prefs.h"
 #include "moc_javascriptplayerproxy.cpp"
 #include "track/track.h"
-#include "waveform/waveform.h"
 
 namespace {
+
+// More than the resolution of the stored overview waveform
+constexpr int kMaxWaveformSummaryColumns = 4096;
+// Number of different sizes kept per player
+constexpr int kWaveformSummaryCacheSize = 8;
 
 bool isComplete(const Waveform& waveform) {
     return waveform.getDataSize() > 0 &&
             waveform.getCompletion() >= waveform.getDataSize();
+}
+
+QByteArray resamplePeaks(const Waveform& waveform, int columns) {
+    const WaveformData* pData = waveform.data();
+    const int dataSize = waveform.getDataSize();
+    // The left and right channel are interleaved
+    const int frames = std::max(dataSize / ChannelCount, 1);
+    QByteArray result(columns * 4, Qt::Uninitialized);
+    char* pOut = result.data();
+    for (int column = 0; column < columns; ++column) {
+        const int startFrame = column * frames / columns;
+        const int endFrame = std::max((column + 1) * frames / columns, startFrame + 1);
+        const int end = std::min(endFrame * ChannelCount, dataSize);
+        WaveformFilteredData peak{};
+        for (int i = startFrame * ChannelCount; i < end; ++i) {
+            const WaveformFilteredData& data = pData[i].filtered;
+            peak.all = std::max(peak.all, data.all);
+            peak.low = std::max(peak.low, data.low);
+            peak.mid = std::max(peak.mid, data.mid);
+            peak.high = std::max(peak.high, data.high);
+        }
+        *pOut++ = static_cast<char>(peak.all);
+        *pOut++ = static_cast<char>(peak.low);
+        *pOut++ = static_cast<char>(peak.mid);
+        *pOut++ = static_cast<char>(peak.high);
+    }
+    return result;
 }
 
 } // namespace
@@ -17,7 +50,8 @@ bool isComplete(const Waveform& waveform) {
 JavascriptPlayerProxy::JavascriptPlayerProxy(BaseTrackPlayer* pTrackPlayer, QObject* parent)
         : QObject(parent),
           m_pTrackPlayer(pTrackPlayer),
-          m_keyNotation(mixxx::library::prefs::kKeyNotationConfigKey, this) {
+          m_keyNotation(mixxx::library::prefs::kKeyNotationConfigKey, this),
+          m_waveformSummaryCache(kWaveformSummaryCacheSize) {
     if (m_pTrackPlayer && m_pTrackPlayer->getLoadedTrack()) {
         slotTrackLoaded(pTrackPlayer->getLoadedTrack());
     }
@@ -112,7 +146,7 @@ void JavascriptPlayerProxy::slotTrackLoaded(TrackPointer pTrack) {
     emit trackNumberChanged(m_pCurrentTrack->getTrackNumber());
     emit trackTotalChanged(m_pCurrentTrack->getTrackTotal());
     emit keyChanged(getKeyText());
-    emit waveformSummaryChanged(getWaveformSummary());
+    emit waveformSummaryChanged();
 }
 
 void JavascriptPlayerProxy::slotLoadingTrack(TrackPointer pNewTrack, TrackPointer pOldTrack) {
@@ -146,19 +180,24 @@ void JavascriptPlayerProxy::slotWaveformSummaryUpdated() {
     if (m_pCurrentTrack == nullptr) {
         return;
     }
-    // The analyzer already sets the still empty waveform on the track when it
-    // starts. Skip that one, the signal is emitted again once it is complete.
+    // AnalyzerWaveform sets the waveform summary on the track twice: still
+    // empty in initialize() and complete in storeResults(). Skip the first one.
     const ConstWaveformPointer pWaveform = m_pCurrentTrack->getWaveformSummary();
     if (pWaveform && !isComplete(*pWaveform)) {
         return;
     }
-    emit waveformSummaryChanged(getWaveformSummary());
+    emit waveformSummaryChanged();
 }
 
-QByteArray JavascriptPlayerProxy::getWaveformSummary() const {
+QByteArray JavascriptPlayerProxy::getWaveformSummary(int columns) {
     // Not a null QByteArray: Qt converts that to a detached ArrayBuffer, and
     // creating a typed array from it throws a TypeError.
-    const QByteArray empty("");
+    const QByteArray empty = QByteArrayLiteral("");
+    if (columns < 1 || columns > kMaxWaveformSummaryColumns) {
+        qWarning() << "getWaveformSummary: columns must be between 1 and"
+                   << kMaxWaveformSummaryColumns << "but got" << columns;
+        return empty;
+    }
     if (m_pCurrentTrack == nullptr) {
         return empty;
     }
@@ -166,16 +205,20 @@ QByteArray JavascriptPlayerProxy::getWaveformSummary() const {
     if (!pWaveform || !isComplete(*pWaveform)) {
         return empty;
     }
-    const int dataSize = pWaveform->getDataSize();
-    QByteArray result;
-    result.reserve(dataSize * 4);
-    for (int i = 0; i < dataSize; ++i) {
-        result.append(static_cast<char>(pWaveform->getAll(i)));
-        result.append(static_cast<char>(pWaveform->getLow(i)));
-        result.append(static_cast<char>(pWaveform->getMid(i)));
-        result.append(static_cast<char>(pWaveform->getHigh(i)));
+    // A new analysis always creates a new Waveform, so comparing the pointer
+    // is enough to detect outdated results.
+    if (m_pCachedWaveformSummary != pWaveform) {
+        m_waveformSummaryCache.clear();
+        m_pCachedWaveformSummary = pWaveform;
     }
-    return result;
+    QByteArray* pCached = m_waveformSummaryCache.object(columns);
+    if (!pCached) {
+        pCached = new QByteArray(resamplePeaks(*pWaveform, columns));
+        m_waveformSummaryCache.insert(columns, pCached);
+    }
+    // Return a deep copy: scripts can write to the ArrayBuffer, and Qt does not
+    // detach it from the implicitly shared QByteArray.
+    return QByteArray(pCached->constData(), pCached->size());
 }
 
 QString JavascriptPlayerProxy::getKeyText() const {

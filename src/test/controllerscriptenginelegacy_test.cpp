@@ -1008,6 +1008,9 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_waveformSummary) 
                 .mid = static_cast<unsigned char>(firstValue + 2),
                 .high = static_cast<unsigned char>(firstValue + 3),
                 .all = firstValue};
+        // The right channel of the second frame has the higher peak
+        pWaveform->data()[2].filtered = {.low = 0, .mid = 0, .high = 0, .all = 10};
+        pWaveform->data()[3].filtered = {.low = 11, .mid = 12, .high = 13, .all = 5};
         pWaveform->setCompletion(pWaveform->getDataSize());
         return pWaveform;
     };
@@ -1025,33 +1028,41 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_waveformSummary) 
 
     ASSERT_TRUE(evaluateAndAssert(
             "var count = 0;"
-            "var last = undefined;"
             "var player = engine.getPlayer('[Channel1]');"
-            "player.waveformSummaryChanged.connect(data => {"
+            "var bytes = columns => new Uint8Array(player.getWaveformSummary(columns));"
+            "player.waveformSummaryChanged.connect(() => {"
             "    count++;"
-            "    last = data;"
             "});"));
-    EXPECT_TRUE(evaluate("player.waveformSummary instanceof ArrayBuffer").toBool());
-    EXPECT_EQ(0, evaluateInt("player.waveformSummary.byteLength"));
+    EXPECT_TRUE(evaluate("player.getWaveformSummary(10) instanceof ArrayBuffer").toBool());
+    EXPECT_EQ(0, evaluateInt("player.getWaveformSummary(10).byteLength"));
     // The empty buffer must be usable, too
-    EXPECT_QSTRING_EQ("0", evaluate("new Uint8Array(player.waveformSummary).length").toString());
+    EXPECT_QSTRING_EQ("0", evaluate("bytes(10).length").toString());
 
     // Loading an analyzed track
     loadTrackSync("id3-test-data/all.mp3");
     EXPECT_EQ(1, evaluateInt("count"));
-    EXPECT_TRUE(evaluate("last instanceof ArrayBuffer").toBool());
-    EXPECT_EQ(pAnalyzed->getDataSize() * 4, evaluateInt("last.byteLength"));
-    EXPECT_QSTRING_EQ("200,201,202,203",
-            evaluate("new Uint8Array(last).slice(0, 4).join()").toString());
-    EXPECT_QSTRING_EQ("200,201,202,203",
-            evaluate("new Uint8Array(player.waveformSummary).slice(0, 4).join()").toString());
+    // One column per stored frame
+    const int frames = pAnalyzed->getDataSize() / 2;
+    EXPECT_QSTRING_EQ("200,201,202,203,10,11,12,13",
+            evaluate(QStringLiteral("bytes(%1).slice(0, 8).join()").arg(frames)).toString());
+    // Downsampling keeps the peaks
+    EXPECT_QSTRING_EQ("200,201,202,203", evaluate("bytes(1).join()").toString());
+    EXPECT_QSTRING_EQ("200,201,202,203,0,0,0,0", evaluate("bytes(2).join()").toString());
+    // Upsampling repeats the frames
+    EXPECT_QSTRING_EQ("200,201,202,203,200,201,202,203,10,11,12,13",
+            evaluate(QStringLiteral("bytes(%1).slice(0, 12).join()").arg(frames * 2)).toString());
+    // Modifying a returned buffer must not change the cached data
+    EXPECT_QSTRING_EQ("200", evaluate("bytes(1)[0] = 1; bytes(1)[0]").toString());
+    // Invalid numbers of columns
+    EXPECT_EQ(0, evaluateInt("bytes(0).length"));
+    EXPECT_EQ(0, evaluateInt("bytes(-1).length"));
+    EXPECT_EQ(0, evaluateInt("bytes(4097).length"));
 
     // Clearing the waveform
     pTrack->setWaveformSummary(ConstWaveformPointer());
     processEvents();
     EXPECT_EQ(2, evaluateInt("count"));
-    EXPECT_EQ(0, evaluateInt("last.byteLength"));
-    EXPECT_QSTRING_EQ("0", evaluate("new Uint8Array(last).length").toString());
+    EXPECT_EQ(0, evaluateInt("bytes(1).length"));
 
     // The analysis starts: an incomplete waveform is not exposed
     const WaveformPointer pInProgress = makeWaveform(100);
@@ -1059,15 +1070,15 @@ TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_waveformSummary) 
     pTrack->setWaveformSummary(pInProgress);
     processEvents();
     EXPECT_EQ(2, evaluateInt("count"));
-    EXPECT_EQ(0, evaluateInt("player.waveformSummary.byteLength"));
+    EXPECT_EQ(0, evaluateInt("player.getWaveformSummary(10).byteLength"));
 
     // The analysis is finished
     pInProgress->setCompletion(pInProgress->getDataSize());
     pTrack->setWaveformSummary(pInProgress);
     processEvents();
     EXPECT_EQ(3, evaluateInt("count"));
-    EXPECT_QSTRING_EQ("100,101,102,103",
-            evaluate("new Uint8Array(last).slice(0, 4).join()").toString());
+    // Not the cached data of the previous waveform
+    EXPECT_QSTRING_EQ("100,101,102,103", evaluate("bytes(1).join()").toString());
 }
 
 TEST_F(ControllerScriptEngineLegacyTest, JavascriptPlayerProxy_KeyNotation_keyChanged) {
