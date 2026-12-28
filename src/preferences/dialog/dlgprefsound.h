@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCheckBox>
 #include <memory>
 
 #include "control/pollingcontrolproxy.h"
@@ -75,6 +76,7 @@ class DlgPrefSound : public DlgPreferencePage, public Ui::DlgPrefSoundDlg  {
     void updateAPIs();
     void sampleRateChanged(int index);
     void audioBufferChanged(int index);
+    void subMsBufferSizesToggled(bool checked);
     void updateAudioBufferSizes(int sampleRateIndex);
     void syncBuffersChanged(int index);
     void engineClockChanged(int index);
