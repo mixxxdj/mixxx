@@ -1,0 +1,2987 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MixxxControllerPreset schemaVersion="1" mixxxVersion="2.6.0">
+    <info>
+        <name>Pioneer DDJ-800</name>
+        <author>Generated with Claude Code from the Pioneer DDJ-800 MIDI Message List (E3), grounded on the DDJ-1000 mapping by Arnold Kalambani</author>
+        <description>4-deck mapping for the Pioneer DJ DDJ-800: mixer, jog wheels with jog display, all 8 pad modes with 2 pages, Beat FX, Sound Color FX.</description>
+        <forums>https://mixxx.discourse.group/t/pioneer-ddj-800/18426</forums>
+    </info>
+    <settings>
+        <group label="Jog wheels">
+            <option variable="jogTicksPerRevolution" type="integer" min="128" max="65535" step="1" default="32767" label="Jog scratch resolution (ticks per revolution)">
+                <description>Default taken from the DDJ-1000 mapping (same Pioneer jog design). Raise it if scratching runs faster than your hand, lower it if it runs slower.</description>
+            </option>
+            <option variable="jogScratchScale" type="real" min="0.1" max="5.0" step="0.1" default="1.5" label="Jog scratch multiplier">
+                <description>Multiplier applied to every jog tick while scratching (DDJ-1000 mapping: 1.5).</description>
+            </option>
+            <option variable="jogBendScale" type="real" min="0.01" max="3.0" step="0.01" default="0.06" label="Pitch bend sensitivity">
+                <description>How strongly the jog wheel side (or the platter with VINYL off) bends the tempo (DDJ-1000 mapping: 1/16).</description>
+            </option>
+            <option variable="vinylModeDefault" type="boolean" default="true" label="Assume VINYL mode is on at startup">
+                <description>The controller switches VINYL mode itself (SHIFT + SLIP). The mapping picks up the state from the first platter move.</description>
+            </option>
+        </group>
+        <group label="Jog display">
+            <option variable="timeMode" type="enum" label="Time shown on the jog display">
+                <value label="Remaining" default="true">remaining</value>
+                <value label="Elapsed">elapsed</value>
+            </option>
+        </group>
+        <group label="Mixer">
+            <option variable="softwareHeadphoneMix" type="boolean" default="true" label="HEADPHONES MIXING controls Mixxx headphone mix">
+                <description>Turn off if your unit mixes cue and master in hardware.</description>
+            </option>
+            <option variable="softwareMasterLevel" type="boolean" default="false" label="MASTER LEVEL controls Mixxx main gain">
+                <description>Off by default because the DDJ-800 also sets its master output level in hardware.</description>
+            </option>
+            <option variable="softwareBoothLevel" type="boolean" default="false" label="BOOTH LEVEL controls Mixxx booth gain">
+                <description>Off by default because the DDJ-800 also sets its booth output level in hardware.</description>
+            </option>
+            <option variable="softwareHeadphoneLevel" type="boolean" default="false" label="HEADPHONES LEVEL controls Mixxx headphone gain">
+                <description>Off by default because the DDJ-800 also sets its headphone level in hardware.</description>
+            </option>
+        </group>
+        <group label="Effects">
+            <option variable="fxSelectLoadsChainPresets" type="boolean" default="true" label="FX SELECT loads Effect Unit 1 chain presets 1-14">
+                <description>Each of the 14 FX SELECT positions loads the matching chain preset (Preferences &gt; Effects &gt; Chain presets).</description>
+            </option>
+            <option variable="colorFxPreset1" type="integer" min="1" max="64" default="1" label="D-ECHO button: Quick Effect preset number"/>
+            <option variable="colorFxPreset2" type="integer" min="1" max="64" default="2" label="PITCH button: Quick Effect preset number"/>
+            <option variable="colorFxPreset3" type="integer" min="1" max="64" default="3" label="NOISE button: Quick Effect preset number"/>
+            <option variable="colorFxPreset4" type="integer" min="1" max="64" default="4" label="FILTER button: Quick Effect preset number"/>
+        </group>
+        <group label="Pads">
+            <option variable="padColorTest" type="boolean" default="false" label="Show test colors at startup">
+                <description>Lights deck 1 HOT CUE pads with the palette numbers from the DDJ-1000 mapping (PAGE 1) and higher, untested numbers (PAGE 2). The numbers are logged.</description>
+            </option>
+        </group>
+    </settings>
+    <controller id="DDJ-800">
+        <scriptfiles>
+            <file functionprefix="PioneerDDJ800" filename="Pioneer-DDJ-800-script.js"/>
+        </scriptfiles>
+        <controls>
+            <control>
+                <description>BROWSE - rotate - move selection</description>
+                <group>[Library]</group>
+                <key>MoveVertical</key>
+                <status>0xB6</status>
+                <midino>0x40</midino>
+                <options><SelectKnob/></options>
+            </control>
+            <control>
+                <description>BROWSE +SHIFT - rotate - scroll page-wise</description>
+                <group>[Library]</group>
+                <key>ScrollVertical</key>
+                <status>0xB6</status>
+                <midino>0x64</midino>
+                <options><SelectKnob/></options>
+            </control>
+            <control>
+                <description>BROWSE - press - open/enter item</description>
+                <group>[Library]</group>
+                <key>GoToItem</key>
+                <status>0x96</status>
+                <midino>0x41</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>BROWSE +SHIFT - press - move focus forward</description>
+                <group>[Library]</group>
+                <key>MoveFocusForward</key>
+                <status>0x96</status>
+                <midino>0x42</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>LOAD (deck 1) - load selected track</description>
+                <group>[Channel1]</group>
+                <key>LoadSelectedTrack</key>
+                <status>0x96</status>
+                <midino>0x46</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>LOAD (deck 1) +SHIFT - eject</description>
+                <group>[Channel1]</group>
+                <key>eject</key>
+                <status>0x96</status>
+                <midino>0x5D</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>LOAD (deck 2) - load selected track</description>
+                <group>[Channel2]</group>
+                <key>LoadSelectedTrack</key>
+                <status>0x96</status>
+                <midino>0x47</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>LOAD (deck 2) +SHIFT - eject</description>
+                <group>[Channel2]</group>
+                <key>eject</key>
+                <status>0x96</status>
+                <midino>0x6D</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>LOAD (deck 3) - load selected track</description>
+                <group>[Channel3]</group>
+                <key>LoadSelectedTrack</key>
+                <status>0x96</status>
+                <midino>0x48</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>LOAD (deck 3) +SHIFT - eject</description>
+                <group>[Channel3]</group>
+                <key>eject</key>
+                <status>0x96</status>
+                <midino>0x5E</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>LOAD (deck 4) - load selected track</description>
+                <group>[Channel4]</group>
+                <key>LoadSelectedTrack</key>
+                <status>0x96</status>
+                <midino>0x49</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>LOAD (deck 4) +SHIFT - eject</description>
+                <group>[Channel4]</group>
+                <key>eject</key>
+                <status>0x96</status>
+                <midino>0x6F</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>BACK - move focus backward</description>
+                <group>[Library]</group>
+                <key>MoveFocusBackward</key>
+                <status>0x96</status>
+                <midino>0x65</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>BACK +SHIFT - add selected track to Auto DJ queue</description>
+                <group>[Library]</group>
+                <key>AutoDjAddBottom</key>
+                <status>0x96</status>
+                <midino>0x66</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>VIEW - toggle maximized library</description>
+                <group>[Skin]</group>
+                <key>PioneerDDJ800.viewPressed</key>
+                <status>0x96</status>
+                <midino>0x7A</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>VIEW (long press) - toggle samplers</description>
+                <group>[Skin]</group>
+                <key>PioneerDDJ800.viewLongPressed</key>
+                <status>0x96</status>
+                <midino>0x67</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>VIEW +SHIFT - toggle effect rack</description>
+                <group>[Skin]</group>
+                <key>PioneerDDJ800.viewShiftPressed</key>
+                <status>0x96</status>
+                <midino>0x68</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: PLAY/PAUSE</description>
+                <group>[Channel1]</group>
+                <key>play</key>
+                <status>0x90</status>
+                <midino>0x0B</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: PLAY/PAUSE +SHIFT - stutter</description>
+                <group>[Channel1]</group>
+                <key>play_stutter</key>
+                <status>0x90</status>
+                <midino>0x47</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: CUE</description>
+                <group>[Channel1]</group>
+                <key>cue_default</key>
+                <status>0x90</status>
+                <midino>0x0C</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: CUE +SHIFT - jump to start and stop</description>
+                <group>[Channel1]</group>
+                <key>start_stop</key>
+                <status>0x90</status>
+                <midino>0x48</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: JOG platter - rotate (vinyl on)</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.jogVinyl</key>
+                <status>0xB0</status>
+                <midino>0x22</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: JOG platter - rotate (vinyl off)</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.jogNoVinyl</key>
+                <status>0xB0</status>
+                <midino>0x23</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: JOG platter +SEARCH - fast search</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.jogSearch</key>
+                <status>0xB0</status>
+                <midino>0x29</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: JOG platter +SHIFT - fast search</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.jogSearch</key>
+                <status>0xB0</status>
+                <midino>0x1F</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: JOG wheel side - pitch bend</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.jogSide</key>
+                <status>0xB0</status>
+                <midino>0x21</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: JOG wheel side +SHIFT - fast search</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.jogSearch</key>
+                <status>0xB0</status>
+                <midino>0x26</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: JOG touch</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.jogTouch</key>
+                <status>0x90</status>
+                <midino>0x36</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: JOG touch +SHIFT</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.jogTouch</key>
+                <status>0x90</status>
+                <midino>0x67</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: TEMPO slider (MSB)</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB0</status>
+                <midino>0x00</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: TEMPO slider (LSB)</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.tempoLsb</key>
+                <status>0xB0</status>
+                <midino>0x20</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: TEMPO slider +SHIFT (MSB)</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB0</status>
+                <midino>0x05</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: TEMPO slider +SHIFT (LSB)</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.tempoLsb</key>
+                <status>0xB0</status>
+                <midino>0x25</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: MASTER TEMPO - key lock</description>
+                <group>[Channel1]</group>
+                <key>keylock</key>
+                <status>0x90</status>
+                <midino>0x1A</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: MASTER TEMPO +SHIFT - key lock</description>
+                <group>[Channel1]</group>
+                <key>keylock</key>
+                <status>0x90</status>
+                <midino>0x1C</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: BEAT SYNC - tap: sync once / hold: sync lock</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.syncPressed</key>
+                <status>0x90</status>
+                <midino>0x58</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: BEAT SYNC +SHIFT - sync leader</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.syncLeader</key>
+                <status>0x90</status>
+                <midino>0x5C</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: KEY SYNC</description>
+                <group>[Channel1]</group>
+                <key>sync_key</key>
+                <status>0x90</status>
+                <midino>0x65</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: KEY SYNC +SHIFT - reset key</description>
+                <group>[Channel1]</group>
+                <key>reset_key</key>
+                <status>0x90</status>
+                <midino>0x64</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: TEMPO RANGE - cycle 6/10/16/100%</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.cycleTempoRange</key>
+                <status>0x90</status>
+                <midino>0x60</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: TEMPO RANGE +SHIFT - reset tempo</description>
+                <group>[Channel1]</group>
+                <key>rate_set_zero</key>
+                <status>0x90</status>
+                <midino>0x1F</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: LOOP IN (loop active: adjust loop in with jog)</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.loopIn</key>
+                <status>0x90</status>
+                <midino>0x10</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: LOOP IN (long press) - 4 beat loop</description>
+                <group>[Channel1]</group>
+                <key>beatloop_4_activate</key>
+                <status>0x90</status>
+                <midino>0x14</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: LOOP IN +SHIFT - halve loop</description>
+                <group>[Channel1]</group>
+                <key>loop_halve</key>
+                <status>0x90</status>
+                <midino>0x4C</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: LOOP OUT (loop active: adjust loop out with jog)</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.loopOut</key>
+                <status>0x90</status>
+                <midino>0x11</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: LOOP OUT +SHIFT - double loop</description>
+                <group>[Channel1]</group>
+                <key>loop_double</key>
+                <status>0x90</status>
+                <midino>0x77</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: RELOOP/EXIT</description>
+                <group>[Channel1]</group>
+                <key>reloop_toggle</key>
+                <status>0x90</status>
+                <midino>0x4D</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: RELOOP/EXIT +SHIFT - reloop and stop</description>
+                <group>[Channel1]</group>
+                <key>reloop_andstop</key>
+                <status>0x90</status>
+                <midino>0x50</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: QUANTIZE</description>
+                <group>[Channel1]</group>
+                <key>quantize</key>
+                <status>0x90</status>
+                <midino>0x35</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: QUANTIZE +SHIFT</description>
+                <group>[Channel1]</group>
+                <key>quantize</key>
+                <status>0x90</status>
+                <midino>0x39</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: SLIP</description>
+                <group>[Channel1]</group>
+                <key>slip_enabled</key>
+                <status>0x90</status>
+                <midino>0x40</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: SLIP +SHIFT - VINYL mode (hardware)</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.vinylToggle</key>
+                <status>0x90</status>
+                <midino>0x17</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: SLIP REVERSE (hold)</description>
+                <group>[Channel1]</group>
+                <key>reverseroll</key>
+                <status>0x90</status>
+                <midino>0x15</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: SLIP REVERSE +SHIFT - reverse (hold)</description>
+                <group>[Channel1]</group>
+                <key>reverse</key>
+                <status>0x90</status>
+                <midino>0x38</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: SEARCH &lt;&lt; (hold)</description>
+                <group>[Channel1]</group>
+                <key>back</key>
+                <status>0x90</status>
+                <midino>0x5E</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: SEARCH &lt;&lt; (long press)</description>
+                <group>[Channel1]</group>
+                <key>back</key>
+                <status>0x90</status>
+                <midino>0x70</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: SEARCH &lt;&lt; +SHIFT - beat jump backward</description>
+                <group>[Channel1]</group>
+                <key>beatjump_backward</key>
+                <status>0x90</status>
+                <midino>0x73</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: SEARCH &gt;&gt; (hold)</description>
+                <group>[Channel1]</group>
+                <key>fwd</key>
+                <status>0x90</status>
+                <midino>0x5F</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: SEARCH &gt;&gt; (long press)</description>
+                <group>[Channel1]</group>
+                <key>fwd</key>
+                <status>0x90</status>
+                <midino>0x71</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: SEARCH &gt;&gt; +SHIFT - beat jump forward</description>
+                <group>[Channel1]</group>
+                <key>beatjump_forward</key>
+                <status>0x90</status>
+                <midino>0x72</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: MEMORY - store hot cue / saved loop in first free slot</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.memory</key>
+                <status>0x90</status>
+                <midino>0x3D</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: MEMORY +SHIFT - next color for last hot cue</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.memoryShift</key>
+                <status>0x90</status>
+                <midino>0x4F</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: DELETE - delete last used hot cue</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.deleteCue</key>
+                <status>0x90</status>
+                <midino>0x3E</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: DELETE +SHIFT - previous color for last hot cue</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.deleteShift</key>
+                <status>0x90</status>
+                <midino>0x4E</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: CUE/LOOP CALL &lt; - previous hot cue / halve loop</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.callPrev</key>
+                <status>0x90</status>
+                <midino>0x51</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: CUE/LOOP CALL &gt; - next hot cue / double loop</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.callNext</key>
+                <status>0x90</status>
+                <midino>0x53</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: CUE/LOOP CALL &lt; +SHIFT - jump back 32 beats</description>
+                <group>[Channel1]</group>
+                <key>beatjump_32_backward</key>
+                <status>0x90</status>
+                <midino>0x61</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: CUE/LOOP CALL &gt; +SHIFT - jump forward 32 beats</description>
+                <group>[Channel1]</group>
+                <key>beatjump_32_forward</key>
+                <status>0x90</status>
+                <midino>0x62</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: SHIFT</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.shift</key>
+                <status>0x90</status>
+                <midino>0x3F</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: CH FADER (MSB)</description>
+                <group>[Channel1]</group>
+                <key>volume</key>
+                <status>0xB0</status>
+                <midino>0x13</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 1: CH FADER (LSB)</description>
+                <group>[Channel1]</group>
+                <key>volume</key>
+                <status>0xB0</status>
+                <midino>0x33</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 1: CH FADER +SHIFT - fader start (play)</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.faderStartPlay</key>
+                <status>0x90</status>
+                <midino>0x66</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: CH FADER +SHIFT - fader start (cue)</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.faderStartCue</key>
+                <status>0x90</status>
+                <midino>0x52</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1: TRIM (MSB)</description>
+                <group>[Channel1]</group>
+                <key>pregain</key>
+                <status>0xB0</status>
+                <midino>0x04</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 1: TRIM (LSB)</description>
+                <group>[Channel1]</group>
+                <key>pregain</key>
+                <status>0xB0</status>
+                <midino>0x24</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 1: EQ HI (MSB)</description>
+                <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+                <key>parameter3</key>
+                <status>0xB0</status>
+                <midino>0x07</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 1: EQ HI (LSB)</description>
+                <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+                <key>parameter3</key>
+                <status>0xB0</status>
+                <midino>0x27</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 1: EQ MID (MSB)</description>
+                <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+                <key>parameter2</key>
+                <status>0xB0</status>
+                <midino>0x0B</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 1: EQ MID (LSB)</description>
+                <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+                <key>parameter2</key>
+                <status>0xB0</status>
+                <midino>0x2B</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 1: EQ LOW (MSB)</description>
+                <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+                <key>parameter1</key>
+                <status>0xB0</status>
+                <midino>0x0F</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 1: EQ LOW (LSB)</description>
+                <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+                <key>parameter1</key>
+                <status>0xB0</status>
+                <midino>0x2F</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 1: Headphone CUE</description>
+                <group>[Channel1]</group>
+                <key>pfl</key>
+                <status>0x90</status>
+                <midino>0x54</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1: Headphone CUE +SHIFT - BPM tap</description>
+                <group>[Channel1]</group>
+                <key>bpm_tap</key>
+                <status>0x90</status>
+                <midino>0x68</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 1 side: INPUT SELECT - DECK1/2</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.inputSelect</key>
+                <status>0x90</status>
+                <midino>0x55</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1 side: INPUT SELECT - DECK3/4</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.inputSelect</key>
+                <status>0x90</status>
+                <midino>0x56</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 1 side: INPUT SELECT - LINE/PHONO</description>
+                <group>[Channel1]</group>
+                <key>PioneerDDJ800.inputSelect</key>
+                <status>0x90</status>
+                <midino>0x57</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: PLAY/PAUSE</description>
+                <group>[Channel2]</group>
+                <key>play</key>
+                <status>0x91</status>
+                <midino>0x0B</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: PLAY/PAUSE +SHIFT - stutter</description>
+                <group>[Channel2]</group>
+                <key>play_stutter</key>
+                <status>0x91</status>
+                <midino>0x47</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: CUE</description>
+                <group>[Channel2]</group>
+                <key>cue_default</key>
+                <status>0x91</status>
+                <midino>0x0C</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: CUE +SHIFT - jump to start and stop</description>
+                <group>[Channel2]</group>
+                <key>start_stop</key>
+                <status>0x91</status>
+                <midino>0x48</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: JOG platter - rotate (vinyl on)</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.jogVinyl</key>
+                <status>0xB1</status>
+                <midino>0x22</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: JOG platter - rotate (vinyl off)</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.jogNoVinyl</key>
+                <status>0xB1</status>
+                <midino>0x23</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: JOG platter +SEARCH - fast search</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.jogSearch</key>
+                <status>0xB1</status>
+                <midino>0x29</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: JOG platter +SHIFT - fast search</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.jogSearch</key>
+                <status>0xB1</status>
+                <midino>0x1F</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: JOG wheel side - pitch bend</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.jogSide</key>
+                <status>0xB1</status>
+                <midino>0x21</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: JOG wheel side +SHIFT - fast search</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.jogSearch</key>
+                <status>0xB1</status>
+                <midino>0x26</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: JOG touch</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.jogTouch</key>
+                <status>0x91</status>
+                <midino>0x36</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: JOG touch +SHIFT</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.jogTouch</key>
+                <status>0x91</status>
+                <midino>0x67</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: TEMPO slider (MSB)</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB1</status>
+                <midino>0x00</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: TEMPO slider (LSB)</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.tempoLsb</key>
+                <status>0xB1</status>
+                <midino>0x20</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: TEMPO slider +SHIFT (MSB)</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB1</status>
+                <midino>0x05</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: TEMPO slider +SHIFT (LSB)</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.tempoLsb</key>
+                <status>0xB1</status>
+                <midino>0x25</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: MASTER TEMPO - key lock</description>
+                <group>[Channel2]</group>
+                <key>keylock</key>
+                <status>0x91</status>
+                <midino>0x1A</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: MASTER TEMPO +SHIFT - key lock</description>
+                <group>[Channel2]</group>
+                <key>keylock</key>
+                <status>0x91</status>
+                <midino>0x1C</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: BEAT SYNC - tap: sync once / hold: sync lock</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.syncPressed</key>
+                <status>0x91</status>
+                <midino>0x58</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: BEAT SYNC +SHIFT - sync leader</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.syncLeader</key>
+                <status>0x91</status>
+                <midino>0x5C</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: KEY SYNC</description>
+                <group>[Channel2]</group>
+                <key>sync_key</key>
+                <status>0x91</status>
+                <midino>0x65</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: KEY SYNC +SHIFT - reset key</description>
+                <group>[Channel2]</group>
+                <key>reset_key</key>
+                <status>0x91</status>
+                <midino>0x64</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: TEMPO RANGE - cycle 6/10/16/100%</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.cycleTempoRange</key>
+                <status>0x91</status>
+                <midino>0x60</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: TEMPO RANGE +SHIFT - reset tempo</description>
+                <group>[Channel2]</group>
+                <key>rate_set_zero</key>
+                <status>0x91</status>
+                <midino>0x1F</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: LOOP IN (loop active: adjust loop in with jog)</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.loopIn</key>
+                <status>0x91</status>
+                <midino>0x10</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: LOOP IN (long press) - 4 beat loop</description>
+                <group>[Channel2]</group>
+                <key>beatloop_4_activate</key>
+                <status>0x91</status>
+                <midino>0x14</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: LOOP IN +SHIFT - halve loop</description>
+                <group>[Channel2]</group>
+                <key>loop_halve</key>
+                <status>0x91</status>
+                <midino>0x4C</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: LOOP OUT (loop active: adjust loop out with jog)</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.loopOut</key>
+                <status>0x91</status>
+                <midino>0x11</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: LOOP OUT +SHIFT - double loop</description>
+                <group>[Channel2]</group>
+                <key>loop_double</key>
+                <status>0x91</status>
+                <midino>0x77</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: RELOOP/EXIT</description>
+                <group>[Channel2]</group>
+                <key>reloop_toggle</key>
+                <status>0x91</status>
+                <midino>0x4D</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: RELOOP/EXIT +SHIFT - reloop and stop</description>
+                <group>[Channel2]</group>
+                <key>reloop_andstop</key>
+                <status>0x91</status>
+                <midino>0x50</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: QUANTIZE</description>
+                <group>[Channel2]</group>
+                <key>quantize</key>
+                <status>0x91</status>
+                <midino>0x35</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: QUANTIZE +SHIFT</description>
+                <group>[Channel2]</group>
+                <key>quantize</key>
+                <status>0x91</status>
+                <midino>0x39</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: SLIP</description>
+                <group>[Channel2]</group>
+                <key>slip_enabled</key>
+                <status>0x91</status>
+                <midino>0x40</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: SLIP +SHIFT - VINYL mode (hardware)</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.vinylToggle</key>
+                <status>0x91</status>
+                <midino>0x17</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: SLIP REVERSE (hold)</description>
+                <group>[Channel2]</group>
+                <key>reverseroll</key>
+                <status>0x91</status>
+                <midino>0x15</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: SLIP REVERSE +SHIFT - reverse (hold)</description>
+                <group>[Channel2]</group>
+                <key>reverse</key>
+                <status>0x91</status>
+                <midino>0x38</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: SEARCH &lt;&lt; (hold)</description>
+                <group>[Channel2]</group>
+                <key>back</key>
+                <status>0x91</status>
+                <midino>0x5E</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: SEARCH &lt;&lt; (long press)</description>
+                <group>[Channel2]</group>
+                <key>back</key>
+                <status>0x91</status>
+                <midino>0x70</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: SEARCH &lt;&lt; +SHIFT - beat jump backward</description>
+                <group>[Channel2]</group>
+                <key>beatjump_backward</key>
+                <status>0x91</status>
+                <midino>0x73</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: SEARCH &gt;&gt; (hold)</description>
+                <group>[Channel2]</group>
+                <key>fwd</key>
+                <status>0x91</status>
+                <midino>0x5F</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: SEARCH &gt;&gt; (long press)</description>
+                <group>[Channel2]</group>
+                <key>fwd</key>
+                <status>0x91</status>
+                <midino>0x71</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: SEARCH &gt;&gt; +SHIFT - beat jump forward</description>
+                <group>[Channel2]</group>
+                <key>beatjump_forward</key>
+                <status>0x91</status>
+                <midino>0x72</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: MEMORY - store hot cue / saved loop in first free slot</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.memory</key>
+                <status>0x91</status>
+                <midino>0x3D</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: MEMORY +SHIFT - next color for last hot cue</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.memoryShift</key>
+                <status>0x91</status>
+                <midino>0x4F</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: DELETE - delete last used hot cue</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.deleteCue</key>
+                <status>0x91</status>
+                <midino>0x3E</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: DELETE +SHIFT - previous color for last hot cue</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.deleteShift</key>
+                <status>0x91</status>
+                <midino>0x4E</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: CUE/LOOP CALL &lt; - previous hot cue / halve loop</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.callPrev</key>
+                <status>0x91</status>
+                <midino>0x51</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: CUE/LOOP CALL &gt; - next hot cue / double loop</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.callNext</key>
+                <status>0x91</status>
+                <midino>0x53</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: CUE/LOOP CALL &lt; +SHIFT - jump back 32 beats</description>
+                <group>[Channel2]</group>
+                <key>beatjump_32_backward</key>
+                <status>0x91</status>
+                <midino>0x61</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: CUE/LOOP CALL &gt; +SHIFT - jump forward 32 beats</description>
+                <group>[Channel2]</group>
+                <key>beatjump_32_forward</key>
+                <status>0x91</status>
+                <midino>0x62</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: SHIFT</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.shift</key>
+                <status>0x91</status>
+                <midino>0x3F</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: CH FADER (MSB)</description>
+                <group>[Channel2]</group>
+                <key>volume</key>
+                <status>0xB1</status>
+                <midino>0x13</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 2: CH FADER (LSB)</description>
+                <group>[Channel2]</group>
+                <key>volume</key>
+                <status>0xB1</status>
+                <midino>0x33</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 2: CH FADER +SHIFT - fader start (play)</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.faderStartPlay</key>
+                <status>0x91</status>
+                <midino>0x66</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: CH FADER +SHIFT - fader start (cue)</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.faderStartCue</key>
+                <status>0x91</status>
+                <midino>0x52</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2: TRIM (MSB)</description>
+                <group>[Channel2]</group>
+                <key>pregain</key>
+                <status>0xB1</status>
+                <midino>0x04</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 2: TRIM (LSB)</description>
+                <group>[Channel2]</group>
+                <key>pregain</key>
+                <status>0xB1</status>
+                <midino>0x24</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 2: EQ HI (MSB)</description>
+                <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+                <key>parameter3</key>
+                <status>0xB1</status>
+                <midino>0x07</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 2: EQ HI (LSB)</description>
+                <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+                <key>parameter3</key>
+                <status>0xB1</status>
+                <midino>0x27</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 2: EQ MID (MSB)</description>
+                <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+                <key>parameter2</key>
+                <status>0xB1</status>
+                <midino>0x0B</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 2: EQ MID (LSB)</description>
+                <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+                <key>parameter2</key>
+                <status>0xB1</status>
+                <midino>0x2B</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 2: EQ LOW (MSB)</description>
+                <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+                <key>parameter1</key>
+                <status>0xB1</status>
+                <midino>0x0F</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 2: EQ LOW (LSB)</description>
+                <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+                <key>parameter1</key>
+                <status>0xB1</status>
+                <midino>0x2F</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 2: Headphone CUE</description>
+                <group>[Channel2]</group>
+                <key>pfl</key>
+                <status>0x91</status>
+                <midino>0x54</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2: Headphone CUE +SHIFT - BPM tap</description>
+                <group>[Channel2]</group>
+                <key>bpm_tap</key>
+                <status>0x91</status>
+                <midino>0x68</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 2 side: INPUT SELECT - DECK1/2</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.inputSelect</key>
+                <status>0x91</status>
+                <midino>0x55</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2 side: INPUT SELECT - DECK3/4</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.inputSelect</key>
+                <status>0x91</status>
+                <midino>0x56</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 2 side: INPUT SELECT - LINE/PHONO</description>
+                <group>[Channel2]</group>
+                <key>PioneerDDJ800.inputSelect</key>
+                <status>0x91</status>
+                <midino>0x57</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: PLAY/PAUSE</description>
+                <group>[Channel3]</group>
+                <key>play</key>
+                <status>0x92</status>
+                <midino>0x0B</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: PLAY/PAUSE +SHIFT - stutter</description>
+                <group>[Channel3]</group>
+                <key>play_stutter</key>
+                <status>0x92</status>
+                <midino>0x47</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: CUE</description>
+                <group>[Channel3]</group>
+                <key>cue_default</key>
+                <status>0x92</status>
+                <midino>0x0C</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: CUE +SHIFT - jump to start and stop</description>
+                <group>[Channel3]</group>
+                <key>start_stop</key>
+                <status>0x92</status>
+                <midino>0x48</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: JOG platter - rotate (vinyl on)</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.jogVinyl</key>
+                <status>0xB2</status>
+                <midino>0x22</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: JOG platter - rotate (vinyl off)</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.jogNoVinyl</key>
+                <status>0xB2</status>
+                <midino>0x23</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: JOG platter +SEARCH - fast search</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.jogSearch</key>
+                <status>0xB2</status>
+                <midino>0x29</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: JOG platter +SHIFT - fast search</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.jogSearch</key>
+                <status>0xB2</status>
+                <midino>0x1F</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: JOG wheel side - pitch bend</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.jogSide</key>
+                <status>0xB2</status>
+                <midino>0x21</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: JOG wheel side +SHIFT - fast search</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.jogSearch</key>
+                <status>0xB2</status>
+                <midino>0x26</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: JOG touch</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.jogTouch</key>
+                <status>0x92</status>
+                <midino>0x36</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: JOG touch +SHIFT</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.jogTouch</key>
+                <status>0x92</status>
+                <midino>0x67</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: TEMPO slider (MSB)</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB2</status>
+                <midino>0x00</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: TEMPO slider (LSB)</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.tempoLsb</key>
+                <status>0xB2</status>
+                <midino>0x20</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: TEMPO slider +SHIFT (MSB)</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB2</status>
+                <midino>0x05</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: TEMPO slider +SHIFT (LSB)</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.tempoLsb</key>
+                <status>0xB2</status>
+                <midino>0x25</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: MASTER TEMPO - key lock</description>
+                <group>[Channel3]</group>
+                <key>keylock</key>
+                <status>0x92</status>
+                <midino>0x1A</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: MASTER TEMPO +SHIFT - key lock</description>
+                <group>[Channel3]</group>
+                <key>keylock</key>
+                <status>0x92</status>
+                <midino>0x1C</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: BEAT SYNC - tap: sync once / hold: sync lock</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.syncPressed</key>
+                <status>0x92</status>
+                <midino>0x58</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: BEAT SYNC +SHIFT - sync leader</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.syncLeader</key>
+                <status>0x92</status>
+                <midino>0x5C</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: KEY SYNC</description>
+                <group>[Channel3]</group>
+                <key>sync_key</key>
+                <status>0x92</status>
+                <midino>0x65</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: KEY SYNC +SHIFT - reset key</description>
+                <group>[Channel3]</group>
+                <key>reset_key</key>
+                <status>0x92</status>
+                <midino>0x64</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: TEMPO RANGE - cycle 6/10/16/100%</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.cycleTempoRange</key>
+                <status>0x92</status>
+                <midino>0x60</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: TEMPO RANGE +SHIFT - reset tempo</description>
+                <group>[Channel3]</group>
+                <key>rate_set_zero</key>
+                <status>0x92</status>
+                <midino>0x1F</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: LOOP IN (loop active: adjust loop in with jog)</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.loopIn</key>
+                <status>0x92</status>
+                <midino>0x10</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: LOOP IN (long press) - 4 beat loop</description>
+                <group>[Channel3]</group>
+                <key>beatloop_4_activate</key>
+                <status>0x92</status>
+                <midino>0x14</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: LOOP IN +SHIFT - halve loop</description>
+                <group>[Channel3]</group>
+                <key>loop_halve</key>
+                <status>0x92</status>
+                <midino>0x4C</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: LOOP OUT (loop active: adjust loop out with jog)</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.loopOut</key>
+                <status>0x92</status>
+                <midino>0x11</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: LOOP OUT +SHIFT - double loop</description>
+                <group>[Channel3]</group>
+                <key>loop_double</key>
+                <status>0x92</status>
+                <midino>0x77</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: RELOOP/EXIT</description>
+                <group>[Channel3]</group>
+                <key>reloop_toggle</key>
+                <status>0x92</status>
+                <midino>0x4D</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: RELOOP/EXIT +SHIFT - reloop and stop</description>
+                <group>[Channel3]</group>
+                <key>reloop_andstop</key>
+                <status>0x92</status>
+                <midino>0x50</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: QUANTIZE</description>
+                <group>[Channel3]</group>
+                <key>quantize</key>
+                <status>0x92</status>
+                <midino>0x35</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: QUANTIZE +SHIFT</description>
+                <group>[Channel3]</group>
+                <key>quantize</key>
+                <status>0x92</status>
+                <midino>0x39</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: SLIP</description>
+                <group>[Channel3]</group>
+                <key>slip_enabled</key>
+                <status>0x92</status>
+                <midino>0x40</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: SLIP +SHIFT - VINYL mode (hardware)</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.vinylToggle</key>
+                <status>0x92</status>
+                <midino>0x17</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: SLIP REVERSE (hold)</description>
+                <group>[Channel3]</group>
+                <key>reverseroll</key>
+                <status>0x92</status>
+                <midino>0x15</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: SLIP REVERSE +SHIFT - reverse (hold)</description>
+                <group>[Channel3]</group>
+                <key>reverse</key>
+                <status>0x92</status>
+                <midino>0x38</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: SEARCH &lt;&lt; (hold)</description>
+                <group>[Channel3]</group>
+                <key>back</key>
+                <status>0x92</status>
+                <midino>0x5E</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: SEARCH &lt;&lt; (long press)</description>
+                <group>[Channel3]</group>
+                <key>back</key>
+                <status>0x92</status>
+                <midino>0x70</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: SEARCH &lt;&lt; +SHIFT - beat jump backward</description>
+                <group>[Channel3]</group>
+                <key>beatjump_backward</key>
+                <status>0x92</status>
+                <midino>0x73</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: SEARCH &gt;&gt; (hold)</description>
+                <group>[Channel3]</group>
+                <key>fwd</key>
+                <status>0x92</status>
+                <midino>0x5F</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: SEARCH &gt;&gt; (long press)</description>
+                <group>[Channel3]</group>
+                <key>fwd</key>
+                <status>0x92</status>
+                <midino>0x71</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: SEARCH &gt;&gt; +SHIFT - beat jump forward</description>
+                <group>[Channel3]</group>
+                <key>beatjump_forward</key>
+                <status>0x92</status>
+                <midino>0x72</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: MEMORY - store hot cue / saved loop in first free slot</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.memory</key>
+                <status>0x92</status>
+                <midino>0x3D</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: MEMORY +SHIFT - next color for last hot cue</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.memoryShift</key>
+                <status>0x92</status>
+                <midino>0x4F</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: DELETE - delete last used hot cue</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.deleteCue</key>
+                <status>0x92</status>
+                <midino>0x3E</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: DELETE +SHIFT - previous color for last hot cue</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.deleteShift</key>
+                <status>0x92</status>
+                <midino>0x4E</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: CUE/LOOP CALL &lt; - previous hot cue / halve loop</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.callPrev</key>
+                <status>0x92</status>
+                <midino>0x51</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: CUE/LOOP CALL &gt; - next hot cue / double loop</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.callNext</key>
+                <status>0x92</status>
+                <midino>0x53</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: CUE/LOOP CALL &lt; +SHIFT - jump back 32 beats</description>
+                <group>[Channel3]</group>
+                <key>beatjump_32_backward</key>
+                <status>0x92</status>
+                <midino>0x61</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: CUE/LOOP CALL &gt; +SHIFT - jump forward 32 beats</description>
+                <group>[Channel3]</group>
+                <key>beatjump_32_forward</key>
+                <status>0x92</status>
+                <midino>0x62</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: SHIFT</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.shift</key>
+                <status>0x92</status>
+                <midino>0x3F</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: CH FADER (MSB)</description>
+                <group>[Channel3]</group>
+                <key>volume</key>
+                <status>0xB2</status>
+                <midino>0x13</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 3: CH FADER (LSB)</description>
+                <group>[Channel3]</group>
+                <key>volume</key>
+                <status>0xB2</status>
+                <midino>0x33</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 3: CH FADER +SHIFT - fader start (play)</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.faderStartPlay</key>
+                <status>0x92</status>
+                <midino>0x66</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: CH FADER +SHIFT - fader start (cue)</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.faderStartCue</key>
+                <status>0x92</status>
+                <midino>0x52</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3: TRIM (MSB)</description>
+                <group>[Channel3]</group>
+                <key>pregain</key>
+                <status>0xB2</status>
+                <midino>0x04</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 3: TRIM (LSB)</description>
+                <group>[Channel3]</group>
+                <key>pregain</key>
+                <status>0xB2</status>
+                <midino>0x24</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 3: EQ HI (MSB)</description>
+                <group>[EqualizerRack1_[Channel3]_Effect1]</group>
+                <key>parameter3</key>
+                <status>0xB2</status>
+                <midino>0x07</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 3: EQ HI (LSB)</description>
+                <group>[EqualizerRack1_[Channel3]_Effect1]</group>
+                <key>parameter3</key>
+                <status>0xB2</status>
+                <midino>0x27</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 3: EQ MID (MSB)</description>
+                <group>[EqualizerRack1_[Channel3]_Effect1]</group>
+                <key>parameter2</key>
+                <status>0xB2</status>
+                <midino>0x0B</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 3: EQ MID (LSB)</description>
+                <group>[EqualizerRack1_[Channel3]_Effect1]</group>
+                <key>parameter2</key>
+                <status>0xB2</status>
+                <midino>0x2B</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 3: EQ LOW (MSB)</description>
+                <group>[EqualizerRack1_[Channel3]_Effect1]</group>
+                <key>parameter1</key>
+                <status>0xB2</status>
+                <midino>0x0F</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 3: EQ LOW (LSB)</description>
+                <group>[EqualizerRack1_[Channel3]_Effect1]</group>
+                <key>parameter1</key>
+                <status>0xB2</status>
+                <midino>0x2F</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 3: Headphone CUE</description>
+                <group>[Channel3]</group>
+                <key>pfl</key>
+                <status>0x92</status>
+                <midino>0x54</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3: Headphone CUE +SHIFT - BPM tap</description>
+                <group>[Channel3]</group>
+                <key>bpm_tap</key>
+                <status>0x92</status>
+                <midino>0x68</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 3 side: INPUT SELECT - DECK1/2</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.inputSelect</key>
+                <status>0x92</status>
+                <midino>0x55</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3 side: INPUT SELECT - DECK3/4</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.inputSelect</key>
+                <status>0x92</status>
+                <midino>0x56</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 3 side: INPUT SELECT - LINE/PHONO</description>
+                <group>[Channel3]</group>
+                <key>PioneerDDJ800.inputSelect</key>
+                <status>0x92</status>
+                <midino>0x57</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: PLAY/PAUSE</description>
+                <group>[Channel4]</group>
+                <key>play</key>
+                <status>0x93</status>
+                <midino>0x0B</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: PLAY/PAUSE +SHIFT - stutter</description>
+                <group>[Channel4]</group>
+                <key>play_stutter</key>
+                <status>0x93</status>
+                <midino>0x47</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: CUE</description>
+                <group>[Channel4]</group>
+                <key>cue_default</key>
+                <status>0x93</status>
+                <midino>0x0C</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: CUE +SHIFT - jump to start and stop</description>
+                <group>[Channel4]</group>
+                <key>start_stop</key>
+                <status>0x93</status>
+                <midino>0x48</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: JOG platter - rotate (vinyl on)</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.jogVinyl</key>
+                <status>0xB3</status>
+                <midino>0x22</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: JOG platter - rotate (vinyl off)</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.jogNoVinyl</key>
+                <status>0xB3</status>
+                <midino>0x23</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: JOG platter +SEARCH - fast search</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.jogSearch</key>
+                <status>0xB3</status>
+                <midino>0x29</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: JOG platter +SHIFT - fast search</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.jogSearch</key>
+                <status>0xB3</status>
+                <midino>0x1F</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: JOG wheel side - pitch bend</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.jogSide</key>
+                <status>0xB3</status>
+                <midino>0x21</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: JOG wheel side +SHIFT - fast search</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.jogSearch</key>
+                <status>0xB3</status>
+                <midino>0x26</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: JOG touch</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.jogTouch</key>
+                <status>0x93</status>
+                <midino>0x36</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: JOG touch +SHIFT</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.jogTouch</key>
+                <status>0x93</status>
+                <midino>0x67</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: TEMPO slider (MSB)</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB3</status>
+                <midino>0x00</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: TEMPO slider (LSB)</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.tempoLsb</key>
+                <status>0xB3</status>
+                <midino>0x20</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: TEMPO slider +SHIFT (MSB)</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB3</status>
+                <midino>0x05</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: TEMPO slider +SHIFT (LSB)</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.tempoLsb</key>
+                <status>0xB3</status>
+                <midino>0x25</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: MASTER TEMPO - key lock</description>
+                <group>[Channel4]</group>
+                <key>keylock</key>
+                <status>0x93</status>
+                <midino>0x1A</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: MASTER TEMPO +SHIFT - key lock</description>
+                <group>[Channel4]</group>
+                <key>keylock</key>
+                <status>0x93</status>
+                <midino>0x1C</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: BEAT SYNC - tap: sync once / hold: sync lock</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.syncPressed</key>
+                <status>0x93</status>
+                <midino>0x58</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: BEAT SYNC +SHIFT - sync leader</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.syncLeader</key>
+                <status>0x93</status>
+                <midino>0x5C</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: KEY SYNC</description>
+                <group>[Channel4]</group>
+                <key>sync_key</key>
+                <status>0x93</status>
+                <midino>0x65</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: KEY SYNC +SHIFT - reset key</description>
+                <group>[Channel4]</group>
+                <key>reset_key</key>
+                <status>0x93</status>
+                <midino>0x64</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: TEMPO RANGE - cycle 6/10/16/100%</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.cycleTempoRange</key>
+                <status>0x93</status>
+                <midino>0x60</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: TEMPO RANGE +SHIFT - reset tempo</description>
+                <group>[Channel4]</group>
+                <key>rate_set_zero</key>
+                <status>0x93</status>
+                <midino>0x1F</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: LOOP IN (loop active: adjust loop in with jog)</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.loopIn</key>
+                <status>0x93</status>
+                <midino>0x10</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: LOOP IN (long press) - 4 beat loop</description>
+                <group>[Channel4]</group>
+                <key>beatloop_4_activate</key>
+                <status>0x93</status>
+                <midino>0x14</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: LOOP IN +SHIFT - halve loop</description>
+                <group>[Channel4]</group>
+                <key>loop_halve</key>
+                <status>0x93</status>
+                <midino>0x4C</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: LOOP OUT (loop active: adjust loop out with jog)</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.loopOut</key>
+                <status>0x93</status>
+                <midino>0x11</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: LOOP OUT +SHIFT - double loop</description>
+                <group>[Channel4]</group>
+                <key>loop_double</key>
+                <status>0x93</status>
+                <midino>0x77</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: RELOOP/EXIT</description>
+                <group>[Channel4]</group>
+                <key>reloop_toggle</key>
+                <status>0x93</status>
+                <midino>0x4D</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: RELOOP/EXIT +SHIFT - reloop and stop</description>
+                <group>[Channel4]</group>
+                <key>reloop_andstop</key>
+                <status>0x93</status>
+                <midino>0x50</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: QUANTIZE</description>
+                <group>[Channel4]</group>
+                <key>quantize</key>
+                <status>0x93</status>
+                <midino>0x35</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: QUANTIZE +SHIFT</description>
+                <group>[Channel4]</group>
+                <key>quantize</key>
+                <status>0x93</status>
+                <midino>0x39</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: SLIP</description>
+                <group>[Channel4]</group>
+                <key>slip_enabled</key>
+                <status>0x93</status>
+                <midino>0x40</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: SLIP +SHIFT - VINYL mode (hardware)</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.vinylToggle</key>
+                <status>0x93</status>
+                <midino>0x17</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: SLIP REVERSE (hold)</description>
+                <group>[Channel4]</group>
+                <key>reverseroll</key>
+                <status>0x93</status>
+                <midino>0x15</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: SLIP REVERSE +SHIFT - reverse (hold)</description>
+                <group>[Channel4]</group>
+                <key>reverse</key>
+                <status>0x93</status>
+                <midino>0x38</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: SEARCH &lt;&lt; (hold)</description>
+                <group>[Channel4]</group>
+                <key>back</key>
+                <status>0x93</status>
+                <midino>0x5E</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: SEARCH &lt;&lt; (long press)</description>
+                <group>[Channel4]</group>
+                <key>back</key>
+                <status>0x93</status>
+                <midino>0x70</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: SEARCH &lt;&lt; +SHIFT - beat jump backward</description>
+                <group>[Channel4]</group>
+                <key>beatjump_backward</key>
+                <status>0x93</status>
+                <midino>0x73</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: SEARCH &gt;&gt; (hold)</description>
+                <group>[Channel4]</group>
+                <key>fwd</key>
+                <status>0x93</status>
+                <midino>0x5F</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: SEARCH &gt;&gt; (long press)</description>
+                <group>[Channel4]</group>
+                <key>fwd</key>
+                <status>0x93</status>
+                <midino>0x71</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: SEARCH &gt;&gt; +SHIFT - beat jump forward</description>
+                <group>[Channel4]</group>
+                <key>beatjump_forward</key>
+                <status>0x93</status>
+                <midino>0x72</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: MEMORY - store hot cue / saved loop in first free slot</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.memory</key>
+                <status>0x93</status>
+                <midino>0x3D</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: MEMORY +SHIFT - next color for last hot cue</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.memoryShift</key>
+                <status>0x93</status>
+                <midino>0x4F</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: DELETE - delete last used hot cue</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.deleteCue</key>
+                <status>0x93</status>
+                <midino>0x3E</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: DELETE +SHIFT - previous color for last hot cue</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.deleteShift</key>
+                <status>0x93</status>
+                <midino>0x4E</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: CUE/LOOP CALL &lt; - previous hot cue / halve loop</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.callPrev</key>
+                <status>0x93</status>
+                <midino>0x51</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: CUE/LOOP CALL &gt; - next hot cue / double loop</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.callNext</key>
+                <status>0x93</status>
+                <midino>0x53</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: CUE/LOOP CALL &lt; +SHIFT - jump back 32 beats</description>
+                <group>[Channel4]</group>
+                <key>beatjump_32_backward</key>
+                <status>0x93</status>
+                <midino>0x61</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: CUE/LOOP CALL &gt; +SHIFT - jump forward 32 beats</description>
+                <group>[Channel4]</group>
+                <key>beatjump_32_forward</key>
+                <status>0x93</status>
+                <midino>0x62</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: SHIFT</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.shift</key>
+                <status>0x93</status>
+                <midino>0x3F</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: CH FADER (MSB)</description>
+                <group>[Channel4]</group>
+                <key>volume</key>
+                <status>0xB3</status>
+                <midino>0x13</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 4: CH FADER (LSB)</description>
+                <group>[Channel4]</group>
+                <key>volume</key>
+                <status>0xB3</status>
+                <midino>0x33</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 4: CH FADER +SHIFT - fader start (play)</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.faderStartPlay</key>
+                <status>0x93</status>
+                <midino>0x66</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: CH FADER +SHIFT - fader start (cue)</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.faderStartCue</key>
+                <status>0x93</status>
+                <midino>0x52</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4: TRIM (MSB)</description>
+                <group>[Channel4]</group>
+                <key>pregain</key>
+                <status>0xB3</status>
+                <midino>0x04</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 4: TRIM (LSB)</description>
+                <group>[Channel4]</group>
+                <key>pregain</key>
+                <status>0xB3</status>
+                <midino>0x24</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 4: EQ HI (MSB)</description>
+                <group>[EqualizerRack1_[Channel4]_Effect1]</group>
+                <key>parameter3</key>
+                <status>0xB3</status>
+                <midino>0x07</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 4: EQ HI (LSB)</description>
+                <group>[EqualizerRack1_[Channel4]_Effect1]</group>
+                <key>parameter3</key>
+                <status>0xB3</status>
+                <midino>0x27</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 4: EQ MID (MSB)</description>
+                <group>[EqualizerRack1_[Channel4]_Effect1]</group>
+                <key>parameter2</key>
+                <status>0xB3</status>
+                <midino>0x0B</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 4: EQ MID (LSB)</description>
+                <group>[EqualizerRack1_[Channel4]_Effect1]</group>
+                <key>parameter2</key>
+                <status>0xB3</status>
+                <midino>0x2B</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 4: EQ LOW (MSB)</description>
+                <group>[EqualizerRack1_[Channel4]_Effect1]</group>
+                <key>parameter1</key>
+                <status>0xB3</status>
+                <midino>0x0F</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>Deck 4: EQ LOW (LSB)</description>
+                <group>[EqualizerRack1_[Channel4]_Effect1]</group>
+                <key>parameter1</key>
+                <status>0xB3</status>
+                <midino>0x2F</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>Deck 4: Headphone CUE</description>
+                <group>[Channel4]</group>
+                <key>pfl</key>
+                <status>0x93</status>
+                <midino>0x54</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4: Headphone CUE +SHIFT - BPM tap</description>
+                <group>[Channel4]</group>
+                <key>bpm_tap</key>
+                <status>0x93</status>
+                <midino>0x68</midino>
+                <options><Normal/></options>
+            </control>
+            <control>
+                <description>Deck 4 side: INPUT SELECT - DECK1/2</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.inputSelect</key>
+                <status>0x93</status>
+                <midino>0x55</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4 side: INPUT SELECT - DECK3/4</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.inputSelect</key>
+                <status>0x93</status>
+                <midino>0x56</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>Deck 4 side: INPUT SELECT - LINE/PHONO</description>
+                <group>[Channel4]</group>
+                <key>PioneerDDJ800.inputSelect</key>
+                <status>0x93</status>
+                <midino>0x57</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CROSSFADER (MSB)</description>
+                <group>[Master]</group>
+                <key>crossfader</key>
+                <status>0xB6</status>
+                <midino>0x1F</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>CROSSFADER (LSB)</description>
+                <group>[Master]</group>
+                <key>crossfader</key>
+                <status>0xB6</status>
+                <midino>0x3F</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>CROSSFADER +SHIFT - fader start (A side play)</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.crossfaderStart</key>
+                <status>0x96</status>
+                <midino>0x50</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CROSSFADER +SHIFT - fader start (B side play)</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.crossfaderStart</key>
+                <status>0x96</status>
+                <midino>0x51</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CROSSFADER +SHIFT - fader start (A side cue)</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.crossfaderStart</key>
+                <status>0x96</status>
+                <midino>0x52</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CROSSFADER +SHIFT - fader start (B side cue)</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.crossfaderStart</key>
+                <status>0x96</status>
+                <midino>0x53</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>MASTER LEVEL (optional, see settings) (MSB)</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB6</status>
+                <midino>0x08</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>MASTER LEVEL (optional, see settings) (LSB)</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.masterLevel</key>
+                <status>0xB6</status>
+                <midino>0x28</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>BOOTH LEVEL (optional, see settings) (MSB)</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB6</status>
+                <midino>0x09</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>BOOTH LEVEL (optional, see settings) (LSB)</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.boothLevel</key>
+                <status>0xB6</status>
+                <midino>0x29</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>HEADPHONES MIXING (MSB)</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB6</status>
+                <midino>0x0C</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>HEADPHONES MIXING (LSB)</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.headphoneMix</key>
+                <status>0xB6</status>
+                <midino>0x2C</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>HEADPHONES LEVEL (optional, see settings) (MSB)</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB6</status>
+                <midino>0x0D</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>HEADPHONES LEVEL (optional, see settings) (LSB)</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.headphoneLevel</key>
+                <status>0xB6</status>
+                <midino>0x2D</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>MASTER CUE - main mix in headphones</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.masterCuePressed</key>
+                <status>0x96</status>
+                <midino>0x63</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>MASTER CUE +SHIFT - split cue</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.masterCueShift</key>
+                <status>0x96</status>
+                <midino>0x62</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>MIC1 LEVEL (MSB)</description>
+                <group>[Microphone]</group>
+                <key>volume</key>
+                <status>0xB6</status>
+                <midino>0x05</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>MIC1 LEVEL (LSB)</description>
+                <group>[Microphone]</group>
+                <key>volume</key>
+                <status>0xB6</status>
+                <midino>0x25</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>MIC2 LEVEL (MSB)</description>
+                <group>[Microphone2]</group>
+                <key>volume</key>
+                <status>0xB6</status>
+                <midino>0x06</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>MIC2 LEVEL (LSB)</description>
+                <group>[Microphone2]</group>
+                <key>volume</key>
+                <status>0xB6</status>
+                <midino>0x26</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>MIC OFF/ON - switch to OFF</description>
+                <group>[Microphone]</group>
+                <key>PioneerDDJ800.micSwitch</key>
+                <status>0x96</status>
+                <midino>0x6A</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>MIC OFF/ON - switch to ON</description>
+                <group>[Microphone]</group>
+                <key>PioneerDDJ800.micSwitch</key>
+                <status>0x96</status>
+                <midino>0x6B</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>SAMPLER VOL - all samplers (MSB)</description>
+                <group>[Sampler1]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB6</status>
+                <midino>0x03</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>SAMPLER VOL - all samplers (LSB)</description>
+                <group>[Sampler1]</group>
+                <key>PioneerDDJ800.samplerVolume</key>
+                <status>0xB6</status>
+                <midino>0x23</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>COLOR knob (deck 1) - Quick Effect super knob (MSB)</description>
+                <group>[QuickEffectRack1_[Channel1]]</group>
+                <key>super1</key>
+                <status>0xB6</status>
+                <midino>0x17</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>COLOR knob (deck 1) - Quick Effect super knob (LSB)</description>
+                <group>[QuickEffectRack1_[Channel1]]</group>
+                <key>super1</key>
+                <status>0xB6</status>
+                <midino>0x37</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>COLOR knob (deck 2) - Quick Effect super knob (MSB)</description>
+                <group>[QuickEffectRack1_[Channel2]]</group>
+                <key>super1</key>
+                <status>0xB6</status>
+                <midino>0x18</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>COLOR knob (deck 2) - Quick Effect super knob (LSB)</description>
+                <group>[QuickEffectRack1_[Channel2]]</group>
+                <key>super1</key>
+                <status>0xB6</status>
+                <midino>0x38</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>COLOR knob (deck 3) - Quick Effect super knob (MSB)</description>
+                <group>[QuickEffectRack1_[Channel3]]</group>
+                <key>super1</key>
+                <status>0xB6</status>
+                <midino>0x19</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>COLOR knob (deck 3) - Quick Effect super knob (LSB)</description>
+                <group>[QuickEffectRack1_[Channel3]]</group>
+                <key>super1</key>
+                <status>0xB6</status>
+                <midino>0x39</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>COLOR knob (deck 4) - Quick Effect super knob (MSB)</description>
+                <group>[QuickEffectRack1_[Channel4]]</group>
+                <key>super1</key>
+                <status>0xB6</status>
+                <midino>0x1A</midino>
+                <options><fourteen-bit-msb/></options>
+            </control>
+            <control>
+                <description>COLOR knob (deck 4) - Quick Effect super knob (LSB)</description>
+                <group>[QuickEffectRack1_[Channel4]]</group>
+                <key>super1</key>
+                <status>0xB6</status>
+                <midino>0x3A</midino>
+                <options><fourteen-bit-lsb/></options>
+            </control>
+            <control>
+                <description>COLOR FX D-ECHO - Quick Effect preset 1</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.colorFxPressed</key>
+                <status>0x96</status>
+                <midino>0x00</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>COLOR FX D-ECHO +SHIFT - Quick Effect preset 1</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.colorFxPressed</key>
+                <status>0x96</status>
+                <midino>0x08</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>COLOR FX PITCH - Quick Effect preset 2</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.colorFxPressed</key>
+                <status>0x96</status>
+                <midino>0x01</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>COLOR FX PITCH +SHIFT - Quick Effect preset 2</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.colorFxPressed</key>
+                <status>0x96</status>
+                <midino>0x09</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>COLOR FX NOISE - Quick Effect preset 3</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.colorFxPressed</key>
+                <status>0x96</status>
+                <midino>0x02</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>COLOR FX NOISE +SHIFT - Quick Effect preset 3</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.colorFxPressed</key>
+                <status>0x96</status>
+                <midino>0x0A</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>COLOR FX FILTER - Quick Effect preset 4</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.colorFxPressed</key>
+                <status>0x96</status>
+                <midino>0x03</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>COLOR FX FILTER +SHIFT - Quick Effect preset 4</description>
+                <group>[Master]</group>
+                <key>PioneerDDJ800.colorFxPressed</key>
+                <status>0x96</status>
+                <midino>0x0B</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>BEAT &lt; - lower effect super knob</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.beatPressed</key>
+                <status>0x94</status>
+                <midino>0x4A</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>BEAT &gt; - raise effect super knob</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.beatPressed</key>
+                <status>0x94</status>
+                <midino>0x4B</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>BEAT &lt; +SHIFT - previous chain preset</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.beatShiftPressed</key>
+                <status>0x94</status>
+                <midino>0x66</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>BEAT &gt; +SHIFT - next chain preset</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.beatShiftPressed</key>
+                <status>0x94</status>
+                <midino>0x6B</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 1 (LOW CUT ECHO) - load chain preset 1</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x20</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 2 (ECHO) - load chain preset 2</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x21</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 3 (MT DELAY) - load chain preset 3</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x22</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 4 (SPIRAL) - load chain preset 4</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x23</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 5 (REVERB) - load chain preset 5</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x24</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 6 (TRANS) - load chain preset 6</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x25</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 7 (ENIGMA JET) - load chain preset 7</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x26</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 8 (FLANGER) - load chain preset 8</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x27</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 9 (PHASER) - load chain preset 9</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x28</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 10 (PITCH) - load chain preset 10</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x29</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 11 (SLIP ROLL) - load chain preset 11</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x2A</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 12 (ROLL) - load chain preset 12</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x2B</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 13 (MOBIUS SAW) - load chain preset 13</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x2C</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>FX SELECT position 14 (MOBIUS TRI) - load chain preset 14</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxSelect</key>
+                <status>0x94</status>
+                <midino>0x2D</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CH SELECT - CH1</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxChannel</key>
+                <status>0x94</status>
+                <midino>0x10</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CH SELECT - CH2</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxChannel</key>
+                <status>0x94</status>
+                <midino>0x11</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CH SELECT - CH3</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxChannel</key>
+                <status>0x94</status>
+                <midino>0x12</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CH SELECT - CH4</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxChannel</key>
+                <status>0x94</status>
+                <midino>0x13</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CH SELECT - CH1 (2ch mode)</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxChannel</key>
+                <status>0x94</status>
+                <midino>0x1C</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CH SELECT - CH2 (2ch mode)</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxChannel</key>
+                <status>0x94</status>
+                <midino>0x1D</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CH SELECT - CH3 (2ch mode)</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxChannel</key>
+                <status>0x94</status>
+                <midino>0x1E</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CH SELECT - CH4 (2ch mode)</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxChannel</key>
+                <status>0x94</status>
+                <midino>0x1F</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CH SELECT - MASTER</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxChannel</key>
+                <status>0x94</status>
+                <midino>0x14</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>CH SELECT - SAMPLER</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxChannel</key>
+                <status>0x94</status>
+                <midino>0x16</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>LEVEL/DEPTH - effect mix (MSB)</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.storeMsb</key>
+                <status>0xB4</status>
+                <midino>0x02</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>LEVEL/DEPTH - effect mix (LSB)</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxLevel</key>
+                <status>0xB4</status>
+                <midino>0x22</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>BEAT FX ON/OFF</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxOnOff</key>
+                <status>0x94</status>
+                <midino>0x47</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <description>BEAT FX ON/OFF +SHIFT - on while held</description>
+                <group>[EffectRack1_EffectUnit1]</group>
+                <key>PioneerDDJ800.fxOnOffShift</key>
+                <status>0x94</status>
+                <midino>0x43</midino>
+                <options><script-binding/></options>
+            </control>
+        </controls>
+        <outputs/>
+    </controller>
+</MixxxControllerPreset>
