@@ -119,6 +119,11 @@ bool StemInfoImporter::maybeStemFile(
         return true;
     }
 
+    return StemInfoImporter::hasStemFileChannelStructure(filePath);
+}
+
+// static
+bool StemInfoImporter::hasStemFileChannelStructure(const QString& filePath) {
     mixxx::AudioSource::OpenParams config;
     config.setChannelCount(mixxx::audio::ChannelCount::stem());
     return SoundSourceSTEM(QUrl::fromLocalFile(filePath))

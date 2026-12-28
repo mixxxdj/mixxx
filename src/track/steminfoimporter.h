@@ -21,6 +21,7 @@ class StemInfoImporter {
             bool checkFileContent = false);
 
     static bool hasStemAtom(const QString& filePath);
+    static bool hasStemFileChannelStructure(const QString& filePath);
     static bool hasStemFileExtension(const QString& filePath);
     static bool isStemMimeType(const QMimeType& mimeType);
 };
