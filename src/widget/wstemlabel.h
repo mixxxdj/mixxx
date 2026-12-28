@@ -20,6 +20,7 @@ class WStemLabel : public WLabel {
     void slotTrackUnloaded(TrackPointer pTrack);
 
   private slots:
+    void slotStemsUpdated();
     void updateLabel();
 
   protected:

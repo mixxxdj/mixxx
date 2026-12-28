@@ -48,26 +48,26 @@ void WStemLabel::slotTrackLoaded(TrackPointer pTrack) {
         return;
     }
 
-    const auto stemInfo = pTrack->getStemInfo();
+    // Connect also without stem info, because it can still be added later
+    connect(pTrack.get(), &Track::stemsUpdated, this, &WStemLabel::slotStemsUpdated);
+    slotStemsUpdated();
+}
 
-    if (!stemInfo) {
+void WStemLabel::slotStemsUpdated() {
+    if (!m_pTrack) {
         return;
     }
 
-    VERIFY_OR_DEBUG_ASSERT(m_stemNo <= stemInfo->size()) {
+    const auto stemInfo = m_pTrack->getStemInfo();
+
+    VERIFY_OR_DEBUG_ASSERT(!stemInfo || m_stemNo <= stemInfo->size()) {
         kLogger.warning() << "Stem number out of range. m_stemNo: " << m_stemNo
                           << ", stemInfo size: " << stemInfo->size();
         return;
     }
 
-    m_stem = (*stemInfo)[m_stemNo - 1];
+    m_stem = stemInfo ? (*stemInfo)[m_stemNo - 1] : mixxx::Stem();
     updateLabel();
-
-    connect(pTrack.get(), &Track::stemsUpdated, this, [this, pTrack]() {
-        const auto newStemInfo = pTrack->getStemInfo();
-        m_stem = newStemInfo ? (*newStemInfo)[m_stemNo - 1] : mixxx::Stem();
-        updateLabel();
-    });
 }
 
 void WStemLabel::mouseDoubleClickEvent(QMouseEvent*) {
