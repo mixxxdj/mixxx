@@ -1,13 +1,17 @@
 #include "preferences/dialog/dlgpreflibrary.h"
 
 #include <QApplication>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QFileDialog>
 #include <QFontDialog>
 #include <QFontMetrics>
 #include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QStandardPaths>
 #include <QUrl>
+#include <QVBoxLayout>
 #include <QtGlobal>
 
 #include "control/controlproxy.h"
@@ -21,6 +25,7 @@
 #include "library/trackcollectionmanager.h"
 #include "moc_dlgpreflibrary.cpp"
 #include "util/desktophelper.h"
+#include "util/parented_ptr.h"
 #include "widget/wsearchlineedit.h"
 
 namespace {
@@ -39,6 +44,7 @@ DlgPrefLibrary::DlgPrefLibrary(
           m_pLibrary(pLibrary),
           m_bAddedDirectory(false),
           m_bRelocatedDirectory(false),
+          m_bScanIgnorePatternsChanged(false),
           m_iOriginalTrackTableRowHeight(Library::kDefaultRowHeightPx),
           m_pRateRangeDeck1(make_parented<ControlProxy>(
                   QStringLiteral("[Channel1]"), QStringLiteral("rateRange"), this)) {
@@ -56,6 +62,19 @@ DlgPrefLibrary::DlgPrefLibrary(
             &QPushButton::clicked,
             this,
             &DlgPrefLibrary::slotRelocateDir);
+    connect(pushButton_test_scan_ignore_patterns,
+            &QPushButton::clicked,
+            this,
+            &DlgPrefLibrary::slotTestScanIgnorePatterns);
+    connect(pushButton_view_scan_ignore_patterns,
+            &QPushButton::clicked,
+            this,
+            &DlgPrefLibrary::slotViewScanIgnorePatternsResult);
+    // A test result is only valid for the patterns it was computed from
+    connect(plainTextEdit_scan_ignore_patterns,
+            &QPlainTextEdit::textChanged,
+            this,
+            &DlgPrefLibrary::slotResetScanIgnorePatternsResult);
     connect(checkBox_serato_metadata_export,
             &QAbstractButton::clicked,
             this,
@@ -196,11 +215,12 @@ DlgPrefLibrary::~DlgPrefLibrary() = default;
 void DlgPrefLibrary::slotShow() {
     m_bAddedDirectory = false;
     m_bRelocatedDirectory = false;
+    m_bScanIgnorePatternsChanged = false;
 }
 
 void DlgPrefLibrary::slotHide() {
     resetLibraryFont();
-    if (!m_bAddedDirectory && !m_bRelocatedDirectory) {
+    if (!m_bAddedDirectory && !m_bRelocatedDirectory && !m_bScanIgnorePatternsChanged) {
         return;
     }
 
@@ -220,12 +240,19 @@ void DlgPrefLibrary::slotHide() {
                     "your library to verify tracks in these directories. "
                     "Would you like to rescan now?"));
         }
-    } else {
+    } else if (m_bAddedDirectory) {
         msgBox.setWindowTitle(tr("Music Directory Added"));
         msgBox.setText(tr(
                 "You added one or more music directories. The tracks in "
                 "these directories won't be available until you rescan "
                 "your library. Would you like to rescan now?"));
+    } else {
+        msgBox.setWindowTitle(tr("Excluded Paths Changed"));
+        msgBox.setText(tr(
+                "You changed the patterns that exclude files and "
+                "directories from the scan. The changes won't take "
+                "effect until you rescan your library. Would you "
+                "like to rescan now?"));
     }
     QPushButton* scanButton = msgBox.addButton(
             tr("Scan"), QMessageBox::AcceptRole);
@@ -330,6 +357,12 @@ void DlgPrefLibrary::slotResetToDefaults() {
 
 void DlgPrefLibrary::slotUpdate() {
     populateDirList();
+    m_savedScanIgnorePatterns =
+            m_pLibrary->trackCollectionManager()
+                    ->internalCollection()
+                    ->getScanIgnorePatterns();
+    plainTextEdit_scan_ignore_patterns->setPlainText(m_savedScanIgnorePatterns);
+    slotResetScanIgnorePatternsResult();
     checkBox_library_scan->setChecked(m_pConfig->getValue(
             kRescanOnStartupConfigKey, false));
     checkBox_library_scan_summary->setChecked(m_pConfig->getValue(
@@ -612,7 +645,71 @@ void DlgPrefLibrary::slotSeratoMetadataExportClicked(bool checked) {
     }
 }
 
+void DlgPrefLibrary::slotTestScanIgnorePatterns() {
+    const auto preview =
+            m_pLibrary->trackCollectionManager()
+                    ->internalCollection()
+                    ->previewScanIgnorePatterns(
+                            plainTextEdit_scan_ignore_patterns->toPlainText());
+    m_scanIgnoreExcludedTracks = preview.excludedTracks;
+    m_scanIgnoreRestoredTracks = preview.restoredTracks;
+
+    label_scan_ignore_patterns_result->setText(
+            tr("Next rescan: %1, %2")
+                    .arg(tr("%n track(s) in the library excluded",
+                                 "",
+                                 static_cast<int>(m_scanIgnoreExcludedTracks.size())),
+                            tr("%n track(s) restored",
+                                    "",
+                                    static_cast<int>(m_scanIgnoreRestoredTracks.size()))));
+    pushButton_view_scan_ignore_patterns->setEnabled(
+            !m_scanIgnoreExcludedTracks.isEmpty() ||
+            !m_scanIgnoreRestoredTracks.isEmpty());
+}
+
+void DlgPrefLibrary::slotViewScanIgnorePatternsResult() {
+    QString text = tr("Excluded by the next rescan (%1):")
+                           .arg(m_scanIgnoreExcludedTracks.size());
+    text += QChar('\n');
+    text += m_scanIgnoreExcludedTracks.join(QChar('\n'));
+    text += QStringLiteral("\n\n");
+    text += tr("Restored by the next rescan (%1):")
+                    .arg(m_scanIgnoreRestoredTracks.size());
+    text += QChar('\n');
+    text += m_scanIgnoreRestoredTracks.join(QChar('\n'));
+
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Excluded Paths"));
+    auto pLayout = make_parented<QVBoxLayout>(&dialog);
+    auto pTextEdit = make_parented<QPlainTextEdit>(&dialog);
+    pTextEdit->setReadOnly(true);
+    pTextEdit->setLineWrapMode(QPlainTextEdit::NoWrap);
+    pTextEdit->setPlainText(text);
+    pLayout->addWidget(pTextEdit);
+    auto pButtonBox = make_parented<QDialogButtonBox>(QDialogButtonBox::Close, &dialog);
+    connect(pButtonBox, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    pLayout->addWidget(pButtonBox);
+    dialog.resize(800, 500);
+    dialog.exec();
+}
+
+void DlgPrefLibrary::slotResetScanIgnorePatternsResult() {
+    m_scanIgnoreExcludedTracks.clear();
+    m_scanIgnoreRestoredTracks.clear();
+    label_scan_ignore_patterns_result->clear();
+    pushButton_view_scan_ignore_patterns->setEnabled(false);
+}
+
 void DlgPrefLibrary::slotApply() {
+    const QString scanIgnorePatterns = plainTextEdit_scan_ignore_patterns->toPlainText();
+    if (scanIgnorePatterns != m_savedScanIgnorePatterns &&
+            m_pLibrary->trackCollectionManager()
+                    ->internalCollection()
+                    ->setScanIgnorePatterns(scanIgnorePatterns)) {
+        m_savedScanIgnorePatterns = scanIgnorePatterns;
+        m_bScanIgnorePatternsChanged = true;
+    }
+
     m_pConfig->set(kRescanOnStartupConfigKey,
             ConfigValue((int)checkBox_library_scan->isChecked()));
 

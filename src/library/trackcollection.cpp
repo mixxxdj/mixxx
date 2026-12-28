@@ -1,6 +1,10 @@
 #include "library/trackcollection.h"
 
+#include <QFile>
+
 #include "library/basetrackcache.h"
+#include "library/dao/settingsdao.h"
+#include "library/scanner/scanignorepatterns.h"
 #include "library/trackset/crate/crate.h"
 #include "moc_trackcollection.cpp"
 #include "track/globaltrackcache.h"
@@ -139,6 +143,49 @@ QWeakPointer<BaseTrackCache> TrackCollection::disconnectTrackSource() {
 
 QList<mixxx::FileInfo> TrackCollection::loadRootDirs(bool skipInvalidOrMissing) const {
     return m_directoryDao.loadAllDirectories(skipInvalidOrMissing);
+}
+
+QString TrackCollection::getScanIgnorePatterns() const {
+    DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
+    return SettingsDAO(m_database).getValue(mixxx::ScanIgnorePatterns::kSettingsName);
+}
+
+bool TrackCollection::setScanIgnorePatterns(const QString& patterns) const {
+    DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
+    return SettingsDAO(m_database).setValue(mixxx::ScanIgnorePatterns::kSettingsName, patterns);
+}
+
+TrackCollection::ScanIgnorePatternsPreview TrackCollection::previewScanIgnorePatterns(
+        const QString& patterns) const {
+    DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
+    const QStringList rootDirs = getRootDirStrings();
+    const mixxx::ScanIgnorePatterns newPatterns(patterns);
+    ScanIgnorePatternsPreview preview;
+    {
+        // Tracks that the new patterns exclude become missing
+        const QSet<QString> locations = m_trackDao.getAllExistingTrackLocations();
+        for (const QString& location : locations) {
+            if (newPatterns.isTrackLocationIgnored(rootDirs, location)) {
+                preview.excludedTracks.append(location);
+            }
+        }
+        preview.excludedTracks.sort();
+    }
+    {
+        // Missing tracks return if the stored patterns were the reason,
+        // the new patterns let them pass and the file is still there
+        const mixxx::ScanIgnorePatterns storedPatterns(getScanIgnorePatterns());
+        const QSet<QString> locations = m_trackDao.getAllMissingTrackLocations();
+        for (const QString& location : locations) {
+            if (storedPatterns.isTrackLocationIgnored(rootDirs, location) &&
+                    !newPatterns.isTrackLocationIgnored(rootDirs, location) &&
+                    QFile::exists(location)) {
+                preview.restoredTracks.append(location);
+            }
+        }
+        preview.restoredTracks.sort();
+    }
+    return preview;
 }
 
 QStringList TrackCollection::getRootDirStrings() const {

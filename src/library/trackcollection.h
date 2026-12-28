@@ -48,6 +48,23 @@ class TrackCollection : public QObject,
     QStringList getRootDirStrings() const;
     QList<DirectoryDAO::RootDirectoryInfo> getRootDirectories() const;
 
+    /// The patterns that exclude files and directories from the library
+    /// scan, one per line. See mixxx::ScanIgnorePatterns for the format.
+    QString getScanIgnorePatterns() const;
+    bool setScanIgnorePatterns(const QString& patterns) const;
+
+    struct ScanIgnorePatternsPreview {
+        /// Locations of tracks that would become missing
+        QStringList excludedTracks;
+        /// Locations of missing tracks that would return
+        QStringList restoredTracks;
+    };
+    /// Determines how the next rescan would affect the tracks that are
+    /// already in the library if the given patterns replaced the stored
+    /// ones. Does not scan the file system for new files and does not
+    /// change anything.
+    ScanIgnorePatternsPreview previewScanIgnorePatterns(const QString& patterns) const;
+
     const CrateStorage& crates() const {
         DEBUG_ASSERT_QOBJECT_THREAD_AFFINITY(this);
         return m_crates;

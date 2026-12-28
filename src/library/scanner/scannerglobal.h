@@ -9,6 +9,7 @@
 #include <QSharedPointer>
 #include <QStringList>
 
+#include "library/scanner/scanignorepatterns.h"
 #include "util/cache.h"
 #include "util/fileaccess.h"
 #include "util/performancetimer.h"
@@ -20,12 +21,16 @@ class ScannerGlobal {
             const QHash<QString, mixxx::cache_key_t>& directoryHashes,
             const QRegularExpression& supportedExtensionsMatcher,
             const QRegularExpression& supportedCoverExtensionsMatcher,
-            const QStringList& directoriesBlacklist)
+            const QStringList& directoriesBlacklist,
+            const QStringList& rootDirs = {},
+            const mixxx::ScanIgnorePatterns& ignorePatterns = {})
             : m_trackLocations(trackLocations),
               m_directoryHashes(directoryHashes),
               m_supportedExtensionsMatcher(supportedExtensionsMatcher),
               m_supportedCoverExtensionsMatcher(supportedCoverExtensionsMatcher),
               m_directoriesBlacklist(directoriesBlacklist),
+              m_rootDirs(rootDirs),
+              m_ignorePatterns(ignorePatterns),
               // Unless marked un-clean, we assume it will finish cleanly.
               m_scanFinishedCleanly(true),
               m_shouldCancel(false),
@@ -49,6 +54,23 @@ class ScannerGlobal {
 
     bool directoryBlacklisted(const QString& directoryPath) const {
         return m_directoriesBlacklist.contains(directoryPath);
+    }
+
+    /// The exclusion rules defined by the user. Paths must be relative to
+    /// the music directory, see relativeToRootDir().
+    const mixxx::ScanIgnorePatterns& ignorePatterns() const {
+        return m_ignorePatterns;
+    }
+
+    /// Returns the path relative to the music directory that contains it.
+    std::optional<QString> relativeToRootDir(const QString& path) const {
+        return mixxx::ScanIgnorePatterns::relativeToRootDir(m_rootDirs, path);
+    }
+
+    /// Decides if the exclusion rules apply to the track at the given
+    /// absolute location.
+    bool isTrackLocationIgnored(const QString& location) const {
+        return m_ignorePatterns.isTrackLocationIgnored(m_rootDirs, location);
     }
 
     const QRegularExpression& supportedExtensionsRegex() const {
@@ -189,6 +211,8 @@ class ScannerGlobal {
     // QList may have better constant factors than a O(1) QSet check. However,
     // this has never been investigated.
     QStringList m_directoriesBlacklist;
+    QStringList m_rootDirs;
+    mixxx::ScanIgnorePatterns m_ignorePatterns;
 
     // The list of directories verified by the scan.
     QStringList m_verifiedDirectories;

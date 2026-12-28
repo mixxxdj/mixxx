@@ -1858,9 +1858,10 @@ int matchStringSuffix(const QString& str1, const QString& str2) {
 // existing metadata that you have in your DB (like cue points, etc.).
 // Returns false if canceled.
 bool TrackDAO::detectMovedTracks(
-        QList<RelocatedTrack> *pRelocatedTracks,
+        QList<RelocatedTrack>* pRelocatedTracks,
         const QStringList& addedTracks,
-        volatile const bool* pCancel) const {
+        volatile const bool* pCancel,
+        const std::function<bool(const QString&)>& isIgnoredTrackLocation) const {
     // This function should not start a transaction on it's own!
     // When it's called from libraryscanner.cpp, there already is a transaction
     // started!
@@ -1917,6 +1918,11 @@ bool TrackDAO::detectMovedTracks(
             return false;
         }
         QString oldTrackLocation = oldTrackQuery.value(oldLocationColumn).toString();
+        if (isIgnoredTrackLocation && isIgnoredTrackLocation(oldTrackLocation)) {
+            // The track is missing because it has been excluded from the
+            // scan. A new file with the same name is a different track.
+            continue;
+        }
         QString filename = oldTrackQuery.value(filenameColumn).toString();
         // rather use duration then filesize as an indicator of changes. The filesize
         // can change by adding more ID3v2 tags
