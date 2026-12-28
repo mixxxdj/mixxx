@@ -60,6 +60,18 @@ declare interface Player {
     /** Tracks key, formatted in the user configured key notation */
     readonly key: string;
 
+    /**
+     * Returns the overview waveform of the track, resampled to the given number
+     * of columns. Every column has 4 bytes (0..255): the overall, low, mid and
+     * high peak of both channels.
+     *
+     * The buffer is empty if no track is loaded or its waveform is not fully
+     * analyzed yet. Use `waveformSummaryChanged` to learn about new data.
+     *
+     * @param columns Number of columns (1..4096), e.g. the width of the display
+     */
+    getWaveformSummary(columns: number): ArrayBuffer;
+
     /** Emitted when the track is unloaded from the player. */
     trackUnloaded: QtSlot<() => void>;
 
@@ -119,6 +131,12 @@ declare interface Player {
      * or when the key notation configuration is changed.
      */
     keyChanged: QtSlot<(newKey: string) => void>;
+    /**
+     * Emitted when a new track is loaded to the player, when the waveform
+     * analysis is finished or when the waveform is cleared.
+     * Call `getWaveformSummary()` to get the new data.
+     */
+    waveformSummaryChanged: QtSlot<() => void>;
 }
 
 /** ControllerScriptInterfaceLegacy */
