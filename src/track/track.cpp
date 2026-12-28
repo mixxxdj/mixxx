@@ -517,6 +517,22 @@ mixxx::BeatsPointer Track::getBeats() const {
     return m_pBeats;
 }
 
+mixxx::PhrasesPointer Track::getPhrases() const {
+    const auto locked = QMutexLocker(&m_qMutex);
+    return m_pPhrases;
+}
+
+bool Track::trySetPhrases(mixxx::PhrasesPointer pPhrases) {
+    auto locked = QMutexLocker(&m_qMutex);
+    if (m_pPhrases == pPhrases) {
+        return false;
+    }
+    m_pPhrases = std::move(pPhrases);
+    markDirtyAndUnlock(&locked);
+    emit phrasesUpdated();
+    return true;
+}
+
 void Track::undoBeatsChange() {
     if (!canUndoBeatsChange()) {
         return;
