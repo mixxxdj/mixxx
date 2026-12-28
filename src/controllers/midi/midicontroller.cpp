@@ -336,7 +336,18 @@ void MidiController::processInputMapping(const MidiInputMapping& mapping,
                 MidiUtils::overloaded{
                         [pEngine, this, channel, status, control, value](
                                 const ConfigKey& target) {
-                            QJSValue function = pEngine->wrapFunctionCode(
+                            // Module mappings bind handlers with
+                            // controller.makeInputHandler() instead.
+                            auto pLegacyEngine = qobject_cast<ControllerScriptEngineLegacy*>(
+                                    pEngine.get());
+                            if (!pLegacyEngine) {
+                                qCWarning(m_logBase)
+                                        << "MidiController: XML script bindings are "
+                                           "not supported by module mappings:"
+                                        << target.item;
+                                return;
+                            }
+                            QJSValue function = pLegacyEngine->wrapFunctionCode(
                                     target.item, 5);
                             const auto args = QJSValueList{
                                     channel,

@@ -1047,7 +1047,7 @@ void DlgPrefController::initTableView(QTableView* pTable) {
 
 #ifdef MIXXX_USE_QML
 void DlgPrefController::slotShowPreviewScreens(
-        const ControllerScriptEngineLegacy* scriptEngine) {
+        const ControllerScriptEngineBase* pScriptEngine) {
     QLayoutItem* pItem;
     VERIFY_OR_DEBUG_ASSERT(m_ui.screensTab->layout()) {
         return;
@@ -1061,6 +1061,9 @@ void DlgPrefController::slotShowPreviewScreens(
         return;
     }
 
+    // TODO(Swiftb0y): Add screen support for `ControllerScriptModuleEngine`.
+    // Only the legacy engine renders screens at the moment.
+    const auto* scriptEngine = qobject_cast<const ControllerScriptEngineLegacy*>(pScriptEngine);
     if (!scriptEngine) {
         return;
     }

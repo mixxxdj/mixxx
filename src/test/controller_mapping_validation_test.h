@@ -60,6 +60,8 @@ class FakeController : public Controller {
     FakeController();
     ~FakeController() override;
 
+    using Controller::startEngine;
+
     QString mappingExtension() override {
         // Doesn't affect anything at the moment.
         return ".test.xml";

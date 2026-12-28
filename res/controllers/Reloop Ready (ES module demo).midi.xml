@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MixxxControllerPreset mixxxVersion="2.7" schemaVersion="1">
+    <info>
+        <name>Reloop Ready (ES module demo)</name>
+        <author>Swiftb0y</author>
+        <description>Placeholder mapping demonstrating ES module controller mappings. Only play, cue, sync and the crossfader are mapped.</description>
+    </info>
+    <settings>
+        <option
+            variable="useButtonBacklight"
+            type="boolean"
+            default="true"
+            label="Use Button backlight"
+            >
+            <description>Buttons with an LED stay dimly lit when off</description>
+        </option>
+    </settings>
+    <controller id="ReloopReady">
+        <scriptfiles>
+            <file filename="Reloop-Ready-module-demo.mjs"/>
+        </scriptfiles>
+        <controls/>
+        <outputs/>
+    </controller>
+</MixxxControllerPreset>

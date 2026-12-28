@@ -3,7 +3,7 @@
 #include <QJSEngine>
 
 #include "controllers/controller.h"
-#include "controllers/scripting/colormapperjsproxy.h"
+#include "controllers/legacycontrollersettings.h"
 #include "errordialoghandler.h"
 #ifdef MIXXX_USE_QML
 #include <QQmlEngine>
@@ -83,28 +83,25 @@ bool ControllerScriptEngineBase::initialize() {
     }
 #endif
 
-    QJSValue engineGlobalObject = m_pJSEngine->globalObject();
-
-    QJSValue mapper = m_pJSEngine->newQMetaObject(
-            &ColorMapperJSProxy::staticMetaObject);
-    engineGlobalObject.setProperty("ColorMapper", mapper);
-
     if (m_pController) {
         qDebug() << "Controller in script engine is:"
                  << m_pController->getName();
-
-        ControllerJSProxy* controllerProxy = m_pController->jsProxy();
-
-        // Make the Controller instance available to scripts
-        engineGlobalObject.setProperty(
-                "controller", m_pJSEngine->newQObject(controllerProxy));
-
-        // ...under the legacy name as well
-        engineGlobalObject.setProperty(
-                "midi", m_pJSEngine->newQObject(controllerProxy));
     }
 
     return true;
+}
+
+void ControllerScriptEngineBase::setSettings(
+        const QList<std::shared_ptr<AbstractLegacyControllerSetting>>& settings) {
+    m_settings.clear();
+    for (const auto& pSetting : std::as_const(settings)) {
+        QString name = pSetting->variableName();
+        if (name.isEmpty()) {
+            logOrThrowError("Setting name can't be empty!");
+            continue;
+        }
+        m_settings[name] = pSetting->value();
+    }
 }
 
 void ControllerScriptEngineBase::shutdown() {
@@ -255,8 +252,11 @@ void ControllerScriptEngineBase::scriptErrorDialog(
 
     props->setType(DLG_WARNING);
     props->setTitle(tr("Controller Mapping Error"));
-    props->setText(tr("The mapping for your controller \"%1\" is not working properly.")
-                           .arg(m_pController->getName()));
+    props->setText(tr(
+            "The mapping for your controller \"%1\" is not working properly.")
+                    // m_pController is nullptr in tests.
+                    .arg(m_pController ? m_pController->getName()
+                                       : QStringLiteral("<unknown>")));
     props->setInfoText(QStringLiteral("<html>") +
             tr("The script code needs to be fixed.") + QStringLiteral("<p>") +
             additionalErrorText + QStringLiteral("</p></html>"));
