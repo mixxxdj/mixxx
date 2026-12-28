@@ -192,6 +192,12 @@ class WaveformWidgetFactory : public QObject,
     static constexpr double kStemOpacityDefault = 0.75;
     static constexpr double kStemOutlineOpacityDefault = 0.15;
 
+    static constexpr bool kShowBarsDefault = false;
+    void setShowBars(bool value);
+    bool getShowBars() const {
+        return m_showBars;
+    }
+
     void setUntilMarkShowBeats(bool value);
     void setUntilMarkShowTime(bool value);
     void setUntilMarkAlign(Qt::Alignment align);
@@ -388,6 +394,7 @@ class WaveformWidgetFactory : public QObject,
     double m_visualGain[BandCount];
     bool m_overviewNormalized;
 
+    bool m_showBars;
     bool m_untilMarkShowBeats;
     bool m_untilMarkShowTime;
     Qt::Alignment m_untilMarkAlign;

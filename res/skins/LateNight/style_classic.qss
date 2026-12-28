@@ -2072,6 +2072,9 @@ WPushButton#BpmLockToggle[value="1"] {
     #Undo[value="1"] {
       image: url(skins:LateNight/classic/buttons/btn__undo_active.svg) no-repeat center center;
     }
+  #BeatsSetDownbeat {
+    image: url(skins:LateNight/classic/buttons/btn__beats_set_downbeat.svg) no-repeat center center;
+    }
   #BeatCurposLarge {
     image: url(skins:LateNight/classic/buttons/btn__beat_curpos_large.svg) no-repeat center center;
     }

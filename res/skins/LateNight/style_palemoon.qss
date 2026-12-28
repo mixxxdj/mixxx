@@ -2707,6 +2707,13 @@ WPushButton#PlayDeck[value="0"] {
       image: url(skins:LateNight/palemoon/buttons/btn__undo_active.svg) no-repeat center center;
     }
 
+  #BeatsSetDownbeat[displayValue="0"] {
+    image: url(skins:LateNight/palemoon/buttons/btn__beats_set_downbeat.svg) no-repeat center center;
+    }
+    #BeatsSetDownbeat[pressed="true"] {
+      image: url(skins:LateNight/palemoon/buttons/btn__beats_set_downbeat_active.svg) no-repeat center center;
+    }
+
   #BeatCurposLarge[displayValue="0"] {
     image: url(skins:LateNight/palemoon/buttons/btn__beat_curpos_large.svg) no-repeat center center;
     }

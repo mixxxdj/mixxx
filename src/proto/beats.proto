@@ -23,9 +23,16 @@ message Bpm {
 
 message BeatMap {
   repeated Beat beat = 1;
+  // 2 is left free for the number of beats per bar
+  // Index of a beat that starts a bar, not set if unknown
+  optional int32 downbeat_offset = 3;
 }
 
 message BeatGrid {
   optional Bpm bpm = 1;
   optional Beat first_beat = 2;
+  // 3 is left free for the number of beats per bar
+  // Number of beats from first_beat to a beat that starts a bar, not set if
+  // unknown
+  optional int32 downbeat_offset = 4;
 }

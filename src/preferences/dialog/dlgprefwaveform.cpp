@@ -277,6 +277,10 @@ DlgPrefWaveform::DlgPrefWaveform(
             &QSlider::valueChanged,
             this,
             &DlgPrefWaveform::slotSetPlayMarkerPosition);
+    connect(showBarsCheckBox,
+            &QCheckBox::toggled,
+            this,
+            &DlgPrefWaveform::slotSetShowBars);
     connect(untilMarkShowBeatsCheckBox,
             &QCheckBox::toggled,
             this,
@@ -423,6 +427,7 @@ void DlgPrefWaveform::slotUpdate() {
     beatGridAlphaSpinBox->setValue(pFactory->getBeatGridAlpha());
     beatGridAlphaSlider->setValue(pFactory->getBeatGridAlpha());
 
+    showBarsCheckBox->setChecked(pFactory->getShowBars());
     untilMarkShowBeatsCheckBox->setChecked(pFactory->getUntilMarkShowBeats());
     untilMarkShowTimeCheckBox->setChecked(pFactory->getUntilMarkShowTime());
     untilMarkAlignComboBox->setCurrentIndex(
@@ -546,6 +551,7 @@ void DlgPrefWaveform::slotResetToDefaults() {
     // Beat grid alpha default is 90
     beatGridAlphaSlider->setValue(90);
     beatGridAlphaSpinBox->setValue(90);
+    showBarsCheckBox->setChecked(WaveformWidgetFactory::kShowBarsDefault);
 
     // 50 (center) is default
     playMarkerPositionSlider->setValue(50);
@@ -755,6 +761,7 @@ void DlgPrefWaveform::updateWaveformGeneralOptionsEnabled() {
     endOfTrackWarningTimeSpinBox->setEnabled(enabled);
     beatGridAlphaSlider->setEnabled(enabled);
     beatGridAlphaSpinBox->setEnabled(enabled);
+    showBarsCheckBox->setEnabled(enabled);
     playMarkerPositionSlider->setEnabled(enabled);
     defaultZoomComboBox->setEnabled(enabled);
     synchronizeZoomCheckBox->setEnabled(enabled);
@@ -896,6 +903,10 @@ void DlgPrefWaveform::slotSetPlayMarkerPosition(int position) {
     // slider value by 100 to get a fraction of the waveform width.
     WaveformWidgetFactory::instance()->setPlayMarkerPosition(position / 100.0);
     notifyQmlWaveformSettingsChanged();
+}
+
+void DlgPrefWaveform::slotSetShowBars(bool checked) {
+    WaveformWidgetFactory::instance()->setShowBars(checked);
 }
 
 void DlgPrefWaveform::slotSetUntilMarkShowBeats(bool checked) {

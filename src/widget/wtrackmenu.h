@@ -348,6 +348,7 @@ class WTrackMenu : public QMenu {
     parented_ptr<QAction> m_pBpmResetAction;
     parented_ptr<QAction> m_pBpmUndoAction;
     parented_ptr<QAction> m_pTranslateBeatsHalf;
+    parented_ptr<QAction> m_pSetDownbeat;
 
     // Track rating and color
     parented_ptr<WStarRatingAction> m_pStarRatingAction;

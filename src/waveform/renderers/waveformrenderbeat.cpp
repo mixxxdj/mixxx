@@ -4,6 +4,7 @@
 
 #include "track/track.h"
 #include "util/painterscope.h"
+#include "waveform/renderers/waveformbars.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "widget/wskincolor.h"
 
@@ -78,7 +79,22 @@ void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* /*event*/) {
 
     painter->setRenderHint(QPainter::Antialiasing);
 
-    QPen beatPen(m_beatColor);
+    const std::optional<int> firstBeatInBar =
+            waveformbars::beatInBar(*pTrackInfo, *trackBeats, it);
+    const bool showBars = firstBeatInBar.has_value();
+    int beatInBar = firstBeatInBar.value_or(0);
+
+    QColor beatColor = m_beatColor;
+    if (showBars) {
+#ifdef MIXXX_USE_QOPENGL
+        // No alpha transparency, see above
+        beatColor = beatColor.darker(static_cast<int>(100 / waveformbars::kOtherBeatsOpacity));
+#else
+        beatColor.setAlphaF(beatColor.alphaF() * waveformbars::kOtherBeatsOpacity);
+#endif
+    }
+
+    QPen beatPen(beatColor);
     beatPen.setWidthF(std::max(1.0, scaleFactor()));
     painter->setPen(beatPen);
 
@@ -88,12 +104,22 @@ void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* /*event*/) {
 
     int beatCount = 0;
 
-    for (; it != trackBeats->cend() && *it <= endPosition; ++it) {
+    m_downbeats.clear();
+
+    for (; it != trackBeats->cend() && *it <= endPosition;
+            ++it, beatInBar = (beatInBar + 1) % mixxx::Beats::kBeatsPerBar) {
         double beatPosition = it->toEngineSamplePos();
         double xBeatPoint =
                 m_pWaveformRenderer->transformSamplePositionInRendererWorld(beatPosition);
 
         xBeatPoint = qRound(xBeatPoint * devicePixelRatio) / devicePixelRatio;
+
+        if (showBars && beatInBar == 0) {
+            m_downbeats.append(orientation == Qt::Horizontal
+                            ? QLineF(xBeatPoint, 0.0, xBeatPoint, rendererHeight)
+                            : QLineF(0.0, xBeatPoint, rendererWidth, xBeatPoint));
+            continue;
+        }
 
         // If we don't have enough space, double the size.
         if (beatCount >= m_beats.size()) {
@@ -109,4 +135,11 @@ void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* /*event*/) {
 
     // Make sure to use constData to prevent detaches!
     painter->drawLines(m_beats.constData(), beatCount);
+
+    if (!m_downbeats.isEmpty()) {
+        QColor downbeatColor = waveformbars::kDownbeatColor;
+        downbeatColor.setAlphaF(m_beatColor.alphaF());
+        painter->setPen(QPen(downbeatColor, 2 * beatPen.widthF()));
+        painter->drawLines(m_downbeats.constData(), static_cast<int>(m_downbeats.size()));
+    }
 }
