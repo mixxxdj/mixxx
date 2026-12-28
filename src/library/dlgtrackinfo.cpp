@@ -121,6 +121,8 @@ void DlgTrackInfo::init() {
 
 #ifdef __STEM__
     m_stemTabIndex = tabWidget->indexOf(tabStem);
+#else
+    tabWidget->setTabVisible(tabWidget->indexOf(tabStem), false);
 #endif
 
     // Store tag edit widget pointers to allow focusing a specific widgets when
@@ -513,8 +515,9 @@ void DlgTrackInfo::updateFromTrack(const Track& track) {
 #ifdef __STEM__
     auto stemInfo = m_trackRecord.refMetadata().getStemInfo();
     if (!stemInfo) {
-        if (!mixxx::StemInfoImporter::maybeStemFile(
-                    track.getLocation(), true)) {
+        if (mixxx::StemInfoImporter::hasStemAtom(track.getLocation()) ||
+                !mixxx::StemInfoImporter::maybeStemFile(
+                        track.getLocation(), true)) {
             tabWidget->setTabVisible(m_stemTabIndex, false);
             tabWidget->setTabEnabled(m_stemTabIndex, false);
             return;

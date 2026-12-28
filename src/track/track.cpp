@@ -567,6 +567,7 @@ void Track::emitChangedSignalsForAllMetadata() {
     emit keyChanged();
 #ifdef __STEM__
     emit stemInfoChanged();
+    emit stemsUpdated();
 #endif
 }
 
@@ -1497,6 +1498,9 @@ bool Track::importPendingCueInfosWhileLocked() {
 bool Track::importPendingStemInfosWhileLocked() {
     TagLib::MP4::File file(TAGLIB_FILENAME_FROM_QSTRING(getLocation()));
     const TagLib::MP4::Tag* pTag = file.tag();
+    if (!file.isValid() || !pTag) {
+        return false;
+    }
 
     mixxx::taglib::mp4::importStemInfo(&m_record.refMetadata(), *pTag, getLocation());
 

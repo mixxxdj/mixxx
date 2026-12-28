@@ -144,7 +144,24 @@ QDebug operator<<(QDebug debug, const Stem& stemInfo);
 inline bool operator==(
         const StemInfo& lhs,
         const StemInfo& rhs) {
-    return lhs.m_stems == rhs.m_stems;
+    const auto& lhsCompressor = lhs.m_masteringDsp.compressor;
+    const auto& rhsCompressor = rhs.m_masteringDsp.compressor;
+    const auto& lhsLimiter = lhs.m_masteringDsp.limiter;
+    const auto& rhsLimiter = rhs.m_masteringDsp.limiter;
+    return lhs.m_stems == rhs.m_stems &&
+            lhsCompressor.enabled == rhsCompressor.enabled &&
+            lhsCompressor.ratio == rhsCompressor.ratio &&
+            lhsCompressor.output_gain == rhsCompressor.output_gain &&
+            lhsCompressor.release == rhsCompressor.release &&
+            lhsCompressor.attack == rhsCompressor.attack &&
+            lhsCompressor.input_gain == rhsCompressor.input_gain &&
+            lhsCompressor.threshold == rhsCompressor.threshold &&
+            lhsCompressor.hp_cutoff == rhsCompressor.hp_cutoff &&
+            lhsCompressor.dry_wet == rhsCompressor.dry_wet &&
+            lhsLimiter.enabled == rhsLimiter.enabled &&
+            lhsLimiter.release == rhsLimiter.release &&
+            lhsLimiter.threshold == rhsLimiter.threshold &&
+            lhsLimiter.ceiling == rhsLimiter.ceiling;
 }
 
 inline bool operator!=(

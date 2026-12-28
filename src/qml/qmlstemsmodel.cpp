@@ -48,7 +48,7 @@ int QmlStemsModel::rowCount(const QModelIndex& parent) const {
         return 0;
     }
 
-    return mixxx::kMaxSupportedStems;
+    return m_stemInfo ? mixxx::kMaxSupportedStems : 0;
 }
 
 QHash<int, QByteArray> QmlStemsModel::roleNames() const {
