@@ -1,0 +1,9 @@
+{
+    "name": "HSV",
+    "author": "Mixxx",
+    "description": "The overall level in the hue of the skin's low color, paler with more highs and darker with more lows, like the built-in HSV waveform; optionally as a half waveform.",
+    "contract": 1,
+    "parameters": [
+        { "name": "halfWaveform", "default": 0.0, "min": 0.0, "max": 1.0 }
+    ]
+}

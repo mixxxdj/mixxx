@@ -1,0 +1,9 @@
+{
+    "name": "RGB Stacked",
+    "author": "Mixxx",
+    "description": "Low, mid and high bands stacked from the center line in the RGB colors, like the built-in RGB Stacked waveform; optionally with an outline of each band before the EQ.",
+    "contract": 1,
+    "parameters": [
+        { "name": "outline", "default": 0.0, "min": 0.0, "max": 1.0 }
+    ]
+}

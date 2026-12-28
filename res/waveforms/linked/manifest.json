@@ -1,0 +1,11 @@
+{
+    "name": "Linked",
+    "author": "Mixxx",
+    "description": "Stacked bands with one light that sweeps through all deck waveforms in turn, top to bottom.",
+    "contract": 1,
+    "parameters": [
+        { "name": "sweepPeriod", "default": 2.0, "min": 0.25, "max": 10.0 },
+        { "name": "sweepWidth", "default": 12.0, "min": 2.0, "max": 60.0 },
+        { "name": "sweepStrength", "default": 0.6, "min": 0.0, "max": 1.0 }
+    ]
+}

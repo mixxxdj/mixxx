@@ -1,0 +1,51 @@
+//// GENERATED - EDITS WILL BE OVERWRITTEN
+
+struct buf
+{
+    mat4 matrix;
+    vec4 frame;
+    vec4 frameOffset;
+    vec4 layout_;
+    vec4 gain;
+    vec4 lowColor;
+    vec4 midColor;
+    vec4 highColor;
+    vec4 axesColor;
+    vec4 view;
+    vec4 params0;
+    vec4 params1;
+    vec4 params2;
+    vec4 params3;
+    vec4 options;
+    vec4 signalColor;
+    vec4 stemGain;
+    vec4 stemOrder;
+    vec4 stemStyle;
+    vec4 stemColor0;
+    vec4 stemColor1;
+    vec4 stemColor2;
+    vec4 stemColor3;
+    vec4 lowFilteredColor;
+    vec4 midFilteredColor;
+    vec4 highFilteredColor;
+    vec4 stack;
+    vec4 stackArea;
+    vec4 trackLevel;
+    vec4 trackPeak;
+    vec4 deckState;
+    vec4 positions;
+    vec4 beatGrid;
+    vec4 trackColor;
+    vec4 marks[24];
+};
+
+uniform buf ubuf;
+
+varying vec2 vPosition;
+attribute vec4 position;
+
+void main()
+{
+    vPosition = position.xy;
+    gl_Position = ubuf.matrix * position;
+}
