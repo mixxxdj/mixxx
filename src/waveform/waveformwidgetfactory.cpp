@@ -14,12 +14,14 @@
 #include <GLES3/gl3.h>
 #endif
 
+#include <QGuiApplication>
 #include <QOpenGLFunctions>
 #include <QRegularExpression>
 #include <QStringList>
 #include <QWidget>
 #include <QWindow>
 
+#include "control/controlobject.h"
 #include "moc_waveformwidgetfactory.cpp"
 #include "util/cmdlineargs.h"
 #include "util/math.h"
@@ -54,8 +56,8 @@ constexpr bool kOverviewNormalizedDefault = false;
 // Returns true if the given waveform should be rendered.
 bool shouldRenderWaveform(WaveformWidgetAbstract* pWaveformWidget) {
     if (pWaveformWidget == nullptr ||
-        pWaveformWidget->getWidth() == 0 ||
-        pWaveformWidget->getHeight() == 0) {
+            pWaveformWidget->getWidth() == 0 ||
+            pWaveformWidget->getHeight() == 0) {
         return false;
     }
 
@@ -76,6 +78,8 @@ const ConfigKey kWaveformTypeKey =
         ConfigKey(kWaveformGroup, QStringLiteral("WaveformType"));
 const ConfigKey kHardwareAccelerationKey =
         ConfigKey(kWaveformGroup, QStringLiteral("use_hardware_acceleration"));
+const ConfigKey kWaveformOptionsKey(kWaveformGroup,
+        QStringLiteral("waveform_options"));
 const ConfigKey kZoomSyncKey = ConfigKey(
         kWaveformGroup, QStringLiteral("ZoomSynchronization"));
 const ConfigKey kEndOfTrackWarningKey = ConfigKey(
@@ -85,12 +89,13 @@ const ConfigKey kDefaultZoomKey =
 const ConfigKey kFrameRateKey =
         ConfigKey(kWaveformGroup, QStringLiteral("FrameRate"));
 const ConfigKey kVSyncKey = ConfigKey(kWaveformGroup, QStringLiteral("VSync"));
+const ConfigKey kBeatGridAlpha = ConfigKey(kWaveformGroup, QStringLiteral("beatGridAlpha"));
 
 ConfigKey visualGainKey(int index) {
     return ConfigKey(kWaveformGroup, QStringLiteral("VisualGain_") + QString::number(index));
 }
 
-}  // anonymous namespace
+} // anonymous namespace
 
 ///////////////////////////////////////////
 
@@ -101,19 +106,19 @@ WaveformWidgetAbstractHandle::WaveformWidgetAbstractHandle()
 ///////////////////////////////////////////
 
 WaveformWidgetHolder::WaveformWidgetHolder()
-        : m_waveformWidget(nullptr),
-          m_waveformViewer(nullptr),
+        : m_pWaveformWidget(nullptr),
+          m_pWaveformViewer(nullptr),
           m_skinContextCache(UserSettingsPointer(), QString()) {
 }
 
-WaveformWidgetHolder::WaveformWidgetHolder(WaveformWidgetAbstract* waveformWidget,
-                                           WWaveformViewer* waveformViewer,
-                                           const QDomNode& node,
-                                           const SkinContext& parentContext)
-    : m_waveformWidget(waveformWidget),
-      m_waveformViewer(waveformViewer),
-      m_skinNodeCache(node.cloneNode()),
-      m_skinContextCache(&parentContext) {
+WaveformWidgetHolder::WaveformWidgetHolder(WaveformWidgetAbstract* pWaveformWidget,
+        WWaveformViewer* pWaveformViewer,
+        const QDomNode& node,
+        const SkinContext& parentContext)
+        : m_pWaveformWidget(pWaveformWidget),
+          m_pWaveformViewer(pWaveformViewer),
+          m_skinNodeCache(node.cloneNode()),
+          m_skinContextCache(&parentContext) {
 }
 
 ///////////////////////////////////////////
@@ -131,21 +136,38 @@ WaveformWidgetFactory::WaveformWidgetFactory()
           m_defaultZoom(WaveformWidgetRenderer::s_waveformDefaultZoom),
           m_zoomSync(true),
           m_overviewNormalized(kOverviewNormalizedDefault),
-          m_untilMarkShowBeats(false),
-          m_untilMarkShowTime(false),
-          m_untilMarkAlign(Qt::AlignVCenter),
-          m_untilMarkTextPointSize(24),
-          m_untilMarkTextHeightLimit(toUntilMarkTextHeightLimit(0)),
+          m_untilMarkShowBeats(kUntilMarkShowBeatsDefault),
+          m_untilMarkShowTime(kUntilMarkShowTimeDefault),
+          m_untilMarkAlign(toUntilMarkAlign(kUntilMarkAlignDefaultIndex)),
+          m_untilMarkTextPointSize(kUntilMarkTextPointSizeDefault),
+          m_untilMarkTextHeightLimit(toUntilMarkTextHeightLimit(
+                  kUntilMarkTextHeightLimitDefaultIndex)),
+#ifdef __STEM__
+          m_stemSplitTracks(false),
+#endif
           m_openGlAvailable(false),
           m_openGlesAvailable(false),
           m_openGLShaderAvailable(false),
           m_beatGridAlpha(90),
-          m_vsyncThread(nullptr),
+          m_pVsyncThread(nullptr),
           m_pGuiTick(nullptr),
           m_pVisualsManager(nullptr),
           m_frameCnt(0),
           m_actualFrameRate(0),
           m_playMarkerPosition(WaveformWidgetRenderer::s_defaultPlayMarkerPosition) {
+#ifdef __STEM__
+    m_pStemSplitTracksControl = std::make_unique<ControlObject>(
+            ConfigKey(kWaveformGroup, QStringLiteral("stem_split_tracks")));
+    connect(m_pStemSplitTracksControl.get(),
+            &ControlObject::valueChanged,
+            this,
+            [this](double value) {
+                const bool splitStemTracks = value > 0.0;
+                if (splitStemTracks != m_stemSplitTracks) {
+                    setStemSplitTracks(splitStemTracks);
+                }
+            });
+#endif
     m_visualGain[AllBand] = kVisualGainDefault[AllBand];
     m_visualGain[Low] = kVisualGainDefault[Low];
     m_visualGain[Mid] = kVisualGainDefault[Mid];
@@ -189,22 +211,33 @@ WaveformWidgetFactory::WaveformWidgetFactory()
 
             m_openGLShaderAvailable = QOpenGLShaderProgram::hasOpenGLShaderPrograms(pContext);
 
-            m_openGLVersion = pContext->isOpenGLES() ? "ES " : "";
-            m_openGLVersion += majorVersion == 0 ? QString("None") : versionString;
+            // With EGLFS there is always exactly one native window and one EGL window surface
+            // OpenGL windows cannot be embedded into our QWidgets main window we already have.
+            // That's why m_openGlesAvailable is not set to true. TODO: use GL Widgets for all
+            // https://doc.qt.io/qt-6/embedded-linux.html
+            // See https://doc.qt.io/qt-6/qguiapplication.html#platformName-prop for possible values
+            bool isEglfs = QGuiApplication::platformName() == QStringLiteral("eglfs");
+            bool isOpenGles = pContext->isOpenGLES();
 
-            // Qt5 requires at least OpenGL 2.1 or OpenGL ES 2.0
-            if (pContext->isOpenGLES()) {
-                if (majorVersion * 100 + minorVersion >= 200) {
-                    m_openGlesAvailable = true;
-                }
-            } else {
-                if (majorVersion * 100 + minorVersion >= 201) {
-                    m_openGlAvailable = true;
-                }
+            if (isEglfs) {
+                m_openGLVersion = QStringLiteral("EGLFS ");
+            } else if (isOpenGles) {
+                m_openGLVersion = QStringLiteral("ES ");
+            }
+            // else m_openGLVersion is still empty
+
+            //: This refers to a missing openGL version
+            m_openGLVersion += majorVersion == 0 ? tr("None") : versionString;
+
+            if (!isEglfs) {
+                // Qt >= 5 requires at least OpenGL 2.1 or OpenGL ES 2.0
+                int combinedVersion = majorVersion * 100 + minorVersion;
+                m_openGlesAvailable = isOpenGles && combinedVersion >= 200;
+                m_openGlAvailable = !isOpenGles && combinedVersion >= 201;
             }
 
             if (!rendererString.isEmpty()) {
-                m_openGLVersion += " (" + rendererString + ")";
+                m_openGLVersion += QStringLiteral(" (") + rendererString + QChar(')');
             }
         } else {
             qDebug() << "QOpenGLContext::currentContext() returns nullptr";
@@ -323,12 +356,12 @@ WaveformWidgetFactory::WaveformWidgetFactory()
             minorGlesVersion = 0;
         } else {
             m_openGLVersion = QString("Unknown 0x%1")
-                .arg(version, 0, 16);
+                                      .arg(version, 0, 16);
         }
 
         if (majorGlVersion != 0) {
-            m_openGLVersion = QString::number(majorGlVersion) + "."
-                    + QString::number(minorGlVersion);
+            m_openGLVersion = QString::number(majorGlVersion) + "." +
+                    QString::number(minorGlVersion);
 
 #if !defined(QT_NO_OPENGL) && !defined(QT_OPENGL_ES_2)
             if (majorGlVersion * 100 + minorGlVersion >= 201) {
@@ -359,8 +392,8 @@ WaveformWidgetFactory::WaveformWidgetFactory()
 }
 
 WaveformWidgetFactory::~WaveformWidgetFactory() {
-    if (m_vsyncThread) {
-        delete m_vsyncThread;
+    if (m_pVsyncThread) {
+        delete m_pVsyncThread;
     }
 }
 
@@ -373,7 +406,7 @@ bool WaveformWidgetFactory::setConfig(UserSettingsPointer config) {
     bool ok = false;
 
     int frameRate = m_config->getValue(kFrameRateKey, m_frameRate);
-    m_frameRate = math_clamp(frameRate, 1, 120);
+    m_frameRate = math_clamp(frameRate, 1, 240);
 
     int endTime = m_config->getValueString(kEndOfTrackWarningKey).toInt(&ok);
     if (ok) {
@@ -385,16 +418,14 @@ bool WaveformWidgetFactory::setConfig(UserSettingsPointer config) {
     double defaultZoom = m_config->getValueString(kDefaultZoomKey).toDouble(&ok);
     if (ok) {
         setDefaultZoom(defaultZoom);
-    } else{
+    } else {
         m_config->setValue(kDefaultZoomKey, m_defaultZoom);
     }
 
     bool zoomSync = m_config->getValue(kZoomSyncKey, m_zoomSync);
     setZoomSync(zoomSync);
 
-    int beatGridAlpha =
-            m_config->getValue(ConfigKey(kWaveformGroup, QStringLiteral("beatGridAlpha")),
-                    m_beatGridAlpha);
+    int beatGridAlpha = m_config->getValue(kBeatGridAlpha, m_beatGridAlpha);
     setDisplayBeatGridAlpha(beatGridAlpha);
 
     WaveformWidgetType::Type type = static_cast<WaveformWidgetType::Type>(
@@ -454,23 +485,28 @@ bool WaveformWidgetFactory::setConfig(UserSettingsPointer config) {
     setUntilMarkTextHeightLimit(toUntilMarkTextHeightLimit(m_config->getValue(
             ConfigKey(kWaveformGroup, QStringLiteral("UntilMarkTextHeightLimit")),
             toUntilMarkTextHeightLimitIndex(m_untilMarkTextHeightLimit))));
+#ifdef __STEM__
     setStemReorderOnChange(m_config->getValue(
             ConfigKey(kWaveformGroup, QStringLiteral("stem_reorder_on_change")),
-            true));
+            kStemReorderOnChangeDefault));
     setStemOpacity(static_cast<float>(
             m_config->getValue(ConfigKey(kWaveformGroup, QStringLiteral("stem_opacity")),
-                    0.75)));
+                    kStemOpacityDefault)));
     setStemOutlineOpacity(static_cast<float>(
             m_config->getValue(ConfigKey(kWaveformGroup, QStringLiteral("stem_outline_opacity")),
-                    0.15)));
+                    kStemOutlineOpacityDefault)));
+    setStemSplitTracks(m_config->getValue(
+            ConfigKey(kWaveformGroup, QStringLiteral("stem_split_tracks")),
+            false));
+#endif
 
     return true;
 }
 
 void WaveformWidgetFactory::destroyWidgets() {
     for (auto& holder : m_waveformWidgetHolders) {
-        WaveformWidgetAbstract* pWidget = holder.m_waveformWidget;
-        holder.m_waveformWidget = nullptr;
+        WaveformWidgetAbstract* pWidget = holder.m_pWaveformWidget;
+        holder.m_pWaveformWidget = nullptr;
         delete pWidget;
     }
     m_waveformWidgetHolders.clear();
@@ -501,7 +537,7 @@ void WaveformWidgetFactory::addVuMeter(WVuMeterBase* pVuMeter) {
 
 void WaveformWidgetFactory::slotSkinLoaded() {
     setWidgetTypeFromConfig();
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0) && defined __WINDOWS__
+#if defined __WINDOWS__
     // This regenerates the waveforms twice because of a bug found on Windows
     // where the first one fails.
     // The problem is that the window of the widget thinks that it is not exposed.
@@ -510,24 +546,24 @@ void WaveformWidgetFactory::slotSkinLoaded() {
 #endif
 }
 
-bool WaveformWidgetFactory::setWaveformWidget(WWaveformViewer* viewer,
-                                              const QDomElement& node,
-                                              const SkinContext& parentContext) {
-    int index = findIndexOf(viewer);
+bool WaveformWidgetFactory::setWaveformWidget(WWaveformViewer* pViewer,
+        const QDomElement& node,
+        const SkinContext& parentContext) {
+    int index = findIndexOf(pViewer);
     if (index != -1) {
-        qDebug() << "WaveformWidgetFactory::setWaveformWidget - "\
+        qDebug() << "WaveformWidgetFactory::setWaveformWidget - "
                     "viewer already have a waveform widget but it's not found by the factory !";
-        delete viewer->getWaveformWidget();
+        delete pViewer->getWaveformWidget();
     }
 
     // Cast to widget done just after creation because it can't be perform in
     // constructor (pure virtual)
-    WaveformWidgetAbstract* waveformWidget = createWaveformWidget(m_type, viewer);
-    viewer->setWaveformWidget(waveformWidget);
-    viewer->setup(node, parentContext);
+    WaveformWidgetAbstract* waveformWidget = createWaveformWidget(m_type, pViewer);
+    pViewer->setWaveformWidget(waveformWidget);
+    pViewer->setup(node, parentContext);
 
     // create new holder
-    WaveformWidgetHolder holder(waveformWidget, viewer, node, &parentContext);
+    WaveformWidgetHolder holder(waveformWidget, pViewer, node, &parentContext);
     if (index == -1) {
         // add holder
         m_waveformWidgetHolders.push_back(std::move(holder));
@@ -538,12 +574,12 @@ bool WaveformWidgetFactory::setWaveformWidget(WWaveformViewer* viewer,
         m_waveformWidgetHolders[index] = std::move(holder);
     }
 
-    viewer->setZoom(m_defaultZoom);
-    viewer->setDisplayBeatGridAlpha(m_beatGridAlpha);
-    viewer->setPlayMarkerPosition(m_playMarkerPosition);
-    waveformWidget->resize(viewer->width(), viewer->height());
+    pViewer->setZoom(m_defaultZoom);
+    pViewer->setDisplayBeatGridAlpha(m_beatGridAlpha);
+    pViewer->setPlayMarkerPosition(m_playMarkerPosition);
+    waveformWidget->resize(pViewer->width(), pViewer->height());
     waveformWidget->getWidget()->show();
-    viewer->update();
+    pViewer->update();
 
     qDebug() << "WaveformWidgetFactory::setWaveformWidget - waveform widget added in factory, index" << index;
 
@@ -555,8 +591,8 @@ void WaveformWidgetFactory::setFrameRate(int frameRate) {
     if (m_config) {
         m_config->setValue(kFrameRateKey, m_frameRate);
     }
-    if (m_vsyncThread) {
-        m_vsyncThread->setSyncIntervalTimeMicros(static_cast<int>(1e6 / m_frameRate));
+    if (m_pVsyncThread) {
+        m_pVsyncThread->setSyncIntervalTimeMicros(static_cast<int>(1e6 / m_frameRate));
     }
 }
 
@@ -669,45 +705,59 @@ bool WaveformWidgetFactory::setWidgetTypeFromHandle(int handleIndex, bool force)
 
     m_skipRender = true;
 
-    //re-create/setup all waveform widgets
+    // re-create/setup all waveform widgets
     for (auto& holder : m_waveformWidgetHolders) {
-        WaveformWidgetAbstract* previousWidget = holder.m_waveformWidget;
-        TrackPointer pTrack = previousWidget->getTrackInfo();
-        //previousWidget->hold();
-        double previousZoom = previousWidget->getZoom();
-        double previousPlayMarkerPosition = previousWidget->getPlayMarkerPosition();
-        int previousbeatgridAlpha = previousWidget->getBeatGridAlpha();
-        delete previousWidget;
-        WWaveformViewer* viewer = holder.m_waveformViewer;
-        WaveformWidgetAbstract* widget = createWaveformWidget(m_type, holder.m_waveformViewer);
-        holder.m_waveformWidget = widget;
-        viewer->setWaveformWidget(widget);
-        viewer->setup(holder.m_skinNodeCache, holder.m_skinContextCache);
-        viewer->setZoom(previousZoom);
-        viewer->setPlayMarkerPosition(previousPlayMarkerPosition);
-        viewer->setDisplayBeatGridAlpha(previousbeatgridAlpha);
+        WaveformWidgetAbstract* pPreviousWidget = holder.m_pWaveformWidget;
+        TrackPointer pTrack = pPreviousWidget->getTrackInfo();
+        // previousWidget->hold();
+        double previousZoom = pPreviousWidget->getZoom();
+        double previousPlayMarkerPosition = pPreviousWidget->getPlayMarkerPosition();
+        int previousbeatgridAlpha = pPreviousWidget->getBeatGridAlpha();
+        delete pPreviousWidget;
+        WWaveformViewer* pViewer = holder.m_pWaveformViewer;
+        WaveformWidgetAbstract* pWidget = createWaveformWidget(m_type, holder.m_pWaveformViewer);
+        holder.m_pWaveformWidget = pWidget;
+        pViewer->setWaveformWidget(pWidget);
+        pViewer->setup(holder.m_skinNodeCache, holder.m_skinContextCache);
+        pViewer->setZoom(previousZoom);
+        pViewer->setPlayMarkerPosition(previousPlayMarkerPosition);
+        pViewer->setDisplayBeatGridAlpha(previousbeatgridAlpha);
         // resize() doesn't seem to get called on the widget. I think Qt skips
         // it since the size didn't change.
-        //viewer->resize(viewer->size());
-        widget->resize(viewer->width(), viewer->height());
-        widget->setTrack(pTrack);
-        widget->getWidget()->show();
-        viewer->update();
+        // viewer->resize(viewer->size());
+        pWidget->resize(pViewer->width(), pViewer->height());
+        pWidget->setTrack(pTrack);
+        pWidget->getWidget()->show();
+        pViewer->update();
     }
 
     m_skipRender = false;
     return true;
 }
 
+WaveformWidgetBackend WaveformWidgetFactory::setAcceleration(bool enabled) {
+    WaveformWidgetBackend backend = WaveformWidgetBackend::None;
+    if (enabled && (isOpenGlAvailable() || isOpenGlesAvailable())) {
+#ifdef MIXXX_USE_QOPENGL
+        backend = WaveformWidgetBackend::AllShader;
+#else
+        backend = WaveformWidgetBackend::GL;
+#endif
+    }
+    m_config->setValue(kHardwareAccelerationKey, backend);
+    return backend;
+}
+
 void WaveformWidgetFactory::setDefaultZoom(double zoom) {
-    m_defaultZoom = math_clamp(zoom, WaveformWidgetRenderer::s_waveformMinZoom,
-                               WaveformWidgetRenderer::s_waveformMaxZoom);
+    m_defaultZoom = math_clamp(zoom,
+            WaveformWidgetRenderer::s_waveformMinZoom,
+            WaveformWidgetRenderer::s_waveformMaxZoom);
     if (m_config) {
         m_config->setValue(kDefaultZoomKey, m_defaultZoom);
     }
 
     for (const auto& holder : std::as_const(m_waveformWidgetHolders)) {
-        holder.m_waveformViewer->setZoom(m_defaultZoom);
+        holder.m_pWaveformViewer->setZoom(m_defaultZoom);
     }
 }
 
@@ -721,20 +771,24 @@ void WaveformWidgetFactory::setZoomSync(bool sync) {
         return;
     }
 
-    double refZoom = m_waveformWidgetHolders[0].m_waveformWidget->getZoom();
+    double refZoom = m_waveformWidgetHolders[0].m_pWaveformWidget->getZoom();
     for (const auto& holder : std::as_const(m_waveformWidgetHolders)) {
-        holder.m_waveformViewer->setZoom(refZoom);
+        holder.m_pWaveformViewer->setZoom(refZoom);
     }
 }
 
 void WaveformWidgetFactory::setDisplayBeatGridAlpha(int alpha) {
     m_beatGridAlpha = alpha;
+    if (m_config) {
+        m_config->setValue(ConfigKey(kWaveformGroup, QStringLiteral("beatGridAlpha")),
+                m_beatGridAlpha);
+    }
     if (m_waveformWidgetHolders.size() == 0) {
         return;
     }
 
     for (const auto& holder : std::as_const(m_waveformWidgetHolders)) {
-        holder.m_waveformWidget->setDisplayBeatGridAlpha(m_beatGridAlpha);
+        holder.m_pWaveformWidget->setDisplayBeatGridAlpha(m_beatGridAlpha);
     }
 }
 
@@ -784,20 +838,20 @@ void WaveformWidgetFactory::setPlayMarkerPosition(double position) {
     }
 
     for (const auto& holder : std::as_const(m_waveformWidgetHolders)) {
-        holder.m_waveformWidget->setPlayMarkerPosition(m_playMarkerPosition);
+        holder.m_pWaveformWidget->setPlayMarkerPosition(m_playMarkerPosition);
     }
 }
 
-void WaveformWidgetFactory::notifyZoomChange(WWaveformViewer* viewer) {
-    WaveformWidgetAbstract* pWaveformWidget = viewer->getWaveformWidget();
+void WaveformWidgetFactory::notifyZoomChange(WWaveformViewer* pViewer) {
+    WaveformWidgetAbstract* pWaveformWidget = pViewer->getWaveformWidget();
     if (pWaveformWidget == nullptr || !isZoomSync()) {
         return;
     }
     double refZoom = pWaveformWidget->getZoom();
 
     for (const auto& holder : std::as_const(m_waveformWidgetHolders)) {
-        if (holder.m_waveformViewer != viewer) {
-            holder.m_waveformViewer->setZoom(refZoom);
+        if (holder.m_pWaveformViewer != pViewer) {
+            holder.m_pWaveformViewer->setZoom(refZoom);
         }
     }
 }
@@ -807,14 +861,15 @@ void WaveformWidgetFactory::renderSelf() {
             static_cast<int>(m_waveformWidgetHolders.size()));
 
     if (!m_skipRender) {
-        if (m_type) {   // no regular updates for an empty waveform
+        if (m_type) { // no regular updates for an empty waveform
             // next rendered frame is displayed after next buffer swap and than after VSync
             QVarLengthArray<bool, 10> shouldRenderWaveforms(
                     static_cast<int>(m_waveformWidgetHolders.size()));
             for (decltype(m_waveformWidgetHolders)::size_type i = 0;
                     i < m_waveformWidgetHolders.size();
                     i++) {
-                WaveformWidgetAbstract* pWaveformWidget = m_waveformWidgetHolders[i].m_waveformWidget;
+                WaveformWidgetAbstract* pWaveformWidget =
+                        m_waveformWidgetHolders[i].m_pWaveformWidget;
                 // Don't bother doing the pre-render work if we aren't going to
                 // render this widget.
                 bool shouldRender = shouldRenderWaveform(pWaveformWidget);
@@ -823,9 +878,10 @@ void WaveformWidgetFactory::renderSelf() {
                     continue;
                 }
                 // Calculate play position for the new Frame in following run
-                pWaveformWidget->preRender(m_vsyncThread);
+                // We do this first for all Waveforms, to render all Waveforms at the same position
+                pWaveformWidget->fetchVSyncPositions(m_pVsyncThread);
             }
-            //qDebug() << "prerender" << m_vsyncThread->elapsed();
+            // qDebug() << "prerender" << m_pVsyncThread->elapsed();
 
             // It may happen that there is an artificially delayed due to
             // anti tearing driver settings
@@ -833,34 +889,36 @@ void WaveformWidgetFactory::renderSelf() {
             for (decltype(m_waveformWidgetHolders)::size_type i = 0;
                     i < m_waveformWidgetHolders.size();
                     i++) {
-                WaveformWidgetAbstract* pWaveformWidget = m_waveformWidgetHolders[i].m_waveformWidget;
+                WaveformWidgetAbstract* pWaveformWidget =
+                        m_waveformWidgetHolders[i].m_pWaveformWidget;
                 if (!shouldRenderWaveforms[static_cast<int>(i)]) {
                     continue;
                 }
+                pWaveformWidget->onPreRender();
                 pWaveformWidget->render();
-                //qDebug() << "render" << i << m_vsyncThread->elapsed();
+                // qDebug() << "render" << i << m_pVsyncThread->elapsed();
             }
         }
 
         // WSpinnys are also double-buffered WGLWidgets, like all the waveform
         // renderers. Render all the WSpinny widgets now.
-        emit renderSpinnies(m_vsyncThread);
+        emit renderSpinnies(m_pVsyncThread);
         // Same for WVuMeterGL. Note that we are either using WVuMeter or WVuMeterGL.
         // If we are using WVuMeter, this does nothing
-        emit renderVuMeters(m_vsyncThread);
+        emit renderVuMeters(m_pVsyncThread);
 
         // Notify all other waveform-like widgets (e.g. WSpinny's) that they should
         // update.
-        //int t1 = m_vsyncThread->elapsed();
+        // int t1 = m_pVsyncThread->elapsed();
         emit waveformUpdateTick();
-        //qDebug() << "emit" << m_vsyncThread->elapsed() - t1;
+        // qDebug() << "emit" << m_pVsyncThread->elapsed() - t1;
 
         m_frameCnt += 1.0f;
         mixxx::Duration timeCnt = m_time.elapsed();
         if (timeCnt > mixxx::Duration::fromSeconds(1)) {
             m_time.start();
             m_frameCnt = m_frameCnt * 1000 / timeCnt.toIntegerMillis(); // latency correction
-            emit waveformMeasured(m_frameCnt, m_vsyncThread->droppedFrames());
+            emit waveformMeasured(m_frameCnt, m_pVsyncThread->droppedFrames());
             m_frameCnt = 0.0;
         }
     }
@@ -868,12 +926,36 @@ void WaveformWidgetFactory::renderSelf() {
     m_pVisualsManager->process(m_endOfTrackWarningTime);
     m_pGuiTick->process();
 
-    //qDebug() << "refresh end" << m_vsyncThread->elapsed();
+    // qDebug() << "refresh end" << m_pVsyncThread->elapsed();
+}
+
+bool WaveformWidgetFactory::reportQmlFrame() {
+    // Legacy rendering already accounts for frames in renderSelf(). QML has
+    // no VSyncThread, so its QQuickWindow::afterFrameEnd callback reports
+    // frames here instead.
+    if (m_pVsyncThread) {
+        return false;
+    }
+
+    m_frameCnt += 1.0f;
+    const mixxx::Duration timeCnt = m_time.elapsed();
+    if (timeCnt > mixxx::Duration::fromSeconds(1)) {
+        m_time.start();
+        m_frameCnt = m_frameCnt * 1000 / timeCnt.toIntegerMillis();
+        m_actualFrameRate = m_frameCnt;
+        // Qt Quick does not expose the dropped-frame count through
+        // afterFrameEnd. Use a negative value to distinguish unavailable data
+        // from a measured count of zero in consumers of waveformMeasured.
+        emit waveformMeasured(m_frameCnt, -1);
+        m_frameCnt = 0.0;
+        return true;
+    }
+    return false;
 }
 
 void WaveformWidgetFactory::render() {
     renderSelf();
-    m_vsyncThread->vsyncSlotFinished();
+    m_pVsyncThread->vsyncSlotFinished();
 }
 
 void WaveformWidgetFactory::swapSelf() {
@@ -882,11 +964,11 @@ void WaveformWidgetFactory::swapSelf() {
 
     // Do this in an extra slot to be sure to hit the desired interval
     if (!m_skipRender) {
-        if (m_type) {   // no regular updates for an empty waveform
+        if (m_type) { // no regular updates for an empty waveform
             // Show rendered buffer from last render() run
-            //qDebug() << "swap() start" << m_vsyncThread->elapsed();
+            // qDebug() << "swap() start" << m_pVsyncThread->elapsed();
             for (const auto& holder : std::as_const(m_waveformWidgetHolders)) {
-                WaveformWidgetAbstract* pWaveformWidget = holder.m_waveformWidget;
+                WaveformWidgetAbstract* pWaveformWidget = holder.m_pWaveformWidget;
 
                 // Don't swap invalid / invisible widgets or widgets with an
                 // unexposed window. Prevents continuous log spew of
@@ -901,7 +983,7 @@ void WaveformWidgetFactory::swapSelf() {
                     pGlw->swapBuffers();
                     pGlw->doneCurrent();
                 }
-                //qDebug() << "swap x" << m_vsyncThread->elapsed();
+                // qDebug() << "swap x" << m_pVsyncThread->elapsed();
             }
         }
         // WSpinnys are also double-buffered QGLWidgets, like all the waveform
@@ -915,7 +997,7 @@ void WaveformWidgetFactory::swapSelf() {
 
 void WaveformWidgetFactory::swap() {
     swapSelf();
-    m_vsyncThread->vsyncSlotFinished();
+    m_pVsyncThread->vsyncSlotFinished();
 }
 
 void WaveformWidgetFactory::swapAndRender() {
@@ -926,18 +1008,18 @@ void WaveformWidgetFactory::swapAndRender() {
     swapSelf();
     renderSelf();
 
-    m_vsyncThread->vsyncSlotFinished();
+    m_pVsyncThread->vsyncSlotFinished();
 }
 
 void WaveformWidgetFactory::slotFrameSwapped() {
 #ifdef MIXXX_USE_QOPENGL
-    if (m_vsyncThread->pllInitializing()) {
+    if (m_pVsyncThread->pllInitializing()) {
         // continuously trigger redraws during PLL init
         WGLWidget* widget = SharedGLContext::getWidget();
         widget->getOpenGLWindow()->update();
     }
     // update the phase-locked-loop
-    m_vsyncThread->updatePLL();
+    m_pVsyncThread->updatePLL();
 #endif
 }
 
@@ -962,7 +1044,17 @@ void WaveformWidgetFactory::addHandle(
         }
     } else {
         // No sufficient GL support
+        // QML's scene-graph backend provides the accelerated renderer and does
+        // not expose a SharedGLContext to this legacy factory. Keep the
+        // all-shader waveform types available to DlgPrefWaveform so the shared
+        // preferences page can still edit them in QML mode.
+#ifdef MIXXX_USE_QML
+        if (!WaveformWidgetFactory::isQmlMode() ||
+                (vars.m_category != WaveformWidgetCategory::AllShader &&
+                        (vars.m_useGLES || vars.m_useGL || vars.m_useGLSL))) {
+#else
         if (vars.m_useGLES || vars.m_useGL || vars.m_useGLSL) {
+#endif
             active = false;
         }
     }
@@ -1092,79 +1184,98 @@ void WaveformWidgetFactory::evaluateWidgets() {
 }
 
 WaveformWidgetAbstract* WaveformWidgetFactory::createAllshaderWaveformWidget(
-        WaveformWidgetType::Type type,
-        WWaveformViewer* viewer,
-        WaveformRendererSignalBase::Options options) {
-    return new allshader::WaveformWidget(viewer, type, viewer->getGroup(), options);
+        WaveformWidgetType::Type type, WWaveformViewer* pViewer) {
+    // The stored options may contain flags that are not supported by the
+    // current GL context, e.g. HighDetail from a previous desktop OpenGL
+    // session when running on OpenGL ES. Mask them out here, so an
+    // unsupported renderer like WaveformRendererTextured is never created.
+    allshader::WaveformRendererSignalBase::Options options = getWaveformOptions() &
+            getWaveformOptionsSupportedByType(type, WaveformWidgetBackend::AllShader);
+    return new allshader::WaveformWidget(pViewer, type, pViewer->getGroup(), options);
 }
 
 WaveformWidgetAbstract* WaveformWidgetFactory::createFilteredWaveformWidget(
-        WWaveformViewer* viewer, WaveformRendererSignalBase::Options options) {
+        WWaveformViewer* pViewer, WaveformRendererSignalBase::Options options) {
     WaveformWidgetBackend backend = getBackendFromConfig();
 
     switch (backend) {
+    case WaveformWidgetBackend::AllShader:
 #ifdef MIXXX_USE_QOPENGL
-    case WaveformWidgetBackend::AllShader: {
-        return createAllshaderWaveformWidget(WaveformWidgetType::Type::Filtered, viewer, options);
-    }
+        return createAllshaderWaveformWidget(WaveformWidgetType::Type::Filtered, pViewer);
 #endif
+    case WaveformWidgetBackend::None:
+    case WaveformWidgetBackend::GL:
+    case WaveformWidgetBackend::GLSL:
     default:
-        return new SoftwareWaveformWidget(viewer->getGroup(), viewer, options);
+        return new SoftwareWaveformWidget(pViewer->getGroup(), pViewer, options);
     }
 }
 
 WaveformWidgetAbstract* WaveformWidgetFactory::createHSVWaveformWidget(
-        WWaveformViewer* viewer, WaveformRendererSignalBase::Options options) {
+        WWaveformViewer* pViewer, WaveformRendererSignalBase::Options options) {
     WaveformWidgetBackend backend = getBackendFromConfig();
 
     switch (backend) {
-#ifdef MIXXX_USE_QOPENGL
     case WaveformWidgetBackend::AllShader:
-        return createAllshaderWaveformWidget(WaveformWidgetType::HSV, viewer, options);
+#ifdef MIXXX_USE_QOPENGL
+        return createAllshaderWaveformWidget(WaveformWidgetType::HSV, pViewer);
 #endif
+    case WaveformWidgetBackend::None:
+    case WaveformWidgetBackend::GL:
+    case WaveformWidgetBackend::GLSL:
     default:
-        return new HSVWaveformWidget(viewer->getGroup(), viewer, options);
+        return new HSVWaveformWidget(pViewer->getGroup(), pViewer, options);
     }
 }
 
 WaveformWidgetAbstract* WaveformWidgetFactory::createRGBWaveformWidget(
-        WWaveformViewer* viewer, WaveformRendererSignalBase::Options options) {
+        WWaveformViewer* pViewer, WaveformRendererSignalBase::Options options) {
     WaveformWidgetBackend backend = getBackendFromConfig();
 
     switch (backend) {
-#ifdef MIXXX_USE_QOPENGL
     case WaveformWidgetBackend::AllShader:
-        return createAllshaderWaveformWidget(WaveformWidgetType::Type::RGB, viewer, options);
+#ifdef MIXXX_USE_QOPENGL
+        return createAllshaderWaveformWidget(WaveformWidgetType::Type::RGB, pViewer);
 #endif
+    case WaveformWidgetBackend::None:
+    case WaveformWidgetBackend::GL:
+    case WaveformWidgetBackend::GLSL:
     default:
-        return new RGBWaveformWidget(viewer->getGroup(), viewer, options);
+        return new RGBWaveformWidget(pViewer->getGroup(), pViewer, options);
     }
 }
 
 WaveformWidgetAbstract* WaveformWidgetFactory::createStackedWaveformWidget(
-        WWaveformViewer* viewer, WaveformRendererSignalBase::Options options) {
-#ifdef MIXXX_USE_QOPENGL
+        WWaveformViewer* pViewer) {
     WaveformWidgetBackend backend = getBackendFromConfig();
+
     switch (backend) {
     case WaveformWidgetBackend::AllShader:
-        return createAllshaderWaveformWidget(WaveformWidgetType::Type::Stacked, viewer, options);
+#ifdef MIXXX_USE_QOPENGL
+        return createAllshaderWaveformWidget(WaveformWidgetType::Type::Stacked, pViewer);
 #endif
+    case WaveformWidgetBackend::None:
+    case WaveformWidgetBackend::GL:
+    case WaveformWidgetBackend::GLSL:
     default:
-        return new EmptyWaveformWidget(viewer->getGroup(), viewer);
+        return new EmptyWaveformWidget(pViewer->getGroup(), pViewer);
     }
 }
 
 WaveformWidgetAbstract* WaveformWidgetFactory::createSimpleWaveformWidget(
-        WWaveformViewer* viewer, WaveformRendererSignalBase::Options options) {
+        WWaveformViewer* pViewer) {
     WaveformWidgetBackend backend = getBackendFromConfig();
 
     switch (backend) {
-#ifdef MIXXX_USE_QOPENGL
     case WaveformWidgetBackend::AllShader:
-        return createAllshaderWaveformWidget(WaveformWidgetType::Type::Simple, viewer, options);
+#ifdef MIXXX_USE_QOPENGL
+        return createAllshaderWaveformWidget(WaveformWidgetType::Type::Simple, pViewer);
 #endif
+    case WaveformWidgetBackend::None:
+    case WaveformWidgetBackend::GL:
+    case WaveformWidgetBackend::GLSL:
     default:
-        return new SimpleSignalWaveformWidget(viewer->getGroup(), viewer);
+        return new SimpleSignalWaveformWidget(pViewer->getGroup(), pViewer);
     }
 }
 
@@ -1191,7 +1302,7 @@ WaveformWidgetAbstract* WaveformWidgetFactory::createWaveformWidget(
 
         switch (type) {
         case WaveformWidgetType::Simple:
-            pWidget = createSimpleWaveformWidget(pViewer, options);
+            pWidget = createSimpleWaveformWidget(pViewer);
             break;
         case WaveformWidgetType::Filtered:
             pWidget = createFilteredWaveformWidget(pViewer, options);
@@ -1206,7 +1317,7 @@ WaveformWidgetAbstract* WaveformWidgetFactory::createWaveformWidget(
             pWidget = createRGBWaveformWidget(pViewer, options);
             break;
         case WaveformWidgetType::Stacked:
-            pWidget = createStackedWaveformWidget(pViewer, options);
+            pWidget = createStackedWaveformWidget(pViewer);
             break;
         default:
             pWidget = new EmptyWaveformWidget(pViewer->getGroup(), pViewer);
@@ -1228,10 +1339,10 @@ WaveformWidgetAbstract* WaveformWidgetFactory::createWaveformWidget(
     return pWidget;
 }
 
-int WaveformWidgetFactory::findIndexOf(WWaveformViewer* viewer) const {
-    for (int i = 0; i < (int)m_waveformWidgetHolders.size(); i++) {
-        if (m_waveformWidgetHolders[i].m_waveformViewer == viewer) {
-            return i;
+int WaveformWidgetFactory::findIndexOf(WWaveformViewer* pViewer) const {
+    for (size_t i = 0; i < m_waveformWidgetHolders.size(); i++) {
+        if (m_waveformWidgetHolders[i].m_pWaveformViewer == pViewer) {
+            return static_cast<int>(i);
         }
     }
     return -1;
@@ -1245,12 +1356,12 @@ void WaveformWidgetFactory::startVSync(
 
     m_pGuiTick = pGuiTick;
     m_pVisualsManager = pVisualsManager;
-    m_vsyncThread = new VSyncThread(this, vSyncMode);
-    m_vsyncThread->setObjectName(QStringLiteral("VSync"));
-    m_vsyncThread->setSyncIntervalTimeMicros(static_cast<int>(1e6 / m_frameRate));
+    m_pVsyncThread = new VSyncThread(this, vSyncMode);
+    m_pVsyncThread->setObjectName(QStringLiteral("VSync"));
+    m_pVsyncThread->setSyncIntervalTimeMicros(static_cast<int>(1e6 / m_frameRate));
 
 #ifdef MIXXX_USE_QOPENGL
-    if (m_vsyncThread->vsyncMode() == VSyncThread::ST_PLL) {
+    if (m_pVsyncThread->vsyncMode() == VSyncThread::ST_PLL) {
         WGLWidget* widget = SharedGLContext::getWidget();
         if (widget) {
             connect(widget->getOpenGLWindow(),
@@ -1263,24 +1374,24 @@ void WaveformWidgetFactory::startVSync(
     }
 #endif
 
-    connect(m_vsyncThread,
+    connect(m_pVsyncThread,
             &VSyncThread::vsyncRender,
             this,
             &WaveformWidgetFactory::render);
-    connect(m_vsyncThread,
+    connect(m_pVsyncThread,
             &VSyncThread::vsyncSwap,
             this,
             &WaveformWidgetFactory::swap);
-    connect(m_vsyncThread,
+    connect(m_pVsyncThread,
             &VSyncThread::vsyncSwapAndRender,
             this,
             &WaveformWidgetFactory::swapAndRender);
 
-    m_vsyncThread->start(QThread::NormalPriority);
+    m_pVsyncThread->start(QThread::NormalPriority);
 }
 
 void WaveformWidgetFactory::getAvailableVSyncTypes(QList<QPair<int, QString>>* pList) {
-    m_vsyncThread->getAvailableVSyncTypes(pList);
+    m_pVsyncThread->getAvailableVSyncTypes(pList);
 }
 
 WaveformWidgetType::Type WaveformWidgetFactory::findTypeFromHandleIndex(int index) {
@@ -1320,14 +1431,53 @@ bool WaveformWidgetFactory::widgetTypeSupportsSoftware(WaveformWidgetType::Type 
 }
 
 WaveformWidgetBackend WaveformWidgetFactory::getBackendFromConfig() const {
-    // On the UI, hardware acceleration is a boolean (0 => software rendering, 1
-    // => hardware acceleration), but in the setting, we keep the granularity so
-    // in case of issue when we release, we can communicate workaround on
-    // editing the INI file to target a specific rendering backend. If no
-    // complains come back, we can convert this safely to a backend eventually.
-    return m_config->getValue(
-            ConfigKey(QStringLiteral("[Waveform]"), QStringLiteral("use_hardware_acceleration")),
-            preferredBackend());
+    WaveformWidgetBackend backend = preferredBackend();
+#ifdef MIXXX_USE_QML
+    if (WaveformWidgetFactory::isQmlMode()) {
+        // QML waveform renderers use the scene graph's accelerated backend even
+        // though the legacy factory has no SharedGLContext to inspect.
+        // The kHardwareAccelerationKey value is retained for legacy skins and
+        // must not gate QML renderer options.
+        backend = WaveformWidgetBackend::AllShader;
+        return backend;
+    } else
+#endif
+    {
+        // On the UI, hardware acceleration is a boolean (0 => software rendering, 1
+        // => hardware acceleration), but in the setting, we keep the granularity so
+        // in case of issue when we release, we can communicate workaround on
+        // editing the INI file to target a specific rendering backend. If no
+        // complains come back, we can convert this safely to a backend eventually.
+        backend = m_config->getValue(kHardwareAccelerationKey, backend);
+    }
+
+    // Validate and reset an unsupported backend (from config)
+    switch (backend) {
+    case WaveformWidgetBackend::None:
+        break;
+    case WaveformWidgetBackend::GL:
+        // GL is acceptable if either OpenGL or OpenGLES is available
+        if (!m_openGlAvailable && !m_openGlesAvailable) {
+            backend = WaveformWidgetBackend::None;
+        }
+        break;
+    case WaveformWidgetBackend::GLSL:
+        // GLSL requires both shader support and GL/GLES availability
+        if (!m_openGLShaderAvailable || (!m_openGlAvailable && !m_openGlesAvailable)) {
+            backend = WaveformWidgetBackend::None;
+        }
+        break;
+    case WaveformWidgetBackend::AllShader:
+#ifdef MIXXX_USE_QOPENGL
+        if (!m_openGlAvailable && !m_openGlesAvailable) {
+            backend = WaveformWidgetBackend::None;
+        }
+#else
+        backend = WaveformWidgetBackend::None;
+#endif
+        break;
+    }
+    return backend;
 }
 
 WaveformWidgetBackend WaveformWidgetFactory::preferredBackend() const {
@@ -1346,6 +1496,45 @@ WaveformWidgetBackend WaveformWidgetFactory::preferredBackend() const {
 
 void WaveformWidgetFactory::setDefaultBackend() {
     m_config->setValue(kHardwareAccelerationKey, preferredBackend());
+}
+
+allshader::WaveformRendererSignalBase::Options WaveformWidgetFactory::getWaveformOptions() {
+    auto options = m_config->getValue(kWaveformOptionsKey,
+            allshader::WaveformRendererSignalBase::Options(
+                    allshader::WaveformRendererSignalBase::Option::None));
+    return options;
+}
+
+allshader::WaveformRendererSignalBase::Options
+WaveformWidgetFactory::getWaveformOptionsSupportedByType(
+        WaveformWidgetType::Type type, WaveformWidgetBackend backend) {
+    allshader::WaveformRendererSignalBase::Options supportedOptions =
+            allshader::WaveformRendererSignalBase::Option::None;
+    int handleIdx = findHandleIndexFromType(type);
+    if (handleIdx != -1) {
+        supportedOptions = getAvailableTypes()[handleIdx].supportedOptions(backend);
+    }
+    return supportedOptions;
+}
+
+void WaveformWidgetFactory::setWaveformOption(
+        allshader::WaveformRendererSignalBase::Option option,
+        bool enabled,
+        WaveformWidgetType::Type type) {
+    WaveformWidgetBackend backend = getBackendFromConfig();
+    allshader::WaveformRendererSignalBase::Options currentOptions = getWaveformOptions();
+    allshader::WaveformRendererSignalBase::Options supportedOptions =
+            getWaveformOptionsSupportedByType(type, backend);
+
+    currentOptions.setFlag(option, enabled);
+    // clear unsupported options
+    currentOptions &= supportedOptions;
+    m_config->setValue(kWaveformOptionsKey, currentOptions);
+}
+
+void WaveformWidgetFactory::resetWaveformOptions() {
+    m_config->setValue(kWaveformOptionsKey,
+            allshader::WaveformRendererSignalBase::Option::None);
 }
 
 QString WaveformWidgetAbstractHandle::getDisplayName() const {
@@ -1375,10 +1564,32 @@ QString WaveformWidgetAbstractHandle::getDisplayName(WaveformWidgetType::Type ty
 }
 
 // static
-QSurfaceFormat WaveformWidgetFactory::getSurfaceFormat(UserSettingsPointer config) {
+QSurfaceFormat WaveformWidgetFactory::getSurfaceFormat(UserSettingsPointer pConfig) {
     // The first call should pass the config to set the vsync mode. Subsequent
     // calls will use the value as set on the first call.
-    static const auto vsyncMode = config->getValue(kVSyncKey, 0);
+    static const VSyncThread::VSyncMode vsyncMode = pConfig
+            ? pConfig->getValue(kVSyncKey, VSyncThread::ST_DEFAULT)
+            : VSyncThread::ST_DEFAULT;
+
+    // QOpenGLWindow inside createWindowContainer causes synchronous Wayland
+    // compositor buffer reallocation on every resize event, making splitter
+    // drag and UI resizing extremely slow. This affects both waveforms and spinny
+    // widgets. Running under XWayland (QT_QPA_PLATFORM=xcb) avoids this issue.
+    // See https://github.com/mixxxdj/mixxx/issues/16013,
+    // https://github.com/mixxxdj/mixxx/issues/14492 and
+    // https://github.com/mixxxdj/mixxx/issues/13814
+    // This function is called per OpenGLWindow, so warn only once.
+    static bool waylandWarningShown = false;
+    if (!waylandWarningShown &&
+            QGuiApplication::platformName().startsWith(QLatin1String("wayland"))) {
+        waylandWarningShown = true;
+        qWarning() << "Wayland detected with OpenGL waveforms: waveforms and "
+                      "spinnies may suffer from rendering issues (slow resize, "
+                      "sticky mouse). Set QT_QPA_PLATFORM=xcb to use XWayland."
+                      " See https://github.com/mixxxdj/mixxx/issues/16013 and"
+                      " https://github.com/mixxxdj/mixxx/issues/14492 for"
+                      " details.";
+    }
 
     QSurfaceFormat format;
     // Qt5 requires at least OpenGL 2.1 or OpenGL ES 2.0, default is 2.0
@@ -1469,6 +1680,7 @@ void WaveformWidgetFactory::setUntilMarkTextHeightLimit(float value) {
     emit untilMarkTextHeightLimitChanged(value);
 }
 
+#ifdef __STEM__
 void WaveformWidgetFactory::setStemReorderOnChange(bool value) {
     m_stemReorderOnChange = value;
     if (m_config) {
@@ -1495,6 +1707,17 @@ void WaveformWidgetFactory::setStemOpacity(float value) {
     }
     emit stemOpacityChanged(value);
 }
+
+void WaveformWidgetFactory::setStemSplitTracks(bool value) {
+    m_stemSplitTracks = value;
+    if (m_config) {
+        m_config->setValue(ConfigKey(kWaveformGroup, QStringLiteral("stem_split_tracks")),
+                value);
+    }
+    m_pStemSplitTracksControl->set(value ? 1.0 : 0.0);
+    emit stemSplitTracksChanged(value);
+}
+#endif
 
 // static
 Qt::Alignment WaveformWidgetFactory::toUntilMarkAlign(int index) {

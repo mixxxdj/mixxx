@@ -83,7 +83,7 @@ CSAMPLE EngineTalkoverDucking::getGain(int numFrames) {
     case EngineTalkoverDucking::MANUAL:
         return static_cast<CSAMPLE>(calculateCompressedGain(numFrames));
     default:
-        DEBUG_ASSERT("!Unknown Ducking mode");
+        DEBUG_ASSERT(!"Unknown Ducking mode");
         return 1.0f;
     }
 }

@@ -101,8 +101,7 @@ EffectManifestPointer ParametricEQEffect::getManifest() {
 
 ParametricEQEffectGroupState::ParametricEQEffectGroupState(
         const mixxx::EngineParameters& engineParameters)
-        : EffectState(engineParameters),
-          m_oldSampleRate(44100) {
+        : m_oldSampleRate(44100) {
     for (int i = 0; i < kBandCount; i++) {
         m_oldGain.append(1.0);
         m_oldQ.append(1.75);
@@ -141,9 +140,7 @@ void ParametricEQEffect::processChannel(
         CSAMPLE* pOutput,
         const mixxx::EngineParameters& engineParameters,
         const EffectEnableState enableState,
-        const GroupFeatureState& groupFeatures) {
-    Q_UNUSED(groupFeatures);
-
+        const GroupFeatureState&) {
     // If the sample rate has changed, initialize the filters using the new
     // sample rate
     if (pState->m_oldSampleRate != engineParameters.sampleRate()) {

@@ -130,6 +130,9 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
 
     static void setKeyColorPalette(const ColorPalette& palette);
 
+    static constexpr bool kApplyTrackColorDefault = true;
+    static void setApplyTrackColor(bool apply);
+
     static constexpr bool kApplyPlayedTrackColorDefault = true;
     static void setApplyPlayedTrackColor(bool apply);
 
@@ -144,6 +147,9 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
 
     static const QString kDateFormatDefault;
     static void setDateFormat(const QString& format);
+    static QString dateFormat() {
+        return s_dateFormat;
+    }
 
   protected:
     // Build a map from the column names to their indices
@@ -246,14 +252,10 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
             int role) const;
 
     virtual bool setTrackValueForColumn(
-            const TrackPointer& pTrack,
-            int column,
-            const QVariant& value,
-            int role) {
-        Q_UNUSED(pTrack);
-        Q_UNUSED(column);
-        Q_UNUSED(value);
-        Q_UNUSED(role);
+            [[maybe_unused]] const TrackPointer& pTrack,
+            [[maybe_unused]] int column,
+            [[maybe_unused]] const QVariant& value,
+            [[maybe_unused]] int role) {
         return false;
     }
 
@@ -276,6 +278,10 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
             const QObject* pRequester,
             const CoverInfo& coverInfo,
             const QPixmap& pixmap);
+
+    /// Called via signal from DateFormatChangedBroadcaster,
+    /// will tell the view(s) to repaint date columns when visible
+    void slotEmitDataChangedForDateColumns();
 
   private:
     QVariant rawSiblingValue(
@@ -321,6 +327,7 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
     // initialization order issues
     static std::optional<ColorPalette> s_keyColorPalette;
 
+    static bool s_bApplyTrackColor;
     static bool s_bApplyPlayedTrackColor;
     static QString s_dateFormat;
 };

@@ -755,7 +755,7 @@
         }
 
         const deck = options.deck;
-        const group = script.deckFromGroup(options.group);
+        const deckFromGroup = script.deckFromGroup(options.group);
         delete options.deck;
         delete options.group;
 
@@ -766,7 +766,7 @@
         Object.defineProperties(this, {
             deck: {
                 get: () => this._deck,
-                set: (value) => {
+                set: value => {
                     if (Number.isInteger(value) && value > 0) {
                         this._deck = value;
                         this.reset();
@@ -774,13 +774,9 @@
                 },
             },
             group: {
-                get: () => `[Channel${deck}]`,
+                get: () => `[Channel${this.deck}]`,
                 set: value => {
-                    const deck = script.deckFromGroup(value);
-                    if (deck > 0) {
-                        this._deck = deck;
-                        this.reset();
-                    }
+                    this.deck = script.deckFromGroup(value);
                 },
             }
         });
@@ -788,9 +784,13 @@
         this.deck = deck;
 
         if (!this.deck) {
-            this.group = group;  // try setting deck from group
+            this.deck = deckFromGroup;  // try setting deck from group
         }
 
+        if (!Number.isInteger(this.deck)) {
+            console.warn("missing deck or group");
+            return;
+        }
         if (!Number.isInteger(this.wheelResolution)) {
             console.warn("missing jogwheel resolution");
             return;
@@ -895,8 +895,19 @@
         };
 
         this.setCurrentUnit = function(newNumber) {
+            // Clear the unit being left before this.group is reassigned.
+            // Afterwards there is no reference to it, so its show_focus and
+            // controller_input_active would stay set and every unit the user
+            // cycled through would appear focused at once.
+            const previousGroup = this.group;
+
             this.currentUnitNumber = newNumber;
             this.group = "[EffectRack1_EffectUnit" + newNumber + "]";
+
+            if (previousGroup !== undefined && previousGroup !== this.group) {
+                engine.setValue(previousGroup, "show_focus", 0);
+                engine.setValue(previousGroup, "controller_input_active", 0);
+            }
 
             if (allowFocusWhenParametersHidden) {
                 engine.setValue(this.group, "show_focus", 0);
