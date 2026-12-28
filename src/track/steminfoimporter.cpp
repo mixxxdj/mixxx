@@ -106,20 +106,23 @@ bool StemInfoImporter::hasStemAtom(const QString& filePath) {
 // static
 bool StemInfoImporter::maybeStemFile(
         const QString& filePath, bool checkFileContent) {
+    if (!checkFileContent) {
+        return hasStemMimeType(filePath);
+    } else {
+        return hasStemMimeType(filePath) && hasStemFileChannelStructure(filePath);
+    }
+}
+
+// static
+bool StemInfoImporter::hasStemMimeType(
+        const QString& filePath) {
     const QMimeType mimeType = QMimeDatabase().mimeTypeForFile(
             filePath, QMimeDatabase::MatchContent);
     if (!mimeType.isValid() || mimeType.isDefault()) {
         kLogger.debug() << "Unable to detect MIME type from content in file" << filePath;
         return StemInfoImporter::hasStemFileExtension(filePath);
     }
-    if (!StemInfoImporter::isStemMimeType(mimeType)) {
-        return false;
-    }
-    if (!checkFileContent) {
-        return true;
-    }
-
-    return StemInfoImporter::hasStemFileChannelStructure(filePath);
+    return StemInfoImporter::isStemMimeType(mimeType);
 }
 
 // static
