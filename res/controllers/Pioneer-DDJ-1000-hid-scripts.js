@@ -503,7 +503,7 @@ PioneerDDJ1000HID.renderContext = function(deck) {
     }
 
     PioneerDDJ1000HID.sendArt(deck);
-    PioneerDDJ1000HID.sendWave(deck, st.player ? st.player.waveformSummary : null);
+    PioneerDDJ1000HID.sendWave(deck);
 };
 
 // getCoverArt returns nothing until the cover is loaded, so try a few times.
@@ -532,27 +532,28 @@ PioneerDDJ1000HID.sendArt = function(deck) {
 };
 
 // Mixxx reports the waveform when a track is loaded, analysed or cleared.
-// Without that signal (older Mixxx) the waveform stays blank.
+// Without getWaveformSummary() (older Mixxx) the waveform stays blank.
 PioneerDDJ1000HID.connectWave = function(deck) {
     const player = engine.getPlayer(PioneerDDJ1000HID.group(deck));
-    if (!player || !player.waveformSummaryChanged) {
+    if (!player || typeof player.getWaveformSummary !== "function") {
         return;
     }
     const st = PioneerDDJ1000HID.state[deck];
     // Also keeps the player, and with it the connection, alive.
     st.player = player;
-    player.waveformSummaryChanged.connect((summary) => {
+    player.waveformSummaryChanged.connect(() => {
         // While loadTimer runs, renderContext is about to send the waveform.
         if (st.loaded && !st.loadTimer) {
-            PioneerDDJ1000HID.sendWave(deck, summary);
+            PioneerDDJ1000HID.sendWave(deck);
         }
     });
 };
 
 // Sends the waveform, or once a blank one while there is none.
-PioneerDDJ1000HID.sendWave = function(deck, summary) {
+PioneerDDJ1000HID.sendWave = function(deck) {
     const st = PioneerDDJ1000HID.state[deck];
-    const points = summary ? DDJ1000Jog.wavePointsFromSummary(summary) : null;
+    const points = st.player ?
+        DDJ1000Jog.wavePointsFromSummary(st.player.getWaveformSummary(DDJ1000Jog.WAVE_POINTS)) : null;
     if (!points && st.blankWave) {
         return;
     }

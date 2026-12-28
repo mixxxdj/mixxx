@@ -688,10 +688,9 @@ var DDJ1000Jog = (function() {
         return pts;
     };
 
-    // The player's waveformSummary (an ArrayBuffer with 4 bytes per entry: all,
-    // low, mid, high; left and right channel alternating) as 600
-    // waveform columns. Height follows the overall amplitude, normalized to
-    // the track peak; colour mixes the bands (low red, mid green, high blue),
+    // The player's getWaveformSummary(WAVE_POINTS) (an ArrayBuffer with 4 bytes
+    // per column: all, low, mid, high) as waveform columns. Height
+    // follows the overall amplitude, normalized to the track peak; colour mixes the bands (low red, mid green, high blue),
     // each normalized to its own peak and saturated.
     var WAVE_OUTER_BRIGHT = 189, WAVE_INNER_BRIGHT = 255, WAVE_INNER_FRAC = 0.5;
     var WAVE_SATURATION = 0.6;
@@ -709,24 +708,15 @@ var DDJ1000Jog = (function() {
     }
 
     function wavePointsFromSummary(summary) {
-        // Empty without a waveform; Qt may throw when viewing an empty buffer.
-        if (!summary || summary.byteLength < 4) {
+        // Empty without a waveform
+        if (!summary || summary.byteLength !== WAVE_POINTS * 4) {
             return null;
         }
         const bytes = new Uint8Array(summary);
-        const n = Math.floor(bytes.length / 4);
-        // Each column takes the peaks of the entries it covers.
         const cols = [];
         var peak = [1, 1, 1, 1];
         for (let c = 0; c < WAVE_POINTS; c++) {
-            const start = Math.floor(c * n / WAVE_POINTS);
-            const end = Math.max(start + 1, Math.floor((c + 1) * n / WAVE_POINTS));
-            const col = [0, 0, 0, 0];
-            for (let j = start; j < end; j++) {
-                for (let k = 0; k < 4; k++) {
-                    col[k] = Math.max(col[k], bytes[j * 4 + k]);
-                }
-            }
+            const col = bytes.subarray(c * 4, c * 4 + 4);
             for (let m = 0; m < 4; m++) {
                 peak[m] = Math.max(peak[m], col[m]);
             }
