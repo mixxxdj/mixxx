@@ -139,6 +139,9 @@ class EngineBuffer : public EngineObject {
     // Queues a new seek position. Use SEEK_EXACT or SEEK_STANDARD as seekType
     void queueNewPlaypos(mixxx::audio::FramePos newpos, enum SeekRequest seekType);
     void requestSyncPhase();
+    /// Whether quantize aligns this deck to other playing decks. Always true
+    /// if sync is enabled.
+    bool quantizeMatchesOtherDecks() const;
     void requestEnableSync(bool enabled);
     void requestSyncMode(SyncMode mode);
 
@@ -431,6 +434,7 @@ class EngineBuffer : public EngineObject {
     ControlPushButton* m_pSlipButton;
 
     PollingControlProxy m_quantize;
+    PollingControlProxy m_quantizeMatchDecks;
     ControlPotmeter* m_playposSlider;
     ControlProxy* m_pSampleRate;
     ControlProxy* m_pKeylockEngine;

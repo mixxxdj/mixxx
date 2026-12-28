@@ -41,10 +41,13 @@ class BpmControl : public EngineControl {
             mixxx::audio::FramePos thisPosition,
             bool respectLoops,
             bool playing);
+    /// If matchOtherDecks is false, the position keeps the current phase of
+    /// this deck, like if no other deck is playing.
     mixxx::audio::FramePos getBeatMatchPosition(
             mixxx::audio::FramePos thisPosition,
             bool respectLoops,
-            bool playing);
+            bool playing,
+            bool matchOtherDecks = true);
     double getPhaseOffset(mixxx::audio::FramePos thisPosition);
     /// getBeatDistance is adjusted to include the user offset so it's
     /// transparent to other decks.
