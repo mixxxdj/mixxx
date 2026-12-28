@@ -288,10 +288,8 @@ void SoundManager::clearDeviceList(bool sleepAfterClosing) {
     // Empty out the list of devices we currently have.
     m_pErrorDevice.clear();
 
-    // deinitialize in case of PortAudio so the devices are updated
-    if (isPipewireSelected()) {
-        m_pEnumerator->deinitialize();
-    }
+    // deinitialize so the devices are updated on the next query
+    m_pEnumerator->deinitialize();
 }
 
 QList<mixxx::audio::SampleRate> SoundManager::getSampleRates(const QString& api) const {
@@ -316,9 +314,10 @@ void SoundManager::queryDevices() {
     qDebug() << "SoundManager::queryDevices()";
     m_pEnumerator->initialize();
     // now tell the prefs that we updated the device list -- bkgood
-#ifndef __PIPEWIRE__
-    emit devicesUpdated();
-#endif
+    // PipeWire enumerates asynchronously and emits this itself.
+    if (!isPipewireSelected()) {
+        emit devicesUpdated();
+    }
 }
 
 void SoundManager::clearAndQueryDevices() {
