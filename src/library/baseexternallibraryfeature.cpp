@@ -171,7 +171,9 @@ void BaseExternalLibraryFeature::appendTrackIdsFromRightClickIndex(
         return;
     }
 
-    DEBUG_ASSERT(pPlaylist);
+    VERIFY_OR_DEBUG_ASSERT(pPlaylist) {
+        return;
+    }
     *pPlaylist = pTreeItem->getLabel();
     const std::unique_ptr<BaseSqlTableModel> pPlaylistModelToAdd =
             createPlaylistModelForPlaylist(pTreeItem->getData());
