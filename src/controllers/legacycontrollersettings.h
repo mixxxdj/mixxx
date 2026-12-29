@@ -35,6 +35,7 @@ class QDoubleSpinBox;
 /// implement this base class
 class AbstractLegacyControllerSetting : public QObject {
     Q_OBJECT
+    Q_PROPERTY(QString type READ getType CONSTANT)
 #ifdef MIXXX_USE_QML
     Q_PROPERTY(QJSValue currentValue READ value WRITE setValue NOTIFY changed)
     Q_PROPERTY(QJSValue savedValue READ savedValue NOTIFY changed)
@@ -42,7 +43,6 @@ class AbstractLegacyControllerSetting : public QObject {
     Q_PROPERTY(QString variableName READ variableName CONSTANT)
     Q_PROPERTY(QString label READ label CONSTANT)
     Q_PROPERTY(QString description READ description CONSTANT)
-    Q_PROPERTY(QString type READ getType CONSTANT)
     QML_ANONYMOUS
 #endif
   public:
@@ -122,6 +122,15 @@ class AbstractLegacyControllerSetting : public QObject {
         return variableName() == other.variableName();
     }
 
+    /// @brief The setting type in human readable form.
+    /// @return a string
+    virtual QString getType() const = 0;
+
+    /// @brief Serialize the setting parameters
+    /// @param doc The DOM document in which the parameter will be serialise
+    /// @param e The DOM element in which to serialise parameter
+    virtual void serialize(QDomDocument* doc, QDomElement* e) const;
+
 #ifdef MIXXX_USE_QML
     /// @brief Serialise a JSValue as the new setting value. The JSValue
     /// variant will use the appropriate type
@@ -135,15 +144,6 @@ class AbstractLegacyControllerSetting : public QObject {
     /// @brief Get the default value as it is defined in the mapping setting definition.
     /// @return A QJSValue with the default value
     Q_INVOKABLE virtual QJSValue defaultValue() const = 0;
-
-    /// @brief Serialize the setting parameters
-    /// @param doc The DOM document in which the parameter will be serialise
-    /// @param e The DOM element in which to serialise parameter
-    virtual void serialize(QDomDocument* doc, QDomElement* e) const;
-
-    /// @brief The setting type in human readable form.
-    /// @return a string
-    virtual QString getType() const = 0;
 #endif
 
   protected:
@@ -231,9 +231,15 @@ class LegacyControllerBooleanSetting
                     LegacyControllerSettingsLayoutContainer::Disposition::HORIZONTAL)
             override;
 
+    QString getType() const override {
+        return QStringLiteral("boolean");
+    }
+
     QJSValue value() const override {
         return QJSValue(m_editedValue);
     }
+
+    void serialize(QDomDocument* doc, QDomElement* e) const override;
 
 #ifdef MIXXX_USE_QML
     void setValue(const QJSValue& value) override {
@@ -244,12 +250,6 @@ class LegacyControllerBooleanSetting
         }
         m_editedValue = newValue;
         emit changed();
-    }
-
-    void serialize(QDomDocument* doc, QDomElement* e) const override;
-
-    QString getType() const override {
-        return QStringLiteral("boolean");
     }
 
     QJSValue savedValue() const override {
@@ -343,9 +343,15 @@ class LegacyControllerNumberSetting
 
     virtual ~LegacyControllerNumberSetting() = default;
 
+    QString getType() const override {
+        return QStringLiteral("number");
+    }
+
     QJSValue value() const override {
         return QJSValue(m_editedValue);
     }
+
+    void serialize(QDomDocument* doc, QDomElement* e) const override;
 
 #ifdef MIXXX_USE_QML
     void setValue(const QJSValue& value) override {
@@ -356,12 +362,6 @@ class LegacyControllerNumberSetting
         }
         m_editedValue = newValue;
         emit changed();
-    }
-
-    void serialize(QDomDocument* doc, QDomElement* e) const override;
-
-    QString getType() const override {
-        return QStringLiteral("number");
     }
 
     QJSValue savedValue() const override {
@@ -487,9 +487,7 @@ class LegacyControllerRealSetting : public LegacyControllerNumberSetting<double,
         return std::make_shared<LegacyControllerRealSetting>(element);
     }
 
-#ifdef MIXXX_USE_QML
     void serialize(QDomDocument* doc, QDomElement* e) const override;
-#endif
 
     QWidget* buildInputWidget(QWidget* parent) override;
 
@@ -527,9 +525,15 @@ class LegacyControllerEnumSetting
 
     virtual ~LegacyControllerEnumSetting() = default;
 
+    QString getType() const override {
+        return QStringLiteral("enum");
+    }
+
     QJSValue value() const override {
         return QJSValue(m_options.value(static_cast<int>(m_editedValue)).value);
     }
+
+    void serialize(QDomDocument* doc, QDomElement* e) const override;
 
 #ifdef MIXXX_USE_QML
     void setValue(const QJSValue& rawValue) override {
@@ -542,12 +546,6 @@ class LegacyControllerEnumSetting
             }
         }
         setCurrentValueIndex(0); // misspelled values default to index 0;
-    }
-
-    void serialize(QDomDocument* doc, QDomElement* e) const override;
-
-    QString getType() const override {
-        return QStringLiteral("enum");
     }
 
     QJSValue savedValue() const override {
@@ -637,12 +635,18 @@ class LegacyControllerColorSetting
 
     ~LegacyControllerColorSetting() override;
 
+    QString getType() const override {
+        return QStringLiteral("color");
+    }
+
     QJSValue value() const override {
         if (!m_editedValue.isValid()) {
             return {};
         }
         return QJSValue(m_editedValue.name(QColor::HexRgb));
     }
+
+    void serialize(QDomDocument* doc, QDomElement* e) const override;
 
 #ifdef MIXXX_USE_QML
     // We expect the JS value to be set to from a QColor-compatible JS value,
@@ -656,12 +660,6 @@ class LegacyControllerColorSetting
         }
         m_editedValue = color;
         emit changed();
-    }
-
-    void serialize(QDomDocument* doc, QDomElement* e) const override;
-
-    QString getType() const override {
-        return QStringLiteral("color");
     }
 
     QJSValue savedValue() const override {
@@ -731,9 +729,15 @@ class LegacyControllerFileSetting
 
     virtual ~LegacyControllerFileSetting();
 
+    QString getType() const override {
+        return QStringLiteral("file");
+    }
+
     QJSValue value() const override {
         return QJSValue(QUrl::fromLocalFile(m_editedValue.absoluteFilePath()).toString());
     }
+
+    void serialize(QDomDocument* doc, QDomElement* e) const override;
 
 #ifdef MIXXX_USE_QML
     // We expect the JS value to be set to from a QUrl-compatible JS value,
@@ -753,12 +757,6 @@ class LegacyControllerFileSetting
         }
         m_editedValue = file;
         emit changed();
-    }
-
-    void serialize(QDomDocument* doc, QDomElement* e) const override;
-
-    QString getType() const override {
-        return QStringLiteral("file");
     }
 
     QJSValue savedValue() const override {
