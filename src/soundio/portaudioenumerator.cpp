@@ -6,6 +6,7 @@
 #include <QSharedPointer>
 
 #include "audio/types.h"
+#include "moc_portaudioenumerator.cpp"
 #include "soundio/sounddevice.h"
 #include "soundio/sounddeviceportaudio.h"
 #include "util/versionstore.h"

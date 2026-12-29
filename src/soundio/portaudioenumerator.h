@@ -10,6 +10,7 @@
 #include "soundio/sounddeviceportaudio.h"
 
 class PortAudioEnumerator : public SoundDeviceEnumerator {
+    Q_OBJECT
   public:
     PortAudioEnumerator(UserSettingsPointer config,
             SoundManager* sm);
