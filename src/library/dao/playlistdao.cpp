@@ -975,7 +975,7 @@ int PlaylistDAO::insertTracksIntoPlaylist(const QList<TrackId>& trackIds,
         query.bindValue(":id", playlistId);
         query.bindValue(":position", insertPositon);
 
-        if (!query.exec()) {
+        if (position < max_position && !query.exec()) {
             LOG_FAILED_QUERY(query);
             continue;
         }
