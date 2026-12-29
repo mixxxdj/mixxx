@@ -369,6 +369,8 @@ void DlgPrefInterface::slotUpdate() {
         }
         ComboBoxSkinconf->setCurrentIndex(ComboBoxSkinconf->findData(m_skinNameOnUpdate));
         slotUpdateSchemes();
+        slotSetSkinPreview();
+        
     }
 
     m_localeOnUpdate = m_pConfig->getValue(ConfigKey(kConfigGroup, kLocaleKey));
