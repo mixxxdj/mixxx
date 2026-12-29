@@ -2832,11 +2832,26 @@ void WTrackMenu::addToAutoDJ(PlaylistDAO::AutoDJSendLoc loc) {
     PlaylistDAO& playlistDao = m_pLibrary->trackCollectionManager()
                                        ->internalCollection()
                                        ->getPlaylistDAO();
-    const auto autoDjTracks = playlistDao.getAutoDJTrackIds();
+    if (!confirmAutoDJReplace(playlistDao, loc)) {
+        return;
+    }
+
+    // TODO(XXX): Care whether the append succeeded.
+    m_pLibrary->trackCollectionManager()->unhideTracks(trackIds);
+    playlistDao.addTracksToAutoDJQueue(trackIds, loc);
+}
+
+bool WTrackMenu::confirmAutoDJReplace(
+        const PlaylistDAO& playlistDao, PlaylistDAO::AutoDJSendLoc loc) {
     if (loc == PlaylistDAO::AutoDJSendLoc::REPLACE &&
-            autoDjTracks.size() > 0 &&
-            s_confirmForAutoDjReplace) {
+            s_confirmForAutoDjReplace &&
+            !playlistDao.getAutoDJTrackIds().isEmpty()) {
         QMessageBox pReplaceMsg;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+        // The native macOS alert does not bind Escape to a Cancel button that
+        // is also the default button. The Qt dialog handles both keys.
+        pReplaceMsg.setOption(QMessageBox::Option::DontUseNativeDialog);
+#endif
         pReplaceMsg.setWindowTitle(tr("Replace current Auto DJ queue?"));
         pReplaceMsg.setText(
                 tr("Do you want to replace the entire Auto DJ queue with the "
@@ -2848,8 +2863,8 @@ void WTrackMenu::addToAutoDJ(PlaylistDAO::AutoDJSendLoc loc) {
         pReplaceMsg.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
         pReplaceMsg.setDefaultButton(QMessageBox::Cancel);
 
-        if (pReplaceMsg.exec() == QMessageBox::Cancel) {
-            return;
+        if (pReplaceMsg.exec() != QMessageBox::Ok) {
+            return false;
         }
 
         if (notAgainCB.isChecked()) {
@@ -2857,9 +2872,7 @@ void WTrackMenu::addToAutoDJ(PlaylistDAO::AutoDJSendLoc loc) {
         }
     }
 
-    // TODO(XXX): Care whether the append succeeded.
-    m_pLibrary->trackCollectionManager()->unhideTracks(trackIds);
-    playlistDao.addTracksToAutoDJQueue(trackIds, loc);
+    return true;
 }
 
 namespace {

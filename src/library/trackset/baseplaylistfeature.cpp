@@ -26,6 +26,7 @@
 #include "widget/wlibrary.h"
 #include "widget/wlibrarysidebar.h"
 #include "widget/wlibrarytextbrowser.h"
+#include "widget/wtrackmenu.h"
 
 namespace {
 constexpr QChar kUnsafeFilenameReplacement = '-';
@@ -730,6 +731,9 @@ void BasePlaylistFeature::addToAutoDJ(PlaylistDAO::AutoDJSendLoc loc) {
     if (m_lastRightClickedIndex.isValid()) {
         int playlistId = playlistIdFromIndex(m_lastRightClickedIndex);
         if (playlistId >= 0) {
+            if (!WTrackMenu::confirmAutoDJReplace(m_playlistDao, loc)) {
+                return;
+            }
             // Insert this playlist
             m_playlistDao.addPlaylistToAutoDJQueue(playlistId, loc);
         }

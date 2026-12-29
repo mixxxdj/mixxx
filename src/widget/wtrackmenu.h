@@ -115,6 +115,12 @@ class WTrackMenu : public QMenu {
     void slotRemoveFromDisk();
     const QString getDeckGroup() const;
 
+    /// Ask before replacing a nonempty queue. Shares the session opt-out
+    /// between track menus, library controls, and the sidebar actions of
+    /// internal and external playlists.
+    static bool confirmAutoDJReplace(
+            const PlaylistDAO& playlistDao, PlaylistDAO::AutoDJSendLoc loc);
+
   signals:
 #ifdef __STEM__
     void loadTrackToPlayer(TrackPointer pTrack,
@@ -404,6 +410,7 @@ class WTrackMenu : public QMenu {
     QString m_trackProperty;
 
     static bool s_showPurgeSuccessPopup;
+    friend class AutoDJQueueConfirmationTest;
     static bool s_confirmForAutoDjReplace;
 };
 
