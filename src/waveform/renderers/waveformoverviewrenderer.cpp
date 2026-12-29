@@ -2,7 +2,6 @@
 
 #include <QPainter>
 
-#include "util/colorcomponents.h"
 #include "util/math.h"
 #include "util/timer.h"
 #include "waveform/renderers/waveformsignalcolors.h"
@@ -100,9 +99,9 @@ void drawWaveformPartRGB(
           all = 0, low = 0, mid = 0, high = 0,
           red = 0, green = 0, blue = 0, max = 0;
 
-    getRgbF(lowColor, &lowColor_r, &lowColor_g, &lowColor_b);
-    getRgbF(midColor, &midColor_r, &midColor_g, &midColor_b);
-    getRgbF(highColor, &highColor_r, &highColor_g, &highColor_b);
+    lowColor.getRgbF(&lowColor_r, &lowColor_g, &lowColor_b);
+    midColor.getRgbF(&midColor_r, &midColor_g, &midColor_b);
+    highColor.getRgbF(&highColor_r, &highColor_g, &highColor_b);
 
     if (mono) {
         // Mono means we're going to paint from bottom to top with l+r.
@@ -126,9 +125,9 @@ void drawWaveformPartRGB(
             max = math_max3(red, green, blue);
             // Draw
             if (max > 0.0) {
-                color.setRgbF(static_cast<float>(low / max),
-                        static_cast<float>(mid / max),
-                        static_cast<float>(high / max));
+                color.setRgbF(static_cast<float>(red / max),
+                        static_cast<float>(green / max),
+                        static_cast<float>(blue / max));
                 pPainter->setPen(color);
                 pPainter->drawLine(x, static_cast<int>(all), x, 0);
             }
@@ -148,9 +147,9 @@ void drawWaveformPartRGB(
             max = math_max3(red, green, blue);
             // Draw
             if (max > 0.0) {
-                color.setRgbF(static_cast<float>(low / max),
-                        static_cast<float>(mid / max),
-                        static_cast<float>(high / max));
+                color.setRgbF(static_cast<float>(red / max),
+                        static_cast<float>(green / max),
+                        static_cast<float>(blue / max));
                 pPainter->setPen(color);
                 pPainter->drawLine(x, static_cast<int>(-all), x, 0);
             }
@@ -168,9 +167,9 @@ void drawWaveformPartRGB(
             max = math_max3(red, green, blue);
 
             if (max > 0.0) {
-                color.setRgbF(static_cast<float>(low / max),
-                        static_cast<float>(mid / max),
-                        static_cast<float>(high / max));
+                color.setRgbF(static_cast<float>(red / max),
+                        static_cast<float>(green / max),
+                        static_cast<float>(blue / max));
                 pPainter->setPen(color);
                 pPainter->drawLine(x, 0, x, static_cast<int>(all));
             }
@@ -259,7 +258,7 @@ void drawWaveformPartHSV(
     float h = 0, s = 0, v = 0, lo = 0, hi = 0, total = 0;
     // Get HSV of low color.
     const QColor lowColor = signalColors.getLowColor();
-    getHsvF(lowColor, &h, &s, &v);
+    lowColor.getHsvF(&h, &s, &v);
     QColor color;
 
     unsigned char low[2] = {0, 0};

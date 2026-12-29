@@ -31,11 +31,10 @@ QtWaveformWidget::~QtWaveformWidget() {
 }
 
 void QtWaveformWidget::castToQWidget() {
-    m_widget = this;
+    m_pWidget = this;
 }
 
-void QtWaveformWidget::paintEvent(QPaintEvent* event) {
-    Q_UNUSED(event);
+void QtWaveformWidget::paintEvent(QPaintEvent*) {
 }
 
 mixxx::Duration QtWaveformWidget::render() {

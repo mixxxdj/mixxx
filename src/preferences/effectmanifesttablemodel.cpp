@@ -31,13 +31,11 @@ void EffectManifestTableModel::setList(const QList<EffectManifestPointer>& newLi
     endInsertRows();
 }
 
-int EffectManifestTableModel::rowCount(const QModelIndex& parent) const {
-    Q_UNUSED(parent);
+int EffectManifestTableModel::rowCount(const QModelIndex&) const {
     return m_manifests.size();
 }
 
-int EffectManifestTableModel::columnCount(const QModelIndex& parent) const {
-    Q_UNUSED(parent);
+int EffectManifestTableModel::columnCount(const QModelIndex&) const {
     return kNumberOfColumns;
 }
 
@@ -102,18 +100,13 @@ QMimeData* EffectManifestTableModel::mimeData(
 bool EffectManifestTableModel::dropMimeData(const QMimeData* data,
         Qt::DropAction action,
         int row,
-        int column,
+        int,
         const QModelIndex& parent) {
-    Q_UNUSED(column);
     if (!data->hasText() || action != Qt::MoveAction) {
         return false;
     }
     QStringList mimeTextLines =
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
             data->text().split(kMimeTextDelimiter, Qt::SkipEmptyParts);
-#else
-            data->text().split(kMimeTextDelimiter, QString::SkipEmptyParts);
-#endif
     QVector<EffectManifestPointer> manifestList;
     for (int lineNumber = 0; lineNumber < mimeTextLines.size(); lineNumber++) {
         QString manifestUniqueId = mimeTextLines.at(lineNumber);

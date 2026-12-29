@@ -7,10 +7,6 @@
 #include <QOpenGLContext>
 #include <QUrl>
 
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-#include <QGLFormat>
-#endif
-
 #if defined(__LINUX__) && !defined(__ANDROID__)
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -38,6 +34,7 @@
 #include "library/library.h"
 #include "library/library_decl.h"
 #include "library/library_prefs.h"
+#include "library/parser.h"
 #ifdef __ENGINEPRIME__
 #include "library/export/libraryexporter.h"
 #endif
@@ -135,18 +132,12 @@ MixxxMainWindow::MixxxMainWindow(std::shared_ptr<mixxx::CoreServices> pCoreServi
 
 #ifdef MIXXX_USE_QOPENGL
 void MixxxMainWindow::initializeQOpenGL() {
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    // Qt 6 will nno longer crash if no GL is available and
-    // QGLFormat::hasOpenGL() has been removed.
-    if (!CmdlineArgs::Instance().getSafeMode() && QGLFormat::hasOpenGL()) {
-#else
     // With EGLFS there is always exactly one native window and one EGL window surface
     // OpenGL windows cannot be embedded into our QWidgets main window we already have.
     // https://doc.qt.io/qt-6/embedded-linux.html
     bool isEglfs = QGuiApplication::platformName() == "eglfs";
 
     if (!CmdlineArgs::Instance().getSafeMode() && !isEglfs) {
-#endif
         QOpenGLContext context;
         context.setFormat(WaveformWidgetFactory::getSurfaceFormat(m_pCoreServices->getSettings()));
         if (context.create()) {
@@ -442,6 +433,21 @@ void MixxxMainWindow::initialize() {
             &PlayerInfo::currentPlayingTrackChanged,
             this,
             &MixxxMainWindow::slotUpdateWindowTitle);
+
+    // Import playlist files passed as command line arguments.
+    // Activate only the last one to avoid repeated sidebar updates.
+    const QList<QString>& musicFiles = CmdlineArgs::Instance().getMusicFiles();
+    QStringList playlistArgs;
+    for (const QString& file : musicFiles) {
+        if (Parser::isPlaylistFilenameSupported(file)) {
+            playlistArgs.append(file);
+        }
+    }
+    for (int i = 0; i < playlistArgs.count(); ++i) {
+        m_pCoreServices->getLibrary()->importPlaylistFromFile(
+                playlistArgs.at(i),
+                /*activatePlaylist=*/i == playlistArgs.count() - 1);
+    }
 
     // Start Auto DJ if the cmdline arg is passed.
     if (CmdlineArgs::Instance().getStartAutoDJ()) {

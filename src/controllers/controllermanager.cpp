@@ -1,5 +1,6 @@
 #include "controllers/controllermanager.h"
 
+#include <QMutexLocker>
 #include <QSet>
 #include <QThread>
 
@@ -11,7 +12,6 @@
 #include "moc_controllermanager.cpp"
 #include "preferences/usersettings.h"
 #include "util/cmdlineargs.h"
-#include "util/compatibility/qmutex.h"
 #include "util/duration.h"
 #include "util/thread_affinity.h"
 #include "util/time.h"
@@ -71,6 +71,38 @@ QFileInfo findMappingFile(const QString& pathOrFilename, const QStringList& path
 // kept for backwards compatibility.
 const QString kSettingsGroup = QLatin1String("[ControllerPreset]");
 
+#ifdef __BULK__
+/// Build the set of supported bulk devices from the <product protocol="bulk">
+/// elements declared in the bulk controller mapping files.
+QSet<BulkDeviceId> supportedBulkDevices(const QStringList& mappingPaths) {
+    MappingInfoEnumerator mappingEnumerator(mappingPaths);
+    const QList<MappingInfo> mappings =
+            mappingEnumerator.getMappingsByExtension(BULK_MAPPING_EXTENSION);
+
+    QSet<BulkDeviceId> supportedDevices;
+    for (const MappingInfo& mapping : mappings) {
+        for (const ProductInfo& product : mapping.getProducts()) {
+            if (product.protocol != QStringLiteral("bulk")) {
+                continue;
+            }
+
+            bool okVendor = false;
+            bool okProduct = false;
+            const auto vendorId = static_cast<std::uint16_t>(
+                    product.vendor_id.toUInt(&okVendor, 16));
+            const auto productId = static_cast<std::uint16_t>(
+                    product.product_id.toUInt(&okProduct, 16));
+
+            if (okVendor && okProduct) {
+                supportedDevices.insert({vendorId, productId});
+            }
+        }
+    }
+
+    return supportedDevices;
+}
+#endif
+
 } // anonymous namespace
 
 QString firstAvailableFilename(QSet<QString>& filenames,
@@ -85,7 +117,7 @@ QString firstAvailableFilename(QSet<QString>& filenames,
     return filename;
 }
 
-bool controllerCompare(Controller *a,Controller *b) {
+bool controllerCompare(Controller const* a, Controller const* b) {
     return a->getName() < b->getName();
 }
 
@@ -169,7 +201,7 @@ void ControllerManager::slotInitialize() {
     // Instantiate all enumerators. Enumerators can take a long time to
     // construct since they interact with host MIDI APIs.
     {
-        auto locker = lockMutex(&m_mutex);
+        auto locker = QMutexLocker(&m_mutex);
 #ifdef __PORTMIDI__
         m_enumerators.push_back(std::make_unique<PortMidiEnumerator>(m_pConfig));
 #endif
@@ -177,7 +209,9 @@ void ControllerManager::slotInitialize() {
         m_enumerators.push_back(std::make_unique<Hss1394Enumerator>());
 #endif
 #ifdef __BULK__
-        m_enumerators.push_back(std::make_unique<BulkEnumerator>());
+        m_enumerators.push_back(
+                std::make_unique<BulkEnumerator>(
+                        supportedBulkDevices(getMappingPaths(m_pConfig))));
 #endif
 #ifdef __HID__
         m_enumerators.push_back(std::make_unique<HidEnumerator>());
@@ -192,7 +226,7 @@ void ControllerManager::slotShutdown() {
 
     // Clear m_enumerators before deleting the enumerators to prevent other code
     // paths from accessing them during teardown.
-    auto locker = lockMutex(&m_mutex);
+    auto locker = QMutexLocker(&m_mutex);
     std::vector<std::unique_ptr<ControllerEnumerator>> enumerators =
             std::move(m_enumerators); // m_enumerators is guaranteed empty after move
     locker.unlock();
@@ -211,7 +245,7 @@ void ControllerManager::updateControllerList() {
     // NOTE: Currently this function is only called on startup. If hotplug is added, changes to the
     // controller list must be synchronized with dlgprefcontrollers to avoid dangling connections
     // and possible crashes.
-    auto locker = lockMutex(&m_mutex);
+    auto locker = QMutexLocker(&m_mutex);
     if (m_enumerators.empty()) {
         qWarning() << "updateControllerList called but no enumerators have been added!";
         return;
@@ -239,14 +273,14 @@ void ControllerManager::updateControllerList() {
 }
 
 QList<Controller*> ControllerManager::getControllers() const {
-    const auto locker = lockMutex(&m_mutex);
+    const auto locker = QMutexLocker(&m_mutex);
     return m_controllers;
 }
 
 QList<Controller*> ControllerManager::getControllerList(bool bOutputDevices, bool bInputDevices) {
     qDebug() << "ControllerManager::getControllerList";
 
-    auto locker = lockMutex(&m_mutex);
+    auto locker = QMutexLocker(&m_mutex);
     QList<Controller*> controllers = m_controllers;
     locker.unlock();
 
@@ -338,12 +372,12 @@ void ControllerManager::slotSetUpDevices() {
 void ControllerManager::pollIfAnyControllersOpen() {
     // Not Thread-Safe because calls startPolling()/stopPolling()
     DEBUG_ASSERT_THIS_QOBJECT_THREAD_AFFINITY();
-    auto locker = lockMutex(&m_mutex);
+    auto locker = QMutexLocker(&m_mutex);
     QList<Controller*> controllers = m_controllers;
     locker.unlock();
 
     bool shouldPoll = false;
-    for (Controller* pController : controllers) {
+    for (Controller const* pController : controllers) {
         if (pController->isOpen() && pController->isPolling()) {
             shouldPoll = true;
         }
