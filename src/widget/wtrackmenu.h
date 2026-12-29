@@ -115,6 +115,9 @@ class WTrackMenu : public QMenu {
     void slotRemoveFromDisk();
     const QString getDeckGroup() const;
 
+    static bool confirmAutoDJReplace(
+            const PlaylistDAO& playlistDao, PlaylistDAO::AutoDJSendLoc loc);
+
   signals:
 #ifdef __STEM__
     void loadTrackToPlayer(TrackPointer pTrack,
