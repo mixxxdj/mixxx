@@ -109,6 +109,14 @@ void BaseTrackTableModel::setKeyColorPalette(const ColorPalette& palette) {
     s_keyColorPalette = palette;
 }
 
+bool BaseTrackTableModel::s_bApplyTrackColor =
+        kApplyTrackColorDefault;
+
+// static
+void BaseTrackTableModel::setApplyTrackColor(bool apply) {
+    s_bApplyTrackColor = apply;
+}
+
 bool BaseTrackTableModel::s_bApplyPlayedTrackColor =
         kApplyPlayedTrackColorDefault;
 
@@ -409,7 +417,7 @@ QAbstractItemDelegate* BaseTrackTableModel::delegateForColumn(
     } else if (index == fieldIndex(ColumnCache::COLUMN_TRACKLOCATIONSTABLE_LOCATION)) {
         return new LocationDelegate(pTableView);
     } else if (index == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_COLOR)) {
-        return new ColorDelegate(pTableView);
+        return new ColorDelegate(pTableView, index);
     } else if (index == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_COVERART)) {
         auto* pCoverArtDelegate =
                 new CoverArtDelegate(pTableView);
@@ -448,7 +456,7 @@ QVariant BaseTrackTableModel::data(
         return QVariant();
     }
 
-    if (role == Qt::BackgroundRole) {
+    if (role == Qt::BackgroundRole && s_bApplyTrackColor) {
         const auto rgbColorValue = rawSiblingValue(
                 index,
                 ColumnCache::COLUMN_LIBRARYTABLE_COLOR);
@@ -737,11 +745,7 @@ QVariant BaseTrackTableModel::roleValue(
         }
         case ColumnCache::COLUMN_LIBRARYTABLE_LAST_PLAYED_AT: {
             QDateTime lastPlayedAt;
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
             if (rawValue.metaType().id() == QMetaType::QString) {
-#else
-            if (rawValue.type() == QVariant::String) {
-#endif
                 // column value
                 lastPlayedAt = mixxx::sqlite::readGeneratedTimestamp(rawValue);
             } else {
@@ -940,6 +944,7 @@ QVariant BaseTrackTableModel::roleValue(
         case ColumnCache::COLUMN_LIBRARYTABLE_DURATION:
         case ColumnCache::COLUMN_LIBRARYTABLE_BITRATE:
         case ColumnCache::COLUMN_LIBRARYTABLE_TRACKNUMBER:
+        case ColumnCache::COLUMN_LIBRARYTABLE_TIMESPLAYED:
         case ColumnCache::COLUMN_PLAYLISTTRACKSTABLE_POSITION:
         case ColumnCache::COLUMN_LIBRARYTABLE_REPLAYGAIN:
         case ColumnCache::COLUMN_LIBRARYTABLE_TUNING_FREQUENCY: {
@@ -1136,8 +1141,7 @@ QMimeData* BaseTrackTableModel::mimeData(
 void BaseTrackTableModel::slotTrackChanged(
         const QString& group,
         TrackPointer pNewTrack,
-        TrackPointer pOldTrack) {
-    Q_UNUSED(pOldTrack);
+        TrackPointer) {
     if (group == m_previewDeckGroup) {
         // If there was a previously loaded track, refresh its rows so the
         // preview state will update.
@@ -1266,8 +1270,7 @@ bool BaseTrackTableModel::updateTrackMood(
 void BaseTrackTableModel::slotCoverFound(
         const QObject* pRequester,
         const CoverInfo& coverInfo,
-        const QPixmap& pixmap) {
-    Q_UNUSED(pixmap);
+        const QPixmap&) {
     if (pRequester != this ||
             getTrackLocation(m_toolTipIndex) != coverInfo.trackLocation) {
         return;

@@ -123,8 +123,7 @@ if(
 
   # Remove the extension from the filename (note that our buildenv names contain two dots)
   string(
-    REGEX REPLACE
-    "\\.[^.]*$"
+    REGEX REPLACE "\\.[^.]*$"
     ""
     BUILDENV_NAME
     "${FILENAME_WITH_EXTENSION}"
@@ -145,15 +144,62 @@ if(
     endif()
 
     if(NOT EXISTS "${BUILDENV_BASEPATH}/${BUILDENV_NAME}.zip")
+      set(
+        BUILDENV_DOWNLOAD_MAX_ATTEMPTS
+        3
+        CACHE STRING
+        "Maximum number of attempts to download the build environment archive"
+      )
       message(
         STATUS
         "Downloading file ${BUILDENV_URL} to ${BUILDENV_BASEPATH} ..."
       )
-      file(
-        DOWNLOAD ${BUILDENV_URL} "${BUILDENV_BASEPATH}/${BUILDENV_NAME}.zip"
-        SHOW_PROGRESS
-        TLS_VERIFY ON
+
+      set(BUILDENV_DOWNLOAD_WAIT_SECONDS 1)
+      foreach(
+        BUILDENV_DOWNLOAD_ATTEMPT
+        RANGE 1 ${BUILDENV_DOWNLOAD_MAX_ATTEMPTS}
       )
+        file(
+          DOWNLOAD ${BUILDENV_URL}
+          "${BUILDENV_BASEPATH}/${BUILDENV_NAME}.zip"
+          STATUS BUILDENV_DOWNLOAD_STATUS
+          SHOW_PROGRESS
+          TLS_VERIFY ON
+        )
+
+        # Extract status code and status message from file(DOWNLOAD ... STATUS ...)
+        list(GET BUILDENV_DOWNLOAD_STATUS 0 BUILDENV_DOWNLOAD_STATUS_CODE)
+        list(GET BUILDENV_DOWNLOAD_STATUS 1 BUILDENV_DOWNLOAD_STATUS_MESSAGE)
+
+        if(BUILDENV_DOWNLOAD_STATUS_CODE EQUAL 0)
+          break()
+        endif()
+
+        if(BUILDENV_DOWNLOAD_ATTEMPT LESS BUILDENV_DOWNLOAD_MAX_ATTEMPTS)
+          math(
+            EXPR BUILDENV_DOWNLOAD_NEXT_ATTEMPT
+            "${BUILDENV_DOWNLOAD_ATTEMPT} + 1"
+          )
+          message(
+            STATUS
+            "Retrying download of file ${BUILDENV_URL} to ${BUILDENV_BASEPATH} (attempt ${BUILDENV_DOWNLOAD_NEXT_ATTEMPT}/${BUILDENV_DOWNLOAD_MAX_ATTEMPTS}) ..."
+          )
+          execute_process(
+            COMMAND ${CMAKE_COMMAND} -E sleep ${BUILDENV_DOWNLOAD_WAIT_SECONDS}
+          )
+          # Exponential backoff: 1s, 2s, 4s, ...
+          math(
+            EXPR BUILDENV_DOWNLOAD_WAIT_SECONDS
+            "${BUILDENV_DOWNLOAD_WAIT_SECONDS} * 2"
+          )
+        else()
+          message(
+            FATAL_ERROR
+            "Failed to download ${BUILDENV_URL} to ${BUILDENV_BASEPATH} after ${BUILDENV_DOWNLOAD_MAX_ATTEMPTS} attempts: ${BUILDENV_DOWNLOAD_STATUS_MESSAGE}"
+          )
+        endif()
+      endforeach()
     else()
       # Reference to suppress intentionally unused variable warnings
       set(_dummy "${BUILDENV_URL}")
@@ -162,7 +208,7 @@ if(
     if(NOT ${BUILDENV_SHA256} STREQUAL "")
       message(
         STATUS
-        "Verify SHA256 of downloaded file ${BUILDENV_BASEPATH}/${BUILDENV_NAME}.zip ..."
+        "Verifying  SHA256 of downloaded file ${BUILDENV_BASEPATH}/${BUILDENV_NAME}.zip ..."
       )
       file(SHA256 "${BUILDENV_BASEPATH}/${BUILDENV_NAME}.zip" actual_sha256)
 
@@ -359,6 +405,36 @@ if(DEFINED MIXXX_VCPKG_ROOT)
   endif()
 endif()
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND DEFINED MIXXX_VCPKG_ROOT)
+  # The Linux buildenvs are built on the glibc-2.28 Rocky 8 floor.  A host with
+  # an older glibc cannot run them, so fail at configure time with a clear
+  # message instead of a confusing link or load error.  A newer host is fine:
+  # the glibc __exp_finite shims below cover the known case of linking the
+  # 2.28-built SoundTouch on a newer glibc.
+  set(MIXXX_BUILDENV_GLIBC_FLOOR 2.28)
+  execute_process(
+    COMMAND ldd --version
+    OUTPUT_VARIABLE MIXXX_LDD_VERSION
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+  )
+  if(MIXXX_LDD_VERSION MATCHES "GLIBC ([0-9]+\\.[0-9]+)")
+    set(MIXXX_HOST_GLIBC "${CMAKE_MATCH_1}")
+    if(MIXXX_HOST_GLIBC VERSION_LESS MIXXX_BUILDENV_GLIBC_FLOOR)
+      message(
+        FATAL_ERROR
+        "The vcpkg buildenv requires glibc ${MIXXX_BUILDENV_GLIBC_FLOOR}, "
+        "but the host provides ${MIXXX_HOST_GLIBC}. Build inside a container "
+        "matching the buildenv base (rockylinux:8) instead."
+      )
+    else()
+      message(
+        STATUS
+        "Host glibc ${MIXXX_HOST_GLIBC} >= buildenv floor ${MIXXX_BUILDENV_GLIBC_FLOOR}"
+      )
+    endif()
+  endif()
+endif()
+
 if(NOT DEFINED VCPKG_TARGET_TRIPLET)
   if(DEFINED ENV{VCPKG_TARGET_TRIPLET})
     set(VCPKG_TARGET_TRIPLET "$ENV{VCPKG_TARGET_TRIPLET}")
@@ -419,7 +495,6 @@ endif()
 
 include(CMakeDependentOption)
 
-option(QT6 "Build with Qt6" ON)
 option(
   MIXXX_APPIMAGE
   "Build for AppImage distribution (install AppImage-specific desktop file)"
@@ -442,11 +517,7 @@ endif()
 if(MIXXX_APPIMAGE OR CPACK_GENERATOR MATCHES "AppImage")
   set(MOLD_SUPPORT OFF CACHE BOOL "Use 'mold' for linking")
 endif()
-if(QT6)
-  set(QOPENGL ON CACHE INTERNAL "Forced ON because QT6=ON")
-else()
-  option(QOPENGL "Use QOpenGLWindow based widget instead of QGLWidget" ON)
-endif()
+set(QOPENGL ON CACHE INTERNAL "Forced ON")
 
 if(QOPENGL)
   add_compile_definitions(MIXXX_USE_QOPENGL)
@@ -509,25 +580,13 @@ elseif(APPLE)
         "The target system processor"
       )
     else()
-      if(QT6)
-        # Minimum macOS version supported by Qt 6.5
-        set(
-          CMAKE_OSX_DEPLOYMENT_TARGET
-          11.0
-          CACHE STRING
-          "Minimum macOS version the build will be able to run on"
-        )
-      else()
-        # Minimum macOS version supported by Qt 5.12
-        set(
-          CMAKE_OSX_DEPLOYMENT_TARGET
-          10.12
-          CACHE STRING
-          "Minimum macOS version the build will be able to run on"
-        )
-        # Needed for deployment target < 10.14
-        add_compile_options(-fno-aligned-allocation)
-      endif()
+      # Minimum macOS version supported by Qt 6.5
+      set(
+        CMAKE_OSX_DEPLOYMENT_TARGET
+        11.0
+        CACHE STRING
+        "Minimum macOS version the build will be able to run on"
+      )
     endif()
   elseif(VCPKG_TARGET_TRIPLET MATCHES "^[a-zA-Z0-9]+-ios")
     message(STATUS "Targeting iOS (${VCPKG_TARGET_TRIPLET})")
@@ -725,8 +784,7 @@ if(MSVC)
     string(REPLACE "/Zi" "/Z7" CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
   elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
     string(
-      REPLACE
-      "/Zi"
+      REPLACE "/Zi"
       "/Z7"
       CMAKE_CXX_FLAGS_RELEASE
       "${CMAKE_CXX_FLAGS_RELEASE}"
@@ -734,15 +792,13 @@ if(MSVC)
     string(REPLACE "/Zi" "/Z7" CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE}")
   elseif(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
     string(
-      REPLACE
-      "/Zi"
+      REPLACE "/Zi"
       "/Z7"
       CMAKE_CXX_FLAGS_RELWITHDEBINFO
       "${CMAKE_CXX_FLAGS_RELWITHDEBINFO}"
     )
     string(
-      REPLACE
-      "/Zi"
+      REPLACE "/Zi"
       "/Z7"
       CMAKE_C_FLAGS_RELWITHDEBINFO
       "${CMAKE_C_FLAGS_RELWITHDEBINFO}"
@@ -774,8 +830,7 @@ if(MSVC)
       add_compile_options(/O2) # this implies /Od2
       # Remove /RTC1 flag set by CMAKE by default (conflicts with /O2)
       string(
-        REPLACE
-        "/RTC1"
+        REPLACE "/RTC1"
         ""
         CMAKE_CXX_FLAGS_DEBUG
         "${CMAKE_CXX_FLAGS_DEBUG}"
@@ -785,15 +840,13 @@ if(MSVC)
       # For some reasons cmake uses /Ob1 in RelWithDebInfo https://gitlab.kitware.com/cmake/cmake/-/issues/20812
       # /O2 is applied by CMake and this implies /Od2
       string(
-        REPLACE
-        "/Ob1"
+        REPLACE "/Ob1"
         ""
         CMAKE_CXX_FLAGS_RELWITHDEBINFO
         "${CMAKE_CXX_FLAGS_RELWITHDEBINFO}"
       )
       string(
-        REPLACE
-        "/Ob1"
+        REPLACE "/Ob1"
         ""
         CMAKE_C_FLAGS_RELWITHDEBINFO
         "${CMAKE_C_FLAGS_RELWITHDEBINFO}"
@@ -808,8 +861,7 @@ if(MSVC)
       # The CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO can be defined by the user in the GUI or in CMakeSettings.json,
       # therefore we can't rely on the default.
       string(
-        FIND
-        CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO
+        FIND CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO
         "/INCREMENTAL:NO"
         INCREMENTAL_NO_POSITION
       )
@@ -819,8 +871,7 @@ if(MSVC)
           "Overwriting /INCREMENTAL by /INCREMENTAL:NO to allow link time code optimization"
         )
         string(
-          REPLACE
-          "/INCREMENTAL"
+          REPLACE "/INCREMENTAL"
           "/INCREMENTAL:NO"
           CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO
           "${CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO}"
@@ -876,16 +927,14 @@ if(MSVC)
     if(CMAKE_BUILD_TYPE STREQUAL "Release")
       # Remove optimize flags set by cmake defaults
       string(
-        REPLACE
-        "/O2"
+        REPLACE "/O2"
         ""
         CMAKE_CXX_FLAGS_RELEASE
         "${CMAKE_CXX_FLAGS_RELEASE}"
       )
       string(REPLACE "/O2" "" CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE}")
       string(
-        REPLACE
-        "/Ob2"
+        REPLACE "/Ob2"
         ""
         CMAKE_CXX_FLAGS_RELEASE
         "${CMAKE_CXX_FLAGS_RELEASE}"
@@ -896,30 +945,26 @@ if(MSVC)
     elseif(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
       # Remove optimize flags set by cmake defaults
       string(
-        REPLACE
-        "/O2"
+        REPLACE "/O2"
         ""
         CMAKE_CXX_FLAGS_RELWITHDEBINFO
         "${CMAKE_CXX_FLAGS_RELWITHDEBINFO}"
       )
       string(
-        REPLACE
-        "/O2"
+        REPLACE "/O2"
         ""
         CMAKE_C_FLAGS_RELWITHDEBINFO
         "${CMAKE_C_FLAGS_RELWITHDEBINFO}"
       )
       # For some reasons cmake uses /Ob1 in RelWithDebInfo https://gitlab.kitware.com/cmake/cmake/-/issues/20812
       string(
-        REPLACE
-        "/Ob1"
+        REPLACE "/Ob1"
         ""
         CMAKE_CXX_FLAGS_RELWITHDEBINFO
         "${CMAKE_CXX_FLAGS_RELWITHDEBINFO}"
       )
       string(
-        REPLACE
-        "/Ob1"
+        REPLACE "/Ob1"
         ""
         CMAKE_C_FLAGS_RELWITHDEBINFO
         "${CMAKE_C_FLAGS_RELWITHDEBINFO}"
@@ -1042,7 +1087,11 @@ if(MSVC)
   else()
     message(STATUS "Could NOT find sccache (missing executable)")
   endif()
-  default_option(SCCACHE_SUPPORT "Enable sccache support" "SCCACHE_EXECUTABLE;CMAKE_DISABLE_PRECOMPILE_HEADERS")
+  default_option(
+    SCCACHE_SUPPORT
+    "Enable sccache support"
+    "SCCACHE_EXECUTABLE;CMAKE_DISABLE_PRECOMPILE_HEADERS"
+  )
   message(STATUS "Support for sccache: ${SCCACHE_SUPPORT}")
   if(SCCACHE_SUPPORT)
     if(NOT CMAKE_DISABLE_PRECOMPILE_HEADERS)
@@ -1062,7 +1111,11 @@ else()
   else()
     message(STATUS "Could NOT find ccache (missing executable)")
   endif()
-  default_option(CCACHE_SUPPORT "Enable ccache support" "CCACHE_EXECUTABLE;NOT ANDROID")
+  default_option(
+    CCACHE_SUPPORT
+    "Enable ccache support"
+    "CCACHE_EXECUTABLE;NOT ANDROID"
+  )
 
   if(NOT DEFINED CMAKE_DISABLE_PRECOMPILE_HEADERS)
     set(CMAKE_DISABLE_PRECOMPILE_HEADERS ${CCACHE_SUPPORT})
@@ -1128,7 +1181,11 @@ if(NOT MSVC)
   if(MOLD_SYMLINK)
     set(MOLD_SYMLINK_FOUND TRUE)
   endif()
-  default_option(MOLD_SUPPORT "Use 'mold' for linking" "MOLD_FUSE_FOUND OR MOLD_SYMLINK_FOUND")
+  default_option(
+    MOLD_SUPPORT
+    "Use 'mold' for linking"
+    "MOLD_FUSE_FOUND OR MOLD_SYMLINK_FOUND"
+  )
   if(MOLD_SUPPORT AND NOT ANDROID)
     if(MOLD_FUSE_FOUND)
       message(STATUS "Selecting mold as linker")
@@ -1152,8 +1209,7 @@ if(NOT MSVC)
     )
     if(LLD_VERSION_STRING)
       string(
-        REGEX MATCH
-        "LLD ([0-9]+\\.[0-9]+\\.[0-9]+)"
+        REGEX MATCH "LLD ([0-9]+\\.[0-9]+\\.[0-9]+)"
         LLD_VERSION_MATCH
         "${LLD_VERSION_STRING}"
       )
@@ -1168,7 +1224,11 @@ if(NOT MSVC)
       endif()
     endif()
     # LLD 10.0.0 does not work because of https://bugs.llvm.org/show_bug.cgi?id=45769
-    default_option(LLD_SUPPORT "Use 'ld.lld' for linking" "LLD_VERSION VERSION_GREATER 10.0.0")
+    default_option(
+      LLD_SUPPORT
+      "Use 'ld.lld' for linking"
+      "LLD_VERSION VERSION_GREATER 10.0.0"
+    )
     if(LLD_SUPPORT)
       if(LLD_VERSION_STRING)
         if(LLD_VERSION VERSION_GREATER 10.0.0)
@@ -1675,7 +1735,6 @@ add_library(
   src/util/color/color.cpp
   src/util/color/colorpalette.cpp
   src/util/color/predefinedcolorpalettes.cpp
-  src/util/colorcomponents.cpp
   src/util/console.cpp
   src/util/db/dbconnection.cpp
   src/util/db/dbconnectionpool.cpp
@@ -1913,11 +1972,6 @@ set(
   src/util/color/colorpalette.h
   src/util/color/predefinedcolorpalettes.h
   src/util/color/rgbcolor.h
-  src/util/colorcomponents.h
-  src/util/compatibility/qatomic.h
-  src/util/compatibility/qbytearray.h
-  src/util/compatibility/qhash.h
-  src/util/compatibility/qmutex.h
   src/util/console.h
   src/util/counter.h
   src/util/datetime.h
@@ -2064,6 +2118,13 @@ else()
       src/widget/wglwidgetqglwidget.cpp
   )
 endif()
+
+# This can be uses to not optimize single files for better debugging
+# set_source_files_properties(
+#   src/...
+#   src/...
+#   PROPERTIES COMPILE_OPTIONS "-O0;-g;-fno-inline;-fno-omit-frame-pointer"
+# )
 
 set_source_files_properties(
   src/util/moc_included_test.cpp
@@ -2331,6 +2392,11 @@ elseif(UNIX)
   set(MIXXX_INSTALL_LICENSEDIR "${CMAKE_INSTALL_DOCDIR}")
 endif()
 
+target_compile_definitions(
+  mixxx-lib
+  PUBLIC MIXXX_INSTALL_LICENSEDIR="${MIXXX_INSTALL_LICENSEDIR}"
+)
+
 if(WIN32)
   target_compile_definitions(mixxx-lib PUBLIC __WINDOWS__)
 
@@ -2369,124 +2435,103 @@ elseif(UNIX)
 endif()
 
 # The mixxx executable
-if(QT6)
-  find_package(Qt6 COMPONENTS Core) # For Qt Core cmake functions
-  # This is the first package form the environment, if this fails give hints how to install the environment
-  if(NOT Qt6_FOUND)
-    fatal_error_missing_env()
-  endif()
+find_package(Qt6 COMPONENTS Core) # For Qt Core cmake functions
+# This is the first package form the environment, if this fails give hints how to install the environment
+if(NOT Qt6_FOUND)
+  fatal_error_missing_env()
+endif()
 
-  # We need Qt 6.4 for ComponentBehavior: Bound
-  cmake_dependent_option(
-    QML
-    "Build with QML"
-    ON
-    "Qt6_VERSION VERSION_GREATER_EQUAL 6.4"
-    OFF
-  )
-  if(QML)
-    add_compile_definitions(MIXXX_USE_QML)
-  else()
-    message(STATUS "Building without QML")
-  endif()
-
-  # qt_add_executable() is the recommended initial call for qt_finalize_target()
-  # below that takes care of the correct object order in the resulting binary
-  # According to https://doc.qt.io/qt-6/qt-finalize-target.html it is importand for
-  # builds with Qt < 3.21
-  if(ANDROID)
-    target_compile_definitions(
-      mixxx-lib
-      PUBLIC __STDC_CONSTANT_MACROS __STDC_LIMIT_MACROS __STDC_FORMAT_MACROS
-    )
-    set_property(TARGET mixxx-lib PROPERTY ANDROID_ABIS "arm64-v8a")
-    target_compile_definitions(
-      mixxx-lib
-      PUBLIC ANDROID_PACKAGE_NAME="org.mixxx"
-    )
-    qt_add_executable(mixxx src/main.cpp MANUAL_FINALIZATION)
-    set_property(
-      TARGET mixxx
-      PROPERTY
-        QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/packaging/android"
-    )
-    set_target_properties(mixxx PROPERTIES QT_ANDROID_ABIS "${ANDROID_ABI}")
-    set_target_properties(mixxx PROPERTIES QT_ANDROID_PACKAGE_NAME "org.mixxx")
-    set_target_properties(
-      mixxx
-      PROPERTIES QT_ANDROID_VERSION_NAME "${MIXXX_VERSION}"
-    )
-    set_target_properties(
-      mixxx
-      PROPERTIES
-        QT_ANDROID_APPLICATION_ARGUMENTS "--qml --log-level debug --developer"
-    )
-    qt_add_android_permission(mixxx
-    NAME android.permission.ACCESS_NETWORK_STATE
-    )
-    qt_add_android_permission(mixxx
-    NAME android.permission.INTERNET
-    )
-    qt_add_android_permission(mixxx
-    NAME android.permission.MODIFY_AUDIO_SETTINGS
-    )
-    qt_add_android_permission(mixxx
-    NAME android.permission.RECORD_AUDIO
-    )
-    qt_add_android_permission(mixxx
-    NAME android.permission.WRITE_EXTERNAL_STORAGE
-    )
-    qt_add_android_permission(mixxx
-    NAME android.permission.MANAGE_EXTERNAL_STORAGE
-    )
-    qt_add_android_permission(mixxx
-    NAME android.permission.WAKE_LOCK
-    )
-    qt_add_android_permission(mixxx
-    NAME android.permission.USB_PERMISSION
-    )
-    set(
-      CMAKE_LINKER
-      "${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/bin/ld"
-    )
-    set(
-      CMAKE_C_COMPILER
-      "${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/bin/clang"
-    )
-    set(
-      CMAKE_CXX_COMPILER
-      "${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/bin/clang++"
-    )
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 -fPIC")
-    set_target_properties(
-      mixxx
-      PROPERTIES
-        QT_ANDROID_EXTRA_LIBS
-          ${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/lib/clang/18/lib/linux/aarch64/libomp.so
-    )
-    add_custom_target(
-      copy-resource-android
-      COMMENT "Copy resources folder to Android build asset directory"
-      COMMAND
-        ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/packaging/android
-        ${CMAKE_CURRENT_BINARY_DIR}/android
-      COMMAND
-        ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/res
-        ${CMAKE_CURRENT_BINARY_DIR}/android-build/assets
-      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-    )
-    add_dependencies(mixxx copy-resource-android)
-    target_link_libraries(mixxx PUBLIC omp)
-  else()
-    qt_add_executable(mixxx WIN32 src/main.cpp MANUAL_FINALIZATION)
-  endif()
+# We need Qt 6.10 for the QML TreeView API: the TreeView.index(row, column) signature
+# changed after Qt 6.4 and the QT_QUICK_TABLEVIEW_COMPAT_VERSION workaround no longer works
+cmake_dependent_option(
+  QML
+  "Build with QML"
+  ON
+  "Qt6_VERSION VERSION_GREATER_EQUAL 6.10"
+  OFF
+)
+if(QML)
+  add_compile_definitions(MIXXX_USE_QML)
 else()
-  find_package(Qt5 COMPONENTS Core) # For Qt Core cmake functions
-  # This is the first package form the environment, if this fails give hints how to install the environment
-  if(NOT Qt5_FOUND)
-    fatal_error_missing_env()
-  endif()
-  add_executable(mixxx WIN32 src/main.cpp)
+  message(STATUS "Building without QML")
+endif()
+
+# qt_add_executable() is the recommended initial call for qt_finalize_target()
+# below that takes care of the correct object order in the resulting binary
+# According to https://doc.qt.io/qt-6/qt-finalize-target.html it is importand for
+# builds with Qt < 3.21
+if(ANDROID)
+  target_compile_definitions(
+    mixxx-lib
+    PUBLIC __STDC_CONSTANT_MACROS __STDC_LIMIT_MACROS __STDC_FORMAT_MACROS
+  )
+  set_property(TARGET mixxx-lib PROPERTY ANDROID_ABIS "arm64-v8a")
+  target_compile_definitions(mixxx-lib PUBLIC ANDROID_PACKAGE_NAME="org.mixxx")
+  qt_add_executable(mixxx src/main.cpp MANUAL_FINALIZATION)
+  set_property(
+    TARGET mixxx
+    PROPERTY
+      QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/packaging/android"
+  )
+  set_target_properties(mixxx PROPERTIES QT_ANDROID_ABIS "${ANDROID_ABI}")
+  set_target_properties(mixxx PROPERTIES QT_ANDROID_PACKAGE_NAME "org.mixxx")
+  set_target_properties(
+    mixxx
+    PROPERTIES QT_ANDROID_VERSION_NAME "${MIXXX_VERSION}"
+  )
+  set_target_properties(
+    mixxx
+    PROPERTIES
+      QT_ANDROID_APPLICATION_ARGUMENTS "--qml --log-level debug --developer"
+  )
+  qt_add_android_permission(mixxx NAME android.permission.ACCESS_NETWORK_STATE)
+  qt_add_android_permission(mixxx NAME android.permission.INTERNET)
+  qt_add_android_permission(mixxx NAME android.permission.MODIFY_AUDIO_SETTINGS)
+  qt_add_android_permission(mixxx NAME android.permission.RECORD_AUDIO)
+  qt_add_android_permission(
+    mixxx
+    NAME android.permission.WRITE_EXTERNAL_STORAGE
+  )
+  qt_add_android_permission(
+    mixxx
+    NAME android.permission.MANAGE_EXTERNAL_STORAGE
+  )
+  qt_add_android_permission(mixxx NAME android.permission.WAKE_LOCK)
+  qt_add_android_permission(mixxx NAME android.permission.USB_PERMISSION)
+  set(
+    CMAKE_LINKER
+    "${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/bin/ld"
+  )
+  set(
+    CMAKE_C_COMPILER
+    "${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/bin/clang"
+  )
+  set(
+    CMAKE_CXX_COMPILER
+    "${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/bin/clang++"
+  )
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 -fPIC")
+  set_target_properties(
+    mixxx
+    PROPERTIES
+      QT_ANDROID_EXTRA_LIBS
+        ${CMAKE_ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_SYSTEM_NAME}/lib/clang/18/lib/linux/aarch64/libomp.so
+  )
+  add_custom_target(
+    copy-resource-android
+    COMMENT "Copy resources folder to Android build asset directory"
+    COMMAND
+      ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/packaging/android
+      ${CMAKE_CURRENT_BINARY_DIR}/android
+    COMMAND
+      ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/res
+      ${CMAKE_CURRENT_BINARY_DIR}/android-build/assets
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+  )
+  add_dependencies(mixxx copy-resource-android)
+  target_link_libraries(mixxx PUBLIC omp)
+else()
+  qt_add_executable(mixxx WIN32 src/main.cpp MANUAL_FINALIZATION)
 endif()
 
 if(NOT QML)
@@ -2586,6 +2631,7 @@ if(WIN32)
     set(CMAKE_INSTALL_DEBUG_LIBRARIES true)
     set(CMAKE_INSTALL_DEBUG_LIBRARIES_ONLY true)
   endif()
+  set(CMAKE_INSTALL_OPENMP_LIBRARIES TRUE)
   include(InstallRequiredSystemLibraries)
 endif()
 
@@ -2647,10 +2693,59 @@ install(
 )
 
 # Licenses
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+
+set(
+  MIXXX_PACK_LICENSE_OUT_DIR
+  "${CMAKE_CURRENT_BINARY_DIR}/${MIXXX_INSTALL_LICENSEDIR}"
+)
+set(MIXXX_PACK_LICENSE_FILE "${MIXXX_PACK_LICENSE_OUT_DIR}/PACK_LICENSE")
+set(MIXXX_PACK_LICENSES_DIR "${MIXXX_PACK_LICENSE_OUT_DIR}/licenses")
+
+set(_mixxx_pack_license_vcpkg_args)
+if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
+  list(
+    APPEND _mixxx_pack_license_vcpkg_args
+    --vcpkg-installed-dir
+    "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}"
+  )
+endif()
+
+add_custom_command(
+  OUTPUT "${MIXXX_PACK_LICENSE_FILE}"
+  COMMAND
+    "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/generate_pack_license.py"
+    --output-dir "${MIXXX_PACK_LICENSE_OUT_DIR}"
+    ${_mixxx_pack_license_vcpkg_args}
+  DEPENDS
+    "${CMAKE_SOURCE_DIR}/tools/generate_pack_license.py"
+    "${CMAKE_SOURCE_DIR}/packaging/PACK_LICENSE"
+    "${CMAKE_SOURCE_DIR}/packaging/licenses/GPL-3.txt"
+    "${CMAKE_SOURCE_DIR}/packaging/debian/copyright"
+    "${CMAKE_SOURCE_DIR}/LICENSE"
+  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+  COMMENT "Generating PACK_LICENSE and licenses/"
+  VERBATIM
+)
+
+add_custom_target(mixxx_pack_license ALL DEPENDS "${MIXXX_PACK_LICENSE_FILE}")
+
+set_property(
+  DIRECTORY
+  APPEND
+  PROPERTY
+    ADDITIONAL_CLEAN_FILES
+      "${MIXXX_PACK_LICENSE_FILE}"
+      "${MIXXX_PACK_LICENSES_DIR}"
+)
+
 install(
-  FILES
-    "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
-    "${CMAKE_CURRENT_SOURCE_DIR}/COPYING"
+  FILES "${MIXXX_PACK_LICENSE_FILE}"
+  DESTINATION "${MIXXX_INSTALL_LICENSEDIR}"
+)
+
+install(
+  DIRECTORY "${MIXXX_PACK_LICENSES_DIR}"
   DESTINATION "${MIXXX_INSTALL_LICENSEDIR}"
 )
 
@@ -2661,20 +2756,66 @@ install(
     "${CMAKE_CURRENT_SOURCE_DIR}/res/Mixxx-Keyboard-Shortcuts.pdf"
   DESTINATION "${MIXXX_INSTALL_DOCDIR}"
 )
+# Ship the manual PDF.  Package builds enable DOWNLOAD_MANUAL to fetch the
+# manual for the release; local builds leave it off and ship none unless
+# res/Mixxx-Manual.pdf is present, which may be older.  Resolve the manual
+# before the install rule so a download is packaged, and keep it in the build
+# tree (renaming into the source tree fails across filesystems).
+option(DOWNLOAD_MANUAL "Download Manual PDF from Mixxx website" OFF)
+set(MIXXX_MANUAL_PDF "")
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/res/Mixxx-Manual.pdf")
-  install(
-    FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/Mixxx-Manual.pdf"
-    DESTINATION "${MIXXX_INSTALL_DOCDIR}"
-  )
+  set(MIXXX_MANUAL_PDF "${CMAKE_CURRENT_SOURCE_DIR}/res/Mixxx-Manual.pdf")
+elseif(DOWNLOAD_MANUAL)
+  set(MIXXX_MANUAL_PDF "${CMAKE_CURRENT_BINARY_DIR}/res/Mixxx-Manual.pdf")
+  if(NOT EXISTS "${MIXXX_MANUAL_PDF}")
+    set(
+      MANUAL_URL
+      "https://downloads.mixxx.org/manual/${CMAKE_PROJECT_VERSION_MAJOR}.${CMAKE_PROJECT_VERSION_MINOR}/mixxx-manual-${CMAKE_PROJECT_VERSION_MAJOR}.${CMAKE_PROJECT_VERSION_MINOR}-en.pdf"
+    )
+    message(STATUS "Downloading manual from ${MANUAL_URL}...")
+    file(
+      DOWNLOAD "${MANUAL_URL}"
+      "${MIXXX_MANUAL_PDF}.part"
+      SHOW_PROGRESS
+      STATUS MANUAL_PDF_DOWNLOAD
+      TLS_VERIFY ON
+    )
+    list(GET MANUAL_PDF_DOWNLOAD 0 MANUAL_PDF_DOWNLOAD_ERROR)
+    if(NOT MANUAL_PDF_DOWNLOAD_ERROR EQUAL 0)
+      list(GET MANUAL_PDF_DOWNLOAD 1 MANUAL_PDF_DOWNLOAD_MESSAGE)
+      message(
+        FATAL_ERROR
+        "Manual PDF download failed with: "
+        "${MANUAL_PDF_DOWNLOAD_MESSAGE} Code: ${MANUAL_PDF_DOWNLOAD_ERROR}. "
+        "Either download it yourself and move it to "
+        "'${CMAKE_CURRENT_SOURCE_DIR}/res/Mixxx-Manual.pdf' or "
+        "reconfigure with -DDOWNLOAD_MANUAL=OFF to build without included "
+        "manual."
+      )
+    endif()
+    file(RENAME "${MIXXX_MANUAL_PDF}.part" "${MIXXX_MANUAL_PDF}")
+  endif()
+endif()
+if(MIXXX_MANUAL_PDF)
+  install(FILES "${MIXXX_MANUAL_PDF}" DESTINATION "${MIXXX_INSTALL_DOCDIR}")
 endif()
 
 # Additional Linux-only files
 if(UNIX AND NOT APPLE)
-  # .desktop file for KDE/GNOME menu
-  install(
-    FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.mixxx.Mixxx.desktop"
-    DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
-  )
+  # .desktop file for KDE/GNOME menu.  The AppImage ships its own AppImage-
+  # adjusted desktop file (Exec=mixxx, Icon=mixxx-512), so skip this one there
+  # to avoid installing two desktop files with the same name.
+  if(NOT MIXXX_APPIMAGE)
+    install(
+      FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.mixxx.Mixxx.desktop"
+      DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
+    )
+  endif()
+
+  # AppImage-specific install rules (desktop file, shared libraries).
+  if(MIXXX_APPIMAGE)
+    include("${CMAKE_CURRENT_SOURCE_DIR}/packaging/appimage/appimage.cmake")
+  endif()
 
   # AppImage-specific install rules (desktop file, shared libraries).
   if(MIXXX_APPIMAGE)
@@ -2689,11 +2830,15 @@ if(UNIX AND NOT APPLE)
     PATTERN ic_mixxx.ico EXCLUDE
   )
 
-  # .metainfo.xml file for KDE/GNOME AppStream initiative
-  install(
-    FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.mixxx.Mixxx.metainfo.xml"
-    DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo"
-  )
+  # .metainfo.xml file for KDE/GNOME AppStream initiative.  The AppImage ships
+  # the same metadata as org.mixxx.Mixxx.appdata.xml (see appimage.cmake), so
+  # skip this copy there to avoid a duplicate install.
+  if(NOT MIXXX_APPIMAGE)
+    install(
+      FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.mixxx.Mixxx.metainfo.xml"
+      DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo"
+    )
+  endif()
 
   option(
     INSTALL_USER_UDEV_RULES
@@ -2703,8 +2848,12 @@ if(UNIX AND NOT APPLE)
   if(INSTALL_USER_UDEV_RULES)
     set(MIXXX_UDEVDIR "${MIXXX_INSTALL_DATADIR}/udev")
     if(
-      CMAKE_INSTALL_PREFIX STREQUAL "/usr"
-      OR CMAKE_INSTALL_PREFIX STREQUAL "/"
+      NOT MIXXX_APPIMAGE
+      AND
+        (
+          CMAKE_INSTALL_PREFIX STREQUAL "/usr"
+          OR CMAKE_INSTALL_PREFIX STREQUAL "/"
+        )
     )
       # /usr and / install prefixes at treated by cmake GNUInstallDirs as
       # synonym for "system location". In this case we can look up the correct udevdir
@@ -2763,28 +2912,8 @@ if(MSVC)
     FILES $<TARGET_PDB_FILE:mixxx>
     CONFIGURATIONS Debug RelWithDebInfo
     DESTINATION "${MIXXX_INSTALL_BINDIR}"
-    COMPONENT
-      PDB # No spaces allowed
+    COMPONENT PDB # No spaces allowed
   )
-endif()
-
-if(WIN32 AND NOT QT6)
-  # Qt 5 loads these ANGLE DLLs at runtime if the graphics driver is on the ignore list.
-  # It does not work with Debug, because the debug version is compiled without the a d suffix
-  find_package(unofficial-angle CONFIG REQUIRED)
-  install(
-    IMPORTED_RUNTIME_ARTIFACTS
-      unofficial::angle::libEGL
-      unofficial::angle::libGLESv2
-      CONFIGURATIONS
-      RelWithDebInfo
-      Release
-      DESTINATION
-      "${MIXXX_INSTALL_BINDIR}"
-      COMPONENT
-      applocal
-  )
-  set(APPLOCAL_COMPONENT_DEFINED true)
 endif()
 
 #
@@ -2891,8 +3020,20 @@ if(FFMPEG)
       __STDC_LIMIT_MACROS
       __STDC_FORMAT_MACROS
   )
-
-  target_link_libraries(mixxx-lib PRIVATE FFmpeg::FFmpeg)
+  # Static FFmpeg libraries have circular cross-references (e.g. libavformat
+  # references libavcodec); wrap the resolved library paths in a single
+  # LINK_GROUP:RESCAN so the GNU linker resolves them.  fdk-aac (for a
+  # static libavcodec built with --enable-libfdk-aac) is added by
+  # FindFFmpeg.cmake above; a static libavcodec built with --enable-libopus
+  # is resolved via the Opus targets linked below.
+  if(UNIX AND NOT APPLE AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
+    target_link_libraries(
+      mixxx-lib
+      PRIVATE "$<LINK_GROUP:RESCAN,${FFmpeg_LIBRARIES}>"
+    )
+  else()
+    target_link_libraries(mixxx-lib PRIVATE "${FFmpeg_LIBRARIES}")
+  endif()
   target_include_directories(mixxx-lib PUBLIC "${FFmpeg_INCLUDE_DIRS}")
 endif()
 
@@ -2925,9 +3066,11 @@ if(BUILD_TESTING)
   set(
     src-mixxx-test
     src/test/analyserwaveformtest.cpp
+    src/test/analyzerkey_test.cpp
     src/test/analyzersilence_test.cpp
     src/test/audiotaperpot_test.cpp
     src/test/autodjprocessor_test.cpp
+    src/test/basetrackcache_test.cpp
     src/test/beatgridtest.cpp
     src/test/beatmaptest.cpp
     src/test/beatstest.cpp
@@ -2943,6 +3086,8 @@ if(BUILD_TESTING)
     src/test/colorconfig_test.cpp
     src/test/colormapperjsproxy_test.cpp
     src/test/colorpalette_test.cpp
+    src/test/colorpaletteeditormodel_test.cpp
+    src/test/columncache_test.cpp
     src/test/configobject_test.cpp
     src/test/controller_mapping_validation_test.cpp
     src/test/controller_mapping_settings_test.cpp
@@ -2952,6 +3097,7 @@ if(BUILD_TESTING)
     src/test/controlobjectaliastest.cpp
     src/test/controlobjectscripttest.cpp
     src/test/controlpotmetertest.cpp
+    src/test/controlwidgetconnection_test.cpp
     src/test/coreservicestest.cpp
     src/test/coverartcache_test.cpp
     src/test/coverartutils_test.cpp
@@ -2989,7 +3135,6 @@ if(BUILD_TESTING)
     src/test/looping_control_test.cpp
     src/test/main.cpp
     src/test/mathutiltest.cpp
-    src/test/matrixapitest.cpp
     src/test/metadatatest.cpp
     #TODO: make this build again
     #src/test/metaknob_link_test.cpp
@@ -3000,6 +3145,7 @@ if(BUILD_TESTING)
     src/test/performancetimer_test.cpp
     src/test/playcountertest.cpp
     src/test/playermanagertest.cpp
+    src/test/playlistdaotest.cpp
     src/test/playlisttest.cpp
     src/test/portmidicontroller_test.cpp
     src/test/portmidienumeratortest.cpp
@@ -3011,7 +3157,6 @@ if(BUILD_TESTING)
     src/test/rgbcolor_test.cpp
     src/test/rotary_test.cpp
     src/test/samplebuffertest.cpp
-    src/test/savitzkygolaytest.cpp
     src/test/schemamanager_test.cpp
     src/test/searchqueryparsertest.cpp
     src/test/seratobeatgridtest.cpp
@@ -3064,7 +3209,7 @@ if(BUILD_TESTING)
     )
   endif()
 
-  if(QT6 AND QML)
+  if(QML)
     qt_add_executable(mixxx-test ${src-mixxx-test} MANUAL_FINALIZATION)
   else()
     add_executable(mixxx-test ${src-mixxx-test})
@@ -3108,7 +3253,7 @@ if(BUILD_TESTING)
   set_target_properties(mixxx-test PROPERTIES AUTOMOC ON)
   target_link_libraries(
     mixxx-test
-    PRIVATE mixxx-lib mixxx-gitinfostore mixxx-xwax GTest::gtest GTest::gmock
+    PRIVATE mixxx-lib mixxx-gitinfostore GTest::gtest GTest::gmock
   )
 
   if(BUILD_BENCH)
@@ -3173,42 +3318,6 @@ endif() # BUILD_TESTING
 # library. Doing this would require initialization using Q_INIT_RESOURCE()
 # calls that are not present at the moment. Further information can be found
 # at: https://doc.qt.io/qt5/resources.html#using-resources-in-a-library
-option(DOWNLOAD_MANUAL "Download Manual PDF from Mixxx website" OFF)
-if(
-  DOWNLOAD_MANUAL
-  AND NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/res/Mixxx-Manual.pdf"
-)
-  set(
-    MANUAL_URL
-    "https://downloads.mixxx.org/manual/${CMAKE_PROJECT_VERSION_MAJOR}.${CMAKE_PROJECT_VERSION_MINOR}/mixxx-manual-${CMAKE_PROJECT_VERSION_MAJOR}.${CMAKE_PROJECT_VERSION_MINOR}-en.pdf"
-  )
-  message(STATUS "Downloading manual from ${MANUAL_URL}...")
-  file(
-    DOWNLOAD "${MANUAL_URL}" "${CMAKE_CURRENT_BINARY_DIR}/res/Mixxx-Manual.pdf"
-    SHOW_PROGRESS
-    STATUS MANUAL_PDF_DOWNLOAD
-    TLS_VERIFY ON
-  )
-  list(GET MANUAL_PDF_DOWNLOAD 0 MANUAL_PDF_DOWNLOAD_ERROR)
-  if(NOT MANUAL_PDF_DOWNLOAD_ERROR EQUAL 0)
-    list(GET MANUAL_PDF_DOWNLOAD 1 MANUAL_PDF_DOWNLOAD_MESSGAE)
-    message(
-      FATAL_ERROR
-      "Manual PDF download failed with: "
-      "${MANUAL_PDF_DOWNLOAD_MESSGAE} Code: ${MANUAL_PDF_DOWNLOAD_ERROR}. "
-      "Either download it yourself and move it to "
-      "'${CMAKE_CURRENT_SOURCE_DIR}/res/Mixxx-Manual.pdf' or "
-      "reconfigure with -DDOWNLOAD_MANUAL=OFF to build without included "
-      "manual."
-    )
-  endif()
-  file(
-    RENAME
-    "${CMAKE_CURRENT_BINARY_DIR}/res/Mixxx-Manual.pdf"
-    "${CMAKE_CURRENT_SOURCE_DIR}/res/Mixxx-Manual.pdf"
-  )
-endif()
-
 target_sources(mixxx PRIVATE res/mixxx.qrc)
 set_target_properties(mixxx PROPERTIES AUTORCC ON)
 if(BUILD_TESTING)
@@ -3404,8 +3513,7 @@ if(ENGINEPRIME)
     # CMake does not pass lists of paths properly to external projects.
     # This is worked around by changing the list separator.
     string(
-      REPLACE
-      ";"
+      REPLACE ";"
       "|"
       PIPE_DELIMITED_CMAKE_PREFIX_PATH
       "${CMAKE_PREFIX_PATH}"
@@ -3419,8 +3527,7 @@ if(ENGINEPRIME)
     set(DJINTEROP_EXTRA_CMAKE_ARGS "")
     if(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
       list(
-        APPEND
-        DJINTEROP_EXTRA_CMAKE_ARGS
+        APPEND DJINTEROP_EXTRA_CMAKE_ARGS
         -DCMAKE_CXX_FLAGS=-Wno-error=deprecated-literal-operator
       )
     endif()
@@ -3584,8 +3691,7 @@ if(KEYFINDER)
     # CMake does not pass lists of paths properly to external projects.
     # This is worked around by changing the list separator.
     string(
-      REPLACE
-      ";"
+      REPLACE ";"
       "|"
       PIPE_DELIMITED_CMAKE_PREFIX_PATH
       "${CMAKE_PREFIX_PATH}"
@@ -3836,7 +3942,11 @@ if(PIPEWIRE)
 endif()
 
 # PortMidi
-default_option(PORTMIDI "Enable the PortMidi backend for MIDI controllers" "NOT ANDROID")
+default_option(
+  PORTMIDI
+  "Enable the PortMidi backend for MIDI controllers"
+  "NOT ANDROID"
+)
 if(PORTMIDI)
   target_compile_definitions(mixxx-lib PUBLIC __PORTMIDI__)
   find_package(PortMidi REQUIRED)
@@ -3879,28 +3989,29 @@ set(
   Xml
 )
 set(QT_EXTRA_COMPONENTS "")
-if(QT6)
-  find_package(QT 6.2 NAMES Qt6 COMPONENTS Core REQUIRED)
-  list(APPEND QT_EXTRA_COMPONENTS "ShaderTools")
-  list(APPEND QT_EXTRA_COMPONENTS "SvgWidgets")
-  list(APPEND QT_EXTRA_COMPONENTS "Core5Compat")
-  if(QT_VERSION VERSION_GREATER_EQUAL 6.10)
-    # from Qt 6.10 GuiPrivate required for QShader/rendergraph (rhi/qshader.h)
-    list(APPEND QT_EXTRA_COMPONENTS "GuiPrivate")
-    set(QT_NO_PRIVATE_MODULE_WARNING ON)
-  endif()
-else()
-  find_package(QT 5.12 NAMES Qt5 COMPONENTS Core REQUIRED)
+find_package(QT 6.2 NAMES Qt6 COMPONENTS Core REQUIRED)
+list(APPEND QT_EXTRA_COMPONENTS "ShaderTools")
+list(APPEND QT_EXTRA_COMPONENTS "SvgWidgets")
+list(APPEND QT_EXTRA_COMPONENTS "Core5Compat")
+if(QT_VERSION VERSION_GREATER_EQUAL 6.10)
+  # from Qt 6.10 GuiPrivate required for QShader/rendergraph (rhi/qshader.h)
+  list(APPEND QT_EXTRA_COMPONENTS "GuiPrivate")
+  set(QT_NO_PRIVATE_MODULE_WARNING ON)
 endif()
 if(QML)
   list(APPEND QT_EXTRA_COMPONENTS "LabsQmlModels")
   list(APPEND QT_EXTRA_COMPONENTS "Multimedia")
+  list(APPEND QT_EXTRA_COMPONENTS "QmlCore")
   list(APPEND QT_EXTRA_COMPONENTS "Quick")
   list(APPEND QT_EXTRA_COMPONENTS "QuickControls2")
   list(APPEND QT_EXTRA_COMPONENTS "QuickControls2Impl")
   list(APPEND QT_EXTRA_COMPONENTS "QuickDialogs2")
   list(APPEND QT_EXTRA_COMPONENTS "QuickLayouts")
   list(APPEND QT_EXTRA_COMPONENTS "QuickShapesPrivate")
+  if(QT_VERSION VERSION_GREATER_EQUAL 6.11)
+    # From Qt 6.11 QuickShapesPrivate is an interface to the public QuickShapes
+    list(APPEND QT_EXTRA_COMPONENTS "QuickShapes")
+  endif()
   list(APPEND QT_EXTRA_COMPONENTS "QuickTemplates2")
   list(APPEND QT_EXTRA_COMPONENTS "QuickWidgets")
   list(APPEND QT_EXTRA_COMPONENTS "ShaderTools")
@@ -3932,6 +4043,15 @@ endif()
 
 if(QT_KNOWN_POLICY_QTP0002 AND ANDROID)
   qt6_policy(SET QTP0002 NEW)
+endif()
+
+# The QuickShapes module carries the static QML plugin registration used
+# by qt_finalize_target(), while QuickShapesPrivate only provides the
+# C++ API.  Link the module where it exists (the vcpkg buildenvs) so the
+# plugin import does not depend on the Qt flavor; system Qts without the
+# module keep linking QuickShapesPrivate alone.
+if(TARGET Qt${QT_VERSION_MAJOR}::QuickShapes)
+  target_link_libraries(mixxx-lib PUBLIC Qt${QT_VERSION_MAJOR}::QuickShapes)
 endif()
 
 if(QML)
@@ -3979,6 +4099,12 @@ if(QML)
       )
     endforeach()
   endif()
+  if(TARGET Qt${QT_VERSION_MAJOR}::QuickShapes)
+    target_link_libraries(
+      mixxx-qml-lib
+      PUBLIC Qt${QT_VERSION_MAJOR}::QuickShapes
+    )
+  endif()
   set_target_properties(mixxx-qml-lib PROPERTIES AUTOMOC ON)
   set_source_files_properties(
     res/qml/Mixxx/MathUtils.mjs
@@ -3994,7 +4120,8 @@ if(QML)
     res/qml/Mixxx/PlayerDropArea.qml
     PROPERTIES QT_RESOURCE_ALIAS PlayerDropArea.qml
   )
-  qt_add_qml_module(mixxx-qml-lib
+  qt_add_qml_module(
+    mixxx-qml-lib
     URI Mixxx
     VERSION 1.0
     RESOURCE_PREFIX /mixxx.org/imports
@@ -4029,7 +4156,8 @@ if(QML)
 
   qt_add_library(mixxx-qml-mixxxcontrols STATIC)
   set_target_properties(mixxx-qml-mixxxcontrols PROPERTIES AUTOMOC ON)
-  qt_add_qml_module(mixxx-qml-mixxxcontrols
+  qt_add_qml_module(
+    mixxx-qml-mixxxcontrols
     URI Mixxx.Controls
     VERSION 1.0
     RESOURCE_PREFIX /mixxx.org/imports
@@ -4124,6 +4252,10 @@ if(QML)
 
   # qt_finalize_target takes care that the resources :/mixxx.org/imports/Mixxx/
   # and :/mixxx.org/imports/Mixxx/Controls are placed into beginning of the binary
+  # Set QT_QML_MODULE_NO_IMPORT_SCAN to avoid warnings about missing QML plugin
+  # targets. The plugins are loaded dynamically at runtime from the system Qt
+  # installation on Linux.
+  set_target_properties(mixxx PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
   qt_finalize_target(mixxx)
 
   install(
@@ -4246,7 +4378,7 @@ if(Qt_IS_STATIC)
     endif()
   endif()
 else()
-  if(QT6 AND (WIN32 OR APPLE))
+  if(WIN32 OR APPLE)
     # Qt6 does not automatically install plugins like in Qt 5
 
     find_package(libjpeg-turbo CONFIG REQUIRED)
@@ -4283,6 +4415,16 @@ else()
         applocal
     )
 
+    # svg icons (stylesheet image:) at device size, else rasterized and scaled
+    install(
+      IMPORTED_RUNTIME_ARTIFACTS
+        Qt${QT_VERSION_MAJOR}::QSvgIconPlugin
+        DESTINATION
+        "${MIXXX_INSTALL_DATADIR}/iconengines"
+        COMPONENT
+        applocal
+    )
+
     install(
       IMPORTED_RUNTIME_ARTIFACTS
         Qt${QT_VERSION_MAJOR}::QSQLiteDriverPlugin
@@ -4307,6 +4449,15 @@ else()
       install(
         IMPORTED_RUNTIME_ARTIFACTS
           Qt${QT_VERSION_MAJOR}::LabsQmlModels
+          DESTINATION
+          "${MIXXX_INSTALL_DATADIR}"
+          COMPONENT
+          applocal
+      )
+
+      install(
+        IMPORTED_RUNTIME_ARTIFACTS
+          Qt${QT_VERSION_MAJOR}::QmlCore
           DESTINATION
           "${MIXXX_INSTALL_DATADIR}"
           COMPONENT
@@ -4366,14 +4517,25 @@ else()
           applocal
       )
 
-      install(
-        IMPORTED_RUNTIME_ARTIFACTS
-          Qt${QT_VERSION_MAJOR}::QuickShapesPrivate
-          DESTINATION
-          "${MIXXX_INSTALL_DATADIR}"
-          COMPONENT
-          applocal
-      )
+      if(QT_VERSION VERSION_LESS 6.11)
+        install(
+          IMPORTED_RUNTIME_ARTIFACTS
+            Qt${QT_VERSION_MAJOR}::QuickShapesPrivate
+            DESTINATION
+            "${MIXXX_INSTALL_DATADIR}"
+            COMPONENT
+            applocal
+        )
+      else()
+        install(
+          IMPORTED_RUNTIME_ARTIFACTS
+            Qt${QT_VERSION_MAJOR}::QuickShapes
+            DESTINATION
+            "${MIXXX_INSTALL_DATADIR}"
+            COMPONENT
+            applocal
+        )
+      endif()
 
       if(QT_VERSION VERSION_LESS 6.4)
         # From Qt 6.4 integrated in QuickControls2
@@ -4610,43 +4772,32 @@ else()
 endif()
 
 if(APPLE)
-  if(Qt_IS_STATIC OR QT6)
+  target_link_libraries(
+    mixxx-lib
+    PRIVATE
+      "-weak_framework Accelerate"
+      "-weak_framework AudioToolbox"
+      "-weak_framework AVFoundation"
+      "-weak_framework CoreAudio"
+      "-weak_framework CoreFoundation"
+      "-weak_framework CoreImage"
+      "-weak_framework CoreMedia"
+      "-weak_framework CoreMidi"
+      "-weak_framework CoreServices"
+      "-weak_framework CoreVideo"
+      "-weak_framework IOSurface"
+      "-weak_framework VideoToolbox"
+  )
+  if(IOS)
+    target_link_libraries(mixxx-lib PRIVATE "-weak_framework UIKit")
+  else()
     target_link_libraries(
       mixxx-lib
-      PRIVATE
-        "-weak_framework Accelerate"
-        "-weak_framework AudioToolbox"
-        "-weak_framework AVFoundation"
-        "-weak_framework CoreAudio"
-        "-weak_framework CoreFoundation"
-        "-weak_framework CoreImage"
-        "-weak_framework CoreMedia"
-        "-weak_framework CoreMidi"
-        "-weak_framework CoreServices"
-        "-weak_framework CoreVideo"
-        "-weak_framework IOSurface"
-        "-weak_framework VideoToolbox"
+      PRIVATE "-weak_framework AppKit" "-weak_framework AudioUnit"
     )
-    if(IOS)
-      target_link_libraries(mixxx-lib PRIVATE "-weak_framework UIKit")
-    else()
-      target_link_libraries(
-        mixxx-lib
-        PRIVATE "-weak_framework AppKit" "-weak_framework AudioUnit"
-      )
-    endif()
-  else()
-    # Used for battery measurements and controlling the screensaver on macOS.
-    target_link_libraries(mixxx-lib PRIVATE "-weak_framework IOKit")
   endif()
 elseif(UNIX AND NOT APPLE AND NOT EMSCRIPTEN AND NOT ANDROID)
-  if(QT6)
-    find_package(X11)
-  else()
-    find_package(X11 REQUIRED)
-    find_package(Qt5 COMPONENTS X11Extras REQUIRED)
-    target_link_libraries(mixxx-lib PUBLIC Qt5::X11Extras)
-  endif()
+  find_package(X11)
   if(${X11_FOUND})
     target_include_directories(mixxx-lib SYSTEM PUBLIC "${X11_INCLUDE_DIR}")
     target_link_libraries(mixxx-lib PRIVATE "${X11_LIBRARIES}")
@@ -4684,10 +4835,10 @@ elseif(WIN32)
         # QtNetwork openssl-linked
         crypt32
         dwmapi # qtwindows
-        iphlpapi # qt5network
-        mpr # qt5core
-        netapi32 # qt5core
-        userenv # qt5core
+        iphlpapi # qtnetwork
+        mpr # qtcore
+        netapi32 # qtcore
+        userenv # qtcore
         uxtheme # ?
         version # ?
         wtsapi32 # ?
@@ -4739,25 +4890,13 @@ endif()
 if(APPLE OR WIN32)
   # qt_de.qm is just one arbitrary file in the directory that needs to be located;
   # there is no particular reason to look for this file versus any other one in the directory.
-  if(QT6)
-    find_file(
-      QT_TRANSLATION_FILE
-      qt_de.qm
-      PATHS "${Qt6_DIR}/../../translations/Qt6"
-      REQUIRED
-      NO_DEFAULT_PATH
-    )
-  else()
-    find_file(
-      QT_TRANSLATION_FILE
-      qt_de.qm
-      PATHS
-        "${Qt5_DIR}/../../../translations"
-        "${Qt5_DIR}/../../qt5/translations"
-      REQUIRED
-      NO_DEFAULT_PATH
-    )
-  endif()
+  find_file(
+    QT_TRANSLATION_FILE
+    qt_de.qm
+    PATHS "${Qt6_DIR}/../../translations/Qt6"
+    REQUIRED
+    NO_DEFAULT_PATH
+  )
   get_filename_component(QT_TRANSLATIONS ${QT_TRANSLATION_FILE} DIRECTORY)
   install(
     DIRECTORY "${QT_TRANSLATIONS}/"
@@ -4766,7 +4905,7 @@ if(APPLE OR WIN32)
     # contain just shortcuts to load the qtbase, qtmultimedia etc files.
     FILES_MATCHING
     REGEX
-    "qt_.+\.qm|qtbase_.*\.qm|qtmultimedia_.*\.qm|qtscript_.*\.qm|qtxmlpatterns_.*\.qm"
+      "qt_.+\.qm|qtbase_.*\.qm|qtmultimedia_.*\.qm|qtscript_.*\.qm|qtxmlpatterns_.*\.qm"
   )
 endif()
 
@@ -4897,6 +5036,25 @@ endif()
 # SoundTouch
 find_package(SoundTouch 2.1.2 REQUIRED)
 target_link_libraries(mixxx-lib PRIVATE SoundTouch::SoundTouch)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND DEFINED MIXXX_VCPKG_ROOT)
+  # The Linux buildenv links SoundTouch built on the glibc-2.28 floor with
+  # -ffast-math, whose __exp_finite/__exp2_finite symbols glibc >= 2.31 hides.
+  # Provide them in the executables that pull SoundTouch in, as object files so
+  # they are always in the link regardless of static archive order (mixxx-lib.a
+  # is scanned before libSoundTouch.a, so an archive member would be missed).
+  # Skip the precompiled header, a C++ header that would break the C source's
+  # build rule.  Gate on the buildenv so this can be removed once the buildenv
+  # is retired.
+  set_source_files_properties(
+    src/util/compatibility/glibc_compat.c
+    PROPERTIES SKIP_PRECOMPILE_HEADERS ON
+  )
+  target_sources(mixxx PRIVATE src/util/compatibility/glibc_compat.c)
+  if(TARGET mixxx-test)
+    target_sources(mixxx-test PRIVATE src/util/compatibility/glibc_compat.c)
+  endif()
+endif()
 
 # TagLib
 find_package(TagLib 1.11 REQUIRED)
@@ -5038,7 +5196,11 @@ find_package(MP4)
 find_package(MP4v2)
 # It is enabled by default on Linux only, because other targets have other
 # solutions. It requires MP4 or MP4v2.
-default_option(FAAD "FAAD AAC audio file decoder support" "UNIX;NOT APPLE;MP4_FOUND OR MP4v2_FOUND")
+default_option(
+  FAAD
+  "FAAD AAC audio file decoder support"
+  "UNIX;NOT APPLE;MP4_FOUND OR MP4v2_FOUND"
+)
 if(FAAD)
   if(NOT MP4_FOUND AND NOT MP4v2_FOUND)
     message(
@@ -5247,7 +5409,18 @@ if(OPUS)
   target_compile_definitions(mixxx-lib PUBLIC __OPUS__)
   target_link_libraries(mixxx-lib PRIVATE OpusFile::OpusFile Opus::Opus)
   if(BUILD_TESTING)
-    target_link_libraries(mixxx-test PRIVATE OpusFile::OpusFile Opus::Opus)
+    # The static buildenv links libsndfile (whose ogg_opus encoder pulls in
+    # libopus), libopusfile and libopus; wrap them in a rescan group so the
+    # single-pass link resolves the order dependency.
+    if(UNIX AND NOT APPLE AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
+      target_link_libraries(
+        mixxx-test
+        PRIVATE
+          "$<LINK_GROUP:RESCAN,SndFile::sndfile;OpusFile::OpusFile;Opus::Opus>"
+      )
+    else()
+      target_link_libraries(mixxx-test PRIVATE OpusFile::OpusFile Opus::Opus)
+    endif()
   endif()
 endif()
 
@@ -5356,18 +5529,14 @@ find_package(LibUSB)
 option(HID "USB HID controller support" ON)
 if(HID)
   # hidapi 0.14.0 is the first release, that contains bus type information
-  find_package(hidapi 0.14.0)
-  if(NOT hidapi_FOUND)
-    message(FATAL_ERROR "hidapi >= 0.14.0 not found!")
+  find_package(hidapi 0.14.0 REQUIRED)
+  # hidapi has two backends on Linux, one using the kernel's hidraw API and one using libusb.
+  # libusb obviously does not support Bluetooth HID devices, so use the hidraw backend. The
+  # libusb backend is the default, so hidraw needs to be selected explicitly at link time.
+  if(CMAKE_SYSTEM_NAME STREQUAL Linux)
+    target_link_libraries(mixxx-lib PRIVATE hidapi::hidraw)
   else()
-    # hidapi has two backends on Linux, one using the kernel's hidraw API and one using libusb.
-    # libusb obviously does not support Bluetooth HID devices, so use the hidraw backend. The
-    # libusb backend is the default, so hidraw needs to be selected explicitly at link time.
-    if(CMAKE_SYSTEM_NAME STREQUAL Linux)
-      target_link_libraries(mixxx-lib PRIVATE hidapi::hidraw)
-    else()
-      target_link_libraries(mixxx-lib PRIVATE hidapi::hidapi)
-    endif()
+    target_link_libraries(mixxx-lib PRIVATE hidapi::hidapi)
   endif()
   target_sources(
     mixxx-lib
@@ -5471,6 +5640,15 @@ if(VINYLCONTROL)
       lib/xwax/fmatrix.c
   )
   target_include_directories(mixxx-xwax SYSTEM PUBLIC lib/xwax)
+  if(BUILD_TESTING)
+    target_sources(
+      mixxx-test
+      PRIVATE
+        src/test/matrixapitest.cpp
+        src/test/vinylcontrolxwaxsavitzkygolaytest.cpp
+    )
+    target_link_libraries(mixxx-test PRIVATE mixxx-xwax)
+  endif()
   target_link_libraries(mixxx-lib PRIVATE mixxx-xwax)
 endif()
 
@@ -5522,7 +5700,7 @@ if(BUILD_TESTING AND NOT CMAKE_DISABLE_PRECOMPILE_HEADERS)
   target_precompile_headers(mixxx-test REUSE_FROM mixxx-lib)
 endif()
 
-if(BUILD_TESTING AND QT6 AND QML)
+if(BUILD_TESTING AND QML)
   qt_finalize_target(mixxx-test)
 endif()
 
@@ -5555,7 +5733,10 @@ set(CPACK_PACKAGE_INSTALL_DIRECTORY "Mixxx")
 set(CPACK_PACKAGE_EXECUTABLES "mixxx;Mixxx")
 set(CPACK_PACKAGE_ICON "${CMAKE_SOURCE_DIR}/res/images/mixxx_install_logo.bmp")
 set(CPACK_PACKAGE_HOMEPAGE_URL "https://www.mixxx.org/")
-set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+set(
+  CPACK_RESOURCE_FILE_LICENSE
+  "${CMAKE_CURRENT_SOURCE_DIR}/packaging/licenses/GPL-3.txt"
+)
 set(CPACK_RESOURCE_FILE_README "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
 set(CPACK_STRIP_FILES ON)
 set(CPACK_CREATE_DESKTOP_LINKS "mixxx")
@@ -5581,52 +5762,37 @@ set(CPACK_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 
 set(CPACK_DEBIAN_PACKAGE_SECTION "sound")
 set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
-if(QT6)
-  set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qt6-translations-l10n")
-else()
-  set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qttranslations5-l10n")
-endif()
+set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qt6-translations-l10n")
 set(CPACK_DEBIAN_PACKAGE_SUGGESTS "pdf-viewer, pulseaudio-utils")
 set(CPACK_DEBIAN_PACKAGE_REPLACES "mixxx-data")
 
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "")
 list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "fonts-open-sans")
 list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "fonts-ubuntu")
-if(QT6)
-  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "libqt6sql6-sqlite")
-  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-qpa-plugins")
-  if(QT_VERSION VERSION_GREATER_EQUAL 6.8)
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-svg-plugins")
-  endif()
-  if(QML)
-    list(
-      APPEND
-      CPACK_DEBIAN_PACKAGE_DEPENDS
-      "qml6-module-qt-labs-folderlistmodel"
-    )
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qt-labs-qmlmodels")
-    list(
-      APPEND
-      CPACK_DEBIAN_PACKAGE_DEPENDS
-      "qml6-module-qt5compat-graphicaleffects"
-    )
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtmultimedia")
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtqml-workerscript")
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtquick-controls")
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtquick-dialogs")
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtquick-layouts")
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtquick-shapes")
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtquick-templates")
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtquick-window")
-  endif()
-else()
-  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "libqt5sql5-sqlite")
-  if(QML)
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml-module-qtquick-controls")
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml-module-qtquick-controls2")
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml-module-qt-labs-qmlmodels")
-    list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml-module-qtquick-shapes")
-  endif()
+list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "libqt6sql6-sqlite")
+list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-qpa-plugins")
+if(QT_VERSION VERSION_GREATER_EQUAL 6.8)
+  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-svg-plugins")
+endif()
+if(QML)
+  list(
+    APPEND CPACK_DEBIAN_PACKAGE_DEPENDS
+    "qml6-module-qt-labs-folderlistmodel"
+  )
+  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qt-labs-qmlmodels")
+  list(
+    APPEND CPACK_DEBIAN_PACKAGE_DEPENDS
+    "qml6-module-qt5compat-graphicaleffects"
+  )
+  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtcore")
+  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtmultimedia")
+  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtqml-workerscript")
+  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtquick-controls")
+  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtquick-dialogs")
+  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtquick-layouts")
+  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtquick-shapes")
+  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtquick-templates")
+  list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtquick-window")
 endif()
 list(JOIN CPACK_DEBIAN_PACKAGE_DEPENDS ", " CPACK_DEBIAN_PACKAGE_DEPENDS)
 
@@ -5639,21 +5805,18 @@ set(
   "${CPACK_DEBIAN_PACKAGE_DESCRIPTION}"
 )
 string(
-  PREPEND
-  CPACK_DEBIAN_PACKAGE_DESCRIPTION_MERGED
+  PREPEND CPACK_DEBIAN_PACKAGE_DESCRIPTION_MERGED
   "${CPACK_PACKAGE_DESCRIPTION_SUMMARY}"
   "\n"
 )
 string(
-  REPLACE
-  "\n\n"
+  REPLACE "\n\n"
   "\n.\n"
   CPACK_DEBIAN_PACKAGE_DESCRIPTION_MERGED
   "${CPACK_DEBIAN_PACKAGE_DESCRIPTION_MERGED}"
 )
 string(
-  REPLACE
-  "\n"
+  REPLACE "\n"
   "\n "
   CPACK_DEBIAN_PACKAGE_DESCRIPTION_MERGED
   "${CPACK_DEBIAN_PACKAGE_DESCRIPTION_MERGED}"
@@ -5679,10 +5842,6 @@ set(
 # Use WiX toolset version >= 4.0 for building Windows installers.
 set(CPACK_WIX_VERSION 4)
 set(CPACK_WIX_UPGRADE_GUID "921DC99C-4DCF-478D-B950-50685CB9E6BE")
-set(
-  CPACK_WIX_LICENSE_RTF
-  "${CMAKE_CURRENT_BINARY_DIR}/packaging/wix/LICENSE.rtf"
-)
 set(CPACK_WIX_PRODUCT_ICON "${CMAKE_SOURCE_DIR}/res/images/icons/ic_mixxx.ico")
 set(CPACK_WIX_PROPERTY_ARPHELPLINK "${CPACK_PACKAGE_HOMEPAGE_URL}")
 set(
@@ -5697,9 +5856,6 @@ set(
 set(CPACK_PROJECT_CONFIG_FILE "${CMAKE_SOURCE_DIR}/packaging/CPackConfig.cmake")
 
 if(WIN32)
-  # override not working default NSIS
-  set(CPACK_GENERATOR WIX)
-
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64")
     if(${CMAKE_VERSION} VERSION_LESS "3.24")
       message(FATAL_ERROR "WIX: Need CMake version >= 3.24 for ARM64")
@@ -5726,16 +5882,13 @@ if(WIN32)
   set(CPACK_WIX_INSTALL_SCOPE "perMachine")
   file(
     GENERATE OUTPUT
-    "${CMAKE_CURRENT_BINARY_DIR}/packaging/wix/MixxxUpgradePatch.xml"
+      "${CMAKE_CURRENT_BINARY_DIR}/packaging/wix/MixxxUpgradePatch.xml"
     INPUT "${CMAKE_CURRENT_SOURCE_DIR}/packaging/wix/MixxxUpgradePatch.xml.in"
   )
   set(
     CPACK_WIX_PATCH_FILE
     "${CMAKE_CURRENT_BINARY_DIR}/packaging/wix/MixxxUpgradePatch.xml"
   )
-
-  # uses CMAKE_PROJECT_VERSION
-  configure_file(packaging/wix/LICENSE.rtf.in packaging/wix/LICENSE.rtf @ONLY)
 endif()
 
 include(CPack)

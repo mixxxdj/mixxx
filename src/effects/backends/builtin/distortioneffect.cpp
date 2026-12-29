@@ -56,8 +56,7 @@ EffectManifestPointer DistortionEffect::getManifest() {
 
 DistortionGroupState::DistortionGroupState(
         const mixxx::EngineParameters& engineParameters)
-        : EffectState(engineParameters),
-          m_driveGain(1),
+        : m_driveGain(1),
           m_crossfadeParameter(0),
           m_samplerate(engineParameters.sampleRate()),
           m_previousMakeUpGain(1),
@@ -94,11 +93,8 @@ void DistortionEffect::processChannel(
         const CSAMPLE* pInput,
         CSAMPLE* pOutput,
         const mixxx::EngineParameters& engineParameters,
-        const EffectEnableState enableState,
-        const GroupFeatureState& groupFeatures) {
-    Q_UNUSED(groupFeatures);
-    Q_UNUSED(enableState);
-
+        const EffectEnableState,
+        const GroupFeatureState&) {
     // TODO: anti-aliasing
 
     SINT numSamples = engineParameters.samplesPerBuffer();

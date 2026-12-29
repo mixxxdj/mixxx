@@ -80,6 +80,9 @@ class allshader::WaveformRenderMark : public ::WaveformRenderMarkBase,
     float getMaxHeightForText(float proportion) const;
     void updateRangeNode(rendergraph::GeometryNode* pNode,
             const QRectF& rect,
+            int numBoxes,
+            float boxBreadth,
+            float yOffset,
             QColor color);
 
     int m_beatsUntilMark;
@@ -95,7 +98,7 @@ class allshader::WaveformRenderMark : public ::WaveformRenderMarkBase,
 
     rendergraph::GeometryNode* m_pPlayPosNode;
     float m_playPosHeight;
-    float m_playPosDevicePixelRatio;
+    qreal m_playPosDevicePixelRatio;
 
     DigitsRenderNode* m_pDigitsRenderNode{};
 

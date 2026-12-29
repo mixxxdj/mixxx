@@ -61,6 +61,8 @@ constexpr WTrackMenu::Features WTrackMenu::kDeckTrackMenuFeatures;
 namespace {
 const QString kAppGroup = QStringLiteral("[App]");
 
+constexpr char kCrateIdProp[] = "crateId";
+
 const QString samplerTrString(int i) {
     return QObject::tr("Sampler %1").arg(i);
 }
@@ -293,16 +295,6 @@ void WTrackMenu::createMenus() {
                     m_bFindOnWebMenuLoaded = true;
                 });
     }
-
-    if (featureIsEnabled(Feature::RemoveFromDisk)) {
-        // Qt added QFile::MoveToTrash() in 5.15. If that's not available we
-        // permanently delete files, put the action into a submenu for safety
-        // reasons and display different messages in the delete dialogs.
-#if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-        m_pRemoveFromDiskMenu = make_parented<QMenu>(this);
-        m_pRemoveFromDiskMenu->setTitle(tr("Delete Track Files"));
-#endif
-    }
 }
 
 void WTrackMenu::createActions() {
@@ -356,12 +348,7 @@ void WTrackMenu::createActions() {
     }
 
     if (featureIsEnabled(Feature::RemoveFromDisk)) {
-#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
         m_pRemoveFromDiskAct = make_parented<QAction>(tr("Move Track File(s) to Trash"), this);
-#else
-        m_pRemoveFromDiskAct = make_parented<QAction>(
-                tr("Delete Files from Disk"), m_pRemoveFromDiskMenu);
-#endif
         connect(m_pRemoveFromDiskAct,
                 &QAction::triggered,
                 this,
@@ -791,12 +778,7 @@ void WTrackMenu::setupActions() {
     }
 
     if (featureIsEnabled(Feature::RemoveFromDisk)) {
-#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
         addAction(m_pRemoveFromDiskAct);
-#else
-        m_pRemoveFromDiskMenu->addAction(m_pRemoveFromDiskAct);
-        addMenu(m_pRemoveFromDiskMenu);
-#endif
     }
 
     if (featureIsEnabled(Feature::FileBrowser)) {
@@ -959,9 +941,9 @@ CoverInfo WTrackMenu::getCoverInfoOfLastTrack() const {
 
 void WTrackMenu::generateTrackLoadMenu(const QString& group,
         const QString& label,
-        TrackPointer pTrack,
+        [[maybe_unused]] TrackPointer pTrack,
         QMenu* pParentMenu,
-        bool primaryDeck,
+        [[maybe_unused]] bool primaryDeck,
         bool enabled) {
 #ifdef __STEM__
     if (pTrack && !pTrack->hasStreamInfoFromSource()) {
@@ -985,9 +967,6 @@ void WTrackMenu::generateTrackLoadMenu(const QString& group,
                 });
         pParentMenu->addMenu(pStemMenu);
     } else
-#else
-    Q_UNUSED(pTrack)
-    Q_UNUSED(primaryDeck)
 #endif
     {
         QAction* pAction = new QAction(label, this);
@@ -1678,7 +1657,7 @@ void WTrackMenu::slotPopulateCrateMenu() {
         auto pCheckBox = make_parented<WMenuCheckBox>(
                 mixxx::escapeTextPropertyWithoutShortcuts(crate.getName()),
                 m_pCrateMenu);
-        pCheckBox->setProperty("crateId", QVariant::fromValue(crate.getId()));
+        pCheckBox->setProperty(kCrateIdProp, QVariant::fromValue(crate.getId()));
         pCheckBox->setEnabled(!crate.isLocked());
         // Strangely, the normal styling of QActions does not automatically
         // apply to QWidgetActions. The :selected pseudo-state unfortunately
@@ -1707,7 +1686,13 @@ void WTrackMenu::slotPopulateCrateMenu() {
         }
 
         m_pCrateMenu->addAction(pAction.get());
-        connect(pAction.get(), &QAction::triggered, this, [this, pCheckBox{pCheckBox.get()}] { updateSelectionCrates(pCheckBox); });
+        connect(pAction.get(),
+                &QAction::triggered,
+                this,
+                [this, pCheckBox{pCheckBox.get()}] {
+                    pCheckBox->toggle();
+                    updateSelectionCrates(pCheckBox);
+                });
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
         connect(pCheckBox.get(),
@@ -1730,10 +1715,16 @@ void WTrackMenu::slotPopulateCrateMenu() {
 void WTrackMenu::updateSelectionCrates(QWidget* pWidget) {
     auto* pCheckBox = qobject_cast<QCheckBox*>(pWidget);
     VERIFY_OR_DEBUG_ASSERT(pCheckBox) {
-        qWarning() << "crateId is not of CrateId type";
+        qWarning() << "WTrackMenu::updateSelectionCrates:"
+                   << "widget is not a QCheckbox";
         return;
     }
-    CrateId crateId = pCheckBox->property("crateId").value<CrateId>();
+    CrateId crateId = pCheckBox->property(kCrateIdProp).value<CrateId>();
+    VERIFY_OR_DEBUG_ASSERT(crateId.isValid()) {
+        qWarning() << "WTrackMenu::updateSelectionCrates:"
+                   << "checkbox property is not of CrateId type";
+        return;
+    }
 
     const TrackIdList trackIds = getTrackIds();
 
@@ -1745,23 +1736,14 @@ void WTrackMenu::updateSelectionCrates(QWidget* pWidget) {
     // we need to disable tristate again as the mixed state will now be gone and can't be brought back
     pCheckBox->setTristate(false);
     if (!pCheckBox->isChecked()) {
-        if (crateId.isValid()) {
-            m_pLibrary->trackCollectionManager()
-                    ->internalCollection()
-                    ->removeCrateTracks(crateId, trackIds);
-        }
+        m_pLibrary->trackCollectionManager()
+                ->internalCollection()
+                ->removeCrateTracks(crateId, trackIds);
     } else {
-        if (!crateId.isValid()) { // i.e. a new crate is suppose to be created
-            crateId = CrateFeatureHelper(
-                    m_pLibrary->trackCollectionManager()->internalCollection(), m_pConfig)
-                              .createEmptyCrate();
-        }
-        if (crateId.isValid()) {
-            m_pLibrary->trackCollectionManager()->unhideTracks(trackIds);
-            m_pLibrary->trackCollectionManager()
-                    ->internalCollection()
-                    ->addCrateTracks(crateId, trackIds);
-        }
+        m_pLibrary->trackCollectionManager()->unhideTracks(trackIds);
+        m_pLibrary->trackCollectionManager()
+                ->internalCollection()
+                ->addCrateTracks(crateId, trackIds);
     }
 }
 
@@ -2469,11 +2451,7 @@ class RemoveTrackFilesFromDiskTrackPointerOperation : public mixxx::TrackPointer
         }
         QString location = pTrack->getLocation();
         QFile file(location);
-#if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-        if (file.exists() && !file.remove()) {
-#else
         if (file.exists() && !file.moveToTrash()) {
-#endif
             // Deletion failed, log warning and queue location for the
             // Failed Deletions warning.
             qWarning()
@@ -2527,22 +2505,9 @@ void WTrackMenu::slotRemoveFromDisk() {
 
         QString delWarningText;
         if (m_pTrackModel) {
-#if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-            delWarningText = tr("Permanently delete these files from disk?") +
-                    QStringLiteral("<br><br><b>") +
-                    tr("This can not be undone!") + QStringLiteral("</b>");
-#else
             delWarningText = tr("Move these files to the trash bin?");
-#endif
         } else { // track menu of track labels
-#if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-            delWarningText =
-                    tr("Permanently delete this track file from disk?") +
-                    QStringLiteral("<br><br><b>") +
-                    tr("This can not be undone!") + QStringLiteral("</b>");
-#else
             delWarningText = tr("Move this track file to the trash bin?");
-#endif
         }
         delWarningText.append(QStringLiteral("<br><br>"));
         if (m_pTrackModel) {
@@ -2567,11 +2532,7 @@ void WTrackMenu::slotRemoveFromDisk() {
                 tr("Cancel"),
                 QDialogButtonBox::RejectRole);
         QPushButton* deleteBtn = pDelButtons->addButton(
-#if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-                tr("Delete Files"),
-#else
                 tr("Okay"),
-#endif
                 QDialogButtonBox::AcceptRole);
         cancelBtn->setDefault(true);
 
@@ -2582,11 +2543,7 @@ void WTrackMenu::slotRemoveFromDisk() {
         pDelLayout->addWidget(pDelButtons);
 
         dlgDelConfirm.setModal(true); // just to be sure
-#if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-        dlgDelConfirm.setWindowTitle(tr("Delete Track Files"));
-#else
         dlgDelConfirm.setWindowTitle(tr("Move Track File(s) to Trash?"));
-#endif
         // This is required after customizing the buttons, otherwise neither button
         // would close the dialog.
         connect(cancelBtn, &QPushButton::clicked, &dlgDelConfirm, &QDialog::reject);
@@ -2616,11 +2573,7 @@ void WTrackMenu::slotRemoveFromDisk() {
 
     // Set up and initiate the track batch operation
     const auto progressLabelText =
-#if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-            tr("Removing %n track file(s) from disk...",
-#else
             tr("Moving %n track file(s) to trash...",
-#endif
                     "",
                     getTrackCount());
     const auto trackOperator =
@@ -2642,35 +2595,19 @@ void WTrackMenu::slotRemoveFromDisk() {
             QString msgTitle;
             QString msgText;
             if (m_pTrackModel) {
-#if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-                msgTitle = tr("Track Files Deleted");
-#else
                 msgTitle = tr("Track Files Moved To Trash");
-#endif
                 msgText =
-#if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-                        tr("%1 track files were deleted from disk and purged "
-                           "from the Mixxx database.")
-#else
                         tr("%1 track files were moved to trash and purged "
                            "from the Mixxx database.")
-#endif
                                 .arg(QString::number(tracksToPurge.length())) +
                         QStringLiteral("<br><br>") +
                         tr("Note: if you are in the Computer or Recording view you "
                            "need to click the current view again to see changes.");
             } else {
-#if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-                msgTitle = tr("Track File Deleted");
-                msgText = tr(
-                        "Track file was deleted from disk and purged "
-                        "from the Mixxx database.");
-#else
                 msgTitle = tr("Track File Moved To Trash");
                 msgText = tr(
                         "Track file was moved to trash and purged "
                         "from the Mixxx database.");
-#endif
             }
             QCheckBox notAgainCB(tr("Don't show again during this session"));
             notAgainCB.setCheckState(Qt::Unchecked);
@@ -2703,19 +2640,11 @@ void WTrackMenu::slotRemoveFromDisk() {
     QString msgText;
     if (m_pTrackModel) {
         msgText =
-#if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-                tr("The following %1 file(s) could not be deleted from disk")
-#else
                 tr("The following %1 file(s) could not be moved to trash")
-#endif
                         .arg(QString::number(
                                 tracksToKeep.length()));
     } else {
-#if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-        msgText = tr("This track file could not be deleted from disk");
-#else
         msgText = tr("This track file could not be moved to trash");
-#endif
     }
     pNotDeletedLabel->setText(msgText);
     pNotDeletedLabel->setTextFormat(Qt::RichText);

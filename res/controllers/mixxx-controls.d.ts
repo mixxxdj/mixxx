@@ -83,15 +83,34 @@ declare namespace MixxxControls {
         | '[Master]'
 
         /**
+         * The [Microphone] group contains a control for showing the microphone section in the user interface of Mixxx.
+         * @deprecated since version 2.4.0: Use [Skin] instead.
+         */
+        | '[Microphone]'
+
+        /**
          * The [MicrophoneN] group contains controls for microphone input channels, including talkover and monitoring.
          */
         | `[Microphone${number}]`
+
+        /**
+         * The [Mixer Profile] group contains controls for the
+         * crossfader curve and the mixing equalizer crossover frequencies. These are
+         * set in Preferences –> Mixer.
+         */
+        | '[Mixer Profile]'
 
         /**
          * [Playlist] controls allow navigating the sidebar and tracks table directly without considering the currently focused widget. This is helpful when another application’s window is focused.
          * This group is going to be deprecated at some point, with its controls added to [Library] above.
          */
         | '[Playlist]'
+
+        /**
+         * The [PreviewDeck] group contains a control for showing the preview deck in the user interface of Mixxx.
+         * @deprecated since version 2.4.0: Use [Skin] instead.
+         */
+        | '[PreviewDeck]'
 
         /**
          * Preview decks are identical to regular decks, but are used for previewing tracks; their controls mirror [ChannelN].
@@ -140,6 +159,12 @@ declare namespace MixxxControls {
         | `[Sampler${number}]`
 
         /**
+         * The [Samplers] group contains controls for showing sampler banks in the user interface of Mixxx.
+         * @deprecated since version 2.4.0: Use [Skin] instead.
+         */
+        | '[Samplers]'
+
+        /**
          * The [Shoutcast] group contains controls for broadcasting to a Shoutcast server.
          */
         | '[Shoutcast]'
@@ -180,12 +205,17 @@ declare namespace MixxxControls {
         '[App]': AppControl;
         '[AutoDJ]': AutoDJControl;
         '[Controls]': ControlsControl;
+        '[EffectRack1]': EffectRack1Control;
         '[Library]': LibraryControl;
         '[Main]': MainControl;
         '[Master]': MasterControl;
+        '[Microphone]': MicrophoneControl;
+        '[Mixer Profile]': MixerProfileControl;
         '[Playlist]': PlaylistControl;
+        '[PreviewDeck]': PreviewDeckControl;
         '[Recording]': RecordingControl;
         '[Sampler]': SamplerControl;
+        '[Samplers]': SamplersControl;
         '[Shoutcast]': ShoutcastControl;
         '[Skin]': SkinControl;
         '[VinylControl]': VinylControlControl;
@@ -452,6 +482,17 @@ declare namespace MixxxControls {
 
     type AuxiliaryNMicrophoneNControl =
         /**
+         * 1 if a channel input is enabled, 0 if not.
+         *
+         * @groups [AuxiliaryN], [MicrophoneN]
+         * @range binary
+         * @feedback Microphone is enabled.
+         * @since New in version 1.10.0.
+         * @deprecated since version 2.0.0: Use [MicrophoneN],input_configured instead.
+         */
+        | 'enabled'
+
+        /**
          * Hold value at 1 to mix channel input into the main output.
          * For [MicrophoneN] use [MicrophoneN],talkover instead.
          * Note that [AuxiliaryN] also take [AuxiliaryN],orientation into account.
@@ -461,6 +502,18 @@ declare namespace MixxxControls {
          * @feedback Auxiliary: Play buttonMicrophone: N/A
          */
         | 'main_mix'
+
+        /**
+         * Hold value at 1 to mix channel input into the main output.
+         * For [MicrophoneN] use [MicrophoneN],talkover instead.
+         * Note that [AuxiliaryN] also take [AuxiliaryN],orientation into account.
+         *
+         * @groups [AuxiliaryN], [MicrophoneN]
+         * @range binary
+         * @feedback Auxiliary: Play buttonMicrophone: N/A
+         * @deprecated since version 2.4.0: Use [MicrophoneN],talkover and [AuxiliaryN],main_mix instead.
+         */
+        | 'master'
 
         /**
          * Mutes the channel
@@ -501,6 +554,39 @@ declare namespace MixxxControls {
          * @since New in version 2.4.0: Replaces the deprecated [MicrophoneN],PeakIndicatorR and [AuxiliaryN],PeakIndicatorR controls.
          */
         | 'peak_indicator_right'
+
+        /**
+         * Indicates when the signal is clipping (too loud for the hardware and is being distorted)
+         *
+         * @groups [AuxiliaryN], [MicrophoneN]
+         * @range binary
+         * @feedback Microphone Clip light
+         * @since New in version ?.?.?.
+         * @deprecated since version 2.4.0: Use [MicrophoneN],peak_indicator and [AuxiliaryN],peak_indicator instead.
+         */
+        | 'PeakIndicator'
+
+        /**
+         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the left channel
+         *
+         * @groups [AuxiliaryN], [MicrophoneN]
+         * @range binary
+         * @feedback Clip light (left)
+         * @since New in version 2.0.0.
+         * @deprecated since version 2.4.0: Use [MicrophoneN],peak_indicator_left and [AuxiliaryN],peak_indicator_left instead.
+         */
+        | 'PeakIndicatorL'
+
+        /**
+         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the right channel
+         *
+         * @groups [AuxiliaryN], [MicrophoneN]
+         * @range binary
+         * @feedback Clip light (right)
+         * @since New in version 2.0.0.
+         * @deprecated since version 2.4.0: Use [MicrophoneN],peak_indicator_right and [AuxiliaryN],peak_indicator_right instead.
+         */
+        | 'PeakIndicatorR'
 
         /**
          * Toggles headphone cueing (PFL).
@@ -574,7 +660,40 @@ declare namespace MixxxControls {
          * @feedback Microphone/auxiliary VU meter R
          * @since New in version 2.4.0: Replaces the deprecated [MicrophoneN],VuMeterR and [AuxiliaryN],VuMeterR controls.
          */
-        | 'vu_meter_right';
+        | 'vu_meter_right'
+
+        /**
+         * Outputs the current instantaneous channel volume
+         *
+         * @groups [AuxiliaryN], [MicrophoneN]
+         * @range default
+         * @feedback Microphone/auxiliary VU meter changes
+         * @since New in version 1.10..
+         * @deprecated since version 2.4.0: Use [MicrophoneN],vu_meter and [AuxiliaryN],vu_meter instead.
+         */
+        | 'VuMeter'
+
+        /**
+         * Outputs the current instantaneous channel volume
+         *
+         * @groups [AuxiliaryN], [MicrophoneN]
+         * @range default
+         * @feedback Microphone/auxiliary VU meter changes
+         * @since New in version 2.0.0.
+         * @deprecated since version 2.4.0: Use [MicrophoneN],vu_meter_left and [AuxiliaryN],vu_meter_left instead.
+         */
+        | 'VuMeterL'
+
+        /**
+         * Outputs the current instantaneous channel volume
+         *
+         * @groups [AuxiliaryN], [MicrophoneN]
+         * @range default
+         * @feedback Microphone/auxiliary VU meter changes
+         * @since New in version 2.0.0.
+         * @deprecated since version 2.4.0: Use [MicrophoneN],vu_meter_right and [AuxiliaryN],vu_meter_right instead.
+         */
+        | 'VuMeterR';
 
     type ChannelNControl =
         /**
@@ -764,6 +883,17 @@ declare namespace MixxxControls {
         | `beatjump_${number}_forward`
 
         /**
+         * Setup a loop over the set number of beats.
+         * If the loaded track has no beat grid, seconds are used instead of beats.
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range positive real number
+         * @feedback A loop is shown over the set number of beats.
+         * @deprecated since version 2.1.0: Use [ChannelN],beatloop_size and [ChannelN],beatloop_activate instead.
+         */
+        | 'beatloop'
+
+        /**
          * Set a loop that is beatloop_size beats long and enables the loop.
          * If the loaded track has no beat grid, seconds are used instead of beats.
          * If there is a rolling beatloop active (beatlooproll_activate
@@ -806,6 +936,18 @@ declare namespace MixxxControls {
          * @since New in version 2.1.0.
          */
         | 'beatloop_size'
+
+        /**
+         * Setup a loop over X beats. A control exists for X = 0.03125, 0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64
+         * If the loaded track has no beat grid, seconds are used instead of beats.
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range toggle
+         * @feedback A loop is shown over X beats.
+         * @since New in version 1.10.0.
+         * @deprecated since version 2.0.0: Use [ChannelN],beatloop_X_activate instead.
+         */
+        | `beatloop_${number}`
 
         /**
          * Activates a loop over X beats. A control exists for
@@ -1019,6 +1161,20 @@ declare namespace MixxxControls {
         | 'beats_translate_match_alignment'
 
         /**
+         * Move beatgrid by the given number of ticks, earlier for negative
+         * values and later for positive values. Each tick moves the beatgrid by a
+         * small amount, equivalent to one press of
+         * beats_translate_earlier
+         * or beats_translate_later.
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range relative value
+         * @feedback The beatgrid moves left or right by a small amount per tick.
+         * @since New in version 2.5.0.
+         */
+        | 'beats_translate_move'
+
+        /**
          * Restores the beatgrid state before the last beatgrid adjustment done with the above beats_ controls.
          * The undo stack holds up to ten beatgrid states. For changes done in quick succession
          * (less than 800 milliseconds between actions), e.g. repeated beats_translate_earlier, only the first state is stored.
@@ -1034,6 +1190,8 @@ declare namespace MixxxControls {
          * Syncs the tempo and phase (depending on quantize) to that of the other track (if BPM is detected on both).
          *
          * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range binary
+         * @feedback The Sync button flashes and the tempo slider snaps to the appropriate value.
          */
         | 'beatsync'
 
@@ -1269,6 +1427,88 @@ declare namespace MixxxControls {
         | 'end'
 
         /**
+         * Toggles the filter effect.
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range binary
+         * @feedback Filter button
+         * @since New in version 2.0.0.
+         * @deprecated since version 2.0.0: Use [QuickEffectRack1_[ChannelN]],enabled instead.
+         */
+        | 'filter'
+
+        /**
+         * Adjusts the intensity of the filter effect.
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range default
+         * @feedback Filter depth knob
+         * @since New in version 2.0.0.
+         * @deprecated since version 2.0.0: Use [QuickEffectRack1_[ChannelN]],super1 instead.
+         */
+        | 'filterDepth'
+
+        /**
+         * Adjusts the gain of the high EQ filter.
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range 0.0..1.0..4.0
+         * @feedback High EQ knob
+         * @deprecated since version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],parameter3 instead.
+         */
+        | 'filterHigh'
+
+        /**
+         * Holds the gain of the high EQ to -inf while active.
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range binary
+         * @feedback High EQ kill switch
+         * @deprecated since version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],button_parameter3 instead.
+         */
+        | 'filterHighKill'
+
+        /**
+         * Adjusts the gain of the low EQ filter.
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range 0.0..1.0..4.0
+         * @feedback Low EQ knob
+         * @deprecated since version 2.0.0: Use [EqualizerRack1_[ChannelN]_Effect1],parameter1 instead.
+         */
+        | 'filterLow'
+
+        /**
+         * Holds the gain of the low EQ to -inf while active
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range binary
+         * @feedback Low EQ kill switch
+         * @deprecated since version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],button_parameter1 instead.
+         */
+        | 'filterLowKill'
+
+        /**
+         * Adjusts the gain of the mid EQ filter..
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range 0.0..1.0..4.0
+         * @feedback Mid EQ knob
+         * @deprecated since version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],parameter2 instead.
+         */
+        | 'filterMid'
+
+        /**
+         * Holds the gain of the mid EQ to -inf while active.
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range binary
+         * @feedback Mid EQ kill switch
+         * @deprecated since version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],button_parameter2 instead.
+         */
+        | 'filterMidKill'
+
+        /**
          * Fast forward (FF)
          *
          * @groups [ChannelN], [PreviewDeckN], [SamplerN]
@@ -1464,14 +1704,6 @@ declare namespace MixxxControls {
         | `hotcue_${number}_setloop`
 
         /**
-         * Indicates if hotcue slot X is set, active or empty.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @since New in version 2.4.0: Replaces the deprecated [ChannelN],hotcue_X_enabled.
-         */
-        | `hotcue_${number}_status`
-
-        /**
          * Swap numbers of two hotcues.
          * Argument is the number (1-based index) of the second hotcue.
          *
@@ -1481,14 +1713,6 @@ declare namespace MixxxControls {
          * @since New in version 2.6.0.
          */
         | `hotcue_${number}_swap`
-
-        /**
-         * Indicates the type of the hotcue in hotcue slot X.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @since New in version 2.4.0.
-         */
-        | `hotcue_${number}_type`
 
         /**
          * If the intro end cue is set, seeks the player to the intro end position. If the intro end is not set, sets the intro end to the current play position.
@@ -1990,6 +2214,38 @@ declare namespace MixxxControls {
         | 'peak_indicator_right'
 
         /**
+         * Indicates when the signal is clipping (too loud for the hardware and is being distorted)
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range binary
+         * @feedback Clip light
+         * @deprecated since version 2.4.0: Use [ChannelN],peak_indicator, [PreviewDeckN],peak_indicator and [SamplerN],peak_indicator instead.
+         */
+        | 'PeakIndicator'
+
+        /**
+         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the left channel
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range binary
+         * @feedback Clip light (left)
+         * @since New in version 2.0.0.
+         * @deprecated since version 2.4.0: Use [ChannelN],peak_indicator_left, [PreviewDeckN],peak_indicator_left and [SamplerN],peak_indicator_left instead.
+         */
+        | 'PeakIndicatorL'
+
+        /**
+         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the right channel
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range binary
+         * @feedback Clip light (right)
+         * @since New in version 2.0.0.
+         * @deprecated since version 2.4.0: Use [ChannelN],peak_indicator_right, [PreviewDeckN],peak_indicator_right and [SamplerN],peak_indicator_right instead.
+         */
+        | 'PeakIndicatorR'
+
+        /**
          * Toggles headphone cueing (PFL).
          *
          * @groups [ChannelN], [PreviewDeckN], [SamplerN]
@@ -2230,6 +2486,16 @@ declare namespace MixxxControls {
          * @since New in version 2.1.0.
          */
         | 'reloop_andstop'
+
+        /**
+         * Toggles the current loop on or off. If the loop is ahead of the current play position, the track will keep playing normally until it reaches the loop.
+         *
+         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+         * @range binary
+         * @feedback Loop range in waveform activates or deactivates.
+         * @deprecated since version 2.1.0: Use [ChannelN],reloop_toggle instead.
+         */
+        | 'reloop_exit'
 
         /**
          * Toggles the current loop on or off. If the loop is ahead of the current play position, the track will keep playing normally until it reaches the loop.
@@ -2748,6 +3014,16 @@ declare namespace MixxxControls {
          */
         | 'touch_shift';
 
+    type EffectRack1Control =
+        /**
+         * Show the Effect Rack
+         *
+         * @groups [EffectRack1]
+         * @range binary
+         * @deprecated since version 2.4.0: Use [Skin],show_effectrack instead.
+         */
+        'show';
+
     type EffectRack1EffectUnitNControl =
         /**
          * Whether or not this EffectChain applies to the Headphone output
@@ -2772,8 +3048,34 @@ declare namespace MixxxControls {
          * @range binary
          */
         | `group_[Sampler${number}]_enable`
+        | EffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIControl
         | EffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIStemJControl
         | EffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIStemJControl;
+
+    type EffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIControl =
+        /**
+         * Select EffectChain preset. > 0 goes one forward; < 0 goes one backward.
+         *
+         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]]
+         * @deprecated since version 2.4.0: Use [EffectRack1_EffectUnitN],chain_preset_selector instead.
+         */
+        | 'chain_selector'
+
+        /**
+         * Cycle to the next EffectChain preset after the currently loaded preset.
+         *
+         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]]
+         * @deprecated since version 2.4.0: Use [EffectRack1_EffectUnitN],next_chain_preset instead.
+         */
+        | 'next_chain'
+
+        /**
+         * Cycle to the next EffectChain preset after the currently loaded preset.
+         *
+         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]]
+         * @deprecated since version 2.4.0: Use [EffectRack1_EffectUnitN],prev_chain_preset instead.
+         */
+        | 'prev_chain';
 
     type EffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIStemJControl =
         /**
@@ -2974,6 +3276,16 @@ declare namespace MixxxControls {
         | 'prev_effect';
 
     type LibraryControl =
+        /**
+         * Replace the entire Auto DJ Queue with the selected track(s).
+         *
+         * @groups [Library]
+         * @range Binary
+         * @feedback Auto DJ playlist is replaced
+         * @since New in version 2.0.0.
+         */
+        | 'AutoDjAddReplace'
+
         /**
          * Clear the search.
          *
@@ -3218,6 +3530,15 @@ declare namespace MixxxControls {
         | 'set_bpmlock'
 
         /**
+         * Toggle the Cover Art in Library
+         *
+         * @groups [Library]
+         * @range Binary
+         * @deprecated since version 2.4.0: Use [Skin],show_library_coverart instead.
+         */
+        | 'show_coverart'
+
+        /**
          * Toggle the track context menu for all tracks selected in the current library view.
          * The control value is 1 if there is already a menu shown for the current view.
          * Note that the control is not aware of other track menus, for example those opened
@@ -3432,6 +3753,42 @@ declare namespace MixxxControls {
 
     type MasterControl =
         /**
+         * Indicates a buffer under or over-flow. Resets after 500 ms.
+         *
+         * @groups [Master]
+         * @range binary
+         * @feedback Overload indicator
+         * @since New in version 2.0.0.
+         * @deprecated since version 2.4.0: Use [App],audio_latency_overload instead.
+         */
+        | 'audio_latency_overload'
+
+        /**
+         * Counts buffer over- and underflows, maximum one per 500 ms.
+         * See preferences-sound-other-options for details.
+         * The count is displayed in Preferences -> Sound Hardware.
+         *
+         * @groups [Master]
+         * @range 0 .. n
+         * @feedback Counter in hardware preferences
+         * @since New in version 2.0.0.
+         * @deprecated since version 2.4.0: Use [App],audio_latency_overload_count instead.
+         */
+        | 'audio_latency_overload_count'
+
+        /**
+         * Reflects fraction of latency, given by the audio buffer size, spend for audio processing inside Mixxx.
+         * At value near 25 % there is a high risk of buffer underflows.
+         *
+         * @groups [Master]
+         * @range 0 .. 25 %
+         * @feedback latency meter
+         * @since New in version 2.0.0.
+         * @deprecated since version 2.4.0: Use [App],audio_latency_usage instead.
+         */
+        | 'audio_latency_usage'
+
+        /**
          * Adjusts the left/right channel balance on the Main output.
          * This is a ControlPotMeter control.
          *
@@ -3591,6 +3948,16 @@ declare namespace MixxxControls {
         | 'headSplit'
 
         /**
+         * Adjust headphone volume.
+         *
+         * @groups [Master]
+         * @range 0.0..1.0..5.0
+         * @feedback Headphone Gain knob
+         * @deprecated since version 2.0.0: Use [Master],headGain instead.
+         */
+        | 'headVolume'
+
+        /**
          * Latency setting (sound buffer size) in milliseconds (default 64).
          *
          * @groups [Master]
@@ -3600,6 +3967,112 @@ declare namespace MixxxControls {
         | 'latency'
 
         /**
+         * Toggle maximized view of library.
+         *
+         * @groups [Master]
+         * @range binary
+         * @feedback Toggle maximized view of library
+         * @since New in version 2.0.0.
+         * @deprecated since version 2.4.0: Use [Skin],show_maximized_library instead.
+         */
+        | 'maximize_library'
+
+        /**
+         * The number of auxiliary inputs that can be configured.
+         *
+         * @groups [Master]
+         * @range integer
+         * @feedback None
+         * @since New in version 2.2.4.
+         * @deprecated since version 2.4.0: Use [App],num_auxiliaries instead.
+         */
+        | 'num_auxiliaries'
+
+        /**
+         * The number of decks currently enabled.
+         *
+         * @groups [Master]
+         * @range integer
+         * @feedback None
+         * @since New in version 1.9.0.
+         * @deprecated since version 2.4.0: Use [App],num_decks instead.
+         */
+        | 'num_decks'
+
+        /**
+         * The number of microphone inputs that can be configured.
+         *
+         * @groups [Master]
+         * @range integer
+         * @feedback None
+         * @since New in version 2.2.4.
+         * @deprecated since version 2.4.0: Use [App],num_microphones instead.
+         */
+        | 'num_microphones'
+
+        /**
+         * The number of preview decks currently enabled.
+         *
+         * @groups [Master]
+         * @range integer
+         * @feedback None
+         * @since New in version 1.9.0.
+         * @deprecated since version 2.4.0: Use [App],num_preview_decks instead.
+         */
+        | 'num_preview_decks'
+
+        /**
+         * The number of samplers currently enabled.
+         *
+         * @groups [Master]
+         * @range integer
+         * @feedback None
+         * @since New in version 1.9.0.
+         * @deprecated since version 2.4.0: Use [App],num_samplers instead.
+         */
+        | 'num_samplers'
+
+        /**
+         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) (composite).
+         *
+         * @groups [Master]
+         * @range binary
+         * @feedback Clip light (mono)
+         * @deprecated since version 2.4.0: Use [Main],peak_indicator instead.
+         */
+        | 'PeakIndicator'
+
+        /**
+         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the left channel.
+         *
+         * @groups [Master]
+         * @range binary
+         * @feedback Clip light (left)
+         * @deprecated since version 2.4.0: Use [Main],peak_indicator_left instead.
+         */
+        | 'PeakIndicatorL'
+
+        /**
+         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the right channel.
+         *
+         * @groups [Master]
+         * @range binary
+         * @feedback Clip light (right)
+         * @deprecated since version 2.4.0: Use [Main],peak_indicator_right instead.
+         */
+        | 'PeakIndicatorR'
+
+        /**
+         * The current output sample rate (default: 44100 Hz).
+         *
+         * @groups [Master]
+         * @range absolute value (in Hz)
+         * @feedback None
+         * @deprecated since version 2.4.0: Use [App],samplerate instead.
+         */
+        | 'samplerate'
+
+        /**
          * Toggle microphone ducking mode (OFF, AUTO, MANUAL)
          *
          * @groups [Master]
@@ -3607,7 +4080,139 @@ declare namespace MixxxControls {
          * @feedback Ducking mode button
          * @since New in version 2.0.0.
          */
-        | 'talkoverDucking';
+        | 'talkoverDucking'
+
+        /**
+         * Adjust main volume.
+         *
+         * @groups [Master]
+         * @range 0.0..1.0..5.0
+         * @feedback Main Gain knob
+         * @deprecated since version 2.0.0: Use [Master],gain instead.
+         */
+        | 'volume'
+
+        /**
+         * Outputs the current instantaneous main volume (composite).
+         *
+         * @groups [Master]
+         * @range default
+         * @feedback Main meter (mono)
+         * @deprecated since version 2.4.0: Use [Main],vu_meter instead.
+         */
+        | 'VuMeter'
+
+        /**
+         * Outputs the current instantaneous main volume for the left channel.
+         *
+         * @groups [Master]
+         * @range default
+         * @feedback Main meter L
+         * @deprecated since version 2.4.0: Use [Main],vu_meter_left instead.
+         */
+        | 'VuMeterL'
+
+        /**
+         * Outputs the current instantaneous main volume for the right channel.
+         *
+         * @groups [Master]
+         * @range default
+         * @feedback Main meter R
+         * @deprecated since version 2.4.0: Use [Main],vu_meter_right instead.
+         */
+        | 'VuMeterR';
+
+    type MicrophoneControl =
+        /**
+         * Toggle the microphone section in skins.
+         *
+         * @groups [Microphone]
+         * @range binary
+         * @deprecated since version 2.4.0: Use [Skin],show_microphones instead.
+         */
+        'show_microphone';
+
+    type MicrophoneNControl =
+        /**
+         * (No description)
+         *
+         * @groups [MicrophoneN]
+         * @since New in version 1.10.0.
+         * @deprecated since version 1.10.0: The control is not processed in the Mixer, which is also why there are no orientation controls for Microphones in the GUI.
+         */
+        'orientation' | AuxiliaryNMicrophoneNControl;
+
+    type MixerProfileControl =
+        /**
+         * Crossover frequency (in Hz) between the mid and high bands of the mixing
+         * equalizer. Set in
+         * Preferences –> Mixer via the High/Low Shelf EQ
+         * slider.
+         *
+         * @groups [Mixer Profile]
+         * @range frequency in Hz
+         * @feedback EQ crossover in preferences
+         * @since New in version 2.0.0.
+         */
+        | 'HiEQFrequency'
+
+        /**
+         * Crossover frequency (in Hz) between the low and mid bands of the mixing
+         * equalizer. Set in
+         * Preferences –> Mixer via the High/Low Shelf EQ
+         * slider.
+         *
+         * @groups [Mixer Profile]
+         * @range frequency in Hz
+         * @feedback EQ crossover in preferences
+         * @since New in version 2.0.0.
+         */
+        | 'LoEQFrequency'
+
+        /**
+         * Internal calibration parameter for the constant power crossfader curve,
+         * derived from xFaderCurve. Not
+         * stored in the configuration and not exposed in the preferences dialog.
+         *
+         * @groups [Mixer Profile]
+         * @range 0.3 .. 1
+         * @feedback None
+         * @since New in version 1.11.0.
+         */
+        | 'xFaderCalibration'
+
+        /**
+         * Adjust the steepness of the crossfader curve when using constant power
+         * mode. Higher values produce a sharper cut.
+         *
+         * @groups [Mixer Profile]
+         * @range 0.6 .. 1000
+         * @feedback Crossfader curve graph in preferences
+         * @since New in version 1.11.0.
+         */
+        | 'xFaderCurve'
+
+        /**
+         * Select the crossfader mode. A value of 0 selects additive blending, 1
+         * selects constant power blending.
+         *
+         * @groups [Mixer Profile]
+         * @range 0 .. 1
+         * @feedback Crossfader curve graph in preferences
+         * @since New in version 1.11.0.
+         */
+        | 'xFaderMode'
+
+        /**
+         * Reverse the crossfader assignment so that decks assigned to the left side
+         * are controlled by the right half of the crossfader travel and vice versa.
+         *
+         * @groups [Mixer Profile]
+         * @range binary
+         * @feedback Crossfader direction is reversed
+         * @since New in version 1.11.0.
+         */
+        | 'xFaderReverse';
 
     type PlaylistControl =
         /**
@@ -3680,6 +4285,16 @@ declare namespace MixxxControls {
         | 'ToggleSelectedSidebarItem'
         | LibraryPlaylistControl;
 
+    type PreviewDeckControl =
+        /**
+         * Toggle the preview deck in skins.
+         *
+         * @groups [PreviewDeck]
+         * @range binary
+         * @deprecated since version 2.4.0: Use [Skin],show_preview_decks instead.
+         */
+        'show_previewdeck';
+
     type RecordingControl =
         /**
          * Indicates whether Mixxx is currently recording.
@@ -3725,6 +4340,17 @@ declare namespace MixxxControls {
          */
         | 'SaveSamplerBank';
 
+    type SamplersControl =
+        /**
+         * (No description)
+         *
+         * @groups [Samplers]
+         * @range binary
+         * @feedback Shows Sampler bank(s)
+         * @deprecated since version 2.4.0: Use [Skin],show_samplers instead.
+         */
+        'show_samplers';
+
     type ShoutcastControl =
         /**
          * Shows if live Internet broadcasting is enabled.
@@ -3745,6 +4371,26 @@ declare namespace MixxxControls {
         | 'status';
 
     type SkinControl =
+        /**
+         * Toggle between showing 2 and 4 effect units in the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Effect units are shown/hidden.
+         * @since New in version 2.4.0.
+         */
+        | 'show_4effectunits'
+
+        /**
+         * Toggle the display of cover art in the deck sections of the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Cover art in the decks is shown/hidden.
+         * @since New in version 2.4.0.
+         */
+        | 'show_coverart'
+
         /**
          * Toggle the display of the effect rack in the user interface.
          *
@@ -3776,6 +4422,36 @@ declare namespace MixxxControls {
         | 'show_maximized_library'
 
         /**
+         * Toggle the microphone and auxiliary section in the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Microphone and auxiliary section is shown/hidden.
+         * @since New in version 2.4.0: Replaces the deprecated [Microphone],show_microphone control.
+         */
+        | 'show_microphones'
+
+        /**
+         * Toggle the mixer section in the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Mixer section is shown/hidden.
+         * @since New in version 2.4.0.
+         */
+        | 'show_mixer'
+
+        /**
+         * Toggle the preview deck in the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Preview deck is shown/hidden.
+         * @since New in version 2.4.0: Replaces the deprecated [PreviewDeck],show_previewdeck control.
+         */
+        | 'show_preview_decks'
+
+        /**
          * Toggle the display of sampler banks in the user interface.
          *
          * @groups [Skin]
@@ -3784,6 +4460,26 @@ declare namespace MixxxControls {
          * @since New in version 2.4.0: Replaces the deprecated [Samplers],show_samplers control.
          */
         | 'show_samplers'
+
+        /**
+         * Toggle the skin settings panel in the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Skin settings panel is shown/hidden.
+         * @since New in version 2.4.0.
+         */
+        | 'show_settings'
+
+        /**
+         * Toggle the spinning vinyl widgets in the user interface.
+         *
+         * @groups [Skin]
+         * @range binary
+         * @feedback Spinning vinyl widgets are shown/hidden.
+         * @since New in version 2.4.0.
+         */
+        | 'show_spinnies'
 
         /**
          * Toggle the STEM control section.
@@ -3818,6 +4514,17 @@ declare namespace MixxxControls {
         | 'gain'
 
         /**
+         * Toggle the vinyl control section in skins.
+         *
+         * @groups [VinylControl]
+         * @range binary
+         * @feedback Vinyl controls are shown
+         * @since New in version 1.10.0.
+         * @deprecated since version 2.4.0: Use [Skin],show_vinylcontrol instead.
+         */
+        | 'show_vinylcontrol'
+
+        /**
          * Moves control by a vinyl control signal from one deck to another if using the single deck vinyl control (VC) feature.
          *
          * @groups [VinylControl]
@@ -3848,17 +4555,17 @@ declare namespace MixxxControls {
         EffectRack1EffectUnitNEffectMEqualizerRack1ChannelIEffect1QuickEffectRack1ChannelIEffect1QuickEffectRack1ChannelIStemJEffect1Control;
 
     type EqualizerRack1ChannelIControl =
+        | EffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIControl
         | EffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIStemJControl
         | EffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIStemJControl;
 
     type EqualizerRack1ChannelIEffect1Control =
         EffectRack1EffectUnitNEffectMEqualizerRack1ChannelIEffect1QuickEffectRack1ChannelIEffect1QuickEffectRack1ChannelIStemJEffect1Control;
 
-    type MicrophoneNControl = AuxiliaryNMicrophoneNControl;
-
     type PreviewDeckNControl = AuxiliaryNChannelNPreviewDeckNSamplerNControl | ChannelNChannelNStemMPreviewDeckNSamplerNControl | ChannelNPreviewDeckNSamplerNControl;
 
     type QuickEffectRack1ChannelIControl =
+        | EffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIControl
         | EffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIStemJControl
         | EffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIStemJControl;
 
@@ -4031,6 +4738,52 @@ declare namespace MixxxControls {
             | 'file_key'
 
             /**
+             * Indicates if hotcue slot X is set, active or empty.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range
+             * |Value|Meaning|
+             * |---|---|
+             * |0  |Hotcue X is not set|
+             * |1  |Hotcue X is set|
+             * |2  |Hotcue X is active (saved loop is enabled or hotcue is previewing)|
+             * @since New in version 1.8.0.
+             * @readonly
+             * @deprecated since version 2.4.0: Use [ChannelN],hotcue_X_status instead.
+             */
+            | `hotcue_${number}_enabled`
+
+            /**
+             * Indicates if hotcue slot X is set, active or empty.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range
+             * |Value|Meaning|
+             * |---|---|
+             * |0  |Hotcue X is not set|
+             * |1  |Hotcue X is set|
+             * |2  |Hotcue X is active (saved loop is enabled or hotcue is previewing)|
+             * @since New in version 2.4.0: Replaces the deprecated [ChannelN],hotcue_X_enabled.
+             * @readonly
+             */
+            | `hotcue_${number}_status`
+
+            /**
+             * Indicates the type of the hotcue in hotcue slot X.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range
+             * |Value|Type|
+             * |---|---|
+             * |0  |Invalid/Not Set|
+             * |1  |Hotcue|
+             * |4  |Saved Loop|
+             * @since New in version 2.4.0.
+             * @readonly
+             */
+            | `hotcue_${number}_type`
+
+            /**
              * 1 if intro end cue is set, (position is not -1), 0 otherwise.
              *
              * @groups [ChannelN], [PreviewDeckN], [SamplerN]
@@ -4162,15 +4915,6 @@ declare namespace MixxxControls {
 
         type ReadOnlyEffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIStemJControl =
             /**
-             * Whether an EffectChain is loaded into the EffectUnit
-             *
-             * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]], [QuickEffectRack1_[ChannelI_StemJ]]
-             * @range binary
-             * @readonly
-             */
-            | 'loaded'
-
-            /**
              * The number of effect chain presets available in this EffectUnit, including the
              * empty/passthrough preset “---”.
              *
@@ -4273,6 +5017,30 @@ declare namespace MixxxControls {
 
         type ReadOnlyMasterControl =
             /**
+             * A throttled timer that provides the time elapsed in seconds since Mixxx was started.
+             *
+             * @groups [Master]
+             * @range 0.0 .. n
+             * @feedback None
+             * @since New in version 2.4.0.
+             * @readonly
+             * @deprecated since version 2.5.0: Use [App],gui_tick_50ms_period_s instead.
+             */
+            | 'guiTick50ms'
+
+            /**
+             * A high-resolution timer that provides the elapsed time in seconds since Mixxx was started.
+             *
+             * @groups [Master]
+             * @range 0.0 .. n
+             * @feedback None
+             * @since New in version 2.4.0.
+             * @readonly
+             * @deprecated since version 2.5.0: Use [App],gui_tick_full_period_s instead.
+             */
+            | 'guiTickTime'
+
+            /**
              * The number of available effects that can be selected in an effect slot.
              *
              * @groups [Master]
@@ -4281,7 +5049,7 @@ declare namespace MixxxControls {
              * @since New in version 2.1.0.
              * @readonly
              */
-            'num_effectsavailable';
+            | 'num_effectsavailable';
 
         type ReadOnlyAuxiliaryNControl = ReadOnlyAuxiliaryNChannelNMicrophoneNControl;
 
@@ -4316,597 +5084,6 @@ declare namespace MixxxControls {
             ReadOnlyEffectRack1EffectUnitNEffectMEqualizerRack1ChannelIEffect1QuickEffectRack1ChannelIEffect1QuickEffectRack1ChannelIStemJEffect1Control;
 
         type ReadOnlySamplerNControl = ReadOnlyChannelNPreviewDeckNSamplerNControl;
-    }
-
-    namespace Deprecated {
-        type DeprecatedAuxiliaryNMicrophoneNControl =
-            /**
-             * 1 if a channel input is enabled, 0 if not.
-             *
-             * @groups [AuxiliaryN], [MicrophoneN]
-             * @range binary
-             * @feedback Microphone is enabled.
-             * @since New in version 1.10.0.
-             * @deprecated since  version 2.0.0: Use [MicrophoneN],input_configured instead.
-             */
-            | 'enabled'
-
-            /**
-             * Hold value at 1 to mix channel input into the main output.
-             * For [MicrophoneN] use [MicrophoneN],talkover instead.
-             * Note that [AuxiliaryN] also take [AuxiliaryN],orientation into account.
-             *
-             * @groups [AuxiliaryN], [MicrophoneN]
-             * @range binary
-             * @feedback Auxiliary: Play buttonMicrophone: N/A
-             * @deprecated since  version 2.4.0: Use [MicrophoneN],talkover and [AuxiliaryN],main_mix instead.
-             */
-            | 'master'
-
-            /**
-             * Indicates when the signal is clipping (too loud for the hardware and is being distorted)
-             *
-             * @groups [AuxiliaryN], [MicrophoneN]
-             * @range binary
-             * @feedback Microphone Clip light
-             * @since New in version ?.?.?.
-             * @deprecated since  version 2.4.0: Use [MicrophoneN],peak_indicator and [AuxiliaryN],peak_indicator instead.
-             */
-            | 'PeakIndicator'
-
-            /**
-             * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the left channel
-             *
-             * @groups [AuxiliaryN], [MicrophoneN]
-             * @range binary
-             * @feedback Clip light (left)
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.4.0: Use [MicrophoneN],peak_indicator_left and [AuxiliaryN],peak_indicator_left instead.
-             */
-            | `PeakIndicator${number}`
-
-            /**
-             * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the right channel
-             *
-             * @groups [AuxiliaryN], [MicrophoneN]
-             * @range binary
-             * @feedback Clip light (right)
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.4.0: Use [MicrophoneN],peak_indicator_right and [AuxiliaryN],peak_indicator_right instead.
-             */
-            | `PeakIndicator${number}`
-
-            /**
-             * Outputs the current instantaneous channel volume
-             *
-             * @groups [AuxiliaryN], [MicrophoneN]
-             * @range default
-             * @feedback Microphone/auxiliary VU meter changes
-             * @since New in version 1.10..
-             * @deprecated since  version 2.4.0: Use [MicrophoneN],vu_meter and [AuxiliaryN],vu_meter instead.
-             */
-            | 'VuMeter'
-
-            /**
-             * Outputs the current instantaneous channel volume
-             *
-             * @groups [AuxiliaryN], [MicrophoneN]
-             * @range default
-             * @feedback Microphone/auxiliary VU meter changes
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.4.0: Use [MicrophoneN],vu_meter_left and [AuxiliaryN],vu_meter_left instead.
-             */
-            | `VuMeter${number}`
-
-            /**
-             * Outputs the current instantaneous channel volume
-             *
-             * @groups [AuxiliaryN], [MicrophoneN]
-             * @range default
-             * @feedback Microphone/auxiliary VU meter changes
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.4.0: Use [MicrophoneN],vu_meter_right and [AuxiliaryN],vu_meter_right instead.
-             */
-            | `VuMeter${number}`;
-
-        type DeprecatedChannelNPreviewDeckNSamplerNControl =
-            /**
-             * Setup a loop over the set number of beats.
-             * If the loaded track has no beat grid, seconds are used instead of beats.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range positive real number
-             * @feedback A loop is shown over the set number of beats.
-             * @deprecated since  version 2.1.0: Use [ChannelN],beatloop_size and [ChannelN],beatloop_activate instead.
-             */
-            | 'beatloop'
-
-            /**
-             * Setup a loop over X beats. A control exists for X = 0.03125, 0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64
-             * If the loaded track has no beat grid, seconds are used instead of beats.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range toggle
-             * @feedback A loop is shown over X beats.
-             * @since New in version 1.10.0.
-             * @deprecated since  version 2.0.0: Use [ChannelN],beatloop_X_activate instead.
-             */
-            | `beatloop_${number}`
-
-            /**
-             * Toggles the filter effect.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Filter button
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.0.0: Use [QuickEffectRack1_[ChannelN]],enabled instead.
-             */
-            | 'filter'
-
-            /**
-             * Adjusts the intensity of the filter effect.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range default
-             * @feedback Filter depth knob
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.0.0: Use [QuickEffectRack1_[ChannelN]],super1 instead.
-             */
-            | 'filterDepth'
-
-            /**
-             * Adjusts the gain of the high EQ filter.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range 0.0..1.0..4.0
-             * @feedback High EQ knob
-             * @deprecated since  version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],parameter3 instead.
-             */
-            | 'filterHigh'
-
-            /**
-             * Holds the gain of the high EQ to -inf while active.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback High EQ kill switch
-             * @deprecated since  version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],button_parameter3 instead.
-             */
-            | 'filterHighKill'
-
-            /**
-             * Adjusts the gain of the low EQ filter.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range 0.0..1.0..4.0
-             * @feedback Low EQ knob
-             * @deprecated since  version 2.0.0: Use [EqualizerRack1_[ChannelN]_Effect1],parameter1 instead.
-             */
-            | 'filterLow'
-
-            /**
-             * Holds the gain of the low EQ to -inf while active
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Low EQ kill switch
-             * @deprecated since  version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],button_parameter1 instead.
-             */
-            | 'filterLowKill'
-
-            /**
-             * Adjusts the gain of the mid EQ filter..
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range 0.0..1.0..4.0
-             * @feedback Mid EQ knob
-             * @deprecated since  version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],parameter2 instead.
-             */
-            | 'filterMid'
-
-            /**
-             * Holds the gain of the mid EQ to -inf while active.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Mid EQ kill switch
-             * @deprecated since  version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],button_parameter2 instead.
-             */
-            | 'filterMidKill'
-
-            /**
-             * Indicates if hotcue slot X is set, active or empty.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @since New in version 1.8.0.
-             * @deprecated since  version 2.4.0: Use [ChannelN],hotcue_X_status instead.
-             */
-            | `hotcue_${number}_enabled`
-
-            /**
-             * Indicates when the signal is clipping (too loud for the hardware and is being distorted)
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Clip light
-             * @deprecated since  version 2.4.0: Use [ChannelN],peak_indicator, [PreviewDeckN],peak_indicator and [SamplerN],peak_indicator instead.
-             */
-            | 'PeakIndicator'
-
-            /**
-             * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the left channel
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Clip light (left)
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.4.0: Use [ChannelN],peak_indicator_left, [PreviewDeckN],peak_indicator_left and [SamplerN],peak_indicator_left instead.
-             */
-            | `PeakIndicator${number}`
-
-            /**
-             * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the right channel
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Clip light (right)
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.4.0: Use [ChannelN],peak_indicator_right, [PreviewDeckN],peak_indicator_right and [SamplerN],peak_indicator_right instead.
-             */
-            | `PeakIndicator${number}`
-
-            /**
-             * Toggles the current loop on or off. If the loop is ahead of the current play position, the track will keep playing normally until it reaches the loop.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Loop range in waveform activates or deactivates.
-             * @deprecated since  version 2.1.0: Use [ChannelN],reloop_toggle instead.
-             */
-            | 'reloop_exit'
-
-            /**
-             * Outputs the current instantaneous deck volume
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range default
-             * @feedback Deck VU meter
-             * @since New in version ?.?.?.
-             * @deprecated since  version 2.4.0: Use [ChannelN],vu_meter, Use [PreviewDeckN],vu_meter and [SamplerN],vu_meter instead.
-             */
-            | 'VuMeter'
-
-            /**
-             * Outputs the current instantaneous deck volume for the left channel
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range default
-             * @feedback Deck VU meter L
-             * @since New in version ?.?.?.
-             * @deprecated since  version 2.4.0: Use [ChannelN],vu_meter_left, Use [PreviewDeckN],vu_meter_left and [SamplerN],vu_meter_left instead.
-             */
-            | `VuMeter${number}`
-
-            /**
-             * Outputs the current instantaneous deck volume for the right channel
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range default
-             * @feedback Deck VU meter R
-             * @since New in version ?.?.?.
-             * @deprecated since  version 2.4.0: Use [ChannelN],vu_meter_right, Use [PreviewDeckN],vu_meter_right and [SamplerN],vu_meter_right instead.
-             */
-            | `VuMeter${number}`;
-
-        type DeprecatedEffectRack1Control =
-            /**
-             * Show the Effect Rack
-             *
-             * @groups [EffectRack1]
-             * @range binary
-             * @deprecated since  version 2.4.0: Use [Skin],show_effectrack instead.
-             */
-            'show';
-
-        type DeprecatedEffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIControl =
-            /**
-             * Select EffectChain preset. > 0 goes one forward; < 0 goes one backward.
-             *
-             * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]]
-             * @deprecated since  version 2.4.0: Use [EffectRack1_EffectUnitN],chain_preset_selector instead.
-             */
-            | 'chain_selector'
-
-            /**
-             * Cycle to the next EffectChain preset after the currently loaded preset.
-             *
-             * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]]
-             * @deprecated since  version 2.4.0: Use [EffectRack1_EffectUnitN],next_chain_preset instead.
-             */
-            | 'next_chain'
-
-            /**
-             * Cycle to the next EffectChain preset after the currently loaded preset.
-             *
-             * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]]
-             * @deprecated since  version 2.4.0: Use [EffectRack1_EffectUnitN],prev_chain_preset instead.
-             */
-            | 'prev_chain';
-
-        type DeprecatedLibraryControl =
-            /**
-             * Toggle the Cover Art in Library
-             *
-             * @groups [Library]
-             * @range Binary
-             * @deprecated since  version 2.4.0: Use [Skin],show_library_coverart instead.
-             */
-            'show_coverart';
-
-        type DeprecatedMasterControl =
-            /**
-             * Indicates a buffer under or over-flow. Resets after 500 ms.
-             *
-             * @groups [Master]
-             * @range binary
-             * @feedback Overload indicator
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.4.0: Use [App],audio_latency_overload instead.
-             */
-            | 'audio_latency_overload'
-
-            /**
-             * Counts buffer over- and underflows, maximum one per 500 ms.
-             * See preferences-sound-other-options for details.
-             * The count is displayed in Preferences -> Sound Hardware.
-             *
-             * @groups [Master]
-             * @range 0 .. n
-             * @feedback Counter in hardware preferences
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.4.0: Use [App],audio_latency_overload_count instead.
-             */
-            | 'audio_latency_overload_count'
-
-            /**
-             * Reflects fraction of latency, given by the audio buffer size, spend for audio processing inside Mixxx.
-             * At value near 25 % there is a high risk of buffer underflows.
-             *
-             * @groups [Master]
-             * @range 0 .. 25 %
-             * @feedback latency meter
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.4.0: Use [App],audio_latency_usage instead.
-             */
-            | 'audio_latency_usage'
-
-            /**
-             * A throttled timer that provides the time elapsed in seconds since Mixxx was started.
-             *
-             * @groups [Master]
-             * @range 0.0 .. n
-             * @feedback None
-             * @since New in version 2.4.0.
-             * @readonly
-             * @deprecated since  version 2.5.0: Use [App],gui_tick_50ms_period_s instead.
-             */
-            | 'guiTick50ms'
-
-            /**
-             * A high-resolution timer that provides the elapsed time in seconds since Mixxx was started.
-             *
-             * @groups [Master]
-             * @range 0.0 .. n
-             * @feedback None
-             * @since New in version 2.4.0.
-             * @readonly
-             * @deprecated since  version 2.5.0: Use [App],gui_tick_full_period_s instead.
-             */
-            | 'guiTickTime'
-
-            /**
-             * Adjust headphone volume.
-             *
-             * @groups [Master]
-             * @range 0.0..1.0..5.0
-             * @feedback Headphone Gain knob
-             * @deprecated since  version 2.0.0: Use [Master],headGain instead.
-             */
-            | 'headVolume'
-
-            /**
-             * Toggle maximized view of library.
-             *
-             * @groups [Master]
-             * @range binary
-             * @feedback Toggle maximized view of library
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.4.0: Use [Skin],show_maximized_library instead.
-             */
-            | 'maximize_library'
-
-            /**
-             * The number of auxiliary inputs that can be configured.
-             *
-             * @groups [Master]
-             * @range integer
-             * @feedback None
-             * @since New in version 2.2.4.
-             * @deprecated since  version 2.4.0: Use [App],num_auxiliaries instead.
-             */
-            | 'num_auxiliaries'
-
-            /**
-             * The number of decks currently enabled.
-             *
-             * @groups [Master]
-             * @range integer
-             * @feedback None
-             * @since New in version 1.9.0.
-             * @deprecated since  version 2.4.0: Use [App],num_decks instead.
-             */
-            | 'num_decks'
-
-            /**
-             * The number of microphone inputs that can be configured.
-             *
-             * @groups [Master]
-             * @range integer
-             * @feedback None
-             * @since New in version 2.2.4.
-             * @deprecated since  version 2.4.0: Use [App],num_microphones instead.
-             */
-            | 'num_microphones'
-
-            /**
-             * The number of preview decks currently enabled.
-             *
-             * @groups [Master]
-             * @range integer
-             * @feedback None
-             * @since New in version 1.9.0.
-             * @deprecated since  version 2.4.0: Use [App],num_preview_decks instead.
-             */
-            | 'num_preview_decks'
-
-            /**
-             * The number of samplers currently enabled.
-             *
-             * @groups [Master]
-             * @range integer
-             * @feedback None
-             * @since New in version 1.9.0.
-             * @deprecated since  version 2.4.0: Use [App],num_samplers instead.
-             */
-            | 'num_samplers'
-
-            /**
-             * Indicates when the signal is clipping (too loud for the hardware and is being distorted) (composite).
-             *
-             * @groups [Master]
-             * @range binary
-             * @feedback Clip light (mono)
-             * @deprecated since  version 2.4.0: Use [Main],peak_indicator instead.
-             */
-            | 'PeakIndicator'
-
-            /**
-             * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the left channel.
-             *
-             * @groups [Master]
-             * @range binary
-             * @feedback Clip light (left)
-             * @deprecated since  version 2.4.0: Use [Main],peak_indicator_left instead.
-             */
-            | `PeakIndicator${number}`
-
-            /**
-             * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the right channel.
-             *
-             * @groups [Master]
-             * @range binary
-             * @feedback Clip light (right)
-             * @deprecated since  version 2.4.0: Use [Main],peak_indicator_right instead.
-             */
-            | `PeakIndicator${number}`
-
-            /**
-             * The current output sample rate (default: 44100 Hz).
-             *
-             * @groups [Master]
-             * @range absolute value (in Hz)
-             * @feedback None
-             * @deprecated since  version 2.4.0: Use [App],samplerate instead.
-             */
-            | 'samplerate'
-
-            /**
-             * Adjust main volume.
-             *
-             * @groups [Master]
-             * @range 0.0..1.0..5.0
-             * @feedback Main Gain knob
-             * @deprecated since  version 2.0.0: Use [Master],gain instead.
-             */
-            | 'volume'
-
-            /**
-             * Outputs the current instantaneous main volume (composite).
-             *
-             * @groups [Master]
-             * @range default
-             * @feedback Main meter (mono)
-             * @deprecated since  version 2.4.0: Use [Main],vu_meter instead.
-             */
-            | 'VuMeter'
-
-            /**
-             * Outputs the current instantaneous main volume for the left channel.
-             *
-             * @groups [Master]
-             * @range default
-             * @feedback Main meter L
-             * @deprecated since  version 2.4.0: Use [Main],vu_meter_left instead.
-             */
-            | `VuMeter${number}`
-
-            /**
-             * Outputs the current instantaneous main volume for the right channel.
-             *
-             * @groups [Master]
-             * @range default
-             * @feedback Main meter R
-             * @deprecated since  version 2.4.0: Use [Main],vu_meter_right instead.
-             */
-            | `VuMeter${number}`;
-
-        type DeprecatedMicrophoneNControl =
-            /**
-             * (No description)
-             *
-             * @groups [MicrophoneN]
-             * @since New in version 1.10.0.
-             * @deprecated since  version 1.10.0: The control is not processed in the Mixer, which is also why there are no orientation controls for Microphones in the GUI.
-             */
-            'orientation' | DeprecatedAuxiliaryNMicrophoneNControl;
-
-        type DeprecatedSamplersControl =
-            /**
-             * (No description)
-             *
-             * @groups [Samplers]
-             * @range binary
-             * @feedback Shows Sampler bank(s)
-             * @deprecated since  version 2.4.0: Use [Skin],show_samplers instead.
-             */
-            'show_samplers';
-
-        type DeprecatedVinylControlControl =
-            /**
-             * Toggle the vinyl control section in skins.
-             *
-             * @groups [VinylControl]
-             * @range binary
-             * @feedback Vinyl controls are shown
-             * @since New in version 1.10.0.
-             * @deprecated since  version 2.4.0: Use [Skin],show_vinylcontrol instead.
-             */
-            'show_vinylcontrol';
-
-        type DeprecatedAuxiliaryNControl = DeprecatedAuxiliaryNMicrophoneNControl;
-
-        type DeprecatedChannelNControl = DeprecatedChannelNPreviewDeckNSamplerNControl;
-
-        type DeprecatedEffectRack1EffectUnitNControl = DeprecatedEffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIControl;
-
-        type DeprecatedEqualizerRack1ChannelIControl = DeprecatedEffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIControl;
-
-        type DeprecatedPreviewDeckNControl = DeprecatedChannelNPreviewDeckNSamplerNControl;
-
-        type DeprecatedQuickEffectRack1ChannelIControl = DeprecatedEffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIControl;
-
-        type DeprecatedSamplerNControl = DeprecatedChannelNPreviewDeckNSamplerNControl;
     }
 
     export interface Config {
