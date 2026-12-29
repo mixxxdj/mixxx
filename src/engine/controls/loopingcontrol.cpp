@@ -11,7 +11,6 @@
 #include "moc_loopingcontrol.cpp"
 #include "preferences/usersettings.h"
 #include "track/track.h"
-#include "util/compatibility/qatomic.h"
 #include "util/make_const_iterator.h"
 #include "util/math.h"
 
@@ -368,9 +367,7 @@ void LoopingControl::slotLoopDouble(double pressed) {
 
 void LoopingControl::process(const double rate,
         mixxx::audio::FramePos currentPosition,
-        const std::size_t bufferSize) {
-    Q_UNUSED(bufferSize);
-
+        const std::size_t) {
     const auto previousPosition = m_currentPosition.getValue();
 
     if (previousPosition != currentPosition) {
@@ -1215,7 +1212,7 @@ void LoopingControl::setLoopingEnabled(bool enabled) {
 
     m_bLoopingEnabled = enabled;
     m_pCOLoopEnabled->setAndConfirm(enabled ? 1.0 : 0.0);
-    BeatLoopingControl* pActiveBeatLoop = atomicLoadRelaxed(m_pActiveBeatLoop);
+    BeatLoopingControl* pActiveBeatLoop = m_pActiveBeatLoop.loadRelaxed();
     if (pActiveBeatLoop != nullptr) {
         if (enabled) {
             pActiveBeatLoop->activate();
@@ -1346,8 +1343,7 @@ void LoopingControl::slotBeatLoopActivateRoll(
     m_activeLoopRolls.push(pBeatLoopControl->getSize());
 }
 
-void LoopingControl::slotBeatLoopDeactivate(BeatLoopingControl* pBeatLoopControl) {
-    Q_UNUSED(pBeatLoopControl);
+void LoopingControl::slotBeatLoopDeactivate(BeatLoopingControl*) {
     setLoopingEnabled(false);
 }
 

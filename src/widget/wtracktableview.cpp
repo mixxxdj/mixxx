@@ -129,7 +129,6 @@ void WTrackTableView::selectionChanged(
         const QItemSelection& selected, const QItemSelection& deselected) {
     m_selectionChangedSinceLastGuiTick = true;
     enableCachedOnly();
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     // Workaround for Qt6 bug https://bugreports.qt.io/browse/QTBUG-108595:
     // If 'selectedClick' is enabled Ctrl+click opens the editor instead of
     // toggling the clicked item.
@@ -141,7 +140,6 @@ void WTrackTableView::selectionChanged(
             setSelectedClick(true);
         }
     }
-#endif
     QTableView::selectionChanged(selected, deselected);
 }
 
@@ -384,7 +382,9 @@ void WTrackTableView::loadTrackModel(QAbstractItemModel* pNewModel, bool restore
 
 void WTrackTableView::initTrackMenu() {
     auto* pTrackModel = getTrackModel();
-    DEBUG_ASSERT(pTrackModel);
+    VERIFY_OR_DEBUG_ASSERT(pTrackModel) {
+        return;
+    }
 
     if (m_pTrackMenu) {
         m_pTrackMenu->deleteLater();
@@ -525,13 +525,14 @@ void WTrackTableView::trackRatingChangeRequestRelative(int change) {
         return;
     }
 
-    const QModelIndex index = indices.at(0);
-    TrackPointer pTrack = pTrackModel->getTrack(index);
-    if (pTrack) {
-        int newRating = pTrack->getRating() + change;
-        if (mixxx::TrackRecord::isValidRating(newRating) &&
-                newRating != pTrack->getRating()) {
-            pTrack->setRating(newRating);
+    for (const auto& idx : indices) {
+        TrackPointer pTrack = pTrackModel->getTrack(idx);
+        if (pTrack) {
+            int newRating = pTrack->getRating() + change;
+            if (mixxx::TrackRecord::isValidRating(newRating) &&
+                    newRating != pTrack->getRating()) {
+                pTrack->setRating(newRating);
+            }
         }
     }
 }
@@ -848,15 +849,11 @@ void WTrackTableView::dropEvent(QDropEvent * event) {
     // (the "drop" position in a drag-and-drop)
     // The user usually drops on the seam between two rows.
     // We take the row below the seam for reference.
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-    QPoint position = event->position().toPoint();
-#else
-    QPoint position = event->pos();
-#endif
+    const QPoint position = event->position().toPoint();
     int dropRow = rowAt(position.y()); // is -1 below last row
     int height = rowHeight(dropRow);   // is 0 below last row
-    QPoint pointOfRowBelowSeam(position.x(), position.y() + height / 2);
-    QModelIndex destIndex = indexAt(pointOfRowBelowSeam);
+    const QPoint pointOfRowBelowSeam(position.x(), position.y() + height / 2);
+    const QModelIndex destIndex = indexAt(pointOfRowBelowSeam);
 
     //qDebug() << "destIndex.row() is" << destIndex.row();
 

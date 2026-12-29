@@ -567,29 +567,39 @@ void BasePlaylistFeature::slotCreateImportPlaylist() {
 
     // For each selected element create a different playlist.
     for (const QString& playlistFile : playlistFiles) {
-        const QFileInfo fileInfo(playlistFile);
-        // Get a valid name
-        const QString baseName = fileInfo.completeBaseName();
-        QString name = baseName;
-        // Check if there already is a playlist by that name. If yes, add
-        // increasing suffix (1++) until we find an unused name.
-        int i = 1;
-        while (m_playlistDao.getPlaylistIdFromName(name) != kInvalidPlaylistId) {
-            name = baseName + QChar(' ') + QString::number(i);
-            ++i;
-        }
-
-        lastPlaylistId = m_playlistDao.createPlaylist(name);
+        lastPlaylistId = createImportPlaylist(playlistFile);
         if (lastPlaylistId == kInvalidPlaylistId) {
             QMessageBox::warning(nullptr,
                     tr("Playlist Creation Failed"),
-                    tr("An unknown error occurred while creating playlist: ") + name);
+                    tr("An unknown error occurred while creating playlist: ") +
+                            QFileInfo(playlistFile).completeBaseName());
             return;
         }
-
-        slotImportPlaylistFile(playlistFile, lastPlaylistId);
     }
     activatePlaylist(lastPlaylistId);
+}
+
+int BasePlaylistFeature::createImportPlaylist(const QString& playlistFile) {
+    const QFileInfo fileInfo(playlistFile);
+    // Get a valid name
+    const QString baseName = fileInfo.completeBaseName();
+    QString name = baseName;
+    // Check if there already is a playlist by that name. If yes, add
+    // increasing suffix (1++) until we find an unused name.
+    int i = 1;
+    while (m_playlistDao.getPlaylistIdFromName(name) != kInvalidPlaylistId) {
+        name = baseName + QChar(' ') + QString::number(i);
+        ++i;
+    }
+
+    int lastPlaylistId = m_playlistDao.createPlaylist(name);
+    if (lastPlaylistId == kInvalidPlaylistId) {
+        qWarning() << "Failed to create playlist" << name;
+        return kInvalidPlaylistId;
+    }
+
+    slotImportPlaylistFile(playlistFile, lastPlaylistId);
+    return lastPlaylistId;
 }
 
 void BasePlaylistFeature::slotExportPlaylist() {
@@ -755,8 +765,7 @@ TreeItemModel* BasePlaylistFeature::sidebarModel() const {
 }
 
 void BasePlaylistFeature::bindLibraryWidget(WLibrary* pLibraryWidget,
-        KeyboardEventFilter* pKeyboard) {
-    Q_UNUSED(pKeyboard);
+        KeyboardEventFilter*) {
     WLibraryTextBrowser* pEdit = new WLibraryTextBrowser(pLibraryWidget);
     pEdit->setHtml(getRootViewHtml());
     pEdit->setOpenLinks(false);
@@ -835,10 +844,17 @@ void BasePlaylistFeature::updateChildModel(const QSet<int>& playlistIds) {
 
     for (int row = 0; row < m_pSidebarModel->rowCount(); ++row) {
         QModelIndex index = m_pSidebarModel->index(row, 0);
-        TreeItem* pTreeItem = m_pSidebarModel->getItem(index);
-        DEBUG_ASSERT(pTreeItem != nullptr);
+        TreeItem* pRawTreeItem = m_pSidebarModel->getItem(index);
+        VERIFY_OR_DEBUG_ASSERT(pRawTreeItem != nullptr) {
+            continue;
+        }
+        gsl::strict_not_null<TreeItem*> pTreeItem{pRawTreeItem};
         if (pTreeItem->hasChildren()) {
-            for (TreeItem* pChild : pTreeItem->children()) {
+            for (TreeItem* pRawChild : pTreeItem->children()) {
+                VERIFY_OR_DEBUG_ASSERT(pRawChild != nullptr) {
+                    continue;
+                }
+                gsl::strict_not_null<TreeItem*> pChild{pRawChild};
                 id = pChild->getData().toInt(&ok);
                 if (ok && id != kInvalidPlaylistId && playlistIds.contains(id)) {
                     label = fetchPlaylistLabel(id);

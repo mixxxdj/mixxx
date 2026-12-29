@@ -27,7 +27,6 @@
 #include "preferences/usersettings.h"
 #include "track/track.h"
 #include "util/assert.h"
-#include "util/compatibility/qatomic.h"
 #include "util/defs.h"
 #include "util/logger.h"
 #include "util/sample.h"
@@ -190,9 +189,10 @@ EngineBuffer::EngineBuffer(const QString& group,
     m_pTrackLoaded = new ControlObject(ConfigKey(m_group, "track_loaded"), false);
     m_pTrackLoaded->setReadOnly();
 
-    // Quantization Controller for enabling and disabling the
-    // quantization (alignment) of loop in/out positions and (hot)cues with
-    // beats.
+    // Controller for enabling and disabling the quantization (alignment) of
+    // loop in/out positions and (hot)cues with beats.
+    // Must be added before BpmControl because BpmControl::updateBeatDistance()
+    // requires correct `beat_prev` and `beat_next` values.
     QuantizeControl* pQuantize_control = new QuantizeControl(group, pConfig);
     addControl(pQuantize_control);
     m_quantize = PollingControlProxy(ConfigKey(group, "quantize"));
@@ -200,10 +200,6 @@ EngineBuffer::EngineBuffer(const QString& group,
     // Create the Loop Controller
     m_pLoopingControl = new LoopingControl(group, pConfig);
     addControl(m_pLoopingControl);
-
-    m_pEngineSync = pMixingEngine->getEngineSync();
-
-    m_pSyncControl = new SyncControl(group, pConfig, pChannel, m_pEngineSync);
 
 #ifdef __VINYLCONTROL__
     if (PlayerManager::isDeckGroup(group)) {
@@ -216,6 +212,10 @@ EngineBuffer::EngineBuffer(const QString& group,
         addControl(m_pVinylControlControl);
     }
 #endif
+
+    m_pEngineSync = pMixingEngine->getEngineSync();
+
+    m_pSyncControl = new SyncControl(group, pConfig, pChannel, m_pEngineSync);
 
     // Create the Rate Controller
     m_pRateControl = new RateControl(group, pConfig);
@@ -293,8 +293,11 @@ EngineBuffer::EngineBuffer(const QString& group,
 
 #ifdef __SCALER_DEBUG__
     df.setFileName("mixxx-debug.csv");
-    df.open(QIODevice::WriteOnly | QIODevice::Text);
-    writer.setDevice(&df);
+    if (!df.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        qWarning() << "Failed to open scaler debug file:" << df.errorString();
+    } else {
+        writer.setDevice(&df);
+    }
 #endif
 
     // Now that all EngineControls have been created call setEngineMixer.
@@ -435,7 +438,7 @@ void EngineBuffer::requestEnableSync(bool enabled) {
         return;
     }
     SyncRequestQueued enable_request =
-            static_cast<SyncRequestQueued>(atomicLoadRelaxed(m_iEnableSyncQueued));
+            static_cast<SyncRequestQueued>(m_iEnableSyncQueued.loadRelaxed());
     if (enabled) {
         m_iEnableSyncQueued = SYNC_REQUEST_ENABLE;
     } else {
@@ -599,7 +602,7 @@ void EngineBuffer::slotTrackLoaded(TrackPointer pTrack,
 
     // Check if we are cloning another channel before doing any seeking.
     // This replaces m_queuedSeek populated form CueControl
-    EngineChannel* pChannel = atomicLoadRelaxed(m_pChannelToCloneFrom);
+    EngineChannel* pChannel = m_pChannelToCloneFrom.loadRelaxed();
     if (pChannel) {
         m_queuedSeek.setValue(kCloneSeek);
         m_iSeekPhaseQueued = 0;
@@ -785,8 +788,8 @@ bool EngineBuffer::updateIndicatorsAndModifyPlay(bool newPlay, bool oldPlay) {
     // asynchrony.
     bool playPossible = true;
     const QueuedSeek queuedSeek = m_queuedSeek.getValue();
-    if ((!m_pCurrentTrack && atomicLoadRelaxed(m_iTrackLoading) == 0) ||
-            (m_pCurrentTrack && atomicLoadRelaxed(m_iTrackLoading) == 0 &&
+    if ((!m_pCurrentTrack && m_iTrackLoading.loadRelaxed() == 0) ||
+            (m_pCurrentTrack && m_iTrackLoading.loadRelaxed() == 0 &&
                     m_playPos >= getTrackEndPosition() &&
                     queuedSeek.seekType == SEEK_NONE) ||
             m_pPassthroughEnabled->toBool()) {
@@ -1609,7 +1612,7 @@ void EngineBuffer::loadTrack(TrackPointer pTrack,
 #else
         m_pReader->newTrack(pTrack);
 #endif
-        atomicStoreRelaxed(m_pChannelToCloneFrom, pChannelToCloneFrom);
+        m_pChannelToCloneFrom.storeRelaxed(pChannelToCloneFrom);
     } else {
         // Loading a null track means "eject"
         ejectTrack();
