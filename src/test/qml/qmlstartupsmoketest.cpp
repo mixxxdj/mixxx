@@ -8,6 +8,7 @@
 #include <QString>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <algorithm>
 #include <memory>
 #include <ostream>
 #include <string>
@@ -15,7 +16,7 @@
 #include "coreservices.h"
 #include "preferences/configobject.h"
 #include "qml/qmlapplication.h"
-#include "skin/qml/qmlskin.h"
+#include "skin/skinloader.h"
 #include "test/mixxxtest.h"
 #include "util/cmdlineargs.h"
 #include "util/versionstore.h"
@@ -92,8 +93,8 @@ TEST_P(QmlStartupSmokeTest, Starts) {
     writeProfile(settingsPath, skin);
 
     SettingsPathGuard settingsPathGuard(CmdlineArgs::Instance());
-    CmdlineArgs::Instance().setSettingsPath(settingsPath);
     const auto args = makeCmdlineArgs(settingsPath);
+    CmdlineArgs::Instance() = args;
     auto coreServices = std::make_shared<mixxx::CoreServices>(args, application());
 
     QString mainQmlFilePath;
@@ -102,10 +103,22 @@ TEST_P(QmlStartupSmokeTest, Starts) {
                 QString::fromLatin1(skin.name),
                 coreServices->getSettings()->getValueString(
                         ConfigKey("[Config]", "ResizableSkin")));
-        const auto qmlSkin = mixxx::skin::qml::QmlSkin::fromDirectory(
-                QDir(QStringLiteral(RESOURCE_FOLDER "/skins/LateNightQML")));
+        mixxx::skin::SkinLoader skinLoader(coreServices->getSettings());
+        const auto systemSkins = skinLoader.getSystemSkins();
+        EXPECT_TRUE(std::any_of(systemSkins.cbegin(),
+                systemSkins.cend(),
+                [&skin](const mixxx::skin::SkinPointer& pSkin) {
+                    return pSkin->name() == QString::fromLatin1(skin.name);
+                }));
+        EXPECT_FALSE(std::any_of(systemSkins.cbegin(),
+                systemSkins.cend(),
+                [](const mixxx::skin::SkinPointer& pSkin) {
+                    return pSkin->name() == QStringLiteral("NewUi");
+                }));
+        const auto qmlSkin = skinLoader.getConfiguredSkin();
         ASSERT_TRUE(qmlSkin);
         ASSERT_EQ(mixxx::skin::SkinType::QML, qmlSkin->type());
+        ASSERT_QSTRING_EQ(QString::fromLatin1(skin.name), qmlSkin->name());
         mainQmlFilePath = qmlSkin->mainQmlFilePath();
     }
 

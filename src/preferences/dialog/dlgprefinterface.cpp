@@ -447,11 +447,11 @@ void DlgPrefInterface::notifyRebootNecessary() {
                "settings will take effect."));
 }
 
-void DlgPrefInterface::notifyExperimentalQmlSkinRestartNecessary() {
+void DlgPrefInterface::notifySkinRestartNecessary() {
     QMessageBox::information(this,
             tr("Information"),
-            tr("Mixxx must be restarted with the --developer command line option "
-               "to use the experimental LateNight QML skin."));
+            tr("Mixxx must be restarted to switch between QML and the legacy skinning system.\n"
+               "The selected skin will load at startup."));
 }
 
 void DlgPrefInterface::slotSetScheme(int) {
@@ -589,7 +589,7 @@ void DlgPrefInterface::slotApply() {
                     m_colorScheme != m_colorSchemeOnUpdate)) {
         if (m_pSkin->type() == mixxx::skin::SkinType::QML) {
             if (m_pSkin->name() != m_skinNameOnUpdate) {
-                notifyExperimentalQmlSkinRestartNecessary();
+                notifySkinRestartNecessary();
                 m_skinNameOnUpdate = m_pSkin->name();
                 m_colorSchemeOnUpdate = m_colorScheme;
                 return;
@@ -599,8 +599,12 @@ void DlgPrefInterface::slotApply() {
                 }
                 m_colorSchemeOnUpdate = m_colorScheme;
             }
-        } else if (!WaveformWidgetFactory::isCreated()) {
-            notifyExperimentalQmlSkinRestartNecessary();
+        } else if (!WaveformWidgetFactory::isCreated()
+#ifdef MIXXX_USE_QML
+                || WaveformWidgetFactory::isQmlMode()
+#endif
+        ) {
+            notifySkinRestartNecessary();
             m_skinNameOnUpdate = m_pSkin->name();
             m_colorSchemeOnUpdate = m_colorScheme;
             return;
