@@ -146,6 +146,7 @@ void OverviewDelegate::paintItem(QPainter* painter,
     const TrackId trackId(m_pTrackModel->getTrackId(index));
     const double scaleFactor = m_pTableView->devicePixelRatioF();
     QPixmap pixmap = m_pCache->requestCachedOverview(m_type,
+            m_signalColors,
             trackId,
             this,
             option.rect.size() * scaleFactor);
