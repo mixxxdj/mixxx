@@ -108,8 +108,7 @@ class LibraryControl : public QObject {
 
     void slotToggleBpmLock(double v);
 
-    void slotTrackColorPrev(double v);
-    void slotTrackColorNext(double v);
+    void slotTrackColorSelector(int steps);
 
     void slotTrackRatingChangeRequestRelative(int change);
 
