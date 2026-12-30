@@ -924,18 +924,7 @@ void BaseTrackPlayerImpl::slotTrackColorSelector(int steps) {
 
     ColorPaletteSettings colorPaletteSettings(m_pConfig);
     ColorPalette colorPalette = colorPaletteSettings.getTrackColorPalette();
-    mixxx::RgbColor::optional_t color = m_pLoadedTrack->getColor();
-
-    while (steps != 0) {
-        if (steps > 0) {
-            color = colorPalette.nextColor(color);
-            steps--;
-        } else {
-            color = colorPalette.previousColor(color);
-            steps++;
-        }
-    }
-    m_pLoadedTrack->setColor(color);
+    m_pLoadedTrack->setColor(colorPalette.getNthColor(m_pLoadedTrack->getColor(), steps));
 }
 
 void BaseTrackPlayerImpl::slotTrackColorChangeRequest(double v) {
