@@ -195,6 +195,7 @@ class LibraryControl : public QObject {
     // Controls to change track color
     std::unique_ptr<ControlPushButton> m_pTrackColorPrev;
     std::unique_ptr<ControlPushButton> m_pTrackColorNext;
+    std::unique_ptr<ControlEncoder> m_pTrackColorSelector;
 
     // Controls to change track rating
     std::unique_ptr<ControlPushButton> m_pStarsUp;

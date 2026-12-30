@@ -402,6 +402,15 @@ LibraryControl::LibraryControl(Library* pLibrary)
                 }
             });
 
+    m_pTrackColorSelector = std::make_unique<ControlEncoder>(
+            ConfigKey("[Library]", "track_color_selector"), false);
+    connect(m_pTrackColorSelector.get(),
+            &ControlEncoder::valueChanged,
+            this,
+            [this](double steps) {
+                slotTrackColorSelector(static_cast<int>(steps));
+            });
+
     // Track Rating controls
     m_pStarsUp = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "stars_up"));
     m_pStarsDown = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "stars_down"));
