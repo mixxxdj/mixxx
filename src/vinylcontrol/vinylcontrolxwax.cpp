@@ -416,6 +416,8 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
 
         double newScratch = reportedPlayButton ? m_pRateRatio->get() : 0.0;
         m_pVCRate->set(newScratch);
+        m_iPitchRingPos = 0;
+        m_iPitchRingFilled = 0;
 
         // is there any reason we'd need to do anything else?
         return;
@@ -465,9 +467,6 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
                 // qDebug() << "Vinyl lead-in";
                 syncPosition();
                 resetSteadyPitch(dVinylPitch, m_dVinylPosition);
-                if (uiUpdateTime(filePosition)) {
-                    m_pRateRatio->set(fabs(dVinylPitch));
-                }
             } else if (m_iVCMode == MIXXX_VCMODE_ABSOLUTE &&
                     (fabs(m_dVinylPosition - m_dVinylPositionOld) >= 5.0)) {
                 //If the position from the timecode is more than a few seconds off, resync the position.
@@ -485,8 +484,6 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
                 togglePlayButton(false);
                 resetSteadyPitch(0.0, 0.0);
                 m_pVCRate->set(0.0);
-                m_iPitchRingPos = 0;
-                m_iPitchRingFilled = 0;
                 return;
             } else {
                 togglePlayButton(checkSteadyPitch(dVinylPitch, filePosition) > 0.5);
@@ -503,8 +500,6 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
                 togglePlayButton(false);
                 resetSteadyPitch(0.0, 0.0);
                 m_pVCRate->set(0.0);
-                m_iPitchRingPos = 0;
-                m_iPitchRingFilled = 0;
                 return;
             }
 
@@ -528,42 +523,37 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
         //playbutton status may have changed
         reportedPlayButton = playButton->toBool();
 
-        if (reportedPlayButton) {
-            // Only add to the ring if pitch is stable
+        // AI-generated comment start.
+        // Average only valid forward playback measurements, not scratching
+        // or stopped vinyl. Keep the last published rate until a new averaging
+        // window has been collected.
+        // AI-generated comment end.
+        const bool steadyPitch = reportedPlayButton && !scratching->toBool() &&
+                dVinylPitch < 1.9 && dVinylPitch > 0.2;
+        if (steadyPitch) {
             m_pPitchRing[m_iPitchRingPos] = dVinylPitch;
             if (m_iPitchRingFilled < m_iPitchRingSize) {
                 m_iPitchRingFilled++;
             }
             m_iPitchRingPos = (m_iPitchRingPos + 1) % m_iPitchRingSize;
         } else {
-            // Reset ring if pitch isn't steady
             m_iPitchRingPos = 0;
             m_iPitchRingFilled = 0;
         }
 
-        // Smoothed pitch is only used for UI display, not actual rate.
-        double averagePitch = 0.0;
-        if (m_iPosition != -1 && reportedPlayButton) {
-            for (int i = 0; i < m_iPitchRingFilled; ++i) {
-                averagePitch += m_pPitchRing[i];
-            }
-            averagePitch /= m_iPitchRingFilled;
-            // Round out some of the noise
-            averagePitch = round(averagePitch * 10000.0);
-            averagePitch /= 10000.0;
-        } else {
-            averagePitch = dVinylPitch;
-        }
-
         if (uiUpdateTime(filePosition)) {
-            // Don't show extremely high or low speeds in the UI.
-            if (reportedPlayButton && !scratching->toBool() &&
-                    dVinylPitch < 1.9 && dVinylPitch > 0.2) {
-                m_pRateRatio->set(dVinylPitch);
-            } else {
-                m_pRateRatio->set(1.0);
+            // AI-generated comment start.
+            // Calculate the smoothed display rate only when publishing a UI
+            // update. The actual vinyl rate remains the measured pitch above.
+            // AI-generated comment end.
+            if (m_iPitchRingFilled == m_iPitchRingSize) {
+                double averagePitch = 0.0;
+                for (int i = 0; i < m_iPitchRingFilled; ++i) {
+                    averagePitch += m_pPitchRing[i];
+                }
+                averagePitch /= m_iPitchRingFilled;
+                m_pRateRatio->set(round(averagePitch * 10000.0) / 10000.0);
             }
-            m_dUiUpdateTime = filePosition;
         }
 
         m_dOldFilePos = filePosition;
@@ -576,8 +566,9 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
         //if it hasn't been long,
         //let the track play a bit more before deciding we've stopped
 
-        m_pRateRatio->set(1.0);
-
+        // AI-generated comment start.
+        // Retain the last valid displayed rate when the timecode signal is lost.
+        // AI-generated comment end.
         if (fabs(filePosition - m_dOldFilePos) >= 0.3 ||
                 filePosition == m_dOldFilePos) {
             //We are not playing any more
@@ -653,6 +644,11 @@ void VinylControlXwax::togglePlayButton(bool on) {
 void VinylControlXwax::resetSteadyPitch(double pitch, double time) {
     m_pSteadySubtle->reset(pitch, time);
     m_pSteadyGross->reset(pitch, time);
+    // AI-generated comment start.
+    // Discard stale measurements after a resync, stop or mode handoff.
+    // AI-generated comment end.
+    m_iPitchRingPos = 0;
+    m_iPitchRingFilled = 0;
 }
 
 double VinylControlXwax::checkSteadyPitch(double pitch, double time) {
