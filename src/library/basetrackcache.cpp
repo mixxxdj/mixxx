@@ -135,7 +135,9 @@ const TrackPointer& BaseTrackCache::getCachedTrack(TrackId trackId) const {
 
 void BaseTrackCache::replaceRecentTrack(TrackPointer pTrack) const {
     DEBUG_ASSERT(m_bIsCaching);
-    DEBUG_ASSERT(pTrack);
+    VERIFY_OR_DEBUG_ASSERT(pTrack) {
+        return;
+    }
     // Temporary needed, because std::move invalidates the smart pointer
     auto trackId = pTrack->getId();
     replaceRecentTrack(std::move(trackId), std::move(pTrack));
