@@ -339,6 +339,9 @@ MixtrackPlatinumFX.EffectUnit = function(deckNumber) {
             for (let i = 1; i <= this.effects.length; i++) {
                 engine.setValue(`[EffectRack1_EffectUnit${  deckNumber  }_Effect${i}]`, "enabled", this.effects[i-1]);
             }
+            if(this.dryWetKnob){
+                this.dryWetKnob.trigger();
+            }
         }
     };
 
@@ -367,8 +370,27 @@ MixtrackPlatinumFX.EffectUnit = function(deckNumber) {
 
     this.dryWetKnob = new components.Pot({
         group: `[EffectRack1_EffectUnit${  deckNumber  }]`,
-        inKey: "mix"
-    });
+        inKey: "mix",
+        input: function(channel, control, value, status, group) {
+            const V = value / 127;
+            if(deckNumber===1) {
+                const hpfOn =  engine.getValue("[EffectRack1_EffectUnit1_Effect1]", "enabled");
+                const lpfOn =  engine.getValue("[EffectRack1_EffectUnit1_Effect2]", "enabled");
+
+                engine.setValue("[EffectRack1_EffectUnit1_Effect1]", "meta", 0.5 + 0.5 * V);
+                engine.setValue("[EffectRack1_EffectUnit1_Effect2]", "meta", 0.5 - 0.5 * V);
+                engine.setValue("[EffectRack1_EffectUnit1_Effect3]", "meta", 1);
+
+                engine.setValue("[EffectRack1_EffectUnit1]", "mix", (hpfOn || lpfOn) ? 1 : V);
+            
+            }else{
+                for(let i=1;i<=3;i++){
+                engine.setValue(`[EffectRack1_EffectUnit2_Effect${  i  }]`, "meta", 1);
+            }
+            engine.setValue("[EffectRack1_EffectUnit2]", "mix", V);
+        }
+    }   
+});
 
     this.effect1 = function(channel, control, value, status, _group) {
         if (value === 0x7F) {
@@ -896,7 +918,7 @@ MixtrackPlatinumFX.Deck = function(number) {
     });
 };
 
-MixtrackPlatinumFX.Deck.prototype = new components.Deck();
+MixtrackPlatinumFX.Deck.prototype = Object.create(components.Deck.prototype);
 
 MixtrackPlatinumFX.PadSection = function(deckNumber) {
     components.ComponentContainer.call(this);
