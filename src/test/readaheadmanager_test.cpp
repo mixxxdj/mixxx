@@ -156,3 +156,72 @@ TEST_F(ReadAheadManagerTest, FractionalFrameLoop) {
     // The rounding error must not exceed a half frame (one samples in stereo)
     EXPECT_NEAR(16, m_pReadAheadManager->getPlaypos(), 1);
 }
+
+TEST_F(ReadAheadManagerTest, RepeatExactBoundaryWrapAround) {
+    m_pReadAheadManager->notifySeek(80.0);
+    m_pLoopControl->pushTriggerReturnValue(100.0);
+    m_pLoopControl->pushTargetReturnValue(0.0);
+
+    EXPECT_EQ(20,
+            m_pReadAheadManager->getNextSamples(
+                    1.0, m_pBuffer, 20, mixxx::audio::ChannelCount::stereo()));
+    EXPECT_DOUBLE_EQ(0.0, m_pReadAheadManager->getPlaypos());
+    EXPECT_DOUBLE_EQ(0.0, m_pReadAheadManager->getFilePlaypositionFromLog(80.0, 20.0));
+
+    m_pReadAheadManager->notifySeek(80.0);
+    m_pLoopControl->pushTriggerReturnValue(100.0);
+    m_pLoopControl->pushTargetReturnValue(0.0);
+    m_pLoopControl->pushTriggerReturnValue(100.0);
+    m_pLoopControl->pushTargetReturnValue(0.0);
+
+    EXPECT_EQ(20,
+            m_pReadAheadManager->getNextSamples(
+                    1.0, m_pBuffer, 20, mixxx::audio::ChannelCount::stereo()));
+    EXPECT_EQ(10,
+            m_pReadAheadManager->getNextSamples(
+                    1.0, m_pBuffer, 10, mixxx::audio::ChannelCount::stereo()));
+    EXPECT_DOUBLE_EQ(0.0, m_pReadAheadManager->getFilePlaypositionFromLog(80.0, 20.0));
+    EXPECT_DOUBLE_EQ(10.0, m_pReadAheadManager->getFilePlaypositionFromLog(0.0, 10.0));
+}
+
+TEST_F(ReadAheadManagerTest, RepeatFractionalOvershootForward) {
+    m_pReadAheadManager->notifySeek(80.3);
+    m_pLoopControl->pushTriggerReturnValue(100.0);
+    m_pLoopControl->pushTargetReturnValue(0.0);
+
+    EXPECT_EQ(20,
+            m_pReadAheadManager->getNextSamples(
+                    1.0, m_pBuffer, 40, mixxx::audio::ChannelCount::stereo()));
+    EXPECT_NEAR(0.3, m_pReadAheadManager->getPlaypos(), 1e-9);
+
+    const double posBeforeWrap = m_pReadAheadManager->getFilePlaypositionFromLog(80.3, 19.6);
+    EXPECT_NEAR(99.9, posBeforeWrap, 1e-9);
+
+    const double posAfterWrap = m_pReadAheadManager->getFilePlaypositionFromLog(posBeforeWrap, 0.2);
+    EXPECT_NEAR(0.1, posAfterWrap, 1e-9);
+
+    const double posAfterOvershoot =
+            m_pReadAheadManager->getFilePlaypositionFromLog(posAfterWrap, 0.2);
+    EXPECT_NEAR(0.3, posAfterOvershoot, 1e-9);
+}
+
+TEST_F(ReadAheadManagerTest, RepeatFractionalOvershootReverse) {
+    m_pLoopControl->setFrameInfo(mixxx::audio::kStartFramePos,
+            mixxx::audio::FramePos(50.0),
+            mixxx::audio::SampleRate(44100));
+    m_pReadAheadManager->notifySeek(19.7);
+    m_pLoopControl->pushTriggerReturnValue(0.0);
+    m_pLoopControl->pushTargetReturnValue(100.0);
+
+    EXPECT_EQ(20,
+            m_pReadAheadManager->getNextSamples(
+                    -1.0, m_pBuffer, 40, mixxx::audio::ChannelCount::stereo()));
+    EXPECT_NEAR(99.7, m_pReadAheadManager->getPlaypos(), 1e-9);
+
+    const double posAfterWrap = m_pReadAheadManager->getFilePlaypositionFromLog(19.7, 19.8);
+    EXPECT_NEAR(99.9, posAfterWrap, 1e-9);
+
+    const double posAfterOvershoot =
+            m_pReadAheadManager->getFilePlaypositionFromLog(posAfterWrap, 0.2);
+    EXPECT_NEAR(99.7, posAfterOvershoot, 1e-9);
+}

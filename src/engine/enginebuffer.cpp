@@ -1105,10 +1105,11 @@ void EngineBuffer::processTrackLocked(
     bool bCurBufferPaused = false;
     bool atEnd = false;
     bool backwards = rate < 0;
+    const bool repeatEnabled = m_pRepeat->toBool();
     const mixxx::audio::FramePos trackEndPosition = getTrackEndPosition();
     if (trackEndPosition.isValid()) {
         atEnd = m_playPos >= trackEndPosition;
-        if (atEnd && !backwards) {
+        if (atEnd && !backwards && !repeatEnabled) {
             // do not play past end
             bCurBufferPaused = true;
         } else if (rate == 0 && !is_scratching) {
@@ -1191,14 +1192,14 @@ void EngineBuffer::processTrackLocked(
     // Ife it's really desired, should this be moved to looping control in order
     // to set the sync'ed playposition right away and fill the wrap-around buffer
     // with correct samples from the sync'ed loop in / track start position?
-    if (m_pRepeat->toBool() && m_quantize.toBool() &&
+    if (repeatEnabled && m_quantize.toBool() &&
             (m_playPos > playpos_old) == backwards) {
         // TODO() The resulting seek is processed in the following callback
         // That is to late
         requestSyncPhase();
     }
 
-    bool end_of_track = atEnd && !backwards;
+    bool end_of_track = atEnd && !backwards && !repeatEnabled;
 
     // If playbutton is pressed and we're at the end of track release play button
     if (m_playButton->toBool() && end_of_track) {

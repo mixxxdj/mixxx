@@ -98,7 +98,7 @@ SINT ReadAheadManager::getNextSamples(double dRate,
         // Set the cache miss flag to decide when to apply ramping
         // after the following read attempts.
         m_cacheMissCount++;
-    } else if (m_cacheMissCount > 0) {
+    } else if (m_cacheMissCount > 0 && samples_from_reader > 0) {
         // Previous read was a cache miss, but now we got something back.
         // Apply ramping gain, because the last buffer has unwanted silence
         // and new samples without fading are causing a pop.
@@ -117,15 +117,6 @@ SINT ReadAheadManager::getNextSamples(double dRate,
     // Increment or decrement current read-ahead position
     // Mixing int and double here is desired, because the fractional frame should
     // be resist
-    if (in_reverse) {
-        addReadLogEntry(m_currentPosition, m_currentPosition - samples_from_reader);
-        m_currentPosition -= samples_from_reader;
-    } else {
-        addReadLogEntry(m_currentPosition, m_currentPosition + samples_from_reader);
-        m_currentPosition += samples_from_reader;
-    }
-
-    // Activate on this trigger if necessary
     if (reachedTrigger) {
         DEBUG_ASSERT(target != kNoTrigger);
         if (m_pRateControl) {
@@ -133,80 +124,86 @@ SINT ReadAheadManager::getNextSamples(double dRate,
         }
         // TODO probably also useful for hotcue_X_indicator in CueControl::updateIndicators()
 
+        if (samplesToLoopTrigger > 0.0) {
+            addReadLogEntry(m_currentPosition, loop_trigger);
+        }
+
         // Jump to other end of loop or track.
         m_currentPosition = target;
         if (preloop_samples > 0) {
             // we are up to one frame ahead of the loop trigger
-            double overshoot = preloop_samples - samplesToLoopTrigger;
-            // start the loop later accordingly to be sure the loop length is as desired
-            // e.g. exactly one bar.
-            m_currentPosition += overshoot;
-
-            // Example in frames;
-            // loop start 1.1 loop end 3.3 loop length 2.2
-            // m_currentPosition samplesToLoopTrigger preloop_samples
-            // 2.0               1.3                  2
-            // 1.8               1.5                  2
-            // 1.6               1.7                  2
-            // 1.4               1.9                  2
-            // 1.2               2.1                  3
-            // Average preloop_samples = 2.2
-        }
-
-        // start reading before the loop start point, to crossfade these samples
-        // with the samples we need to the loop end
-        int loop_read_position = SampleUtil::roundPlayPosToFrameStart(
-                m_currentPosition +
-                        (in_reverse ? preloop_samples : -preloop_samples),
-                channelCount);
-
-        int crossFadeStart = 0;
-        int crossFadeSamples = samples_from_reader;
-        if (loop_read_position < 0) {
-            // we start in the pre-role without suitable samples for crossfading
-            crossFadeStart = -loop_read_position;
-            crossFadeSamples -= crossFadeStart;
-        } else {
-            int trackSamples = static_cast<int>(
-                    m_pLoopingControl->getTrackFrame().toSamplePos(
-                            channelCount));
-            if (loop_read_position > trackSamples) {
-                // looping in reverse overlapping post-roll without samples
-                crossFadeStart = loop_read_position - trackSamples;
-                crossFadeSamples -= crossFadeStart;
+            const double overshoot = math_max(0.0, preloop_samples - samplesToLoopTrigger);
+            if (overshoot > 0.0) {
+                // start the loop later accordingly to be sure the loop length is as desired
+                // e.g. exactly one bar.
+                const double nextPosition = in_reverse ? target - overshoot : target + overshoot;
+                addReadLogEntry(target, nextPosition);
+                m_currentPosition = nextPosition;
             }
         }
 
-        if (crossFadeSamples > 0) {
-            const auto readResult = m_pReader->read(loop_read_position +
-                            (in_reverse ? crossFadeStart : -crossFadeStart),
-                    crossFadeSamples,
-                    in_reverse,
-                    m_pCrossFadeBuffer,
+        if (samples_from_reader > 0) {
+            // start reading before the loop start point, to crossfade these samples
+            // with the samples we need to the loop end
+            int loop_read_position = SampleUtil::roundPlayPosToFrameStart(
+                    m_currentPosition +
+                            (in_reverse ? preloop_samples : -preloop_samples),
                     channelCount);
-            if (readResult == CachingReader::ReadResult::UNAVAILABLE) {
-                qDebug() << "ERROR: Couldn't get all needed samples for crossfade.";
-                // Cache miss - no samples written
-                SampleUtil::clear(m_pCrossFadeBuffer, samples_from_reader);
-                // Set the cache miss flag to decide when to apply ramping
-                // after the following read attempts.
-                m_cacheMissCount++;
+
+            int crossFadeStart = 0;
+            int crossFadeSamples = samples_from_reader;
+            if (loop_read_position < 0) {
+                // we start in the pre-role without suitable samples for crossfading
+                crossFadeStart = -loop_read_position;
+                crossFadeSamples -= crossFadeStart;
+            } else {
+                int trackSamples = static_cast<int>(
+                        m_pLoopingControl->getTrackFrame().toSamplePos(
+                                channelCount));
+                if (loop_read_position > trackSamples) {
+                    // looping in reverse overlapping post-roll without samples
+                    crossFadeStart = loop_read_position - trackSamples;
+                    crossFadeSamples -= crossFadeStart;
+                }
             }
 
-            // do crossfade from the current buffer into the new loop beginning
-            if (samples_from_reader != 0) { // avoid division by zero
+            if (crossFadeSamples > 0) {
+                const auto readResult = m_pReader->read(loop_read_position +
+                                (in_reverse ? crossFadeStart : -crossFadeStart),
+                        crossFadeSamples,
+                        in_reverse,
+                        m_pCrossFadeBuffer,
+                        channelCount);
+                if (readResult == CachingReader::ReadResult::UNAVAILABLE) {
+                    qDebug() << "ERROR: Couldn't get all needed samples for crossfade.";
+                    // Cache miss - no samples written
+                    SampleUtil::clear(m_pCrossFadeBuffer, samples_from_reader);
+                    // Set the cache miss flag to decide when to apply ramping
+                    // after the following read attempts.
+                    m_cacheMissCount++;
+                }
+
+                // do crossfade from the current buffer into the new loop beginning
                 SampleUtil::linearCrossfadeBuffersOut(
                         pOutput + SampleUtil::ceilPlayPosToFrameStart(crossFadeStart, channelCount),
                         m_pCrossFadeBuffer,
                         crossFadeSamples,
                         channelCount);
+            } else {
+                // No samples for crossfading, ramp to zero
+                SampleUtil::applyRampingGain(pOutput,
+                        CSAMPLE_GAIN_ONE,
+                        CSAMPLE_GAIN_ZERO,
+                        samples_from_reader);
             }
+        }
+    } else {
+        if (in_reverse) {
+            addReadLogEntry(m_currentPosition, m_currentPosition - samples_from_reader);
+            m_currentPosition -= samples_from_reader;
         } else {
-            // No samples for crossfading, ramp to zero
-            SampleUtil::applyRampingGain(pOutput,
-                    CSAMPLE_GAIN_ONE,
-                    CSAMPLE_GAIN_ZERO,
-                    samples_from_reader);
+            addReadLogEntry(m_currentPosition, m_currentPosition + samples_from_reader);
+            m_currentPosition += samples_from_reader;
         }
     }
 
@@ -290,6 +287,7 @@ double ReadAheadManager::getFilePlaypositionFromLog(
     }
 
     double filePlayposition = 0;
+    bool entryPopped = false;
     while (m_readAheadLog.size() > 0 && numConsumedSamples > 0) {
         ReadLogEntry& entry = m_readAheadLog.front();
         // Advance our idea of the current virtual playposition to this
@@ -299,6 +297,17 @@ double ReadAheadManager::getFilePlaypositionFromLog(
         if (entry.length() == 0) {
             // This entry is empty now.
             m_readAheadLog.pop_front();
+            entryPopped = true;
+        } else {
+            entryPopped = false;
+        }
+    }
+
+    if (entryPopped) {
+        if (!m_readAheadLog.empty()) {
+            filePlayposition = m_readAheadLog.front().virtualPlaypositionStart;
+        } else {
+            filePlayposition = m_currentPosition;
         }
     }
 
