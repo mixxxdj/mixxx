@@ -357,6 +357,10 @@ void PlayerManager::addDeckInner() {
             this,
             &PlayerManager::slotSaveEjectedTrack);
 
+    connect(pDeck, &BaseTrackPlayer::newTrackLoaded, this, [this, deckIndex] {
+        emit deckTrackLoaded(deckIndex);
+    });
+
     if (m_pTrackAnalysisScheduler) {
         connect(pDeck,
                 &BaseTrackPlayer::newTrackLoaded,

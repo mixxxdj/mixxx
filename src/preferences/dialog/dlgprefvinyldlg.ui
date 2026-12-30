@@ -743,6 +743,16 @@
         </property>
        </widget>
       </item>
+      <item row="0" column="1">
+       <widget class="QCheckBox" name="AutoRelToAbsEnable">
+        <property name="toolTip">
+         <string>Also switch to absolute mode after loading or cloning a track.</string>
+        </property>
+        <property name="text">
+         <string>Auto-switch REL to ABS on needle drop</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>

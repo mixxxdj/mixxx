@@ -21,7 +21,7 @@ class VinylControl : public QObject {
 
     virtual void toggleVinylControl(bool enable);
     virtual bool isEnabled();
-    virtual void analyzeSamples(CSAMPLE* pSamples, size_t nFrames) = 0;
+    virtual void analyzeSamples(CSAMPLE* pSamples, size_t nFrames, bool trackLoadRequested) = 0;
     virtual bool writeQualityReport(VinylSignalQualityReport* qualityReportFifo) = 0;
 
   protected:
@@ -53,7 +53,7 @@ class VinylControl : public QObject {
     ControlProxy* duration;
     // The ControlObject used to get the vinyl control mode
     // (absolute/relative/scratch)
-    ControlProxy* mode;
+    ControlProxy* m_pMode;
     // The ControlObject used to get if the vinyl control is
     // enabled or disabled.
     ControlProxy* enabled;
@@ -66,7 +66,7 @@ class VinylControl : public QObject {
     ControlProxy* scratching;
     ControlProxy* vinylStatus;
     // looping enabled?
-    ControlProxy* loopEnabled;
+    ControlProxy* m_pLoopEnabled;
     // show the signal in the skin?
     ControlProxy* signalenabled;
     // When the user has pressed the "reverse" button.
