@@ -32,10 +32,10 @@ class VinylControlXwax : public VinylControl {
     QString getLutDir();
     void analyzeSamples(CSAMPLE* pSamples, size_t nFrames, bool trackLoadRequested) override;
 
-    virtual bool writeQualityReport(VinylSignalQualityReport* qualityReportFifo);
+    bool writeQualityReport(VinylSignalQualityReport* qualityReportFifo) override;
 
   protected:
-    float getAngle();
+    float getAngle() override;
 
   private:
     void syncPosition();

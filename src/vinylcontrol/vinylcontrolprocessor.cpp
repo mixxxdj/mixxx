@@ -1,5 +1,7 @@
 #include "vinylcontrol/vinylcontrolprocessor.h"
 
+#include <QMutexLocker>
+
 #include "control/controlpushbutton.h"
 #include "moc_vinylcontrolprocessor.cpp"
 #include "util/defs.h"
@@ -80,7 +82,7 @@ void VinylControlProcessor::notifyTrackLoaded(int index) {
     if (index < 0 || index >= kMaximumVinylControlInputs) {
         return;
     }
-    const auto locker = lockMutex(&m_processorsLock);
+    const auto locker = QMutexLocker(&m_processorsLock);
     if (m_processors.at(index)) {
         m_trackLoadPending[index] = true;
     }
