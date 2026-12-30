@@ -388,11 +388,28 @@ LibraryControl::LibraryControl(Library* pLibrary)
     connect(m_pTrackColorPrev.get(),
             &ControlPushButton::valueChanged,
             this,
-            &LibraryControl::slotTrackColorPrev);
+            [this](double value) {
+                if (value > 0) {
+                    slotTrackColorSelector(-1);
+                }
+            });
     connect(m_pTrackColorNext.get(),
             &ControlPushButton::valueChanged,
             this,
-            &LibraryControl::slotTrackColorNext);
+            [this](double value) {
+                if (value > 0) {
+                    slotTrackColorSelector(1);
+                }
+            });
+
+    m_pTrackColorSelector = std::make_unique<ControlEncoder>(
+            ConfigKey("[Library]", "track_color_selector"), false);
+    connect(m_pTrackColorSelector.get(),
+            &ControlEncoder::valueChanged,
+            this,
+            [this](double steps) {
+                slotTrackColorSelector(static_cast<int>(steps));
+            });
 
     // Track Rating controls
     m_pStarsUp = std::make_unique<ControlPushButton>(ConfigKey("[Library]", "stars_up"));
@@ -1231,25 +1248,14 @@ void LibraryControl::slotToggleBpmLock(double v) {
     }
 }
 
-void LibraryControl::slotTrackColorPrev(double v) {
-    if (!m_pLibraryWidget || v <= 0) {
+void LibraryControl::slotTrackColorSelector(int steps) {
+    if (!m_pLibraryWidget || steps == 0) {
         return;
     }
 
     WTrackTableView* pTrackTableView = m_pLibraryWidget->getCurrentTrackTableView();
     if (pTrackTableView) {
-        pTrackTableView->assignPreviousTrackColor();
-    }
-}
-
-void LibraryControl::slotTrackColorNext(double v) {
-    if (!m_pLibraryWidget || v <= 0) {
-        return;
-    }
-
-    WTrackTableView* pTrackTableView = m_pLibraryWidget->getCurrentTrackTableView();
-    if (pTrackTableView) {
-        pTrackTableView->assignNextTrackColor();
+        pTrackTableView->selectTrackColor(steps);
     }
 }
 

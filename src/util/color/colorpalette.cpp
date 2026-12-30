@@ -38,6 +38,21 @@ mixxx::RgbColor::optional_t ColorPalette::previousColor(mixxx::RgbColor::optiona
     return at(size() - 1);
 }
 
+mixxx::RgbColor::optional_t ColorPalette::getNthColor(
+        mixxx::RgbColor::optional_t color, int steps) const {
+    if (steps == 0) {
+        return color;
+    }
+    // Position 0 is "no color", also used for colors not in the palette
+    const int numPositions = size() + 1;
+    int position = color ? indexOf(*color) + 1 : 0;
+    position = (position + steps % numPositions + numPositions) % numPositions;
+    if (position == 0) {
+        return std::nullopt;
+    }
+    return at(position - 1);
+}
+
 mixxx::RgbColor ColorPalette::colorForHotcueIndex(unsigned int hotcueIndex) const {
     int colorIndex;
     if (m_colorIndicesByHotcue.isEmpty()) {

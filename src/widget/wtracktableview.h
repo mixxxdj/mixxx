@@ -54,8 +54,7 @@ class WTrackTableView : public WLibraryTableView {
             bool play);
 #endif
     void toggleBpmLock(bool locked);
-    void assignNextTrackColor() override;
-    void assignPreviousTrackColor() override;
+    void selectTrackColor(int steps);
     void trackRatingChangeRequestRelative(int change);
     TrackModel::SortColumnId getColumnIdFromCurrentIndex() override;
     QList<TrackId> getSelectedTrackIds() const;
