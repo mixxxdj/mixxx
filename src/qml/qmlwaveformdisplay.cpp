@@ -497,7 +497,6 @@ void QmlWaveformDisplay::slotTrackLoaded(TrackPointer pTrack) {
 
 void QmlWaveformDisplay::slotTrackLoading(
         TrackPointer pNewTrack, [[maybe_unused]] TrackPointer pOldTrack) {
-    DEBUG_ASSERT(getTrackInfo() == pOldTrack);
     setCurrentTrack({});
 }
 

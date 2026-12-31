@@ -182,8 +182,8 @@ QmlApplication::QmlApplication(
     // The risk check guards against Mixxx 3.0 potentially running different
     // database upgrade paths that could corrupt 2.x profiles.
     //
-    // When a QML skin is auto-detected from preferences (--developer, no
-    // --new-ui), the underlying binary and DB schema are identical to a
+    // When a QML skin is auto-detected from preferences (no --new-ui),
+    // the underlying binary and DB schema are identical to a
     // normal 2.x launch — there is no data corruption risk. Skip the gate.
     //
     // When explicitly launched with --new-ui, the full 3.0 application path
