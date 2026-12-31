@@ -668,6 +668,15 @@ LongShortDoubleBtn.prototype.buttonUp = function() {
             engine.stopTimer(this.buttonLongPressTimer);
             this.buttonLongPressTimer = 0;
         }
+
+        if (this.buttonCount !== 0 && this.buttonTimer === 0) {
+            // The short timer already ran out while the button was still held.
+            // buttonAssert1Press cannot decide while the long timer is pending,
+            // so a release between the two thresholds would drop this press and
+            // leave buttonCount at 1, making the next press a bogus DOUBLE_PRESS.
+            // Dispatch it here as a single press.
+            this.buttonDecide();
+        }
     } // else :
     // longpressed is confirmed, we already took action in buttonAssertLongPress
 };
