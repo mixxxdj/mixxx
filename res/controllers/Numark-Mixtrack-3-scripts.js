@@ -1523,7 +1523,13 @@ NumarkMixtrack3.HotCueButton = function(channel, control, value, status, group) 
         if (hotCue === 1) {
             engine.brake(deck.decknum, value === DOWN);
         } else if (hotCue === 2) {
-            engine.spinback(deck.decknum, value === DOWN);
+            // engine.spinback() flips the sign of the brake factor, which makes
+            // the scratch ramping filter unstable: the spinback rate grows
+            // instead of winding down and it never stops, not even when play is
+            // pressed, because scratch2 keeps driving the transport. brake()
+            // with a positive factor and a negative rate reaches the same
+            // spinback branch in the engine with a stable ramp.
+            engine.brake(deck.decknum, value === DOWN, 1.8, -10);
         }
     } else {
         engine.setValue(deck.group, "hotcue_" + hotCue + "_activate", value === DOWN);
