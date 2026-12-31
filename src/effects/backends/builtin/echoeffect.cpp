@@ -1,5 +1,9 @@
 #include "effects/backends/builtin/echoeffect.h"
 
+#include <algorithm>
+#include <cmath>
+#include <utility>
+
 #include "effects/backends/effectmanifest.h"
 #include "engine/effects/engineeffectparameter.h"
 #include "util/math.h"
@@ -10,12 +14,83 @@ constexpr int EchoGroupState::kMaxDelaySeconds;
 
 namespace {
 
+constexpr int kChannels = 2;
+static_assert(mixxx::kEngineChannelOutputCount == mixxx::audio::ChannelCount::stereo());
+constexpr double kMinGlideDelaySeconds = 0.008;
+constexpr double kMinSlewLimit = 0.30;
+constexpr double kMaxSlewLimit = 0.75;
+constexpr double kFullLowPassStep = 0.5;
+static_assert(kFullLowPassStep < kMaxSlewLimit && kMaxSlewLimit < 1);
+constexpr double kSlewKneeSeconds = 0.15;
+constexpr double kGlideResponseSeconds = 0.008;
+constexpr double kGlideFadeSeconds = 0.010;
+
 void incrementRing(int* pIndex, int increment, int length) {
-    *pIndex = (*pIndex + increment) % length;
+    const int index = *pIndex + increment;
+    *pIndex = index < length ? index : index - length;
 }
 
 void decrementRing(int* pIndex, int decrement, int length) {
-    *pIndex = (*pIndex + length - decrement) % length;
+    const int index = *pIndex - decrement;
+    *pIndex = index >= 0 ? index : index + length;
+}
+
+std::pair<CSAMPLE, CSAMPLE> readFractionalDelay(
+        const EchoGroupState& state, double frames, double delayStep) {
+    const int whole = static_cast<int>(frames);
+    const auto fraction = static_cast<CSAMPLE_GAIN>(frames - whole);
+    const int size = state.delay_buf.size();
+    int newer = state.write_position;
+    decrementRing(&newer, kChannels * whole, size);
+    int older = newer;
+    decrementRing(&older, kChannels, size);
+    const auto interpolate = [&](int first, int second, int channel) {
+        return std::lerp(state.delay_buf[first + channel],
+                state.delay_buf[second + channel],
+                fraction);
+    };
+    const auto left = interpolate(newer, older, 0);
+    const auto right = interpolate(newer, older, 1);
+    if (delayStep >= 0 || whole < 2 || whole > size / kChannels - 2) {
+        return {left, right};
+    }
+
+    // At 1.5x playback the filter reaches [1, 2, 1]/4. Above that, blend
+    // towards [1, 4, 6, 4, 1]/16 by moving weight from the center to the
+    // two outer taps. Fade each pair out near the ends of the delay line.
+    // The weights remain nonnegative and sum to one, including in the feedback loop.
+    int next = newer;
+    incrementRing(&next, kChannels, size);
+    int previous = older;
+    decrementRing(&previous, kChannels, size);
+    const double margin = std::min(frames - 2, size / kChannels - 1 - frames);
+    const double edgeGain = std::min(1.0, margin);
+    const double speedup = -delayStep;
+    const auto weight = static_cast<CSAMPLE_GAIN>(
+            std::min(1.0, speedup / kFullLowPassStep) * edgeGain / 4);
+    const auto lowPass = [&](CSAMPLE center, int channel) {
+        return center +
+                weight *
+                ((interpolate(next, newer, channel) - center) +
+                        (interpolate(older, previous, channel) - center));
+    };
+    const auto filteredLeft = lowPass(left, 0);
+    const auto filteredRight = lowPass(right, 1);
+    if (speedup <= kFullLowPassStep || margin <= 1) {
+        return {filteredLeft, filteredRight};
+    }
+    int afterNext = next;
+    incrementRing(&afterNext, kChannels, size);
+    int beforePrevious = previous;
+    decrementRing(&beforePrevious, kChannels, size);
+    const double blend = (speedup - kFullLowPassStep) / (kMaxSlewLimit - kFullLowPassStep);
+    const auto outerWeight = static_cast<CSAMPLE_GAIN>(blend * std::min(1.0, margin - 1) / 16);
+    const auto correction = [&](CSAMPLE center, int channel) {
+        return outerWeight *
+                ((interpolate(afterNext, next, channel) - center) +
+                        (interpolate(previous, beforePrevious, channel) - center));
+    };
+    return {filteredLeft + correction(left, 0), filteredRight + correction(right, 1)};
 }
 
 } // anonymous namespace
@@ -47,7 +122,8 @@ EffectManifestPointer EchoEffect::getManifest() {
     delay->setDescription(QObject::tr(
             "Delay time\n"
             "1/8 - 2 beats if tempo is detected\n"
-            "1/8 - 2 seconds if no tempo is detected"));
+            "1/8 - 2 seconds if no tempo is detected\n"
+            "Glide lowers the minimum to 8 ms outside beat quantization."));
     delay->setValueScaler(EffectManifestParameter::ValueScaler::Linear);
     delay->setUnitsHint(EffectManifestParameter::UnitsHint::Beats);
     delay->setRange(0.0, 0.5, 2.0);
@@ -105,6 +181,16 @@ EffectManifestPointer EchoEffect::getManifest() {
     triplet->setUnitsHint(EffectManifestParameter::UnitsHint::Unknown);
     triplet->setRange(0, 0, 1);
 
+    auto glide = pManifest->addParameter();
+    glide->setId("glide");
+    glide->setName(QObject::tr("Glide"));
+    glide->setShortName(QObject::tr("Glide"));
+    glide->setDescription(QObject::tr(
+            "Smooth delay changes with a pitch bend. Zero uses crossfading."));
+    glide->setValueScaler(EffectManifestParameter::ValueScaler::Linear);
+    glide->setUnitsHint(EffectManifestParameter::UnitsHint::Seconds);
+    glide->setRange(0.0, 0.0, 1.0);
+
     return pManifest;
 }
 
@@ -116,6 +202,7 @@ void EchoEffect::loadEngineEffectParameters(
     m_pPingPongParameter = parameters.value("pingpong_amount");
     m_pQuantizeParameter = parameters.value("quantize");
     m_pTripletParameter = parameters.value("triplet");
+    m_pGlideParameter = parameters.value("glide");
 }
 
 void EchoEffect::processChannel(
@@ -131,41 +218,61 @@ void EchoEffect::processChannel(
     const auto feedback_current = static_cast<CSAMPLE_GAIN>(m_pFeedbackParameter->value());
     const auto pingpong_frac = static_cast<CSAMPLE_GAIN>(m_pPingPongParameter->value());
 
-    double delay_seconds;
-    if (groupFeatures.beat_length.has_value()) {
-        // period is a number of beats
-        if (m_pQuantizeParameter->toBool()) {
-            period = std::max(roundToFraction(period, 4), 1 / 8.0);
-            if (m_pTripletParameter->toBool()) {
-                period /= 3.0;
-            }
-        } else if (period < 1 / 8.0) {
-            period = 1 / 8.0;
+    const double glide = m_pGlideParameter->value();
+    const bool useGlide = glide > 0;
+    const bool wasGliding = pGroupState->glide_frames > 0;
+    const bool glideRunning = useGlide || wasGliding;
+    const bool quantized = groupFeatures.beat_length && m_pQuantizeParameter->toBool();
+    if (quantized) {
+        period = std::max(roundToFraction(period, 4), 1 / 8.0);
+        if (m_pTripletParameter->toBool()) {
+            period /= 3.0;
         }
-        delay_seconds = period * groupFeatures.beat_length->seconds;
-    } else {
-        // period is a number of seconds
-        period = std::max(period, 1 / 8.0);
-        delay_seconds = period;
     }
-    VERIFY_OR_DEBUG_ASSERT(delay_seconds > 0) {
-        delay_seconds = 1 / engineParameters.sampleRate();
+    const double sampleRate = engineParameters.sampleRate();
+    const int bufferSize = pGroupState->delay_buf.size();
+    const auto delayFrames = [&](double time, double minimumSeconds) {
+        const double seconds = groupFeatures.beat_length
+                ? time * groupFeatures.beat_length->seconds
+                : time;
+        const double frames = std::max(minimumSeconds, seconds) * sampleRate;
+        return std::clamp(frames, 1.0, static_cast<double>(bufferSize / kChannels));
+    };
+    const double legacyPeriod = quantized ? period : std::max(period, 1 / 8.0);
+    const double legacyFrames = delayFrames(legacyPeriod, 1.0 / sampleRate);
+    const int delay_samples = kChannels * static_cast<int>(legacyFrames);
+    const double target = glideRunning && !quantized
+            ? delayFrames(period, kMinGlideDelaySeconds)
+            : legacyFrames;
+    const double fadeStep = glideRunning ? 1.0 / (kGlideFadeSeconds * sampleRate) : 0.0;
+    if (useGlide) {
+        if (enableState == EffectEnableState::Enabling || !wasGliding) {
+            const int previousDelay = pGroupState->prev_delay_samples;
+            const bool startAtTarget = enableState == EffectEnableState::Enabling ||
+                    previousDelay == 0;
+            pGroupState->glide_frames = startAtTarget ? target : previousDelay / kChannels;
+            pGroupState->glide_command_frames = pGroupState->glide_frames;
+            pGroupState->glide_mix = 1;
+            if (startAtTarget) {
+                pGroupState->ping_pong = 0;
+            }
+        }
+        pGroupState->glide_alpha = -std::expm1(-1.0 / (glide * sampleRate));
     }
+    const double responseAlpha = glideRunning
+            ? -std::expm1(-1.0 / (kGlideResponseSeconds * sampleRate))
+            : 0.0;
 
-    int delay_frames = static_cast<int>(delay_seconds *
-            engineParameters.sampleRate());
-
-    int delay_samples = delay_frames * engineParameters.channelCount();
-    VERIFY_OR_DEBUG_ASSERT(delay_samples <= pGroupState->delay_buf.size()) {
-        delay_samples = pGroupState->delay_buf.size();
-    }
-
+    const int previousDelay = pGroupState->glide_mix == 1
+            ? delay_samples
+            : pGroupState->prev_delay_samples;
     int prev_read_position = pGroupState->write_position;
-    decrementRing(&prev_read_position,
-            pGroupState->prev_delay_samples,
-            pGroupState->delay_buf.size());
+    decrementRing(&prev_read_position, previousDelay, bufferSize);
     int read_position = pGroupState->write_position;
-    decrementRing(&read_position, delay_samples, pGroupState->delay_buf.size());
+    decrementRing(&read_position, delay_samples, bufferSize);
+    // During a mode transition, keep coincident legacy taps coincident for the
+    // whole callback. Echo's original crossfade advances its old tap only when read.
+    const bool switchingLegacyTaps = prev_read_position != read_position;
 
     RampingValue<CSAMPLE_GAIN> send(pGroupState->prev_send,
             send_current,
@@ -185,34 +292,73 @@ void EchoEffect::processChannel(
         CSAMPLE_GAIN feedback_ramped = feedback.getNth(rampIndex);
         ++rampIndex;
 
-        CSAMPLE bufferedSampleLeft = pGroupState->delay_buf[read_position];
-        CSAMPLE bufferedSampleRight = pGroupState->delay_buf[read_position + 1];
-        if (read_position != prev_read_position) {
-            const CSAMPLE_GAIN frac = static_cast<CSAMPLE_GAIN>(i) /
-                    engineParameters.samplesPerBuffer();
-            bufferedSampleLeft *= frac;
-            bufferedSampleRight *= frac;
-            bufferedSampleLeft += pGroupState->delay_buf[prev_read_position] * (1 - frac);
-            bufferedSampleRight += pGroupState->delay_buf[prev_read_position + 1] * (1 - frac);
-            incrementRing(&prev_read_position,
-                    engineParameters.channelCount(),
-                    pGroupState->delay_buf.size());
+        CSAMPLE bufferedSampleLeft = 0;
+        CSAMPLE bufferedSampleRight = 0;
+        double& glideMix = pGroupState->glide_mix;
+        if (glideMix < 1 || !useGlide) {
+            bufferedSampleLeft = pGroupState->delay_buf[read_position];
+            bufferedSampleRight = pGroupState->delay_buf[read_position + 1];
+            if (glideRunning ? switchingLegacyTaps : read_position != prev_read_position) {
+                const CSAMPLE_GAIN frac = static_cast<CSAMPLE_GAIN>(i) /
+                        engineParameters.samplesPerBuffer();
+                bufferedSampleLeft *= frac;
+                bufferedSampleRight *= frac;
+                bufferedSampleLeft += pGroupState->delay_buf[prev_read_position] * (1 - frac);
+                bufferedSampleRight +=
+                        pGroupState->delay_buf[prev_read_position + 1] * (1 - frac);
+                incrementRing(&prev_read_position, kChannels, bufferSize);
+            }
+            incrementRing(&read_position, kChannels, bufferSize);
         }
-        incrementRing(&read_position,
-                engineParameters.channelCount(),
-                pGroupState->delay_buf.size());
+
+        double cycle = delay_samples;
+        if (glideMix > 0) {
+            // Fast sweeps build a larger tracking error. Let the slew limit
+            // grow with that error, without estimating knob speed from sparse
+            // controller events. Bound the smoothed step too, since a sample
+            // rate drop can abruptly increase responseAlpha.
+            double& command = pGroupState->glide_command_frames;
+            const double error = target - command;
+            double step = pGroupState->glide_alpha * error;
+            if (std::abs(step) > kMinSlewLimit) {
+                const double distance = std::abs(error);
+                const double limit = kMinSlewLimit +
+                        (kMaxSlewLimit - kMinSlewLimit) * distance /
+                                (distance + kSlewKneeSeconds * sampleRate);
+                step = std::clamp(step, -limit, limit);
+            }
+            command += step;
+            double& frames = pGroupState->glide_frames;
+            const double oldFrames = frames;
+            const double delayStep = std::clamp(responseAlpha * (command - frames),
+                    -kMaxSlewLimit,
+                    kMaxSlewLimit);
+            frames += delayStep;
+            const auto [left, right] = readFractionalDelay(*pGroupState, frames, delayStep);
+            if (glideMix == 1) {
+                bufferedSampleLeft = left;
+                bufferedSampleRight = right;
+            } else {
+                const auto mix = static_cast<CSAMPLE_GAIN>(glideMix);
+                const auto weight = mix * mix * (3 - 2 * mix);
+                bufferedSampleLeft = std::lerp(bufferedSampleLeft, left, weight);
+                bufferedSampleRight = std::lerp(bufferedSampleRight, right, weight);
+            }
+            pGroupState->ping_pong *= frames / oldFrames;
+            cycle = kChannels * frames;
+        }
 
         // Actual delays distort and saturate, so clamp the buffer here.
         pGroupState->delay_buf[pGroupState->write_position] = SampleUtil::clampSample(
-                pInput[i] * send_ramped +
-                bufferedSampleLeft * feedback_ramped);
+                bufferedSampleLeft * feedback_ramped +
+                pInput[i] * send_ramped);
         pGroupState->delay_buf[pGroupState->write_position + 1] = SampleUtil::clampSample(
-                pInput[i + 1] * send_ramped +
-                bufferedSampleRight * feedback_ramped);
+                bufferedSampleRight * feedback_ramped +
+                pInput[i + 1] * send_ramped);
 
         // Pingpong the output.  If the pingpong value is zero, all of the
         // math below should result in a simple copy of delay buf to pOutput.
-        if (pGroupState->ping_pong < delay_samples / 2) {
+        if (pGroupState->ping_pong < cycle / 2) {
             // Left sample plus a fraction of the right sample, normalized
             // by 1 + fraction.
             pOutput[i] =
@@ -230,27 +376,39 @@ void EchoEffect::processChannel(
                     (1 + pingpong_frac);
         }
 
-        incrementRing(&pGroupState->write_position,
-                engineParameters.channelCount(),
-                pGroupState->delay_buf.size());
+        incrementRing(&pGroupState->write_position, kChannels, bufferSize);
 
-        ++(pGroupState->ping_pong);
-        if (pGroupState->ping_pong >= delay_samples) {
-            pGroupState->ping_pong = 0;
+        if (++pGroupState->ping_pong >= cycle) {
+            pGroupState->ping_pong = glideMix > 0 ? pGroupState->ping_pong - cycle : 0;
+        }
+        if (useGlide && glideMix < 1) {
+            glideMix = std::min(1.0, glideMix + fadeStep);
+        } else if (!useGlide && glideMix > 0) {
+            glideMix = std::max(0.0, glideMix - fadeStep);
+            if (glideMix == 0) {
+                const double mapped = std::floor(pGroupState->ping_pong * delay_samples / cycle);
+                pGroupState->ping_pong = mapped < delay_samples ? mapped : 0;
+                pGroupState->clearGlide();
+            }
         }
     }
 
     // The ramping of the send parameter handles ramping when enabling, so
     // this effect must handle ramping to dry when disabling itself (instead
     // of being handled by EngineEffect::process).
+    pGroupState->prev_delay_samples = delay_samples;
     if (enableState == EffectEnableState::Disabling) {
         SampleUtil::applyRampingGain(pOutput, 1.0, 0.0, engineParameters.samplesPerBuffer());
         pGroupState->delay_buf.clear();
         pGroupState->prev_send = 0;
+        if (glideRunning) {
+            pGroupState->clearGlide();
+            pGroupState->ping_pong = 0;
+            pGroupState->prev_delay_samples = 0;
+        }
     } else {
         pGroupState->prev_send = send_current;
     }
 
     pGroupState->prev_feedback = feedback_current;
-    pGroupState->prev_delay_samples = delay_samples;
 }
