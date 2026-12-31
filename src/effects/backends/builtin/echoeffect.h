@@ -15,7 +15,6 @@ class EchoGroupState : public EffectState {
 
     EchoGroupState(const mixxx::EngineParameters& engineParameters) {
         audioParametersChanged(engineParameters);
-        clear();
     }
     ~EchoGroupState() override = default;
 
@@ -23,6 +22,7 @@ class EchoGroupState : public EffectState {
         delay_buf = mixxx::SampleBuffer(kMaxDelaySeconds *
                 engineParameters.sampleRate() *
                 engineParameters.channelCount());
+        clear();
     };
 
     void clear() {
@@ -32,6 +32,14 @@ class EchoGroupState : public EffectState {
         prev_delay_samples = 0;
         write_position = 0;
         ping_pong = 0;
+        clearGlide();
+    };
+
+    void clearGlide() {
+        glide_frames = 0;
+        glide_command_frames = 0;
+        glide_alpha = 0;
+        glide_mix = 0;
     };
 
     mixxx::SampleBuffer delay_buf;
@@ -39,7 +47,11 @@ class EchoGroupState : public EffectState {
     CSAMPLE_GAIN prev_feedback;
     int prev_delay_samples;
     int write_position;
-    int ping_pong;
+    double ping_pong;
+    double glide_frames;
+    double glide_command_frames;
+    double glide_alpha;
+    double glide_mix;
 };
 
 class EchoEffect : public EffectProcessorImpl<EchoGroupState> {
@@ -72,6 +84,7 @@ class EchoEffect : public EffectProcessorImpl<EchoGroupState> {
     EngineEffectParameterPointer m_pPingPongParameter;
     EngineEffectParameterPointer m_pQuantizeParameter;
     EngineEffectParameterPointer m_pTripletParameter;
+    EngineEffectParameterPointer m_pGlideParameter;
 
     DISALLOW_COPY_AND_ASSIGN(EchoEffect);
 };
