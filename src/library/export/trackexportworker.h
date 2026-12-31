@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QString>
+#include <QStringList>
 #include <QThread>
 #include <future>
 
@@ -49,6 +50,14 @@ class TrackExportWorker : public QThread {
         return m_errorMessage;
     }
 
+    QStringList failedTracks() const {
+        return m_failedTracks;
+    }
+
+    int failedCount() const {
+        return m_failedTracks.size();
+    }
+
     // Cancels the export after the current copy operation.
     // May be called from another thread.
     void stop();
@@ -63,6 +72,7 @@ class TrackExportWorker : public QThread {
             const QString& filename,
             std::promise<TrackExportWorker::OverwriteAnswer>* promise);
     void progress(const QString& filename, int progress, int count);
+    void progressFinished();
     void canceled();
 
   private:
@@ -80,6 +90,7 @@ class TrackExportWorker : public QThread {
 
     QAtomicInt m_bStop = false;
     QString m_errorMessage;
+    QStringList m_failedTracks;
 
     OverwriteMode m_overwriteMode = OverwriteMode::ASK;
     const QString m_destDir;
