@@ -1,15 +1,19 @@
 #include "wsearchlineedit.h"
 
 #include <QAbstractItemView>
+#include <QAction>
 #include <QApplication>
 #include <QCompleter>
 #include <QFont>
+#include <QIcon>
 #include <QKeyEvent>
 #include <QLineEdit>
+#include <QMenu>
 #include <QShortcut>
 #include <QSizePolicy>
 #include <QStringLiteral>
 #include <QToolButton>
+#include <memory>
 
 #include "moc_wsearchlineedit.cpp"
 #include "preferences/configobject.h"
@@ -100,6 +104,13 @@ WSearchLineEdit::WSearchLineEdit(QWidget* pParent, UserSettingsPointer pConfig)
 
     //: Shown in the library search bar when it is empty.
     lineEdit()->setPlaceholderText(tr("Search..."));
+
+    // Enable custom context menu for lineEdit to allow saving searches
+    lineEdit()->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(lineEdit(),
+            &QLineEdit::customContextMenuRequested,
+            this,
+            &WSearchLineEdit::slotCustomContextMenu);
 
     m_completer->setModel(model());
     m_completer->setCompletionMode(QCompleter::CompletionMode::InlineCompletion);
@@ -242,6 +253,30 @@ void WSearchLineEdit::setup(const QDomNode& node, const SkinContext& context) {
             "\n" +
             tr("Delete or Backspace") + "  " + tr("Delete query from history") + "\n" +
             tr("Esc") + "  " + tr("Exit search", "Exit search bar and leave focus"));
+}
+
+void WSearchLineEdit::slotCustomContextMenu(const QPoint& pos) {
+    // Preserve standard QLineEdit menu (Undo, Redo, Cut, Copy, Paste, Select All)
+    std::unique_ptr<QMenu> pMenu(lineEdit()->createStandardContextMenu());
+
+    // When part of the query is selected, pre-fill only that part; otherwise use full query
+    const QString queryToSave = lineEdit()->hasSelectedText()
+            ? lineEdit()->selectedText().trimmed()
+            : getSearchText().trimmed();
+
+    if (!queryToSave.isEmpty()) {
+        pMenu->addSeparator();
+        QAction* pSaveAction = pMenu->addAction(
+                QIcon::fromTheme(
+                        QStringLiteral("document-save"),
+                        QIcon(QStringLiteral(":/images/ic_save.svg"))),
+                tr("Save Search..."));
+        connect(pSaveAction, &QAction::triggered, this, [this, queryToSave]() {
+            emit saveSearchRequested(queryToSave);
+        });
+    }
+
+    pMenu->exec(lineEdit()->mapToGlobal(pos));
 }
 
 void WSearchLineEdit::loadQueriesFromConfig() {

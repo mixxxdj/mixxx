@@ -1518,6 +1518,9 @@ add_library(
   src/library/recording/recordingfeature.cpp
   src/library/rekordbox/rekordboxfeature.cpp
   src/library/rhythmbox/rhythmboxfeature.cpp
+  src/library/savedsearch/dlgsavesearch.cpp
+  src/library/savedsearch/savedsearchfeature.cpp
+  src/library/savedsearch/savedsearchstorage.cpp
   src/library/scanner/importfilestask.cpp
   src/library/scanner/libraryscanner.cpp
   src/library/scanner/libraryscannerdlg.cpp
