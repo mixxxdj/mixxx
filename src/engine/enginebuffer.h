@@ -488,6 +488,7 @@ class EngineBuffer : public EngineObject {
     // Is true if the previous buffer was silent due to pausing
     QAtomicInt m_iTrackLoading;
     bool m_bPlayAfterLoading;
+    bool m_bPpreSlipPlay;
     // Records the sample rate so we can detect when it changes. Initialized to
     // 0 to guarantee we see a change on the first callback.
     mixxx::audio::SampleRate m_sampleRate;
