@@ -19,7 +19,9 @@ class allshader::WaveformRendererSignalBase : public ::WaveformRendererSignalBas
         None = 0b0,
         SplitStereoSignal = 0b1,
         HighDetail = 0b10,
-        AllOptionsCombined = SplitStereoSignal | HighDetail,
+        // Don't visualize the EQ knobs and kill switches
+        IgnoreEqGain = 0b100,
+        AllOptionsCombined = SplitStereoSignal | HighDetail | IgnoreEqGain,
     };
     Q_DECLARE_FLAGS(Options, Option)
 
@@ -32,6 +34,16 @@ class allshader::WaveformRendererSignalBase : public ::WaveformRendererSignalBas
     virtual bool supportsSlip() const {
         return false;
     }
+
+    bool onInit() override;
+
+    // Must be called before init()
+    void setIgnoreEqGain(bool ignoreEqGain) {
+        m_ignoreEqGain = ignoreEqGain;
+    }
+
+  private:
+    bool m_ignoreEqGain{false};
 
     DISALLOW_COPY_AND_ASSIGN(WaveformRendererSignalBase);
 };
