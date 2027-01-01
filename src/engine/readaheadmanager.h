@@ -97,9 +97,21 @@ class ReadAheadManager {
         /// Caller should check if length() is 0 after consumption in
         /// order to expire the ReadLogEntry.
         double advancePlayposition(double* pNumConsumedSamples) {
-            double available = math_min(*pNumConsumedSamples, length());
-            virtualPlaypositionStart += (direction() ? 1 : -1) * available;
-            *pNumConsumedSamples -= available;
+            const double entryLength = length();
+            if (*pNumConsumedSamples >= entryLength) {
+                virtualPlaypositionStart = virtualPlaypositionEndNonInclusive;
+                *pNumConsumedSamples -= entryLength;
+            } else if (direction()) {
+                virtualPlaypositionStart = math_min(
+                        virtualPlaypositionStart + *pNumConsumedSamples,
+                        virtualPlaypositionEndNonInclusive);
+                *pNumConsumedSamples = 0;
+            } else {
+                virtualPlaypositionStart = math_max(
+                        virtualPlaypositionStart - *pNumConsumedSamples,
+                        virtualPlaypositionEndNonInclusive);
+                *pNumConsumedSamples = 0;
+            }
             return virtualPlaypositionStart;
         }
 

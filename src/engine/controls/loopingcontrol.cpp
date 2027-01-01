@@ -533,11 +533,20 @@ mixxx::audio::FramePos LoopingControl::nextTrigger(bool reverse,
     // Return trigger if repeat is enabled
     if (m_pRepeatButton->toBool()) {
         const FrameInfo info = frameInfo();
+        if (!info.trackEndPosition.isValid()) {
+            return mixxx::audio::kInvalidFramePos;
+        }
         if (reverse) {
             *pTargetPosition = info.trackEndPosition;
+            if (currentPosition < mixxx::audio::kStartFramePos) {
+                return currentPosition;
+            }
             return mixxx::audio::kStartFramePos;
         } else {
             *pTargetPosition = mixxx::audio::kStartFramePos;
+            if (currentPosition > info.trackEndPosition) {
+                return currentPosition;
+            }
             return info.trackEndPosition;
         }
     }

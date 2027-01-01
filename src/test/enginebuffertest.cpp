@@ -619,3 +619,78 @@ TEST_F(EngineBufferTest, RatePermTest) {
     ControlObject::set(ConfigKey(m_sGroup1, "rate_perm_up_small"), 0);
     EXPECT_EQ(1.06, m_pChannel1->getEngineBuffer()->m_speed_old);
 }
+
+TEST_F(EngineBufferE2ETest, RepeatExactBoundaryDoesNotStop) {
+    ControlObject::set(ConfigKey(m_sGroup1, "repeat"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "rate"), 0.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "keylock"), 0.0);
+
+    EngineBuffer* pEngineBuffer = m_pChannel1->getEngineBuffer();
+    const mixxx::audio::FramePos trackEnd = pEngineBuffer->getTrackEndPosition();
+    ASSERT_TRUE(trackEnd.isValid());
+    const double bufferFrames =
+            static_cast<double>(kProcessBufferSize) / mixxx::kEngineChannelOutputCount;
+
+    pEngineBuffer->queueNewPlaypos(trackEnd - 2.0 * bufferFrames, EngineBuffer::SEEK_EXACT);
+    ControlObject::set(ConfigKey(m_sGroup1, "play"), 1.0);
+
+    ProcessBuffer();
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "play")));
+
+    ProcessBuffer();
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "play")));
+    EXPECT_FRAMEPOS_EQ(mixxx::audio::kStartFramePos, pEngineBuffer->getExactPlayPos());
+
+    ProcessBuffer();
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "play")));
+    EXPECT_FRAMEPOS_EQ(mixxx::audio::FramePos(bufferFrames), pEngineBuffer->getExactPlayPos());
+
+    ProcessBuffer();
+    EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "play")));
+    EXPECT_FRAMEPOS_EQ(mixxx::audio::FramePos(2.0 * bufferFrames),
+            pEngineBuffer->getExactPlayPos());
+}
+
+TEST_F(EngineBufferE2ETest, RepeatFractionalOvershootDoesNotStop) {
+    ControlObject::set(ConfigKey(m_sGroup1, "repeat"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "keylock"), 0.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "rate"), 0.5);
+
+    EngineBuffer* pEngineBuffer = m_pChannel1->getEngineBuffer();
+    const mixxx::audio::FramePos trackEnd = pEngineBuffer->getTrackEndPosition();
+    ASSERT_TRUE(trackEnd.isValid());
+    const double bufferFrames =
+            static_cast<double>(kProcessBufferSize) / mixxx::kEngineChannelOutputCount;
+
+    pEngineBuffer->queueNewPlaypos(
+            trackEnd - (bufferFrames * 1.04 - 0.18), EngineBuffer::SEEK_EXACT);
+    ControlObject::set(ConfigKey(m_sGroup1, "play"), 1.0);
+
+    for (int i = 0; i < 4; ++i) {
+        ProcessBuffer();
+        EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "play")));
+    }
+    EXPECT_LT(pEngineBuffer->getExactPlayPos(), trackEnd);
+    EXPECT_GT(pEngineBuffer->getExactPlayPos(), mixxx::audio::kStartFramePos);
+}
+
+TEST_F(EngineBufferE2ETest, RepeatKeylockExactBoundaryDoesNotStop) {
+    ControlObject::set(ConfigKey(m_sGroup1, "repeat"), 1.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "rate"), 0.0);
+    ControlObject::set(ConfigKey(m_sGroup1, "keylock"), 1.0);
+
+    EngineBuffer* pEngineBuffer = m_pChannel1->getEngineBuffer();
+    const mixxx::audio::FramePos trackEnd = pEngineBuffer->getTrackEndPosition();
+    ASSERT_TRUE(trackEnd.isValid());
+    const double bufferFrames =
+            static_cast<double>(kProcessBufferSize) / mixxx::kEngineChannelOutputCount;
+
+    pEngineBuffer->queueNewPlaypos(trackEnd - 2.0 * bufferFrames, EngineBuffer::SEEK_EXACT);
+    ControlObject::set(ConfigKey(m_sGroup1, "play"), 1.0);
+
+    for (int i = 0; i < 10; ++i) {
+        ProcessBuffer();
+        EXPECT_DOUBLE_EQ(1.0, ControlObject::get(ConfigKey(m_sGroup1, "play")));
+    }
+    EXPECT_LT(pEngineBuffer->getExactPlayPos(), trackEnd);
+}
