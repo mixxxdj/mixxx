@@ -119,6 +119,36 @@ TEST_F(TrackExporterTest, OverwriteSkip) {
     EXPECT_EQ(0, newfile2.size());
 }
 
+TEST_F(TrackExporterTest, ExportIntoSourceDirectory) {
+    // Exporting a track into its own directory should preserve the source file.
+    QFile sourceFile(m_exportDir.filePath(kOggTestFile));
+    ASSERT_TRUE(QFile::copy(m_testDataDir.filePath(kOggTestFile), sourceFile.fileName()));
+
+    TrackPointerList tracks;
+    tracks.append(Track::newTemporary(mixxx::FileAccess(mixxx::FileInfo(sourceFile))));
+
+    TrackExportWorker worker(m_exportDir.canonicalPath(), tracks);
+    m_answerer.reset(new FakeOverwriteAnswerer(&worker));
+    // Answer the overwrite prompt if it occurs, so a regression cannot hang.
+    m_answerer->setAnswer(QFileInfo(sourceFile).canonicalFilePath(),
+            TrackExportWorker::OverwriteAnswer::OVERWRITE);
+    int overwriteRequests = 0;
+    QObject::connect(&worker,
+            &TrackExportWorker::askOverwriteMode,
+            [&overwriteRequests](const QString&,
+                    std::promise<TrackExportWorker::OverwriteAnswer>*) {
+                ++overwriteRequests;
+            });
+
+    worker.run();
+    EXPECT_TRUE(worker.wait(10000));
+    EXPECT_TRUE(worker.errorMessage().isEmpty());
+    EXPECT_EQ(0, overwriteRequests);
+    EXPECT_EQ(1, m_answerer->currentProgress());
+    EXPECT_EQ(1, m_answerer->currentProgressCount());
+    EXPECT_TRUE(sourceFile.exists());
+}
+
 TEST_F(TrackExporterTest, OverwriteAll) {
     // Export a tracklist with two existing tracks -- overwrite both.
     mixxx::FileInfo fileinfo1(m_testDataDir.filePath(kOggTestFile));
