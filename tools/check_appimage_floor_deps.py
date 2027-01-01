@@ -28,9 +28,9 @@ symbol interposition and dlopen-delegated libraries are not modelled;
 failures in that territory surface in the smoke test, which runs the real
 loader on the same floor.
 
-Invoked as a CI step in the AppImage jobs (like the smoke test) against the
-packaged AppImage; the build host in CI is Rocky 8 (glibc 2.28), which is the
-floor the AppImage targets.
+Invoked by the appimage_floor_deps CTest test against the packaged AppImage
+after cpack; the build host in CI is Rocky 8 (glibc 2.28), which is the floor
+the AppImage targets.
 
 Usage:
   check_appimage_floor_deps.py mixxx-2.6.0-x86_64.AppImage

@@ -68,7 +68,12 @@ QString ControlDelegate::displayText(const QVariant& value,
 
 void ControlDelegate::setEditorData(QWidget* editor,
                                     const QModelIndex& index) const {
-    ConfigKey key = index.data(Qt::EditRole).value<ConfigKey>();
+    // Work around a false-positive -Warray-bounds in QVariant's rvalue
+    // cast (QTBUG-135623). Seen with Qt 6.8.3/6.8.4; fixed upstream in
+    // 6.8.5, 6.9.3 and 6.10 (qtbase a0403996). Remove this once the
+    // buildenv uses a fixed Qt.
+    QVariant vKey = index.data(Qt::EditRole);
+    ConfigKey key = vKey.value<ConfigKey>();
 
     QLineEdit* pLineEdit = qobject_cast<QLineEdit*>(editor);
     if (pLineEdit == nullptr) {

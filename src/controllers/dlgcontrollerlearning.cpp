@@ -538,8 +538,12 @@ void DlgControllerLearning::controlClicked(const ConfigKey& controlKey) {
 }
 
 void DlgControllerLearning::comboboxIndexChanged(int index) {
-    ConfigKey control =
-            comboBoxChosenControl->itemData(index).value<ConfigKey>();
+    // Work around a false-positive -Warray-bounds in QVariant's rvalue
+    // cast (QTBUG-135623). Seen with Qt 6.8.3/6.8.4; fixed upstream in
+    // 6.8.5, 6.9.3 and 6.10 (qtbase a0403996). Remove this once the
+    // buildenv uses a fixed Qt.
+    QVariant vControl = comboBoxChosenControl->itemData(index);
+    ConfigKey control = vControl.value<ConfigKey>();
     if (!control.isValid()) {
         labelDescription->setText(tr(""));
         pushButtonStartLearn->setDisabled(true);

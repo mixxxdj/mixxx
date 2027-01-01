@@ -49,7 +49,7 @@ DlgPrefSoundItem::~DlgPrefSoundItem() {
 /// devices, to update the item widget's list of devices to display.
 void DlgPrefSoundItem::refreshDevices(const QList<SoundDevicePointer>& devices) {
     m_devices = devices;
-    SoundDeviceId oldDev = deviceComboBox->itemData(deviceComboBox->currentIndex()).value<SoundDeviceId>();
+    SoundDeviceId oldDev = getDeviceId();
     deviceComboBox->setCurrentIndex(0);
     // not using combobox->clear means we can leave in "None" so it
     // doesn't flicker when you switch APIs... cleaner Mixxx :) bkgood
@@ -72,7 +72,12 @@ void DlgPrefSoundItem::refreshDevices(const QList<SoundDevicePointer>& devices) 
 /// combo box.
 void DlgPrefSoundItem::deviceChanged(int index) {
     channelComboBox->clear();
-    SoundDeviceId selection = deviceComboBox->itemData(index).value<SoundDeviceId>();
+    // Work around a false-positive -Warray-bounds in QVariant's rvalue
+    // cast (QTBUG-135623). Seen with Qt 6.8.3/6.8.4; fixed upstream in
+    // 6.8.5, 6.9.3 and 6.10 (qtbase a0403996). Remove this once the
+    // buildenv uses a fixed Qt.
+    QVariant vSelection = deviceComboBox->itemData(index);
+    SoundDeviceId selection = vSelection.value<SoundDeviceId>();
     mixxx::audio::ChannelCount numChannels;
     if (selection == SoundDeviceId()) {
         goto emitAndReturn;
@@ -212,7 +217,7 @@ void DlgPrefSoundItem::writePath(SoundManagerConfig* config) const {
 
 /// Slot called to tell the Item to save its selections for later use.
 void DlgPrefSoundItem::save() {
-    m_savedDevice = deviceComboBox->itemData(deviceComboBox->currentIndex()).value<SoundDeviceId>();
+    m_savedDevice = getDeviceId();
     m_savedChannel = channelComboBox->itemData(channelComboBox->currentIndex()).toPoint();
 }
 
@@ -231,7 +236,7 @@ void DlgPrefSoundItem::reload() {
 /// Gets the currently selected SoundDevice
 /// @returns pointer to SoundDevice, or NULL if the "None" option is selected.
 SoundDevicePointer DlgPrefSoundItem::getDevice() const {
-    SoundDeviceId selection = deviceComboBox->itemData(deviceComboBox->currentIndex()).value<SoundDeviceId>();
+    SoundDeviceId selection = getDeviceId();
     if (selection == SoundDeviceId()) {
         return SoundDevicePointer();
     }

@@ -8,6 +8,19 @@
 #include "moc_stardelegate.cpp"
 #include "util/assert.h"
 
+namespace {
+
+StarRating starRatingFromIndex(const QModelIndex& index) {
+    // Work around a false-positive -Warray-bounds in QVariant's rvalue
+    // cast (QTBUG-135623). Seen with Qt 6.8.3/6.8.4; fixed upstream in
+    // 6.8.5, 6.9.3 and 6.10 (qtbase a0403996). Remove this once the
+    // buildenv uses a fixed Qt.
+    QVariant vStarRating = index.data();
+    return vStarRating.value<StarRating>();
+}
+
+} // namespace
+
 StarDelegate::StarDelegate(QTableView* pTableView)
         : TableItemDelegate(pTableView),
           m_isOneCellInEditMode(false) {
@@ -25,16 +38,11 @@ void StarDelegate::paintItem(
     }
 
     paintItemBackground(painter, option, index);
-
-    StarRating starRating = index.data().value<StarRating>();
-    starRating.paint(painter, option.rect);
+    starRatingFromIndex(index).paint(painter, option.rect);
 }
 
-QSize StarDelegate::sizeHint(const QStyleOptionViewItem& option,
-                             const QModelIndex& index) const {
-    Q_UNUSED(option);
-    StarRating starRating = index.data().value<StarRating>();
-    return starRating.sizeHint();
+QSize StarDelegate::sizeHint(const QStyleOptionViewItem&, const QModelIndex& index) const {
+    return starRatingFromIndex(index).sizeHint();
 }
 
 QWidget* StarDelegate::createEditor(QWidget* parent,
@@ -66,8 +74,7 @@ void StarDelegate::setEditorData(QWidget* pEditor,
     VERIFY_OR_DEBUG_ASSERT(pStarEditor) {
         return;
     }
-    StarRating starRating = index.data().value<StarRating>();
-    pStarEditor->setStarRating(starRating);
+    pStarEditor->setStarRating(starRatingFromIndex(index));
 }
 
 void StarDelegate::setModelData(QWidget* pEditor,
