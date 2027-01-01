@@ -1,7 +1,9 @@
 #include "util/sample.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdlib>
+#include <limits>
 
 #include "engine/engine.h"
 #include "util/math.h"
@@ -409,6 +411,24 @@ void SampleUtil::convertFloat32ToS16(SAMPLE* pDest, const CSAMPLE* pSrc,
         pDest[i] = static_cast<SAMPLE>(math_clamp(pSrc[i] * kConversionFactor,
                 static_cast<CSAMPLE>(SAMPLE_MINIMUM),
                 static_cast<CSAMPLE>(SAMPLE_MAXIMUM)));
+    }
+}
+
+// static
+void SampleUtil::deinterleaveFloat32ToS32(int32_t* M_RESTRICT pDest1,
+        int32_t* M_RESTRICT pDest2,
+        const CSAMPLE* M_RESTRICT pSrc,
+        SINT frameCount) {
+    constexpr double kMin = std::numeric_limits<int32_t>::min();
+    constexpr double kMax = std::numeric_limits<int32_t>::max();
+    constexpr double kScale = -kMin;
+    const auto convertSample = [=](CSAMPLE sample) {
+        return static_cast<int32_t>(
+                std::clamp(std::round(double(sample) * kScale), kMin, kMax));
+    };
+    for (SINT frameIdx = 0; frameIdx < frameCount; ++frameIdx) {
+        pDest1[frameIdx] = convertSample(pSrc[frameIdx * 2]);
+        pDest2[frameIdx] = convertSample(pSrc[frameIdx * 2 + 1]);
     }
 }
 

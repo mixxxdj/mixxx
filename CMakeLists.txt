@@ -2338,9 +2338,9 @@ endif()
 # Windows-specific options
 if(WIN32)
   # https://docs.microsoft.com/en-us/cpp/porting/modifying-winver-and-win32-winnt
-  # _WIN32_WINNT_WIN7 = 0x0601
-  target_compile_definitions(mixxx-lib PUBLIC WINVER=0x0601)
-  target_compile_definitions(mixxx-lib PUBLIC _WIN32_WINNT=0x0601)
+  # _WIN32_WINNT_WIN10 = 0x0A00
+  target_compile_definitions(mixxx-lib PUBLIC WINVER=0x0A00)
+  target_compile_definitions(mixxx-lib PUBLIC _WIN32_WINNT=0x0A00)
   if(MSVC)
     target_compile_definitions(mixxx-lib PUBLIC _USE_MATH_DEFINES)
   endif()
@@ -2946,7 +2946,8 @@ endif()
 # FFmpeg support
 # FFmpeg is multimedia library that can be found http://ffmpeg.org/
 find_package(FFmpeg COMPONENTS AVCODEC AVFORMAT AVUTIL SWRESAMPLE)
-default_option(FFMPEG "FFmpeg support (version 4.1.9 or later)" "FFmpeg_FOUND")
+# FFMpeg 7.1 is the first version with avcodec_get_supported_config
+default_option(FFMPEG "FFmpeg support (version 7.1 or later)" "FFmpeg_FOUND")
 if(FFMPEG)
   if(NOT FFmpeg_FOUND)
     message(FATAL_ERROR "FFmpeg was not found")
@@ -2958,11 +2959,11 @@ if(FFMPEG)
   # macOS: Untested
   if(
     NOT FFmpeg_AVCODEC_VERSION
-    OR FFmpeg_AVCODEC_VERSION VERSION_LESS 58.35.100
+    OR FFmpeg_AVCODEC_VERSION VERSION_LESS 61.19.100
   )
     message(
       FATAL_ERROR
-      "FFmpeg support requires at least version 58.35.100 of libavcodec (found: ${FFmpeg_AVCODEC_VERSION})."
+      "FFmpeg support requires at least version 61.19.100 of libavcodec (found: ${FFmpeg_AVCODEC_VERSION})."
     )
   else()
     message(
@@ -2972,11 +2973,11 @@ if(FFMPEG)
   endif()
   if(
     NOT FFmpeg_AVFORMAT_VERSION
-    OR FFmpeg_AVFORMAT_VERSION VERSION_LESS 58.20.100
+    OR FFmpeg_AVFORMAT_VERSION VERSION_LESS 61.7.100
   )
     message(
       FATAL_ERROR
-      "FFmpeg support requires at least version 58.20.100 of libavformat (found: ${FFmpeg_AVFORMAT_VERSION})."
+      "FFmpeg support requires at least version 61.7.100 of libavformat (found: ${FFmpeg_AVFORMAT_VERSION})."
     )
   else()
     message(
@@ -2984,10 +2985,10 @@ if(FFMPEG)
       "Found FFmpeg AVFORMAT: ${FFmpeg_AVFORMAT_LIBRARIES} (found version \"${FFmpeg_AVFORMAT_VERSION}\")"
     )
   endif()
-  if(NOT FFmpeg_AVUTIL_VERSION OR FFmpeg_AVUTIL_VERSION VERSION_LESS 56.22.100)
+  if(NOT FFmpeg_AVUTIL_VERSION OR FFmpeg_AVUTIL_VERSION VERSION_LESS 59.39.100)
     message(
       FATAL_ERROR
-      "FFmpeg support requires at least version 56.22.100 of libavutil (found: ${FFmpeg_AVUTIL_VERSION})."
+      "FFmpeg support requires at least version 59.39.100 of libavutil (found: ${FFmpeg_AVUTIL_VERSION})."
     )
   else()
     message(
@@ -2997,11 +2998,11 @@ if(FFMPEG)
   endif()
   if(
     NOT FFmpeg_SWRESAMPLE_VERSION
-    OR FFmpeg_SWRESAMPLE_VERSION VERSION_LESS 3.3.100
+    OR FFmpeg_SWRESAMPLE_VERSION VERSION_LESS 5.3.100
   )
     message(
       FATAL_ERROR
-      "FFmpeg support requires at least version 3.3.100 of libswresample (found: ${FFmpeg_SWRESAMPLE_VERSION})."
+      "FFmpeg support requires at least version 5.3.100 of libswresample (found: ${FFmpeg_SWRESAMPLE_VERSION})."
     )
   else()
     message(
@@ -3010,7 +3011,10 @@ if(FFMPEG)
     )
   endif()
 
-  target_sources(mixxx-lib PRIVATE src/sources/soundsourceffmpeg.cpp)
+  target_sources(
+    mixxx-lib
+    PRIVATE src/encoder/mp4filewriter.cpp src/sources/soundsourceffmpeg.cpp
+  )
   target_compile_definitions(
     mixxx-lib
     PUBLIC
@@ -3195,6 +3199,9 @@ if(BUILD_TESTING)
       src/test/steminfotest.cpp
       src/test/stemcontrolobjecttest.cpp
     )
+  endif()
+  if(FFMPEG)
+    list(APPEND src-mixxx-test src/test/mp4filewriter_test.cpp)
   endif()
   if(BUILD_BENCH)
     set(

@@ -2,6 +2,7 @@
 
 #include <QFlags>
 #include <algorithm>
+#include <cstdint>
 #include <cstring> // memset
 
 #include "audio/types.h"
@@ -220,6 +221,15 @@ class SampleUtil {
     // to a buffer of SAMPLEs in the range [-SAMPLE_MAX, SAMPLE_MAX].
     static void convertFloat32ToS16(SAMPLE* pDest, const CSAMPLE* pSrc,
             SINT numSamples);
+
+    // Convert and deinterleave finite stereo CSAMPLEs into signed 32-bit
+    // sample buffers, rounding and clamping to the valid range. pSrc must
+    // contain at least frameCount * 2 samples; each destination must have
+    // room for frameCount samples. The buffers must not overlap.
+    static void deinterleaveFloat32ToS32(int32_t* pDest1,
+            int32_t* pDest2,
+            const CSAMPLE* pSrc,
+            SINT frameCount);
 
     // For each pair of samples in pBuffer (l,r) -- stores the sum of the
     // absolute values of l in pfAbsL, and the sum of the absolute values of r
