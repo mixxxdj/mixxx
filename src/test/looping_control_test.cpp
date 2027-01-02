@@ -92,6 +92,10 @@ class LoopingControlTest : public MockedEngineBackendTest {
         return m_pChannel1->getEngineBuffer()->m_pLoopingControl->frameInfo().currentPosition;
     }
 
+    LoopingControl* loopingControl() {
+        return m_pChannel1->getEngineBuffer()->m_pLoopingControl;
+    }
+
     bool isLoopEnabled() {
         return m_pLoopEnabled->get() > 0.0;
     }
@@ -156,6 +160,21 @@ TEST_F(LoopingControlTest, LoopSetFractionalFrames) {
     setCurrentPosition(mixxx::audio::FramePos{25});
     EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::FramePos{0.5}, m_pLoopStartPoint);
     EXPECT_FRAMEPOS_EQ_CONTROL(mixxx::audio::FramePos{50.75}, m_pLoopEndPoint);
+}
+
+TEST_F(LoopingControlTest, LoadTrackWithSavedLoopWhileLooping) {
+    loopingControl()->setLoop(mixxx::audio::FramePos{30}, mixxx::audio::FramePos{60}, true);
+    ASSERT_TRUE(isLoopEnabled());
+
+    // Both endpoints are inside the active loop of the previous track.
+    constexpr auto kStart = mixxx::audio::FramePos{40};
+    constexpr auto kEnd = mixxx::audio::FramePos{50};
+    m_pTrack2->createAndAddCue(mixxx::CueType::Loop, 0, kStart, kEnd);
+    loopingControl()->trackLoaded(m_pTrack2);
+
+    EXPECT_FALSE(isLoopEnabled());
+    EXPECT_FRAMEPOS_EQ_CONTROL(kStart, m_pLoopStartPoint);
+    EXPECT_FRAMEPOS_EQ_CONTROL(kEnd, m_pLoopEndPoint);
 }
 
 TEST_F(LoopingControlTest, LoopInSetInsideLoopContinues) {
