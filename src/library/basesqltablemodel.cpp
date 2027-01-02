@@ -710,7 +710,9 @@ bool BaseSqlTableModel::setTrackValueForColumn(
     }
 
     // TODO(XXX) Qt properties could really help here.
-    DEBUG_ASSERT(pTrack);
+    VERIFY_OR_DEBUG_ASSERT(pTrack) {
+        return false;
+    }
     if (fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_ARTIST) == column) {
         pTrack->setArtist(value.toString());
     } else if (fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_TITLE) == column) {
