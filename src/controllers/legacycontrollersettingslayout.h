@@ -18,6 +18,8 @@ class LegacyControllerSettingsLayoutElement {
     virtual std::unique_ptr<LegacyControllerSettingsLayoutElement> clone() const = 0;
 
     virtual QWidget* build(QWidget* parent) = 0;
+
+    virtual QList<LegacyControllerSettingsLayoutElement*> children() const = 0;
 };
 
 /// @brief This layout element can hold others element. It is also the one used
@@ -63,6 +65,18 @@ class LegacyControllerSettingsLayoutContainer : public LegacyControllerSettingsL
 
     virtual QWidget* build(QWidget* parent) override;
 
+    Disposition widgetOrientation() const {
+        return m_widgetOrientation;
+    }
+
+    QList<LegacyControllerSettingsLayoutElement*> children() const override {
+        QList<LegacyControllerSettingsLayoutElement*> elements;
+        for (const auto& element : m_elements) {
+            elements.append(element.get());
+        }
+        return elements;
+    }
+
   protected:
     QBoxLayout* buildLayout(QWidget* parent) const;
 
@@ -87,12 +101,23 @@ class LegacyControllerSettingsGroup : public LegacyControllerSettingsLayoutConta
 
     QWidget* build(QWidget* parent) override;
 
+    const QString& label() const {
+        return m_label;
+    }
+
   private:
     QString m_label;
 };
 
 class LegacyControllerSettingsLayoutItem : public LegacyControllerSettingsLayoutElement {
   public:
+    QList<LegacyControllerSettingsLayoutElement*> children() const override {
+        return {};
+    }
+    AbstractLegacyControllerSetting* setting() const {
+        return m_setting.get();
+    }
+
     LegacyControllerSettingsLayoutItem(
             std::shared_ptr<AbstractLegacyControllerSetting> setting,
             LegacyControllerSettingsLayoutContainer::Disposition orientation =

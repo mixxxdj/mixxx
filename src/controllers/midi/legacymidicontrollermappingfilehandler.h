@@ -28,4 +28,7 @@ class LegacyMidiControllerMappingFileHandler : public LegacyControllerMappingFil
 
     QDomElement outputMappingToXML(QDomDocument* doc,
             const MidiOutputMapping& mapping) const;
+
+    friend class LegacyControllerMappingFileHandlerTest;
+    FRIEND_TEST(LegacyControllerMappingFileHandlerTest, canSerializeMappingToFile);
 };

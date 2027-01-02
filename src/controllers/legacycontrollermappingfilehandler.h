@@ -1,5 +1,7 @@
 #pragma once
 
+#include <gtest/gtest_prod.h>
+
 #include <QDomElement>
 #include <QString>
 #include <memory>
@@ -106,4 +108,5 @@ class LegacyControllerMappingFileHandler {
     friend class ControllerRenderingEngineTest;
 #endif
     friend class LegacyControllerMappingSettingsTest_parseSettingBlock_Test;
+    friend class LegacyControllerMappingFileHandlerTest_canSerializeMappingToFile_Test;
 };
