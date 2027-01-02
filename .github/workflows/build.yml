@@ -75,18 +75,17 @@ jobs:
             artifacts_name: Ubuntu 26.04 Qt6 DEB
             artifacts_path: build/*.deb
             artifacts_slug: ubuntu-jammy
-          - name: macOS 15 x64
-            os: macos-15-intel
+          - name: macOS 26 x64
+            os: macos-26-intel
             cmake_args: >-
               -DBULK=ON
               -DCOREAUDIO=ON
               -DHSS1394=ON
               -DMACOS_BUNDLE=ON
               -DMODPLUG=ON
-              -DQML=OFF
+              -DQML=ON
               -DWAVPACK=ON
               -DVCPKG_TARGET_TRIPLET=x64-osx-min1100-release
-            # TODO: Fix this broken test on macOS
             ctest_args: []
             cpack_generator: DragNDrop
             compiler_cache: ccache
@@ -97,8 +96,8 @@ jobs:
             artifacts_name: macOS Intel DMG
             artifacts_path: build/*.dmg
             artifacts_slug: macos-macosintel
-          - name: macOS 15 arm64
-            os: macos-15-intel
+          - name: macOS 26 arm64
+            os: macos-26
             cmake_args: >-
               -DBULK=ON
               -DCOREAUDIO=ON
@@ -108,14 +107,14 @@ jobs:
               -DQML=ON
               -DWAVPACK=ON
               -DVCPKG_TARGET_TRIPLET=arm64-osx-min1100-release
-            # TODO: Fix this broken test on macOS
-            crosscompile: true
+            # TODO: Fix this broken test on macOS arm64
+            ctest_args: --exclude-regex '^SoundSourceProxyTest\.firstSoundTest$'
             cpack_generator: DragNDrop
             compiler_cache: ccache
             compiler_cache_path: /Users/runner/Library/Caches/ccache
             compiler_cache_id: arm64
             buildenv_basepath: /Users/runner/buildenv
-            buildenv_script: tools/macos_arm64-cross-release_buildenv.sh
+            buildenv_script: tools/macos_release_buildenv.sh
             artifacts_name: macOS ARM DMG
             artifacts_path: build/*.dmg
             artifacts_slug: macos-macosarm
