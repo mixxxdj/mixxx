@@ -239,8 +239,8 @@ function PioneerCDJController() {
         );
         controller.setOutput("hid","jog_vinyl_logo",1);
 
-        if ( PioneerCDJHID.id=="PIONEER CDJ-900" ||
-             PioneerCDJHID.id=="PIONEER CDJ-2000") {
+        if (PioneerCDJHID.id.indexOf("PIONEER CDJ-900") !== -1 ||
+            PioneerCDJHID.id.indexOf("PIONEER CDJ-2000") !== -1) {
 
             //tracknumber frames/ms control 0x1
             //rate control 0x10
@@ -251,7 +251,7 @@ function PioneerCDJController() {
                 0x1|0x2|0x4|0x8|0x10|0x20|0x40|0x80
             );
 
-        } else if ( PioneerCDJHID.id=="PIONEER CDJ-850") {
+        } else if (PioneerCDJHID.id.indexOf("PIONEER CDJ-850") !== -1) {
             controller.setOutput("hid","screen_flags",0x1|0x10|0x20|0x40|0x80);
         } else {
             HIDDebug("Unsupported CDJ device name: " +  PioneerCDJHID.id);
@@ -260,7 +260,8 @@ function PioneerCDJController() {
 
 }
 
-PioneerCDJHID = new PioneerCDJController();
+// eslint-disable-next-line no-var
+var PioneerCDJHID = new PioneerCDJController();
 
 // Initialize device state
 PioneerCDJHID.init = function(id) {
@@ -518,7 +519,7 @@ PioneerCDJHID.setTime = function(value) {
         );
 
     // CDJ 850 time control
-    if (PioneerCDJHID.id=="PIONEER CDJ-850") {
+    if (PioneerCDJHID.id.indexOf("PIONEER CDJ-850") !== -1) {
 
         if (PioneerCDJHID.remain_mode==true) {
             if (value>=1) {
@@ -547,8 +548,8 @@ PioneerCDJHID.setTime = function(value) {
         //controller.setOutput("hid","wave_summary_2",seconds);
         //controller.setOutput("hid","wave_summary_1",frames);
 
-    } else if (PioneerCDJHID.id=="PIONEER CDJ-900" ||
-               PioneerCDJHID.id=="PIONEER CDJ-2000") {
+    } else if (PioneerCDJHID.id.indexOf("PIONEER CDJ-900") !== -1 ||
+               PioneerCDJHID.id.indexOf("PIONEER CDJ-2000") !== -1) {
 
         if (PioneerCDJHID.remain_mode==true) {
             controller.setOutput("hid","wave_summary_1",0x80);
