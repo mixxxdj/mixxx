@@ -1,8 +1,8 @@
 #pragma once
 
 #include <QMutex>
+#include <QSemaphore>
 #include <QThread>
-#include <QWaitCondition>
 #include <atomic>
 #include <vector>
 
@@ -26,7 +26,9 @@ class EngineWorkerScheduler : public QThread {
     // runWorkers was run. This should only be touched from the engine callback.
     std::atomic<bool> m_bWakeScheduler;
 
-    QWaitCondition m_waitCondition;
+    // Counting semaphore, so a wakeup cannot be lost if runWorkers() runs
+    // before the scheduler thread enters its wait.
+    QSemaphore m_semaWake;
 
     // mutex protects m_workers and m_bQuit
     QMutex m_mutex;

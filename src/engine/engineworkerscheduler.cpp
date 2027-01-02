@@ -16,8 +16,8 @@ EngineWorkerScheduler::~EngineWorkerScheduler() {
         // tell run method to terminate
         const auto lock = lockMutex(&m_mutex);
         m_bQuit = true;
-        m_waitCondition.wakeAll();
     }
+    m_semaWake.release();
     // wait for thread to terminate
     wait();
 }
@@ -37,30 +37,29 @@ void EngineWorkerScheduler::runWorkers() {
     // scheduler. This is called from the callback thread, so we use an
     // atomic and not a mutex.
     if (m_bWakeScheduler.exchange(false)) {
-        m_waitCondition.wakeAll();
+        m_semaWake.release();
     }
 }
 
 void EngineWorkerScheduler::run() {
     static const QString tag("EngineWorkerScheduler");
-    bool quit = false;
-    while (!quit) {
+    for (;;) {
         Event::start(tag);
+        bool quit;
         {
             const auto lock = lockMutex(&m_mutex);
-            for(const auto& pWorker: m_workers) {
-                pWorker->wakeIfReady();
+            quit = m_bQuit;
+            if (!quit) {
+                for (const auto& pWorker : m_workers) {
+                    pWorker->wakeIfReady();
+                }
             }
         }
         Event::end(tag);
-        {
-            const auto lock = lockMutex(&m_mutex);
-            if (!m_bQuit) {
-                // Wait for next runWorkers() call
-                m_waitCondition.wait(&m_mutex); // unlock mutex and wait
-            }
-            // copy mutex protected var to local
-            quit = m_bQuit;
+        if (quit) {
+            break;
         }
+        // Wait for next runWorkers() call
+        m_semaWake.acquire();
     }
 }
