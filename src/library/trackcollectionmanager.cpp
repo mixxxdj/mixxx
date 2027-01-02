@@ -501,7 +501,9 @@ TrackPointer TrackCollectionManager::getOrAddTrack(
 }
 
 void TrackCollectionManager::afterTrackAdded(const TrackPointer& pTrack) const {
-    DEBUG_ASSERT(pTrack);
+    VERIFY_OR_DEBUG_ASSERT(pTrack) {
+        return;
+    }
     DEBUG_ASSERT(pTrack->getDateAdded().isValid());
 
     // Already added to m_pInternalCollection
