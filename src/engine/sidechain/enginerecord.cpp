@@ -243,9 +243,14 @@ void EngineRecord::writeCueLine() {
                             .arg((double)m_cueTrack, 2, 'f', 0, '0')
                             .toUtf8());
 
+    const QString title = m_pCurrentTrack->getTitle();
+    const QString cueTitle = title.trimmed().isEmpty()
+            ? m_pCurrentTrack->getFileInfo().fileName()
+            : title;
+
     m_cueFile.write(QString("    TITLE \"%1\"\n")
-                            .arg(m_pCurrentTrack->getTitle())
-                            .toUtf8());
+                    .arg(cueTitle)
+                    .toUtf8());
     m_cueFile.write(QString("    PERFORMER \"%1\"\n")
                             .arg(m_pCurrentTrack->getArtist())
                             .toUtf8());
