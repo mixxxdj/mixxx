@@ -1351,8 +1351,15 @@ void PlaylistDAO::shuffleTracks(const int playlistId,
         const QList<int>& positions,
         const QHash<int, TrackId>& allIds) {
     ScopedTransaction transaction(m_database);
+    if (!transaction.active()) {
+        return;
+    }
 
     QHash<int, TrackId> trackPositionIds = allIds;
+    QHash<int, int> originalPositionAt;
+    for (const int position : positions) {
+        originalPositionAt.insert(position, position);
+    }
     QList<int> newPositions = positions;
     const int searchDistance = math_max(static_cast<int>(trackPositionIds.count()) / 4, 1);
 
@@ -1488,38 +1495,68 @@ void PlaylistDAO::shuffleTracks(const int playlistId,
         //qDebug() << "Swapping tracks " << trackAPosition << " and " << trackBPosition;
         trackPositionIds.insert(trackAPosition, trackBId);
         trackPositionIds.insert(trackBPosition, trackAId);
+        const int originalA = originalPositionAt.value(trackAPosition);
+        const int originalB = originalPositionAt.value(trackBPosition);
+        originalPositionAt.insert(trackAPosition, originalB);
+        originalPositionAt.insert(trackBPosition, originalA);
 
         newPositions.swapItemsAt(newPositions.indexOf(trackAPosition),
                 newPositions.indexOf(trackBPosition));
-
-        QSqlQuery query(m_database);
-        query.prepare(QStringLiteral(
-                "UPDATE PlaylistTracks SET position=:new_position "
-                "WHERE position=:old_position AND playlist_id=:id"));
-
-        query.bindValue(":new_position", -1);
-        query.bindValue(":old_position", trackAPosition);
-        query.bindValue(":id", playlistId);
-        if (!query.exec()) {
-            LOG_FAILED_QUERY(query);
-        }
-
-        query.bindValue(":new_position", trackAPosition);
-        query.bindValue(":old_position", trackBPosition);
-        query.bindValue(":id", playlistId);
-        if (!query.exec()) {
-            LOG_FAILED_QUERY(query);
-        }
-
-        query.bindValue(":new_position", trackBPosition);
-        query.bindValue(":old_position", -1);
-        query.bindValue(":id", playlistId);
-        if (!query.exec()) {
-            LOG_FAILED_QUERY(query);
-        }
     }
 
-    transaction.commit();
+    QHash<int, qint64> rowIdByOriginalPosition;
+    QSqlQuery selectQuery(m_database);
+    if (!selectQuery.prepare(QStringLiteral(
+                "SELECT position, id FROM PlaylistTracks WHERE playlist_id=:playlist_id"))) {
+        LOG_FAILED_QUERY(selectQuery);
+        return;
+    }
+    selectQuery.bindValue(":playlist_id", playlistId);
+    if (!selectQuery.exec()) {
+        LOG_FAILED_QUERY(selectQuery);
+        return;
+    }
+    while (selectQuery.next()) {
+        rowIdByOriginalPosition.insert(
+                selectQuery.value(0).toInt(), selectQuery.value(1).toLongLong());
+    }
+    if (selectQuery.lastError().isValid()) {
+        LOG_FAILED_QUERY(selectQuery);
+        return;
+    }
+    selectQuery.finish();
+
+    QSqlQuery updateQuery(m_database);
+    if (!updateQuery.prepare(QStringLiteral(
+                "UPDATE PlaylistTracks SET position=:position WHERE id=:id"))) {
+        LOG_FAILED_QUERY(updateQuery);
+        return;
+    }
+    for (auto it = originalPositionAt.cbegin(); it != originalPositionAt.cend(); ++it) {
+        const int finalPosition = it.key();
+        const int originalPosition = it.value();
+        if (finalPosition == originalPosition) {
+            continue;
+        }
+        const auto rowId = rowIdByOriginalPosition.constFind(originalPosition);
+        if (rowId == rowIdByOriginalPosition.cend()) {
+            qWarning() << "Missing playlist row at position" << originalPosition
+                       << "in playlist" << playlistId;
+            return;
+        }
+        updateQuery.bindValue(":position", finalPosition);
+        updateQuery.bindValue(":id", rowId.value());
+        if (!updateQuery.exec()) {
+            LOG_FAILED_QUERY(updateQuery);
+            return;
+        }
+    }
+    updateQuery.finish();
+
+    if (!transaction.commit()) {
+        m_database.rollback();
+        return;
+    }
     emit tracksMoved(QSet<int>{playlistId});
 }
 
