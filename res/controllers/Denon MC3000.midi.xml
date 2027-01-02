@@ -51,20 +51,21 @@
                 variable="keyLockDefault"
                 type="boolean"
                 default="false"
-                label="KEY LOCK on by default">
+                label="Turn KEY LOCK on at startup">
                 <description>
-                    Whether KEY LOCK is enabled by default at startup, for all
-                    four decks.
+                    Turn KEY LOCK on for all four decks at startup. If disabled,
+                    each deck keeps the state it had when Mixxx was closed.
                 </description>
             </option>
             <option
                 variable="quantizeDefault"
                 type="boolean"
                 default="false"
-                label="Quantize on by default">
+                label="Turn quantize on at startup">
                 <description>
-                    Whether quantize (SHIFT + SYNC) is enabled by default at
-                    startup, for all four decks.
+                    Turn quantize (SHIFT + SYNC) on for all four decks at
+                    startup. If disabled, each deck keeps the state it had when
+                    Mixxx was closed.
                 </description>
             </option>
         </group>
@@ -198,6 +199,7 @@
                 <midino>0x05</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -302,6 +304,7 @@
                 <midino>0x0B</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -500,6 +503,7 @@
                 <midino>0x10</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -714,6 +718,7 @@
                 <midino>0x15</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -1097,8 +1102,27 @@
             <control>
                 <group>[Sampler1]</group>
                 <key>mc3000.samplerButtons[1].input</key>
+                <status>0x80</status>
+                <midino>0x21</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Sampler1]</group>
+                <key>mc3000.samplerButtons[1].input</key>
                 <description>SAMP pad (deck C side=left=Sampler1)</description>
                 <status>0x91</status>
+                <midino>0x21</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Sampler1]</group>
+                <key>mc3000.samplerButtons[1].input</key>
+                <description>SAMP pad (deck C side=left=Sampler1)</description>
+                <status>0x81</status>
                 <midino>0x21</midino>
                 <options>
                     <script-binding/>
@@ -1116,8 +1140,27 @@
             <control>
                 <group>[Sampler2]</group>
                 <key>mc3000.samplerButtons[2].input</key>
+                <status>0x80</status>
+                <midino>0x22</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Sampler2]</group>
+                <key>mc3000.samplerButtons[2].input</key>
                 <description>SAMP pad (deck C side=left=Sampler2)</description>
                 <status>0x91</status>
+                <midino>0x22</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Sampler2]</group>
+                <key>mc3000.samplerButtons[2].input</key>
+                <description>SAMP pad (deck C side=left=Sampler2)</description>
+                <status>0x81</status>
                 <midino>0x22</midino>
                 <options>
                     <script-binding/>
@@ -1135,8 +1178,27 @@
             <control>
                 <group>[Sampler3]</group>
                 <key>mc3000.samplerButtons[3].input</key>
+                <status>0x80</status>
+                <midino>0x23</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Sampler3]</group>
+                <key>mc3000.samplerButtons[3].input</key>
                 <description>SAMP pad (deck C side=left=Sampler3)</description>
                 <status>0x91</status>
+                <midino>0x23</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Sampler3]</group>
+                <key>mc3000.samplerButtons[3].input</key>
+                <description>SAMP pad (deck C side=left=Sampler3)</description>
+                <status>0x81</status>
                 <midino>0x23</midino>
                 <options>
                     <script-binding/>
@@ -1154,8 +1216,27 @@
             <control>
                 <group>[Sampler4]</group>
                 <key>mc3000.samplerButtons[4].input</key>
+                <status>0x80</status>
+                <midino>0x24</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Sampler4]</group>
+                <key>mc3000.samplerButtons[4].input</key>
                 <description>SAMP pad (deck C side=left=Sampler4)</description>
                 <status>0x91</status>
+                <midino>0x24</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Sampler4]</group>
+                <key>mc3000.samplerButtons[4].input</key>
+                <description>SAMP pad (deck C side=left=Sampler4)</description>
+                <status>0x81</status>
                 <midino>0x24</midino>
                 <options>
                     <script-binding/>
@@ -1198,6 +1279,7 @@
                 <midino>0x30</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -1208,12 +1290,22 @@
                 <midino>0x30</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
                 <group>[Sampler5]</group>
                 <key>mc3000.samplerButtons[5].input</key>
                 <status>0x92</status>
+                <midino>0x31</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Sampler5]</group>
+                <key>mc3000.samplerButtons[5].input</key>
+                <status>0x82</status>
                 <midino>0x31</midino>
                 <options>
                     <script-binding/>
@@ -1230,12 +1322,23 @@
                 </options>
             </control>
             <control>
+                <group>[Sampler5]</group>
+                <key>mc3000.samplerButtons[5].input</key>
+                <description>SAMP pad (deck D side=right=Sampler5)</description>
+                <status>0x83</status>
+                <midino>0x31</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
                 <group>[Sampler2]</group>
                 <key>pregain</key>
                 <status>0xB0</status>
                 <midino>0x31</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -1246,12 +1349,22 @@
                 <midino>0x31</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
                 <group>[Sampler6]</group>
                 <key>mc3000.samplerButtons[6].input</key>
                 <status>0x92</status>
+                <midino>0x32</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Sampler6]</group>
+                <key>mc3000.samplerButtons[6].input</key>
+                <status>0x82</status>
                 <midino>0x32</midino>
                 <options>
                     <script-binding/>
@@ -1268,12 +1381,23 @@
                 </options>
             </control>
             <control>
+                <group>[Sampler6]</group>
+                <key>mc3000.samplerButtons[6].input</key>
+                <description>SAMP pad (deck D side=right=Sampler6)</description>
+                <status>0x83</status>
+                <midino>0x32</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
                 <group>[Sampler3]</group>
                 <key>pregain</key>
                 <status>0xB0</status>
                 <midino>0x32</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -1284,12 +1408,22 @@
                 <midino>0x32</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
                 <group>[Sampler7]</group>
                 <key>mc3000.samplerButtons[7].input</key>
                 <status>0x92</status>
+                <midino>0x33</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Sampler7]</group>
+                <key>mc3000.samplerButtons[7].input</key>
+                <status>0x82</status>
                 <midino>0x33</midino>
                 <options>
                     <script-binding/>
@@ -1306,12 +1440,23 @@
                 </options>
             </control>
             <control>
+                <group>[Sampler7]</group>
+                <key>mc3000.samplerButtons[7].input</key>
+                <description>SAMP pad (deck D side=right=Sampler7)</description>
+                <status>0x83</status>
+                <midino>0x33</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
                 <group>[Sampler4]</group>
                 <key>pregain</key>
                 <status>0xB0</status>
                 <midino>0x33</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -1322,12 +1467,22 @@
                 <midino>0x33</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
                 <group>[Sampler8]</group>
                 <key>mc3000.samplerButtons[8].input</key>
                 <status>0x92</status>
+                <midino>0x34</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Sampler8]</group>
+                <key>mc3000.samplerButtons[8].input</key>
+                <status>0x82</status>
                 <midino>0x34</midino>
                 <options>
                     <script-binding/>
@@ -1344,6 +1499,16 @@
                 </options>
             </control>
             <control>
+                <group>[Sampler8]</group>
+                <key>mc3000.samplerButtons[8].input</key>
+                <description>SAMP pad (deck D side=right=Sampler8)</description>
+                <status>0x83</status>
+                <midino>0x34</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
                 <group>[Sampler5]</group>
                 <key>pregain</key>
                 <description>SAMP gain (deck B)</description>
@@ -1351,6 +1516,7 @@
                 <midino>0x34</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -1361,6 +1527,7 @@
                 <midino>0x34</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -1371,6 +1538,7 @@
                 <midino>0x35</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -1381,6 +1549,7 @@
                 <midino>0x35</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -1391,6 +1560,7 @@
                 <midino>0x36</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -1401,6 +1571,7 @@
                 <midino>0x36</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -1447,6 +1618,7 @@
                 <midino>0x37</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -1457,6 +1629,7 @@
                 <midino>0x37</midino>
                 <options>
                     <normal/>
+                    <soft-takeover/>
                 </options>
             </control>
             <control>
@@ -2692,10 +2865,30 @@
                 </options>
             </control>
             <control>
+                <group>[Channel1]</group>
+                <key>mc3000.syncButtons[1].input</key>
+                <description>Sync BT deck1 (A)</description>
+                <status>0x80</status>
+                <midino>0x6B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
                 <group>[Channel3]</group>
                 <key>mc3000.syncButtons[3].input</key>
                 <description>Sync BT deck3 (C)</description>
                 <status>0x91</status>
+                <midino>0x6B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Channel3]</group>
+                <key>mc3000.syncButtons[3].input</key>
+                <description>Sync BT deck3 (C)</description>
+                <status>0x81</status>
                 <midino>0x6B</midino>
                 <options>
                     <script-binding/>
@@ -2712,10 +2905,30 @@
                 </options>
             </control>
             <control>
+                <group>[Channel2]</group>
+                <key>mc3000.syncButtons[2].input</key>
+                <description>Sync BT deck2 (B)</description>
+                <status>0x82</status>
+                <midino>0x6B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
                 <group>[Channel4]</group>
                 <key>mc3000.syncButtons[4].input</key>
                 <description>Sync BT deck4 (D)</description>
                 <status>0x93</status>
+                <midino>0x6B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <group>[Channel4]</group>
+                <key>mc3000.syncButtons[4].input</key>
+                <description>Sync BT deck4 (D)</description>
+                <status>0x83</status>
                 <midino>0x6B</midino>
                 <options>
                     <script-binding/>

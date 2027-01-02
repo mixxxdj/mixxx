@@ -58,7 +58,7 @@ mc3000.leds = {
 };
 
 mc3000.state = {
-    shift1: false, shift2: false,
+    shift1: false, shift2: false, shift3: false, shift4: false,
 };
 
 
@@ -79,15 +79,12 @@ mc3000.beta = mc3000.alpha/32;
 mc3000.jogSensitivity = engine.getSetting("jogSensitivity") ?? 2.0;
 mc3000.scratchSensitivity = engine.getSetting("scratchSensitivity") ?? 1;
 
-// KEY LOCK's startup default is a single global setting (Preferences >
-// Controllers > Denon MC3000 > Deck), applied to all four decks.
+// Turn KEY LOCK on for all four decks at startup (Preferences > Controllers >
+// Denon MC3000 > Deck). If off, Mixxx's remembered state is kept.
 mc3000.keyLockDefault = engine.getSetting("keyLockDefault") ?? false;
 
-// Quantize's startup default is a single global setting (Preferences >
-// Controllers > Denon MC3000 > Deck), applied to all four decks.
+// Same for quantize.
 mc3000.quantizeDefault = engine.getSetting("quantizeDefault") ?? false;
-
-// BeatLoop 2 4 8 16 to 1 2 3 4
 
 // ---------- 2. INIT / SHUTDOWN ----------
 
@@ -105,39 +102,34 @@ mc3000.init = function(id) {
         engine.softTakeover("[Channel"+i+"]", "rate", true);
     }
 
-    var d;
-    for (i=1;i<=8;i++) {
-        for (d=1;d<=4;d++) {
-            engine.makeConnection("[Channel"+d+"]","hotcue_"+i+"_status", mc3000.hotcueSetLed);
+    // Turn all LEDs off first: the trigger() calls below then light the ones
+    // that match Mixxx's current state.
+    mc3000.allLedOff();
+
+    // Mixxx remembers keylock and quantize itself, so only touch them if the
+    // user asked for them to be on at startup.
+    for (i=1; i<=4; i++) {
+        if (mc3000.keyLockDefault) {
+            engine.setValue(`[Channel${i}]`, "keylock", 1);
+        }
+        if (mc3000.quantizeDefault) {
+            engine.setValue(`[Channel${i}]`, "quantize", 1);
         }
     }
 
-    for (i=1;i<=4;i++) {
-        engine.makeConnection("[Channel"+i+"]", "keylock", mc3000.keylockSetLed);
-        engine.makeConnection("[Channel"+i+"]", "play", mc3000.playSetLed);
-        engine.makeConnection(`[Channel${i}]`, "sync_enabled", mc3000.syncEnabledSetLed).trigger();
-        engine.makeConnection("[Channel"+i+"]", "vu_meter", mc3000.vuMeterSetLeds);
-        engine.makeConnection("[Channel"+i+"]", "pfl", mc3000.pflSetLed);
-    }
-
-    for (i=1;i<=4;i++) {
-        engine.makeConnection("[Channel"+i+"]", "loop_start_position", mc3000.loopStartSetLed);
-        engine.makeConnection("[Channel"+i+"]", "loop_end_position", mc3000.loopEndSetLed);
-        engine.makeConnection("[Channel"+i+"]", "loop_enabled", mc3000.loopEnableSetLed);
-    }
-
-    mc3000.allLedOff();
-
-    // Apply KEY LOCK's startup default to all four decks.
-    for (i=1; i<=4; i++) {
-        engine.setValue(`[Channel${i}]`, "keylock", mc3000.keyLockDefault);
-        mc3000.setled(i, mc3000.leds.keylock, mc3000.keyLockDefault);
-    }
-
-    // Apply quantize's startup default to all four decks (no LED on this
-    // hardware for quantize).
-    for (i=1; i<=4; i++) {
-        engine.setValue(`[Channel${i}]`, "quantize", mc3000.quantizeDefault);
+    for (let deck=1; deck<=4; deck++) {
+        const group = `[Channel${deck}]`;
+        for (let n=1; n<=8; n++) {
+            engine.makeConnection(group, `hotcue_${n}_status`, mc3000.hotcueSetLed).trigger();
+        }
+        engine.makeConnection(group, "keylock", mc3000.keylockSetLed).trigger();
+        engine.makeConnection(group, "play", mc3000.playSetLed).trigger();
+        engine.makeConnection(group, "sync_enabled", mc3000.syncEnabledSetLed).trigger();
+        engine.makeConnection(group, "vu_meter", mc3000.vuMeterSetLeds);
+        engine.makeConnection(group, "pfl", mc3000.pflSetLed).trigger();
+        engine.makeConnection(group, "loop_start_position", mc3000.loopStartSetLed).trigger();
+        engine.makeConnection(group, "loop_end_position", mc3000.loopEndSetLed).trigger();
+        engine.makeConnection(group, "loop_enabled", mc3000.loopEnableSetLed).trigger();
     }
 
     // EffectUnit1/2's own init() connects and triggers their enable buttons,
@@ -149,18 +141,8 @@ mc3000.init = function(id) {
     // FX-ON (assign unit to deck) -> FX ON button LEDs. Under the uniform
     // re-channel model the FX-ON button for deck N arrives on that deck's channel,
     // so the LED for that deck is sent on the same channel (deck2ch handles it).
-    // Force a clean slate first: Mixxx persists FX-unit-to-channel assignment
-    // in its own config (or ships with a default one), so without this, a
-    // leftover assignment from a previous session can make EffectUnit1/2
-    // already routed to a deck before you've touched anything -- confusing,
-    // since the controller itself never asked for that. Unassign both units
-    // from all 4 channels on every load so FX ON always starts clean.
+    // Mixxx remembers the assignments; trigger() shows the current ones.
     var fxd, fxu;
-    for (fxu=1; fxu<=2; fxu++) {
-        for (fxd=1; fxd<=4; fxd++) {
-            engine.setValue("[EffectRack1_EffectUnit"+fxu+"]", "group_[Channel"+fxd+"]_enable", 0);
-        }
-    }
     for (fxd=1; fxd<=4; fxd++) {
         for (fxu=1; fxu<=2; fxu++) {
             engine.makeConnection("[EffectRack1_EffectUnit"+fxu+"]",
@@ -328,8 +310,8 @@ mc3000.shift = function(_channel, _control, _value, status, group) {
         mc3000.syncButtons[deck].unshift();
     }
 
-    // Samplers are side-based (shared by both decks on a side, unlike SYNC),
-    // so react whenever either deck's SHIFT state on that side changes.
+    // Samplers and effect units are side-based (shared by both decks on a
+    // side, unlike SYNC), so react whenever either deck's SHIFT state on that side changes.
     const sideShifted = isPressed || mc3000.state[`shift${mc3000.otherDeckOnSide[deck]}`];
     const side = (deck === 1 || deck === 3) ? 1 : 2;
     const samplerOffset = side === 1 ? 0 : 4;
@@ -340,11 +322,24 @@ mc3000.shift = function(_channel, _control, _value, status, group) {
             mc3000.samplerButtons[samplerOffset+s].unshift();
         }
     }
+    const effectUnit = side === 1 ? mc3000.effectUnit1 : mc3000.effectUnit2;
+    if (sideShifted) {
+        effectUnit.shift();
+    } else {
+        effectUnit.unshift();
+    }
 };
 
 mc3000.vinylmode = function(_channel, _control, _value, _status, group) {
     var deck = mc3000.groupToDeck(group);
     mc3000.scratch[deck-1] = !mc3000.scratch[deck-1];
+    // wheelTouch ignores the release once VINYL MODE is off, so end an
+    // ongoing scratch here.
+    if (!mc3000.scratch[deck-1] && mc3000.scratchpressed[deck-1]) {
+        engine.scratchDisable(deck);
+        mc3000.scratchpressed[deck-1] = false;
+    }
+    mc3000.setled(deck, mc3000.leds.vinylmode, mc3000.scratch[deck-1]);
 };
 
 // JOG with WHEELTOUCH
@@ -380,33 +375,38 @@ mc3000.jogWheel = function(_channel, _control, value, _status, group) {
 };
 
 // RATE TEMP UP if PLAY else FWD / END
-mc3000.bendUp = function(channel, control, value, status, group) {
-    var isPressed = (status & 0xF0)==0x90 ? 1 : 0;
-    if (engine.getValue(group,"play") == 1) {
-        engine.setValue(group, "rate_temp_up", isPressed);
-    }else{
-        if ((mc3000.state["shift"+mc3000.groupToDeck(group)]) && isPressed) {
-            engine.setValue(group,"end",1);
-        } else {
-            engine.setValue(group, "fwd",isPressed);
-        }
+mc3000.bendUp = function(_channel, _control, _value, status, group) {
+    if ((status & 0xF0) !== 0x90) {
+        // Clear both: play may have changed while the button was held.
+        engine.setValue(group, "rate_temp_up", 0);
+        engine.setValue(group, "fwd", 0);
+        return;
     }
-}
+    if (engine.getValue(group, "play") === 1) {
+        engine.setValue(group, "rate_temp_up", 1);
+    } else if (mc3000.state[`shift${mc3000.groupToDeck(group)}`]) {
+        engine.setValue(group, "end", 1);
+    } else {
+        engine.setValue(group, "fwd", 1);
+    }
+};
 
 // RATE TEMP DOWN if PLAY else BACK / START
-mc3000.bendDown = function(channel, control, value, status, group) {
-    var isPressed = (status & 0xF0)==0x90 ? 1 : 0;
-
-    if (engine.getValue(group,"play") == 1) {
-        engine.setValue(group, "rate_temp_down", isPressed);
-    }else{
-        if ((mc3000.state["shift"+mc3000.groupToDeck(group)]) && isPressed) {
-            engine.setValue(group,"start",1);
-        } else {
-            engine.setValue(group, "back", isPressed);
-        }
+mc3000.bendDown = function(_channel, _control, _value, status, group) {
+    if ((status & 0xF0) !== 0x90) {
+        // Clear both: play may have changed while the button was held.
+        engine.setValue(group, "rate_temp_down", 0);
+        engine.setValue(group, "back", 0);
+        return;
     }
-}
+    if (engine.getValue(group, "play") === 1) {
+        engine.setValue(group, "rate_temp_down", 1);
+    } else if (mc3000.state[`shift${mc3000.groupToDeck(group)}`]) {
+        engine.setValue(group, "start", 1);
+    } else {
+        engine.setValue(group, "back", 1);
+    }
+};
 
 // ---------- 7. LOOP CONTROL ----------
 
