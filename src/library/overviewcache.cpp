@@ -18,12 +18,32 @@ namespace {
 
 mixxx::Logger kLogger("OverviewCache");
 
-QString pixmapCacheKey(TrackId trackId, QSize size, mixxx::OverviewType type) {
-    return QString("Overview_%1_%2_%3_%4")
+QString signalColorsCacheKey(const WaveformSignalColors& signalColors) {
+    const QList<QColor> colors{
+            signalColors.getLowColor(),
+            signalColors.getMidColor(),
+            signalColors.getHighColor(),
+            signalColors.getRgbLowColor(),
+            signalColors.getRgbMidColor(),
+            signalColors.getRgbHighColor()};
+    QString key;
+    for (const QColor& color : colors) {
+        key.append(QString::number(color.rgba(), 16));
+        key.append(QLatin1Char('_'));
+    }
+    return key;
+}
+
+QString pixmapCacheKey(TrackId trackId,
+        QSize size,
+        mixxx::OverviewType type,
+        const WaveformSignalColors& signalColors) {
+    return QString("Overview_%1_%2_%3_%4_%5")
             .arg(QString::number(static_cast<int>(type)),
                     trackId.toString(),
                     QString::number(size.width()),
-                    QString::number(size.height()));
+                    QString::number(size.height()),
+                    signalColorsCacheKey(signalColors));
 }
 
 // The transformation mode when scaling images
@@ -66,6 +86,7 @@ void OverviewCache::onTrackSummaryChanged(TrackId trackId) {
 
 QPixmap OverviewCache::requestCachedOverview(
         mixxx::OverviewType type,
+        const WaveformSignalColors& signalColors,
         TrackId trackId,
         const QObject* pRequester,
         QSize desiredSize) {
@@ -84,7 +105,7 @@ QPixmap OverviewCache::requestCachedOverview(
 
     // kLogger.info() << "requestCachedOverview()" << trackId << pRequester << desiredSize;
 
-    const QString cacheKey = pixmapCacheKey(trackId, desiredSize, type);
+    const QString cacheKey = pixmapCacheKey(trackId, desiredSize, type, signalColors);
     QPixmap pixmap;
     QPixmapCache::find(cacheKey, &pixmap);
     return pixmap;
@@ -110,7 +131,7 @@ QPixmap OverviewCache::requestUncachedOverview(
 
     // kLogger.info() << "requestUncachedOverview()" << trackId << pRequester << desiredSize;
 
-    const QString cacheKey = pixmapCacheKey(trackId, desiredSize, type);
+    const QString cacheKey = pixmapCacheKey(trackId, desiredSize, type, signalColors);
     QPixmap pixmap;
     // Maybe it has been cached since the request for cached image?
     if (QPixmapCache::find(cacheKey, &pixmap)) {
@@ -152,6 +173,7 @@ OverviewCache::FutureResult OverviewCache::prepareOverview(
     FutureResult result;
     result.trackId = trackId;
     result.type = type;
+    result.cacheKey = pixmapCacheKey(trackId, desiredSize, type, signalColors);
     result.requester = pRequester;
     result.image = QImage();
     result.resizedToSize = desiredSize;
@@ -202,14 +224,12 @@ void OverviewCache::overviewPrepared() {
     if (!pixmap.isNull() && !res.resizedToSize.isEmpty()) {
         // we have to be sure that cacheKey is unique
         // because insert replaces the images with the same key
-        const QString cacheKey = pixmapCacheKey(
-                res.trackId, res.resizedToSize, res.type);
-        QPixmapCache::insert(cacheKey, pixmap);
+        QPixmapCache::insert(res.cacheKey, pixmap);
         // Store the cached track id so we can clear ALL pixmaps of a track
         // in case the waveform has been cleared/updated.
         // This is a QMultiHash because we want to store pixmap keys of all
         // OverviewDelegates with different widths in various library features.
-        m_cacheKeysByTrackId.insert(res.trackId, cacheKey);
+        m_cacheKeysByTrackId.insert(res.trackId, res.cacheKey);
     }
 
     if (pixmap.isNull()) {

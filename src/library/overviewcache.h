@@ -18,6 +18,7 @@ class OverviewCache : public QObject, public Singleton<OverviewCache> {
 
     QPixmap requestCachedOverview(
             mixxx::OverviewType type,
+            const WaveformSignalColors& signalColors,
             TrackId trackId,
             const QObject* pRequester,
             QSize desiredSize);
@@ -35,6 +36,7 @@ class OverviewCache : public QObject, public Singleton<OverviewCache> {
 
         TrackId trackId;
         mixxx::OverviewType type;
+        QString cacheKey;
         QImage image;
         QSize resizedToSize;
         const QObject* requester;
