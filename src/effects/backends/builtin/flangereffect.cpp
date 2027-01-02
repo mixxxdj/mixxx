@@ -117,7 +117,7 @@ void FlangerEffect::processChannel(
         const GroupFeatureState& groupFeatures) {
     double lfoPeriodParameter = m_pSpeedParameter->value();
     double lfoPeriodFrames;
-    if (groupFeatures.beat_length.has_value()) {
+    if (groupFeatures.beat_length.has_value() && groupFeatures.beat_length->seconds > 0) {
         // lfoPeriodParameter is a number of beats
         lfoPeriodParameter = std::max(roundToFraction(lfoPeriodParameter, 2.0), kMinLfoBeats);
         if (m_pTripletParameter->toBool()) {

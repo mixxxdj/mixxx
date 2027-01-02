@@ -81,7 +81,7 @@ void GlitchEffect::processChannel(
 
     double delay_seconds;
     double min_delay;
-    if (groupFeatures.beat_length.has_value()) {
+    if (groupFeatures.beat_length.has_value() && groupFeatures.beat_length->seconds > 0) {
         if (m_pQuantizeParameter->toBool()) {
             period = roundToFraction(period, 8);
             if (m_pTripletParameter->toBool()) {
