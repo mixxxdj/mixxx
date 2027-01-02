@@ -2,10 +2,13 @@
 
 #include <gtest/gtest_prod.h>
 
+#include <optional>
+
 #include "control/controlobject.h"
 #include "control/controlproxy.h"
 #include "control/pollingcontrolproxy.h"
 #include "engine/controls/enginecontrol.h"
+#include "engine/sync/enginesync.h"
 #include "engine/sync/syncable.h"
 #include "track/beats.h"
 #include "util/tapfilter.h"
@@ -36,16 +39,13 @@ class BpmControl : public EngineControl {
     // further adjusted if bpmcontrol discovers that the tracks have fallen
     // out of sync.
     double calcSyncedRate(double userTweak);
-    // Get the phase offset from the specified position.
-    mixxx::audio::FramePos getNearestPositionInPhase(
-            mixxx::audio::FramePos thisPosition,
-            bool respectLoops,
-            bool playing);
+
+    /// Returns the position near `thisPosition` that is in phase with the
+    /// phase reference of this deck (see EngineSync::phaseReference()), or
+    /// with the sync target if it has none. Does not take loops into account.
     mixxx::audio::FramePos getBeatMatchPosition(
             mixxx::audio::FramePos thisPosition,
-            bool respectLoops,
             bool playing);
-    double getPhaseOffset(mixxx::audio::FramePos thisPosition);
     /// getBeatDistance is adjusted to include the user offset so it's
     /// transparent to other decks.
     double getBeatDistance(mixxx::audio::FramePos thisPosition) const;
@@ -118,6 +118,23 @@ class BpmControl : public EngineControl {
     void slotBeatsUndoAdjustment(double value);
 
   private:
+    // Beatgrid that beats_translate_match_alignment is setting, and the user
+    // offset to apply with it.
+    struct PendingMatchAlignment {
+        // Identity of the beatgrid. Only compared, never dereferenced. Null
+        // while no alignment is in progress.
+        const mixxx::Beats* pBeats = nullptr;
+        double userOffset = 0.0;
+    };
+
+    /// Next beat of this deck.
+    struct NextBeat {
+        /// Position of the beat.
+        mixxx::audio::FramePos position;
+        /// Length of the beat that ends there.
+        mixxx::audio::FrameDiff_t lengthFrames;
+    };
+
     SyncMode getSyncMode() const {
         return syncModeFromDouble(m_pSyncMode.get());
     }
@@ -125,6 +142,52 @@ class BpmControl : public EngineControl {
         return toSynchronized(getSyncMode());
     }
     double calcSyncAdjustment(bool userTweakingSync);
+
+    /// Returns the sync engine, or null if there is none.
+    EngineSync* getEngineSync();
+
+    /// Returns the position near `thisPosition` that is in phase with
+    /// `pSyncTarget`. Returns `thisPosition` if no such position can be
+    /// determined. `thisPosition` may differ from the current play position,
+    /// e.g. as the target of a seek. If `thisPlaying` and the sync target is
+    /// null or stopped, the phase is that of the current play position of
+    /// this deck.
+    mixxx::audio::FramePos calcSyncTargetMatchPosition(
+            const EngineBuffer* pSyncTarget,
+            mixxx::audio::FramePos thisPosition,
+            bool thisPlaying,
+            bool applyUserOffsets);
+
+    /// Returns the position near `thisPosition` that is in phase with
+    /// `reference`. Returns `thisPosition` if no such position can be
+    /// determined.
+    mixxx::audio::FramePos calcReferenceMatchPosition(mixxx::audio::FramePos thisPosition,
+            const EngineSync::PhaseReference& reference);
+
+    /// Returns the next beat of this deck at `position`, or std::nullopt if
+    /// there is none.
+    std::optional<NextBeat> lookUpNextBeat(const mixxx::BeatsPointer& pBeats,
+            mixxx::audio::FramePos position) const;
+
+    /// Returns `thisPosition` moved so that the next beat of this deck
+    /// coincides with a beat of a reference. `referenceBeatFraction` is taken
+    /// at the moment this deck reaches its next beat. The move is at most
+    /// half a beat of this deck.
+    mixxx::audio::FramePos calcPhaseSeekPosition(mixxx::audio::FramePos thisPosition,
+            double referenceBeatFraction,
+            mixxx::audio::FrameDiff_t thisFramesPerReferenceBeat,
+            mixxx::audio::FrameDiff_t thisBeatLengthFrames,
+            bool applyUserOffset) const;
+
+    /// Returns the phase of `pBeats` at `position` relative to the phase
+    /// reference of this deck, in beats, or 0 if it has none.
+    double calcUserOffsetFromReference(
+            const mixxx::BeatsPointer& pBeats, mixxx::audio::FramePos position);
+
+    /// Returns the user offset of `syncTarget`, converted to the beat length
+    /// of this deck, or 0 if the tempo of either deck is unknown.
+    double calcUserOffsetFromSyncTarget(const EngineBuffer& syncTarget) const;
+
     void adjustBeatsBpm(double deltaBpm);
     void slotScaleBpm(mixxx::Beats::BpmScale bpmScale);
 
@@ -183,6 +246,11 @@ class BpmControl : public EngineControl {
     // to bring it in sync with the other decks. This value is added to the reported beat
     // distance to get the virtual beat distance used for sync.
     ControlValueAtomic<double> m_dUserOffset;
+    // Argument of slotBeatsTranslateMatchAlignment() for trackBeatsUpdated(),
+    // which Track::trySetBeats() calls synchronously without one. Set only
+    // for the duration of that trySetBeats() call. Atomic because
+    // trackBeatsUpdated() also runs on other threads, e.g. on track load.
+    ControlValueAtomic<PendingMatchAlignment> m_pendingMatchAlignment;
     QAtomicInt m_resetSyncAdjustment;
     PollingControlProxy m_pSyncMode;
 

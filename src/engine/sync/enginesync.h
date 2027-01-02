@@ -2,6 +2,8 @@
 
 #include <gtest/gtest_prod.h>
 
+#include <optional>
+
 #include "engine/sync/syncable.h"
 #include "preferences/usersettings.h"
 
@@ -25,6 +27,12 @@ class EngineSync : public SyncableListener {
         // Old 2.3 behavior, which works around some issues with bad beatgrid detection, mostly
         // for auto DJ mode.
         PREFER_LOCK_BPM
+    };
+
+    /// Beat distance and tempo of a phase reference.
+    struct PhaseReference {
+        double beatDistance;
+        mixxx::Bpm bpm;
     };
 
     explicit EngineSync(UserSettingsPointer pConfig);
@@ -68,6 +76,11 @@ class EngineSync : public SyncableListener {
     /// of other Syncables that are playing. Returns true even if the other decks
     /// are not audible.
     bool otherSyncedPlaying(const QString& group);
+
+    /// Returns the phase reference of the synced deck `group`, or
+    /// std::nullopt if it has none. The reference is the internal clock while
+    /// another synced deck plays.
+    std::optional<PhaseReference> phaseReference(const QString& group);
 
     void addSyncableDeck(Syncable* pSyncable);
     EngineChannel* getLeaderChannel() const;
@@ -131,6 +144,10 @@ class EngineSync : public SyncableListener {
     /// This should only be called for "major" updates, like a new track or change in
     /// leader. Should not be called on every buffer callback.
     void reinitLeaderParams(Syncable* pSource);
+
+    /// Returns true if a synced deck other than `pSyncable` plays. `pSyncable`
+    /// may be null.
+    bool isOtherSyncedDeckPlaying(const Syncable* pSyncable) const;
 
     /// Iff there is a single playing syncable in sync mode, return it.
     /// This is used to initialize leader params.
