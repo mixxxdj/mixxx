@@ -398,8 +398,8 @@ RMX.define_hid_format = function() {
 
   // define led feedback
 
-  pid = 0x00;
-  c.cache_out[pid] = [ pid, 0x0, 0x0, 0x0 ];
+  pid = 0x01;
+  c.cache_out[pid] = [pid, 0x0, 0x0, 0x0, 0x0];
 
   c.add_control(pid, "scratch",       "[Master]",   "led", 1, 0x01); // blinking: 3, 0x2
   c.add_control(pid, "play",          "[Channel1]", "led", 1, 0x02); // blinking: 3, 0x2
@@ -466,18 +466,18 @@ RMX.feedback = function(g, e, f) {
 // send out the full hid packet needed
 
 RMX.send = function(g, e, v) {
-  if ((ctrl = this.leds[g + e]) !== undefined) {
+  const ctrl = this.leds[g + e];
+  if (ctrl !== undefined) {
 
-    // for the byte in the hid packet that this led control affects, mask out
-    // it's old value
-    // and then add in it's new one
+    // for the byte in the hid packet that this led control affects
+    // mask out its old value and then add in its new one
 
     var tmp = this.cache_out[ctrl.packetid];
 
     tmp[ctrl.offset] = tmp[ctrl.offset] & ctrl.maskinv | (v << ctrl.bitshift);
 
-    // send complete hid packet
-    controller.send(tmp, tmp.length, 0);
+    // send complete hid packet, separate report id
+    controller.send(tmp.slice(1), tmp.length - 1, ctrl.packetid);
   }
 };
 
