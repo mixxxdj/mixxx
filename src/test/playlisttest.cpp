@@ -2,6 +2,8 @@
 
 #include <QDataStream>
 #include <QDebug>
+#include <QDir>
+#include <QTemporaryDir>
 #include <QTemporaryFile>
 #include <QUrl>
 #include <QtGlobal>
@@ -180,6 +182,22 @@ TEST_F(PlaylistTest, M3uEndOfLine) {
     EXPECT_TRUE(entries.at(2).endsWith(QStringLiteral("lf.mp3")));
     EXPECT_TRUE(entries.at(3).endsWith(QStringLiteral("EuroSign\u20AC.mp3")));
     EXPECT_TRUE(entries.at(4).endsWith(QStringLiteral("end.mp3")));
+}
+
+TEST_F(PlaylistTest, M3u8ExportRelativeToNewPlaylist) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    const QDir root(tempDir.path());
+    ASSERT_TRUE(root.mkdir(QStringLiteral("sets")));
+
+    // The playlist file must not exist before the first export.
+    const QString playlistPath = root.filePath(QStringLiteral("sets/mix.m3u8"));
+    const QString trackPath = root.filePath(QStringLiteral("song.mp3"));
+    ASSERT_TRUE(ParserM3u::writeM3U8File(playlistPath, {trackPath}, true));
+
+    const auto entries = ParserM3u::parseAllLocations(playlistPath);
+    ASSERT_EQ(1, entries.size());
+    EXPECT_EQ(QStringLiteral("../song.mp3"), entries.first());
 }
 
 TEST_F(PlaylistTest, CsvEndOfLine) {
