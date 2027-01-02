@@ -18,8 +18,12 @@ int ModalTrackBatchProcessor::processTracks(
         const QString& progressLabelText,
         TrackCollectionManager* pTrackCollectionManager,
         TrackPointerIterator* pTrackPointerIterator) {
-    DEBUG_ASSERT(pTrackCollectionManager);
-    DEBUG_ASSERT(pTrackPointerIterator);
+    VERIFY_OR_DEBUG_ASSERT(pTrackCollectionManager) {
+        return 0;
+    }
+    VERIFY_OR_DEBUG_ASSERT(pTrackPointerIterator) {
+        return 0;
+    }
     DEBUG_ASSERT(QThread::currentThread() ==
             pTrackCollectionManager->thread());
     int finishedTrackCount = 0;
