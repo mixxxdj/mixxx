@@ -3153,9 +3153,7 @@ TEST_F(EngineSyncTest, KeepCorrectFactorUponResync) {
             0.005);
 }
 
-// There is a race condition preventing this usecase to work.
-// https://github.com/mixxxdj/mixxx/issues/13689
-TEST_F(EngineSyncTest, DISABLED_KeepCorrectFactorOnLoad) {
+TEST_F(EngineSyncTest, KeepCorrectFactorOnLoad) {
     /* Usecase
         - load track @ 174bpm in deck 1 and enable sync leader
         - enable sync follower on the empty second track

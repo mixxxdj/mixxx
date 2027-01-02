@@ -494,8 +494,7 @@ void EngineSync::requestBpmUpdate(Syncable* pSyncable, mixxx::Bpm bpm) {
 
     if (leaderBaseBpm.isValid()) {
         // update from current leader
-        pSyncable->updateLeaderBeatDistance(beatDistance);
-        pSyncable->updateLeaderBpm(leaderBpm);
+        pSyncable->reinitLeaderParams(beatDistance, leaderBaseBpm, leaderBpm);
     } else {
         // There is no leader, adopt this bpm as leader value
         pSyncable->updateLeaderBeatDistance(0.0);
