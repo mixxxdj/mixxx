@@ -2,8 +2,11 @@
 #include "waveform/widgets/allshader/waveformwidget.h"
 
 #include <QApplication>
+#include <QOpenGLWindow>
 #include <QWheelEvent>
 
+#include "rendergraph/engine.h"
+#include "rendergraph/opacitynode.h"
 #include "waveform/renderers/allshader/waveformrenderbackground.h"
 #include "waveform/renderers/allshader/waveformrenderbeat.h"
 #include "waveform/renderers/allshader/waveformrendererendoftrack.h"
@@ -25,7 +28,7 @@ namespace allshader {
 WaveformWidget::WaveformWidget(QWidget* parent,
         WaveformWidgetType::Type type,
         const QString& group,
-        WaveformRendererSignalBase::Options options)
+        ::WaveformRendererSignalBase::Options options)
         : WGLWidget(parent),
           WaveformWidgetAbstract(group),
           m_type(type),
@@ -103,10 +106,10 @@ WaveformWidget::~WaveformWidget() {
 
 std::unique_ptr<WaveformRendererSignalBase>
 WaveformWidget::addWaveformSignalRenderer(WaveformWidgetType::Type type,
-        WaveformRendererSignalBase::Options options,
+        ::WaveformRendererSignalBase::Options options,
         ::WaveformRendererAbstract::PositionSource positionSource) {
 #ifndef QT_OPENGL_ES_2
-    if (options & WaveformRendererSignalBase::Option::HighDetail) {
+    if (options & ::WaveformRendererSignalBase::Option::HighDetail) {
         switch (type) {
         case ::WaveformWidgetType::RGB:
         case ::WaveformWidgetType::Filtered:
@@ -121,16 +124,16 @@ WaveformWidget::addWaveformSignalRenderer(WaveformWidgetType::Type type,
 
     switch (type) {
     case ::WaveformWidgetType::Simple:
-        return addWaveformSignalRenderer<WaveformRendererSimple>();
+        return addWaveformSignalRenderer<WaveformRendererSimple>(options);
     case ::WaveformWidgetType::RGB:
         return addWaveformSignalRenderer<WaveformRendererRGB>(positionSource, options);
     case ::WaveformWidgetType::HSV:
-        return addWaveformSignalRenderer<WaveformRendererHSV>();
+        return addWaveformSignalRenderer<WaveformRendererHSV>(options);
     case ::WaveformWidgetType::Filtered:
-        return addWaveformSignalRenderer<WaveformRendererFiltered>(false);
+        return addWaveformSignalRenderer<WaveformRendererFiltered>(false, options);
     case ::WaveformWidgetType::Stacked:
         return addWaveformSignalRenderer<WaveformRendererFiltered>(
-                true); // true for RGB Stacked
+                true, options); // true for RGB Stacked
     default:
         break;
     }
@@ -163,31 +166,58 @@ void WaveformWidget::paintGL() {
 }
 
 void WaveformWidget::castToQWidget() {
-    m_widget = this;
+    m_pWidget = this;
 }
 
 void WaveformWidget::initializeGL() {
 }
 
-void WaveformWidget::resizeRenderer(int, int, float) {
-    // This is called when the widget is resized, but as this is a WGLWidget, we
-    // also get the resizeGL call and use that instead, as it has the opengl
-    // context set.
+void WaveformWidget::resizeRenderer(int width, int height, qreal devicePixelRatio) {
+    // This is called before the widget is resized.
+    // We need to make sure that the texture fits to the resized image to not see a
+    // visual glitch of the old no longer fitting image
+
+    // NOTE: this is needed since we allocation buffer on resize
+    // and the Gl Context should be properly set
+    makeCurrentIfNeeded();
+    WaveformWidgetRenderer::resizeRenderer(width, height, devicePixelRatio);
+    onPreRender();
+
+    if (isContextValid()) { // During startup the context is not yet valid
+        // clear old no longer fitting texture (ignores glVieport)
+        glClearColor(0, 0, 0, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+
+        // Paint immediately the new waveform
+        // Disabled, because this shows a shifted version for unknown reasons
+        // m_pEngine->resize(width, height);
+        // paintGL();
+
+        swapBuffers();
+        glFlush();
+    }
+    doneCurrent();
 }
 
 void WaveformWidget::resizeGL(int w, int h) {
-    w = static_cast<int>(std::lround(static_cast<qreal>(w) / devicePixelRatioF()));
-    h = static_cast<int>(std::lround(static_cast<qreal>(h) / devicePixelRatioF()));
+    // w and h are in pixels of the OpenGL window's framebuffer, so they must be
+    // converted with the device pixel ratio of that window. It can differ from
+    // the one of this widget, e.g. with fractional scaling on Wayland.
+    const qreal framebufferDevicePixelRatio = getOpenGLWindow()
+            ? getOpenGLWindow()->devicePixelRatio()
+            : devicePixelRatioF();
+    w = static_cast<int>(std::lround(static_cast<qreal>(w) / framebufferDevicePixelRatio));
+    h = static_cast<int>(std::lround(static_cast<qreal>(h) / framebufferDevicePixelRatio));
 
     // Many allshader components relies on WaveformWidgetRenderer::getWidth and
     // WaveformWidgetRenderer::getHeight to update their rendering stack, so we
     // must resize the renderer first, before updating the rendergraph
-    WaveformWidgetRenderer::resizeRenderer(w, h, static_cast<float>(devicePixelRatio()));
+    WaveformWidgetRenderer::resizeRenderer(
+            w, h, static_cast<float>(framebufferDevicePixelRatio));
     m_pEngine->resize(w, h);
 }
 
-void WaveformWidget::paintEvent(QPaintEvent* event) {
-    Q_UNUSED(event);
+void WaveformWidget::paintEvent(QPaintEvent*) {
 }
 
 void WaveformWidget::wheelEvent(QWheelEvent* pEvent) {
@@ -198,32 +228,6 @@ void WaveformWidget::wheelEvent(QWheelEvent* pEvent) {
 void WaveformWidget::leaveEvent(QEvent* pEvent) {
     QApplication::sendEvent(parentWidget(), pEvent);
     pEvent->accept();
-}
-
-/* static */
-WaveformRendererSignalBase::Options WaveformWidget::supportedOptions(
-        WaveformWidgetType::Type type, bool useGles) {
-    WaveformRendererSignalBase::Options options = WaveformRendererSignalBase::Option::None;
-    switch (type) {
-    case WaveformWidgetType::Type::RGB:
-        options = WaveformRendererSignalBase::Option::AllOptionsCombined;
-        break;
-    case WaveformWidgetType::Type::Filtered:
-        options = WaveformRendererSignalBase::Option::HighDetail;
-        break;
-    case WaveformWidgetType::Type::Stacked:
-        options = WaveformRendererSignalBase::Option::HighDetail;
-        break;
-    default:
-        break;
-    }
-    if (useGles) {
-        // High detail (textured) waveforms are not supported on OpenGL ES.
-        // See https://github.com/mixxxdj/mixxx/issues/13385
-        options &= ~WaveformRendererSignalBase::Options(
-                WaveformRendererSignalBase::Option::HighDetail);
-    }
-    return options;
 }
 
 /* static */

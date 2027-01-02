@@ -8,9 +8,10 @@
 #include <QImage>
 #include <QList>
 #include <QString>
-#include <bit>
 #include <chrono>
 #include <memory>
+
+#include "controllers/controllermappinginfo.h"
 #ifdef MIXXX_USE_QML
 #include <bit>
 #endif
@@ -26,12 +27,11 @@
 class LegacyControllerMapping {
   protected:
     LegacyControllerMapping()
-            : m_bDirty(false),
-              m_deviceDirection(DeviceDirection::Bidirectionnal) {
+            : m_bDirty(false) {
     }
     LegacyControllerMapping(const LegacyControllerMapping& other)
-            : m_productMatches(other.m_productMatches),
-              m_bDirty(other.m_bDirty),
+            : m_bDirty(other.m_bDirty),
+              m_productInfo(other.m_productInfo),
               m_deviceId(other.m_deviceId),
               m_filePath(other.m_filePath),
               m_name(other.m_name),
@@ -50,8 +50,7 @@ class LegacyControllerMapping {
               m_modules(other.m_modules),
               m_screens(other.m_screens),
 #endif
-              m_scripts(other.m_scripts),
-              m_deviceDirection(other.m_deviceDirection) {
+              m_scripts(other.m_scripts) {
     }
     LegacyControllerMapping& operator=(const LegacyControllerMapping&) = delete;
     LegacyControllerMapping(LegacyControllerMapping&&) = delete;
@@ -75,19 +74,6 @@ class LegacyControllerMapping {
         Type type;          // A ScriptFileInfo::Type the specify script file type.
         bool builtin;       // If this is true, the script won't be written to the XML.
     };
-
-    // TODO (xxx): this is a temporary solution to address devices that don't
-    // support and need bidirectional communication and lead to
-    // polling/performance issues. The proper solution would involve refactoring
-    // the bulk integration to perform a better endpoint capability discovery
-    // and let Mixxx decide communication direction depending of the hardware
-    // capabilities
-    enum class DeviceDirection : uint8_t {
-        Outgoing = 0x1,
-        Incoming = 0x2,
-        Bidirectionnal = 0x3
-    };
-    Q_DECLARE_FLAGS(DeviceDirections, DeviceDirection)
 
 #ifdef MIXXX_USE_QML
     struct QMLModuleInfo {
@@ -180,16 +166,8 @@ class LegacyControllerMapping {
         return false;
     }
 
-    LegacyControllerSettingsLayoutElement* getSettingsLayout() {
+    LegacyControllerSettingsLayoutElement* getSettingsLayout() const {
         return m_settingsLayout.get();
-    }
-
-    void setDeviceDirection(DeviceDirections aDeviceDirection) {
-        m_deviceDirection = aDeviceDirection;
-    }
-
-    DeviceDirections getDeviceDirection() const {
-        return m_deviceDirection;
     }
 
 #ifdef MIXXX_USE_QML
@@ -331,17 +309,27 @@ class LegacyControllerMapping {
     }
 
     inline void setMixxxVersion(const QString& mixxxVersion) {
-        m_mixxxVersion = mixxxVersion;
+        m_mixxxVersion = QVersionNumber::fromString(mixxxVersion);
+        DEBUG_ASSERT(!m_mixxxVersion.isNull());
         setDirty(true);
     }
 
     inline QString mixxxVersion() const {
-        return m_mixxxVersion;
+        return m_mixxxVersion.toString();
     }
 
-    inline void addProductMatch(const QHash<QString, QString>& match) {
-        m_productMatches.append(match);
+    inline void addProductMatch(const ProductInfo& productInfo) {
+        m_productInfo.insert(productInfo);
         setDirty(true);
+    }
+
+    inline void removeProductMatch(const ProductInfo& productInfo) {
+        m_productInfo.remove(productInfo);
+        setDirty(true);
+    }
+
+    inline const QSet<ProductInfo>& productMatch() const {
+        return m_productInfo;
     }
 
     virtual bool saveMapping(const QString& filename) const = 0;
@@ -354,11 +342,11 @@ class LegacyControllerMapping {
             const QString& controllerName) const;
     void resetSettings();
 
-    // Optional list of controller device match details
-    QList<QHash<QString, QString>> m_productMatches;
-
   private:
     bool m_bDirty;
+
+    // Optional list of controller device match details
+    QSet<ProductInfo> m_productInfo;
 
     QString m_deviceId;
     QString m_filePath;
@@ -369,7 +357,7 @@ class LegacyControllerMapping {
     QString m_manualPage;
     QString m_wikilink;
     QString m_schemaVersion;
-    QString m_mixxxVersion;
+    QVersionNumber m_mixxxVersion;
 
     QList<std::shared_ptr<AbstractLegacyControllerSetting>> m_settings;
     std::unique_ptr<LegacyControllerSettingsLayoutElement> m_settingsLayout;
@@ -378,5 +366,23 @@ class LegacyControllerMapping {
     QList<ScreenInfo> m_screens;
 #endif
     QList<ScriptFileInfo> m_scripts;
-    DeviceDirections m_deviceDirection;
+
+    friend class LegacyControllerMappingFileHandlerTest;
+
+    friend QDebug operator<<(QDebug dbg, const LegacyControllerMapping& product);
 };
+
+QDebug operator<<(QDebug dbg, const LegacyControllerMapping& product);
+QDebug operator<<(QDebug dbg, const LegacyControllerMapping& product);
+QDebug operator<<(QDebug dbg, const LegacyControllerMapping& product);
+QDebug operator<<(QDebug dbg, const LegacyControllerMapping& product);
+
+bool operator==(const LegacyControllerMapping::ScriptFileInfo& e1,
+        const LegacyControllerMapping::ScriptFileInfo& e2);
+
+#ifdef MIXXX_USE_QML
+bool operator==(const LegacyControllerMapping::QMLModuleInfo& e1,
+        const LegacyControllerMapping::QMLModuleInfo& e2);
+bool operator==(const LegacyControllerMapping::ScreenInfo& e1,
+        const LegacyControllerMapping::ScreenInfo& e2);
+#endif

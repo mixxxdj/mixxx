@@ -1,8 +1,6 @@
 #pragma once
 
 #include <QObject>
-#include <QtGlobal>
-
 #include "control/controlindicatortimer.h"
 #include "controllers/controller.h"
 #include "controllers/controllermappinginfoenumerator.h"
@@ -71,9 +69,11 @@ class FakeController : public Controller {
         if (this->m_bMidiMapping == true) {
             return new FakeMidiControllerJSProxy();
         }
+#ifdef __HID__
         if (this->m_bHidMapping == true) {
             return new FakeHidControllerJSProxy();
         }
+#endif
         // Bulk mapping
         return new FakeBulkControllerJSProxy();
     }
@@ -84,8 +84,10 @@ class FakeController : public Controller {
     DataRepresentationProtocol getDataRepresentationProtocol() const override {
         if (m_bMidiMapping) {
             return DataRepresentationProtocol::MIDI;
+#ifdef __HID__
         } else if (m_bHidMapping) {
             return DataRepresentationProtocol::HID;
+#endif
         } else {
             return DataRepresentationProtocol::USB_BULK_TRANSFER;
         }
@@ -95,26 +97,32 @@ class FakeController : public Controller {
         auto pMidiMapping = std::dynamic_pointer_cast<LegacyMidiControllerMapping>(pMapping);
         if (pMidiMapping) {
             m_bMidiMapping = true;
-            m_bHidMapping = false;
             m_pMidiMapping = pMidiMapping;
+#ifdef __HID__
+            m_bHidMapping = false;
             m_pHidMapping = nullptr;
+#endif
             return;
         }
 
+#ifdef __HID__
         auto pHidMapping = std::dynamic_pointer_cast<LegacyHidControllerMapping>(pMapping);
         if (pHidMapping) {
             m_bMidiMapping = false;
-            m_bHidMapping = true;
             m_pMidiMapping = nullptr;
+            m_bHidMapping = true;
             m_pHidMapping = pHidMapping;
         }
+#endif
     }
 
     QList<LegacyControllerMapping::ScriptFileInfo> getMappingScriptFiles() override {
         if (m_pMidiMapping) {
             return m_pMidiMapping->getScriptFiles();
+#ifdef __HID__
         } else if (m_pHidMapping) {
             return m_pHidMapping->getScriptFiles();
+#endif
         }
         return {};
     }
@@ -122,8 +130,10 @@ class FakeController : public Controller {
     QList<std::shared_ptr<AbstractLegacyControllerSetting>> getMappingSettings() override {
         if (m_pMidiMapping) {
             return m_pMidiMapping->getSettings();
+#ifdef __HID__
         } else if (m_pHidMapping) {
             return m_pHidMapping->getSettings();
+#endif
         }
         return {};
     }
@@ -132,8 +142,10 @@ class FakeController : public Controller {
     QList<LegacyControllerMapping::QMLModuleInfo> getMappingModules() override {
         if (m_pMidiMapping) {
             return m_pMidiMapping->getModules();
+#ifdef __HID__
         } else if (m_pHidMapping) {
             return m_pHidMapping->getModules();
+#endif
         }
         return {};
     }
@@ -141,8 +153,10 @@ class FakeController : public Controller {
     QList<LegacyControllerMapping::ScreenInfo> getMappingInfoScreens() override {
         if (m_pMidiMapping) {
             return m_pMidiMapping->getInfoScreens();
+#ifdef __HID__
         } else if (m_pHidMapping) {
             return m_pHidMapping->getInfoScreens();
+#endif
         }
         return {};
     }
@@ -150,9 +164,8 @@ class FakeController : public Controller {
 
     bool isMappable() const override;
 
-    bool matchMapping(const MappingInfo& mapping) override {
+    bool matchMapping([[maybe_unused]] const MappingInfo& mapping) override {
         // We're not testing product info matching in this test.
-        Q_UNUSED(mapping);
         return false;
     }
     QString getVendorString() const override {
@@ -181,13 +194,11 @@ class FakeController : public Controller {
     }
 
   protected:
-    void send(const QList<int>& data, unsigned int length) override {
-        Q_UNUSED(data);
-        Q_UNUSED(length);
+    void send([[maybe_unused]] const QList<int>& data,
+            [[maybe_unused]] unsigned int length) override {
     }
 
-    bool sendBytes(const QByteArray& data) override {
-        Q_UNUSED(data);
+    bool sendBytes([[maybe_unused]] const QByteArray& data) override {
         return true;
     }
 
@@ -201,9 +212,11 @@ class FakeController : public Controller {
     }
 
     bool m_bMidiMapping;
-    bool m_bHidMapping;
     std::shared_ptr<LegacyMidiControllerMapping> m_pMidiMapping;
+#ifdef __HID__
+    bool m_bHidMapping;
     std::shared_ptr<LegacyHidControllerMapping> m_pHidMapping;
+#endif
 };
 
 class EngineMixer;

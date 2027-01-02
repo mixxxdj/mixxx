@@ -38,6 +38,7 @@ DlgPrefLibrary::DlgPrefLibrary(
           m_pConfig(pConfig),
           m_pLibrary(pLibrary),
           m_bAddedDirectory(false),
+          m_bRelocatedDirectory(false),
           m_iOriginalTrackTableRowHeight(Library::kDefaultRowHeightPx),
           m_pRateRangeDeck1(make_parented<ControlProxy>(
                   QStringLiteral("[Channel1]"), QStringLiteral("rateRange"), this)) {
@@ -111,6 +112,27 @@ DlgPrefLibrary::DlgPrefLibrary(
 
     updateSearchLineEditHistoryOptions();
 
+    comboBox_dateFormat->addItem(tr("Native (System Default)"),
+            QVariant::fromValue(BaseTrackTableModel::DateFormat::Native));
+    comboBox_dateFormat->addItem(tr("ISO 8601 (yyyy-MM-dd)"),
+            QVariant::fromValue(BaseTrackTableModel::DateFormat::ISO8601));
+    comboBox_dateFormat->addItem(tr("Regional Short (d/M/yy)"),
+            QVariant::fromValue(BaseTrackTableModel::DateFormat::RegionalShort));
+    comboBox_dateFormat->addItem(tr("Regional Long (dd.MM.yyyy)"),
+            QVariant::fromValue(BaseTrackTableModel::DateFormat::RegionalLong));
+    comboBox_dateFormat->addItem(tr("Custom"),
+            QVariant::fromValue(BaseTrackTableModel::DateFormat::Custom));
+
+    connect(comboBox_dateFormat,
+            &QComboBox::currentIndexChanged,
+            this,
+            &DlgPrefLibrary::slotDateFormatIndexChanged);
+
+    connect(comboBox_dateFormat,
+            &QComboBox::editTextChanged,
+            this,
+            &DlgPrefLibrary::slotDateFormatChanged);
+
     connect(btn_library_font, &QAbstractButton::clicked, this, &DlgPrefLibrary::slotSelectFont);
 
     // TODO(XXX) this string should be extracted from the soundsources
@@ -173,22 +195,40 @@ DlgPrefLibrary::~DlgPrefLibrary() = default;
 
 void DlgPrefLibrary::slotShow() {
     m_bAddedDirectory = false;
+    m_bRelocatedDirectory = false;
 }
 
 void DlgPrefLibrary::slotHide() {
     resetLibraryFont();
-    if (!m_bAddedDirectory) {
+    if (!m_bAddedDirectory && !m_bRelocatedDirectory) {
         return;
     }
 
     QMessageBox msgBox;
     msgBox.setIcon(QMessageBox::Warning);
-    msgBox.setWindowTitle(tr("Music Directory Added"));
-    msgBox.setText(tr("You added one or more music directories. The tracks in "
-                      "these directories won't be available until you rescan "
-                      "your library. Would you like to rescan now?"));
+    if (m_bRelocatedDirectory) {
+        msgBox.setWindowTitle(tr("Music Directories Changed"));
+        if (m_bAddedDirectory) {
+            msgBox.setText(tr(
+                    "You added and relinked music directories. You need to rescan your "
+                    "library to look for tracks in new directories that are "
+                    "not currently in your library and verify tracks in relinked directories. "
+                    "Would you like to rescan now?"));
+        } else {
+            msgBox.setText(tr(
+                    "You relinked one or more music directories. You may rescan "
+                    "your library to verify tracks in these directories. "
+                    "Would you like to rescan now?"));
+        }
+    } else {
+        msgBox.setWindowTitle(tr("Music Directory Added"));
+        msgBox.setText(tr(
+                "You added one or more music directories. The tracks in "
+                "these directories won't be available until you rescan "
+                "your library. Would you like to rescan now?"));
+    }
     QPushButton* scanButton = msgBox.addButton(
-        tr("Scan"), QMessageBox::AcceptRole);
+            tr("Scan"), QMessageBox::AcceptRole);
     msgBox.addButton(QMessageBox::Cancel);
     msgBox.setDefaultButton(scanButton);
     msgBox.exec();
@@ -231,7 +271,7 @@ void DlgPrefLibrary::populateDirList() {
     dirList->setModel(&m_dirListModel);
     dirList->setCurrentIndex(m_dirListModel.index(0, 0));
     // reselect index if it still exists
-    for (int i=0 ; i<m_dirListModel.rowCount() ; ++i) {
+    for (int i = 0; i < m_dirListModel.rowCount(); ++i) {
         const QModelIndex index = m_dirListModel.index(i, 0);
         if (index.data().toString() == selected) {
             dirList->setCurrentIndex(index);
@@ -251,6 +291,8 @@ void DlgPrefLibrary::slotResetToDefaults() {
     checkBox_edit_metadata_selected_clicked->setChecked(kEditMetadataSelectedClickDefault);
     radioButton_dbclick_deck->setChecked(true);
     spinbox_bpm_precision->setValue(BaseTrackTableModel::kBpmColumnPrecisionDefault);
+    checkbox_track_color->setChecked(
+            BaseTrackTableModel::kApplyTrackColorDefault);
     checkbox_played_track_color->setChecked(
             BaseTrackTableModel::kApplyPlayedTrackColorDefault);
 
@@ -266,6 +308,18 @@ void DlgPrefLibrary::slotResetToDefaults() {
             WSearchLineEdit::kHistoryShortcutsEnabledDefault);
     comboBox_search_bpm_fuzzy_range->setCurrentIndex(
             comboBox_search_bpm_fuzzy_range->findData(kDefaultFuzzyRateRangePercent));
+
+    int dateIndex = comboBox_dateFormat->findData(
+            QVariant::fromValue(BaseTrackTableModel::DateFormat::Native));
+    if (dateIndex != -1) {
+        comboBox_dateFormat->setCurrentIndex(dateIndex);
+    } else {
+        // Fallback or custom default? Default is usually Native (empty string)
+        // which should be found.
+        comboBox_dateFormat->setCurrentIndex(0);
+    }
+
+    spinBox_sidebar_hover_expand_delay->setValue(kSidebarHoverExpandDelayDefault);
 
     checkBox_show_rhythmbox->setChecked(true);
     checkBox_show_banshee->setChecked(true);
@@ -297,17 +351,46 @@ void DlgPrefLibrary::slotUpdate() {
             kUseRelativePathOnExportConfigKey, false));
 
     checkBox_show_rhythmbox->setChecked(m_pConfig->getValue(
-            ConfigKey("[Library]","ShowRhythmboxLibrary"), true));
+            ConfigKey("[Library]", "ShowRhythmboxLibrary"), true));
     checkBox_show_banshee->setChecked(m_pConfig->getValue(
-            ConfigKey("[Library]","ShowBansheeLibrary"), true));
+            ConfigKey("[Library]", "ShowBansheeLibrary"), true));
     checkBox_show_itunes->setChecked(m_pConfig->getValue(
-            ConfigKey("[Library]","ShowITunesLibrary"), true));
+            ConfigKey("[Library]", "ShowITunesLibrary"), true));
     checkBox_show_traktor->setChecked(m_pConfig->getValue(
-            ConfigKey("[Library]","ShowTraktorLibrary"), true));
+            ConfigKey("[Library]", "ShowTraktorLibrary"), true));
     checkBox_show_rekordbox->setChecked(m_pConfig->getValue(
-            ConfigKey("[Library]","ShowRekordboxLibrary"), true));
+            ConfigKey("[Library]", "ShowRekordboxLibrary"), true));
     checkBox_show_serato->setChecked(m_pConfig->getValue(
             ConfigKey("[Library]", "ShowSeratoLibrary"), true));
+
+    m_dateFormat = m_pConfig->getValue(
+            kDateFormatConfigKey,
+            BaseTrackTableModel::kDateFormatDefault);
+
+    // Determine the matching preset or custom
+    BaseTrackTableModel::DateFormat preset = BaseTrackTableModel::DateFormat::Custom;
+    if (m_dateFormat.isEmpty()) {
+        preset = BaseTrackTableModel::DateFormat::Native;
+    } else if (m_dateFormat == QStringLiteral("yyyy-MM-dd")) {
+        preset = BaseTrackTableModel::DateFormat::ISO8601;
+    } else if (m_dateFormat == QStringLiteral("d/M/yy")) {
+        preset = BaseTrackTableModel::DateFormat::RegionalShort;
+    } else if (m_dateFormat == QStringLiteral("dd.MM.yyyy")) {
+        preset = BaseTrackTableModel::DateFormat::RegionalLong;
+    } else {
+        m_lastCustomDateFormat = m_dateFormat;
+    }
+
+    int dateIndex = comboBox_dateFormat->findData(QVariant::fromValue(preset));
+    if (dateIndex != -1) {
+        const QSignalBlocker signalBlocker(comboBox_dateFormat);
+        comboBox_dateFormat->setCurrentIndex(dateIndex);
+        slotDateFormatIndexChanged(dateIndex);
+    }
+
+    // Ensure the format is applied to the library view on startup/load
+    BaseTrackTableModel::setDateFormat(m_dateFormat);
+    updateDateFormatPreview();
 
     switch (m_pConfig->getValue<int>(
             kTrackDoubleClickActionConfigKey,
@@ -372,12 +455,12 @@ void DlgPrefLibrary::slotUpdate() {
             m_pConfig->getValue(
                     kSearchBpmFuzzyRangeConfigKey,
                     BpmFilterNode::kRelativeRangeDefault);
-    int index = comboBox_search_bpm_fuzzy_range->findData(static_cast<int>(searchBpmFuzzyRange));
-    if (index == -1) {
-        index = comboBox_search_bpm_fuzzy_range->findData(kDefaultFuzzyRateRangePercent);
+    int bpmIndex = comboBox_search_bpm_fuzzy_range->findData(static_cast<int>(searchBpmFuzzyRange));
+    if (bpmIndex == -1) {
+        bpmIndex = comboBox_search_bpm_fuzzy_range->findData(kDefaultFuzzyRateRangePercent);
     }
-    comboBox_search_bpm_fuzzy_range->setCurrentIndex(index);
-    slotBpmRangeSelected(index);
+    comboBox_search_bpm_fuzzy_range->setCurrentIndex(bpmIndex);
+    slotBpmRangeSelected(bpmIndex);
 
     const auto bpmColumnPrecision =
             m_pConfig->getValue(
@@ -385,11 +468,23 @@ void DlgPrefLibrary::slotUpdate() {
                     BaseTrackTableModel::kBpmColumnPrecisionDefault);
     spinbox_bpm_precision->setValue(bpmColumnPrecision);
 
+    const auto applyTrackColor =
+            m_pConfig->getValue(
+                    mixxx::library::prefs::kApplyTrackColorConfigKey,
+                    BaseTrackTableModel::kApplyTrackColorDefault);
+    checkbox_track_color->setChecked(applyTrackColor);
+
     const auto applyPlayedTrackColor =
             m_pConfig->getValue(
-                    mixxx::library::prefs::kApplyPlayedTrackColorConfigKey,
+                    kApplyPlayedTrackColorConfigKey,
                     BaseTrackTableModel::kApplyPlayedTrackColorDefault);
     checkbox_played_track_color->setChecked(applyPlayedTrackColor);
+
+    const auto sidebarHoverExpandDelay =
+            m_pConfig->getValue(
+                    kSidebarHoverExpandDelayConfigKey,
+                    kSidebarHoverExpandDelayDefault);
+    spinBox_sidebar_hover_expand_delay->setValue(sidebarHoverExpandDelay);
 }
 
 void DlgPrefLibrary::slotCancel() {
@@ -425,30 +520,29 @@ void DlgPrefLibrary::slotRemoveDir() {
     removeMsgBox.setWindowTitle(tr("Confirm Directory Removal"));
 
     removeMsgBox.setText(tr(
-        "Mixxx will no longer watch this directory for new tracks. "
-        "What would you like to do with the tracks from this directory and "
-        "subdirectories?"
-        "<ul>"
-        "<li>Hide all tracks from this directory and subdirectories.</li>"
-        "<li>Delete all metadata for these tracks from Mixxx permanently.</li>"
-        "<li>Leave the tracks unchanged in your library.</li>"
-        "</ul>"
-        "Hiding tracks saves their metadata in case you re-add them in the "
-        "future."));
+            "Mixxx will no longer watch this directory for new tracks. "
+            "What would you like to do with the tracks from this directory and "
+            "subdirectories?"
+            "<ul>"
+            "<li>Hide all tracks from this directory and subdirectories.</li>"
+            "<li>Delete all metadata for these tracks from Mixxx permanently.</li>"
+            "<li>Leave the tracks unchanged in your library.</li>"
+            "</ul>"
+            "Hiding tracks saves their metadata in case you re-add them in the "
+            "future."));
     removeMsgBox.setInformativeText(tr(
-        "Metadata means all track details (artist, title, playcount, etc.) as "
-        "well as beatgrids, hotcues, and loops. This choice only affects the "
-        "Mixxx library. No files on disk will be changed or deleted."));
+            "Metadata means all track details (artist, title, playcount, etc.) as "
+            "well as beatgrids, hotcues, and loops. This choice only affects the "
+            "Mixxx library. No files on disk will be changed or deleted."));
 
     QPushButton* cancelButton =
             removeMsgBox.addButton(QMessageBox::Cancel);
     QPushButton* hideAllButton = removeMsgBox.addButton(
-        tr("Hide Tracks"), QMessageBox::AcceptRole);
+            tr("Hide Tracks"), QMessageBox::AcceptRole);
     QPushButton* deleteAllButton = removeMsgBox.addButton(
-        tr("Delete Track Metadata"), QMessageBox::AcceptRole);
-    QPushButton* leaveUnchangedButton = removeMsgBox.addButton(
-        tr("Leave Tracks Unchanged"), QMessageBox::AcceptRole);
-    Q_UNUSED(leaveUnchangedButton); // Only used in DEBUG_ASSERT
+            tr("Delete Track Metadata"), QMessageBox::AcceptRole);
+    [[maybe_unused]] QPushButton* leaveUnchangedButton = removeMsgBox.addButton(
+            tr("Leave Tracks Unchanged"), QMessageBox::AcceptRole);
     removeMsgBox.setDefaultButton(cancelButton);
     removeMsgBox.exec();
 
@@ -463,7 +557,6 @@ void DlgPrefLibrary::slotRemoveDir() {
         removalType = LibraryRemovalType::PurgeTracks;
     } else {
         // Only used in DEBUG_ASSERT
-        Q_UNUSED(leaveUnchangedButton);
         DEBUG_ASSERT(removeMsgBox.clickedButton() == leaveUnchangedButton);
         removalType = LibraryRemovalType::KeepTracks;
     }
@@ -496,6 +589,7 @@ void DlgPrefLibrary::slotRelocateDir() {
 
     if (!fd.isEmpty() && m_pLibrary->requestRelocateDir(currentFd, fd)) {
         populateDirList();
+        m_bRelocatedDirectory = true;
     }
 }
 
@@ -546,16 +640,16 @@ void DlgPrefLibrary::slotApply() {
             ConfigValue(checkBox_enable_search_history_shortcuts->isChecked()));
     updateSearchLineEditHistoryOptions();
 
-    m_pConfig->set(ConfigKey("[Library]","ShowRhythmboxLibrary"),
-                ConfigValue((int)checkBox_show_rhythmbox->isChecked()));
-    m_pConfig->set(ConfigKey("[Library]","ShowBansheeLibrary"),
-                ConfigValue((int)checkBox_show_banshee->isChecked()));
-    m_pConfig->set(ConfigKey("[Library]","ShowITunesLibrary"),
-                ConfigValue((int)checkBox_show_itunes->isChecked()));
-    m_pConfig->set(ConfigKey("[Library]","ShowTraktorLibrary"),
-                ConfigValue((int)checkBox_show_traktor->isChecked()));
-    m_pConfig->set(ConfigKey("[Library]","ShowRekordboxLibrary"),
-                ConfigValue((int)checkBox_show_rekordbox->isChecked()));
+    m_pConfig->set(ConfigKey("[Library]", "ShowRhythmboxLibrary"),
+            ConfigValue((int)checkBox_show_rhythmbox->isChecked()));
+    m_pConfig->set(ConfigKey("[Library]", "ShowBansheeLibrary"),
+            ConfigValue((int)checkBox_show_banshee->isChecked()));
+    m_pConfig->set(ConfigKey("[Library]", "ShowITunesLibrary"),
+            ConfigValue((int)checkBox_show_itunes->isChecked()));
+    m_pConfig->set(ConfigKey("[Library]", "ShowTraktorLibrary"),
+            ConfigValue((int)checkBox_show_traktor->isChecked()));
+    m_pConfig->set(ConfigKey("[Library]", "ShowRekordboxLibrary"),
+            ConfigValue((int)checkBox_show_rekordbox->isChecked()));
     m_pConfig->set(ConfigKey("[Library]", "ShowSeratoLibrary"),
             ConfigValue((int)checkBox_show_serato->isChecked()));
 
@@ -592,22 +686,35 @@ void DlgPrefLibrary::slotApply() {
     QFont font = m_pLibrary->getTrackTableFont();
     if (m_originalTrackTableFont != font) {
         m_pConfig->set(ConfigKey("[Library]", "Font"),
-                       ConfigValue(font.toString()));
+                ConfigValue(font.toString()));
         m_originalTrackTableFont = font;
     }
 
     int rowHeight = spinBox_row_height->value();
     if (m_iOriginalTrackTableRowHeight != rowHeight) {
-        m_pConfig->set(ConfigKey("[Library]","RowHeight"),
-                       ConfigValue(rowHeight));
+        m_pConfig->set(ConfigKey("[Library]", "RowHeight"),
+                ConfigValue(rowHeight));
         m_iOriginalTrackTableRowHeight = rowHeight;
     }
+
+    m_pConfig->setValue(kDateFormatConfigKey, m_dateFormat);
+    BaseTrackTableModel::setDateFormat(m_dateFormat);
+
+    BaseTrackTableModel::setApplyTrackColor(
+            checkbox_track_color->isChecked());
+    m_pConfig->set(
+            mixxx::library::prefs::kApplyTrackColorConfigKey,
+            ConfigValue(checkbox_track_color->isChecked()));
 
     BaseTrackTableModel::setApplyPlayedTrackColor(
             checkbox_played_track_color->isChecked());
     m_pConfig->set(
-            mixxx::library::prefs::kApplyPlayedTrackColorConfigKey,
+            kApplyPlayedTrackColorConfigKey,
             ConfigValue(checkbox_played_track_color->isChecked()));
+
+    int sidebarHoverExpandDelay = spinBox_sidebar_hover_expand_delay->value();
+    m_pConfig->setValue(kSidebarHoverExpandDelayConfigKey, sidebarHoverExpandDelay);
+    emit m_pLibrary->setSidebarHoverExpandDelay(sidebarHoverExpandDelay);
 
     // TODO(rryan): Don't save here.
     m_pConfig->save();
@@ -665,8 +772,10 @@ void DlgPrefLibrary::setLibraryFont(const QFont& font) {
 void DlgPrefLibrary::slotSelectFont() {
     // False if the user cancels font selection.
     bool ok = false;
-    QFont font = QFontDialog::getFont(&ok, m_pLibrary->getTrackTableFont(),
-                                      this, tr("Select Library Font"));
+    QFont font = QFontDialog::getFont(&ok,
+            m_pLibrary->getTrackTableFont(),
+            this,
+            tr("Select Library Font"));
     if (ok) {
         setLibraryFont(font);
     }
@@ -716,4 +825,64 @@ void DlgPrefLibrary::setSeratoMetadataEnabled(bool shouldSyncTrackMetadata) {
     if (!shouldSyncTrackMetadata) {
         checkBox_serato_metadata_export->setChecked(false);
     }
+}
+
+void DlgPrefLibrary::slotDateFormatIndexChanged(int index) {
+    auto type = comboBox_dateFormat->itemData(index)
+                        .value<BaseTrackTableModel::DateFormat>();
+    QString format;
+    if (type == BaseTrackTableModel::DateFormat::Custom) {
+        // Enable editing for Custom and set the custom format string
+        comboBox_dateFormat->setEditable(true);
+        comboBox_dateFormat->setEditText(m_lastCustomDateFormat);
+        format = m_lastCustomDateFormat;
+    } else {
+        // Disable editing for Presets
+        comboBox_dateFormat->setEditable(false);
+
+        switch (type) {
+        case BaseTrackTableModel::DateFormat::Native:
+            format = QString();
+            break;
+        case BaseTrackTableModel::DateFormat::ISO8601:
+            format = QStringLiteral("yyyy-MM-dd");
+            break;
+        case BaseTrackTableModel::DateFormat::RegionalShort:
+            format = QStringLiteral("d/M/yy");
+            break;
+        case BaseTrackTableModel::DateFormat::RegionalLong:
+            format = QStringLiteral("dd.MM.yyyy");
+            break;
+        case BaseTrackTableModel::DateFormat::Custom:
+            // Should not happen here given the if/else above
+            break;
+        }
+    }
+    slotDateFormatChanged(format);
+}
+
+void DlgPrefLibrary::slotDateFormatChanged(const QString& text) {
+    m_dateFormat = text;
+    // If not editable, we are in a Preset mode, but 'text' might be the Item
+    // Label (e.g. "Native ...") depending on how this was called. However, our
+    // slotDateFormatIndexChanged calls this explicitly with the correct format
+    // string. The editTextChanged signal only fires when editable. So 'text'
+    // should be the correct format string in all valid cases.
+
+    if (comboBox_dateFormat->isEditable()) {
+        int index = comboBox_dateFormat->currentIndex();
+        if (index >= 0) {
+            auto type = comboBox_dateFormat->itemData(index)
+                                .value<BaseTrackTableModel::DateFormat>();
+            if (type == BaseTrackTableModel::DateFormat::Custom) {
+                m_lastCustomDateFormat = m_dateFormat;
+            }
+        }
+    }
+    updateDateFormatPreview();
+}
+
+void DlgPrefLibrary::updateDateFormatPreview() {
+    const QString previewStr = mixxx::formatDate(QDate::currentDate(), m_dateFormat);
+    label_dateFormatPreview->setText(previewStr);
 }

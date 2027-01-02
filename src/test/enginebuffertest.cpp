@@ -7,6 +7,12 @@
 #include <QTest>
 #include <QtDebug>
 
+#ifdef __RUBBERBAND__
+#include <QSemaphore>
+
+#include "engine/bufferscalers/rubberbandworkerpool.h"
+#endif
+
 #include "control/controlobject.h"
 #include "engine/controls/ratecontrol.h"
 #include "engine/defs_keylock.h"
@@ -65,8 +71,8 @@ TEST_F(EngineBufferTest, DisableKeylockKeepsPitch) {
 
 TEST_F(EngineBufferTest, TrackLoadResetsPitch) {
     // When a new track is loaded, the pitch value should be reset.
-    config()->set(ConfigKey("[Controls]","SpeedAutoReset"),
-                  ConfigValue(BaseTrackPlayer::RESET_PITCH));
+    config()->setValue(ConfigKey("[Controls]", "SpeedAutoReset"),
+            BaseTrackPlayer::TrackLoadReset::RESET_PITCH);
     ControlObject::set(ConfigKey(m_sGroup1, "file_bpm"), 128.0);
     ControlObject::set(ConfigKey(m_sGroup1, "pitch_adjust"), 0.5);
     ProcessBuffer();
@@ -88,8 +94,8 @@ TEST_F(EngineBufferTest, TrackLoadResetsPitch_LockCurrentKey) {
     // * lock key
     // // * reset pitch -> is now 0 OPTIONAL
     // * load another track -> pitch should (still) be 0
-    config()->set(ConfigKey("[Controls]", "SpeedAutoReset"),
-            ConfigValue(BaseTrackPlayer::RESET_PITCH));
+    config()->setValue(ConfigKey("[Controls]", "SpeedAutoReset"),
+            BaseTrackPlayer::TrackLoadReset::RESET_PITCH);
     ControlObject::set(ConfigKey(m_sGroup1, "keylockMode"),
             static_cast<double>(KeylockMode::LockCurrentKey));
     ControlObject::set(ConfigKey(m_sGroup1, "rate"), 0.5);
@@ -151,6 +157,28 @@ TEST_F(EngineBufferTest, PitchRoundtrip) {
 }
 
 #ifdef __RUBBERBAND__
+TEST(RubberBandWorkerPoolTest, AcceptsTasksUpToWorkerLimit) {
+    struct TestPool : RubberBandWorkerPool {};
+    QSemaphore releaseWorkers;
+    TestPool pool;
+
+    EXPECT_EQ(pool.activeThreadCount(), 0);
+    const int workerLimit = pool.maxThreadCount();
+    int acceptedTasks = 0;
+    for (int worker = 0; worker < workerLimit; ++worker) {
+        auto* task = QRunnable::create([&releaseWorkers] { releaseWorkers.acquire(); });
+        if (pool.tryStart(task)) {
+            ++acceptedTasks;
+        } else {
+            delete task;
+        }
+    }
+    releaseWorkers.release(acceptedTasks);
+    pool.waitForDone();
+
+    EXPECT_EQ(acceptedTasks, workerLimit);
+}
+
 TEST_F(EngineBufferTest, SlowRubberBand) {
     // At very slow speeds, RubberBand needs to reallocate buffers and since
     // this

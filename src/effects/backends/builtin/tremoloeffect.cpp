@@ -14,12 +14,13 @@ QString TremoloEffect::getId() {
 EffectManifestPointer TremoloEffect::getManifest() {
     EffectManifestPointer pManifest(new EffectManifest());
     pManifest->setId(getId());
-    pManifest->setName(QObject::tr("Tremolo"));
-    pManifest->setShortName(QObject::tr("Tremolo"));
+    pManifest->setName(QObject::tr("Tremolo/Trans"));
+    pManifest->setShortName(QObject::tr("Tremolo/Trans"));
     pManifest->setAuthor("The Mixxx Team");
     pManifest->setVersion("1.0");
-    pManifest->setDescription(QObject::tr(
-            "Cycles the volume up and down"));
+    pManifest->setDescription(
+            QObject::tr("Cycles the volume up and down. Use sine wave for "
+                        "tremolo and square wave for trans effect."));
 
     EffectManifestParameterPointer depth = pManifest->addParameter();
     depth->setId("depth");
@@ -62,8 +63,8 @@ EffectManifestPointer TremoloEffect::getManifest() {
     waveform->setShortName(QObject::tr("Waveform"));
     waveform->setDescription(QObject::tr(
             "Shape of the volume modulation wave\n"
-            "Fully left: Square wave\n"
-            "Fully right: Sine wave"));
+            "Fully left: Square wave (Trans)\n"
+            "Fully right: Sine wave (Tremolo)"));
     waveform->setValueScaler(
             EffectManifestParameter::ValueScaler::Logarithmic);
     waveform->setUnitsHint(EffectManifestParameter::UnitsHint::Unknown);
@@ -147,7 +148,7 @@ void TremoloEffect::processChannel(
         gain = 0;
     }
 
-    int framePerPeriod;
+    int framePerPeriod = 0;
     double rate = m_pRateParameter->value();
     if (gf.beat_length.has_value() && gf.beat_fraction_buffer_end.has_value()) {
         if (m_pQuantizeParameter->toBool()) {
@@ -161,7 +162,10 @@ void TremoloEffect::processChannel(
         const auto framePerBeat = static_cast<int>(
                 gf.beat_length->seconds * engineParameters.sampleRate());
         framePerPeriod = static_cast<int>(framePerBeat / rate);
-    } else {
+    }
+    if (framePerPeriod <= 0) {
+        // No usable beat length, e.g. when the previous and next beat are
+        // at the same position. Use the rate in Hz instead.
         framePerPeriod = static_cast<int>(engineParameters.sampleRate() / rate);
     }
 

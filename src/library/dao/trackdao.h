@@ -124,6 +124,7 @@ class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackC
 
     void progressVerifyTracksOutside(const QString& path);
     void progressCoverArt(const QString& file);
+    void progressLookingForSubstituteTracks(const QString& path);
     void forceModelUpdate();
     void removeTrackRows(const QSet<TrackId>& trackIds);
 
@@ -171,8 +172,6 @@ class TrackDAO : public QObject, public virtual DAO, public virtual GlobalTrackC
     void addTracksFinish(bool rollback = false);
 
     bool updateTrack(const Track& track) const;
-
-    void hideAllTracks(const QDir& rootDir) const;
 
     bool hideTracks(
             const QList<TrackId>& trackIds) const;
