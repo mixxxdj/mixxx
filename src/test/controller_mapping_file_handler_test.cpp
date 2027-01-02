@@ -171,13 +171,13 @@ TEST_F(LegacyControllerMappingFileHandlerTest, canParseSimpleMapping) {
                     LegacyControllerMapping::ScriptFileInfo::Type::Javascript,
                     true)));
 
-#ifdef MIXXX_USE_QML
     EXPECT_CALL(*mapping,
             addScriptFile(FieldsAre(QString("DummyDeviceDefaultScreen.js"),
                     QString(""),
                     _, // gmock seems unable to assert QFileInfo
                     LegacyControllerMapping::ScriptFileInfo::Type::Javascript,
                     false)));
+#ifdef MIXXX_USE_QML
     EXPECT_CALL(*mapping, addScreenInfo(_)).Times(0);
     EXPECT_CALL(*mapping, addModule(_, _)).Times(0);
 #endif
