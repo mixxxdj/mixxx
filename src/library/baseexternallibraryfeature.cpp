@@ -11,6 +11,7 @@
 #include "moc_baseexternallibraryfeature.cpp"
 #include "util/logger.h"
 #include "widget/wlibrarysidebar.h"
+#include "widget/wtrackmenu.h"
 
 namespace {
 
@@ -106,6 +107,9 @@ void BaseExternalLibraryFeature::addToAutoDJ(PlaylistDAO::AutoDJSendLoc loc) {
     }
 
     PlaylistDAO &playlistDao = m_pTrackCollection->getPlaylistDAO();
+    if (!WTrackMenu::confirmAutoDJReplace(playlistDao, loc)) {
+        return;
+    }
     playlistDao.addTracksToAutoDJQueue(trackIds, loc);
 }
 
