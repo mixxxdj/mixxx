@@ -1,0 +1,103 @@
+name: onnxruntime
+buildsystem: simple
+build-commands:
+  - patch -d dawn --binary --ignore-whitespace -p1 < cmake/patches/dawn/dawn_destroy_buffer_on_destructor.patch
+  - patch -d dawn --binary --ignore-whitespace -p1 < cmake/patches/dawn/dawn_binskim.patch
+  - patch -d dawn --binary --ignore-whitespace -p1 < cmake/patches/dawn/safari_polyfill.patch
+  - patch -d dawn --binary --ignore-whitespace -p1 < cmake/patches/dawn/dawn_device_lost_keepalive.patch
+  - patch -d dawn --binary --ignore-whitespace -p1 < cmake/patches/dawn/dawn_dxc_output_dir.patch
+  - patch -d dawn --binary --ignore-whitespace -p1 < cmake/patches/dawn/dawn_parallel_build_fix.patch
+  - cmake -S cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${FLATPAK_DEST} -DCMAKE_INSTALL_LIBDIR=lib -Donnxruntime_BUILD_SHARED_LIB=ON -Donnxruntime_BUILD_UNIT_TESTS=OFF -Donnxruntime_USE_WEBGPU=ON -Donnxruntime_USE_EP_API_ADAPTERS=ON -Donnxruntime_WEBGPU_STATIC_PLUGIN=ON -Donnxruntime_CUSTOM_DAWN_SRC_PATH=${PWD}/dawn -Donnxruntime_CMAKE_DEPS_MIRROR_DIR=${PWD}/deps-mirror -DFETCHCONTENT_TRY_FIND_PACKAGE_MODE=NEVER
+  - cmake --build build --parallel ${FLATPAK_BUILDER_N_JOBS}
+  - cmake --install build
+  - install -Dm644 LICENSE -t ${FLATPAK_DEST}/share/licenses/onnxruntime
+  - install -Dm644 ThirdPartyNotices.txt -t ${FLATPAK_DEST}/share/licenses/onnxruntime
+  - install -Dm644 dawn/LICENSE ${FLATPAK_DEST}/share/licenses/onnxruntime/Dawn-LICENSE
+sources:
+  - type: git
+    url: https://github.com/microsoft/onnxruntime.git
+    tag: v1.32.0
+    commit: fab30a46491a40f5e4c968b80e8a59acbbb91b53
+    disable-submodules: true
+  - type: git
+    url: https://github.com/google/dawn.git
+    tag: v20261013.193955
+    commit: f63db59722e8c1c0da9a3bcea0e40fb5c817a059
+    disable-submodules: true
+    dest: dawn
+  - type: git
+    url: https://chromium.googlesource.com/chromium/src/third_party/jinja2
+    commit: c3027d884967773057bf74b957e3fea87e5df4d7
+    dest: dawn/third_party/jinja2
+  - type: git
+    url: https://chromium.googlesource.com/chromium/src/third_party/markupsafe
+    commit: 4256084ae14175d38a3ff7d739dca83ae49ccec6
+    dest: dawn/third_party/markupsafe
+  - type: git
+    url: https://github.com/KhronosGroup/SPIRV-Headers.git
+    commit: 86f980c731e62ae4eaf383d320449d71687936bf
+    dest: dawn/third_party/spirv-headers/src
+  - type: git
+    url: https://github.com/KhronosGroup/SPIRV-Tools.git
+    commit: 911d1eaf87fd7763b2365d7e339816fa31ec3f4b
+    dest: dawn/third_party/spirv-tools/src
+  - type: git
+    url: https://github.com/KhronosGroup/Vulkan-Headers.git
+    commit: c46850864f4661461b0f6cb9922c058ffea4915e
+    dest: dawn/third_party/vulkan-headers/src
+  - type: git
+    url: https://github.com/KhronosGroup/Vulkan-Utility-Libraries.git
+    commit: 90738f6edfa19561a978fc5f97543ba37075ba9d
+    dest: dawn/third_party/vulkan-utility-libraries/src
+  - type: file
+    url: https://github.com/abseil/abseil-cpp/archive/refs/tags/20250814.0.zip
+    sha256: b2bdcf6682d8cb53df365bcc5d6c318a22e55821d9978a10fdb61404c026daff
+    dest: deps-mirror/github.com/abseil/abseil-cpp/archive/refs/tags
+  - type: file
+    url: https://github.com/HowardHinnant/date/archive/refs/tags/v3.0.1.zip
+    sha256: f4300b96f7a304d4ef9bf6e0fa3ded72159f7f2d0f605bdde3e030a0dba7cf9f
+    dest: deps-mirror/github.com/HowardHinnant/date/archive/refs/tags
+  - type: file
+    url: https://github.com/eigen-mirror/eigen/archive/bc3b39870ecb690a623a3f49149a358b95c5781d/eigen-bc3b39870ecb690a623a3f49149a358b95c5781d.zip
+    sha256: 851549d5c28971ba2ed322e764f3c05929235d37187caa252f0019e9755c6b89
+    dest: deps-mirror/github.com/eigen-mirror/eigen/archive/bc3b39870ecb690a623a3f49149a358b95c5781d
+  - type: file
+    url: https://github.com/google/flatbuffers/archive/refs/tags/v23.5.26.zip
+    sha256: 57bd580c0772fd1a726c34ab8bf05325293bc5f9c165060a898afa1feeeb95e1
+    dest: deps-mirror/github.com/google/flatbuffers/archive/refs/tags
+  - type: file
+    url: https://github.com/nlohmann/json/archive/refs/tags/v3.11.3.zip
+    sha256: 04022b05d806eb5ff73023c280b68697d12b93e1b7267a0b22a1a39ec7578069
+    dest: deps-mirror/github.com/nlohmann/json/archive/refs/tags
+  - type: file
+    url: https://github.com/microsoft/GSL/archive/refs/tags/v4.2.1.zip
+    sha256: c9291d95f5f6e5c561990d06a589b01d89e553d0f366f0ce723dd1788e7a6076
+    dest: deps-mirror/github.com/microsoft/GSL/archive/refs/tags
+  - type: file
+    url: https://github.com/boostorg/mp11/archive/refs/tags/boost-1.82.0.zip
+    sha256: 81431bdc44c439a324e02c07ed067f8f556419fd86f2d8b486ff568df6aac899
+    dest: deps-mirror/github.com/boostorg/mp11/archive/refs/tags
+  - type: file
+    url: https://github.com/onnx/onnx/archive/refs/tags/v1.23.2.zip
+    sha256: 8e1d61e61314c15fcb5a0b2ee512e7113428a47b4e7f0e525e22e9300981f938
+    dest: deps-mirror/github.com/onnx/onnx/archive/refs/tags
+  - type: file
+    url: https://github.com/protocolbuffers/protobuf/releases/download/v33.6/protobuf-33.6.tar.gz
+    sha256: 16498d7dc7967e9b100632138babd4b86b61592beeccdd556f67539d9c231355
+    dest: deps-mirror/github.com/protocolbuffers/protobuf/releases/download/v33.6
+  - type: file
+    url: https://github.com/pytorch/cpuinfo/archive/66ee79c038d70dad9f08705b2c9b3e58f6d8f512.zip
+    sha256: b93044263ee072e9be3577bda52f48d5a4dd9fcb80091529471c8d2bfe59219d
+    dest: deps-mirror/github.com/pytorch/cpuinfo/archive
+  - type: file
+    url: https://github.com/google/re2/archive/refs/tags/2024-07-02.zip
+    sha256: a835fe55fbdcd8e80f38584ab22d0840662c67f2feb36bd679402da9641dc71e
+    dest: deps-mirror/github.com/google/re2/archive/refs/tags
+  - type: file
+    url: https://github.com/dcleblanc/SafeInt/archive/refs/tags/3.0.28.zip
+    sha256: 3ffbd9a2fdff45da77da3e7269e9aa512ea43bed5c38ce8fd8f3d1068a032c3f
+    dest: deps-mirror/github.com/dcleblanc/SafeInt/archive/refs/tags
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig

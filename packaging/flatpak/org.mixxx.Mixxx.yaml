@@ -33,6 +33,7 @@ cleanup:
   - "*.a"
   - "*.la"
 modules:
+  - modules/onnxruntime.yaml
   - modules/libmad.yaml
   - modules/lv2.yaml
   - modules/serd.yaml
