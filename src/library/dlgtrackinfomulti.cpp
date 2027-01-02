@@ -438,10 +438,14 @@ void DlgTrackInfoMulti::updateTrackMetadataFields() {
         grouping.insert(rec.getMetadata().getTrackInfo().getGrouping());
         years.insert(rec.getMetadata().getTrackInfo().getYear());
         auto pTrack = getTrackFromSetById(rec.getId());
-        DEBUG_ASSERT(pTrack);
-        keys.insert(KeyUtils::keyFromKeyTextAndIdValues(
-                pTrack->getKeyText(),
-                pTrack->getKey()));
+        if (pTrack) {
+            keys.insert(KeyUtils::keyFromKeyTextAndIdValues(
+                    pTrack->getKeyText(),
+                    pTrack->getKey()));
+        } else {
+            DEBUG_ASSERT(false);
+            keys.insert(QString());
+        }
         nums.insert(rec.getMetadata().getTrackInfo().getTrackNumber());
         comments.insert(rec.getMetadata().getTrackInfo().getComment());
 
