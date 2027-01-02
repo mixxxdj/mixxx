@@ -1,10 +1,13 @@
 #include "controllers/dlgprefcontrollers.h"
 
+#include <QMessageBox>
+
 #include "control/controlproxy.h"
 #include "controllers/controller.h"
 #include "controllers/controllermanager.h"
 #include "controllers/defs_controllers.h"
 #include "controllers/dlgprefcontroller.h"
+#include "controllers/udevrule.h"
 #include "defs_urls.h"
 #include "moc_dlgprefcontrollers.cpp"
 #include "preferences/dialog/dlgpreferences.h"
@@ -37,6 +40,11 @@ DlgPrefControllers::DlgPrefControllers(DlgPreferences* pPreferences,
         QString mappingsPath = userMappingsPath(m_pConfig);
         openLocalFile(mappingsPath);
     });
+    connect(btnInstallUdevRule,
+            &QPushButton::clicked,
+            this,
+            &DlgPrefControllers::slotInstallUdevRule);
+    updateUdevRuleSection();
 
     // Connections
     connect(m_pControllerManager.get(),
@@ -116,7 +124,68 @@ void DlgPrefControllers::openLocalFile(const QString& file) {
     mixxx::DesktopHelper::openUrl(QUrl::fromLocalFile(file));
 }
 
+void DlgPrefControllers::updateUdevRuleSection() {
+    const bool supported = mixxx::udevrule::isSupported();
+    const bool installed = supported && !mixxx::udevrule::isFlatpak() &&
+            mixxx::udevrule::isRuleInstalled();
+    const bool visible = supported && !installed;
+    txtUdevRuleStatus->setVisible(visible);
+    btnInstallUdevRule->setVisible(visible);
+    if (!visible) {
+        return;
+    }
+
+    const QString tooltip = tr(
+            "Installs /etc/udev/rules.d/69-mixxx-usb-uaccess.rules so Mixxx can "
+            "access USB HID and Bulk controllers as a normal user.");
+    txtUdevRuleStatus->setToolTip(tooltip);
+    btnInstallUdevRule->setToolTip(tooltip);
+    if (mixxx::udevrule::isFlatpak()) {
+        txtUdevRuleStatus->setText(tr(
+                "Controller access must be configured on the host."));
+        btnInstallUdevRule->setText(tr("Show Host Command..."));
+    } else {
+        txtUdevRuleStatus->setText(tr(
+                "Mixxx needs permission to access USB controllers."));
+        btnInstallUdevRule->setText(tr("Fix Controller Access..."));
+    }
+    btnInstallUdevRule->setEnabled(true);
+}
+
+void DlgPrefControllers::slotInstallUdevRule() {
+    if (!mixxx::udevrule::isSupported() ||
+            (!mixxx::udevrule::isFlatpak() && mixxx::udevrule::isRuleInstalled())) {
+        updateUdevRuleSection();
+        return;
+    }
+
+    if (mixxx::udevrule::isFlatpak()) {
+        QMessageBox::information(this,
+                tr("Controller Access"),
+                mixxx::udevrule::manualInstructions());
+        return;
+    }
+
+    btnInstallUdevRule->setEnabled(false);
+    mixxx::udevrule::installRuleAsync(this,
+            [this](mixxx::udevrule::InstallResult result) {
+                updateUdevRuleSection();
+                if (result == mixxx::udevrule::InstallResult::Success) {
+                    QMessageBox::information(this,
+                            tr("Controller Access"),
+                            tr("Controller access was installed. "
+                               "Reconnect the controller or restart Mixxx."));
+                } else if (result != mixxx::udevrule::InstallResult::Cancelled) {
+                    QMessageBox::warning(this,
+                            tr("Controller Access"),
+                            tr("Controller access could not be installed automatically.\n\n%1")
+                                    .arg(mixxx::udevrule::manualInstructions()));
+                }
+            });
+}
+
 void DlgPrefControllers::slotUpdate() {
+    updateUdevRuleSection();
 }
 
 void DlgPrefControllers::slotCancel() {

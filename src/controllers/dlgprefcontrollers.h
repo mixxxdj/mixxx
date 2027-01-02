@@ -41,6 +41,7 @@ class DlgPrefControllers : public DlgPreferencePage, public Ui::DlgPrefControlle
 
   private slots:
     void rescanControllers();
+    void slotInstallUdevRule();
 #ifdef __PORTMIDI__
 #if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
     void slotMidiThroughChanged(Qt::CheckState state);
@@ -53,6 +54,7 @@ class DlgPrefControllers : public DlgPreferencePage, public Ui::DlgPrefControlle
   private:
     void destroyControllerWidgets();
     void setupControllerWidgets();
+    void updateUdevRuleSection();
     void openLocalFile(const QString& file);
 
     DlgPreferences* m_pDlgPreferences;

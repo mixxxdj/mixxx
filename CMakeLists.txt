@@ -1294,6 +1294,7 @@ add_library(
   src/controllers/dlgprefcontrollerdlg.ui
   src/controllers/dlgprefcontrollers.cpp
   src/controllers/dlgprefcontrollersdlg.ui
+  src/controllers/udevrule.cpp
   src/controllers/keyboard/keyboardeventfilter.cpp
   src/controllers/learningutils.cpp
   src/controllers/legacycontrollermappingfilehandler.cpp
@@ -2697,6 +2698,13 @@ if(UNIX AND NOT APPLE)
     include("${CMAKE_CURRENT_SOURCE_DIR}/packaging/appimage/appimage.cmake")
   endif()
 
+  # Helper used by the controller-access action. Keep the names and the
+  # destination in sync with src/controllers/udevrule.cpp.
+  install(
+    FILES "${CMAKE_CURRENT_SOURCE_DIR}/tools/install_udev_rule.sh"
+    DESTINATION "${MIXXX_INSTALL_DATADIR}/udev"
+  )
+
   # Icon files for menu entry
   install(
     DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/images/icons/"
@@ -2720,6 +2728,15 @@ if(UNIX AND NOT APPLE)
     "Install user udev rule file for USB HID and Bulk controllers"
     ON
   )
+  if(NOT INSTALL_USER_UDEV_RULES)
+    # Keep a payload for AppImage, Flatpak and other installs that do not
+    # install the rule into a system udev directory.
+    install(
+      FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/mixxx-usb-uaccess.rules"
+      DESTINATION "${MIXXX_INSTALL_DATADIR}/udev"
+      RENAME "69-mixxx-usb-uaccess.rules"
+    )
+  endif()
   if(INSTALL_USER_UDEV_RULES)
     set(MIXXX_UDEVDIR "${MIXXX_INSTALL_DATADIR}/udev")
     if(
