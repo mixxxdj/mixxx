@@ -1,0 +1,2037 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MixxxControllerPreset mixxxVersion="2.4.0+" schemaVersion="1">
+    <info>
+        <name>Allen&amp;Heath Xone:3D</name>
+        <author>digitui</author>
+        <description>Mapping for the MIDI section of the Allen &amp; Heath Xone:3D (MIDI channel 16, MIDI Map 1 or 2). Intended for external mixing on the Xone's analogue mixer. The left MIDI bank controls deck 1 (deck 3 when its DECK button is lit) and effect unit 1; the right bank controls deck 2 (deck 4) and effect unit 2. Set Xone3D.internalMixer to true in the script to mix inside Mixxx instead.</description>
+        <wiki>https://github.com/digitui/xone3d-dj-mappings</wiki>
+    </info>
+    <controller id="Xone:3D">
+        <scriptfiles>
+            <file filename="Allen-and-Heath-Xone-3D-scripts.js" functionprefix="Xone3D"/>
+        </scriptfiles>
+        <controls>
+            <control>
+                <description>Joystick finger button (C#-2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x01</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Joystick finger button (C#-2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x01</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Joystick thumb button (D-2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x02</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Joystick thumb button (D-2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x02</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left jog right switch (A-2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x09</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left jog right switch (A-2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x09</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left jog top switch (A#-2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x0A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left jog top switch (A#-2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x0A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left jog left switch (B-2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x0B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left jog left switch (B-2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x0B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left jog bottom switch (C#-1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x0D</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left jog bottom switch (C#-1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x0D</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 2 push (D-1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x0E</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 2 push (D-1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x0E</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button B (D#-1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x0F</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button B (D#-1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x0F</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 3 push (E-1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x10</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 3 push (E-1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x10</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button C (F-1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x11</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button C (F-1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x11</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button G (F#-1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x12</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button G (F#-1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x12</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button K (G-1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x13</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button K (G-1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x13</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left illuminated button 3 (G#-1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x14</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left illuminated button 3 (G#-1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x14</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button F (A-1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x15</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button F (A-1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x15</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button J (A#-1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x16</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button J (A#-1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x16</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left illuminated button 2 (B-1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x17</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left illuminated button 2 (B-1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x17</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left small encoder push (C0), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x18</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left small encoder push (C0), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x18</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 4 push (D0), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x1A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 4 push (D0), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x1A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button D (D#0), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x1B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button D (D#0), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x1B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 1 push (E0), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x1C</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 1 push (E0), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x1C</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button A (F0), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x1D</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button A (F0), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x1D</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button H (G#0), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x20</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button H (G#0), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x20</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button L (A0), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x21</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button L (A0), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x21</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left illuminated button 4 (A#0), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x22</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left illuminated button 4 (A#0), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x22</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button E (C1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x24</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button E (C1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x24</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button I (C#1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x25</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button I (C#1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x25</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left illuminated button 1 (D1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x26</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left illuminated button 1 (D1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x26</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right jog right switch (F1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x29</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right jog right switch (F1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x29</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right jog top switch (F#1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x2A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right jog top switch (F#1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x2A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right jog left switch (G1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x2B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right jog left switch (G1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x2B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right jog bottom switch (A1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x2D</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right jog bottom switch (A1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x2D</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 2 push (A#1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x2E</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 2 push (A#1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x2E</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button N (B1), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x2F</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button N (B1), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x2F</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 3 push (C2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x30</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 3 push (C2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x30</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button O (C#2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x31</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button O (C#2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x31</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button S (D2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x32</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button S (D2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x32</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button W (D#2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x33</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button W (D#2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x33</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right illuminated button 3 (E2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x34</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right illuminated button 3 (E2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x34</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button R (F2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x35</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button R (F2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x35</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button V (F#2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x36</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button V (F#2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x36</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right illuminated button 2 (G2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x37</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right illuminated button 2 (G2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x37</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right small encoder push (G#2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x38</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right small encoder push (G#2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x38</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 4 push (A#2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x3A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 4 push (A#2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x3A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button P (B2), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x3B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button P (B2), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x3B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 1 push (C3), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x3C</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 1 push (C3), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x3C</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button M (C#3), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x3D</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button M (C#3), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x3D</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button T (E3), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x40</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button T (E3), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x40</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button X (F3), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x41</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button X (F3), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x41</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right illuminated button 4 (F#3), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x42</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right illuminated button 4 (F#3), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x42</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button Q (G#3), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x44</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button Q (G#3), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x44</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button U (A3), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x45</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Button U (A3), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x45</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right illuminated button 1 (A#3), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x46</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right illuminated button 1 (A#3), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x46</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Mixer CUE 1 (C4), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x48</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Mixer CUE 1 (C4), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x48</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Mixer CUE 2 (C#4), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x49</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Mixer CUE 2 (C#4), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x49</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Mixer CUE 3 (D4), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x4A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Mixer CUE 3 (D4), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x4A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Mixer CUE 4 (D#4), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x4B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Mixer CUE 4 (D#4), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x4B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter1 On (G#4), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x50</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter1 On (G#4), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x50</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter2 On (A4), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x51</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter2 On (A4), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x51</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter1 LPF (A#4), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x52</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter1 LPF (A#4), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x52</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter1 BPF (B4), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x53</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter1 BPF (B4), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x53</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter1 HPF (C5), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x54</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter1 HPF (C5), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x54</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter2 LPF (C#5), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x55</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter2 LPF (C#5), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x55</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter2 BPF (D5), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x56</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter2 BPF (D5), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x56</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter2 HPF (D#5), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x57</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter2 HPF (D#5), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x57</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 1 left (Map 1) (F5), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x59</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 1 left (Map 1) (F5), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x59</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 1 right (Map 1) (F#5), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x5A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 1 right (Map 1) (F#5), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x5A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 2 left (Map 1) (G5), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x5B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 2 left (Map 1) (G5), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x5B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 2 right (Map 1) (G#5), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x5C</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 2 right (Map 1) (G#5), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x5C</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 3 left (Map 1) (A5), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x5D</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 3 left (Map 1) (A5), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x5D</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 3 right (Map 1) (A#5), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x5E</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 3 right (Map 1) (A#5), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x5E</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 4 left (Map 1) (B5), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x5F</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 4 left (Map 1) (B5), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x5F</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 4 right (Map 1) (C6), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x60</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 4 right (Map 1) (C6), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x60</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 1 left (Map 1) (C#6), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x61</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 1 left (Map 1) (C#6), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x61</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 1 right (Map 1) (D6), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x62</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 1 right (Map 1) (D6), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x62</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 2 left (Map 1) (D#6), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x63</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 2 left (Map 1) (D#6), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x63</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 2 right (Map 1) (E6), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x64</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 2 right (Map 1) (E6), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x64</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 3 left (Map 1) (F6), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x65</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 3 left (Map 1) (F6), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x65</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 3 right (Map 1) (F#6), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x66</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 3 right (Map 1) (F#6), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x66</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 4 left (Map 1) (G6), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x67</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 4 left (Map 1) (G6), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x67</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 4 right (Map 1) (G#6), press</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x9F</status>
+                <midino>0x68</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 4 right (Map 1) (G#6), release</description>
+                <group>[Master]</group>
+                <key>Xone3D.note</key>
+                <status>0x8F</status>
+                <midino>0x68</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Joystick Y</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x01</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Joystick X</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x03</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Footswitch</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x04</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Crossfader</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x05</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter 1 frequency</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x06</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Filter 2 frequency</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x07</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left lower pot 1</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x08</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left upper pot 1</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x09</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left lower pot 2</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x0A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left upper pot 2</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x0B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left lower pot 3</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x0C</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left upper pot 3</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x0D</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left lower pot 4</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x0E</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left upper pot 4</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x0F</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left fader 4</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x10</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left fader 3</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x11</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left fader 2</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x12</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left fader 1</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x13</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right lower pot 1</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x14</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right upper pot 1</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x15</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right lower pot 2</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x16</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right upper pot 2</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x17</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right lower pot 3</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x18</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right upper pot 3</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x19</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right lower pot 4</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x1A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right upper pot 4</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x1B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right fader 4</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x1C</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right fader 3</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x1D</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right fader 2</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x1E</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right fader 1</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x1F</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 1</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x20</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 2</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x21</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 3</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x22</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left top encoder 4</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x23</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left small encoder</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x24</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Left jog wheel</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x25</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 1</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x28</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 2</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x29</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 3</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x2A</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right top encoder 4</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x2B</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right small encoder</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x2C</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+            <control>
+                <description>Right jog wheel</description>
+                <group>[Master]</group>
+                <key>Xone3D.cc</key>
+                <status>0xBF</status>
+                <midino>0x2D</midino>
+                <options>
+                    <script-binding/>
+                </options>
+            </control>
+        </controls>
+        <outputs/>
+    </controller>
+</MixxxControllerPreset>
